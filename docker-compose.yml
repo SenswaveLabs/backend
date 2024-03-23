@@ -1,0 +1,63 @@
+version: '3.4'
+
+services:
+  senswave.api:
+    image: ${DOCKER_REGISTRY-}senswaveapi
+    container_name: ${DOCKER_REGISTRY-}Senswave.Presentation.Api
+    build:
+      context: .
+      dockerfile: src/Presentation/Senswave.Presentation.Api/Dockerfile
+    env_file: 
+        .env
+    ports:
+     - 8080:8080
+     - 8081:8081
+    depends_on:
+      senswave.database:
+        condition: service_healthy
+        restart: true
+      senswave.rabbitmq:
+        condition: service_healthy
+        restart: true
+  senswave.database:
+    image: postgres:15
+    container_name: ${DOCKER_REGISTRY-}Senswave.Database
+    environment:
+      - POSTGRES_DB=${PostgreSql__Database} 
+      - POSTGRES_USER=${PostgreSql__Username} 
+      - POSTGRES_PASSWORD=${PostgreSql__Password} 
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    ports:
+      - 5432:5432
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-d", "${PostgreSql__Database}", "-U", "${PostgreSql__Username}"]
+      interval: 2s
+      timeout: 2s
+      retries: 5
+  senswave.rabbitmq:
+    image: rabbitmq:3-management
+    container_name: ${DOCKER_REGISTRY-}Senswave.Queue
+    hostname: senswave-queue
+    ports:
+      - 15672:15672
+      - 5672:5672
+    volumes:
+      - rabbitmqdata:/var/lib/rabbitmq
+      - rabbitmqlog:/var/log/rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    healthcheck:
+      test: ["CMD", "rabbitmqctl", "status"]
+      interval: 2s
+      timeout: 2s
+      retries: 5
+  
+volumes:
+  rabbitmqdata:
+    driver: local
+  rabbitmqlog:
+    driver: local
+  postgres:
+    driver: local

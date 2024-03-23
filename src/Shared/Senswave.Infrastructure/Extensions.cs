@@ -11,6 +11,7 @@ using Senswave.Infrastructure.Behaviors;
 using Senswave.Infrastructure.Cache;
 using Senswave.Infrastructure.Messaging;
 using Senswave.Infrastructure.Middlewares;
+using Senswave.Infrastructure.Persistence;
 
 namespace Senswave.Infrastructure;
 
@@ -18,6 +19,7 @@ public static class Extensions
 {
     public static void AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddOptions();
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen(swagger =>
         {
@@ -31,20 +33,12 @@ public static class Extensions
 
         services.AddProblemDetails();
 
-
-        /* Config per module 
-        services.AddDbContext<ApplicationDbContext>(options
-            => options.UseNpgsql(builder.Configuration.GetConnectionString("Database")));
-
-        services.Services.AddValidatorsFromAssembly(assembly); 
-        
-        */
+        services.Configure<PostgreSqlOptions>(configuration.GetSection(PostgreSqlOptions.SectionName));
 
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddTransient<TimingMiddleware>();
 
         services.AddDistributedMemoryCache();
-        //TODO: Implementation with redis Cache
         services.AddSingleton<ICacheService, InMemoryCacheService>();
         
         var infrastructureAssembly = typeof(GlobalExceptionHandler).Assembly;
@@ -53,15 +47,14 @@ public static class Extensions
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(LoggingBehaviour<,>));
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehaviour<,>));
 
-        services.Configure<MessageBrokerOptions>(configuration.GetSection(MessageBrokerOptions.SectionName));
-
+        services.Configure<MessageBusOptions>(configuration.GetSection(MessageBusOptions.SectionName));
         services.AddMassTransit(bus => {
 
             bus.SetKebabCaseEndpointNameFormatter();
 
             bus.UsingRabbitMq((context, config) => {
 
-                var options = context.GetRequiredService<IOptions<MessageBrokerOptions>>().Value;
+                var options = context.GetRequiredService<IOptions<MessageBusOptions>>().Value;
 
                 config.Host(new Uri(options.Host), host =>
                 {
@@ -70,11 +63,9 @@ public static class Extensions
                 });
             });
         });
-
         services.AddTransient<IMessageBus, MessageBus>();
 
-        // TODO: Data Transfer
-        // builder.Services.AddSignalR();
+        services.AddControllers();
     }
 
     public static void UseInfrastructure(this IApplicationBuilder app)
@@ -83,5 +74,6 @@ public static class Extensions
         app.UseSwaggerUI();
         
         app.UseHttpsRedirection();
+        app.UseRouting();
     }
 }

@@ -1,32 +1,22 @@
 {
   "profiles": {
-    "http": {
-      "commandName": "Project",
-      "launchBrowser": true,
-      "launchUrl": "swagger",
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
-      },
-      "dotnetRunMessages": true,
-      "applicationUrl": "http://localhost:5189"
-    },
     "https": {
       "commandName": "Project",
       "launchBrowser": true,
       "launchUrl": "swagger",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "MessageBus__Host": "rabbitmq://localhost",
+        "MessageBus__Username": "guest",
+        "MessageBus__Password": "guest",
+        "PostgreSql__Host": "localhost",
+        "PostgreSql__Port": "5432",
+        "PostgreSql__Database": "senswave",
+        "PostgreSql__Username": "postgres",
+        "PostgreSql__Password": "postgres"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "https://localhost:7072;http://localhost:5189"
-    },
-    "IIS Express": {
-      "commandName": "IISExpress",
-      "launchBrowser": true,
-      "launchUrl": "swagger",
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
-      }
+      "applicationUrl": "https://localhost:7070;http://localhost:7071"
     },
     "Docker": {
       "commandName": "Docker",
