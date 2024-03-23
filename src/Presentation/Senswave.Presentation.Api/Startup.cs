@@ -1,4 +1,5 @@
-﻿using Senswave.Abstractions.Modules;
+﻿using FluentValidation;
+using Senswave.Abstractions.Modules;
 using System.Reflection;
 using Senswave.Infrastructure;
 namespace Senswave.Api;
@@ -18,6 +19,10 @@ public class Startup
 
     public void ConfigureServices(IServiceCollection services)
     {
+        var assembly = typeof(Program).Assembly;
+        services.AddValidatorsFromAssembly(assembly);
+        services.AddMediatR(config => config.RegisterServicesFromAssembly(assembly));
+
         services.AddInfrastructure(_configuration);
 
         foreach (var module in _modules)

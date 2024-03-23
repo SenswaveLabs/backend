@@ -1,25 +1,32 @@
-﻿using Microsoft.AspNetCore.Http;
-using Senswave.Abstractions.Resulting;
+﻿using Senswave.Abstractions.Resulting;
 
 namespace Senswave.Shared.Resulting;
 
-public class Error(int statusCode, string code, string message) : IError
+public record Error : IError
 {
-    public int StatusCode => statusCode;
-    public string Code => code;
-    public string Message => message;
+    public static Error None => new("None", ErrorType.None);
 
-    public static Error None 
-        => new(200, string.Empty, string.Empty);
+    public string Code { get; }
+    public ErrorType Type { get; }
+    public string Description { get; }
 
-    public static Error NotFound(string code, string message)
-        => new(StatusCodes.Status404NotFound, code, message);
-    public static Error Validation(string code, string message)
-        => new(StatusCodes.Status400BadRequest, code, message);
-    public static Error Conflict(string code, string message)
-        => new(StatusCodes.Status409Conflict, code, message);
-    public static Error Failure(string code, string message)
-        => new(StatusCodes.Status400BadRequest, code, message);
-    public static Error ServerError(string code, string message)
-        => new(StatusCodes.Status500InternalServerError, code, message);
+    private Error(string code, ErrorType type, string? description = null)
+    {
+        Code = code;
+        Type = type;
+        Description = description ?? "No description provided.";
+    }
+
+    public Result ToResult() => Result.Failure(this);
+
+    public static Error NotFound(string code, string? description = null)
+        => new(code, ErrorType.NotFound, description);
+    public static Error Validation(string code, string? description = null)
+        => new(code, ErrorType.Validation, description);
+    public static Error Conflict(string code, string? description = null)
+        => new(code, ErrorType.Conflict, description);
+    public static Error Failure(string code, string? description = null)
+        => new(code, ErrorType.Failure, description);
+    public static Error ServerError(string code, string? description = null)
+        => new(code, ErrorType.ServerFail, description);
 }
