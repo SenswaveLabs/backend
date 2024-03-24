@@ -1,53 +1,29 @@
 ﻿using Microsoft.AspNetCore.Http;
-using Senswave.Abstractions.Resulting;
-using System.ComponentModel;
+using Senswave.Shared.Resulting;
 
 namespace Senswave.Shared.Extensions;
 
 public static class ResultExtensions
 {
-    public static Microsoft.AspNetCore.Http.IResult ToResultsDetails(Abstractions.Resulting.IResult result)
+    public static IResult ToResultsDetails(Abstractions.Resulting.IResult result)
     {
         if (result.IsSuccess)
-        {
-            throw new InvalidOperationException();
-        }
+            throw new InvalidOperationException("Operation is success but was treated as error.");
 
-        if (result.Error.Type == ErrorType.None)
-        {
-            throw new InvalidEnumArgumentException();
-        }
+        if (result.Errors.Length == 0)
+            throw new ArgumentException("Operation is failure but found no error.");
 
-        var errorType = result.Error.Type;
+        if (result.Errors.Any(x => (x as Error) == Error.None))
+            throw new ArgumentException("Operation is failure but found none error.");
+        
+        var error = result.Errors.First();
 
         return Results.Problem(
-            statusCode: GetStatusCode(errorType),
-            title: GetTitle(errorType),
+            statusCode: error.Type.GetStatusCode(),
+            title: error.Type.GetTitle(),
             extensions: new Dictionary<string, object?>
             {
-                {"errors", new[] { result.Error } }
+                {"errors", result.Errors }
             });
     }
-
-    private static int GetStatusCode(ErrorType errorType)
-        => errorType switch
-        {
-            ErrorType.Validation => StatusCodes.Status400BadRequest,
-            ErrorType.NotFound => StatusCodes.Status404NotFound,
-            ErrorType.Conflict => StatusCodes.Status409Conflict,
-            ErrorType.Failure => StatusCodes.Status400BadRequest,
-            ErrorType.ServerFail => StatusCodes.Status500InternalServerError,
-            _ => throw new InvalidEnumArgumentException()
-        };
-
-    private static string GetTitle(ErrorType errorType)
-    => errorType switch
-    {
-        ErrorType.Validation => "Bad Request",
-        ErrorType.NotFound => "Not Found",
-        ErrorType.Conflict => "Conflict",
-        ErrorType.Failure => "Bad Request",
-        ErrorType.ServerFail => "Server Error",
-        _ => throw new InvalidEnumArgumentException()
-    };
 }

@@ -6,7 +6,7 @@ using Senswave.Shared.Resulting;
 namespace Senswave.Infrastructure.Behaviors;
 
 internal sealed class ValidationBehaviour<TRequest, TResponse>(
-    IEnumerable<IValidator<TRequest>> validators,
+    IEnumerable<IValidator<TRequest>> validators, 
     ILogger<IPipelineBehavior<TRequest, TResponse>> logger)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
@@ -16,45 +16,36 @@ internal sealed class ValidationBehaviour<TRequest, TResponse>(
     {
         if (!validators.Any())
         {
-            logger.LogWarning("Request Type: {@RequestName}, Time: {@DateTimeUtc}, Validation skipped.",
-                typeof(TRequest).Name,
-                DateTime.UtcNow);
+            logger.LogInformation("Request path: {@RequestPath}. Request Id: {RequestId}. Validation skipped.");
             return await next();
         }
 
-        logger.LogInformation("Request Type: {@RequestName}, Time: {@DateTimeUtc}, Starting validation.",
-            typeof(TRequest).Name,
-            DateTime.UtcNow);
+        logger.LogInformation("Request path: {@RequestPath}. Request Id: {RequestId}. Starting validation.");
 
         var errors = validators.Select(validator => validator.Validate(request))
             .SelectMany(validationResult => validationResult.Errors)
             .Where(validationFailure => validationFailure is not null)
-            .Select(error => error.ErrorMessage)
+            .Select(error => Error.Validation(error.ErrorCode, description: error.ErrorMessage))
             .Distinct()
             .ToArray();
 
         if (errors.Length != 0)
         {
-            logger.LogError("Request Type: {@RequestName}, Time: {@DateTimeUtc}, Validation failed.",
-                typeof(TRequest).Name,
-                DateTime.UtcNow);
+            logger.LogError("Request path: {@RequestPath}. Request Id: {RequestId}. Validation failed with errors: {@errors}.", errors);
 
             if (typeof(TResponse) == typeof(Result))
-                return (ValidationResult.Failure(errors) as TResponse)!;
-            
-            object validationResult = typeof(Result<>)!
+                return (Result.Failure(errors) as TResponse)!;
+
+            var result = typeof(Result<>)!
                 .GetGenericTypeDefinition()!
                 .MakeGenericType(typeof(TResponse).GenericTypeArguments[0])!
-                .GetMethod(nameof(ValidationResult.Failure))!
-                .Invoke(null, errors)!;
+                .GetMethod(nameof(Result.Failure))!
+                .Invoke(null, [errors])!;
 
-            return (TResponse)validationResult;
+            return (TResponse)result;
         }
 
-        logger.LogInformation("Request Type: {@RequestName}, Time: {@DateTimeUtc}, Validation successfull.",
-            typeof(TRequest).Name,
-            DateTime.UtcNow);
-
+        logger.LogInformation("Request path: {@RequestPath}. Request Id: {RequestId}. Validation successfull.");
         return await next();
     }
 }

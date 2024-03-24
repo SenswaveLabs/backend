@@ -2,7 +2,7 @@
 
 public interface IResult
 {
-    public IError Error { get; }
+    public IError[] Errors { get; }
     public bool IsSuccess { get; }
     public bool IsFailure => !IsSuccess;
 }

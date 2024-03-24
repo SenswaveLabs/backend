@@ -17,11 +17,11 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Shared", "Shared", "{F0856D
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Presentation", "Presentation", "{6BD64009-AF6A-4CFE-9B7E-5029F64050C3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Api", "src\Presentation\Senswave.Presentation.Api\Senswave.Api.csproj", "{524CEB11-5811-4052-9B84-82B7868475BF}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Api", "src\Presentation\Senswave.Presentation.Api\Senswave.Api.csproj", "{524CEB11-5811-4052-9B84-82B7868475BF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Abstractions", "src\Shared\Senswave.Abstractions\Senswave.Abstractions.csproj", "{D5A928ED-10F1-4D76-853B-99EFDA35AC4B}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Abstractions", "src\Shared\Senswave.Abstractions\Senswave.Abstractions.csproj", "{D5A928ED-10F1-4D76-853B-99EFDA35AC4B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Infrastructure", "src\Shared\Senswave.Infrastructure\Senswave.Infrastructure.csproj", "{74A0A19F-6892-4367-B2E3-B1070F655A9E}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Infrastructure", "src\Shared\Senswave.Infrastructure\Senswave.Infrastructure.csproj", "{74A0A19F-6892-4367-B2E3-B1070F655A9E}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "User", "User", "{DCF9BDE2-893D-460E-A6ED-9D7B3F85012A}"
 EndProject
@@ -33,21 +33,26 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Automations", "Automations"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DataFlow", "DataFlow", "{2B84A937-3B8E-4323-9FE3-A74ADB9BCBD3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Users.Application", "src\Modules\Users\Senswave.Users.Api\Senswave.Users.Application.csproj", "{BF272D00-9822-476A-B9B0-F115AC3B31CD}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Users.Application", "src\Modules\Users\Senswave.Users.Api\Senswave.Users.Application.csproj", "{BF272D00-9822-476A-B9B0-F115AC3B31CD}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Users.Infrastructure", "src\Modules\Users\Senswave.Users.Infrastructure\Senswave.Users.Infrastructure.csproj", "{0484AB5F-01DA-431E-AFD1-029FECC25724}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Users.Infrastructure", "src\Modules\Users\Senswave.Users.Infrastructure\Senswave.Users.Infrastructure.csproj", "{0484AB5F-01DA-431E-AFD1-029FECC25724}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Users.Domain", "src\Modules\Users\Senswave.Users.Domain\Senswave.Users.Domain.csproj", "{2A3F9DF2-5713-417A-BA43-C118112C6EF9}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Users.Domain", "src\Modules\Users\Senswave.Users.Domain\Senswave.Users.Domain.csproj", "{2A3F9DF2-5713-417A-BA43-C118112C6EF9}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Homes.Application", "src\Modules\Homes\Senswave.Homes.Application\Senswave.Homes.Application.csproj", "{500C84FD-EC7B-40FB-A28B-2BCBA4E5A826}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Homes.Application", "src\Modules\Homes\Senswave.Homes.Application\Senswave.Homes.Application.csproj", "{500C84FD-EC7B-40FB-A28B-2BCBA4E5A826}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Homes.Domain", "src\Modules\Homes\Senswave.Homes.Domain\Senswave.Homes.Domain.csproj", "{13E567C9-4B98-4920-A765-56D317828B3B}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Homes.Domain", "src\Modules\Homes\Senswave.Homes.Domain\Senswave.Homes.Domain.csproj", "{13E567C9-4B98-4920-A765-56D317828B3B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Homes.Infrastructure", "src\Modules\Homes\Senswave.Homes.Infrastructure\Senswave.Homes.Infrastructure.csproj", "{8D7E7E52-0D23-4EDC-96C5-9830F9C80CC7}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Homes.Infrastructure", "src\Modules\Homes\Senswave.Homes.Infrastructure\Senswave.Homes.Infrastructure.csproj", "{8D7E7E52-0D23-4EDC-96C5-9830F9C80CC7}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Shared", "src\Shared\Senswave.Shared\Senswave.Shared.csproj", "{3C8A4AB2-ABB1-4831-A990-74E32F0B7A6F}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Shared", "src\Shared\Senswave.Shared\Senswave.Shared.csproj", "{3C8A4AB2-ABB1-4831-A990-74E32F0B7A6F}"
 EndProject
 Project("{E53339B2-1760-4266-BCC7-CA923CBCF16C}") = "docker-compose", "docker-compose.dcproj", "{991A6110-6848-451E-A02C-2F9969A92D50}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{93FB904F-94DF-4F6E-9C24-6A2E28E1F2D8}"
+	ProjectSection(SolutionItems) = preProject
+		.editorconfig = .editorconfig
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

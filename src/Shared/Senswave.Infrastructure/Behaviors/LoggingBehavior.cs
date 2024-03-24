@@ -10,26 +10,17 @@ internal sealed class LoggingBehaviour<TRequest, TResponse>(ILogger<IPipelineBeh
 {
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
-        logger.LogInformation("Request Type: {@RequestName}, Time: {@DateTimeUtc}, Processing started.",
-                typeof(TRequest).Name,
-                DateTime.UtcNow);
+        logger.LogInformation("Request path: {@RequestPath}. Request Id: {RequestId}. Processing started.");
 
         var response = await next();
 
         if (response.IsFailure)
         {
-            logger.LogError("Request Type: {@RequestName}, Time: {@DateTimeUtc}, Finished processing with error {@Error}.",
-                typeof(TRequest).Name,
-                DateTime.UtcNow,
-                response.Error);
-
+            logger.LogError("Request path: {@RequestPath}. Request Id: {RequestId}. Finished processing with errors {@Errors}.", response.Errors);
             return response;
         }
 
-        logger.LogInformation("Request Type: {@RequestName}, Time: {@DateTimeUtc}, Finished processing with success.",
-            typeof(TRequest).Name,
-            DateTime.UtcNow);
-
+        logger.LogInformation("Request path: {@RequestPath}. Request Id: {RequestId}. Finished processing with success.");
         return response;
     }
 }
