@@ -15,19 +15,47 @@ using Senswave.Infrastructure.Persistence;
 
 namespace Senswave.Infrastructure;
 
-public static class Extensions
+public static class InfrastructureModule
 {
     public static void AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions();
         services.AddEndpointsApiExplorer();
-        services.AddSwaggerGen(swagger =>
+        services.AddSwaggerGen(option =>
         {
-            swagger.CustomSchemaIds(x => x.FullName);
-            swagger.SwaggerDoc("v1", new OpenApiInfo
+            option.CustomSchemaIds(x => x.FullName);
+            option.SwaggerDoc("v1", new OpenApiInfo
             {
                 Title = "Modular API",
                 Version = "v1"
+            });
+            option.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+            {
+                Description =
+                     "JWT Authorization header using the Bearer scheme. \r\n\r\n " +
+                     "Enter 'Bearer' [space] and then your token in the text input below.\r\n\r\n" +
+                     "Example: \"Bearer 12345abcdef\"",
+                Name = "Authorization",
+                In = ParameterLocation.Header,
+                Type = SecuritySchemeType.ApiKey,
+                Scheme = "Bearer"
+            });
+            option.AddSecurityRequirement(new OpenApiSecurityRequirement()
+            {
+                {
+                    new OpenApiSecurityScheme
+                    {
+                        Reference = new OpenApiReference
+                        {
+                            Type = ReferenceType.SecurityScheme,
+                            Id = "Bearer"
+                        },
+                        Scheme = "oauth2",
+                        Name = "Bearer",
+                        In = ParameterLocation.Header,
+                    },
+                    new List<string>()
+                }
             });
         });
 
@@ -40,7 +68,7 @@ public static class Extensions
 
         services.AddDistributedMemoryCache();
         services.AddSingleton<ICacheService, InMemoryCacheService>();
-        
+
         var infrastructureAssembly = typeof(GlobalExceptionHandler).Assembly;
 
         services.AddMediatR(config => config.RegisterServicesFromAssembly(infrastructureAssembly));
@@ -48,11 +76,13 @@ public static class Extensions
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehaviour<,>));
 
         services.Configure<MessageBusOptions>(configuration.GetSection(MessageBusOptions.SectionName));
-        services.AddMassTransit(bus => {
+        services.AddMassTransit(bus =>
+        {
 
             bus.SetKebabCaseEndpointNameFormatter();
 
-            bus.UsingRabbitMq((context, config) => {
+            bus.UsingRabbitMq((context, config) =>
+            {
 
                 var options = context.GetRequiredService<IOptions<MessageBusOptions>>().Value;
 
@@ -65,6 +95,8 @@ public static class Extensions
         });
         services.AddTransient<IMessageBus, MessageBus>();
 
+        services.AddHostedService<DatabaseContextInitializer>();
+
         services.AddControllers();
     }
 
@@ -72,7 +104,7 @@ public static class Extensions
     {
         app.UseSwagger();
         app.UseSwaggerUI();
-        
+
         app.UseHttpsRedirection();
         app.UseRouting();
     }

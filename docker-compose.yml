@@ -46,8 +46,8 @@ services:
       - rabbitmqdata:/var/lib/rabbitmq
       - rabbitmqlog:/var/log/rabbitmq
     environment:
-      RABBITMQ_DEFAULT_USER: guest
-      RABBITMQ_DEFAULT_PASS: guest
+      RABBITMQ_DEFAULT_USER: ${MessageBus__Username}
+      RABBITMQ_DEFAULT_PASS: ${MessageBus__Password}
     healthcheck:
       test: ["CMD", "rabbitmqctl", "status"]
       interval: 2s

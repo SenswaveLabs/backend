@@ -1,7 +1,12 @@
 ﻿using FluentValidation;
 using Senswave.Abstractions.Modules;
 using System.Reflection;
+using Senswave.Infrastructure.Module;
 using Senswave.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using System.Threading;
+using MassTransit;
+
 namespace Senswave.Api;
 
 public class Startup
@@ -9,12 +14,15 @@ public class Startup
     private readonly IList<Assembly> _assemblies;
     private readonly IList<IModule> _modules;
     private readonly IConfiguration _configuration;
+    private readonly bool _isProduction;
 
     public Startup(IConfiguration configuration)
     {
-        _assemblies = [];
-        _modules = [];
+        _assemblies = ModuleLoader.LoadAssemblies(configuration, "Senswave");
+        _modules = ModuleLoader.LoadModules(_assemblies);
         _configuration = configuration;
+
+        _isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
     }
 
     public void ConfigureServices(IServiceCollection services)
@@ -29,24 +37,32 @@ public class Startup
         {
             module.Register(services);
         }
+
+        if (_isProduction)
+            return;
     }
 
     public void Configure(IApplicationBuilder app, ILogger<Startup> logger)
     {
+
         logger.LogInformation("Modules: {modules}", string.Join(", ", _modules.Select(x => x.Name)));
         app.UseInfrastructure();
+
         foreach (var module in _modules)
         {
             module.Use(app);
         }
+
+        _assemblies.Clear();
+        _modules.Clear();
+
+        if (_isProduction)
+            return;
 
         app.UseEndpoints(endpoints =>
         {
             endpoints.MapControllers();
             endpoints.MapGet("/", context => context.Response.WriteAsync("Senswave API"));
         });
-
-        _assemblies.Clear();
-        _modules.Clear();
     }
 }
