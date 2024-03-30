@@ -2,6 +2,6 @@
 
 public interface IPagedQuery<TResult> : IQuery<TResult>
 {
-    int Page { get; }
-    int Size { get; }
+    public int Page { get; }
+    public int Size { get; }
 }

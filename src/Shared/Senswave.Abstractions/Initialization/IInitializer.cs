@@ -1,6 +1,6 @@
 ﻿namespace Senswave.Abstractions.Persistence;
 
-public interface IDatabaseInitializer
+public interface IInitializer
 {
     Task Initialize();
 }

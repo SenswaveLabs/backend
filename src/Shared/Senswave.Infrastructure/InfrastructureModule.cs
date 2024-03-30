@@ -6,9 +6,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi.Models;
 using Senswave.Abstractions.Cache;
+using Senswave.Abstractions.Contexts;
 using Senswave.Abstractions.Messaging;
 using Senswave.Infrastructure.Behaviors;
 using Senswave.Infrastructure.Cache;
+using Senswave.Infrastructure.Contexts;
 using Senswave.Infrastructure.Messaging;
 using Senswave.Infrastructure.Middlewares;
 using Senswave.Infrastructure.Persistence;
@@ -19,6 +21,9 @@ public static class InfrastructureModule
 {
     public static void AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddExceptionHandler<GlobalExceptionHandler>();
+        services.AddTransient<TimingMiddleware>();
+
         services.AddOptions();
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen(option =>
@@ -63,15 +68,10 @@ public static class InfrastructureModule
 
         services.Configure<PostgreSqlOptions>(configuration.GetSection(PostgreSqlOptions.SectionName));
 
-        services.AddExceptionHandler<GlobalExceptionHandler>();
-        services.AddTransient<TimingMiddleware>();
-
         services.AddDistributedMemoryCache();
         services.AddSingleton<ICacheService, InMemoryCacheService>();
 
-        var infrastructureAssembly = typeof(GlobalExceptionHandler).Assembly;
-
-        services.AddMediatR(config => config.RegisterServicesFromAssembly(infrastructureAssembly));
+        services.AddMediatR(config => config.RegisterServicesFromAssembly(typeof(GlobalExceptionHandler).Assembly));
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(LoggingBehaviour<,>));
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehaviour<,>));
 
@@ -98,10 +98,15 @@ public static class InfrastructureModule
         services.AddHostedService<DatabaseContextInitializer>();
 
         services.AddControllers();
+
+        services.AddHttpContextAccessor();
+        services.AddTransient<IRequestContext, UserRequestContext>();
     }
 
     public static void UseInfrastructure(this IApplicationBuilder app)
     {
+        app.UseExceptionHandler();
+
         app.UseSwagger();
         app.UseSwaggerUI();
 

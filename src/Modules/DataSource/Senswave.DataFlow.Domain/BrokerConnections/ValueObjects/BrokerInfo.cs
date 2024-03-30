@@ -1,8 +1,8 @@
 ﻿using Senswave.Abstractions.ValueObjects;
 
-namespace Senswave.DataSource.Domain.ValueObjects;
+namespace Senswave.DataSource.Domain.Connections.ValueObjects;
 
-public class BrokerConnection : ValueObject
+public class BrokerInfo : ValueObject
 {
     public string Url { get; set; } = string.Empty;
     public string ClientName { get; set; } = string.Empty;

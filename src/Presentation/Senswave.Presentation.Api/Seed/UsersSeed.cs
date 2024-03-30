@@ -1,19 +1,22 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Persistence;
+using Senswave.Users.Domain;
 using Senswave.Users.Domain.Entity;
 using Senswave.Users.Domain.ValueObjects;
 
-namespace Senswave.Users.Domain;
+namespace Senswave.Api.Seed;
 
-public class UserDatabaseInitializer(UserContext dbContext, 
+public class UsersSeed(UserContext dbContext, 
     UserManager<User> userManager,
     RoleManager<IdentityRole> roleManager,
-    ILogger<UserDatabaseInitializer> logger) 
-    : IDatabaseInitializer
+    ILogger<UsersSeed> logger) 
+    : IDatabaseSeed
 {
-    public async Task Initialize()
+    public int Order => 0;
+
+    public static string[] SeededUserEmail => ["admin@gmail.com", "user@gmail.com"];
+
+    public async Task Seed()
     {
         await AddRolesAsync();
         await AddUsersAsync();
@@ -22,10 +25,10 @@ public class UserDatabaseInitializer(UserContext dbContext,
 
     private async Task AddUsersAsync()
     {
-        await AddUser("admin@gmail.com", "Admin123!", RoleTypes.Admin);
-        await AddUser("user@gmail.com", "User123!", RoleTypes.User);
+        await AddUser(SeededUserEmail[0], "Admin123!", RoleTypes.Admin);
+        await AddUser(SeededUserEmail[1], "User123!", RoleTypes.User);
 
-        logger.LogInformation("Initialized users.");
+        logger.LogInformation("Finished seeding users.");
     }
 
     private async Task AddUser(string email, string password, RoleTypes role)
@@ -58,7 +61,7 @@ public class UserDatabaseInitializer(UserContext dbContext,
         await AddRole(RoleTypes.Admin);
         await AddRole(RoleTypes.User);
 
-        logger.LogInformation("Initialized roles.");
+        logger.LogInformation("Finished seeding roles.");
     }
 
     private async Task AddRole(RoleTypes roleData)

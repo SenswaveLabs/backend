@@ -1,6 +1,6 @@
 ﻿using Senswave.Abstractions.ValueObjects;
 
-namespace Senswave.DataSource.Domain.ValueObjects;
+namespace Senswave.DataSource.Domain.Connections.ValueObjects;
 
 public class BrokerCredentials : ValueObject
 {

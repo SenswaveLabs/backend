@@ -1,11 +1,11 @@
+using Senswave.Api.Seed;
 using Serilog;
-using Senswave.DataSource.Application;
 
 namespace Senswave.Api;
 
 public class Program
 {
-    public static Task Main(string[] args)
+    public static async Task Main(string[] args)
     {
         var builder = Host.CreateDefaultBuilder(args)
             .ConfigureWebHostDefaults(webBuilder => webBuilder.UseStartup<Startup>())
@@ -13,6 +13,16 @@ public class Program
 
         var app = builder.Build();
 
-        return app.RunAsync();
+        using var scope = app.Services.CreateScope();
+        var seeds = scope.ServiceProvider
+            .GetServices<IDatabaseSeed>()
+            .OrderBy(x => x.Order);
+
+        foreach (var seed in seeds)
+        {
+            await seed.Seed();
+        }
+
+        await app.RunAsync();
     }
 }

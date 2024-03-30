@@ -13,7 +13,8 @@
         "PostgreSql__Port": "5432",
         "PostgreSql__Database": "senswave",
         "PostgreSql__Username": "postgres",
-        "PostgreSql__Password": "postgres"
+        "PostgreSql__Password": "postgres",
+        "Authentication__Secret": "QWERTYUIOPASDFGHJKLZXCVBNM123456"
       },
       "dotnetRunMessages": true,
       "applicationUrl": "https://localhost:7070;http://localhost:7071"

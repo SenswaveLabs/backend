@@ -6,6 +6,8 @@ using Senswave.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using System.Threading;
 using MassTransit;
+using Senswave.Api.Seed;
+using Senswave.Users.Domain;
 
 namespace Senswave.Api;
 
@@ -35,11 +37,15 @@ public class Startup
 
         foreach (var module in _modules)
         {
-            module.Register(services);
+            module.Register(services, _configuration);
         }
 
         if (_isProduction)
             return;
+
+
+        services.AddTransient<IDatabaseSeed, UsersSeed>(); 
+        services.AddTransient<IDatabaseSeed, DataSourcesSeed>();
     }
 
     public void Configure(IApplicationBuilder app, ILogger<Startup> logger)

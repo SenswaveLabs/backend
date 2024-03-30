@@ -27,7 +27,7 @@ public class DatabaseContextInitializer(IServiceProvider serviceProvider, ILogge
         }
 
         var initializers = scope.ServiceProvider
-            .GetServices<IDatabaseInitializer>()
+            .GetServices<IInitializer>()
             .ToList();
 
         foreach (var initializer in initializers)

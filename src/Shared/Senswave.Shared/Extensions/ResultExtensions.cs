@@ -5,7 +5,7 @@ namespace Senswave.Shared.Extensions;
 
 public static class ResultExtensions
 {
-    public static IResult ToResultsDetails(Abstractions.Resulting.IResult result)
+    public static IResult ToResultsDetails(this Abstractions.Resulting.IResult result)
     {
         if (result.IsSuccess)
             throw new InvalidOperationException("Operation is success but was treated as error.");

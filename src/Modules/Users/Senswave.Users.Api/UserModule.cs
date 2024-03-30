@@ -8,6 +8,7 @@ using Senswave.Infrastructure.Extensions;
 using Microsoft.AspNetCore.Routing;
 using Senswave.Abstractions.Persistence;
 using Senswave.Users.Domain.ValueObjects;
+using Microsoft.Extensions.Configuration;
 
 namespace Senswave.Users.Application;
 
@@ -15,7 +16,7 @@ public class UserModule : IModule
 {
     public string Name => "User";
 
-    public void Register(IServiceCollection services)
+    public void Register(IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<IdentityOptions>(options =>
         {
@@ -43,10 +44,20 @@ public class UserModule : IModule
         services.AddAuthorization(options =>
         {
             options.AddPolicy(RoleTypes.User.Policy,
-                policy => policy.RequireRole([RoleTypes.User.Policy]));
+                policy =>
+                {
+                    policy.RequireAuthenticatedUser();
+                    policy.AddAuthenticationSchemes(IdentityConstants.BearerScheme);
+                    policy.RequireRole([RoleTypes.User.Policy]);
+                });
 
-            options.AddPolicy(RoleTypes.Admin.Policy, 
-                policy => policy.RequireRole([RoleTypes.Admin.Policy]));
+            options.AddPolicy(RoleTypes.Admin.Policy,
+                policy =>
+                {
+                    policy.RequireAuthenticatedUser();
+                    policy.AddAuthenticationSchemes(IdentityConstants.BearerScheme);
+                    policy.RequireRole([RoleTypes.Admin.Policy]);
+                });
         });
 
         services.AddAuthentication()
@@ -57,14 +68,17 @@ public class UserModule : IModule
             .AddApiEndpoints()
             .AddDefaultTokenProviders();
 
-        services.AddTransient<IDatabaseInitializer, UserDatabaseInitializer>();
+        services.AddTransient<IInitializer, RoleInitializer>();
     }
 
     public void Use(IApplicationBuilder app)
     {
+        app.UseAuthentication();
+        app.UseAuthorization();
         app.UseEndpoints(endpoints =>
         {
-            endpoints.MapIdentityApi<User>();
+            endpoints.MapGroup("api/auth")
+                .MapIdentityApi<User>();
         });
     }
 }

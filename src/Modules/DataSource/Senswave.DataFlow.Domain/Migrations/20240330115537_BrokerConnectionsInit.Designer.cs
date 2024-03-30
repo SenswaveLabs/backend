@@ -12,34 +12,38 @@ using Senswave.DataSource.Domain;
 namespace Senswave.DataSource.Domain.Migrations
 {
     [DbContext(typeof(DataSourceContext))]
-    [Migration("20240325223533_DataSourceInit")]
-    partial class DataSourceInit
+    [Migration("20240330115537_BrokerConnectionsInit")]
+    partial class BrokerConnectionsInit
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasDefaultSchema("datasources")
+                .HasDefaultSchema("DataSources")
                 .HasAnnotation("ProductVersion", "8.0.3")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Senswave.DataSource.Domain.Entities.Connection", b =>
+            modelBuilder.Entity("Senswave.DataSource.Domain.Connections.Entities.BrokerConnection", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<DateTime>("EditedAt")
-                        .HasColumnType("timestamp with time zone");
-
                     b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("OwnerId")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -48,14 +52,35 @@ namespace Senswave.DataSource.Domain.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Connection", "datasources");
+                    b.ToTable("BrokerConnections", "DataSources");
                 });
 
-            modelBuilder.Entity("Senswave.DataSource.Domain.Entities.Connection", b =>
+            modelBuilder.Entity("Senswave.DataSource.Domain.Connections.Entities.BrokerConnection", b =>
                 {
-                    b.OwnsOne("Senswave.DataSource.Domain.ValueObjects.BrokerConnection", "BrokerConnection", b1 =>
+                    b.OwnsOne("Senswave.DataSource.Domain.Connections.ValueObjects.BrokerCredentials", "BrokerCredentials", b1 =>
                         {
-                            b1.Property<Guid>("ConnectionId")
+                            b1.Property<Guid>("BrokerConnectionId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Password")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.Property<string>("Username")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.HasKey("BrokerConnectionId");
+
+                            b1.ToTable("BrokerCredentials", "DataSources");
+
+                            b1.WithOwner()
+                                .HasForeignKey("BrokerConnectionId");
+                        });
+
+                    b.OwnsOne("Senswave.DataSource.Domain.Connections.ValueObjects.BrokerInfo", "BrokerInfo", b1 =>
+                        {
+                            b1.Property<Guid>("BrokerConnectionId")
                                 .HasColumnType("uuid");
 
                             b1.Property<string>("ClientName")
@@ -73,39 +98,18 @@ namespace Senswave.DataSource.Domain.Migrations
                                 .IsRequired()
                                 .HasColumnType("text");
 
-                            b1.HasKey("ConnectionId");
+                            b1.HasKey("BrokerConnectionId");
 
-                            b1.ToTable("BrokerConnection", "datasources");
-
-                            b1.WithOwner()
-                                .HasForeignKey("ConnectionId");
-                        });
-
-                    b.OwnsOne("Senswave.DataSource.Domain.ValueObjects.BrokerCredentials", "BrokerCredentials", b1 =>
-                        {
-                            b1.Property<Guid>("ConnectionId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<string>("Password")
-                                .IsRequired()
-                                .HasColumnType("text");
-
-                            b1.Property<string>("Username")
-                                .IsRequired()
-                                .HasColumnType("text");
-
-                            b1.HasKey("ConnectionId");
-
-                            b1.ToTable("BrokerCredentials", "datasources");
+                            b1.ToTable("BrokerInfo", "DataSources");
 
                             b1.WithOwner()
-                                .HasForeignKey("ConnectionId");
+                                .HasForeignKey("BrokerConnectionId");
                         });
-
-                    b.Navigation("BrokerConnection")
-                        .IsRequired();
 
                     b.Navigation("BrokerCredentials")
+                        .IsRequired();
+
+                    b.Navigation("BrokerInfo")
                         .IsRequired();
                 });
 #pragma warning restore 612, 618

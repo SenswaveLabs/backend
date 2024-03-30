@@ -1,25 +1,25 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Senswave.DataSource.Domain.Entities;
+using Senswave.DataSource.Domain.Connections.Entities;
 
 namespace Senswave.DataSource.Domain;
 
 public class DataSourceContext(DbContextOptions<DataSourceContext> dbContextOptions) : DbContext(dbContextOptions)
 {
-    public DbSet<Connection> DataSources { get; set; }
+    public DbSet<BrokerConnection> BrokerConnections { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.HasDefaultSchema("datasources");
+        modelBuilder.HasDefaultSchema("DataSources");
 
-        modelBuilder.Entity<Connection>()
-            .ToTable("Connection");
+        modelBuilder.Entity<BrokerConnection>()
+            .ToTable("BrokerConnections");
 
-        modelBuilder.Entity<Connection>()
+        modelBuilder.Entity<BrokerConnection>()
             .OwnsOne(x => x.BrokerCredentials)
             .ToTable("BrokerCredentials");
 
-        modelBuilder.Entity<Connection>()
-            .OwnsOne(x => x.BrokerConnection)
-            .ToTable("BrokerConnection");
+        modelBuilder.Entity<BrokerConnection>()
+            .OwnsOne(x => x.BrokerInfo)
+            .ToTable("BrokerInfo");
 
         base.OnModelCreating(modelBuilder);
     }
