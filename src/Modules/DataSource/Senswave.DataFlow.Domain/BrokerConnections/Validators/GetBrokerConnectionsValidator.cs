@@ -1,7 +1,7 @@
 ﻿using FluentValidation;
-using Senswave.DataSource.Domain.Connections.Queries;
+using Senswave.DataSources.Domain.BrokerConnections.Queries;
 
-namespace Senswave.DataSource.Domain.Connections.Validators;
+namespace Senswave.DataSources.Domain.BrokerConnections.Validators;
 
 public class GetBrokerConnectionsValidator : AbstractValidator<GetBrokerConnectionsQuery>
 {

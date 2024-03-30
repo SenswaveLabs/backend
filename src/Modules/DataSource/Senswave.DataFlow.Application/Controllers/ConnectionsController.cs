@@ -3,23 +3,23 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Senswave.Abstractions.Contexts;
-using Senswave.DataSource.Application.Contracts;
-using Senswave.DataSource.Application.Extensions;
-using Senswave.DataSource.Domain.Connections.Queries;
+using Senswave.DataSources.Application.Contracts;
+using Senswave.DataSources.Application.Extensions;
+using Senswave.DataSources.Domain.BrokerConnections.Queries;
 using Senswave.Shared.Extensions;
 
-namespace Senswave.DataSource.Application.Controllers;
+namespace Senswave.DataSources.Application.Controllers;
 
 [Controller]
-[Route("api/datasources")]
+[Route("api/datasource")]
 [Authorize(AuthenticationSchemes = "Identity.Bearer")]
 public class ConnectionsController(IMediator mediator, IRequestContext context)
 {
-    [HttpGet]
+    [HttpGet("brokerconnections")]
     [ProducesResponseType(typeof(IEnumerable<BrokerConnectionListItemDto>), 200)]
-    [ProducesResponseType(401)] 
+    [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
-    [ProducesResponseType(typeof(ProblemDetails), 400)] 
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
     public async Task<IResult> GetDataSources([FromQuery] int page = 1, [FromQuery] int size = 5)
     {
         var query = new GetBrokerConnectionsQuery
@@ -30,7 +30,7 @@ public class ConnectionsController(IMediator mediator, IRequestContext context)
         };
 
         var result = await mediator.Send(query);
-        
+
         if (result.IsFailure)
             return result.ToResultsDetails();
 

@@ -1,12 +1,12 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Senswave.Abstractions.Handlers;
 using Senswave.Abstractions.Resulting;
-using Senswave.DataSource.Domain.BrokerConnections.Errors;
-using Senswave.DataSource.Domain.Connections.Entities;
-using Senswave.DataSource.Domain.Connections.Queries;
+using Senswave.DataSources.Domain.BrokerConnections.Entities;
+using Senswave.DataSources.Domain.BrokerConnections.Errors;
+using Senswave.DataSources.Domain.BrokerConnections.Queries;
 using Senswave.Shared.Resulting;
 
-namespace Senswave.DataSource.Domain.Connections.Handlers;
+namespace Senswave.DataSources.Domain.BrokerConnections.Handlers;
 
 public class GetBrokerConnectionsHandler(DataSourceContext dataContext) : IResultHandler<GetBrokerConnectionsQuery, IEnumerable<BrokerConnection>>
 {
@@ -23,7 +23,7 @@ public class GetBrokerConnectionsHandler(DataSourceContext dataContext) : IResul
 
         if (result.Count == 0)
             return Result<IEnumerable<BrokerConnection>>.Failure([GetBrokerConnectionsErrors.NoConnectionsFound]);
-        
+
         return Result<IEnumerable<BrokerConnection>>.Success(result);
     }
 }

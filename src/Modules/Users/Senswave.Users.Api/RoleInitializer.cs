@@ -1,13 +1,11 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Persistence;
-using Senswave.Users.Domain.Entity;
 using Senswave.Users.Domain.ValueObjects;
 
 namespace Senswave.Users.Domain;
 
 public class RoleInitializer(UserContext dbContext, 
-    UserManager<User> userManager,
     RoleManager<IdentityRole> roleManager,
     ILogger<RoleInitializer> logger) 
     : IInitializer

@@ -1,7 +1,7 @@
 ﻿using Senswave.Abstractions.Entities;
-using Senswave.DataSource.Domain.Connections.ValueObjects;
+using Senswave.DataSources.Domain.BrokerConnections.ValueObjects;
 
-namespace Senswave.DataSource.Domain.Connections.Entities;
+namespace Senswave.DataSources.Domain.BrokerConnections.Entities;
 
 public class BrokerConnection : AuditableEntity
 {

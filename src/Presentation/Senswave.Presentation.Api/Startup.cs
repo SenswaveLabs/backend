@@ -3,11 +3,7 @@ using Senswave.Abstractions.Modules;
 using System.Reflection;
 using Senswave.Infrastructure.Module;
 using Senswave.Infrastructure;
-using Microsoft.EntityFrameworkCore;
-using System.Threading;
-using MassTransit;
 using Senswave.Api.Seed;
-using Senswave.Users.Domain;
 
 namespace Senswave.Api;
 
@@ -17,14 +13,16 @@ public class Startup
     private readonly IList<IModule> _modules;
     private readonly IConfiguration _configuration;
     private readonly bool _isProduction;
+    private readonly bool _shoudSeedData;
 
     public Startup(IConfiguration configuration)
     {
-        _assemblies = ModuleLoader.LoadAssemblies(configuration, "Senswave");
+        _assemblies = ModuleLoader.LoadAssemblies();
         _modules = ModuleLoader.LoadModules(_assemblies);
         _configuration = configuration;
 
         _isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
+        _shoudSeedData = configuration.GetValue<string>("Seed:Enabled") == "true";
     }
 
     public void ConfigureServices(IServiceCollection services)
@@ -40,12 +38,14 @@ public class Startup
             module.Register(services, _configuration);
         }
 
+        if (_shoudSeedData)
+        {
+            services.AddTransient<IDatabaseSeed, UsersSeed>();
+            services.AddTransient<IDatabaseSeed, DataSourcesSeed>();
+        }
+
         if (_isProduction)
             return;
-
-
-        services.AddTransient<IDatabaseSeed, UsersSeed>(); 
-        services.AddTransient<IDatabaseSeed, DataSourcesSeed>();
     }
 
     public void Configure(IApplicationBuilder app, ILogger<Startup> logger)

@@ -1,4 +1,5 @@
 using Senswave.Api.Seed;
+using Senswave.Infrastructure.Persistence;
 using Serilog;
 
 namespace Senswave.Api;
@@ -14,6 +15,11 @@ public class Program
         var app = builder.Build();
 
         using var scope = app.Services.CreateScope();
+
+        var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
+
+        await databaseContextInitializer.Initialize(CancellationToken.None);
+
         var seeds = scope.ServiceProvider
             .GetServices<IDatabaseSeed>()
             .OrderBy(x => x.Order);

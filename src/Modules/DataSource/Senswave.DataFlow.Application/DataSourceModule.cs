@@ -3,10 +3,9 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Abstractions.Modules;
-using Senswave.DataSource.Domain;
-using Senswave.Infrastructure.Extensions;
+using Senswave.DataSources.Domain;
 
-namespace Senswave.DataSource.Application;
+namespace Senswave.DataSources.Application;
 
 internal class DataSourceModule : IModule
 {
@@ -14,7 +13,7 @@ internal class DataSourceModule : IModule
 
     public void Register(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddModulePostgresDbContext<DataSourceContext>();
+        services.AddDbContext<DataSourceContext>();
 
         var assembly = typeof(DataSourceContext).Assembly;
         services.AddMediatR(config => config.RegisterServicesFromAssembly(assembly));

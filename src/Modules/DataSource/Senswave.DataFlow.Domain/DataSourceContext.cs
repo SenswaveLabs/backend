@@ -1,10 +1,25 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Senswave.DataSource.Domain.Connections.Entities;
+using Microsoft.Extensions.Options;
+using Senswave.DataSources.Domain.BrokerConnections.Entities;
+using Senswave.Infrastructure.Persistence;
 
-namespace Senswave.DataSource.Domain;
+namespace Senswave.DataSources.Domain;
 
-public class DataSourceContext(DbContextOptions<DataSourceContext> dbContextOptions) : DbContext(dbContextOptions)
+public class DataSourceContext : DbContext
 {
+    private static DbContextOptions<DataSourceContext> GetDbContextOptions(IOptions<PostgreSqlOptions> options)
+    {
+        var connectionString = options.Value.ConnectionString;
+
+        var builder = new DbContextOptionsBuilder<DataSourceContext>();
+        builder.UseNpgsql(connectionString);
+
+        return builder.Options;
+    }
+    public DataSourceContext(IOptions<PostgreSqlOptions> options) : base(GetDbContextOptions(options))
+    {
+    }
+
     public DbSet<BrokerConnection> BrokerConnections { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

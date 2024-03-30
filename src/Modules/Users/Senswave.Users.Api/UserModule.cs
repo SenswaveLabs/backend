@@ -39,7 +39,7 @@ public class UserModule : IModule
             options.User.RequireUniqueEmail = true;
         });
 
-        services.AddModulePostgresDbContext<UserContext>();
+        services.AddDbContext<UserContext>();
 
         services.AddAuthorization(options =>
         {

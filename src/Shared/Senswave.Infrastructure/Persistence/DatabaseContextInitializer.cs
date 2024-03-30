@@ -1,13 +1,12 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Senswave.Abstractions.Persistence;
 
 namespace Senswave.Infrastructure.Persistence;
 
-public class DatabaseContextInitializer(IServiceProvider serviceProvider, ILogger<DatabaseContextInitializer> logger) : IHostedService
+public class DatabaseContextInitializer(IServiceProvider serviceProvider, ILogger<DatabaseContextInitializer> logger)
 {
-    public async Task StartAsync(CancellationToken cancellationToken)
+    public async Task Initialize(CancellationToken cancellationToken = default)
     {
         var dbContextTypes = AppDomain.CurrentDomain.GetAssemblies()
             .SelectMany(x => x.GetTypes())
@@ -44,6 +43,4 @@ public class DatabaseContextInitializer(IServiceProvider serviceProvider, ILogge
             }
         }
     }
-
-    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }

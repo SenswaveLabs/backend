@@ -30,9 +30,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Modules\DataSource\Senswave.DataFlow.Application\Senswave.DataSource.Application.csproj" />
-    <ProjectReference Include="..\..\Modules\DataSource\Senswave.DataFlow.Domain\Senswave.DataSource.Domain.csproj" />
-    <ProjectReference Include="..\..\Modules\DataSource\Senswave.DataSource.Shared\Senswave.DataSource.Shared.csproj" />
+    <ProjectReference Include="..\..\Modules\DataSource\Senswave.DataFlow.Application\Senswave.DataSources.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\DataSource\Senswave.DataFlow.Domain\Senswave.DataSources.Domain.csproj" />
+    <ProjectReference Include="..\..\Modules\DataSource\Senswave.DataSource.Shared\Senswave.DataSources.Shared.csproj" />
     <ProjectReference Include="..\..\Modules\Homes\Senswave.Homes.Application\Senswave.Homes.Application.csproj" />
     <ProjectReference Include="..\..\Modules\Homes\Senswave.Homes.Domain\Senswave.Homes.Domain.csproj" />
     <ProjectReference Include="..\..\Modules\Homes\Senswave.Homes.Infrastructure\Senswave.Homes.Infrastructure.csproj" />

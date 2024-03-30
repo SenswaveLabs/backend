@@ -1,6 +1,6 @@
 ﻿using Senswave.Shared.Resulting;
 
-namespace Senswave.DataSource.Domain.BrokerConnections.Errors;
+namespace Senswave.DataSources.Domain.BrokerConnections.Errors;
 
 public static class GetBrokerConnectionsErrors
 {

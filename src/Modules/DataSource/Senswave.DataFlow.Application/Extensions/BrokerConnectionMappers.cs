@@ -1,7 +1,7 @@
-﻿using Senswave.DataSource.Application.Contracts;
-using Senswave.DataSource.Domain.Connections.Entities;
+﻿using Senswave.DataSources.Application.Contracts;
+using Senswave.DataSources.Domain.BrokerConnections.Entities;
 
-namespace Senswave.DataSource.Application.Extensions;
+namespace Senswave.DataSources.Application.Extensions;
 
 public static class BrokerConnectionMappers
 {

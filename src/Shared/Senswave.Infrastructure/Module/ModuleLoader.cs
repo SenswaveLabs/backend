@@ -6,12 +6,9 @@ namespace Senswave.Infrastructure.Module;
 
 public static class ModuleLoader
 {
-    public static IList<Assembly> LoadAssemblies(IConfiguration configuration, string domainName)
+    public static IList<Assembly> LoadAssemblies()
     {
-        var assemblies = AppDomain.CurrentDomain
-            .GetAssemblies()
-            .Where(x => x.FullName!.Contains(domainName))
-            .ToList();
+        var assemblies = new List<Assembly>();
 
         var files = Directory.GetFiles(AppDomain.CurrentDomain.BaseDirectory, "*.dll")
             .ToList();

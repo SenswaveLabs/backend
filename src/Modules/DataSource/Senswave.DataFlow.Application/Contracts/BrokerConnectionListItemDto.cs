@@ -1,4 +1,4 @@
-﻿namespace Senswave.DataSource.Application.Contracts;
+﻿namespace Senswave.DataSources.Application.Contracts;
 
 public record BrokerConnectionListItemDto
 {

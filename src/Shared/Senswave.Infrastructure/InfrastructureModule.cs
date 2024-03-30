@@ -95,7 +95,7 @@ public static class InfrastructureModule
         });
         services.AddTransient<IMessageBus, MessageBus>();
 
-        services.AddHostedService<DatabaseContextInitializer>();
+        services.AddTransient<DatabaseContextInitializer>();
 
         services.AddControllers();
 

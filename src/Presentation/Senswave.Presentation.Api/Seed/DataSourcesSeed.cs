@@ -1,18 +1,19 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Senswave.DataSource.Domain;
-using Senswave.DataSource.Domain.Connections.Entities;
-using Senswave.DataSource.Domain.Connections.ValueObjects;
+using Senswave.DataSources.Domain;
+using Senswave.DataSources.Domain.BrokerConnections.Entities;
+using Senswave.DataSources.Domain.BrokerConnections.ValueObjects;
 using Senswave.Users.Domain.Entity;
 
 namespace Senswave.Api.Seed;
 
-public class DataSourcesSeed(UserManager<User> userManager, DataSourceContext databaseContext) : IDatabaseSeed
+public class DataSourcesSeed(UserManager<User> userManager, 
+    DataSourceContext databaseContext,
+    ILogger<DataSourcesSeed> logger) : IDatabaseSeed
 {
     public int Order => 1;
 
-    private static BrokerConnection ConnectionSeed => new BrokerConnection
+    private static BrokerConnection ConnectionSeed => new()
     {
         Name = "Seed Connection",
         Description = "This is a seed connection",
@@ -34,12 +35,15 @@ public class DataSourcesSeed(UserManager<User> userManager, DataSourceContext da
 
     public async Task Seed()
     {
+        logger.LogInformation("Seeding data sources...");
         var users = await userManager.Users.ToListAsync();
 
         foreach (var user in users)
         {
             await SeedUserConnection(user);
         }
+
+        logger.LogInformation("Data sources seeded.");
     }
 
     private async Task SeedUserConnection(User user)
@@ -52,6 +56,8 @@ public class DataSourcesSeed(UserManager<User> userManager, DataSourceContext da
 
         if (connectionExists)
             return;
+
+        logger.LogInformation("Seeding default connection for user {user}", user.Email);
 
         var connection = ConnectionSeed;
         connection.OwnerId = user.Id;

@@ -66,9 +66,9 @@ public class UsersSeed(UserContext dbContext,
 
     private async Task AddRole(RoleTypes roleData)
     {
-        var roleExists = await roleManager.FindByNameAsync(roleData.NormalizedName);
+        var roleExists = await roleManager.RoleExistsAsync(roleData.NormalizedName);
 
-        if (roleExists is not null)
+        if (roleExists)
         {
             logger.LogInformation("Role {role} already exists.", roleData.Name);
             return;
