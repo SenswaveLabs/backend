@@ -23,13 +23,13 @@ namespace Senswave.DataSource.Domain.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Senswave.DataSource.Domain.Connections.Entities.BrokerConnection", b =>
+            modelBuilder.Entity("Senswave.DataSources.Domain.BrokerConnections.Entities.BrokerConnection", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime>("CreatedAt")
+                    b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
@@ -44,7 +44,7 @@ namespace Senswave.DataSource.Domain.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<DateTime>("UpdatedAt")
+                    b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
@@ -52,9 +52,9 @@ namespace Senswave.DataSource.Domain.Migrations
                     b.ToTable("BrokerConnections", "DataSources");
                 });
 
-            modelBuilder.Entity("Senswave.DataSource.Domain.Connections.Entities.BrokerConnection", b =>
+            modelBuilder.Entity("Senswave.DataSources.Domain.BrokerConnections.Entities.BrokerConnection", b =>
                 {
-                    b.OwnsOne("Senswave.DataSource.Domain.Connections.ValueObjects.BrokerCredentials", "BrokerCredentials", b1 =>
+                    b.OwnsOne("Senswave.DataSources.Domain.BrokerConnections.ValueObjects.BrokerCredentials", "BrokerCredentials", b1 =>
                         {
                             b1.Property<Guid>("BrokerConnectionId")
                                 .HasColumnType("uuid");
@@ -75,7 +75,7 @@ namespace Senswave.DataSource.Domain.Migrations
                                 .HasForeignKey("BrokerConnectionId");
                         });
 
-                    b.OwnsOne("Senswave.DataSource.Domain.Connections.ValueObjects.BrokerInfo", "BrokerInfo", b1 =>
+                    b.OwnsOne("Senswave.DataSources.Domain.BrokerConnections.ValueObjects.BrokerInfo", "BrokerInfo", b1 =>
                         {
                             b1.Property<Guid>("BrokerConnectionId")
                                 .HasColumnType("uuid");

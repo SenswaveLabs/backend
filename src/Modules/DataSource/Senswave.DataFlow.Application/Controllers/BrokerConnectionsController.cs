@@ -10,12 +10,12 @@ using Senswave.Shared.Extensions;
 
 namespace Senswave.DataSources.Application.Controllers;
 
-[Controller]
-[Route("api/datasource")]
+[ApiController]
+[Route("api/datasources/brokers")]
 [Authorize(AuthenticationSchemes = "Identity.Bearer")]
-public class ConnectionsController(IMediator mediator, IRequestContext context)
+public class BrokerConnectionsController(IMediator mediator, IRequestContext context)
 {
-    [HttpGet("brokerconnections")]
+    [HttpGet("connections")]
     [ProducesResponseType(typeof(IEnumerable<BrokerConnectionListItemDto>), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
@@ -38,5 +38,27 @@ public class ConnectionsController(IMediator mediator, IRequestContext context)
             .Select(x => x.ToListItemDto());
 
         return Results.Ok(data);
+    }
+
+    [HttpPost("connections")]
+    [ProducesResponseType(typeof(BrokerConnectionCreatedDto), 200)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    [ProducesResponseType(typeof(ProblemDetails), 409)]
+    public async Task<IResult> PostDataSources([FromBody] PostBrokerConnectionDto request)
+    {
+        var command = request.ToCommand(context.UserId);
+
+        var result = await mediator.Send(command);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+
+        var response = new BrokerConnectionCreatedDto
+        {
+            Id = result.Data.Id
+        };
+
+        return Results.Created($"/{result.Data.Id}", response);
     }
 }

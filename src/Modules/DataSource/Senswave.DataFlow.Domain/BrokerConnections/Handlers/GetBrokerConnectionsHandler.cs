@@ -8,7 +8,7 @@ using Senswave.Shared.Resulting;
 
 namespace Senswave.DataSources.Domain.BrokerConnections.Handlers;
 
-public class GetBrokerConnectionsHandler(DataSourceContext dataContext) : IResultHandler<GetBrokerConnectionsQuery, IEnumerable<BrokerConnection>>
+public class GetBrokerConnectionsHandler(DataSourceContext dataContext) : IQueryHandler<GetBrokerConnectionsQuery, IEnumerable<BrokerConnection>>
 {
     public async Task<IResult<IEnumerable<BrokerConnection>>> Handle(GetBrokerConnectionsQuery request, CancellationToken cancellationToken)
     {

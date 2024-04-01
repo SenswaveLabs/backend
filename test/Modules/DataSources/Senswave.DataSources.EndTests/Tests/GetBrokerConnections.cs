@@ -5,15 +5,19 @@ using Xunit;
 
 namespace Senswave.DataSources.EndTests.Tests;
 
+[Collection("Sequential")]
 public class GetBrokerConnections(TestApiFactory factory) : BaseEndToEndTest(factory)
 {
+    private const string _basePath = "api/datasources/brokers";
+
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        
+        var client = factory.CreateClient();
+
         // Act
-        var response = await _client.GetAsync("/api/datasource/brokerconnections");
+        var response = await client.GetAsync($"{_basePath}/connections");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -23,10 +27,11 @@ public class GetBrokerConnections(TestApiFactory factory) : BaseEndToEndTest(fac
     public async Task GetBrokerConnection()
     {
         // Arrange
-        await AuthorizeClient();
+        var client = factory.CreateClient();
+        await AuthorizeClientAsAdmin(client);
 
         // Act
-        var response = await _client.GetAsync("/api/datasource/brokerconnections");
+        var response = await client.GetAsync($"{_basePath}/connections");
         var responseContent = await response.Content.ReadAsStringAsync();
         var brokerConnections = JsonSerializer.Deserialize<IList<object>>(responseContent) ?? [];
         // Assert
@@ -39,10 +44,11 @@ public class GetBrokerConnections(TestApiFactory factory) : BaseEndToEndTest(fac
     public async Task FailsToGetSecondPage()
     {
         // Arrange
-        await AuthorizeClient();
+        var client = factory.CreateClient();
+        await AuthorizeClientAsAdmin(client);
 
         // Act
-        var response = await _client.GetAsync("/api/datasource/brokerconnections?page=2");
+        var response = await client.GetAsync($"{_basePath}/connections?page=2");
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

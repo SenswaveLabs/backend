@@ -17,8 +17,8 @@ public class DataSourcesSeed(UserManager<User> userManager,
     {
         Name = "Seed Connection",
         Description = "This is a seed connection",
-        CreatedAt = DateTime.UtcNow,
-        UpdatedAt = DateTime.UtcNow,
+        CreatedAtUtc = DateTime.UtcNow,
+        UpdatedAtUtc = DateTime.UtcNow,
         BrokerCredentials = new BrokerCredentials
         {
             Username = "Seed",

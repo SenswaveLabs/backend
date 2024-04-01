@@ -4,7 +4,7 @@ using Senswave.Shared.Resulting;
 
 namespace Senswave.Api.Feature.Ping.GetPing;
 
-public class GetPingHandler(ILogger<GetPingHandler> logger) : IResultHandler<GetPingQuery, GetPingResponse>
+public class GetPingHandler(ILogger<GetPingHandler> logger) : IQueryHandler<GetPingQuery, GetPingResponse>
 {
     public async Task<IResult<GetPingResponse>> Handle(GetPingQuery request, CancellationToken cancellationToken)
     {

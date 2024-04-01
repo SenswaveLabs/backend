@@ -8,16 +8,14 @@ namespace Senswave.TestInfrastructure;
 
 public class BaseEndToEndTest : IClassFixture<TestApiFactory>
 {
-    protected readonly HttpClient _client;
     protected readonly HttpMessageHandler _handler;
 
     protected BaseEndToEndTest(TestApiFactory factory)
     {
-        _client = factory.CreateClient();
         _handler = factory.Server.CreateHandler();
     }
 
-    protected async Task AuthorizeClient()
+    protected async Task AuthorizeClientAsAdmin(HttpClient client)
     {
         //Arrange
         var loginRequest = new
@@ -27,7 +25,7 @@ public class BaseEndToEndTest : IClassFixture<TestApiFactory>
         };
 
         //Act
-        var response = await _client.PostAsJsonAsync("/api/auth/login", loginRequest);
+        var response = await client.PostAsJsonAsync("/api/auth/login", loginRequest);
 
         //Assert
         Assert.True(response.IsSuccessStatusCode);
@@ -37,6 +35,6 @@ public class BaseEndToEndTest : IClassFixture<TestApiFactory>
 
         Assert.NotEmpty(token.AccessToken);
 
-        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.AccessToken);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.AccessToken);
     }
 }
