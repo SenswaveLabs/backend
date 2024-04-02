@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Shared\Senswave.Abstractions\Senswave.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\Shared\Senswave.Infrastructure\Senswave.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\Shared\Senswave.Shared\Senswave.Shared.csproj" />
+    <ProjectReference Include="..\..\DataSource\Senswave.DataSource.Shared\Senswave.DataSources.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

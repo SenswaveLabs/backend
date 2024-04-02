@@ -32,8 +32,8 @@ services:
       - 5432:5432
     healthcheck:
       test: ["CMD", "pg_isready", "-q", "-d", "${PostgreSql__Database}", "-U", "${PostgreSql__Username}"]
-      interval: 2s
-      timeout: 2s
+      interval: 10s
+      timeout: 10s
       retries: 15
   senswave.rabbitmq:
     image: rabbitmq:3-management
@@ -50,8 +50,8 @@ services:
       RABBITMQ_DEFAULT_PASS: ${MessageBus__Password}
     healthcheck:
       test: ["CMD", "rabbitmqctl", "status"]
-      interval: 2s
-      timeout: 2s
+      interval: 10s
+      timeout: 10s
       retries: 15
   
 volumes:

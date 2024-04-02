@@ -1,16 +1,19 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using MassTransit;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Handlers;
+using Senswave.Abstractions.Messaging;
 using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.Domain.BrokerConnections.Commands;
 using Senswave.DataSources.Domain.BrokerConnections.Entities;
 using Senswave.DataSources.Domain.BrokerConnections.Errors;
 using Senswave.DataSources.Domain.BrokerConnections.ValueObjects;
+using Senswave.DataSources.Shared.Events;
 using Senswave.Shared.Resulting;
 
 namespace Senswave.DataSources.Domain.BrokerConnections.Handlers;
 
-public class PostBrokerConnectionHandler(DataSourceContext context, ILogger<PostBrokerConnectionHandler> logger) : ICommandHandler<CreateBrokerConnectionCommand, BrokerConnection>
+public class PostBrokerConnectionHandler(IMessageBus bus, DataSourceContext context, ILogger<PostBrokerConnectionHandler> logger) : ICommandHandler<CreateBrokerConnectionCommand, BrokerConnection>
 {
     public async Task<IResult<BrokerConnection>> Handle(CreateBrokerConnectionCommand request, CancellationToken cancellationToken)
     {
@@ -51,9 +54,18 @@ public class PostBrokerConnectionHandler(DataSourceContext context, ILogger<Post
 
         await context.BrokerConnections.AddAsync(brokerConnection, cancellationToken);
 
-        //TODO: Outbox
-
         await context.SaveChangesAsync(cancellationToken);
+
+        await bus.Publish(new BrokerConnectionCreatedEvent
+        {
+            Id = brokerConnection.Id,
+            Username = brokerConnection.BrokerCredentials.Username,
+            Password = brokerConnection.BrokerCredentials.Password,
+            Url = brokerConnection.BrokerInfo.Url,
+            ClientName = brokerConnection.BrokerInfo.ClientName,
+            Port = brokerConnection.BrokerInfo.Port,
+            Protocol = brokerConnection.BrokerInfo.Protocol
+        });
 
         logger.LogInformation("Broker sucessfully created: {BrokerConnectionId}", brokerConnection.Id);
 

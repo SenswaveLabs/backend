@@ -23,6 +23,8 @@ public class TestApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             ReplacePostgreSqlOptions(services);
             ReplaceRabbitMqBus(services);
         });
+
+        Environment.SetEnvironmentVariable("Seed__Enabled", "true");
     }
 
     private static void ReplaceRabbitMqBus(IServiceCollection services)

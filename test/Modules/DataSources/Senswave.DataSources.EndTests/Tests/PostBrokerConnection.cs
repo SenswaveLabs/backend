@@ -1,4 +1,7 @@
-﻿using Senswave.DataSources.EndTests.Models;
+﻿using MassTransit.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Senswave.DataSources.EndTests.Models;
+using Senswave.DataSources.Shared.Events;
 using Senswave.TestInfrastructure;
 using Senswave.TestInfrastructure.Extensions;
 using System.Net;
@@ -126,5 +129,35 @@ public class PostBrokerConnection(TestApiFactory factory) : BaseEndToEndTest(fac
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task BrokerConnectionCreatedEventFired()
+    {
+        // Arrange
+        var client = factory.CreateClient();
+        await AuthorizeClientAsAdmin(client);
+        var request = new PostBrokerRequest()
+        {
+            Name="Seed Connection 3",
+            Description="Seed Connection",
+            Username="Seed",
+            Password="Seed123!",
+            Url="test",
+            ClientName="Seed Connection",
+            Port=1884,
+            Protocol="tls"
+        }.Serialize();
+        var harness = factory.Services.GetRequiredService<ITestHarness>();
+        harness.TestTimeout = TimeSpan.FromSeconds(1);
+
+        // Act
+        var response = await client.PostAsync(_basePath, request);
+
+        var status = await harness.Published.Any<BrokerConnectionCreatedEvent>();
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.True(status);
     }
 }
