@@ -7,16 +7,8 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<None Remove="Consumers\ro1utemr.w3e~" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<Folder Include="Models\" />
-		<Folder Include="Services\" />
-	</ItemGroup>
-
-	<ItemGroup>
 		<PackageReference Include="MassTransit" Version="8.2.0" />
+		<PackageReference Include="MQTTnet" Version="4.3.3.952" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -24,6 +16,14 @@
 		<ProjectReference Include="..\..\..\Shared\Senswave.Infrastructure\Senswave.Infrastructure.csproj" />
 		<ProjectReference Include="..\..\..\Shared\Senswave.Shared\Senswave.Shared.csproj" />
 		<ProjectReference Include="..\..\DataSource\Senswave.DataSource.Shared\Senswave.DataSources.Shared.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="DataSourceClients\Models\" />
+	  <Folder Include="DataSourceClients\Services\" />
+	  <Folder Include="Subscribtions\Handlers\" />
+	  <Folder Include="Subscribtions\Validators\" />
+	  <Folder Include="Subscribtions\Queries\" />
 	</ItemGroup>
 
 </Project>

@@ -11,6 +11,13 @@
     <ProjectReference Include="..\..\..\Shared\Senswave.Infrastructure\Senswave.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\Shared\Senswave.Shared\Senswave.Shared.csproj" />
     <ProjectReference Include="..\..\DataSource\Senswave.DataSource.Shared\Senswave.DataSources.Shared.csproj" />
+    <ProjectReference Include="..\Senswave.DatFlow.Application\Senswave.DataFlow.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Controllers\" />
+    <Folder Include="Contracts\" />
+    <Folder Include="Hubs\" />
   </ItemGroup>
 
 </Project>

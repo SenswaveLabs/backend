@@ -91,6 +91,8 @@ public static class InfrastructureModule
                     host.Username(options.Username);
                     host.Password(options.Password);
                 });
+
+                config.ConfigureEndpoints(context);
             });
         });
         services.AddTransient<IMessageBus, MessageBus>();

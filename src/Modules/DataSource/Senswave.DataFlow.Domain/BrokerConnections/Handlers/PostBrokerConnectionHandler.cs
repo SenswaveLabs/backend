@@ -1,5 +1,4 @@
-﻿using MassTransit;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Handlers;
 using Senswave.Abstractions.Messaging;
@@ -18,13 +17,13 @@ public class PostBrokerConnectionHandler(IMessageBus bus, DataSourceContext cont
     public async Task<IResult<BrokerConnection>> Handle(CreateBrokerConnectionCommand request, CancellationToken cancellationToken)
     {
         var nameExists = await context.BrokerConnections
-            .AnyAsync(x => x.Name == request.Name, cancellationToken);
+            .AnyAsync(x => x.Name == request.Name && x.OwnerId == request.UserId, cancellationToken);
 
         if (nameExists)
             return Result<BrokerConnection>.Failure([PostBrokerConnectionErrors.NameAlreadyUsed]);
         
         var brokerExists = await context.BrokerConnections
-            .AnyAsync(x => x.BrokerInfo.Url == request.Url && x.BrokerInfo.Port == request.Port, cancellationToken);
+            .AnyAsync(x => x.BrokerInfo.Url == request.Url && x.BrokerInfo.Port == request.Port && x.OwnerId == request.UserId, cancellationToken);
 
         if (brokerExists)
             return Result<BrokerConnection>.Failure([PostBrokerConnectionErrors.BrokerAlreadyUsed]);
@@ -56,7 +55,7 @@ public class PostBrokerConnectionHandler(IMessageBus bus, DataSourceContext cont
 
         await context.SaveChangesAsync(cancellationToken);
 
-        await bus.Publish(new BrokerConnectionCreatedEvent
+        await bus.Publish(new BrokerCreatedEvent
         {
             Id = brokerConnection.Id,
             Username = brokerConnection.BrokerCredentials.Username,
@@ -64,8 +63,9 @@ public class PostBrokerConnectionHandler(IMessageBus bus, DataSourceContext cont
             Url = brokerConnection.BrokerInfo.Url,
             ClientName = brokerConnection.BrokerInfo.ClientName,
             Port = brokerConnection.BrokerInfo.Port,
-            Protocol = brokerConnection.BrokerInfo.Protocol
-        });
+            Protocol = brokerConnection.BrokerInfo.Protocol,
+            CreatedAtUtc = brokerConnection.CreatedAtUtc
+        }, cancellationToken);
 
         logger.LogInformation("Broker sucessfully created: {BrokerConnectionId}", brokerConnection.Id);
 

@@ -154,7 +154,7 @@ public class PostBrokerConnection(TestApiFactory factory) : BaseEndToEndTest(fac
         // Act
         var response = await client.PostAsync(_basePath, request);
 
-        var status = await harness.Published.Any<BrokerConnectionCreatedEvent>();
+        var status = await harness.Published.Any<BrokerCreatedEvent>();
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
