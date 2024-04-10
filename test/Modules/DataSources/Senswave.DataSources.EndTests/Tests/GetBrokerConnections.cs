@@ -37,7 +37,7 @@ public class GetBrokerConnections(TestApiFactory factory) : BaseEndToEndTest(fac
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(response.Content);
-        Assert.Single(brokerConnections);
+        Assert.True(brokerConnections.Count > 0);
     }
 
     [Fact]

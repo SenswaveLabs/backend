@@ -10,14 +10,14 @@
         "MessageBus__Username": "guest",
         "MessageBus__Password": "guest",
         "PostgreSql__Host": "localhost",
-        "PostgreSql__Port": "5432",
+        "PostgreSql__Port": "5433",
         "PostgreSql__Database": "senswave",
         "PostgreSql__Username": "postgres",
         "PostgreSql__Password": "postgres",
         "Seed__Enabled": "true"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "https://localhost:7070;http://localhost:7071"
+      "applicationUrl": "https://localhost:8080;http://localhost:8081"
     },
     "https no seed": {
       "commandName": "Project",
@@ -29,14 +29,14 @@
         "MessageBus__Username": "guest",
         "MessageBus__Password": "guest",
         "PostgreSql__Host": "localhost",
-        "PostgreSql__Port": "5432",
+        "PostgreSql__Port": "5433",
         "PostgreSql__Database": "senswave",
         "PostgreSql__Username": "postgres",
         "PostgreSql__Password": "postgres",
         "Seed__Enabled": "false"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "https://localhost:7070;http://localhost:7071"
+      "applicationUrl": "https://localhost:8080;http://localhost:8081"
     },
     "Docker": {
       "commandName": "Docker",

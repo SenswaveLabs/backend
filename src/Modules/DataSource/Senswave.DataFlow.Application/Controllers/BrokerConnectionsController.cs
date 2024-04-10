@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Senswave.Abstractions.Contexts;
 using Senswave.DataSources.Application.Contracts;
 using Senswave.DataSources.Application.Extensions;
+using Senswave.DataSources.Domain.BrokerConnections.Commands;
 using Senswave.DataSources.Domain.BrokerConnections.Queries;
 using Senswave.Shared.Extensions;
 
@@ -60,5 +61,29 @@ public class BrokerConnectionsController(IMediator mediator, IRequestContext con
         };
 
         return Results.Created($"/{result.Data.Id}", response);
+    }
+
+    [HttpDelete("connections/{brokerId}")]
+    [ProducesResponseType(typeof(BrokerConnectionDeletedDto), 200)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)] // Not Found in the database
+    public async Task<IResult> DeleteDataSource([FromRoute] Guid brokerId)
+    {
+        // Insert brokerId to command
+        var command = new DeleteBrokerConnectionCommand
+        {
+            Id = brokerId,
+            UserId = context.UserId
+        };
+        
+        var result = await mediator.Send(command);
+
+        if (result.IsFailure)
+        {
+            return result.ToResultsDetails();
+        }
+        
+        var response = new BrokerConnectionDeletedDto{Id = brokerId};
+
+        return Results.Ok(response);
     }
 }
