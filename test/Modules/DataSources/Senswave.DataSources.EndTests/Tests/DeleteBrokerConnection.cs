@@ -1,7 +1,6 @@
 ﻿using System.Net;
-using System.Text.Json;
 using Newtonsoft.Json;
-using Senswave.DataSources.Application.Contracts;
+using Senswave.DataSources.Api.Contracts;
 using Senswave.DataSources.EndTests.Models;
 using Senswave.TestInfrastructure;
 using Senswave.TestInfrastructure.Extensions;
@@ -76,7 +75,7 @@ public class DeleteBrokerConnection(TestApiFactory factory) : BaseEndToEndTest(f
     {
         var client = factory.CreateClient();
         await AuthorizeClientAsAdmin(client);
-        Random random = new Random();
+        Random random = new();
         String placeholder = Guid.NewGuid().ToString();
         
         var request = new PostBrokerRequest()

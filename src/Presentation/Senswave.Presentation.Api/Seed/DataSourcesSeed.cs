@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Senswave.DataSources.Domain;
-using Senswave.DataSources.Domain.BrokerConnections.Entities;
-using Senswave.DataSources.Domain.BrokerConnections.ValueObjects;
+using Senswave.DataSources.Domain.Brokers.Entities;
+using Senswave.DataSources.Domain.Brokers.ValueObjects;
 using Senswave.Users.Domain.Entity;
 
 namespace Senswave.Api.Seed;
@@ -13,7 +13,7 @@ public class DataSourcesSeed(UserManager<User> userManager,
 {
     public int Order => 1;
 
-    private static BrokerConnection ConnectionSeed => new()
+    private static Broker ConnectionSeed => new()
     {
         Name = "Seed Connection",
         Description = "This is a seed connection",

@@ -18,9 +18,9 @@
   <ItemGroup>
     <PackageReference Include="FluentValidation" Version="11.9.0" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="11.9.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.3" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="8.0.3" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.3">
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.4" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="8.0.4" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.4">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
@@ -32,9 +32,10 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Modules\DataFlow\Senswave.DataFlow.Application\Senswave.DataFlow.Application.csproj" />
     <ProjectReference Include="..\..\Modules\DataFlow\Senswave.DatFlow.Application\Senswave.DataFlow.Domain.csproj" />
-    <ProjectReference Include="..\..\Modules\DataSource\Senswave.DataFlow.Application\Senswave.DataSources.Application.csproj" />
-    <ProjectReference Include="..\..\Modules\DataSource\Senswave.DataFlow.Domain\Senswave.DataSources.Domain.csproj" />
-    <ProjectReference Include="..\..\Modules\DataSource\Senswave.DataSource.Shared\Senswave.DataSources.Shared.csproj" />
+    <ProjectReference Include="..\..\Modules\DataSource\Senswave.DataSources.Api\Senswave.DataSources.Api.csproj" />
+    <ProjectReference Include="..\..\Modules\DataSource\Senswave.DataSources.Application\Senswave.DataSources.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\DataSource\Senswave.DataSources.Domain\Senswave.DataSources.Domain.csproj" />
+    <ProjectReference Include="..\..\Modules\DataSource\Senswave.DataSources.Infrastructure\Senswave.DataSources.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\Homes\Senswave.Homes.Application\Senswave.Homes.Application.csproj" />
     <ProjectReference Include="..\..\Modules\Homes\Senswave.Homes.Domain\Senswave.Homes.Domain.csproj" />
     <ProjectReference Include="..\..\Modules\Homes\Senswave.Homes.Infrastructure\Senswave.Homes.Infrastructure.csproj" />

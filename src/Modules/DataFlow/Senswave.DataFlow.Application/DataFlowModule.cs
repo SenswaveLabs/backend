@@ -13,7 +13,7 @@ public class DataFlowModule : IModule
 
     public void Register(IServiceCollection services, IConfiguration configuration)
     {
-        services.RegisterConsumer<BrokerConnectionCreatedConsumer>();
+        //services.RegisterConsumer<BrokerConnectionCreatedConsumer>();
 
         services.AddSignalR();
     }
