@@ -6,4 +6,17 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Shared\Senswave.Abstractions\Senswave.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\Shared\Senswave.Infrastructure\Senswave.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Homes\Commands\" />
+    <Folder Include="Homes\Errors\" />
+    <Folder Include="Homes\Handlers\" />
+    <Folder Include="Homes\Queries\" />
+    <Folder Include="Homes\Validators\" />
+  </ItemGroup>
+
 </Project>
