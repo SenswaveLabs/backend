@@ -1,3 +1,4 @@
+using MediatR;
 using Senswave.Api.Seed;
 using Senswave.Infrastructure.Persistence;
 using Serilog;
@@ -17,9 +18,18 @@ public class Program
         using var scope = app.Services.CreateScope();
 
         var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
-
         await databaseContextInitializer.Initialize(CancellationToken.None);
 
+        var z = scope.ServiceProvider.GetServices<INotificationHandler<INotification>>();
+        var x = scope.ServiceProvider.GetServices<IRequestHandler<IRequest>>();
+
+        await SeedDatabase(scope);
+
+        await app.RunAsync();
+    }
+
+    private static async Task SeedDatabase(IServiceScope scope)
+    {
         var seeds = scope.ServiceProvider
             .GetServices<IDatabaseSeed>()
             .OrderBy(x => x.Order);
@@ -28,7 +38,5 @@ public class Program
         {
             await seed.Seed();
         }
-
-        await app.RunAsync();
     }
 }

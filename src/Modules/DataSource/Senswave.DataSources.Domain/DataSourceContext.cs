@@ -8,7 +8,7 @@ namespace Senswave.DataSources.Domain;
 
 public class DataSourceContext(IOptions<PostgreSqlOptions> options) : DbContext(options.GetPostgresOptions<DataSourceContext>())
 {
-    public DbSet<Broker> BrokerConnections { get; set; }
+    public DbSet<Broker> Brokers { get; set; }
     public DbSet<Subscribtion> Subscribtions { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

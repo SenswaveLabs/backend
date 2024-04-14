@@ -44,8 +44,7 @@ public class PostBrokerConnection(TestApiFactory factory) : BaseEndToEndTest(fac
             Port=1883,
             Protocol="tls"
             
-        }
-            .Serialize();
+        }.Serialize();
 
         // Act
         var response = await client.PostAsync(_basePath, request);
@@ -74,6 +73,7 @@ public class PostBrokerConnection(TestApiFactory factory) : BaseEndToEndTest(fac
 
         // Act
         var response = await client.PostAsync(_basePath, request);
+        response = await client.PostAsync(_basePath, request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
@@ -112,11 +112,11 @@ public class PostBrokerConnection(TestApiFactory factory) : BaseEndToEndTest(fac
         await AuthorizeClientAsAdmin(client);
         var request = new PostBrokerRequest()
         {
-            Name="Seed Connection 2",
+            Name="TEST Seed Connection 2",
             Description="Seed Connection",
             Username="Seed",
             Password="Seed123!",
-            Url="test",
+            Url="testtest",
             ClientName="Seed Connection",
             Port=1883,
             Protocol="tls"

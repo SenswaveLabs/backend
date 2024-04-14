@@ -1,8 +1,9 @@
 ﻿using Senswave.Abstractions.Commands;
+using Senswave.DataSources.Domain.Brokers.Entities;
 
 namespace Senswave.DataSources.Application.Brokers.Commands;
 
-public class CreateBrokerConnectionCommand : ICommand<Domain.Brokers.Entities.Broker>
+public class CreateBrokerConnectionCommand : ICommand<Broker>
 {
     public string UserId { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;

@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.Abstractions.Persistence;
+using Senswave.Abstractions.Initialization;
 
 namespace Senswave.Infrastructure.Persistence;
 
@@ -26,7 +26,7 @@ public class DatabaseContextInitializer(IServiceProvider serviceProvider, ILogge
         }
 
         var initializers = scope.ServiceProvider
-            .GetServices<IInitializer>()
+            .GetServices<IDatabaseInitializer>()
             .ToList();
 
         foreach (var initializer in initializers)

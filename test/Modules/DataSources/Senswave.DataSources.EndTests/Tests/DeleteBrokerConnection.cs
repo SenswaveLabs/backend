@@ -24,7 +24,7 @@ public class DeleteBrokerConnection(TestApiFactory factory) : BaseEndToEndTest(f
         
         var response = await client.GetAsync(_basePath);
         var content = await response.Content.ReadAsStringAsync();
-        IEnumerable<BrokerConnectionListItemDto> broker = JsonConvert.DeserializeObject<IEnumerable<BrokerConnectionListItemDto>>(content);        
+        IEnumerable<BrokerConnectionListItemDto> broker = JsonConvert.DeserializeObject<IEnumerable<BrokerConnectionListItemDto>>(content) ?? [];        
         
         // Assume that there is one added broker (this one added above)
         var id = broker.First().Id;

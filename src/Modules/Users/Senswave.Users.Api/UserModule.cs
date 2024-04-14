@@ -6,9 +6,9 @@ using Senswave.Users.Domain;
 using Senswave.Users.Domain.Entity;
 using Senswave.Infrastructure.Extensions;
 using Microsoft.AspNetCore.Routing;
-using Senswave.Abstractions.Persistence;
 using Senswave.Users.Domain.ValueObjects;
 using Microsoft.Extensions.Configuration;
+using Senswave.Abstractions.Initialization;
 
 namespace Senswave.Users.Application;
 
@@ -68,7 +68,7 @@ public class UserModule : IModule
             .AddApiEndpoints()
             .AddDefaultTokenProviders();
 
-        services.AddTransient<IInitializer, RoleInitializer>();
+        services.AddTransient<IDatabaseInitializer, RoleInitializer>();
     }
 
     public void Use(IApplicationBuilder app)

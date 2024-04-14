@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Persistence;
+using Senswave.Abstractions.Initialization;
 using Senswave.Users.Domain.ValueObjects;
 
 namespace Senswave.Users.Domain;
@@ -8,7 +8,7 @@ namespace Senswave.Users.Domain;
 public class RoleInitializer(UserContext dbContext, 
     RoleManager<IdentityRole> roleManager,
     ILogger<RoleInitializer> logger) 
-    : IInitializer
+    : IDatabaseInitializer
 {
     public async Task Initialize()
     {
