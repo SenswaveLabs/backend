@@ -1,5 +1,6 @@
 ﻿using MassTransit.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Senswave.DataSources.Domain.Brokers.Services;
 using Senswave.TestInfrastructure;
 using Senswave.TestInfrastructure.Extensions;
 using System.Net;
@@ -8,15 +9,32 @@ using Xunit;
 namespace Senswave.DataSources.EndTests.BrokerTests.PostBroker;
 
 [Collection("Sequential")]
-public class PostBrokerConnection(TestApiFactory factory) : BaseEndToEndTest(factory)
+public class PostBroker(TestApiFactory factory) : BaseBrokerTest(factory)
 {
     private const string _basePath = "api/datasources/brokers/connections";
+
+    [Fact]
+    public async Task PostBrokerCreatesConnection()
+    {
+        // Arrange
+        var client = Factory.CreateClient();
+        await AuthorizeClientAsAdmin(client);
+        var connectionService = Factory.Services.GetService<IBrokerConnectionService>();
+
+        // Act
+        var id = await CreateBroker();
+
+        var service = connectionService!.GetConnection(Guid.Parse(id));
+
+        // Assert
+        Assert.True(service.IsSuccess);
+    }
 
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = factory.CreateClient();
+        var client = Factory.CreateClient();
 
         var request = new PostBrokerRequest()
             .Serialize();
@@ -32,7 +50,7 @@ public class PostBrokerConnection(TestApiFactory factory) : BaseEndToEndTest(fac
     public async Task IsValidationEnabled()
     {
         // Arrange
-        var client = factory.CreateClient();
+        var client = Factory.CreateClient();
         await AuthorizeClientAsAdmin(client);
         var request = new PostBrokerRequest()
         {
@@ -56,7 +74,7 @@ public class PostBrokerConnection(TestApiFactory factory) : BaseEndToEndTest(fac
     public async Task NameAlreadyUsed()
     {
         // Arrange
-        var client = factory.CreateClient();
+        var client = Factory.CreateClient();
         await AuthorizeClientAsAdmin(client);
         var request = new PostBrokerRequest()
         {
@@ -82,7 +100,7 @@ public class PostBrokerConnection(TestApiFactory factory) : BaseEndToEndTest(fac
     public async Task UrlAndPortAlreadyUsed()
     {
         // Arrange
-        var client = factory.CreateClient();
+        var client = Factory.CreateClient();
         await AuthorizeClientAsAdmin(client);
         var request = new PostBrokerRequest()
         {
@@ -104,10 +122,10 @@ public class PostBrokerConnection(TestApiFactory factory) : BaseEndToEndTest(fac
     }
 
     [Fact]
-    public async Task AbleToAddBrokerConnection()
+    public async Task AbleToAddBroker()
     {
         // Arrange
-        var client = factory.CreateClient();
+        var client = Factory.CreateClient();
         await AuthorizeClientAsAdmin(client);
         var request = new PostBrokerRequest()
         {
@@ -126,35 +144,5 @@ public class PostBrokerConnection(TestApiFactory factory) : BaseEndToEndTest(fac
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task BrokerConnectionCreatedEventFired()
-    {
-        // Arrange
-        var client = factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
-        var request = new PostBrokerRequest()
-        {
-            Name = "Seed Connection 3",
-            Description = "Seed Connection",
-            Username = "Seed",
-            Password = "Seed123!",
-            Url = "test",
-            ClientName = "Seed Connection",
-            Port = 1884,
-            Protocol = "tls"
-        }.Serialize();
-        var harness = factory.Services.GetRequiredService<ITestHarness>();
-        harness.TestTimeout = TimeSpan.FromSeconds(1);
-
-        // Act
-        var response = await client.PostAsync(_basePath, request);
-
-        //var status = await harness.Published.Any<BrokerCreatedEvent>();
-
-        // Assert
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        //Assert.True(status);
     }
 }

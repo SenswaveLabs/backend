@@ -33,7 +33,7 @@ internal sealed class ValidationBehaviour<TRequest, TResponse>(
         {
             logger.LogError("Request path: {@RequestPath}. Request Id: {RequestId}. Validation failed with errors: {@errors}.", errors);
 
-            if (typeof(TResponse) == typeof(Result))
+            if (typeof(TResponse) == typeof(Result) || typeof(TResponse) == typeof(IResult))
                 return (Result.Failure(errors) as TResponse)!;
 
             var result = typeof(Result<>)!

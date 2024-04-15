@@ -15,7 +15,7 @@ public class PostBrokerConnectionValidator : AbstractValidator<CreateBrokerConne
 
         RuleFor(x => x.Url)
             .NotEmpty()
-            .Must(IsValidUrl)
+            .Must(x => Uri.IsWellFormedUriString(x, UriKind.RelativeOrAbsolute))
             .MaximumLength(300);
 
         RuleFor(x => x.ClientName)
@@ -23,7 +23,7 @@ public class PostBrokerConnectionValidator : AbstractValidator<CreateBrokerConne
             .Length(3, 30);
 
         RuleFor(x => x.Port)
-            .GreaterThan((short)0);
+            .GreaterThan(0);
 
         RuleFor(x => x.Protocol)
             .NotEmpty()
@@ -36,10 +36,5 @@ public class PostBrokerConnectionValidator : AbstractValidator<CreateBrokerConne
         RuleFor(x => x.Password)
             .NotEmpty()
             .Length(3, 30);
-    }
-
-    private bool IsValidUrl(string url)
-    {
-        return Uri.IsWellFormedUriString(url, UriKind.RelativeOrAbsolute);
     }
 }

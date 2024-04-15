@@ -14,7 +14,7 @@ public class GetBrokers(TestApiFactory factory) : BaseEndToEndTest(factory)
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = factory.CreateClient();
+        var client = Factory.CreateClient();
 
         // Act
         var response = await client.GetAsync($"{_basePath}/connections");
@@ -27,7 +27,7 @@ public class GetBrokers(TestApiFactory factory) : BaseEndToEndTest(factory)
     public async Task GetBrokerConnection()
     {
         // Arrange
-        var client = factory.CreateClient();
+        var client = Factory.CreateClient();
         await AuthorizeClientAsAdmin(client);
 
         // Act
@@ -44,11 +44,11 @@ public class GetBrokers(TestApiFactory factory) : BaseEndToEndTest(factory)
     public async Task FailsToGetSecondPage()
     {
         // Arrange
-        var client = factory.CreateClient();
+        var client = Factory.CreateClient();
         await AuthorizeClientAsAdmin(client);
 
         // Act
-        var response = await client.GetAsync($"{_basePath}/connections?page=2");
+        var response = await client.GetAsync($"{_basePath}/connections?size=300&page=2");
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

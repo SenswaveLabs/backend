@@ -1,16 +1,16 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Handlers;
-using Senswave.Abstractions.Messaging;
 using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.Domain;
 using Senswave.DataSources.Domain.Brokers.Entities;
+using Senswave.DataSources.Domain.Brokers.Services;
 using Senswave.DataSources.Domain.Brokers.ValueObjects;
 using Senswave.Shared.Resulting;
 
 namespace Senswave.DataSources.Application.Brokers.Features.PostBroker;
 
-public class PostBrokerConnectionHandler(DataSourceContext context, ILogger<PostBrokerConnectionHandler> logger) : ICommandHandler<CreateBrokerConnectionCommand, Broker>
+public class PostBrokerConnectionHandler(DataSourceContext context, IBrokerConnectionService brokerConnectionService, ILogger<PostBrokerConnectionHandler> logger) : ICommandHandler<CreateBrokerConnectionCommand, Broker>
 {
     public async Task<IResult<Broker>> Handle(CreateBrokerConnectionCommand request, CancellationToken cancellationToken)
     {
@@ -26,7 +26,7 @@ public class PostBrokerConnectionHandler(DataSourceContext context, ILogger<Post
         if (brokerExists)
             return Result<Broker>.Failure([PostBrokerConnectionErrors.BrokerAlreadyUsed]);
 
-        var brokerConnection = new Broker
+        var broker = new Broker
         {
 
             OwnerId = request.UserId,
@@ -49,12 +49,14 @@ public class PostBrokerConnectionHandler(DataSourceContext context, ILogger<Post
             UpdatedAtUtc = DateTime.UtcNow
         };
 
-        await context.Brokers.AddAsync(brokerConnection, cancellationToken);
+        await context.Brokers.AddAsync(broker, cancellationToken);
 
         await context.SaveChangesAsync(cancellationToken);
 
-        logger.LogInformation("Broker sucessfully created: {BrokerConnectionId}", brokerConnection.Id);
+        logger.LogInformation("Broker sucessfully created: {BrokerConnectionId}", broker.Id);
 
-        return Result<Broker>.Success(brokerConnection);
+        await brokerConnectionService.CreateConnection(broker);
+
+        return Result<Broker>.Success(broker);
     }
 }

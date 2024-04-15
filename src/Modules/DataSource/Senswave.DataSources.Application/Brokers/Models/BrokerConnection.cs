@@ -14,6 +14,8 @@ namespace Senswave.DataSources.Application.Brokers.Models;
 
 public class BrokerConnection(Guid id, IMediator mediator, IManagedMqttClient mqttClient, ILogger<BrokerConnection> logger) : IBrokerConnection
 {
+    public IManagedMqttClient MqttClient => mqttClient;
+
     public bool IsWorking { get; private set; }
 
     private readonly Dictionary<Guid, string> _subscribtions = [];
@@ -46,7 +48,7 @@ public class BrokerConnection(Guid id, IMediator mediator, IManagedMqttClient mq
         var mqttOptions = mqttOptionsBuilder.Build();
 
         var options = new ManagedMqttClientOptionsBuilder()
-            .WithAutoReconnectDelay(TimeSpan.FromSeconds(5))
+            .WithAutoReconnectDelay(TimeSpan.FromSeconds(15))
             .WithClientOptions(mqttOptions)
             .Build();
 

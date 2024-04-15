@@ -11,20 +11,25 @@ public class BaseBrokerTest(TestApiFactory factory) : BaseEndToEndTest(factory)
 {
     private const string _basePostPath = "api/datasources/brokers/connections";
 
-    protected async Task<string> CreateBrokerForAdmin()
+    protected async Task<string> CreateBroker(bool forAdmin = true)
     {
         //Arrange
-        var client = factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
+        var client = Factory.CreateClient();
+
+        if (forAdmin)
+            await AuthorizeClientAsAdmin(client);
+        else
+            await AuthorizeClientAsUser(client);
+
         Random random = new();
         var placeholder = Guid.NewGuid().ToString();
 
         var request = new PostBrokerRequest()
         {
-            Name=placeholder.Substring(0,29),
+            Name=placeholder[..29],
             Description="Seed Connection",
             Username="Seed",
-            Password=placeholder.Substring(0, 29),
+            Password=placeholder[..29],
             Url=placeholder,
             ClientName="Seed Connection",
             Port= (short)random.Next(5000, 10000),

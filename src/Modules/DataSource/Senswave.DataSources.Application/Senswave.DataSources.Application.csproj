@@ -20,9 +20,4 @@
     <ProjectReference Include="..\Senswave.DataSources.Domain\Senswave.DataSources.Domain.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Brokers\Features\PatchBrokerCredentials\" />
-    <Folder Include="Brokers\Features\PatchBroker\" />
-  </ItemGroup>
-
 </Project>
