@@ -41,3 +41,24 @@ Solution is part of Senswave application.
 More Description will be added.
 
 Organized with clarity in mind, the solution is neatly divided into two primary folders: ```test``` and ```src```.
+
+### Running Containers
+
+In all cases swager should be available at: ```http://localhost:8080/swagger/index.html```
+
+#### Windows
+
+Run: ```docker compose up -d```
+
+#### MacOS
+
+Run: ```docker-compose -f docker-compose.mac.yml up -d```
+
+#### Development
+
+Run: ```docker compose up -d``` and stop Api container.
+Then using Rider or VS run https launchsetting.
+
+##### Certificates
+
+If certificates are missing run ```dotnent dev-certs https -t``` to generate certificates for localhost.
