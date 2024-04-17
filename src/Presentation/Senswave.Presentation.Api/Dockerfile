@@ -7,11 +7,9 @@ WORKDIR /app
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["src/Presentation/Senswave.Presentation.Api/Senswave.Api.csproj", "src/Presentation/Senswave.Presentation.Api/"]
-COPY ["src/Shared/Senswave.Abstractions/Senswave.Abstractions.csproj", "src/Shared/Senswave.Abstractions/"]
-COPY ["src/Shared/Senswave.Infrastructure/Senswave.Infrastructure.csproj", "src/Shared/Senswave.Infrastructure/"]
-COPY ["src/Shared/Senswave.Shared/Senswave.Shared.csproj", "src/Shared/Senswave.Shared/"]
+COPY ["src/", "src/"]
 RUN dotnet restore "./src/Presentation/Senswave.Presentation.Api/./Senswave.Api.csproj"
+
 COPY . .
 WORKDIR "/src/src/Presentation/Senswave.Presentation.Api"
 RUN dotnet build "./Senswave.Api.csproj" -c $BUILD_CONFIGURATION -o /app/build
