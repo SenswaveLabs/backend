@@ -6,7 +6,7 @@ namespace Senswave.Homes.Domain.Homes.Entities;
 public class Home: AuditableEntity
 {
     // User Id that creates and has fully access to Home
-    public Guid OwnerId { get; set; }
+    public string OwnerId { get; set; }
     
     // BrokerConnection id that handle house devices
     public Guid DefaultBrokerId { get; set; }

@@ -4,6 +4,7 @@ using System.Reflection;
 using Senswave.Infrastructure.Module;
 using Senswave.Infrastructure;
 using Senswave.Api.Seed;
+using Senswave.Api.Seed.Params;
 
 namespace Senswave.Api;
 
@@ -40,8 +41,13 @@ public class Startup
 
         if (_shoudSeedData)
         {
+            // Inject Params
+            services.AddSingleton<LocationParams>();
+            
             services.AddTransient<IDatabaseSeed, UsersSeed>();
             services.AddTransient<IDatabaseSeed, DataSourcesSeed>();
+            services.AddTransient<IDatabaseSeed, LocationSeed>();
+            services.AddTransient<IDatabaseSeed, HomeSeed>();
         }
 
         if (_isProduction)
