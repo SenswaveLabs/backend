@@ -8,15 +8,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\Shared\Senswave.Abstractions\Senswave.Abstractions.csproj" />
+    <ProjectReference Include="..\..\DataSource\Senswave.DataSources.Domain\Senswave.DataSources.Domain.csproj" />
     <ProjectReference Include="..\Senswave.Homes.Domain\Senswave.Homes.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="11.9.0" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Homes\Features\" />
   </ItemGroup>
 
 </Project>

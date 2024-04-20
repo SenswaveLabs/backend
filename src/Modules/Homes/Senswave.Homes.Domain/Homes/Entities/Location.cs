@@ -17,5 +17,6 @@ public class Location: AuditableEntity
     
     // Reference to Home (one - one relationship)
     public Home Home { get; set; }
+    public Guid HomeId { get; set; }
     
 }

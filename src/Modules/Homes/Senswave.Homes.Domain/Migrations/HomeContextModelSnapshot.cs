@@ -43,9 +43,6 @@ namespace Senswave.Homes.Domain.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<Guid>("LocationId")
-                        .HasColumnType("uuid");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -58,9 +55,6 @@ namespace Senswave.Homes.Domain.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("LocationId")
-                        .IsUnique();
 
                     b.ToTable("Homes", "Homes");
                 });
@@ -82,6 +76,9 @@ namespace Senswave.Homes.Domain.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid>("HomeId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("HouseNumber")
                         .IsRequired()
                         .HasColumnType("text");
@@ -95,22 +92,20 @@ namespace Senswave.Homes.Domain.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("HomeId")
+                        .IsUnique();
+
                     b.ToTable("Locations", "Homes");
-                });
-
-            modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.Home", b =>
-                {
-                    b.HasOne("Senswave.Homes.Domain.Homes.Entities.Location", "Location")
-                        .WithOne("Home")
-                        .HasForeignKey("Senswave.Homes.Domain.Homes.Entities.Home", "LocationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Location");
                 });
 
             modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.Location", b =>
                 {
+                    b.HasOne("Senswave.Homes.Domain.Homes.Entities.Home", "Home")
+                        .WithOne("Location")
+                        .HasForeignKey("Senswave.Homes.Domain.Homes.Entities.Location", "HomeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.OwnsOne("Senswave.Homes.Domain.Homes.ValueObjects.GeographicLocalisation", "GeographicLocalisation", b1 =>
                         {
                             b1.Property<Guid>("LocationId")
@@ -132,12 +127,13 @@ namespace Senswave.Homes.Domain.Migrations
 
                     b.Navigation("GeographicLocalisation")
                         .IsRequired();
+
+                    b.Navigation("Home");
                 });
 
-            modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.Location", b =>
+            modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.Home", b =>
                 {
-                    b.Navigation("Home")
-                        .IsRequired();
+                    b.Navigation("Location");
                 });
 #pragma warning restore 612, 618
         }

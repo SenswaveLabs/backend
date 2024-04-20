@@ -15,12 +15,11 @@ public class LocationSeed(HomeContext databaseContext,
 {
     
     
-    public int Order => 2;
+    public int Order => 3;
     
     
-    private static Location SeedLocation(String Country, String City, String Street, Guid id) => new Location()
+    private static Location SeedLocation(String Country, String City, String Street, Home home) => new Location()
     {
-        Id = id,
         Country = Country,
         City = City,
         Street = Street,
@@ -31,35 +30,35 @@ public class LocationSeed(HomeContext databaseContext,
         {
             Latitude = 75.1,
             Longitude = 89.2
-        }
+        },
+        HomeId = home.Id,
+        Home = home
+        
     };
     
     public async Task Seed()
     {
         logger.LogInformation("Seeding Locations...");
-        
-        foreach (var locationParam in locationParams.locationParams)
+
+        var homes = await databaseContext.Homes.ToListAsync();
+
+        int localisationId = -1;
+        foreach (var home in homes)
         {
-            // Check if location exists in db
+            localisationId++;
             var exists = await databaseContext.Locations
-                .AnyAsync(x => x.Id == locationParam.Item4);
+                .AnyAsync(l => l.HomeId == home.Id);
+            
+            if (exists) continue;
 
-            if (exists)
-            {
-                logger.LogInformation("Location " + locationParam.Item1 + "has already exists");
-                continue;
-            }
+            var length = locationParams.locationParams.Count;
+            var locationParam = locationParams.locationParams[localisationId % length];
+            var location = SeedLocation(locationParam.Item1, locationParam.Item2, locationParam.Item3, home);
             
-            Location location = SeedLocation(locationParam.Item1, 
-                                                    locationParam.Item2, 
-                                                    locationParam.Item3,
-                                                        locationParam.Item4);
-            
-            
-            await databaseContext.AddAsync(location);
+            await databaseContext.Locations.AddAsync(location);
+            await databaseContext.SaveChangesAsync();
         }
-
-        await databaseContext.SaveChangesAsync();
+        
         logger.LogInformation("Seeded Locations");
     }
     

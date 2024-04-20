@@ -9,21 +9,20 @@ namespace Senswave.Api.Seed;
 
 public class HomeSeed(UserManager<User> userManager, 
                         HomeContext databaseContext,
-                        ILogger<DataSourcesSeed> logger,
-                        LocationParams locationParams): IDatabaseSeed
+                        ILogger<DataSourcesSeed> logger): IDatabaseSeed
 {
-    public int Order => 3;
+    public int Order => 2;
+
+    public List<string> homesNames = new List<string> { "Dom Rodzinny", "Mieszkanie", "Akademik" };
     
     
-    
-    private Home SeedHome(Guid LocationId, String UserID) => new Home()
+    private Home SeedHome(String UserID, String homeName) => new Home()
     {
         CreatedAtUtc = DateTime.UtcNow,
-        Name = "My home",
+        Name = homeName,
         Description = "My home",
         Icon = "default-icon",
-        LocationId = LocationId,
-        OwnerId = UserID
+        OwnerId = UserID,
     };
     
     public async Task Seed()
@@ -32,29 +31,25 @@ public class HomeSeed(UserManager<User> userManager,
       
         var users = await userManager.Users.ToListAsync();
 
-        var guids = locationParams.locationParams.Select(x => x.Item4).ToList();
-        
-        var locations = await databaseContext.Locations
-            .Where(location => guids.Contains(location.Id)).ToListAsync();
-        
-        
-        int userIterator = 0;
-        foreach (var location in locations)
+        int homeNameId = -1;
+        foreach (var user in users)
         {
-            var user = users[userIterator % users.Count];
-            await SeedUserHome(user, location);
-            userIterator++;
+            // Everyone has got two homes
+            for (int i = 0; i < 2; i++)
+            {
+                homeNameId++;
+                await SeedUserHome(user, homesNames[homeNameId % homesNames.Count]);
+            }
         }
-        
     }
 
-    private async Task SeedUserHome(User user, Location location)
+    private async Task SeedUserHome(User user, String homeName)
     {
         if (!UsersSeed.SeededUserEmail.Any(x => x == user.Email))
             return;
 
         var homeExists = await databaseContext.Homes
-            .AnyAsync(x => user.Id == x.OwnerId && x.LocationId == location.Id);
+            .AnyAsync(home => home.Name == homeName);
 
         if (homeExists)
         {
@@ -64,7 +59,7 @@ public class HomeSeed(UserManager<User> userManager,
         
         logger.LogInformation("Sedding home for user {user}", user.Email);
 
-        var home = SeedHome(location.Id, user.Id);
+        var home = SeedHome(user.Id, homeName);
 
         await databaseContext.Homes.AddAsync(home);
         await databaseContext.SaveChangesAsync();

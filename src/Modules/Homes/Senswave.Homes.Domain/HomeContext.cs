@@ -26,7 +26,8 @@ public class HomeContext(IOptions<PostgreSqlOptions> options): DbContext(options
         modelBuilder.Entity<Home>()
             .HasOne(x => x.Location)
             .WithOne(x => x.Home)
-            .HasForeignKey<Home>(x => x.LocationId);
+            .HasForeignKey<Location>(l => l.HomeId)
+            .IsRequired();
         
         base.OnModelCreating(modelBuilder);
     }

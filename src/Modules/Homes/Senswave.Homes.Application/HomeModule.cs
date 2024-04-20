@@ -20,9 +20,6 @@ public class HomeModule: IModule
     public void Register(IServiceCollection services, IConfiguration configuration)
     {
         services.AddDbContext<HomeContext>();
-
-        var assembly = typeof(HomeContext).Assembly;
-        services.AddMediatR(config => config.RegisterServicesFromAssembly(assembly));
-        services.AddValidatorsFromAssembly(assembly);
+        services.AddHomesApplication();
     }
 }

@@ -19,7 +19,6 @@ public class Home: AuditableEntity
                 store in the db */
     public string Icon { get; set; }
     
-    // For connecting database tables
-    public Guid LocationId { get; set; }
-    public Location Location { get; set; }
+    // For connecting database table
+    public Location? Location { get; set; }
 }
