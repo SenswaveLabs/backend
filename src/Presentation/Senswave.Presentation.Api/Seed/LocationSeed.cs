@@ -40,7 +40,9 @@ public class LocationSeed(HomeContext databaseContext,
     {
         logger.LogInformation("Seeding Locations...");
 
-        var homes = await databaseContext.Homes.ToListAsync();
+        var homes = await databaseContext.Homes
+            .Include(home => home.Location)
+            .ToListAsync();
 
         int localisationId = -1;
         foreach (var home in homes)

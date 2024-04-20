@@ -15,8 +15,6 @@ public class Home: AuditableEntity
     
     public string Description { get; set; }
     
-    /* TODO: Do not exactly what it should be ? URL to Icon found in the web ? Maybe I can store path to file
-                store in the db */
     public string Icon { get; set; }
     
     // For connecting database table

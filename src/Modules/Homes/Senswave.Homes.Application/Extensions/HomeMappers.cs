@@ -1,5 +1,7 @@
 using Senswave.Homes.Application.Features.GetHomes;
+using Senswave.Homes.Application.Features.PostHome;
 using Senswave.Homes.Application.Features.Shared;
+using Senswave.Homes.Application.Homes.Features.PostHome;
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.ValueObjects;
 
@@ -9,7 +11,7 @@ public static class HomeMappers
 {
     public static HomeListItemDto ToListItemDto(this Home home)
     {
-        // TODO: Why Location is null if there is Location with this LocationId in the database
+        
         var homeDto = new HomeListItemDto
         {
             Id = home.Id,
@@ -45,6 +47,25 @@ public static class HomeMappers
         {
             Longitude = geoLocation.Longitude,
             Latitude = geoLocation.Latitude
+        };
+    }
+
+    public static PostHomeCommand ToCommand(this PostHomeDto postHomeDto, string UserId)
+    {
+        return new PostHomeCommand
+        {
+            OwnerId = UserId,
+            Name = postHomeDto.Name,
+            Description = postHomeDto.Description,
+            Icon = postHomeDto.Icon,
+            
+            Country = postHomeDto.Country,
+            City = postHomeDto.City,
+            Street = postHomeDto.Street,
+            HouseNumber = postHomeDto.HouseNumber,
+            
+            Latitude = postHomeDto.Latitude,
+            Longitude = postHomeDto.Longitude
         };
     }
 }
