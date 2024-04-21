@@ -2,7 +2,7 @@
 
 namespace Senswave.Devices.Domain.Dashboards.ValueObjects;
 
-public class DashboardBarLayout
+public class DashboardBar
 {
     public Dashboard Dashboard { get; set; }
 

@@ -1,11 +1,8 @@
-﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Senswave.Api.Seed.Params;
-using Senswave.DataSources.Domain;
 using Senswave.Homes.Domain;
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.ValueObjects;
-using Senswave.Users.Domain.Entity;
 
 namespace Senswave.Api.Seed;
 
@@ -40,6 +37,15 @@ public class LocationSeed(HomeContext databaseContext,
     {
         logger.LogInformation("Seeding Locations...");
 
+        var homesSeeded = await databaseContext.Homes
+            .AnyAsync(x => x.Location != null);
+
+        if(homesSeeded)
+        {
+            logger.LogInformation("Locations already seeded");
+            return;
+        }
+
         var homes = await databaseContext.Homes
             .Include(home => home.Location)
             .ToListAsync();
@@ -47,6 +53,8 @@ public class LocationSeed(HomeContext databaseContext,
         int localisationId = -1;
         foreach (var home in homes)
         {
+
+
             localisationId++;
             var exists = await databaseContext.Locations
                 .AnyAsync(l => l.HomeId == home.Id);

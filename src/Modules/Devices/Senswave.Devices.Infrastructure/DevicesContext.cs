@@ -2,10 +2,8 @@
 using Microsoft.Extensions.Options;
 using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Devices.Entities;
-using Senswave.Devices.Domain.Devices.ValueObjects;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Widgets.Entities;
-using Senswave.Infrastructure.Persistence;
 
 namespace Senswave.Devices.Infrastructure;
 
@@ -27,10 +25,6 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
             .OwnsOne(x => x.View)
             .ToTable("DeviceView");
 
-        modelBuilder.Entity<Device>()
-            .OwnsOne(x => x.Operation)
-            .ToTable("DeviceStateOperation");
-
         modelBuilder.Entity<Dashboard>()
             .ToTable("Dashboards");
 
@@ -39,7 +33,7 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
             .ToTable("DashboardLayout");
 
         modelBuilder.Entity<Dashboard>()
-            .OwnsOne(x => x.BarLayout)
+            .OwnsOne(x => x.Bar)
             .ToTable("DashboardBarLayout");
 
         modelBuilder.Entity<Widget>()
@@ -57,8 +51,12 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
             .ToTable("Operations");
 
         modelBuilder.Entity<Operation>()
-            .Property(x => x.OperationValue)
+            .Property(x => x.OperationConfiguration)
             .HasColumnType("jsonb");
+
+        modelBuilder.Entity<Operation>()
+            .OwnsMany(x => x.OperationValues)
+            .ToTable("OperationValues");
 
         base.OnModelCreating(modelBuilder);
     }

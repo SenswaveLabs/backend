@@ -54,16 +54,21 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid>("HomeId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("OwnerId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("RoomId")
+                    b.Property<Guid?>("StateOperationId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("StateOperationId");
 
                     b.ToTable("Devices", "Devices");
                 });
@@ -80,12 +85,15 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.Property<Guid>("DataReferenceId")
                         .HasColumnType("uuid");
 
-                    b.Property<int>("OperationType")
-                        .HasColumnType("integer");
+                    b.Property<bool>("IsJsonMatch")
+                        .HasColumnType("boolean");
 
-                    b.Property<string>("OperationValue")
+                    b.Property<string>("OperationConfiguration")
                         .IsRequired()
                         .HasColumnType("jsonb");
+
+                    b.Property<int>("OperationType")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
@@ -110,8 +118,15 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.Property<Guid>("OperationId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("WidgetConfiguration")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<bool>("WidgetEnabled")
                         .HasColumnType("boolean");
@@ -133,7 +148,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.OwnsOne("Senswave.Devices.Domain.Dashboards.ValueObjects.DashboardBarLayout", "BarLayout", b1 =>
+                    b.OwnsOne("Senswave.Devices.Domain.Dashboards.ValueObjects.DashboardBar", "Bar", b1 =>
                         {
                             b1.Property<Guid>("DashboardId")
                                 .HasColumnType("uuid");
@@ -177,7 +192,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                             b1.Navigation("Dashboard");
                         });
 
-                    b.Navigation("BarLayout")
+                    b.Navigation("Bar")
                         .IsRequired();
 
                     b.Navigation("Device");
@@ -188,34 +203,9 @@ namespace Senswave.Devices.Infrastructure.Migrations
 
             modelBuilder.Entity("Senswave.Devices.Domain.Devices.Entities.Device", b =>
                 {
-                    b.OwnsOne("Senswave.Devices.Domain.Devices.ValueObjects.DeviceStateOperation", "Operation", b1 =>
-                        {
-                            b1.Property<Guid>("DeviceId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<Guid>("DataReferenceId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<bool>("HasOffPayload")
-                                .HasColumnType("boolean");
-
-                            b1.Property<string>("OffPayload")
-                                .IsRequired()
-                                .HasColumnType("text");
-
-                            b1.Property<string>("OnPayload")
-                                .IsRequired()
-                                .HasColumnType("text");
-
-                            b1.HasKey("DeviceId");
-
-                            b1.ToTable("DeviceStateOperation", "Devices");
-
-                            b1.WithOwner("Device")
-                                .HasForeignKey("DeviceId");
-
-                            b1.Navigation("Device");
-                        });
+                    b.HasOne("Senswave.Devices.Domain.Operations.Entities.Operation", "StateOperation")
+                        .WithMany()
+                        .HasForeignKey("StateOperationId");
 
                     b.OwnsOne("Senswave.Devices.Domain.Devices.ValueObjects.DeviceView", "View", b1 =>
                         {
@@ -240,11 +230,43 @@ namespace Senswave.Devices.Infrastructure.Migrations
                             b1.Navigation("Device");
                         });
 
-                    b.Navigation("Operation")
-                        .IsRequired();
+                    b.Navigation("StateOperation");
 
                     b.Navigation("View")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Senswave.Devices.Domain.Operations.Entities.Operation", b =>
+                {
+                    b.OwnsMany("Senswave.Devices.Domain.Operations.ValueObjects.OperationValue", "OperationValues", b1 =>
+                        {
+                            b1.Property<Guid>("OperationId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
+
+                            b1.Property<DateTime>("ProcessedAtUtc")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.HasKey("OperationId", "Id");
+
+                            b1.ToTable("OperationValues", "Devices");
+
+                            b1.WithOwner("Operation")
+                                .HasForeignKey("OperationId");
+
+                            b1.Navigation("Operation");
+                        });
+
+                    b.Navigation("OperationValues");
                 });
 
             modelBuilder.Entity("Senswave.Devices.Domain.Widgets.Entities.Widget", b =>

@@ -11,4 +11,8 @@
     <ProjectReference Include="..\Senswave.Devices.Domain\Senswave.Devices.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Migrations\" />
+  </ItemGroup>
+
 </Project>

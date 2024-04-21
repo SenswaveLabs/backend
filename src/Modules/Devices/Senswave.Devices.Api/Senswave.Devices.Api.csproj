@@ -6,4 +6,10 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Shared\Senswave.Abstractions\Senswave.Abstractions.csproj" />
+    <ProjectReference Include="..\Senswave.Devices.Application\Senswave.Devices.Application.csproj" />
+    <ProjectReference Include="..\Senswave.Devices.Infrastructure\Senswave.Devices.Infrastructure.csproj" />
+  </ItemGroup>
+
 </Project>

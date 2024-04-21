@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Senswave.Api.Seed.Params;
 using Senswave.Homes.Domain;
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Users.Domain.Entity;
@@ -12,10 +11,6 @@ public class HomeSeed(UserManager<User> userManager,
                         ILogger<DataSourcesSeed> logger): IDatabaseSeed
 {
     public int Order => 2;
-
-    public List<string> homesNames = new List<string> { "Dom Rodzinny", "Mieszkanie", "Akademik" };
-    
-    
     private Home SeedHome(String UserID, String homeName) => new Home()
     {
         CreatedAtUtc = DateTime.UtcNow,
@@ -28,42 +23,36 @@ public class HomeSeed(UserManager<User> userManager,
     public async Task Seed()
     {
         logger.LogInformation("Seeding homes...");
-      
-        var users = await userManager.Users.ToListAsync();
 
-        int homeNameId = -1;
-        foreach (var user in users)
-        {
-            // Everyone has got two homes
-            for (int i = 0; i < 2; i++)
-            {
-                homeNameId++;
-                await SeedUserHome(user, homesNames[homeNameId % homesNames.Count]);
-            }
-        }
+        await SeedHomeForUser("admin@gmail.com");
+        await SeedHomeForUser("user@gmail.com");
     }
 
-    private async Task SeedUserHome(User user, String homeName)
+    private async Task SeedHomeForUser(string email)
     {
-        if (!UsersSeed.SeededUserEmail.Any(x => x == user.Email))
+        var user = await userManager.FindByEmailAsync(email);
+
+        if (user == null)
+        {
+            logger.LogWarning("User with email {email} not found", user);
             return;
+        }
 
         var homeExists = await databaseContext.Homes
-            .AnyAsync(home => home.Name == homeName);
+            .Where(x => x.OwnerId == user.Id)
+            .AnyAsync();
 
         if (homeExists)
         {
             logger.LogInformation("Home for user {user} already exists", user.Email);
             return;
         }
-        
+
         logger.LogInformation("Sedding home for user {user}", user.Email);
 
-        var home = SeedHome(user.Id, homeName);
+        var home = SeedHome(user.Id, $"Domix {DateTime.UtcNow}");
 
         await databaseContext.Homes.AddAsync(home);
         await databaseContext.SaveChangesAsync();
     }
-    
-    
 }

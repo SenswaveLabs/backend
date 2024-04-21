@@ -6,6 +6,7 @@ using MQTTnet.Extensions.ManagedClient;
 using MQTTnet.Formatter;
 using MQTTnet.Server;
 using Senswave.DataSources.Application.Brokers.Events;
+using Senswave.DataSources.Domain.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Models;
 using Senswave.DataSources.Domain.Brokers.ValueObjects;
 using System.Text;
@@ -74,11 +75,11 @@ public class BrokerConnection(Guid id, IMediator mediator, IManagedMqttClient mq
         mqttClient.ConnectedAsync -= Connected;
     }
 
-    public async Task<bool> Publish(Guid control, string payload)
+    public async Task<bool> Publish(Guid subscribtion, string payload)
     {
-        if (!_subscribtions.TryGetValue(control, out var topic))
+        if (!_subscribtions.TryGetValue(subscribtion, out var topic))
         {
-            logger.LogWarning("No subscribtion for control {control}", control);
+            logger.LogWarning("No subscribtion for topic {topic}", topic);
             return false;
         }
 
@@ -90,35 +91,37 @@ public class BrokerConnection(Guid id, IMediator mediator, IManagedMqttClient mq
 
         await mqttClient.EnqueueAsync(message);
 
-        await mediator.Publish(message);
+        var processMessage = new MessageNotification(_id, subscribtion, payload);
+
+        await mediator.Publish(processMessage);
 
         return true;
     }
 
-    public async Task Subscribe(Guid control, string topic)
+    public async Task Subscribe(Guid subscribtion, string topic)
     {
-        if (_subscribtions.ContainsKey(control))
+        if (_subscribtions.ContainsKey(subscribtion))
         {
-            logger.LogWarning("Control {control} already subscribed", control);
+            logger.LogWarning("Subscribtion {control} already subscribed", subscribtion);
             return;
         }
 
-        _subscribtions.Add(control, topic);
-
         await mqttClient.SubscribeAsync(topic);
+
+        _subscribtions.Add(subscribtion, topic);
     }
 
-    public async Task Unsubscribe(Guid control)
+    public async Task Unsubscribe(Guid subscribtion)
     {
-        if (!_subscribtions.TryGetValue(control, out var topic))
+        if (!_subscribtions.TryGetValue(subscribtion, out var topic))
         {
-            logger.LogWarning("No subscribtion for control {control}", control);
+            logger.LogWarning("Subscribtion: {sub} not found", subscribtion);
             return;
         }
 
         await mqttClient.UnsubscribeAsync(topic);
 
-        _subscribtions.Remove(control);
+        _subscribtions.Remove(subscribtion);
     }
 
 
@@ -126,22 +129,20 @@ public class BrokerConnection(Guid id, IMediator mediator, IManagedMqttClient mq
 
     private async Task Received(MqttApplicationMessageReceivedEventArgs args)
     {
-        //TODO: Edge case - when changing topic but received message on old topic;
-
-        var control = _subscribtions
+        var subscribtion = _subscribtions
             .FirstOrDefault(x => x.Value == args.ApplicationMessage.Topic);
 
-        if (control.Key != Guid.Empty)
+        if (subscribtion.Key == Guid.Empty)
         {
-            logger.LogWarning("No control for topic {topic}", args.ApplicationMessage.Topic);
+            logger.LogWarning("No subscribtion for topic {topic}", args.ApplicationMessage.Topic);
             return;
         }
 
-        logger.LogInformation("Message received for control {control} on topic {topic}", control.Key, args.ApplicationMessage.Topic);
+        logger.LogInformation("Message received for subscribtion {control} on topic {topic}", subscribtion.Key, args.ApplicationMessage.Topic);
 
         var payload = Encoding.UTF8.GetString(args.ApplicationMessage.PayloadSegment);
 
-        var message = new ProcessMessageNotification(_id, control.Key, payload);
+        var message = new MessageNotification(_id, subscribtion.Key, payload);
 
         await mediator.Publish(message, default);
     }

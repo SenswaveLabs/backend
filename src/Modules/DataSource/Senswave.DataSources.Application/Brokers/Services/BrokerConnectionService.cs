@@ -43,7 +43,7 @@ public class BrokerConnectionService(BrokerConnectionFactory factory, ILogger<Br
 
         foreach (var subscribtion in subscribtions)
         {
-            await connection.Subscribe(subscribtion.ControlId, subscribtion.Topic);
+            await connection.Subscribe(subscribtion.Id, subscribtion.Topic);
         }
     }
 

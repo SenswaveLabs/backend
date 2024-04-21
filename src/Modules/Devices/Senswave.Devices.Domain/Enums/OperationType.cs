@@ -2,7 +2,7 @@
 
 public enum OperationType
 {
-    TextMatch = 0,
-    JsonFieldMatch = 1,
-    JsonFieldsMatch = 2,
+    TextValue = 0,
+    NumberValue = 1,
+    BooleanValue = 2,
 }

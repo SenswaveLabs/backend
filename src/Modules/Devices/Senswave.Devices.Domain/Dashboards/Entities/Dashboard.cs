@@ -8,7 +8,7 @@ public class Dashboard : AuditableEntity
 {
     public Device Device { get; set; }
 
-    public DashboardBarLayout BarLayout { get; set; }
+    public DashboardBar Bar { get; set; }
     public DashboardLayout Layout { get; set; }
 
     public IList<Widget> Widgets { get; set; } = [];

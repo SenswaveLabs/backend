@@ -1,5 +1,4 @@
-﻿using MassTransit.Courier.Contracts;
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Senswave.DataSources.Domain;
 using Senswave.DataSources.Domain.Brokers.Entities;
@@ -22,7 +21,7 @@ public class DataSourcesSeed(UserManager<User> userManager,
         UpdatedAtUtc = DateTime.UtcNow,
         BrokerCredentials = new BrokerCredentials
         {
-            Username = "Seed",
+            Username = "Seed1",
             Password = "Seed123!",
         },
         BrokerInfo = new BrokerInfo
@@ -85,9 +84,6 @@ public class DataSourcesSeed(UserManager<User> userManager,
         connection.OwnerId = user.Id;
 
         var subscribtion = SubscribtionSeed(connection);
-        connection.Subscribtions.Add(subscribtion);
-
-        subscribtion = SubscribtionSeed(connection);
         connection.Subscribtions.Add(subscribtion);
 
         await databaseContext.AddAsync(connection);

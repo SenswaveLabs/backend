@@ -1,12 +1,13 @@
 ﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
 namespace Senswave.Devices.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class DevicesInitialization : Migration
+    public partial class DAdjustments : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -15,36 +16,67 @@ namespace Senswave.Devices.Infrastructure.Migrations
                 name: "Devices");
 
             migrationBuilder.CreateTable(
-                name: "Devices",
-                schema: "Devices",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    OwnerId = table.Column<Guid>(type: "uuid", nullable: false),
-                    RoomId = table.Column<Guid>(type: "uuid", nullable: false),
-                    UpdatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Devices", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Operations",
                 schema: "Devices",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     DataReferenceId = table.Column<Guid>(type: "uuid", nullable: false),
+                    IsJsonMatch = table.Column<bool>(type: "boolean", nullable: false),
                     OperationType = table.Column<int>(type: "integer", nullable: false),
-                    OperationValue = table.Column<string>(type: "jsonb", nullable: false),
+                    OperationConfiguration = table.Column<string>(type: "jsonb", nullable: false),
                     UpdatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Operations", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Devices",
+                schema: "Devices",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    OwnerId = table.Column<Guid>(type: "uuid", nullable: false),
+                    HomeId = table.Column<Guid>(type: "uuid", nullable: false),
+                    StateOperationId = table.Column<Guid>(type: "uuid", nullable: true),
+                    UpdatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Devices", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Devices_Operations_StateOperationId",
+                        column: x => x.StateOperationId,
+                        principalSchema: "Devices",
+                        principalTable: "Operations",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "OperationValues",
+                schema: "Devices",
+                columns: table => new
+                {
+                    OperationId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Value = table.Column<string>(type: "text", nullable: false),
+                    ProcessedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_OperationValues", x => new { x.OperationId, x.Id });
+                    table.ForeignKey(
+                        name: "FK_OperationValues_Operations_OperationId",
+                        column: x => x.OperationId,
+                        principalSchema: "Devices",
+                        principalTable: "Operations",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -62,29 +94,6 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     table.PrimaryKey("PK_Dashboards", x => x.Id);
                     table.ForeignKey(
                         name: "FK_Dashboards_Devices_DeviceId",
-                        column: x => x.DeviceId,
-                        principalSchema: "Devices",
-                        principalTable: "Devices",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "DeviceStateOperation",
-                schema: "Devices",
-                columns: table => new
-                {
-                    DeviceId = table.Column<Guid>(type: "uuid", nullable: false),
-                    DataReferenceId = table.Column<Guid>(type: "uuid", nullable: false),
-                    OnPayload = table.Column<string>(type: "text", nullable: false),
-                    HasOffPayload = table.Column<bool>(type: "boolean", nullable: false),
-                    OffPayload = table.Column<string>(type: "text", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_DeviceStateOperation", x => x.DeviceId);
-                    table.ForeignKey(
-                        name: "FK_DeviceStateOperation_Devices_DeviceId",
                         column: x => x.DeviceId,
                         principalSchema: "Devices",
                         principalTable: "Devices",
@@ -163,6 +172,8 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     DashboardId = table.Column<Guid>(type: "uuid", nullable: false),
                     WidgetEnabled = table.Column<bool>(type: "boolean", nullable: false),
+                    Type = table.Column<int>(type: "integer", nullable: false),
+                    WidgetConfiguration = table.Column<string>(type: "text", nullable: false),
                     OperationId = table.Column<Guid>(type: "uuid", nullable: false),
                     UpdatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
@@ -237,6 +248,12 @@ namespace Senswave.Devices.Infrastructure.Migrations
                 column: "DeviceId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Devices_StateOperationId",
+                schema: "Devices",
+                table: "Devices",
+                column: "StateOperationId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Widgets_DashboardId",
                 schema: "Devices",
                 table: "Widgets",
@@ -261,11 +278,11 @@ namespace Senswave.Devices.Infrastructure.Migrations
                 schema: "Devices");
 
             migrationBuilder.DropTable(
-                name: "DeviceStateOperation",
+                name: "DeviceView",
                 schema: "Devices");
 
             migrationBuilder.DropTable(
-                name: "DeviceView",
+                name: "OperationValues",
                 schema: "Devices");
 
             migrationBuilder.DropTable(
@@ -285,11 +302,11 @@ namespace Senswave.Devices.Infrastructure.Migrations
                 schema: "Devices");
 
             migrationBuilder.DropTable(
-                name: "Operations",
+                name: "Devices",
                 schema: "Devices");
 
             migrationBuilder.DropTable(
-                name: "Devices",
+                name: "Operations",
                 schema: "Devices");
         }
     }

@@ -61,9 +61,6 @@ namespace Senswave.DataSources.Domain.Migrations
                     b.Property<Guid>("BrokerId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("ControlId")
-                        .HasColumnType("uuid");
-
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -113,8 +110,8 @@ namespace Senswave.DataSources.Domain.Migrations
                                 .IsRequired()
                                 .HasColumnType("text");
 
-                            b1.Property<short>("Port")
-                                .HasColumnType("smallint");
+                            b1.Property<int>("Port")
+                                .HasColumnType("integer");
 
                             b1.Property<string>("Protocol")
                                 .IsRequired()
@@ -142,7 +139,7 @@ namespace Senswave.DataSources.Domain.Migrations
             modelBuilder.Entity("Senswave.DataSources.Domain.Brokers.Entities.Subscribtion", b =>
                 {
                     b.HasOne("Senswave.DataSources.Domain.Brokers.Entities.Broker", "Broker")
-                        .WithMany()
+                        .WithMany("Subscribtions")
                         .HasForeignKey("BrokerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -178,6 +175,11 @@ namespace Senswave.DataSources.Domain.Migrations
                     b.Navigation("Broker");
 
                     b.Navigation("Events");
+                });
+
+            modelBuilder.Entity("Senswave.DataSources.Domain.Brokers.Entities.Broker", b =>
+                {
+                    b.Navigation("Subscribtions");
                 });
 #pragma warning restore 612, 618
         }
