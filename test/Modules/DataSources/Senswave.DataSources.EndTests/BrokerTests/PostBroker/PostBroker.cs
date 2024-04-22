@@ -11,7 +11,7 @@ namespace Senswave.DataSources.EndTests.BrokerTests.PostBroker;
 [Collection("Sequential")]
 public class PostBroker(TestApiFactory factory) : BaseBrokerTest(factory)
 {
-    private const string _basePath = "api/datasources/brokers/connections";
+    private const string _basePath = "api/datasources/brokers";
 
     [Fact]
     public async Task PostBrokerCreatesConnection()

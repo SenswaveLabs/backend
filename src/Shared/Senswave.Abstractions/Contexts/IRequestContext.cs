@@ -3,4 +3,5 @@
 public interface IRequestContext
 {
     string UserId { get; }
+    Guid SessionUserId { get; }
 }

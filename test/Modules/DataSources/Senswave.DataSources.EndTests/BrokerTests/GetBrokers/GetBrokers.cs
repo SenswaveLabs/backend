@@ -17,7 +17,7 @@ public class GetBrokers(TestApiFactory factory) : BaseEndToEndTest(factory)
         var client = Factory.CreateClient();
 
         // Act
-        var response = await client.GetAsync($"{_basePath}/connections");
+        var response = await client.GetAsync($"{_basePath}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -31,7 +31,7 @@ public class GetBrokers(TestApiFactory factory) : BaseEndToEndTest(factory)
         await AuthorizeClientAsAdmin(client);
 
         // Act
-        var response = await client.GetAsync($"{_basePath}/connections");
+        var response = await client.GetAsync($"{_basePath}");
         var responseContent = await response.Content.ReadAsStringAsync();
         var brokerConnections = JsonSerializer.Deserialize<IList<object>>(responseContent) ?? [];
         // Assert
@@ -48,7 +48,7 @@ public class GetBrokers(TestApiFactory factory) : BaseEndToEndTest(factory)
         await AuthorizeClientAsAdmin(client);
 
         // Act
-        var response = await client.GetAsync($"{_basePath}/connections?size=300&page=2");
+        var response = await client.GetAsync($"{_basePath}?size=300&page=2");
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

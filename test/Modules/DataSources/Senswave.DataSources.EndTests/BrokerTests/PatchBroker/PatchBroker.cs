@@ -11,7 +11,7 @@ namespace Senswave.DataSources.EndTests.BrokerTests.PatchBroker;
 [Collection("Sequential")]
 public class PatchBroker(TestApiFactory factory) : BaseBrokerTest(factory)
 {
-    private const string _basePath = "api/datasources/brokers/connections";
+    private const string _basePath = "api/datasources/brokers";
 
     [Fact]
     public async Task BrokerPatchAffectsService()

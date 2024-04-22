@@ -72,25 +72,27 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.DataSources.Api", 
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Integration", "src\Shared\Senswave.Integration\Senswave.Integration.csproj", "{AE48CD74-A34A-4532-AEDD-1A748460B044}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Devices.Domain", "src\Modules\Devices\Senswave.Devices.Domain\Senswave.Devices.Domain.csproj", "{E03D40FC-9302-48B6-B414-63AC5372A0FF}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Devices.Domain", "src\Modules\Devices\Senswave.Devices.Domain\Senswave.Devices.Domain.csproj", "{E03D40FC-9302-48B6-B414-63AC5372A0FF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Devices.Application", "src\Modules\Devices\Senswave.Devices.Application\Senswave.Devices.Application.csproj", "{04017741-45CA-4F66-BA0D-D5C07ED10B02}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Devices.Application", "src\Modules\Devices\Senswave.Devices.Application\Senswave.Devices.Application.csproj", "{04017741-45CA-4F66-BA0D-D5C07ED10B02}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Devices.Infrastructure", "src\Modules\Devices\Senswave.Devices.Infrastructure\Senswave.Devices.Infrastructure.csproj", "{C06C2C4E-1D50-48DE-9DCE-F485D9253811}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Devices.Infrastructure", "src\Modules\Devices\Senswave.Devices.Infrastructure\Senswave.Devices.Infrastructure.csproj", "{C06C2C4E-1D50-48DE-9DCE-F485D9253811}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Devices.Api", "src\Modules\Devices\Senswave.Devices.Api\Senswave.Devices.Api.csproj", "{6252A044-26EC-4C27-9249-F3B8EE91E748}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Devices.Api", "src\Modules\Devices\Senswave.Devices.Api\Senswave.Devices.Api.csproj", "{6252A044-26EC-4C27-9249-F3B8EE91E748}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Devices", "Devices", "{C3E6BFA5-15C9-43E0-A98F-E49200FB7BE7}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Devices.EndTests", "test\Modules\Devices\Senswave.Devices.EndTests\Senswave.Devices.EndTests.csproj", "{E629B207-051E-425D-BE3B-686B3477852D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Devices.EndTests", "test\Modules\Devices\Senswave.Devices.EndTests\Senswave.Devices.EndTests.csproj", "{E629B207-051E-425D-BE3B-686B3477852D}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Devices.IntegrationTests", "test\Modules\Devices\Senswave.Devices.IntegrationTests\Senswave.Devices.IntegrationTests.csproj", "{BD5AE28B-2E97-403A-A67F-9DE1D53517C3}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Devices.IntegrationTests", "test\Modules\Devices\Senswave.Devices.IntegrationTests\Senswave.Devices.IntegrationTests.csproj", "{BD5AE28B-2E97-403A-A67F-9DE1D53517C3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Devices.UnitTests", "test\Modules\Devices\Senswave.Devices.UnitTests\Senswave.Devices.UnitTests.csproj", "{A2E1BC89-0E2F-4D0A-A4F3-96E5B681852D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Devices.UnitTests", "test\Modules\Devices\Senswave.Devices.UnitTests\Senswave.Devices.UnitTests.csproj", "{A2E1BC89-0E2F-4D0A-A4F3-96E5B681852D}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Homes.Api", "src\Modules\Homes\Senswave.Homes.Api\Senswave.Homes.Api.csproj", "{E129FC94-3B27-47AA-A301-F3351A6075CE}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Homes", "Homes", "{5F1D6864-E7C5-462F-A832-16B8F0169185}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Homes.EndTests", "test\Modules\Senswave.Homes.EndTests\Senswave.Homes.EndTests.csproj", "{B91E3F21-CBC3-40F0-A821-7E78EC655258}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Homes.EndTests", "test\Modules\Senswave.Homes.EndTests\Senswave.Homes.EndTests.csproj", "{B91E3F21-CBC3-40F0-A821-7E78EC655258}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Homes.Api", "src\Modules\Homes\Senswave.Homes.Api\Senswave.Homes.Api.csproj", "{DEDB482B-48F7-4C57-84E9-0148572E56C4}"
 EndProject

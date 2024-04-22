@@ -9,7 +9,7 @@ namespace Senswave.DataSources.EndTests.BrokerTests.DeleteBrokers;
 [Collection("Sequential")]
 public class DeleteBroker(TestApiFactory factory) : BaseBrokerTest(factory)
 {
-    private const string _basePath = "api/datasources/brokers/connections";
+    private const string _basePath = "api/datasources/brokers";
 
     [Fact]
     public async Task BrokerDeletionUpdatesBrokerServices()

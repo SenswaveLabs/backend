@@ -18,7 +18,7 @@ namespace Senswave.DataSources.Api.Brokers.Controllers;
 [Authorize(AuthenticationSchemes = "Identity.Bearer")]
 public class BrokerController(IMediator mediator, IRequestContext context)
 {
-    [HttpGet("connections")]
+    [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<BrokerListItemDto>), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
@@ -43,7 +43,7 @@ public class BrokerController(IMediator mediator, IRequestContext context)
         return Results.Ok(data);
     }
 
-    [HttpGet("connections/{brokerId}")]
+    [HttpGet("{brokerId}")]
     [ProducesResponseType(typeof(BrokerDto), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
@@ -65,8 +65,8 @@ public class BrokerController(IMediator mediator, IRequestContext context)
         return Results.Ok(data);
     }
 
-    [HttpPut("connections/{brokerId}/credentials")]
-    [ProducesResponseType(typeof(PutBrokerCredentialsDto), 204)]
+    [HttpPut("{brokerId}/credentials")]
+    [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
@@ -88,8 +88,8 @@ public class BrokerController(IMediator mediator, IRequestContext context)
         return Results.NoContent();
     }
 
-    [HttpPatch("connections/{brokerId}")]
-    [ProducesResponseType(typeof(PutBrokerCredentialsDto), 204)]
+    [HttpPatch("{brokerId}")]
+    [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
@@ -115,7 +115,7 @@ public class BrokerController(IMediator mediator, IRequestContext context)
         return Results.NoContent();
     }
 
-    [HttpPost("connections")]
+    [HttpPost]
     [ProducesResponseType(typeof(BrokerCreatedDto), 201)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -137,7 +137,7 @@ public class BrokerController(IMediator mediator, IRequestContext context)
         return Results.Created($"/{result.Data.Id}", response);
     }
 
-    [HttpDelete("connections/{brokerId}")]
+    [HttpDelete("{brokerId}")]
     [ProducesResponseType(typeof(BrokerDeletedDto), 200)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     public async Task<IResult> DeleteBroker([FromRoute] Guid brokerId)

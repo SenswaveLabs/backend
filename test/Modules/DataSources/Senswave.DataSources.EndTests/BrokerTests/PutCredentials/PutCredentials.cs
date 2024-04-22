@@ -1,8 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-using MQTTnet.Client;
-using Senswave.DataSources.Application.Brokers.Models;
-using Senswave.DataSources.Domain.Brokers.Services;
-using Senswave.TestInfrastructure;
+﻿using Senswave.TestInfrastructure;
 using Senswave.TestInfrastructure.Extensions;
 using System.Net;
 using Xunit;
@@ -12,7 +8,7 @@ namespace Senswave.DataSources.EndTests.BrokerTests.PutCredentials;
 [Collection("Sequential")]
 public class PutCredentials(TestApiFactory factory) : BaseBrokerTest(factory)
 {
-    private const string _basePath = "api/datasources/brokers/connections";
+    private const string _basePath = "api/datasources/brokers";
 
     [Fact]
     public async Task ShouldBeSecuredEndpoint()

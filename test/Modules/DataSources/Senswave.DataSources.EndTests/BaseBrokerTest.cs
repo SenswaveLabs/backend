@@ -9,7 +9,7 @@ namespace Senswave.DataSources.EndTests;
 
 public class BaseBrokerTest(TestApiFactory factory) : BaseEndToEndTest(factory)
 {
-    private const string _basePostPath = "api/datasources/brokers/connections";
+    private const string _basePostPath = "api/datasources/brokers";
 
     protected async Task<string> CreateBroker(bool forAdmin = true)
     {
