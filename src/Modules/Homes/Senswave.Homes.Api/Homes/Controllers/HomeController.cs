@@ -1,7 +1,10 @@
 using ClassLibrary1.Homes.Extensions;
 using ClassLibrary1.Homes.Features.GetHomes;
 using ClassLibrary1.Homes.Features.PostHome;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Senswave.Homes.Api.Homes.Features.DeleteHome;
 using Senswave.Homes.Api.Homes.Features.GetHome;
+using Senswave.Homes.Application.Homes.Features.DeleteHome;
 using Senswave.Homes.Application.Homes.Features.GetHome;
 using Senswave.Homes.Application.Homes.Features.GetHomes;
 using Senswave.Shared.Resulting;
@@ -87,7 +90,29 @@ public class HomeController(IMediator mediator, IRequestContext context)
 
         return Results.Created($"/{result.Data.Id}", response);
     }
-    
-    
+
+    [HttpDelete("home/{homeId}")]
+    [ProducesResponseType(typeof(HomeDeletedDto), 200)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    public async Task<IResult> DeleteHome([FromRoute] Guid homeId)
+    {
+        var command = new DeleteHomeCommand
+        {
+            UserId = context.UserId,
+            HomeId = homeId
+        };
+
+        var result = await mediator.Send(command);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+
+        var response = new HomeDeletedDto
+        {
+            HomeId = homeId
+        };
+
+        return Results.Ok(response);
+    }
     
 }

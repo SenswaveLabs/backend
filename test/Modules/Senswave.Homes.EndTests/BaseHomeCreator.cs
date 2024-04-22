@@ -1,9 +1,7 @@
-using ClassLibrary1.Homes.Features.PostHome;
+using System;
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.ValueObjects;
-using Senswave.Homes.EndTests.HomesTests.PostHome;
-using Senswave.TestInfrastructure;
-using Senswave.TestInfrastructure.Extensions;
+
 
 namespace Senswave.Homes.EndTests;
 
