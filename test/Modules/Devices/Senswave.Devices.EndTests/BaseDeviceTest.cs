@@ -1,11 +1,12 @@
 ﻿using Senswave.Devices.EndTests.Models;
 
-namespace Senswave.DataSources.EndTests;
+namespace Senswave.Devices.EndTests;
 
 public class BaseDeviceTest(TestApiFactory factory) : BaseEndToEndTest(factory)
 {
-    private const string _basePostPath = "api/datasources/brokers";
-    protected const string _homesBasePath = "api/homes/homes";
+    private const string _homesBasePath = "api/homes/homes";
+    private const string _devicesBasePath = "api/devices";
+    private const string _deviceDashboardBasePath = "api/devices/dashboards";
 
     protected async Task<Guid> EnsureUserHasHome(bool forAdmin = true)
     {
@@ -24,13 +25,13 @@ public class BaseDeviceTest(TestApiFactory factory) : BaseEndToEndTest(factory)
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(response.Content);
-        
-        var homes = JsonSerializer.Deserialize<IList<HomeDto>>(responseContent) ?? [];
+
+        var homes = JsonSerializer.Deserialize<IList<IdDto>>(responseContent) ?? [];
         Assert.True(homes.Count > 0);
 
         return homes[0].Id;
     }
-    protected async Task<string> CreateDevice(bool forAdmin = true)
+    protected async Task<Guid> EnsureUserHasDevice(bool forAdmin = true)
     {
         //Arrange
         var client = Factory.CreateClient();
@@ -40,8 +41,47 @@ public class BaseDeviceTest(TestApiFactory factory) : BaseEndToEndTest(factory)
         else
             await AuthorizeClientAsUser(client);
 
-        // todo: implement
+        var home = await EnsureUserHasHome(forAdmin);
 
-        return string.Empty;
+        // Act
+        var response = await client.GetAsync($"{_devicesBasePath}?homeId={home}");
+        var responseContent = await response.Content.ReadAsStringAsync();
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(response.Content);
+
+        var items = JsonSerializer.Deserialize<IList<IdDto>>(responseContent) ?? [];
+        Assert.True(items.Count > 0);
+
+        return items.First().Id;
+
+
+    }
+
+    protected async Task<Guid> EnsureUserHasDashboard(bool forAdmin = true)
+    {
+        //Arrange
+        var client = Factory.CreateClient();
+
+        if (forAdmin)
+            await AuthorizeClientAsAdmin(client);
+        else
+            await AuthorizeClientAsUser(client);
+
+        var device = await EnsureUserHasDevice(forAdmin);
+
+        // Act
+        var response = await client.GetAsync($"{_deviceDashboardBasePath}?deviceId={device}");
+        var responseContent = await response.Content.ReadAsStringAsync();
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(response.Content);
+
+        var items = JsonSerializer.Deserialize<IList<IdDto>>(responseContent) ?? [];
+        Assert.True(items.Count > 0);
+
+        return items.First().Id;
     }
 }

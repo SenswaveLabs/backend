@@ -1,0 +1,62 @@
+﻿using Senswave.Abstractions.Contexts;
+using Senswave.Devices.Api.Dashboards.Contracts.GetDashboards;
+using Senswave.Devices.Api.Dashboards.Extensions;
+using Senswave.Devices.Application.Dashboards.Features.GetDashboard;
+using Senswave.Devices.Application.Dashboards.Features.GetDashboards;
+using Senswave.Shared.Extensions;
+
+namespace Senswave.Devices.Api.Dashboards.Controllers;
+
+
+[ApiController]
+[Route("api/devices/dashboards")]
+[Authorize(AuthenticationSchemes = "Identity.Bearer")]
+public class DashboardController(IMediator mediator, IRequestContext context)
+{
+    [HttpGet]
+    [ProducesResponseType(typeof(IEnumerable<DashboardListItemDTO>), 200)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    public async Task<IResult> GetDashboards([FromQuery] Guid deviceId)
+    {
+        var query = new GetDashboardsQuery
+        {
+            UserId = context.SessionUserId,
+            DeviceId = deviceId,
+        };
+
+        var result = await mediator.Send(query);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+
+        var data = result.Data
+            .Select(x => x.ToListDto());
+
+        return Results.Ok(data);
+    }
+
+    [HttpGet("{dashboardId}")]
+    [ProducesResponseType(typeof(DashboardDTO), 200)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    public async Task<IResult> GetDashboard([FromRoute] Guid dashboardId)
+    {
+        var query = new GetDashboardQuery
+        {
+            UserId = context.SessionUserId,
+            DashboardId = dashboardId,
+        };
+
+        var result = await mediator.Send(query);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+
+        var data = result.Data.ToDto();
+
+        return Results.Ok(data);
+    }
+}

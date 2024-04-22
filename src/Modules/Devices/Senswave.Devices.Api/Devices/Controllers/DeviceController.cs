@@ -1,8 +1,4 @@
-﻿using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Senswave.Abstractions.Contexts;
+﻿using Senswave.Abstractions.Contexts;
 using Senswave.Devices.Api.Devices.Contracts.GetDevices;
 using Senswave.Devices.Api.Devices.Extensions;
 using Senswave.Devices.Application.Devices.Features.GetDevices;
@@ -20,7 +16,7 @@ public class DeviceController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> GetUserBrokers([FromQuery] Guid homeId, [FromQuery] int page = 1, [FromQuery] int size = 10)
+    public async Task<IResult> GetDevices([FromQuery] Guid homeId, [FromQuery] int page = 1, [FromQuery] int size = 10)
     {
         var query = new GetDevicesQuery
         {

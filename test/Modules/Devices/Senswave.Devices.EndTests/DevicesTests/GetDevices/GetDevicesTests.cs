@@ -1,10 +1,10 @@
-﻿using Senswave.DataSources.EndTests;
-
-namespace Senswave.Devices.EndTests.DevicesTests;
+﻿namespace Senswave.Devices.EndTests.DevicesTests.GetDevices;
 
 [Collection("Sequential")]
 public class GetDevicesTests(TestApiFactory factory) : BaseDeviceTest(factory)
 {
+    private const string devicesBasePath = "api/devices";
+
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
@@ -13,7 +13,7 @@ public class GetDevicesTests(TestApiFactory factory) : BaseDeviceTest(factory)
         var ensureUserHasHome = await EnsureUserHasHome();
 
         // Act
-        var response = await client.GetAsync($"{_homesBasePath}?homeId={ensureUserHasHome}");
+        var response = await client.GetAsync($"{devicesBasePath}?homeId={ensureUserHasHome}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -28,14 +28,15 @@ public class GetDevicesTests(TestApiFactory factory) : BaseDeviceTest(factory)
         var ensureUserHasHome = await EnsureUserHasHome();
 
         // Act
-        var response = await client.GetAsync($"{_homesBasePath}?homeId={ensureUserHasHome}");
+        var response = await client.GetAsync($"{devicesBasePath}?homeId={ensureUserHasHome}");
         var responseContent = await response.Content.ReadAsStringAsync();
-        var brokerConnections = JsonSerializer.Deserialize<IList<object>>(responseContent) ?? [];
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(response.Content);
-        Assert.True(brokerConnections.Count > 0);
+
+        var items = JsonSerializer.Deserialize<IList<DeviceDto>>(responseContent) ?? [];
+        Assert.True(items.Count > 0);
     }
 
     [Fact]
@@ -47,7 +48,7 @@ public class GetDevicesTests(TestApiFactory factory) : BaseDeviceTest(factory)
         var ensureUserHasHome = await EnsureUserHasHome();
 
         // Act
-        var response = await client.GetAsync($"{_homesBasePath}?homeId={ensureUserHasHome}&size=300&page=2");
+        var response = await client.GetAsync($"{devicesBasePath}?homeId={ensureUserHasHome}&size=300&page=2");
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

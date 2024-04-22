@@ -10,8 +10,6 @@ using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.ValueObjects;
 using Senswave.Devices.Domain.Enums;
 using Senswave.Devices.Domain.Operations.Entities;
-using Senswave.Devices.Domain.Widgets.Entities;
-using Senswave.Devices.Domain.Widgets.ValueObjects;
 using Senswave.Devices.Infrastructure;
 using Senswave.Homes.Domain;
 using Senswave.Users.Domain.Entity;
@@ -102,6 +100,7 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
 
         var dashboard = new Dashboard
         {
+            OwnerId = Guid.Parse(user.Id),
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
             Device = device,
@@ -132,7 +131,7 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
                 WidgetEnabled = true,
                 Layout = new WidgetLayout
                 {
-                    IconReference = "default",
+                    Icon = "default",
                     Name = "Seed Widget",
                 },
                 Position = new WidgetPosition
@@ -154,7 +153,7 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
                 WidgetEnabled = true,
                 Layout = new WidgetLayout
                 {
-                    IconReference = "default",
+                    Icon = "default",
                     Name = "Seed Widget",
                 },
                 Position = new WidgetPosition

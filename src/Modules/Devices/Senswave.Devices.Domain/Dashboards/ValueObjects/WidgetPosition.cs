@@ -1,6 +1,6 @@
-﻿using Senswave.Devices.Domain.Widgets.Entities;
+﻿using Senswave.Devices.Domain.Dashboards.Entities;
 
-namespace Senswave.Devices.Domain.Widgets.ValueObjects;
+namespace Senswave.Devices.Domain.Dashboards.ValueObjects;
 
 public class WidgetPosition
 {
