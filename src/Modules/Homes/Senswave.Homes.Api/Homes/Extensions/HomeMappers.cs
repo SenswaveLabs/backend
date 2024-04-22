@@ -1,11 +1,12 @@
-using Senswave.Homes.Application.Features.GetHomes;
-using Senswave.Homes.Application.Features.PostHome;
-using Senswave.Homes.Application.Features.Shared;
+using ClassLibrary1.Homes.Features.GetHomes;
+using ClassLibrary1.Homes.Features.PostHome;
+using ClassLibrary1.Homes.Features.Shared;
+using Senswave.Homes.Api.Homes.Features.GetHome;
 using Senswave.Homes.Application.Homes.Features.PostHome;
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.ValueObjects;
 
-namespace Senswave.Homes.Application.Extensions;
+namespace ClassLibrary1.Homes.Extensions;
 
 public static class HomeMappers
 {
@@ -20,6 +21,25 @@ public static class HomeMappers
             Icon = home.Icon,
         };
         
+        if (home.Location != null)
+        {
+            homeDto.Location = home.Location.ToListItemDto();
+        }
+
+        return homeDto;
+    }
+
+    public static HomeDto ToDto(this Home home)
+    {
+        var homeDto = new HomeDto
+        {
+            Id = home.Id,
+            Name = home.Name,
+            DefaultBrokerId = home.DefaultBrokerId,
+            Description = home.Description,
+            Icon = home.Icon
+        };
+
         if (home.Location != null)
         {
             homeDto.Location = home.Location.ToListItemDto();

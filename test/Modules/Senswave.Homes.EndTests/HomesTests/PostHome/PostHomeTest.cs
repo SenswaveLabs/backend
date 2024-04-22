@@ -86,8 +86,8 @@ public class PostHomeTest(TestApiFactory factory) : BaseEndToEndTest(factory)
             City = "Sri Dźajawardanapura Kotte",
             Street = "St. Street",
             HouseNumber = "21",
-            Latitude = 76, // Out of range
-            Longitude = 51 // Out of range
+            Latitude = 76, 
+            Longitude = 51 
         }.Serialize();
         
         // Act

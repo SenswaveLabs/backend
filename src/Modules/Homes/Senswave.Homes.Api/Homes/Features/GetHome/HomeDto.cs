@@ -1,10 +1,12 @@
-using Senswave.Homes.Application.Features.Shared;
+using ClassLibrary1.Homes.Features.Shared;
 
-namespace Senswave.Homes.Application.Features.GetHomes;
+namespace Senswave.Homes.Api.Homes.Features.GetHome;
 
-public record HomeListItemDto
+public class HomeDto
 {
     public Guid Id { get; init; }
+    
+    public Guid DefaultBrokerId { get; init; }
     
     public string Name { get; init; }
     
@@ -13,5 +15,4 @@ public record HomeListItemDto
     public string Icon { get; init; }
 
     public LocationDto Location { get; set; }
-
 }

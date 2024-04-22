@@ -1,15 +1,12 @@
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Senswave.Abstractions.Contexts;
-using Senswave.Homes.Application.Extensions;
-using Senswave.Homes.Application.Features.GetHomes;
-using Senswave.Homes.Application.Features.PostHome;
+using ClassLibrary1.Homes.Extensions;
+using ClassLibrary1.Homes.Features.GetHomes;
+using ClassLibrary1.Homes.Features.PostHome;
+using Senswave.Homes.Api.Homes.Features.GetHome;
+using Senswave.Homes.Application.Homes.Features.GetHome;
 using Senswave.Homes.Application.Homes.Features.GetHomes;
-using Senswave.Shared.Extensions;
+using Senswave.Shared.Resulting;
 
-namespace Senswave.Homes.Application.Controllers;
+namespace ClassLibrary1.Homes.Controllers;
 
 [ApiController]
 [Route("api/homes")]
@@ -42,6 +39,31 @@ public class HomeController(IMediator mediator, IRequestContext context)
         return Results.Ok(data);
     }
     
+    [HttpGet("home/{homeId}")]
+    [ProducesResponseType(typeof(HomeDto), 200)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    public async Task<IResult> GetHome([FromRoute] Guid homeId)
+    {
+        var query = new GetHomeQuery
+        {
+            UserId = context.UserId,
+            HomeId = homeId
+        };
+
+        var result = await mediator.Send(query);
+
+        if (result.IsFailure)
+        {
+            return result.ToResultsDetails();
+        }
+
+        var response = result.Data.ToDto();
+
+        return Results.Ok(response);
+    }
+    
     [HttpPost("home")]
     [ProducesResponseType(typeof(IEnumerable<HomeListItemDto>), 200)]
     [ProducesResponseType(401)]
@@ -65,5 +87,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
 
         return Results.Created($"/{result.Data.Id}", response);
     }
+    
+    
     
 }

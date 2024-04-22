@@ -4,6 +4,6 @@ namespace Senswave.Homes.EndTests.HomesTests.PostHome;
 
 public class PostHomeResponse
 {
-    [JsonPropertyName("id")]
+    [JsonPropertyName("id")] 
     public string Id { get; set; } = string.Empty;
 }

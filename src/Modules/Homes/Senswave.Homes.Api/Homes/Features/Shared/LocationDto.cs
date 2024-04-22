@@ -1,4 +1,4 @@
-namespace Senswave.Homes.Application.Features.Shared;
+namespace ClassLibrary1.Homes.Features.Shared;
 
 public record LocationDto
 {

@@ -1,4 +1,4 @@
-namespace Senswave.Homes.Application.Features.PostHome;
+namespace ClassLibrary1.Homes.Features.PostHome;
 
 public class HomeCreatedDto
 {
