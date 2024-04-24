@@ -1,6 +1,4 @@
-﻿
-
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Senswave.DataSources.Domain;
 using Senswave.DataSources.Domain.Brokers.Entities;
@@ -33,6 +31,14 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
         if (user == null)
         {
             logger.LogWarning("User with email {email} not found", v);
+            return;
+        }
+
+        var devices = await devicesContext.Devices.Where(x => x.OwnerId.ToString() == user.Id).ToListAsync();
+
+        if (devices.Count > 0)
+        {
+            logger.LogInformation("Devices for user {user} already exist", user.Email);
             return;
         }
 
@@ -73,7 +79,7 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
             DataReferenceId = subscribtion.Id,
             IsJsonMatch = true,
             OperationType = OperationType.TextValue,
-            OperationConfiguration = "{\"jsonFieldNmae\": \"value\"}",
+            OperationConfiguration = "{\"jsonFieldName\": [\"value\"]}",
         };
 
         await devicesContext.Operations.AddAsync(operation);

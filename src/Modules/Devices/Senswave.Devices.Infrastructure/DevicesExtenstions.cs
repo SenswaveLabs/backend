@@ -1,4 +1,12 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using MassTransit.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Senswave.Devices.Application.Operations.Consumers;
+using Senswave.Devices.Domain.Dashboards.Repositories;
+using Senswave.Devices.Domain.Devices.Repositories;
+using Senswave.Devices.Domain.Operations.Repositories;
+using Senswave.Devices.Infrastructure.Dashboards.Repositories;
+using Senswave.Devices.Infrastructure.Devices.Repositories;
+using Senswave.Devices.Infrastructure.Operations.Repositories;
 
 namespace Senswave.Devices.Infrastructure;
 
@@ -7,6 +15,12 @@ public static class DevicesExtenstions
     public static IServiceCollection AddDevicesInfrastructure(this IServiceCollection services)
     {
         services.AddDbContext<DevicesContext>();
+
+        services.AddScoped<IDashboardsQueryRespository, DashboardsQueryRepository>();
+        services.AddScoped<IDevicesQueryRepository, DevicesQueryRepository>();
+        services.AddScoped<IConsumersOperationRepository, ConsumerOperationRepository>();
+
+        services.RegisterConsumer<MessageForProcessingConsumer>();
 
         return services;
     }

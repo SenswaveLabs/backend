@@ -1,0 +1,25 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Senswave.Devices.Domain.Dashboards.Entities;
+using Senswave.Devices.Domain.Dashboards.Repositories;
+
+namespace Senswave.Devices.Infrastructure.Dashboards.Repositories;
+
+internal class DashboardsQueryRepository(DevicesContext context) : IDashboardsQueryRespository
+{
+    public Task<List<Dashboard>> GetDashboards(Guid userId, Guid deviceId, CancellationToken cancellation)
+        => context.Dashboards
+        .Where(x => x.Device.OwnerId == userId)
+        .Where(x => x.Device.Id == deviceId)
+        .AsNoTracking()
+        .ToListAsync(cancellation);
+
+    public Task<Dashboard?> GetFullDashboard(Guid userId, Guid dashboardId, CancellationToken cancellation)
+        => context.Dashboards
+        .Where(x => x.OwnerId == userId)
+        .Where(x => x.Id == dashboardId)
+        .Include(x => x.Widgets)
+        .ThenInclude(x => x.Operation)
+        .ThenInclude(x => x.OperationValues)
+        .AsNoTracking()
+        .FirstOrDefaultAsync(cancellation);
+}

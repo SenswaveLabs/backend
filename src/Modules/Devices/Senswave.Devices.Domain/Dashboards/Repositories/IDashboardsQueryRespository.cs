@@ -1,0 +1,9 @@
+﻿using Senswave.Devices.Domain.Dashboards.Entities;
+
+namespace Senswave.Devices.Domain.Dashboards.Repositories;
+
+public interface IDashboardsQueryRespository
+{
+    Task<List<Dashboard>> GetDashboards(Guid userId, Guid deviceId, CancellationToken cancellation);
+    Task<Dashboard?> GetFullDashboard(Guid userId, Guid dashboardId, CancellationToken cancellation);
+}
