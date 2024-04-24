@@ -2,6 +2,8 @@ using ClassLibrary1.Homes.Features.GetHomes;
 using ClassLibrary1.Homes.Features.PostHome;
 using ClassLibrary1.Homes.Features.Shared;
 using Senswave.Homes.Api.Homes.Features.GetHome;
+using Senswave.Homes.Api.Homes.Features.PatchHome;
+using Senswave.Homes.Application.Homes.Features.PatchHome;
 using Senswave.Homes.Application.Homes.Features.PostHome;
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.ValueObjects;
@@ -88,4 +90,40 @@ public static class HomeMappers
             Longitude = postHomeDto.Longitude
         };
     }
+
+    public static PatchHomeCommand ToCommand(this PatchHomeDto patchHomeDto, string UserID, Guid HomeId)
+    {
+        return new PatchHomeCommand
+        {
+            HomeId = HomeId,
+            OwnerId = UserID,
+
+            Name = patchHomeDto.Name,
+            Description = patchHomeDto.Description,
+            Icon = patchHomeDto.Icon,
+            Country = patchHomeDto.Country,
+            City = patchHomeDto.City,
+            Street = patchHomeDto.Street,
+            HouseNumber = patchHomeDto.HouseNumber,
+            Latitude = patchHomeDto.Latitude,
+            Longitude = patchHomeDto.Longitude
+        };
+    }
+
+    public static PatchHomeDto ToPatchResponse(this Home home)
+    {
+        return new PatchHomeDto
+        {
+            Name = home.Name,
+            Description = home.Description,
+            Icon = home.Icon,
+            Country = home.Location.Country,
+            City = home.Location.City,
+            Street = home.Location.Street,
+            HouseNumber = home.Location.HouseNumber,
+            Latitude = home.Location.GeographicLocalisation.Latitude,
+            Longitude = home.Location.GeographicLocalisation.Longitude
+        };
+    }
+    
 }

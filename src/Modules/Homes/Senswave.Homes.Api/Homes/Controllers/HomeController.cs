@@ -4,6 +4,7 @@ using ClassLibrary1.Homes.Features.PostHome;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Senswave.Homes.Api.Homes.Features.DeleteHome;
 using Senswave.Homes.Api.Homes.Features.GetHome;
+using Senswave.Homes.Api.Homes.Features.PatchHome;
 using Senswave.Homes.Application.Homes.Features.DeleteHome;
 using Senswave.Homes.Application.Homes.Features.GetHome;
 using Senswave.Homes.Application.Homes.Features.GetHomes;
@@ -111,6 +112,27 @@ public class HomeController(IMediator mediator, IRequestContext context)
         {
             HomeId = homeId
         };
+
+        return Results.Ok(response);
+    }
+
+    [HttpPatch("home/{homeId}")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    public async Task<IResult> PatchHomeDetails([FromRoute] Guid homeId, [FromBody] PatchHomeDto patchHomeDto)
+    {
+        var command = patchHomeDto.ToCommand(context.UserId, homeId);
+
+        var result = await mediator.Send(command);
+
+        if (result.IsFailure)
+        {
+            return result.ToResultsDetails();
+        }
+
+        var response = result.Data.ToPatchResponse();
 
         return Results.Ok(response);
     }
