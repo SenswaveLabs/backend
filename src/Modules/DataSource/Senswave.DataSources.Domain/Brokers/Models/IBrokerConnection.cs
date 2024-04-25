@@ -9,7 +9,7 @@ public interface IBrokerConnection
     Task Start(BrokerInfo info, BrokerCredentials credentials);
     Task Stop();
 
-    Task<bool> Publish(Guid control, string message);
-    Task Subscribe(Guid control, string topic);
-    Task Unsubscribe(Guid control);
+    Task<bool> Publish(Guid subscribtionId, string message);
+    Task Subscribe(Guid subscribtionId, string topic);
+    Task Unsubscribe(Guid subscribtionId);
 }

@@ -6,9 +6,4 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <ItemGroup>
-    <Folder Include="DataSource\Responses\" />
-    <Folder Include="DataSource\Requests\" />
-  </ItemGroup>
-
 </Project>
