@@ -1,6 +1,7 @@
 ﻿using Senswave.Abstractions.Contexts;
 using Senswave.Devices.Api.Devices.Contracts.GetDevices;
 using Senswave.Devices.Api.Devices.Extensions;
+using Senswave.Devices.Application.Devices.Features.GetDevice;
 using Senswave.Devices.Application.Devices.Features.GetDevices;
 using Senswave.Shared.Extensions;
 
@@ -33,6 +34,30 @@ public class DeviceController(IMediator mediator, IRequestContext context)
 
         var data = result.Data
             .Select(x => x.ToListItemDto());
+
+        return Results.Ok(data);
+    }
+
+    [HttpGet("{deviceId}")]
+    [ProducesResponseType(typeof(IEnumerable<DeviceDTO>), 200)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    public async Task<IResult> GetDevice([FromRoute] Guid deviceId)
+    {
+        var query = new GetDeviceQuery
+        {
+            DeviceId = deviceId,
+            UserId = context.SessionUserId
+        };
+
+        var result = await mediator.Send(query);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+
+        // Use GetDevices/DeviceDTO
+        var data = result.Data.ToListItemDto();
 
         return Results.Ok(data);
     }

@@ -5,4 +5,5 @@ namespace Senswave.Devices.Domain.Devices.Repositories;
 public interface IDevicesQueryRepository
 {
     Task<List<Device>> GetDevicesWithOperations(Guid userId, Guid homeId, int page, int size, CancellationToken cancellation);
+    Task<Device> GetDeviceWithOperation(Guid userId, Guid deviceId, CancellationToken cancellationToken);
 }

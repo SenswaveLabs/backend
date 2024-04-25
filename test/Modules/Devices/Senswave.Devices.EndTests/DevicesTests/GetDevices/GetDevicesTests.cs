@@ -1,4 +1,6 @@
-﻿namespace Senswave.Devices.EndTests.DevicesTests.GetDevices;
+﻿using Senswave.Devices.EndTests.DevicesTests.Shared;
+
+namespace Senswave.Devices.EndTests.DevicesTests.GetDevices;
 
 [Collection("Sequential")]
 public class GetDevicesTests(TestApiFactory factory) : BaseDeviceTest(factory)

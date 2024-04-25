@@ -8,7 +8,8 @@ public class Device : AuditableEntity
 {
     public Guid OwnerId { get; set; }
     public Guid HomeId { get; set; }
-
+    
+    // Turn on/off Operation
     public Operation? StateOperation { get; set; }
     public DeviceView View { get; set; }
 

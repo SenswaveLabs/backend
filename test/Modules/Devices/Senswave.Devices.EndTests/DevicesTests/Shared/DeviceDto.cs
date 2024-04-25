@@ -1,4 +1,4 @@
-﻿namespace Senswave.Devices.EndTests.DevicesTests.GetDevices;
+﻿namespace Senswave.Devices.EndTests.DevicesTests.Shared;
 
 internal class DeviceDto
 {
