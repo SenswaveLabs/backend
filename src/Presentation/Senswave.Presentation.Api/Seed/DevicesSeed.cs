@@ -77,9 +77,13 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
             UpdatedAtUtc = DateTime.UtcNow,
 
             DataReferenceId = subscribtion.Id,
+            Name = "Seeded Operation",
             IsJsonMatch = true,
             OperationType = OperationType.TextValue,
             OperationConfiguration = "{\"jsonFieldName\": [\"value\"]}",
+            
+            HomeId = home.Id,
+            OwnerId = Guid.Parse(user.Id)
         };
 
         await devicesContext.Operations.AddAsync(operation);

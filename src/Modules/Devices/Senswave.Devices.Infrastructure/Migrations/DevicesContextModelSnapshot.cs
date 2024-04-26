@@ -125,8 +125,15 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.Property<Guid>("DataReferenceId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid>("HomeId")
+                        .HasColumnType("uuid");
+
                     b.Property<bool>("IsJsonMatch")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("OperationConfiguration")
                         .IsRequired()
@@ -134,6 +141,9 @@ namespace Senswave.Devices.Infrastructure.Migrations
 
                     b.Property<int>("OperationType")
                         .HasColumnType("integer");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");

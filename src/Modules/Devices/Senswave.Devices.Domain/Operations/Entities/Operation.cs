@@ -7,9 +7,13 @@ public class Operation : AuditableEntity
 {
     public Guid DataReferenceId { get; set; }
 
+    public string Name { get; set; } = string.Empty;
     public bool IsJsonMatch { get; set; }
     public OperationType OperationType { get; set; }
     public string OperationConfiguration { get; set; } = string.Empty;
 
     public IList<OperationValue> OperationValues { get; set; } = [];
+
+    public Guid HomeId { get; set; } = Guid.Empty;
+    public Guid OwnerId { get; set; } = Guid.Empty;
 }

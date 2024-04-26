@@ -7,4 +7,5 @@ public interface IConsumersOperationRepository
 {
     Task<List<Operation>> GetOperationsForSubscribtion(Guid subscribtionId, CancellationToken cancellationToken);
     Task SaveUpdatesOnOperations(List<Operation> operations, CancellationToken cancellationToken);
+    Task<List<Operation>> GetOperationsToHome(Guid userId, Guid homeId, int pageNo, int size, CancellationToken cancellationToken);
 }

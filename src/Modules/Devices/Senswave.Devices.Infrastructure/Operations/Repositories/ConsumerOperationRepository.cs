@@ -17,5 +17,16 @@ internal class ConsumerOperationRepository(DevicesContext context) : IConsumersO
         context.Operations.UpdateRange(operations);
         return context.SaveChangesAsync(cancellationToken);
     }
+
+    public Task<List<Operation>> GetOperationsToHome(Guid userId, Guid homeId, int pageNo, int size, CancellationToken cancellationToken)
+    {
+        return context.Operations
+            .Where(o => o.OwnerId == userId && o.HomeId == homeId)
+            .Include(o => o.OperationValues)
+            .OrderBy(o =>o.Name)
+            .Skip((pageNo - 1) * size)
+            .Take(size)
+            .ToListAsync(cancellationToken);
+    }
 }
 
