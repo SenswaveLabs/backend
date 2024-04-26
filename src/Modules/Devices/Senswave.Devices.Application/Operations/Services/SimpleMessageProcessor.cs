@@ -3,7 +3,7 @@ using Newtonsoft.Json.Linq;
 using Senswave.Devices.Domain.Enums;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Exceptions.Interpreter;
-using Senswave.Devices.Domain.Operations.Rules.Operation;
+using Senswave.Devices.Domain.Operations.Models;
 using Senswave.Devices.Domain.Operations.Services;
 
 namespace Senswave.Devices.Application.Operations.Services.Interpreters;
@@ -133,12 +133,12 @@ public class SimpleMessageProcessor(ILogger<SimpleMessageProcessor> logger) : IM
 
     private string ProcessBooleanValue(JObject configuration, string value)
     {
-        var onValue = configuration.GetValue(BooleanValueBusinessRule.FieldOnName).ToString();
+        var onValue = configuration.GetValue(BooleanOperation.FieldOnName).ToString();
 
         if (onValue == value)
             return "on";
 
-        var offValue = configuration.GetValue(BooleanValueBusinessRule.FieldOffName).ToString();
+        var offValue = configuration.GetValue(BooleanOperation.FieldOffName).ToString();
 
         if (offValue == value)
             return "off";
