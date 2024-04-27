@@ -1,4 +1,4 @@
-using ClassLibrary1.Homes.Features.Shared;
+using Senswave.Homes.Api.Homes.Features.Shared;
 
 namespace Senswave.Homes.Api.Homes.Features.GetHome;
 

@@ -2,15 +2,14 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Abstractions.Modules;
-using Senswave.Users.Domain;
 using Senswave.Users.Domain.Entity;
-using Senswave.Infrastructure.Extensions;
 using Microsoft.AspNetCore.Routing;
 using Senswave.Users.Domain.ValueObjects;
 using Microsoft.Extensions.Configuration;
 using Senswave.Abstractions.Initialization;
+using Senswave.Users.Infrastructure;
 
-namespace Senswave.Users.Application;
+namespace Senswave.Users.Api;
 
 public class UserModule : IModule
 {
@@ -39,8 +38,6 @@ public class UserModule : IModule
             options.User.RequireUniqueEmail = true;
         });
 
-        services.AddDbContext<UserContext>();
-
         services.AddAuthorization(options =>
         {
             options.AddPolicy(RoleTypes.User.Policy,
@@ -63,12 +60,9 @@ public class UserModule : IModule
         services.AddAuthentication()
             .AddBearerToken(IdentityConstants.BearerScheme);
 
-        services.AddIdentity<User, IdentityRole>()
-            .AddEntityFrameworkStores<UserContext>()
-            .AddApiEndpoints()
-            .AddDefaultTokenProviders();
-
         services.AddTransient<IDatabaseInitializer, RoleInitializer>();
+
+        services.AddUsersInfrastructure();
     }
 
     public void Use(IApplicationBuilder app)

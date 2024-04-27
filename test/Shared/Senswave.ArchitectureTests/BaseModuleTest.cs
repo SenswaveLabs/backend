@@ -1,0 +1,47 @@
+﻿using Senswave.Abstractions.Commands;
+using Senswave.Api.Seed;
+using Senswave.Infrastructure;
+using Senswave.Integration.DataSource.Events;
+using Senswave.Shared.Resulting;
+using System.Reflection;
+
+namespace Senswave.ArchitectureTests;
+
+public abstract class BaseModuleTest
+{
+    protected Assembly Infrastructure = typeof(InfrastructureModule).Assembly;
+    protected Assembly Presentation = typeof(IDatabaseSeed).Assembly;
+
+    protected static Assembly[] SharedAssemblies =>
+        [
+            typeof(ICommand).Assembly,
+            typeof(InfrastructureModule).Assembly,
+            typeof(MessageForProcessing).Assembly,
+            typeof(Result).Assembly,
+        ];
+
+    protected static Assembly[] GetSenswaveAssemblies()
+    {
+        var names = Directory.GetFiles(AppDomain.CurrentDomain.BaseDirectory, "*.dll")
+                .Where(f => Path.GetFileName(f).Contains("Senswave"))
+                .ToArray();
+
+        return names.Select(Assembly.LoadFrom).ToArray();
+    }
+
+    protected static Assembly[] GetDomainAssemblies() => GetSenswaveAssemblies()
+            .Where(a => a.FullName!.Contains("Domain"))
+            .ToArray();
+
+    protected static Assembly[] GetApplicationAssemblies() => GetSenswaveAssemblies()
+        .Where(a => a.FullName!.Contains("Domain"))
+        .ToArray();
+
+    protected Assembly[] GetInfrastructureAssemblies() => GetSenswaveAssemblies()
+        .Where(a => a.FullName!.Contains("Infrastructure") && a.FullName != Infrastructure.FullName)
+        .ToArray();
+
+    protected Assembly[] GetApiAssemblies() => GetSenswaveAssemblies()
+        .Where(a => a.FullName!.Contains("Api") && a.FullName != Presentation.FullName)
+        .ToArray();
+}

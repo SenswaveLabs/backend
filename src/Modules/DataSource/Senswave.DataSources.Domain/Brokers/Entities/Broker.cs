@@ -5,7 +5,7 @@ namespace Senswave.DataSources.Domain.Brokers.Entities;
 
 public class Broker : AuditableEntity
 {
-    public string OwnerId { get; set; } = string.Empty;
+    public Guid OwnerId { get; set; } = Guid.Empty;
 
     public string Name { get; set; }
     public string Description { get; set; }

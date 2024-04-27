@@ -2,12 +2,13 @@
 using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Initialization;
 using Senswave.Users.Domain.ValueObjects;
+using Senswave.Users.Infrastructure;
 
-namespace Senswave.Users.Domain;
+namespace Senswave.Users.Api;
 
-public class RoleInitializer(UserContext dbContext, 
-    RoleManager<IdentityRole> roleManager,
-    ILogger<RoleInitializer> logger) 
+public class RoleInitializer(UserContext dbContext,
+    RoleManager<IdentityRole<Guid>> roleManager,
+    ILogger<RoleInitializer> logger)
     : IDatabaseInitializer
 {
     public async Task Initialize()
@@ -34,11 +35,11 @@ public class RoleInitializer(UserContext dbContext,
             return;
         }
 
-        await dbContext.Roles.AddAsync(new IdentityRole
+        await dbContext.Roles.AddAsync(new IdentityRole<Guid>
         {
             Name = roleData.Name,
             ConcurrencyStamp = Guid.NewGuid().ToString(),
-            Id = Guid.NewGuid().ToString(),
+            Id = Guid.NewGuid(),
             NormalizedName = roleData.NormalizedName,
         });
 

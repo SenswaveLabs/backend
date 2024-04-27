@@ -5,7 +5,7 @@ namespace Senswave.DataSources.Application.Brokers.Features.GetBroker;
 
 public class GetBrokerQuery : IQuery<Broker>
 {
-    public string OwnerId { get; set; }
+    public Guid UserId { get; set; } = Guid.Empty;
 
-    public string BrokerId { get; set; }
+    public Guid BrokerId { get; set; } = Guid.Empty;
 }

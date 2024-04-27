@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Shared\Senswave.Abstractions\Senswave.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\Shared\Senswave.Infrastructure\Senswave.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\Shared\Senswave.Shared\Senswave.Shared.csproj" />
+    <ProjectReference Include="..\Senswave.Users.Domain\Senswave.Users.Domain.csproj" />
+    <ProjectReference Include="..\Senswave.Users.Infrastructure\Senswave.Users.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,7 +1,8 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Senswave.Homes.Domain;
 using Senswave.Homes.Domain.Homes.Entities;
+using Senswave.Homes.Domain.Homes.ValueObjects;
+using Senswave.Homes.Infrastructure;
 using Senswave.Users.Domain.Entity;
 
 namespace Senswave.Api.Seed;
@@ -11,15 +12,26 @@ public class HomeSeed(UserManager<User> userManager,
                         ILogger<DataSourcesSeed> logger): IDatabaseSeed
 {
     public int Order => 2;
-    private Home SeedHome(String UserID, String homeName) => new Home()
+    private static Home SeedHome(Guid userId, string homeName) => new()
     {
         CreatedAtUtc = DateTime.UtcNow,
         Name = homeName,
         Description = "My home",
         Icon = "default-icon",
-        OwnerId = UserID,
+        OwnerId = userId,
     };
-    
+
+    private static Location SeedLocation(string country, string city, string street, Home home) => new()
+    {
+        Country = country,
+        City = city,
+        Street = street,
+        HouseNumber = "21a",
+        Latitude = 75.1,
+        Longitude = 89.2,
+        Home = home
+    };
+
     public async Task Seed()
     {
         logger.LogInformation("Seeding homes...");
@@ -51,6 +63,8 @@ public class HomeSeed(UserManager<User> userManager,
         logger.LogInformation("Sedding home for user {user}", user.Email);
 
         var home = SeedHome(user.Id, $"Domix {DateTime.UtcNow}");
+
+        home.Location = SeedLocation("Poland", "Warsaw", "Marszałkowska", home);
 
         await databaseContext.Homes.AddAsync(home);
         await databaseContext.SaveChangesAsync();

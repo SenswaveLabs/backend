@@ -7,7 +7,7 @@ public class PatchHomeCommand: ICommand<Home>
 {
     public Guid HomeId { get; set; } = Guid.Empty;
 
-    public string OwnerId { get; set; } = string.Empty;
+    public Guid UserId { get; set; } = Guid.Empty;
     
     public string Name { get; set; } = string.Empty;
     
@@ -25,7 +25,7 @@ public class PatchHomeCommand: ICommand<Home>
     public string HouseNumber { get; set; } = string.Empty;
     
     // Location Details
-    public double Latitude { get; set; } = 0.0;
+    public double Latitude { get; set; } = double.MinValue;
 
-    public double Longitude { get; set; } = 0.0;
+    public double Longitude { get; set; } = double.MinValue;
 }

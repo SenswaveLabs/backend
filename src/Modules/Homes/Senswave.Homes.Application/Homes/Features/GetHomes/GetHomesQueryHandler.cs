@@ -1,33 +1,19 @@
-using Microsoft.EntityFrameworkCore;
-using Senswave.Abstractions.Handlers;
-using Senswave.Abstractions.Resulting;
-using Senswave.DataSources.Domain;
-using Senswave.Homes.Domain;
 using Senswave.Homes.Domain.Homes.Entities;
-using Senswave.Shared.Resulting;
+using Senswave.Homes.Domain.Homes.Repositories;
 
 namespace Senswave.Homes.Application.Homes.Features.GetHomes;
 
-public class GetHomesQueryHandler(HomeContext dataContext): IQueryHandler<GetHomesQuery, IEnumerable<Home>>
+public class GetHomesQueryHandler(IHomeRepository repository): IQueryHandler<GetHomesQuery, IEnumerable<Home>>
 {
     public async Task<IResult<IEnumerable<Home>>> Handle(GetHomesQuery request, CancellationToken cancellationToken)
     {
-        
-        var query = dataContext.Homes
-            .Where(home => home.OwnerId == request.UserId)
-            .OrderBy(home => home.Name)
-            .Skip((request.Page - 1) * request.Size)
-            .Take((request.Size))
-            .Include(home => home.Location)
-            .AsNoTracking();
+        var page = (request.Page - 1) * request.Size;
 
-        var homes = await query.ToListAsync(cancellationToken);
+        List<Home> homes = await repository.GetHomes(request.UserId, page, request.Size, cancellationToken);
 
         if (homes.Count == 0)
-        {
             return Result<IEnumerable<Home>>.Failure([GetHomesErrors.HomesNotFound]);
-        }
-
+        
         return Result<IEnumerable<Home>>.Success(homes);
     }       
 }

@@ -22,6 +22,8 @@ internal class SendMessageForProcessing(IServiceScopeFactory factory, ILogger<Sa
             Payload = notification.Payload
         };
 
-        await repository.Publish(message);
+        await repository.Publish(message, cancellationToken);
+
+        logger.LogInformation("Message for subscribtion: {subscribtion} send for processing", notification.SubscribtionId);
     }
 }

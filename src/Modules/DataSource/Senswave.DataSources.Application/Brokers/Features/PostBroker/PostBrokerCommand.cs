@@ -3,9 +3,9 @@ using Senswave.DataSources.Domain.Brokers.Entities;
 
 namespace Senswave.DataSources.Application.Brokers.Features.PostBroker;
 
-public class CreateBrokerConnectionCommand : ICommand<Broker>
+public class PostBrokerCommand : ICommand<Broker>
 {
-    public string UserId { get; set; } = string.Empty;
+    public Guid UserId { get; set; } = Guid.Empty;
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
 

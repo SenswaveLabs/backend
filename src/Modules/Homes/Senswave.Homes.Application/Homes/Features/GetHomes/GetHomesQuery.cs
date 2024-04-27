@@ -7,5 +7,5 @@ public class GetHomesQuery: IPagedQuery<IEnumerable<Home>>
 {
     public int Page { get; set; }
     public int Size { get; set; }
-    public string UserId { get; set; } = string.Empty;
+    public Guid UserId { get; set; } = Guid.Empty;
 }

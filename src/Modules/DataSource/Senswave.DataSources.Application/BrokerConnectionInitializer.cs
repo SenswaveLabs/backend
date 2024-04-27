@@ -1,10 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
-using Senswave.DataSources.Domain;
 using Senswave.DataSources.Domain.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Services;
+using Senswave.DataSources.Infrastructure;
 
 namespace Senswave.DataSources.Application;
 
@@ -18,7 +17,7 @@ public class BrokerConnectionInitializer(IBrokerConnectionService brokerConnecti
 
         var context = scope.ServiceProvider.GetRequiredService<DataSourceContext>();
 
-        var brokersCount = await context.Brokers.CountAsync();
+        var brokersCount = await context.Brokers.CountAsync(cancellationToken);
 
         var batchSize = 10;
 

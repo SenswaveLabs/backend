@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Senswave.DataSources.Domain;
 using Senswave.DataSources.Domain.Brokers.Entities;
+using Senswave.DataSources.Infrastructure;
 using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.ValueObjects;
 using Senswave.Devices.Domain.Devices.Entities;
@@ -9,7 +9,7 @@ using Senswave.Devices.Domain.Devices.ValueObjects;
 using Senswave.Devices.Domain.Enums;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Infrastructure;
-using Senswave.Homes.Domain;
+using Senswave.Homes.Infrastructure;
 using Senswave.Users.Domain.Entity;
 
 namespace Senswave.Api.Seed;
@@ -34,7 +34,7 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
             return;
         }
 
-        var devices = await devicesContext.Devices.Where(x => x.OwnerId.ToString() == user.Id).ToListAsync();
+        var devices = await devicesContext.Devices.Where(x => x.OwnerId == user.Id).ToListAsync();
 
         if (devices.Count > 0)
         {
@@ -83,7 +83,7 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
             OperationConfiguration = "{\"jsonFieldName\": [\"value\"]}",
             
             HomeId = home.Id,
-            OwnerId = Guid.Parse(user.Id)
+            OwnerId = user.Id
         };
 
         await devicesContext.Operations.AddAsync(operation);
@@ -91,7 +91,7 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
 
         var device = new Device
         {
-            OwnerId = Guid.Parse(user.Id),
+            OwnerId = user.Id,
             HomeId = home.Id,
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
@@ -110,7 +110,7 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
 
         var dashboard = new Dashboard
         {
-            OwnerId = Guid.Parse(user.Id),
+            OwnerId = user.Id,
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
             Device = device,

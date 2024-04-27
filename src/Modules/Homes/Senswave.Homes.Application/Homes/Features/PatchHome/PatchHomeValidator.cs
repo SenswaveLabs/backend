@@ -9,7 +9,7 @@ public class PatchHomeValidator: AbstractValidator<PatchHomeCommand>
         RuleFor(h => h.HomeId)
             .NotEmpty();
 
-        RuleFor(h => h.OwnerId)
+        RuleFor(h => h.UserId)
             .NotEmpty();
 
         RuleFor(h => h.Name)

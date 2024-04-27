@@ -1,6 +1,6 @@
 using System;
 using System.Text.Json.Serialization;
-using ClassLibrary1.Homes.Features.Shared;
+using Senswave.Homes.Api.Homes.Features.Shared;
 
 namespace Senswave.Homes.EndTests.HomesTests.GetHome;
 

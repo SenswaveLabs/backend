@@ -48,7 +48,7 @@ public class PatchHomeTest(TestApiFactory factory): BaseHomeTests(factory)
         var response = await client.PatchAsync(path, request);
         
         // Assert
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 
     [Fact]

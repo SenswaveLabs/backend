@@ -27,7 +27,7 @@ public class NumericOperationValidator<T> : PropertyValidator<T, string> where T
             if (ValidatorExtensions.IsJsonNameValid(context.InstanceToValidate.IsJsonMatch, operation.JsonNames))
                 return false;
 
-            if (!IsRangedValid(configuration, operation, context.InstanceToValidate.Type))
+            if (!NumericOperationValidator<T>.IsRangedValid(configuration, operation))
                 return false;
 
             return true;
@@ -38,7 +38,7 @@ public class NumericOperationValidator<T> : PropertyValidator<T, string> where T
         }
     }
 
-    private bool IsRangedValid(string configuration, NumericOperation operation, OperationType type)
+    private static bool IsRangedValid(string configuration, NumericOperation operation)
     {
         if (!operation.HasRangeCheck)
             return true;

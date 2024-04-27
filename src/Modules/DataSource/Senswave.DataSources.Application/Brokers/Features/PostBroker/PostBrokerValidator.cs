@@ -2,9 +2,9 @@
 
 namespace Senswave.DataSources.Application.Brokers.Features.PostBroker;
 
-public class PostBrokerConnectionValidator : AbstractValidator<CreateBrokerConnectionCommand>
+public class PostBrokerValidator : AbstractValidator<PostBrokerCommand>
 {
-    public PostBrokerConnectionValidator()
+    public PostBrokerValidator()
     {
         RuleFor(x => x.Name)
             .NotEmpty()

@@ -1,8 +1,46 @@
+using Microsoft.EntityFrameworkCore;
+using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.Repositories;
 
 namespace Senswave.Homes.Infrastructure.Homes.Repositories;
 
-internal class HomesRepository: IHomeRepository
+internal class HomesRepository(HomeContext context) : IHomeRepository
 {
-    
+    public Task CreateAndSaveHome(Home home, CancellationToken cancellationToken)
+    {
+        context.Homes.Add(home);
+        return context.SaveChangesAsync(cancellationToken);
+    }
+
+    public Task<Home?> GetHome(Guid userId, Guid homeId, CancellationToken cancellationToken) => context.Homes
+        .Include(h => h.Location)
+        .Where(h => h.Id == homeId)
+        .Where(h => h.OwnerId == userId)
+        .AsNoTracking()
+        .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<List<Home>> GetHomes(Guid userId, int skip, int size, CancellationToken cancellationToken)  => context.Homes
+        .Where(home => home.OwnerId == userId)
+        .OrderBy(home => home.Name)
+        .Skip(skip)
+        .Take(size)
+        .Include(home => home.Location)
+        .AsNoTracking()
+        .ToListAsync(cancellationToken);
+
+    public Task<bool> HomeExists(Guid userId, string name, CancellationToken cancellationToken) => context.Homes
+            .Where(home => home.OwnerId == userId)
+            .AnyAsync(home => home.Name == name, cancellationToken);
+
+    public Task RemoveHomeAndSave(Home home, CancellationToken cancellationToken)
+    {
+        context.Homes.Remove(home);
+        return context.SaveChangesAsync(cancellationToken);
+    }
+
+    public Task UpdateAndSaveHome(Home home, CancellationToken cancellationToken)
+    {
+        context.Attach(home);
+        return context.SaveChangesAsync(cancellationToken);
+    }
 }

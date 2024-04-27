@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Senswave.DataSources.Domain;
 using Senswave.DataSources.Domain.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.ValueObjects;
+using Senswave.DataSources.Infrastructure;
 using Senswave.Users.Domain.Entity;
 
 namespace Senswave.Api.Seed;

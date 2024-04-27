@@ -11,9 +11,9 @@ namespace Senswave.Homes.Application.Homes.Features.PostHome;
  */
 public class PostHomeCommand: ICommand<Home>
 {
-    public string Name { get; set; } = string.Empty;
+    public Guid UserId { get; set; } = Guid.Empty;
 
-    public string OwnerId { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
 
     public string Description { get; set; } = string.Empty;
 

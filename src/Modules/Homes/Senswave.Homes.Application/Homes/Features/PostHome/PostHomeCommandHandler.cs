@@ -1,16 +1,10 @@
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Handlers;
-using Senswave.Abstractions.Resulting;
-using Senswave.DataSources.Domain.Brokers.Entities;
-using Senswave.Homes.Domain;
 using Senswave.Homes.Domain.Homes.Entities;
+using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Homes.ValueObjects;
-using Senswave.Shared.Resulting;
 
 namespace Senswave.Homes.Application.Homes.Features.PostHome;
 
-public class PostHomeCommandHandler(HomeContext context, ILogger<PostHomeCommandHandler> logger)
+public class PostHomeCommandHandler(IHomeRepository repository, ILogger<PostHomeCommandHandler> logger)
     : ICommandHandler<PostHomeCommand, Home>
 {
     public async Task<IResult<Home>> Handle(PostHomeCommand request, CancellationToken cancellationToken)
@@ -19,9 +13,7 @@ public class PostHomeCommandHandler(HomeContext context, ILogger<PostHomeCommand
                     Another values may remains the same (location, broker, etc ...) */
         
         // Assumed that user may have got the n-homes with the same values
-
-        var exists = await context.Homes
-            .AnyAsync(home => home.Name == request.Name && home.OwnerId == request.OwnerId);
+        var exists = await repository.HomeExists(request.UserId, request.Name, cancellationToken);
 
         if (exists)
         {
@@ -30,13 +22,12 @@ public class PostHomeCommandHandler(HomeContext context, ILogger<PostHomeCommand
         
         var home = new Home
         {
-            OwnerId = request.OwnerId,
+            OwnerId = request.UserId,
             Name = request.Name,
             Description = request.Description,
             Icon = request.Icon,
             
-            // In the future may be added by user 
-            DefaultBrokerId = System.Guid.Empty, 
+            DefaultBrokerId = Guid.Empty, 
             
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow
@@ -48,27 +39,14 @@ public class PostHomeCommandHandler(HomeContext context, ILogger<PostHomeCommand
             City = request.City,
             Street = request.Street,
             HouseNumber = request.HouseNumber,
-
-            GeographicLocalisation = new GeographicLocalisation
-            {
-                Latitude = request.Latitude,
-                Longitude = request.Longitude
-            },
-
+            Latitude = request.Latitude,
+            Longitude = request.Longitude,
             Home = home,
-            HomeId = home.Id,
-
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow
         };
 
-        await context.Homes.AddAsync(home, cancellationToken);
-        await context.Locations.AddAsync(location, cancellationToken);
-        
-        await context.SaveChangesAsync(cancellationToken);
-        
+        await repository.CreateAndSaveHome(home, cancellationToken);
         logger.LogInformation("Home {homeName} successfully added", home.Name);
-        logger.LogInformation("Location {locationCountry} successfully added", location.Country);
+
         return Result<Home>.Success(home);
     }
 }

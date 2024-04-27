@@ -36,9 +36,9 @@ public static class BrokerMappers
         };
     }
 
-    public static CreateBrokerConnectionCommand ToCommand(this PostBrokerDto request, string userId)
+    public static PostBrokerCommand ToCommand(this PostBrokerDto request, Guid userId)
     {
-        return new CreateBrokerConnectionCommand
+        return new PostBrokerCommand
         {
             UserId = userId,
             Name = request.Name,

@@ -3,12 +3,10 @@ using Senswave.Homes.Domain.Homes.ValueObjects;
 
 namespace Senswave.Homes.Domain.Homes.Entities;
 
-public class Home: AuditableEntity
+public class Home : AuditableEntity
 {
-    // User Id that creates and has fully access to Home
-    public string OwnerId { get; set; }
+    public Guid OwnerId { get; set; }
     
-    // BrokerConnection id that handle house devices
     public Guid DefaultBrokerId { get; set; }
     
     public string Name { get; set; }
@@ -17,6 +15,5 @@ public class Home: AuditableEntity
     
     public string Icon { get; set; }
     
-    // For connecting database table
     public Location? Location { get; set; }
 }

@@ -6,10 +6,10 @@ namespace Senswave.Homes.Infrastructure;
 
 public static class HomeExtensions
 {
-    public static IServiceCollection AddDataSourcesInfrastructure(this IServiceCollection services)
+    public static IServiceCollection AddHomesInfrastructure(this IServiceCollection services)
     {
         services.AddScoped<IHomeRepository, HomesRepository>();
-        services.AddScoped<ILocationRepository, LocationRepository>();
+        services.AddDbContext<HomeContext>();
 
         return services;
     }

@@ -1,23 +1,21 @@
-using ClassLibrary1.Homes.Extensions;
-using ClassLibrary1.Homes.Features.GetHomes;
-using ClassLibrary1.Homes.Features.PostHome;
-using Microsoft.AspNetCore.Http.HttpResults;
+using Senswave.Homes.Api.Homes.Extensions;
 using Senswave.Homes.Api.Homes.Features.DeleteHome;
 using Senswave.Homes.Api.Homes.Features.GetHome;
+using Senswave.Homes.Api.Homes.Features.GetHomes;
 using Senswave.Homes.Api.Homes.Features.PatchHome;
+using Senswave.Homes.Api.Homes.Features.PostHome;
 using Senswave.Homes.Application.Homes.Features.DeleteHome;
 using Senswave.Homes.Application.Homes.Features.GetHome;
 using Senswave.Homes.Application.Homes.Features.GetHomes;
-using Senswave.Shared.Resulting;
 
-namespace ClassLibrary1.Homes.Controllers;
+namespace Senswave.Homes.Api.Homes.Controllers;
 
 [ApiController]
 [Route("api/homes")]
 [Authorize(AuthenticationSchemes = "Identity.Bearer")]
 public class HomeController(IMediator mediator, IRequestContext context)
 {
-    
+
     [HttpGet("homes")]
     [ProducesResponseType(typeof(IEnumerable<HomeListItemDto>), 200)]
     [ProducesResponseType(401)]
@@ -29,9 +27,9 @@ public class HomeController(IMediator mediator, IRequestContext context)
         {
             Page = page,
             Size = size,
-            UserId = context.UserId
+            UserId = context.SessionUserId
         };
-        
+
         var result = await mediator.Send(query);
 
         if (result.IsFailure)
@@ -42,7 +40,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
 
         return Results.Ok(data);
     }
-    
+
     [HttpGet("home/{homeId}")]
     [ProducesResponseType(typeof(HomeDto), 200)]
     [ProducesResponseType(401)]
@@ -52,7 +50,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
     {
         var query = new GetHomeQuery
         {
-            UserId = context.UserId,
+            UserId = context.SessionUserId,
             HomeId = homeId
         };
 
@@ -67,7 +65,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
 
         return Results.Ok(response);
     }
-    
+
     [HttpPost("home")]
     [ProducesResponseType(typeof(IEnumerable<HomeListItemDto>), 200)]
     [ProducesResponseType(401)]
@@ -75,7 +73,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(typeof(ProblemDetails), 409)]
     public async Task<IResult> PostHome([FromBody] PostHomeDto request)
     {
-        var command = request.ToCommand(context.UserId);
+        var command = request.ToCommand(context.SessionUserId);
 
         var result = await mediator.Send(command);
 
@@ -99,7 +97,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
     {
         var command = new DeleteHomeCommand
         {
-            UserId = context.UserId,
+            UserId = context.SessionUserId,
             HomeId = homeId
         };
 
@@ -123,7 +121,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     public async Task<IResult> PatchHomeDetails([FromRoute] Guid homeId, [FromBody] PatchHomeDto patchHomeDto)
     {
-        var command = patchHomeDto.ToCommand(context.UserId, homeId);
+        var command = patchHomeDto.ToCommand(context.SessionUserId, homeId);
 
         var result = await mediator.Send(command);
 
@@ -132,9 +130,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
             return result.ToResultsDetails();
         }
 
-        var response = result.Data.ToPatchResponse();
-
-        return Results.Ok(response);
+        return Results.NoContent();
     }
-    
+
 }

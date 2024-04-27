@@ -10,6 +10,8 @@ public static class DataSourceExtensions
 {
     public static IServiceCollection AddDataSourcesInfrastructure(this IServiceCollection services)
     {
+        services.AddDbContext<DataSourceContext>();
+
         services.AddScoped<IBrokerRepository, BrokerRepository>();
         services.AddScoped<ISubscribtionRepository, SubscribtionRepository>();
         services.AddScoped<IEventConsumerRepository, EventConsumerRespository>();

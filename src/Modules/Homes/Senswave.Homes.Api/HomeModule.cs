@@ -3,11 +3,11 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Abstractions.Modules;
 using Senswave.Homes.Application;
-using Senswave.Homes.Domain;
+using Senswave.Homes.Infrastructure;
 
 namespace Senswave.Homes.Api;
 
-public class HomeModule: IModule
+public class HomeModule : IModule
 {
     public string Name => "Homes";
     
@@ -18,7 +18,7 @@ public class HomeModule: IModule
 
     public void Register(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddDbContext<HomeContext>();
         services.AddHomesApplication();
+        services.AddHomesInfrastructure();
     }
 }

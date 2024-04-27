@@ -1,15 +1,12 @@
-using System;
 using System.Net;
-using System.Threading.Tasks;
 using Senswave.TestInfrastructure;
-using Xunit;
 
 namespace Senswave.Homes.EndTests.HomesTests.DeleteHome;
 
 [Collection("Sequential")]
 public class DeleteHomeTest(TestApiFactory factory): BaseHomeTests(factory)
 {
-    private static string _basePath = "api/homes/home";
+    private static readonly string _basePath = "api/homes/home";
     
     [Fact]
     public async Task ShouldBeSecuredEndpoint()

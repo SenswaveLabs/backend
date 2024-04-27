@@ -1,30 +1,23 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Handlers;
-using Senswave.Abstractions.Resulting;
-using Senswave.DataSources.Domain;
-using Senswave.DataSources.Domain.Brokers.Entities;
+﻿using Senswave.DataSources.Domain.Brokers.Entities;
+using Senswave.DataSources.Domain.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.Services;
 using Senswave.DataSources.Domain.Brokers.ValueObjects;
-using Senswave.Shared.Resulting;
 
 namespace Senswave.DataSources.Application.Brokers.Features.PostBroker;
 
-public class PostBrokerConnectionHandler(DataSourceContext context, IBrokerConnectionService brokerConnectionService, ILogger<PostBrokerConnectionHandler> logger) : ICommandHandler<CreateBrokerConnectionCommand, Broker>
+public class PostBrokerConnectionHandler(IBrokerRepository repository, IBrokerConnectionService brokerConnectionService, ILogger<PostBrokerConnectionHandler> logger) : ICommandHandler<PostBrokerCommand, Broker>
 {
-    public async Task<IResult<Broker>> Handle(CreateBrokerConnectionCommand request, CancellationToken cancellationToken)
+    public async Task<IResult<Broker>> Handle(PostBrokerCommand request, CancellationToken cancellationToken)
     {
-        var nameExists = await context.Brokers
-            .AnyAsync(x => x.Name == request.Name && x.OwnerId == request.UserId, cancellationToken);
+        var nameExists = await repository.BrokerNameAlreadyInUser(request.Name, request.UserId, cancellationToken);
 
         if (nameExists)
-            return Result<Broker>.Failure([PostBrokerConnectionErrors.NameAlreadyUsed]);
+            return Result<Broker>.Failure([PostBrokerErrors.NameAlreadyUsed]);
 
-        var brokerExists = await context.Brokers
-            .AnyAsync(x => x.BrokerInfo.Url == request.Url && x.BrokerInfo.Port == request.Port && x.OwnerId == request.UserId, cancellationToken);
+        var brokerExists = await repository.SimilarBrokerExistsForUser(request.UserId, request.Url, request.Port, cancellationToken);
 
         if (brokerExists)
-            return Result<Broker>.Failure([PostBrokerConnectionErrors.BrokerAlreadyUsed]);
+            return Result<Broker>.Failure([PostBrokerErrors.BrokerAlreadyUsed]);
 
         var broker = new Broker
         {
@@ -49,9 +42,7 @@ public class PostBrokerConnectionHandler(DataSourceContext context, IBrokerConne
             UpdatedAtUtc = DateTime.UtcNow
         };
 
-        await context.Brokers.AddAsync(broker, cancellationToken);
-
-        await context.SaveChangesAsync(cancellationToken);
+        await repository.AddBrokerAndSave(broker, cancellationToken);
 
         logger.LogInformation("Broker sucessfully created: {BrokerConnectionId}", broker.Id);
 

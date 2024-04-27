@@ -1,4 +1,3 @@
-using System;
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.ValueObjects;
 
@@ -7,7 +6,7 @@ namespace Senswave.Homes.EndTests;
 
 public static class BaseHomeCreator
 {
-    public static Home CreateHome(String UserId)
+    public static Home CreateHome(Guid UserId)
     {
         return new Home
         {
@@ -32,18 +31,8 @@ public static class BaseHomeCreator
             City = "Sri Dźajawardanapura Kotte",
             Street = "St. Street",
             HouseNumber = "88",
-
-            GeographicLocalisation = new GeographicLocalisation
-            {
-                Latitude = Latitude,
-                Longitude = Longitude
-            },
-
-            Home = home,
-            HomeId = home.Id,
-
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow
+            Latitude = Latitude,
+            Longitude = Longitude,
         };
     }
 }

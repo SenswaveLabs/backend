@@ -47,9 +47,7 @@ public class Startup
             services.AddTransient<IDatabaseSeed, UsersSeed>();
             services.AddTransient<IDatabaseSeed, DataSourcesSeed>();
             services.AddTransient<IDatabaseSeed, HomeSeed>();
-            services.AddTransient<IDatabaseSeed, LocationSeed>();
             services.AddTransient<IDatabaseSeed, DevicesSeed>();
-
         }
 
         if (_isProduction)

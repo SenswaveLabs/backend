@@ -1,19 +1,14 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Senswave.Abstractions.Handlers;
-using Senswave.Abstractions.Resulting;
-using Senswave.DataSources.Domain;
+﻿using Senswave.DataSources.Domain.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.Services;
-using Senswave.Shared.Resulting;
 
 namespace Senswave.DataSources.Application.Brokers.Features.PatchBroker;
 
 public class PatchBrokerHandler(IBrokerConnectionService brokerConnectionService, 
-    DataSourceContext context) : ICommandHandler<PatchBrokerCommand>
+    IBrokerRepository repository) : ICommandHandler<PatchBrokerCommand>
 {
     public async Task<IResult> Handle(PatchBrokerCommand request, CancellationToken cancellationToken)
     {
-        var broker = await context.Brokers
-            .FirstOrDefaultAsync(x => x.Id.ToString() == request.BrokerId && x.OwnerId == request.OwnerId, cancellationToken);
+        var broker = await repository.GetBroker(request.BrokerId, request.UserId, cancellationToken);
 
         if (broker == null)
             return Result.Failure([PatchBrokerErrors.NotFound]);
@@ -52,7 +47,7 @@ public class PatchBrokerHandler(IBrokerConnectionService brokerConnectionService
 
         broker.UpdatedAtUtc = DateTime.UtcNow;
 
-        await context.SaveChangesAsync(cancellationToken);
+        await repository.UpdateBrokerAndSave(broker, cancellationToken);
 
         if (serviceUpdateRequired)
         {

@@ -10,6 +10,7 @@ using Senswave.DataSources.Application.Brokers.Features.GetBroker;
 using Senswave.DataSources.Application.Brokers.Features.GetBrokers;
 using Senswave.DataSources.Application.Brokers.Features.PatchBroker;
 using Senswave.DataSources.Application.Brokers.Features.PutBrokerCredentials;
+using Senswave.Infrastructure.Extensions;
 
 namespace Senswave.DataSources.Api.Brokers.Controllers;
 
@@ -27,7 +28,7 @@ public class BrokerController(IMediator mediator, IRequestContext context)
     {
         var query = new GetBrokersQuery
         {
-            UserId = context.UserId,
+            UserId = context.SessionUserId,
             Page = page,
             Size = size
         };
@@ -51,8 +52,8 @@ public class BrokerController(IMediator mediator, IRequestContext context)
     {
         var query = new GetBrokerQuery
         {
-            OwnerId = context.UserId,
-            BrokerId = brokerId
+            UserId = context.SessionUserId,
+            BrokerId = brokerId.ToGuid()
         };
 
         var result = await mediator.Send(query);
@@ -74,10 +75,10 @@ public class BrokerController(IMediator mediator, IRequestContext context)
     {
         var query = new PutBrokerCredentialsCommand
         {
-            OwnerId = context.UserId,
+            UserId = context.SessionUserId,
             Password = dto.Password,
             Username = dto.Username,
-            BrokerId = brokerId
+            BrokerId = brokerId.ToGuid()
         };
 
         var result = await mediator.Send(query);
@@ -97,8 +98,8 @@ public class BrokerController(IMediator mediator, IRequestContext context)
     {
         var query = new PatchBrokerCommand
         {
-            OwnerId = context.UserId,
-            BrokerId = brokerId,
+            UserId = context.SessionUserId,
+            BrokerId = brokerId.ToGuid(),
             Name = dto.Name,
             Description = dto.Description,
             Url = dto.Url,
@@ -122,7 +123,7 @@ public class BrokerController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(typeof(ProblemDetails), 409)]
     public async Task<IResult> PostBroker([FromBody] PostBrokerDto request)
     {
-        var command = request.ToCommand(context.UserId);
+        var command = request.ToCommand(context.SessionUserId);
 
         var result = await mediator.Send(command);
 
@@ -140,12 +141,12 @@ public class BrokerController(IMediator mediator, IRequestContext context)
     [HttpDelete("{brokerId}")]
     [ProducesResponseType(typeof(BrokerDeletedDto), 200)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
-    public async Task<IResult> DeleteBroker([FromRoute] Guid brokerId)
+    public async Task<IResult> DeleteBroker([FromRoute] string brokerId)
     {
         var command = new DeleteBrokerCommand
         {
-            Id = brokerId,
-            UserId = context.UserId
+            BrokerId = brokerId.ToGuid(),
+            UserId = context.SessionUserId
         };
 
         var result = await mediator.Send(command);
@@ -155,7 +156,7 @@ public class BrokerController(IMediator mediator, IRequestContext context)
             return result.ToResultsDetails();
         }
 
-        var response = new BrokerDeletedDto { Id = brokerId };
+        var response = new BrokerDeletedDto { Id = brokerId.ToGuid() };
 
         return Results.Ok(response);
     }

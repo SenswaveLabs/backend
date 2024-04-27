@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.9.0" />
+    <PackageReference Include="NetArchTest.Rules" Version="1.3.2" />
+    <PackageReference Include="xunit" Version="2.5.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Modules\DataSource\Senswave.DataSources.Api\Senswave.DataSources.Api.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\DataSource\Senswave.DataSources.Application\Senswave.DataSources.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\DataSource\Senswave.DataSources.Domain\Senswave.DataSources.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\DataSource\Senswave.DataSources.Infrastructure\Senswave.DataSources.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Devices\Senswave.Devices.Api\Senswave.Devices.Api.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Devices\Senswave.Devices.Application\Senswave.Devices.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Devices\Senswave.Devices.Domain\Senswave.Devices.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Devices\Senswave.Devices.Infrastructure\Senswave.Devices.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Homes\Senswave.Homes.Api\Senswave.Homes.Api.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Homes\Senswave.Homes.Application\Senswave.Homes.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Homes\Senswave.Homes.Domain\Senswave.Homes.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Homes\Senswave.Homes.Infrastructure\Senswave.Homes.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Users\Senswave.Users.Api\Senswave.Users.Api.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Users\Senswave.Users.Domain\Senswave.Users.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Presentation\Senswave.Presentation.Api\Senswave.Api.csproj" />
+    <ProjectReference Include="..\..\..\src\Shared\Senswave.Integration\Senswave.Integration.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

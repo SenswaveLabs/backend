@@ -2,13 +2,13 @@
 
 namespace Senswave.DataSources.Application.Brokers.Features.DeleteBroker;
 
-public class DeleteBrokerConnectionsValidator : AbstractValidator<DeleteBrokerCommand>
+public class DeleteBrokerValidator : AbstractValidator<DeleteBrokerCommand>
 {
-    public DeleteBrokerConnectionsValidator()
+    public DeleteBrokerValidator()
     {
-        RuleFor(x => x.Id)
+        RuleFor(x => x.BrokerId)
             .NotEmpty()
-            .WithMessage("BrokerConnection id can not be empty");
+            .WithMessage("Broker id can not be empty");
 
         RuleFor(x => x.UserId)
             .NotEmpty()

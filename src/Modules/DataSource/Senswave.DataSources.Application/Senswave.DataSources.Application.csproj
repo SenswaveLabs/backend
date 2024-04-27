@@ -18,6 +18,7 @@
     <ProjectReference Include="..\..\..\Shared\Senswave.Abstractions\Senswave.Abstractions.csproj" />
     <ProjectReference Include="..\..\..\Shared\Senswave.Integration\Senswave.Integration.csproj" />
     <ProjectReference Include="..\Senswave.DataSources.Domain\Senswave.DataSources.Domain.csproj" />
+    <ProjectReference Include="..\Senswave.DataSources.Infrastructure\Senswave.DataSources.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,14 +1,14 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Senswave.Users.Domain;
 using Senswave.Users.Domain.Entity;
 using Senswave.Users.Domain.ValueObjects;
+using Senswave.Users.Infrastructure;
 
 namespace Senswave.Api.Seed;
 
 public class UsersSeed(UserContext dbContext, 
     UserManager<User> userManager,
-    RoleManager<IdentityRole> roleManager,
+    RoleManager<IdentityRole<Guid>> roleManager,
     ILogger<UsersSeed> logger) 
     : IDatabaseSeed
 {
@@ -74,11 +74,11 @@ public class UsersSeed(UserContext dbContext,
             return;
         }
 
-        await dbContext.Roles.AddAsync(new IdentityRole
+        await dbContext.Roles.AddAsync(new IdentityRole<Guid>
         {
             Name = roleData.Name,
             ConcurrencyStamp = Guid.NewGuid().ToString(),
-            Id = Guid.NewGuid().ToString(),
+            Id = Guid.NewGuid(),
             NormalizedName = roleData.NormalizedName,
         });
 

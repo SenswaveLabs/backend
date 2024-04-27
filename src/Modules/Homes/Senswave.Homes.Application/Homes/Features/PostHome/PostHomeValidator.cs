@@ -14,7 +14,7 @@ public class PostHomeValidator: AbstractValidator<PostHomeCommand>
             .NotEmpty()
             .Length(0, 300);
 
-        RuleFor(x => x.OwnerId)
+        RuleFor(x => x.UserId)
             .NotEmpty();
 
         RuleFor(x => x.Icon)
