@@ -1,6 +1,8 @@
-﻿using Senswave.Devices.Api.Dashboards.Contracts.GetDashboard;
-using Senswave.Devices.Api.Dashboards.Contracts.GetDashboards;
+﻿using Senswave.Devices.Api.Dashboards.Contracts.GetDashboards;
+using Senswave.Devices.Api.Dashboards.Contracts.GetWidget;
+using Senswave.Devices.Api.Dashboards.Contracts.Shared;
 using Senswave.Devices.Domain.Dashboards.Entities;
+using Senswave.Devices.Domain.Enums;
 using Senswave.Devices.Domain.Operations.Entities;
 
 namespace Senswave.Devices.Api.Dashboards.Extensions;
@@ -59,9 +61,29 @@ internal static class DashboardExtensions
         return new OperationDTO
         {
             Id = operation!.Id,
-            Type = nameof(operation.OperationType),
+            Type = Enum.GetName(typeof(OperationType), operation.OperationType)!,
             Value = lastOperationValue?.Value ?? string.Empty,
             ProcessedAtUtc = lastOperationValue?.ProcessedAtUtc ?? DateTime.MinValue
+        };
+    }
+
+    public static WidgetResponse ToResponse(this Widget widget)
+    {
+        return new WidgetResponse
+        {
+            Id = widget.Id,
+            DashboardId = widget.Dashboard.Id,
+            Name = widget.Layout.Name,
+            Icon = widget.Layout.Icon,
+            WidgetType = Enum.GetName(typeof(WidgetType), widget.Type)!,
+            WidgetConfiguration = widget.WidgetConfiguration,
+
+            Width = widget.Position.Width,
+            Height = widget.Position.Height,
+            X = widget.Position.X,
+            Y = widget.Position.Y,
+            IsEnabled = widget.WidgetEnabled,
+            Operation = widget.Operation.ToDto()
         };
     }
 }

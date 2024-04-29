@@ -1,5 +1,6 @@
 ﻿using Senswave.Abstractions.Contexts;
 using Senswave.Devices.Api.Dashboards.Contracts.GetDashboards;
+using Senswave.Devices.Api.Dashboards.Contracts.Shared;
 using Senswave.Devices.Api.Dashboards.Extensions;
 using Senswave.Devices.Application.Dashboards.Features.GetDashboard;
 using Senswave.Devices.Application.Dashboards.Features.GetDashboards;

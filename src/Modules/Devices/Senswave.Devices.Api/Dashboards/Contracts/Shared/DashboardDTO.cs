@@ -1,6 +1,4 @@
-﻿using Senswave.Devices.Api.Dashboards.Contracts.GetDashboard;
-
-namespace Senswave.Devices.Api.Dashboards.Contracts.GetDashboards;
+﻿namespace Senswave.Devices.Api.Dashboards.Contracts.Shared;
 
 public class DashboardDTO
 {

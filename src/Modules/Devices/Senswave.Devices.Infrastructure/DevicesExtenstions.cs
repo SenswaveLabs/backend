@@ -17,6 +17,7 @@ public static class DevicesExtenstions
         services.AddDbContext<DevicesContext>();
 
         services.AddScoped<IDashboardsQueryRespository, DashboardsQueryRepository>();
+        services.AddScoped<IWidgetQueryRepository, WidgetQueryRepository>();
         services.AddScoped<IDevicesQueryRepository, DevicesQueryRepository>();
         services.AddScoped<IConsumersOperationRepository, ConsumerOperationRepository>();
 
