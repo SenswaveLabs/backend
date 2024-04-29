@@ -7,7 +7,34 @@ public class BaseDeviceTest(TestApiFactory factory) : BaseEndToEndTest(factory)
     private const string _homesBasePath = "api/homes/homes";
     private const string _devicesBasePath = "api/devices";
     private const string _deviceDashboardBasePath = "api/devices/dashboards";
+    private const string _operationBasePath = "api/operations";
+    
+    protected async Task<Guid> EnsureUserHasOperation(bool forAdmin = true)
+    {
+        // Arrange
+        var client = Factory.CreateClient();
+        
+        if (forAdmin)
+            await AuthorizeClientAsAdmin(client);
+        else
+            await AuthorizeClientAsUser(client);
 
+        var homeId = await EnsureUserHasHome(forAdmin);
+        
+        // Act
+        var path = $"{_operationBasePath}/home/{homeId}";
+        var response = await client.GetAsync(path);
+        var content = await response.Content.ReadAsStringAsync();
+        var data = JsonSerializer.Deserialize<IList<IdDto>>(content);
+        
+        
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(data);
+
+        return data.First().Id;
+    }
+    
     protected async Task<Guid> EnsureUserHasWidget(bool forAdmin=true)
     {
         // Arrange

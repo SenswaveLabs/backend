@@ -28,5 +28,12 @@ internal class ConsumerOperationRepository(DevicesContext context) : IConsumersO
             .Take(size)
             .ToListAsync(cancellationToken);
     }
+
+    public Task<Operation?> GetOperation(Guid userId, Guid operationId, CancellationToken cancellationToken)
+    {
+        return context.Operations
+            .Where(x => x.OwnerId == userId && x.Id == operationId)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
 }
 
