@@ -108,10 +108,15 @@ public class BaseDeviceTest(TestApiFactory factory) : BaseEndToEndTest(factory)
 
         var items = JsonSerializer.Deserialize<IList<IdDto>>(responseContent) ?? [];
         Assert.True(items.Count > 0);
-
-        return items.First().Id;
-
-
+        
+        foreach (var idDto in items)
+        {
+            if (await EnsureDeviceHasDashboard(forAdmin, idDto.Id))
+                return idDto.Id;
+        }
+        
+        Assert.Equal(1, 0);
+        return Guid.NewGuid();
     }
 
     protected async Task<Guid> EnsureUserHasDashboard(bool forAdmin = true)
@@ -127,6 +132,7 @@ public class BaseDeviceTest(TestApiFactory factory) : BaseEndToEndTest(factory)
         var device = await EnsureUserHasDevice(forAdmin);
 
         // Act
+       
         var response = await client.GetAsync($"{_deviceDashboardBasePath}?deviceId={device}");
         var responseContent = await response.Content.ReadAsStringAsync();
 
@@ -138,5 +144,21 @@ public class BaseDeviceTest(TestApiFactory factory) : BaseEndToEndTest(factory)
         Assert.True(items.Count > 0);
 
         return items.First().Id;
+    }
+    
+    private async Task<bool> EnsureDeviceHasDashboard(bool forAdmin, Guid deviceId)
+    {
+        var client = Factory.CreateClient();
+
+        if (forAdmin)
+            await AuthorizeClientAsAdmin(client);
+        else
+            await AuthorizeClientAsUser(client);
+
+        var response = await client.GetAsync($"{_deviceDashboardBasePath}?deviceId={deviceId}");
+        if (response.StatusCode == HttpStatusCode.OK)
+            return true;
+
+        return false;
     }
 }

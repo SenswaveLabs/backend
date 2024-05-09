@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Senswave.DataSources.Infrastructure;
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.ValueObjects;
 using Senswave.Homes.Infrastructure;
@@ -9,16 +10,18 @@ namespace Senswave.Api.Seed;
 
 public class HomeSeed(UserManager<User> userManager, 
                         HomeContext databaseContext,
+                        DataSourceContext dataSourceContext,
                         ILogger<DataSourcesSeed> logger): IDatabaseSeed
 {
     public int Order => 2;
-    private static Home SeedHome(Guid userId, string homeName) => new()
+    private static Home SeedHome(Guid userId, string homeName, Guid defaultBroker) => new()
     {
         CreatedAtUtc = DateTime.UtcNow,
         Name = homeName,
         Description = "My home",
         Icon = "default-icon",
         OwnerId = userId,
+        DefaultBrokerId = defaultBroker
     };
 
     private static Location SeedLocation(string country, string city, string street, Home home) => new()
@@ -62,7 +65,10 @@ public class HomeSeed(UserManager<User> userManager,
 
         logger.LogInformation("Sedding home for user {user}", user.Email);
 
-        var home = SeedHome(user.Id, $"Domix {DateTime.UtcNow}");
+        var dataSource = dataSourceContext.Brokers
+            .First(x => x.OwnerId == user.Id);
+        
+        var home = SeedHome(user.Id, $"Domix {DateTime.UtcNow}", dataSource.Id);
 
         home.Location = SeedLocation("Poland", "Warsaw", "Marszałkowska", home);
 

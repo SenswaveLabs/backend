@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.Domain.Brokers.Repositories;
 using Senswave.DataSources.Infrastructure.Brokers.Consumers;
+using Senswave.DataSources.Infrastructure.Brokers.Consumers.Subscription;
 using Senswave.DataSources.Infrastructure.Brokers.Repositories;
 
 namespace Senswave.DataSources.Infrastructure;
@@ -17,6 +18,7 @@ public static class DataSourceExtensions
         services.AddScoped<IEventConsumerRepository, EventConsumerRespository>();
 
         services.RegisterConsumer<SendMesssageToDeviceConsumer>();
+        services.RegisterConsumer<SubscriptionConsumer>();
 
         return services;
     }

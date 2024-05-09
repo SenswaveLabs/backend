@@ -1,0 +1,15 @@
+using Senswave.Devices.Domain.Devices.Entities;
+using Senswave.Devices.Domain.Devices.Repositories;
+
+namespace Senswave.Devices.Infrastructure.Devices.Repositories;
+
+public class DevicesCommandRepository(DevicesContext context): IDeviceCommandRepository
+{
+    public async Task<Device> SaveDevice(Device device, CancellationToken cancellationToken)
+    {
+        var addedDevice = context.Devices.Add(device);
+        await context.SaveChangesAsync(cancellationToken);
+
+        return addedDevice.Entity;
+    }
+}

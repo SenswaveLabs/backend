@@ -1,5 +1,6 @@
 ﻿using Senswave.Abstractions.Contexts;
 using Senswave.Devices.Api.Devices.Contracts.GetDevices;
+using Senswave.Devices.Api.Devices.Contracts.PostDevice;
 using Senswave.Devices.Api.Devices.Extensions;
 using Senswave.Devices.Application.Devices.Features.GetDevice;
 using Senswave.Devices.Application.Devices.Features.GetDevices;
@@ -61,4 +62,28 @@ public class DeviceController(IMediator mediator, IRequestContext context)
 
         return Results.Ok(data);
     }
+
+
+    [HttpPost]
+    [ProducesResponseType(typeof(DeviceCreated), 201)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    public async Task<IResult> PostDevice([FromBody] PostDeviceDto deviceDto)
+    {
+        var command = deviceDto.ToCommand(context.SessionUserId);
+
+        var result = await mediator.Send(command);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+
+        var response = new DeviceCreated
+        {
+            DeviceId = result.Data.Id
+        };
+
+        return Results.Created($"/{result.Data.Id}", response);
+    }
+    
 }

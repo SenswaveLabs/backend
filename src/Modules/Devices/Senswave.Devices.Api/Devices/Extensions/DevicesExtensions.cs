@@ -1,5 +1,9 @@
 ﻿using Senswave.Devices.Api.Devices.Contracts.GetDevices;
+using Senswave.Devices.Api.Devices.Contracts.PostDevice;
+using Senswave.Devices.Application.Devices.Features.PostDevice;
 using Senswave.Devices.Domain.Devices.Entities;
+using Senswave.Devices.Domain.Enums;
+
 
 namespace Senswave.Devices.Api.Devices.Extensions;
 
@@ -25,6 +29,17 @@ internal static class DevicesExtensions
             Icon = device.View.Icon,
             Name = device.View.Name,
             Operation = operationDto,
+        };
+    }
+
+    public static PostDeviceCommand ToCommand(this PostDeviceDto postDeviceDto, Guid userId)
+    {
+        return new PostDeviceCommand
+        {
+            HomeId = postDeviceDto.HomeId,
+            Icon = postDeviceDto.Icon,
+            Name = postDeviceDto.Name,
+            UserId = userId,
         };
     }
 }

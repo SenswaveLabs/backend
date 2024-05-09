@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Senswave.Infrastructure.Persistence;
 using Senswave.Api;
+using Senswave.Homes.Infrastructure.Homes.Consumers.HomeOwner;
 using Xunit;
 
 namespace Senswave.TestInfrastructure;
@@ -42,6 +43,7 @@ public class TestApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
                     host.Username(rabbitMqFixture.Username);
                     host.Password(rabbitMqFixture.Password);
                 });
+                config.ConfigureEndpoints(context);
             });
         });
     }

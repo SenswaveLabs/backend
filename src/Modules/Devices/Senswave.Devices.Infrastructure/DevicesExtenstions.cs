@@ -20,6 +20,7 @@ public static class DevicesExtenstions
         services.AddScoped<IWidgetQueryRepository, WidgetQueryRepository>();
         services.AddScoped<IDevicesQueryRepository, DevicesQueryRepository>();
         services.AddScoped<IConsumersOperationRepository, ConsumerOperationRepository>();
+        services.AddScoped<IDeviceCommandRepository, DevicesCommandRepository>();
 
         services.RegisterConsumer<MessageForProcessingConsumer>();
 

@@ -28,4 +28,11 @@ internal class DevicesQueryRepository(DevicesContext context) : IDevicesQueryRep
             .AsNoTracking()
             .FirstOrDefaultAsync(cancellationToken);
     }
+
+    public Task<Device?> GetDeviceByName(Guid userId, Guid homeId, string name, CancellationToken cancellationToken)
+    {
+        return context.Devices
+            .FirstOrDefaultAsync(x => x.OwnerId == userId && x.HomeId == homeId && x.View.Name == name,
+                cancellationToken);
+    }
 }

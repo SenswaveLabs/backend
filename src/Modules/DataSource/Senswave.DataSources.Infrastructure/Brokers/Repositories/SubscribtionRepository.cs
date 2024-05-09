@@ -1,4 +1,5 @@
-﻿using Senswave.DataSources.Domain.Brokers.Repositories;
+﻿using Senswave.DataSources.Domain.Brokers.Entities;
+using Senswave.DataSources.Domain.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.ValueObjects;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Repositories;

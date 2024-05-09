@@ -6,4 +6,6 @@ public interface IDevicesQueryRepository
 {
     Task<List<Device>> GetDevicesWithOperations(Guid userId, Guid homeId, int page, int size, CancellationToken cancellation);
     Task<Device> GetDeviceWithOperation(Guid userId, Guid deviceId, CancellationToken cancellationToken);
+
+    Task<Device?> GetDeviceByName(Guid userId, Guid homeId, string name, CancellationToken cancellationToken);
 }
