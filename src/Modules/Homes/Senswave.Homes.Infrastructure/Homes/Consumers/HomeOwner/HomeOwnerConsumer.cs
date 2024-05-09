@@ -11,9 +11,10 @@ public class HomeOwnerConsumer(IHomeRepository repository): IConsumer<HomeOwnerR
         var request = context.Message;
         var home = await repository.GetHome(request.OwnerId, request.HomeId, context.CancellationToken);
 
-        var response = new HomeOwnerResponse();
-        
-        response.HomeBelongsToOwner = home != null;
+        var response = new HomeOwnerResponse
+        {
+            HomeBelongsToOwner = home != null
+        };
 
         await context.RespondAsync<HomeOwnerResponse>(response);
     }

@@ -1,11 +1,5 @@
 using System.Net;
-using System.Text.Json;
-using System.Threading.Tasks;
 using Senswave.TestInfrastructure;
-using Senswave.Homes.EndTests.HomesTests.PostHome;
-using Senswave.TestInfrastructure.Extensions;
-using Xunit;
-
 
 namespace Senswave.Homes.EndTests.HomesTests.GetHome;
 
@@ -13,7 +7,7 @@ namespace Senswave.Homes.EndTests.HomesTests.GetHome;
 public class GetHomeTest(TestApiFactory factory): BaseHomeTests(factory)
 {
     
-    private const string _basePath = "api/homes/home";
+    private const string _basePath = "api/homes/homes";
 
     [Fact]
     public async Task ShouldBeSecuredEndpoint()

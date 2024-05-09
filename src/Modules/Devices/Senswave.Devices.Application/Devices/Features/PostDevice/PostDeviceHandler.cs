@@ -39,7 +39,7 @@ public class PostDeviceHandler(IDeviceCommandRepository commandRepository,
         return Result<Device>.Success(device);
     }
 
-    private HomeOwnerRequest PrepareRequest(Guid homeId, Guid ownerId)
+    private static HomeOwnerRequest PrepareRequest(Guid homeId, Guid ownerId)
     {
         return new HomeOwnerRequest
         {
@@ -48,13 +48,13 @@ public class PostDeviceHandler(IDeviceCommandRepository commandRepository,
         };
     }
     
-    private Device CreateDevice(PostDeviceCommand request)
+    private static Device CreateDevice(PostDeviceCommand request)
     {
         return new Device
         {
             HomeId = request.HomeId,
             OwnerId = request.UserId,
-            Dashboards = new List<Dashboard>(),
+            Dashboards = [],
 
             View = new DeviceView
             {

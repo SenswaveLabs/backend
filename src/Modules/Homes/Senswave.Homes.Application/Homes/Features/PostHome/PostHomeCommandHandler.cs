@@ -19,19 +19,7 @@ public class PostHomeCommandHandler(IHomeRepository repository, ILogger<PostHome
         {
             return Result<Home>.Failure([PostHomeError.NameAlreadyUsed]);
         }
-        
-        var home = new Home
-        {
-            OwnerId = request.UserId,
-            Name = request.Name,
-            Description = request.Description,
-            Icon = request.Icon,
-            
-            DefaultBrokerId = Guid.Empty, 
-            
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow
-        };
+       
 
         var location = new Location
         {
@@ -41,7 +29,20 @@ public class PostHomeCommandHandler(IHomeRepository repository, ILogger<PostHome
             HouseNumber = request.HouseNumber,
             Latitude = request.Latitude,
             Longitude = request.Longitude,
-            Home = home,
+        };
+
+        var home = new Home
+        {
+            OwnerId = request.UserId,
+            Name = request.Name,
+            Description = request.Description,
+            Icon = request.Icon,
+
+            DefaultBrokerId = Guid.Empty,
+            Location = location,
+
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow
         };
 
         await repository.CreateAndSaveHome(home, cancellationToken);

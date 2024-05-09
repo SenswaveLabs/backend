@@ -166,7 +166,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                             b1.Property<Guid>("DashboardId")
                                 .HasColumnType("uuid");
 
-                            b1.Property<string>("IconReference")
+                            b1.Property<string>("Icon")
                                 .IsRequired()
                                 .HasColumnType("text");
 

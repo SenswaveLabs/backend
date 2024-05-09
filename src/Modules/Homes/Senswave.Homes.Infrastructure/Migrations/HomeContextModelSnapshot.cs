@@ -58,6 +58,26 @@ namespace Senswave.Homes.Infrastructure.Migrations
                     b.ToTable("Homes", "Homes");
                 });
 
+            modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.Room", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("HomeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HomeId");
+
+                    b.ToTable("Rooms", "Homes");
+                });
+
             modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.Home", b =>
                 {
                     b.OwnsOne("Senswave.Homes.Domain.Homes.ValueObjects.Location", "Location", b1 =>
@@ -98,6 +118,22 @@ namespace Senswave.Homes.Infrastructure.Migrations
                         });
 
                     b.Navigation("Location");
+                });
+
+            modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.Room", b =>
+                {
+                    b.HasOne("Senswave.Homes.Domain.Homes.Entities.Home", "Home")
+                        .WithMany("Rooms")
+                        .HasForeignKey("HomeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Home");
+                });
+
+            modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.Home", b =>
+                {
+                    b.Navigation("Rooms");
                 });
 #pragma warning restore 612, 618
         }

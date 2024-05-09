@@ -1,20 +1,13 @@
 using System.Net;
-
-using System.Threading.Tasks;
-using Senswave.Homes.Domain.Homes.Entities;
-using Senswave.Homes.Domain.Homes.ValueObjects;
 using Senswave.TestInfrastructure;
 using Senswave.TestInfrastructure.Extensions;
-using Senswave.Users.Domain.Entity;
-using Xunit;
-
 
 namespace Senswave.Homes.EndTests.HomesTests.PostHome;
 
 [Collection("Sequential")]
 public class PostHomeTest(TestApiFactory factory) : BaseEndToEndTest(factory)
 {
-    private const string _basePath = "api/homes/home";
+    private const string _basePath = "api/homes/homeS";
 
     [Fact]
     public async Task ShouldBeSecuredEndpoint()

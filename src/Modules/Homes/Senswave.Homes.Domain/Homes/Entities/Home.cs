@@ -16,4 +16,6 @@ public class Home : AuditableEntity
     public string Icon { get; set; }
     
     public Location? Location { get; set; }
+
+    public ICollection<Room> Rooms { get; set; } = [];
 }

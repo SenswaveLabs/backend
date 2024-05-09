@@ -38,24 +38,19 @@ public class UserModule : IModule
             options.User.RequireUniqueEmail = true;
         });
 
-        services.AddAuthorization(options =>
-        {
-            options.AddPolicy(RoleTypes.User.Policy,
-                policy =>
+        services.AddAuthorizationBuilder()
+            .AddPolicy(RoleTypes.User.Policy, policy =>
                 {
                     policy.RequireAuthenticatedUser();
                     policy.AddAuthenticationSchemes(IdentityConstants.BearerScheme);
                     policy.RequireRole([RoleTypes.User.Policy]);
-                });
-
-            options.AddPolicy(RoleTypes.Admin.Policy,
-                policy =>
+                })
+            .AddPolicy(RoleTypes.Admin.Policy, policy =>
                 {
                     policy.RequireAuthenticatedUser();
                     policy.AddAuthenticationSchemes(IdentityConstants.BearerScheme);
                     policy.RequireRole([RoleTypes.Admin.Policy]);
                 });
-        });
 
         services.AddAuthentication()
             .AddBearerToken(IdentityConstants.BearerScheme);

@@ -4,6 +4,7 @@ using Senswave.Homes.Api.Homes.Features.GetHome;
 using Senswave.Homes.Api.Homes.Features.GetHomes;
 using Senswave.Homes.Api.Homes.Features.PatchHome;
 using Senswave.Homes.Api.Homes.Features.PostHome;
+using Senswave.Homes.Api.Homes.Features.PostRoom;
 using Senswave.Homes.Application.Homes.Features.DeleteHome;
 using Senswave.Homes.Application.Homes.Features.GetHome;
 using Senswave.Homes.Application.Homes.Features.GetHomes;
@@ -41,7 +42,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
         return Results.Ok(data);
     }
 
-    [HttpGet("home/{homeId}")]
+    [HttpGet("homes/{homeId}")]
     [ProducesResponseType(typeof(HomeDto), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
@@ -66,8 +67,8 @@ public class HomeController(IMediator mediator, IRequestContext context)
         return Results.Ok(response);
     }
 
-    [HttpPost("home")]
-    [ProducesResponseType(typeof(IEnumerable<HomeListItemDto>), 200)]
+    [HttpPost("homes")]
+    [ProducesResponseType(201)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 409)]
@@ -90,7 +91,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
         return Results.Created($"/{result.Data.Id}", response);
     }
 
-    [HttpDelete("home/{homeId}")]
+    [HttpDelete("homes/{homeId}")]
     [ProducesResponseType(typeof(HomeDeletedDto), 200)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     public async Task<IResult> DeleteHome([FromRoute] Guid homeId)
@@ -114,7 +115,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
         return Results.Ok(response);
     }
 
-    [HttpPatch("home/{homeId}")]
+    [HttpPatch("homes/{homeId}")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -132,5 +133,4 @@ public class HomeController(IMediator mediator, IRequestContext context)
 
         return Results.NoContent();
     }
-
 }

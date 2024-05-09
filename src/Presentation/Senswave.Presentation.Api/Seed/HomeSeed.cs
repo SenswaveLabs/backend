@@ -19,7 +19,7 @@ public class HomeSeed(UserManager<User> userManager,
         CreatedAtUtc = DateTime.UtcNow,
         Name = homeName,
         Description = "My home",
-        Icon = "default-icon",
+        Icon = "planet-outline",
         OwnerId = userId,
         DefaultBrokerId = defaultBroker
     };

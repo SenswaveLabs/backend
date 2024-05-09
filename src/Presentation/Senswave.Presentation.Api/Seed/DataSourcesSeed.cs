@@ -15,7 +15,7 @@ public class DataSourcesSeed(UserManager<User> userManager,
 
     private static Broker ConnectionSeed => new()
     {
-        Name = Guid.NewGuid().ToString().Substring(0,15),
+        Name = Guid.NewGuid().ToString()[..15],
         Description = "This is a seed connection",
         CreatedAtUtc = DateTime.UtcNow,
         UpdatedAtUtc = DateTime.UtcNow,

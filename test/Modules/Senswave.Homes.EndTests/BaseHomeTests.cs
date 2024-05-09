@@ -8,7 +8,7 @@ namespace Senswave.Homes.EndTests;
 
 public class BaseHomeTests(TestApiFactory factory) : BaseEndToEndTest(factory)
 {
-    private const string _basePostPath = "api/homes/home";
+    private const string _basePostPath = "api/homes/homes";
     
     public async Task<string> PostHome(bool forAdmin=true)
     {

@@ -1,16 +1,15 @@
 using MassTransit;
 using Senswave.DataSources.Domain.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Repositories;
-using Senswave.DataSources.Domain.Brokers.ValueObjects;
-using Senswave.DataSources.Infrastructure.Brokers.Repositories;
+using Senswave.DataSources.Domain.Brokers.Services;
 using Senswave.Integration.DataSource.Access;
 using Senswave.Integration.DataSource.Subscription;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Consumers.Subscription;
 
-internal class SubscriptionConsumer(IBrokerRepository brokerRepository,
-                                    ISubscribtionRepository subscribtionRepository)
-                                    : IConsumer<SubscriptionRequest>
+internal class SubscriptionConsumer(IBrokerRepository brokerRepository, 
+    IBrokerConnectionService connectionService) 
+    : IConsumer<SubscriptionRequest>
 {
     public async Task Consume(ConsumeContext<SubscriptionRequest> context)
     {
@@ -25,13 +24,24 @@ internal class SubscriptionConsumer(IBrokerRepository brokerRepository,
             return;
         }
         
+        var brokerSub = broker.Subscribtions.FirstOrDefault(x => x.Topic == request.Topic);
+
+        if (brokerSub is not null)
+        {
+            await context.RespondAsync<SubscriptionResponse>(new SubscriptionResponse()
+            {
+                SubscriptionId = brokerSub.Id,
+                IsCorrect = true
+            });
+            return;
+        }
+
         // Create Subscription to that broker
         var subscription = new Subscribtion
         {
             Broker = broker,
             Topic = request.Topic,
-            Events = new List<SubscribtionEvent>(),
-
+            Events = [],
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow
         };
@@ -40,6 +50,17 @@ internal class SubscriptionConsumer(IBrokerRepository brokerRepository,
         broker.Subscribtions.Add(subscription);
         await brokerRepository.UpdateBrokerAndSave(broker, context.CancellationToken);
 
+        var remoteConnection = connectionService.GetConnection(broker.Id);
+
+        if (remoteConnection.IsFailure)
+        {
+            //TODO: Restart connection / Start Connection?
+        }
+        else
+        {
+            await remoteConnection.Data.Subscribe(subscription.Id, subscription.Topic);
+        }
+
         var response = new SubscriptionResponse
         {
             SubscriptionId = subscription.Id,
@@ -47,6 +68,5 @@ internal class SubscriptionConsumer(IBrokerRepository brokerRepository,
         };
 
         await context.RespondAsync<SubscriptionResponse>(response);
-
     }
 }

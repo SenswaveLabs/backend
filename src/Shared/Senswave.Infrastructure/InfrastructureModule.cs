@@ -63,7 +63,6 @@ public static class InfrastructureModule
                     new List<string>()
                 }
             });
-            option.AddSignalRSwaggerGen();
         });
 
         services.AddProblemDetails();

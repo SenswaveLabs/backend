@@ -19,6 +19,12 @@ internal class HomesRepository(HomeContext context) : IHomeRepository
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 
+    public Task<Home?> GetTrackedHome(Guid userId, Guid homeId, CancellationToken cancellationToken) => context.Homes
+        .Include(h => h.Location)
+        .Where(h => h.Id == homeId)
+        .Where(h => h.OwnerId == userId)
+        .FirstOrDefaultAsync(cancellationToken);
+
     public Task<List<Home>> GetHomes(Guid userId, int skip, int size, CancellationToken cancellationToken)  => context.Homes
         .Where(home => home.OwnerId == userId)
         .OrderBy(home => home.Name)

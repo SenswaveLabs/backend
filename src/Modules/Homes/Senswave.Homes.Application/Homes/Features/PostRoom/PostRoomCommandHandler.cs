@@ -1,0 +1,38 @@
+﻿using Senswave.Homes.Domain.Homes.Entities;
+using Senswave.Homes.Domain.Homes.Repositories;
+
+namespace Senswave.Homes.Application.Homes.Features.PostRoom;
+
+public sealed class PostRoomCommandHandler(IRoomRepository repository, 
+    IHomeRepository homeRepository,
+    ILogger<PostRoomCommandHandler> logger) : ICommandHandler<PostRoomCommand, Room>
+{
+    public async Task<IResult<Room>> Handle(PostRoomCommand request, CancellationToken cancellationToken)
+    {
+        var home = await homeRepository.GetTrackedHome(request.UserId, request.HomeId, cancellationToken);
+
+        if (home is null)
+        {
+            return Result<Room>.Failure([PostRoomError.HomeNotFound]);
+        }
+
+        var roomExists = await repository.RoomExists(home.Id, request.Name, cancellationToken);
+
+        if (roomExists)
+        {
+            return Result<Room>.Failure([PostRoomError.RoomAlreadyExists]);
+        }
+
+        var room = new Room
+        {
+            Home = home,
+            Name = request.Name,
+        };
+
+        await repository.CreateAndSaveRoom(room, cancellationToken);
+
+        logger.LogInformation("Room {roomName} successfully added", room.Name);
+
+        return Result<Room>.Success(room);
+    }
+}

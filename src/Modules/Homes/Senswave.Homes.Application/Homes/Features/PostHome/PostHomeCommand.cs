@@ -1,4 +1,3 @@
-using System.Windows.Input;
 using Senswave.Abstractions.Commands;
 using Senswave.Homes.Domain.Homes.Entities;
 

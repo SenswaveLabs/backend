@@ -100,7 +100,7 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
             View = new DeviceView
             {
                 Name = "Seed Device",
-                Icon = "default",
+                Icon = "leaf-outline",
             },
             StateOperation = null,
         };
@@ -116,7 +116,7 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
             Device = device,
             Bar = new DashboardBar
             {
-                IconReference = "default",
+                Icon = "eye-outline",
                 Name = "Seed Dashboard",
             },
             Widgets = [],
@@ -141,7 +141,7 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
                 WidgetEnabled = true,
                 Layout = new WidgetLayout
                 {
-                    Icon = "default",
+                    Icon = "american-football-outline",
                     Name = "Seed Widget",
                 },
                 Position = new WidgetPosition
@@ -163,7 +163,7 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
                 WidgetEnabled = true,
                 Layout = new WidgetLayout
                 {
-                    Icon = "default",
+                    Icon = "baseball-outline",
                     Name = "Seed Widget",
                 },
                 Position = new WidgetPosition

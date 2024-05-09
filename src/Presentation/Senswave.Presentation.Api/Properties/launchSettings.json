@@ -14,6 +14,7 @@
         "PostgreSql__Database": "senswave",
         "PostgreSql__Username": "postgres",
         "PostgreSql__Password": "postgres",
+        "PostgreSql__ErrorDetail": "true",
         "Seed__Enabled": "true"
       },
       "dotnetRunMessages": true,
@@ -33,6 +34,7 @@
         "PostgreSql__Database": "senswave",
         "PostgreSql__Username": "postgres",
         "PostgreSql__Password": "postgres",
+        "PostgreSql__ErrorDetail": "true",
         "Seed__Enabled": "false"
       },
       "dotnetRunMessages": true,

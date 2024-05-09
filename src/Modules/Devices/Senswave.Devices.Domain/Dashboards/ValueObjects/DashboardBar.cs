@@ -7,5 +7,5 @@ public class DashboardBar
     public Dashboard Dashboard { get; set; }
 
     public string Name { get; set; }
-    public string IconReference { get; set; }
+    public string Icon { get; set; }
 }

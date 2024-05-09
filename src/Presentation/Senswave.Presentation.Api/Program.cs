@@ -1,4 +1,6 @@
 using MediatR;
+using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Senswave.Api.Seed;
 using Senswave.Infrastructure.Persistence;
 using Serilog;
@@ -17,6 +19,11 @@ public class Program
 
         using var scope = app.Services.CreateScope();
 
+        var adcp = scope.ServiceProvider.GetRequiredService<IActionDescriptorCollectionProvider>();
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+
+        ListAvailableEndpoints(adcp, logger);
+
         var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
         await databaseContextInitializer.Initialize(CancellationToken.None);
 
@@ -26,6 +33,21 @@ public class Program
         await SeedDatabase(scope);
 
         await app.RunAsync();
+    }
+
+    private static void ListAvailableEndpoints(IActionDescriptorCollectionProvider actionDescriptorCollectionProvider, ILogger<Program> logger)
+    {
+        var actionDescriptors = actionDescriptorCollectionProvider.ActionDescriptors.Items;
+
+        foreach (var actionDescriptor in actionDescriptors)
+        {
+            var controllerActionDescriptor = actionDescriptor as ControllerActionDescriptor;
+            if (controllerActionDescriptor != null)
+            {
+                var endpoint = $"{controllerActionDescriptor.ControllerName}/{controllerActionDescriptor.ActionName}";
+                logger.LogInformation("Endpoint: {endpoint}", endpoint);
+            }
+        }
     }
 
     private static async Task SeedDatabase(IServiceScope scope)

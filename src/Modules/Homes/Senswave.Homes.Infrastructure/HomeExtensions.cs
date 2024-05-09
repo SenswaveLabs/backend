@@ -16,6 +16,7 @@ public static class HomeExtensions
 
         services.AddScoped<IHomeRepository, HomesRepository>();
         services.AddScoped<IHomeSharingRepository, HomeSharingRepository>();
+        services.AddScoped<IRoomRepository, RoomsRepository>();
 
         services.RegisterConsumer<HomeAccessConsumer>();
         services.RegisterConsumer<DefaultBrokerConsumer>();

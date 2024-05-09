@@ -1,5 +1,4 @@
 using System.Net;
-using Senswave.Homes.Api.Homes.Features.PatchHome;
 using Senswave.TestInfrastructure;
 using Senswave.TestInfrastructure.Extensions;
 
@@ -8,7 +7,7 @@ namespace Senswave.Homes.EndTests.HomesTests.PatchHome;
 [Collection("Sequential")]
 public class PatchHomeTest(TestApiFactory factory): BaseHomeTests(factory)
 {
-    private const string _basePath = "api/homes/home";
+    private const string _basePath = "api/homes/homes";
 
     [Fact]
     public async Task ShouldBeSecuredEndpoint()

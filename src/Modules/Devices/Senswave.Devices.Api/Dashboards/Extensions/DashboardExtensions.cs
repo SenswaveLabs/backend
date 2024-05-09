@@ -15,7 +15,7 @@ internal static class DashboardExtensions
         {
             Id = dashboard.Id,
             Name = dashboard.Bar.Name,
-            Icon = dashboard.Bar.IconReference
+            Icon = dashboard.Bar.Icon
         };
     }
 
@@ -29,7 +29,7 @@ internal static class DashboardExtensions
         {
             Id = dashboard.Id,
             Name = dashboard.Bar.Name,
-            Icon = dashboard.Bar.IconReference,
+            Icon = dashboard.Bar.Icon,
             Columns = dashboard.Layout.Columns,
             Rows = dashboard.Layout.Rows,
             Widgets = widgetDtos

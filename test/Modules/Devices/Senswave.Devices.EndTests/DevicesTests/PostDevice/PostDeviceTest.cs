@@ -52,7 +52,7 @@ public class PostDeviceTest(TestApiFactory factory) : BaseDeviceTest(factory)
         var adminHome = await EnsureUserHasHome();
         await AuthorizeClientAsAdmin(admin);
 
-        var uniquePostfix = Guid.NewGuid().ToString().Substring(0, 10);
+        var uniquePostfix = Guid.NewGuid().ToString()[..10];
         
         var request = CreateExampleRequest(adminHome, "Freezer" + uniquePostfix);
         
@@ -71,7 +71,7 @@ public class PostDeviceTest(TestApiFactory factory) : BaseDeviceTest(factory)
         var adminHome = await EnsureUserHasHome();
         await AuthorizeClientAsAdmin(admin);
 
-        var uniquePostfix = Guid.NewGuid().ToString().Substring(0, 10);
+        var uniquePostfix = Guid.NewGuid().ToString()[..10];
         
         var request = CreateExampleRequest(adminHome, "Freezer" + uniquePostfix);
         
@@ -84,7 +84,7 @@ public class PostDeviceTest(TestApiFactory factory) : BaseDeviceTest(factory)
         Assert.Equal(HttpStatusCode.Conflict, refuseToAdd.StatusCode);
     }
 
-    private PostDeviceTestDto CreateExampleRequest(Guid homeId, string name)
+    private static PostDeviceTestDto CreateExampleRequest(Guid homeId, string name)
     {
         return new PostDeviceTestDto
         {

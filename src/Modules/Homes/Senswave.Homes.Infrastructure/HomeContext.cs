@@ -9,6 +9,7 @@ namespace Senswave.Homes.Infrastructure;
 public class HomeContext(IOptions<PostgreSqlOptions> options) : DbContext(options.GetPostgresOptions<HomeContext>())
 {
     public DbSet<Home> Homes { get; set; }
+    public DbSet<Room> Rooms { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -20,6 +21,9 @@ public class HomeContext(IOptions<PostgreSqlOptions> options) : DbContext(option
         modelBuilder.Entity<Home>()
             .OwnsOne(x => x.Location)
             .ToTable("Location");
+
+        modelBuilder.Entity<Room>()
+            .ToTable("Rooms");
 
         base.OnModelCreating(modelBuilder);
     }
