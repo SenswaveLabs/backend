@@ -23,35 +23,21 @@ public class BrokerConnectionInitializer(IBrokerConnectionService brokerConnecti
 
         for (var i = 0; i < brokersCount;)
         {
-            if (brokersCount - i > batchSize)
+
+            var batch = context.Brokers
+                .Skip(i)
+                .Take(batchSize)
+                .OrderBy(b => b.Id)
+                .Include(b => b.Subscribtions)
+                .ToList();
+
+            foreach (var broker in batch)
             {
-                var batch = context.Brokers
-                    .Skip(i)
-                    .Take(batchSize)
-                    .OrderBy(b => b.Id)
-                    .Include(b => b.Subscribtions)
-                    .ToList();
-
-                foreach (var broker in batch)
-                {
-                    await InitializeBroker(broker);
-                }
-
-                i += batchSize;
-            }
-            else
-            {
-                var broker = context.Brokers
-                    .Skip(i)
-                    .Take(1)
-                    .Include(b => b.Subscribtions)
-                    .OrderBy(b => b.Id)
-                    .First();
-
                 await InitializeBroker(broker);
-
-                i += 1;
             }
+
+            i += batchSize;
+
         }
 
         logger.LogInformation("[BCI], broker connections initialized.");

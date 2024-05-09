@@ -9,7 +9,7 @@ using Senswave.Users.Domain.Entity;
 namespace Senswave.Api.Seed;
 
 public class HomeSeed(UserManager<User> userManager, 
-                        HomeContext databaseContext,
+                        HomeContext databaseContext, 
                         DataSourceContext dataSourceContext,
                         ILogger<DataSourcesSeed> logger): IDatabaseSeed
 {
@@ -63,6 +63,14 @@ public class HomeSeed(UserManager<User> userManager,
             return;
         }
 
+        var broker = await dataSourceContext.Brokers.Where(x => x.OwnerId == user.Id).FirstAsync();
+
+        if (broker == null)
+        { 
+            logger.LogInformation("Broker doesn't exist for user {user}", user.Email);
+            return;
+        }
+
         logger.LogInformation("Sedding home for user {user}", user.Email);
 
         var dataSource = dataSourceContext.Brokers
@@ -70,6 +78,7 @@ public class HomeSeed(UserManager<User> userManager,
         
         var home = SeedHome(user.Id, $"Domix {DateTime.UtcNow}", dataSource.Id);
 
+        home.DefaultBrokerId = broker.Id;
         home.Location = SeedLocation("Poland", "Warsaw", "Marszałkowska", home);
 
         await databaseContext.Homes.AddAsync(home);

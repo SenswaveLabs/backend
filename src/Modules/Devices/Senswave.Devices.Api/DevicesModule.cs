@@ -9,7 +9,7 @@ namespace Senswave.Devices.Api;
 
 public class DevicesModule : IModule
 {
-    public string Name => "Devices Module";
+    public string Name => "Devices";
 
     public void Register(IServiceCollection services, IConfiguration configuration)
     {

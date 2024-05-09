@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MassTransit" Version="8.2.0" />
+    <PackageReference Include="SignalRSwaggerGen" Version="4.5.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Shared\Senswave.Abstractions\Senswave.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\Shared\Senswave.Integration\Senswave.Integration.csproj" />
+    <ProjectReference Include="..\Senswave.LiveUpdates.Domain\Senswave.LiveUpdates.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

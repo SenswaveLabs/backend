@@ -10,7 +10,7 @@ namespace Senswave.DataSources.Api;
 
 internal class DataSourcesModule : IModule
 {
-    public string Name => "DataSources";
+    public string Name => "Data Sources";
 
     public void Register(IServiceCollection services, IConfiguration configuration)
     {

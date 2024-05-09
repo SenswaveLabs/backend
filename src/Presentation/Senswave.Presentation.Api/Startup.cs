@@ -60,7 +60,9 @@ public class Startup
         logger.LogInformation("Modules: {modules}", string.Join(", ", _modules.Select(x => x.Name)));
         app.UseInfrastructure();
 
-        foreach (var module in _modules)
+        var modules = _modules.OrderBy(m => m.Name != "User").ToList();
+
+        foreach (var module in modules)
         {
             module.Use(app);
         }
@@ -78,3 +80,4 @@ public class Startup
         });
     }
 }
+

@@ -94,11 +94,25 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Homes", "Homes", "{5F1D6864
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Homes.EndTests", "test\Modules\Senswave.Homes.EndTests\Senswave.Homes.EndTests.csproj", "{B91E3F21-CBC3-40F0-A821-7E78EC655258}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.ArchitectureTests", "test\Shared\Senswave.ArchitectureTests\Senswave.ArchitectureTests.csproj", "{35F0D0FE-79E4-45F0-B375-17A4FB8EF970}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.ArchitectureTests", "test\Shared\Senswave.ArchitectureTests\Senswave.ArchitectureTests.csproj", "{35F0D0FE-79E4-45F0-B375-17A4FB8EF970}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Users.Infrastructure", "src\Modules\Users\Senswave.Users.Infrastructure\Senswave.Users.Infrastructure.csproj", "{856AFDBE-BB85-4163-8A12-74F4A8D2DD82}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Users.Infrastructure", "src\Modules\Users\Senswave.Users.Infrastructure\Senswave.Users.Infrastructure.csproj", "{856AFDBE-BB85-4163-8A12-74F4A8D2DD82}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Users.Application", "src\Modules\Users\Senswave.Users.Application\Senswave.Users.Application.csproj", "{F4685C03-36AB-4C48-8FFE-AD0A3097B5E9}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Users.Application", "src\Modules\Users\Senswave.Users.Application\Senswave.Users.Application.csproj", "{F4685C03-36AB-4C48-8FFE-AD0A3097B5E9}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "LiveUpdates", "LiveUpdates", "{0A839A10-DE7B-4D77-B301-9F10BB1EB578}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.LiveUpdates.Api", "src\Modules\LiveUpdate\Senswave.LiveUpdates.Api\Senswave.LiveUpdates.Api.csproj", "{FA43D959-99F5-43F5-A569-AD67B35D6119}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.LiveUpdates.Application", "src\Modules\LiveUpdate\Senswave.LiveUpdates.Application\Senswave.LiveUpdates.Application.csproj", "{7A7BC78A-F6B1-422A-931D-60A9757F6CE4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.LiveUpdates.Domain", "src\Modules\LiveUpdate\Senswave.LiveUpdates.Domain\Senswave.LiveUpdates.Domain.csproj", "{D1238E87-BFE1-4206-93F8-859920F3DA50}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.LiveUpdates.Infrastructure", "src\Modules\LiveUpdate\Senswave.LiveUpdates.Infrastructure\Senswave.LiveUpdates.Infrastructure.csproj", "{E50FC7DD-1FFE-4F77-B05D-D560EBF49FEE}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "LiveUpdates", "LiveUpdates", "{5381FD9D-51FA-476E-A5C6-2C994EFC1120}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.LiveUpdates.EndTests", "test\Modules\LiveUpdates\Senswave.LiveUpdates.EndTests\Senswave.LiveUpdates.EndTests.csproj", "{C58B0867-E973-4489-AAE2-C2971D65B9CD}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -230,6 +244,26 @@ Global
 		{F4685C03-36AB-4C48-8FFE-AD0A3097B5E9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F4685C03-36AB-4C48-8FFE-AD0A3097B5E9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F4685C03-36AB-4C48-8FFE-AD0A3097B5E9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FA43D959-99F5-43F5-A569-AD67B35D6119}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FA43D959-99F5-43F5-A569-AD67B35D6119}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FA43D959-99F5-43F5-A569-AD67B35D6119}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FA43D959-99F5-43F5-A569-AD67B35D6119}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7A7BC78A-F6B1-422A-931D-60A9757F6CE4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7A7BC78A-F6B1-422A-931D-60A9757F6CE4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7A7BC78A-F6B1-422A-931D-60A9757F6CE4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7A7BC78A-F6B1-422A-931D-60A9757F6CE4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D1238E87-BFE1-4206-93F8-859920F3DA50}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D1238E87-BFE1-4206-93F8-859920F3DA50}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D1238E87-BFE1-4206-93F8-859920F3DA50}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D1238E87-BFE1-4206-93F8-859920F3DA50}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E50FC7DD-1FFE-4F77-B05D-D560EBF49FEE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E50FC7DD-1FFE-4F77-B05D-D560EBF49FEE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E50FC7DD-1FFE-4F77-B05D-D560EBF49FEE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E50FC7DD-1FFE-4F77-B05D-D560EBF49FEE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C58B0867-E973-4489-AAE2-C2971D65B9CD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C58B0867-E973-4489-AAE2-C2971D65B9CD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C58B0867-E973-4489-AAE2-C2971D65B9CD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C58B0867-E973-4489-AAE2-C2971D65B9CD}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -278,6 +312,13 @@ Global
 		{35F0D0FE-79E4-45F0-B375-17A4FB8EF970} = {F0856D11-53E0-4C7E-A3D4-44FE1A93D71A}
 		{856AFDBE-BB85-4163-8A12-74F4A8D2DD82} = {DCF9BDE2-893D-460E-A6ED-9D7B3F85012A}
 		{F4685C03-36AB-4C48-8FFE-AD0A3097B5E9} = {DCF9BDE2-893D-460E-A6ED-9D7B3F85012A}
+		{0A839A10-DE7B-4D77-B301-9F10BB1EB578} = {1B1B8D7B-5907-47C6-82B3-E238EDCEC715}
+		{FA43D959-99F5-43F5-A569-AD67B35D6119} = {0A839A10-DE7B-4D77-B301-9F10BB1EB578}
+		{7A7BC78A-F6B1-422A-931D-60A9757F6CE4} = {0A839A10-DE7B-4D77-B301-9F10BB1EB578}
+		{D1238E87-BFE1-4206-93F8-859920F3DA50} = {0A839A10-DE7B-4D77-B301-9F10BB1EB578}
+		{E50FC7DD-1FFE-4F77-B05D-D560EBF49FEE} = {0A839A10-DE7B-4D77-B301-9F10BB1EB578}
+		{5381FD9D-51FA-476E-A5C6-2C994EFC1120} = {7D04E1AA-5B1D-48A1-80B5-972BD1ABA54C}
+		{C58B0867-E973-4489-AAE2-C2971D65B9CD} = {5381FD9D-51FA-476E-A5C6-2C994EFC1120}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {C605F8EC-8EEE-4465-89C1-A9170BAC849D}

@@ -1,4 +1,5 @@
 ﻿using MassTransit;
+using MassTransit.Configuration;
 using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
@@ -62,6 +63,7 @@ public static class InfrastructureModule
                     new List<string>()
                 }
             });
+            option.AddSignalRSwaggerGen();
         });
 
         services.AddProblemDetails();

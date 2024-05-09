@@ -9,6 +9,7 @@ using Senswave.Infrastructure.Persistence;
 using Senswave.Api;
 using Senswave.Homes.Infrastructure.Homes.Consumers.HomeOwner;
 using Xunit;
+using DotNet.Testcontainers.Containers;
 
 namespace Senswave.TestInfrastructure;
 
@@ -64,16 +65,12 @@ public class TestApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await postgresFixture.InitializeAsync();
         await rabbitMqFixture.InitializeAsync();
 
-        //using var scope = Services.CreateScope();
-        //var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        //await dbContext.Database.EnsureCreatedAsync();
-
-        if (postgresFixture.Container.State != DotNet.Testcontainers.Containers.TestcontainersStates.Running)
+        if (postgresFixture.Container.State != TestcontainersStates.Running)
         {
             throw new InvalidOperationException("PostgreSQL container is not running.");
         }
 
-        if (rabbitMqFixture.Container.State != DotNet.Testcontainers.Containers.TestcontainersStates.Running)
+        if (rabbitMqFixture.Container.State != TestcontainersStates.Running)
         {
             throw new InvalidOperationException("RqbbitMq container is not running.");
         }

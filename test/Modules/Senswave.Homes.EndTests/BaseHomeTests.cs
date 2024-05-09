@@ -1,15 +1,12 @@
-using System;
 using System.Net;
 using System.Text.Json;
-using System.Threading.Tasks;
 using Senswave.Homes.EndTests.HomesTests.PostHome;
 using Senswave.TestInfrastructure;
 using Senswave.TestInfrastructure.Extensions;
-using Xunit;
 
 namespace Senswave.Homes.EndTests;
 
-public class BaseHomeTests(TestApiFactory factory): BaseEndToEndTest(factory)
+public class BaseHomeTests(TestApiFactory factory) : BaseEndToEndTest(factory)
 {
     private const string _basePostPath = "api/homes/home";
     
@@ -22,7 +19,7 @@ public class BaseHomeTests(TestApiFactory factory): BaseEndToEndTest(factory)
         else
             await AuthorizeClientAsUser(client);
         
-        var name = Guid.NewGuid().ToString().Substring(0, 27);;
+        var name = Guid.NewGuid().ToString()[..27];;
         
         var request = new PostHomeRequest
         {
@@ -34,7 +31,7 @@ public class BaseHomeTests(TestApiFactory factory): BaseEndToEndTest(factory)
             Street = "St. Street",
             HouseNumber = "21",
             Latitude = 76, 
-            Longitude = 51 
+            Longitude = 51
         }.Serialize();
         
         // Act

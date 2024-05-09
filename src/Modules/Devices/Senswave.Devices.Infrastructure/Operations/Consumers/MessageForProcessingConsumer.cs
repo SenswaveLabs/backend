@@ -1,17 +1,24 @@
 ﻿using MassTransit;
+using Senswave.Abstractions.Messaging;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Devices.Domain.Operations.ValueObjects;
 using Senswave.Integration.DataSource.Events;
+using Senswave.Integration.Devices.Events;
 
 namespace Senswave.Devices.Application.Operations.Consumers;
 
-public class MessageForProcessingConsumer(IConsumersOperationRepository repository, IMessageProcessor processor) : IConsumer<MessageForProcessing>
+public class MessageForProcessingConsumer(IConsumersOperationRepository repository, 
+    IMessageProcessor processor,
+    IMessageBus messageBus) : IConsumer<MessageForProcessing>
 {
     public async Task Consume(ConsumeContext<MessageForProcessing> context)
     {
+        //TODO: Inbox
+
         var operations = await repository.GetOperationsForSubscribtion(context.Message.SubscribtionId, context.CancellationToken);
-        //TODO: Inbox ?
+
+        var processedOperations = new List<ProcessedOperation>();
 
         foreach (var operation in operations)
         {
@@ -27,9 +34,22 @@ public class MessageForProcessingConsumer(IConsumersOperationRepository reposito
                 };
 
                 operation.OperationValues.Add(operationValue);
+
+                processedOperations.Add(new ProcessedOperation
+                {
+                    HomeId = operation.HomeId,
+                    OperationId = operation.Id,
+                    OperationType = nameof(operation.OperationType),
+                    OperationValue = result.Data
+                });
             }
         }
 
         await repository.SaveUpdatesOnOperations(operations, context.CancellationToken);
+
+        foreach (var value in processedOperations)
+        {
+            await messageBus.Publish(value, context.CancellationToken);
+        }
     }
 }
