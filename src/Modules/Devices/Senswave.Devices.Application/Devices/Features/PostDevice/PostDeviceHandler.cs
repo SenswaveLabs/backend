@@ -1,5 +1,4 @@
 using MassTransit;
-using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.ValueObjects;
@@ -15,12 +14,17 @@ public class PostDeviceHandler(IDeviceCommandRepository commandRepository,
     public async Task<IResult<Device>> Handle(PostDeviceCommand request, CancellationToken cancellationToken)
     {
         // Check if the user have access to home
-        var isOwner = await
-            homeOwnerClient.GetResponse<HomeOwnerResponse>(PrepareRequest(request.HomeId, request.UserId), cancellationToken);
+        var isOwner = await homeOwnerClient
+            .GetResponse<HomeOwnerResponse>(PrepareRequest(request.HomeId, request.UserId), cancellationToken);
         
         if (!isOwner.Message.HomeBelongsToOwner)
         {
             return Result<Device>.Failure([PostDeviceError.HomeNotFound]);
+        }
+
+        if (isOwner.Message.BrokerId == Guid.Empty)
+        {
+            return Result<Device>.Failure([PostDeviceError.BrokerNotAssigned]);
         }
         
         // Check if the device with provided name exists in the database
@@ -29,6 +33,8 @@ public class PostDeviceHandler(IDeviceCommandRepository commandRepository,
 
         if (deviceWithTheSameName != null)
             return Result<Device>.Failure([PostDeviceError.NameAlreadyUsed]);
+
+
 
         // Creating device
         var device = CreateDevice(request);

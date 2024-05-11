@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Repositories;
-using Senswave.Shared.Resulting;
 
 namespace Senswave.Devices.Infrastructure.Devices.Repositories;
 
@@ -12,27 +11,26 @@ internal class DevicesQueryRepository(DevicesContext context) : IDevicesQueryRep
         .Where(x => x.OwnerId == userId)
         .Where(x => x.HomeId == homeId)
         .Include(x => x.StateOperation)
-        .ThenInclude(x => x.OperationValues)
+        .ThenInclude(x => x!.OperationValues)
         .OrderBy(x => x.View.Name)
         .Skip((page - 1) * size)
         .Take(size)
         .AsNoTracking()
         .ToListAsync(cancellation);
 
-    public Task<Device> GetDeviceWithOperation(Guid userId, Guid deviceId, CancellationToken cancellationToken)
-    {
-        return context.Devices
+    public Task<Device?> GetDeviceWithOperation(Guid userId, Guid deviceId, CancellationToken cancellationToken) 
+        => context.Devices
             .Where(d => d.OwnerId == userId && d.Id == deviceId)
             .Include(d => d.StateOperation)
-            .ThenInclude(s => s.OperationValues)
+            .ThenInclude(s => s!.OperationValues)
             .AsNoTracking()
             .FirstOrDefaultAsync(cancellationToken);
-    }
 
-    public Task<Device?> GetDeviceByName(Guid userId, Guid homeId, string name, CancellationToken cancellationToken)
-    {
-        return context.Devices
-            .FirstOrDefaultAsync(x => x.OwnerId == userId && x.HomeId == homeId && x.View.Name == name,
-                cancellationToken);
-    }
+    public Task<Device?> GetDeviceByName(Guid userId, Guid homeId, string name, CancellationToken cancellationToken) 
+        => context.Devices
+            .FirstOrDefaultAsync(x => x.OwnerId == userId && x.HomeId == homeId && x.View.Name == name, cancellationToken);
+
+    public Task<int> CountDevicesForHome(Guid homeId, CancellationToken cancellationToken) 
+        => context.Devices
+            .CountAsync(x => x.HomeId == homeId, cancellationToken);
 }

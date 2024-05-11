@@ -11,4 +11,6 @@ public interface IHomeRepository
     Task<bool> HomeExists(Guid userId, string name, CancellationToken cancellationToken);
     Task RemoveHomeAndSave(Home home, CancellationToken cancellationToken);
     Task UpdateAndSaveHome(Home home, CancellationToken cancellationToken);
+    Task<bool> IsOwner(Guid homeId, Guid userId, CancellationToken cancellationToken);
+    Task<int> GetHomesUsingBroker(Guid brokerId, CancellationToken cancellationToken);
 }

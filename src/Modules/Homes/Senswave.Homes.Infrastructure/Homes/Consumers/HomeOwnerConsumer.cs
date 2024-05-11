@@ -2,9 +2,9 @@ using MassTransit;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Integration.Homes.HomeOwner;
 
-namespace Senswave.Homes.Infrastructure.Homes.Consumers.HomeOwner;
+namespace Senswave.Homes.Infrastructure.Homes.Consumers;
 
-public class HomeOwnerConsumer(IHomeRepository repository): IConsumer<HomeOwnerRequest>
+public class HomeOwnerConsumer(IHomeRepository repository) : IConsumer<HomeOwnerRequest>
 {
     public async Task Consume(ConsumeContext<HomeOwnerRequest> context)
     {
@@ -13,9 +13,10 @@ public class HomeOwnerConsumer(IHomeRepository repository): IConsumer<HomeOwnerR
 
         var response = new HomeOwnerResponse
         {
-            HomeBelongsToOwner = home != null
+            HomeBelongsToOwner = home != null,
+            BrokerId = home?.DefaultBrokerId ?? Guid.Empty
         };
 
-        await context.RespondAsync<HomeOwnerResponse>(response);
+        await context.RespondAsync(response);
     }
 }

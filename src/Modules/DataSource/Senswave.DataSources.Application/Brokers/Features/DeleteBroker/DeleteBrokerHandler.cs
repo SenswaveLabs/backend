@@ -1,11 +1,15 @@
 ﻿using Senswave.DataSources.Domain.Brokers.Services;
 using Senswave.DataSources.Domain.Brokers.Repositories;
+using MediatR;
+using MassTransit;
+using Senswave.Integration.Homes.BrokerUsage;
 
 namespace Senswave.DataSources.Application.Brokers.Features.DeleteBroker;
 
 public class DeleteBrokerConnectionHandler(
     IBrokerRepository repository,
     IBrokerConnectionService brokerConnectionService,
+    IRequestClient<BrokerUsageRequest> requestClient,
     ILogger<DeleteBrokerConnectionHandler> logger)
     : ICommandHandler<DeleteBrokerCommand>
 {
@@ -16,6 +20,11 @@ public class DeleteBrokerConnectionHandler(
 
         if (broker == null)
             return Result.Failure([DeleteBrokerConnectionErrors.BrokerNotFound]);
+
+        var isUsed = await requestClient.GetResponse<BrokerUsageResponse>(new BrokerUsageRequest { BrokerId = request.BrokerId }, cancellationToken);
+
+        if (isUsed.Message.UsedInHomes > 0)
+            return Result.Failure([DeleteBrokerConnectionErrors.BrokerIsUsed]);
 
         await repository.RemoveBroker(broker, cancellationToken);
 

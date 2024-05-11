@@ -12,8 +12,21 @@ internal class HomesRepository(HomeContext context) : IHomeRepository
         return context.SaveChangesAsync(cancellationToken);
     }
 
+    public Task RemoveHomeAndSave(Home home, CancellationToken cancellationToken)
+    {
+        context.Homes.Remove(home);
+        return context.SaveChangesAsync(cancellationToken);
+    }
+
+    public Task UpdateAndSaveHome(Home home, CancellationToken cancellationToken)
+    {
+        context.Attach(home);
+        return context.SaveChangesAsync(cancellationToken);
+    }
+
     public Task<Home?> GetHome(Guid userId, Guid homeId, CancellationToken cancellationToken) => context.Homes
         .Include(h => h.Location)
+        .Include(h => h.Rooms)
         .Where(h => h.Id == homeId)
         .Where(h => h.OwnerId == userId)
         .AsNoTracking()
@@ -38,15 +51,15 @@ internal class HomesRepository(HomeContext context) : IHomeRepository
             .Where(home => home.OwnerId == userId)
             .AnyAsync(home => home.Name == name, cancellationToken);
 
-    public Task RemoveHomeAndSave(Home home, CancellationToken cancellationToken)
-    {
-        context.Homes.Remove(home);
-        return context.SaveChangesAsync(cancellationToken);
-    }
+    public Task<bool> IsOwner(Guid homeId, Guid userId, CancellationToken cancellationToken) 
+        => context.Homes
+        .Where(home => home.Id == homeId)
+        .Where(home => home.OwnerId == userId)
+        .AsNoTracking()
+        .AnyAsync(cancellationToken);
 
-    public Task UpdateAndSaveHome(Home home, CancellationToken cancellationToken)
-    {
-        context.Attach(home);
-        return context.SaveChangesAsync(cancellationToken);
-    }
+    public Task<int> GetHomesUsingBroker(Guid brokerId, CancellationToken cancellationToken) 
+        => context.Homes
+            .Where(home => home.DefaultBrokerId == brokerId)
+            .CountAsync(cancellationToken);
 }

@@ -2,9 +2,9 @@ using MassTransit;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Integration.Homes.DefaultBroker;
 
-namespace Senswave.Homes.Infrastructure.Homes.Consumers.DefaultBroker;
+namespace Senswave.Homes.Infrastructure.Homes.Consumers;
 
-internal class DefaultBrokerConsumer(IHomeRepository repository): IConsumer<DefaultBrokerRequest>
+internal class DefaultBrokerConsumer(IHomeRepository repository) : IConsumer<DefaultBrokerRequest>
 {
     public async Task Consume(ConsumeContext<DefaultBrokerRequest> context)
     {
@@ -22,6 +22,6 @@ internal class DefaultBrokerConsumer(IHomeRepository repository): IConsumer<Defa
             response.IsCorrect = true;
         }
 
-        await context.RespondAsync<DefaultBrokerResponse>(response);
+        await context.RespondAsync(response);
     }
 }

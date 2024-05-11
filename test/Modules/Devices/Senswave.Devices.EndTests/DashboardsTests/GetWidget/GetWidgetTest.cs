@@ -10,7 +10,7 @@ public class GetWidgetTest(TestApiFactory factory) : BaseDeviceTest(factory)
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var admin = factory.CreateClient();
+        var admin = Factory.CreateClient();
         var widgetId = await EnsureUserHasWidget();
         
         // Act
@@ -24,7 +24,7 @@ public class GetWidgetTest(TestApiFactory factory) : BaseDeviceTest(factory)
     public async Task UserCanGetHisWidget()
     {
         // Arrange
-        var admin = factory.CreateClient();
+        var admin = Factory.CreateClient();
         var widgetId = await EnsureUserHasWidget();
         await AuthorizeClientAsAdmin(admin);
         
@@ -39,7 +39,7 @@ public class GetWidgetTest(TestApiFactory factory) : BaseDeviceTest(factory)
     public async Task UserCanNotStealWidget()
     {
         // Arrange
-        var stealer = factory.CreateClient();
+        var stealer = Factory.CreateClient();
         var widgetId = await EnsureUserHasWidget(forAdmin:true);
         await AuthorizeClientAsUser(stealer);
         

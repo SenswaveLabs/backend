@@ -6,11 +6,24 @@ namespace Senswave.Homes.Infrastructure.Homes.Repositories;
 
 internal sealed class RoomsRepository(HomeContext context) : IRoomRepository
 {
-    public async Task CreateAndSaveRoom(Room room, CancellationToken cancellationToken)
+    public Task CreateAndSaveRoom(Room room, CancellationToken cancellationToken)
     {
         context.Rooms.Add(room);
-        await context.SaveChangesAsync(cancellationToken);
+        return context.SaveChangesAsync(cancellationToken);
     }
+
+    public Task UpdateAndSaveRoom(Room room, CancellationToken cancellationToken)
+    {
+        context.Attach(room);;
+        return context.SaveChangesAsync(cancellationToken);
+    }
+
+    public Task<Room?> GetRoom(Guid roomId, Guid userId, CancellationToken cancellationToken) 
+        => context.Rooms
+            .Where(r => r.Id == roomId)
+            .Where(r => r.Home.OwnerId == userId)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(cancellationToken);
 
     public Task<bool> RoomExists(Guid homeId, string name, CancellationToken cancellationToken) 
         => context.Rooms

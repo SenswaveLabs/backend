@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Senswave.Infrastructure.Persistence;
 using Senswave.Api;
-using Senswave.Homes.Infrastructure.Homes.Consumers.HomeOwner;
 using Xunit;
 using DotNet.Testcontainers.Containers;
 

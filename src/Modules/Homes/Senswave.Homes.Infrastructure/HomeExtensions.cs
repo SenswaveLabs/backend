@@ -1,8 +1,6 @@
 using MassTransit.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Homes.Domain.Homes.Repositories;
-using Senswave.Homes.Infrastructure.Homes.Consumers.DefaultBroker;
-using Senswave.Homes.Infrastructure.Homes.Consumers.HomeOwner;
 using Senswave.Homes.Infrastructure.Homes.Consumers;
 using Senswave.Homes.Infrastructure.Homes.Repositories;
 
@@ -21,6 +19,7 @@ public static class HomeExtensions
         services.RegisterConsumer<HomeAccessConsumer>();
         services.RegisterConsumer<DefaultBrokerConsumer>();
         services.RegisterConsumer<HomeOwnerConsumer>();
+        services.RegisterConsumer<BrokerUsageConsumer>();
 
         return services;
     }

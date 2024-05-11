@@ -5,6 +5,7 @@ using Senswave.Homes.Api.Homes.Features.GetHomes;
 using Senswave.Homes.Api.Homes.Features.PatchHome;
 using Senswave.Homes.Api.Homes.Features.PostHome;
 using Senswave.Homes.Api.Homes.Features.PostRoom;
+using Senswave.Homes.Api.Homes.Features.PutHomeBroker;
 using Senswave.Homes.Application.Homes.Features.DeleteHome;
 using Senswave.Homes.Application.Homes.Features.GetHome;
 using Senswave.Homes.Application.Homes.Features.GetHomes;
@@ -123,6 +124,25 @@ public class HomeController(IMediator mediator, IRequestContext context)
     public async Task<IResult> PatchHomeDetails([FromRoute] Guid homeId, [FromBody] PatchHomeDto patchHomeDto)
     {
         var command = patchHomeDto.ToCommand(context.SessionUserId, homeId);
+
+        var result = await mediator.Send(command);
+
+        if (result.IsFailure)
+        {
+            return result.ToResultsDetails();
+        }
+
+        return Results.NoContent();
+    }
+
+    [HttpPut("homes/{homeId}/broker")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    public async Task<IResult> PutHomeBroker([FromRoute] Guid homeId, [FromBody] PutHomeBrokerRequest putHomeBrokerDto)
+    {
+        var command = putHomeBrokerDto.ToCommand(context.SessionUserId, homeId);
 
         var result = await mediator.Send(command);
 

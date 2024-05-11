@@ -41,8 +41,7 @@ public class Program
 
         foreach (var actionDescriptor in actionDescriptors)
         {
-            var controllerActionDescriptor = actionDescriptor as ControllerActionDescriptor;
-            if (controllerActionDescriptor != null)
+            if (actionDescriptor is ControllerActionDescriptor controllerActionDescriptor)
             {
                 var endpoint = $"{controllerActionDescriptor.ControllerName}/{controllerActionDescriptor.ActionName}";
                 logger.LogInformation("Endpoint: {endpoint}", endpoint);

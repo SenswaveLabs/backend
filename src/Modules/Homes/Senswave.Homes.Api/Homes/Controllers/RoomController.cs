@@ -1,4 +1,5 @@
 ﻿using Senswave.Homes.Api.Homes.Extensions;
+using Senswave.Homes.Api.Homes.Features.PatchRoom;
 using Senswave.Homes.Api.Homes.Features.PostRoom;
 
 namespace Senswave.Homes.Api.Homes.Controllers;
@@ -31,5 +32,25 @@ public class RoomController(IMediator mediator, IRequestContext context)
         };
 
         return Results.Created($"/{result.Data.Id}", response);
+    }
+
+    [HttpPatch("homes/{homeId}/rooms/{roomId}")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 409)]
+    public async Task<IResult> PatchRoom([FromBody] PatchRoomDto request, [FromRoute] Guid roomId)
+    {
+        var command = request.ToCommand(context.SessionUserId, roomId);
+
+        var result = await mediator.Send(command);
+
+        if (result.IsFailure)
+        {
+            return result.ToResultsDetails();
+        }
+
+        return Results.NoContent();
     }
 }

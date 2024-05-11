@@ -4,7 +4,7 @@ using Senswave.Devices.Domain.Operations.Services;
 
 namespace Senswave.Devices.Application.Operations.Services.Interpreters;
 
-public class OperationInterpreter(ILogger<OperationInterpreter> logger) : IOperationInterpreter
+public class OperationInterpreter() : IOperationInterpreter
 {
     public IResult<string> PrepareMessage(Operation operation, string value)
     {

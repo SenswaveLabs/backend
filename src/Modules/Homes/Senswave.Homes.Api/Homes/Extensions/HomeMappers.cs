@@ -2,9 +2,11 @@ using Senswave.Homes.Api.Homes.Features.GetHome;
 using Senswave.Homes.Api.Homes.Features.GetHomes;
 using Senswave.Homes.Api.Homes.Features.PatchHome;
 using Senswave.Homes.Api.Homes.Features.PostHome;
+using Senswave.Homes.Api.Homes.Features.PutHomeBroker;
 using Senswave.Homes.Api.Homes.Features.Shared;
 using Senswave.Homes.Application.Homes.Features.PatchHome;
 using Senswave.Homes.Application.Homes.Features.PostHome;
+using Senswave.Homes.Application.Homes.Features.PutHomeBroker;
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.ValueObjects;
 
@@ -14,7 +16,6 @@ public static class HomeMappers
 {
     public static HomeListItemDto ToListItemDto(this Home home)
     {
-
         var homeDto = new HomeListItemDto
         {
             Id = home.Id,
@@ -30,6 +31,15 @@ public static class HomeMappers
 
         return homeDto;
     }
+    public static LocationDto ToListItemDto(this Location location) => new()
+    {
+        Country = location.Country,
+        City = location.City,
+        Street = location.Street,
+        HouseNumber = location.HouseNumber,
+        Longitude = location.Longitude,
+        Latitude = location.Latitude
+    };
 
     public static HomeDto ToDto(this Home home)
     {
@@ -50,54 +60,42 @@ public static class HomeMappers
         return homeDto;
     }
 
-    public static LocationDto ToListItemDto(this Location location)
+    public static PostHomeCommand ToCommand(this PostHomeDto postHomeDto, Guid userId) => new()
     {
-        return new LocationDto
-        {
-            Country = location.Country,
-            City = location.City,
-            Street = location.Street,
-            HouseNumber = location.HouseNumber,
-            Longitude = location.Longitude,
-            Latitude = location.Latitude
-        };
-    }
+        UserId = userId,
+        Name = postHomeDto.Name,
+        Description = postHomeDto.Description,
+        Icon = postHomeDto.Icon,
 
-    public static PostHomeCommand ToCommand(this PostHomeDto postHomeDto, Guid userId)
+        Country = postHomeDto.Country,
+        City = postHomeDto.City,
+        Street = postHomeDto.Street,
+        HouseNumber = postHomeDto.HouseNumber,
+
+        Latitude = postHomeDto.Latitude,
+        Longitude = postHomeDto.Longitude
+    };
+
+    public static PatchHomeCommand ToCommand(this PatchHomeDto patchHomeDto, Guid userId, Guid homeId) => new()
     {
-        return new PostHomeCommand
-        {
-            UserId = userId,
-            Name = postHomeDto.Name,
-            Description = postHomeDto.Description,
-            Icon = postHomeDto.Icon,
+        HomeId = homeId,
+        UserId = userId,
 
-            Country = postHomeDto.Country,
-            City = postHomeDto.City,
-            Street = postHomeDto.Street,
-            HouseNumber = postHomeDto.HouseNumber,
+        Name = patchHomeDto.Name,
+        Description = patchHomeDto.Description,
+        Icon = patchHomeDto.Icon,
+        Country = patchHomeDto.Country,
+        City = patchHomeDto.City,
+        Street = patchHomeDto.Street,
+        HouseNumber = patchHomeDto.HouseNumber,
+        Latitude = patchHomeDto.Latitude,
+        Longitude = patchHomeDto.Longitude
+    };
 
-            Latitude = postHomeDto.Latitude,
-            Longitude = postHomeDto.Longitude
-        };
-    }
-
-    public static PatchHomeCommand ToCommand(this PatchHomeDto patchHomeDto, Guid userId, Guid homeId)
+    public static PutHomeBrokerCommand ToCommand(this PutHomeBrokerRequest putHomeBroker, Guid userId, Guid homeId) => new()
     {
-        return new PatchHomeCommand
-        {
-            HomeId = homeId,
-            UserId = userId,
-
-            Name = patchHomeDto.Name,
-            Description = patchHomeDto.Description,
-            Icon = patchHomeDto.Icon,
-            Country = patchHomeDto.Country,
-            City = patchHomeDto.City,
-            Street = patchHomeDto.Street,
-            HouseNumber = patchHomeDto.HouseNumber,
-            Latitude = patchHomeDto.Latitude,
-            Longitude = patchHomeDto.Longitude
-        };
-    }
+        UserId = userId,
+        HomeId = homeId,
+        BrokerId = putHomeBroker.BrokerId
+    };
 }

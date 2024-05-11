@@ -1,0 +1,15 @@
+﻿using MassTransit;
+using Senswave.Homes.Domain.Homes.Repositories;
+using Senswave.Integration.Homes.BrokerUsage;
+
+namespace Senswave.Homes.Infrastructure.Homes.Consumers;
+
+public class BrokerUsageConsumer(IHomeRepository repository) : IConsumer<BrokerUsageRequest>
+{
+    public async Task Consume(ConsumeContext<BrokerUsageRequest> context)
+    {
+        var homesUsingBroker = await repository.GetHomesUsingBroker(context.Message.BrokerId, context.CancellationToken);
+
+        await context.RespondAsync(new BrokerUsageResponse { UsedInHomes = homesUsingBroker });
+    }
+}

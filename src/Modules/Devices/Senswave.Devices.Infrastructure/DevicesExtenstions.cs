@@ -5,6 +5,7 @@ using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Infrastructure.Dashboards.Repositories;
+using Senswave.Devices.Infrastructure.Devices.Consumers;
 using Senswave.Devices.Infrastructure.Devices.Repositories;
 using Senswave.Devices.Infrastructure.Operations.Repositories;
 
@@ -23,6 +24,7 @@ public static class DevicesExtenstions
         services.AddScoped<IDeviceCommandRepository, DevicesCommandRepository>();
 
         services.RegisterConsumer<MessageForProcessingConsumer>();
+        services.RegisterConsumer<DevicesInHomeConsumer>();
 
         return services;
     }

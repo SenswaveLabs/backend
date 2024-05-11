@@ -5,30 +5,30 @@ using Senswave.DataSources.Domain.Brokers.Services;
 using Senswave.Integration.DataSource.Access;
 using Senswave.Integration.DataSource.Subscription;
 
-namespace Senswave.DataSources.Infrastructure.Brokers.Consumers.Subscription;
+namespace Senswave.DataSources.Infrastructure.Brokers.Consumers;
 
-internal class SubscriptionConsumer(IBrokerRepository brokerRepository, 
-    IBrokerConnectionService connectionService) 
+internal class SubscriptionConsumer(IBrokerRepository brokerRepository,
+    IBrokerConnectionService connectionService)
     : IConsumer<SubscriptionRequest>
 {
     public async Task Consume(ConsumeContext<SubscriptionRequest> context)
     {
         var request = context.Message;
-        
+
         // Get the broker
         var broker = await brokerRepository.GetBroker(request.BrokerId, request.OwnerId, context.CancellationToken);
 
         if (broker == null)
         {
-            await context.RespondAsync<SubscriptionResponse>(new SubscriptionResponse());
+            await context.RespondAsync(new SubscriptionResponse());
             return;
         }
-        
+
         var brokerSub = broker.Subscribtions.FirstOrDefault(x => x.Topic == request.Topic);
 
         if (brokerSub is not null)
         {
-            await context.RespondAsync<SubscriptionResponse>(new SubscriptionResponse()
+            await context.RespondAsync(new SubscriptionResponse()
             {
                 SubscriptionId = brokerSub.Id,
                 IsCorrect = true
@@ -45,7 +45,7 @@ internal class SubscriptionConsumer(IBrokerRepository brokerRepository,
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow
         };
-        
+
         // Save the subscription in the db (by adding it to subscription list)
         broker.Subscribtions.Add(subscription);
         await brokerRepository.UpdateBrokerAndSave(broker, context.CancellationToken);
@@ -67,6 +67,6 @@ internal class SubscriptionConsumer(IBrokerRepository brokerRepository,
             IsCorrect = true
         };
 
-        await context.RespondAsync<SubscriptionResponse>(response);
+        await context.RespondAsync(response);
     }
 }

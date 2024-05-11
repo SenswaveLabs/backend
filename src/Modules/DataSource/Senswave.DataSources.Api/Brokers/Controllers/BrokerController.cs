@@ -48,12 +48,12 @@ public class BrokerController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(typeof(BrokerDto), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
-    public async Task<IResult> GetUserBroker([FromRoute] string brokerId)
+    public async Task<IResult> GetUserBroker([FromRoute] Guid brokerId)
     {
         var query = new GetBrokerQuery
         {
             UserId = context.SessionUserId,
-            BrokerId = brokerId.ToGuid()
+            BrokerId = brokerId
         };
 
         var result = await mediator.Send(query);
@@ -61,7 +61,7 @@ public class BrokerController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var data = result.Data.ToListItemDto();
+        var data = result.Data.ToDto();
 
         return Results.Ok(data);
     }
