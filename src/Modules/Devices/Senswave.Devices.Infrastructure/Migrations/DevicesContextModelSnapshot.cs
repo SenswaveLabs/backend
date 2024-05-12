@@ -100,6 +100,9 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.Property<Guid>("OwnerId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("RoomId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("StateOperationId")
                         .HasColumnType("uuid");
 

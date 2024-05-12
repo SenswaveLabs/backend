@@ -30,10 +30,8 @@ public class ButtonValidator<T>: PropertyValidator<T, string>
         }
     }
 
-    private bool IsValueWrong(string value)
-    {
-        return !ValidatorExtension.IsStringValueValid(value);
-    }
+    private static bool IsValueWrong(string value) 
+        => !ValidatorExtension.IsStringValueValid(value);
 
     public override string Name => "ButtonValidator";
 }

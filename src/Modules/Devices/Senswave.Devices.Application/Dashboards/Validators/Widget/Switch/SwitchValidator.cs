@@ -30,10 +30,8 @@ public class SwitchValidator<T>: PropertyValidator<T, string>
         }
     }
 
-    private bool IsValuesWrong(string offValue, string onValue)
-    {
-        return !ValidatorExtension.IsStringValueValid(offValue) || !ValidatorExtension.IsStringValueValid(onValue);
-    }
-    
+    private static bool IsValuesWrong(string offValue, string onValue) 
+        => !ValidatorExtension.IsStringValueValid(offValue) || !ValidatorExtension.IsStringValueValid(onValue);
+
     public override string Name => "SwitchButtonValidator";
 }

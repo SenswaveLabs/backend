@@ -18,7 +18,7 @@ public static class HomeExtensions
 
         services.RegisterConsumer<HomeAccessConsumer>();
         services.RegisterConsumer<DefaultBrokerConsumer>();
-        services.RegisterConsumer<HomeOwnerConsumer>();
+        services.RegisterConsumer<RoomAccessConsumer>();
         services.RegisterConsumer<BrokerUsageConsumer>();
 
         return services;

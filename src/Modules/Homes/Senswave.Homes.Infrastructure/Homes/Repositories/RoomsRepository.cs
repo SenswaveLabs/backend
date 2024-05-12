@@ -20,6 +20,7 @@ internal sealed class RoomsRepository(HomeContext context) : IRoomRepository
 
     public Task<Room?> GetRoom(Guid roomId, Guid userId, CancellationToken cancellationToken) 
         => context.Rooms
+            .Include(r => r.Home) //Important to include the Home entity
             .Where(r => r.Id == roomId)
             .Where(r => r.Home.OwnerId == userId)
             .AsNoTracking()

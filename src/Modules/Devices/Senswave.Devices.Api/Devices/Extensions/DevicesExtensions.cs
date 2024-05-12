@@ -37,6 +37,7 @@ internal static class DevicesExtensions
         return new PostDeviceCommand
         {
             HomeId = postDeviceDto.HomeId,
+            RoomId = postDeviceDto.RoomId,
             Icon = postDeviceDto.Icon,
             Name = postDeviceDto.Name,
             UserId = userId,

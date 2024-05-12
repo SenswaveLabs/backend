@@ -9,6 +9,7 @@ public class PostDeviceCommand : ICommand<Device>
     public Guid UserId { get; set; } = Guid.Empty;
 
     public Guid HomeId { get; set; } = Guid.Empty;
+    public Guid? RoomId { get; set; } = Guid.Empty;
 
     public string Name { get; set; } = string.Empty;
 
