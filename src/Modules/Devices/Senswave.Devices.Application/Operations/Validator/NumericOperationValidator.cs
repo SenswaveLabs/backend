@@ -24,7 +24,7 @@ public class NumericOperationValidator<T> : PropertyValidator<T, string> where T
             if (operation == null)
                 return false;
 
-            if (ValidatorExtensions.IsJsonNameValid(context.InstanceToValidate.IsJsonMatch, operation.JsonNames))
+            if (!ValidatorExtensions.IsJsonNameValid(context.InstanceToValidate.IsJsonMatch, operation.JsonNames))
                 return false;
 
             if (!NumericOperationValidator<T>.IsRangedValid(configuration, operation))

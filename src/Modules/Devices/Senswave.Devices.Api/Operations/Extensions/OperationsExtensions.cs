@@ -1,5 +1,7 @@
 using Senswave.Devices.Api.Operations.Contracts.GetOperation;
 using Senswave.Devices.Api.Operations.Contracts.GetOperations;
+using Senswave.Devices.Api.Operations.Contracts.PostOperation;
+using Senswave.Devices.Application.Operations.Features.PostOperation;
 using Senswave.Devices.Domain.Enums;
 using Senswave.Devices.Domain.Operations.Entities;
 
@@ -43,4 +45,31 @@ internal static class OperationsExtensions
 
         return operationDetails;
     }
+
+    public static PostOperationCommand? ToCommand(this PostOperationDto dto, Guid ownerId)
+    {
+        var command = new PostOperationCommand
+        {
+            HomeId = dto.HomeId,
+            IsJsonMatch = dto.IsJsonMatch,
+            Name = dto.Name,
+            OperationConfiguration = dto.OperationConfiguration,
+            OwnerId = ownerId,
+            Topic = dto.Topic,
+        };
+        
+        OperationType type;
+        try
+        {
+            type = (OperationType)Enum.Parse(typeof(OperationType), dto.OperationType);
+        }
+        catch (Exception ex)
+        {
+            return null;
+        }
+
+        command.Type = type;
+        return command;
+    }
+    
 }

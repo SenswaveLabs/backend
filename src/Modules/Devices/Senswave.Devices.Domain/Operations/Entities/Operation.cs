@@ -14,6 +14,7 @@ public class Operation : AuditableEntity
 
     public IList<OperationValue> OperationValues { get; set; } = [];
 
+    // TODO: Should be removed
     public Guid HomeId { get; set; } = Guid.Empty;
     public Guid OwnerId { get; set; } = Guid.Empty;
 }

@@ -1,0 +1,8 @@
+using Senswave.Devices.Domain.Operations.Entities;
+
+namespace Senswave.Devices.Domain.Operations.Repositories;
+
+public interface IOperationCommandRepository
+{
+    Task CreateAndSaveOperation(Operation operation, CancellationToken cancellationToken);
+}

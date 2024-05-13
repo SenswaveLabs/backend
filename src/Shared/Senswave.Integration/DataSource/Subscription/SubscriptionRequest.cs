@@ -1,5 +1,8 @@
 namespace Senswave.Integration.DataSource.Subscription;
 
+/*
+ * Message sending to DataSource module to create subscription
+ */
 public record SubscriptionRequest
 {
     public Guid OwnerId { get; set; } = Guid.Empty;

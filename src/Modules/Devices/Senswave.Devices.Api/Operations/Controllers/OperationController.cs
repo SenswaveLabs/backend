@@ -1,6 +1,7 @@
 using Senswave.Abstractions.Contexts;
 using Senswave.Devices.Api.Operations.Contracts.GetOperation;
 using Senswave.Devices.Api.Operations.Contracts.GetOperations;
+using Senswave.Devices.Api.Operations.Contracts.PostOperation;
 using Senswave.Devices.Api.Operations.Extensions;
 using Senswave.Devices.Application.Operations.Features.GetOperation;
 using Senswave.Devices.Application.Operations.Features.GetOperations;
@@ -66,6 +67,35 @@ public class OperationController(IMediator mediator, IRequestContext context)
         var response = result.Data.ToDetailDto();
 
         return Results.Ok(response);
+    }
+
+    [HttpPost]
+    [ProducesResponseType(typeof(OperationCreatedDto), 201)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    public async Task<IResult> PostOperation([FromBody] PostOperationDto postOperationDto)
+    {
+        var command = postOperationDto.ToCommand(context.SessionUserId);
+
+        if (command == null)
+        {
+            return Results.BadRequest("WrongOperationType");
+        }
+        
+        var result = await mediator.Send(command);
+
+        if (result.IsFailure)
+        {
+            return result.ToResultsDetails();
+        }
+
+        var response = new OperationCreatedDto
+        {
+            OperationId = result.Data
+        };
+
+        return Results.Created($"/{result.Data}", response);
     }
     
 }

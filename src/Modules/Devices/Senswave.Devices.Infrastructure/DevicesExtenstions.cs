@@ -22,7 +22,9 @@ public static class DevicesExtenstions
         services.AddScoped<IDevicesQueryRepository, DevicesQueryRepository>();
         services.AddScoped<IConsumersOperationRepository, ConsumerOperationRepository>();
         services.AddScoped<IDeviceCommandRepository, DevicesCommandRepository>();
-
+        services.AddScoped<IOperationQueryRepository, OperationQueryRepository>();
+        services.AddScoped<IOperationCommandRepository, OperationCommandRepository>();
+        
         services.RegisterConsumer<MessageForProcessingConsumer>();
         services.RegisterConsumer<DevicesInHomeConsumer>();
 

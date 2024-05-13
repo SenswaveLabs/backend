@@ -22,7 +22,7 @@ internal class TextOperationValidator<T> : PropertyValidator<T, string> where T 
             if (operation == null)
                 return false;
 
-            if (ValidatorExtensions.IsJsonNameValid(context.InstanceToValidate.IsJsonMatch, operation.JsonNames))
+            if (!ValidatorExtensions.IsJsonNameValid(context.InstanceToValidate.IsJsonMatch, operation.JsonNames))
                 return false;
 
             return true;

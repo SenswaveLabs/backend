@@ -4,7 +4,7 @@ using Senswave.Devices.Domain.Operations.Repositories;
 
 namespace Senswave.Devices.Application.Operations.Features.GetOperations;
 
-public class GetOperationsHandler(IConsumersOperationRepository repository)
+public class GetOperationsHandler(IOperationQueryRepository repository)
     : IQueryHandler<GetOperationsQuery, IEnumerable<Operation>>
 {
     public async Task<IResult<IEnumerable<Operation>>> Handle(GetOperationsQuery request, CancellationToken cancellationToken)

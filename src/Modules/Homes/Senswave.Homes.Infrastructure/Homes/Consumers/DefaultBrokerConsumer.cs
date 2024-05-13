@@ -1,6 +1,7 @@
 using MassTransit;
 using Senswave.Homes.Domain.Homes.Repositories;
-using Senswave.Integration.Homes.DefaultBroker;
+using Senswave.Integration.Homes.DefaultBrokerId;
+using Senswave.Integration.Homes.GetHome;
 
 namespace Senswave.Homes.Infrastructure.Homes.Consumers;
 
@@ -19,8 +20,9 @@ internal class DefaultBrokerConsumer(IHomeRepository repository) : IConsumer<Def
         if (home != null)
         {
             response.DefaultBrokerId = home.DefaultBrokerId;
-            response.IsCorrect = true;
+            response.StatusCode = DefaultBrokerStatusCode.Success;
         }
+        
 
         await context.RespondAsync(response);
     }
