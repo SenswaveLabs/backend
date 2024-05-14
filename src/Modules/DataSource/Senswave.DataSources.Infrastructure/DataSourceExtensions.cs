@@ -19,6 +19,7 @@ public static class DataSourceExtensions
         services.RegisterConsumer<SendMesssageToDeviceConsumer>();
         services.RegisterConsumer<SubscriptionConsumer>();
         services.RegisterConsumer<BrokerAccessConsumer>();
+        services.RegisterConsumer<TopicConsumer>();
 
         return services;
     }

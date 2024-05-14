@@ -23,4 +23,9 @@ internal class SubscribtionRepository(DataSourceContext context) : ISubscribtion
 
         return true;
     }
+
+    public async Task<Subscribtion?> GetSubscription(Guid subscriptionId, CancellationToken cancellationToken)
+    {
+        return await context.Subscribtions.FindAsync(subscriptionId);
+    }
 }

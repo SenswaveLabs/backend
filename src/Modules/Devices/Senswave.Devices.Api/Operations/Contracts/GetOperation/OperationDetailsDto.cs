@@ -4,7 +4,7 @@ public class OperationDetailsDto
 {
     public Guid Id { get; set; } = Guid.Empty;
     public Guid HomeId { get; set; } = Guid.Empty;
-    public Guid TopicId { get; set; } = Guid.Empty;
+    public string Topic { get; set; } = string.Empty;
     
     public string Name { get; set; } = string.Empty;
     

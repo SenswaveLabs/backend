@@ -1,6 +1,7 @@
 using Senswave.Devices.Api.Operations.Contracts.GetOperation;
 using Senswave.Devices.Api.Operations.Contracts.GetOperations;
 using Senswave.Devices.Api.Operations.Contracts.PostOperation;
+using Senswave.Devices.Application.Operations.Features.GetOperation;
 using Senswave.Devices.Application.Operations.Features.PostOperation;
 using Senswave.Devices.Domain.Enums;
 using Senswave.Devices.Domain.Operations.Entities;
@@ -21,8 +22,11 @@ internal static class OperationsExtensions
         return operationDto;
     }
 
-    public static OperationDetailsDto ToDetailDto(this Operation operation)
+    public static OperationDetailsDto ToDetailDto(this ExtendedOperationDto extendedOperation)
     {
+        var operation = extendedOperation.Operation;
+        var topic = extendedOperation.Topic;
+        
         var lastValue = operation.OperationValues.Any() ? 
             operation.OperationValues.MaxBy(x => x.ProcessedAtUtc) : null;
 
@@ -34,7 +38,7 @@ internal static class OperationsExtensions
             Name = operation.Name,
             OperationConfiguration = operation.OperationConfiguration,
             OperationType = Enum.GetName(typeof(OperationType), operation.OperationType)!,
-            TopicId = operation.DataReferenceId
+            Topic = topic
         };
 
         if (lastValue != null)
