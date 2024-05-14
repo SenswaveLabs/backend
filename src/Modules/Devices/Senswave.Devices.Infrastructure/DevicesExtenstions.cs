@@ -25,6 +25,8 @@ public static class DevicesExtenstions
         services.AddScoped<IOperationQueryRepository, OperationQueryRepository>();
         services.AddScoped<IOperationCommandRepository, OperationCommandRepository>();
         services.AddScoped<IDashboardCommandRepository, DashboardCommandRepository>();
+        services.AddScoped<IWidgetCommandRepository, WidgetCommandRepository>();
+
         
         services.RegisterConsumer<MessageForProcessingConsumer>();
         services.RegisterConsumer<DevicesInHomeConsumer>();

@@ -30,4 +30,11 @@ internal class DashboardsQueryRepository(DevicesContext context) : IDashboardsQu
                                                               && x.OwnerId == userId, cancellationToken);
         return dashboard != null;
     }
+
+    public Task<Dashboard?> GetDashboardWithWidgets(Guid userId, Guid dashboardId, CancellationToken cancellationToken)
+    {
+        return context.Dashboards
+            .Include(x => x.Widgets)
+            .FirstOrDefaultAsync(x => x.OwnerId == userId && x.Id == dashboardId, cancellationToken);
+    }
 }

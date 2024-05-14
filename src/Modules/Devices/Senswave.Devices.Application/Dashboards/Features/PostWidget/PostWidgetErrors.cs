@@ -1,0 +1,18 @@
+namespace Senswave.Devices.Application.Dashboards.Features.PostWidget;
+
+public class PostWidgetErrors
+{
+    public static Error DashboardNotFound =>
+        Error.NotFound("DashboardNotFound", "Dashboard with provided id not found");
+    
+    public static Error OperationNotFound =>
+        Error.NotFound("OperationNotFound", "Operation with provided id not found");
+    
+    public static Error WidgetAlreadyExists => Error.Conflict("WidgetAlreadyExists",
+        "Widget with provided name has already exists in this dashboard");
+
+    public static Error WrongWidgetPosition => Error.Validation("WrongWidgetPosition",
+        "Widget can not fit to dashboard. Provided wrong positions of the widget");
+
+
+}

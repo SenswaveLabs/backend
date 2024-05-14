@@ -1,0 +1,81 @@
+using System.Data;
+using Senswave.Devices.Domain.Dashboards.Entities;
+using Senswave.Devices.Domain.Dashboards.Repositories;
+using Senswave.Devices.Domain.Dashboards.ValueObjects;
+using Senswave.Devices.Domain.Operations.Repositories;
+
+namespace Senswave.Devices.Application.Dashboards.Features.PostWidget;
+
+public class PostWidgetHandler(IDashboardsQueryRespository dashboardsQueryRespository,
+    IOperationQueryRepository operationQueryRepository, 
+    IWidgetCommandRepository commandRepository)
+    : ICommandHandler<PostWidgetCommand, Widget>
+{
+    public async Task<IResult<Widget>> Handle(PostWidgetCommand request, CancellationToken cancellationToken)
+    {
+        // Check if the dashboard exists
+        var dashboard =
+            await dashboardsQueryRespository.GetDashboardWithWidgets(request.OwnerId, request.DashboardId,
+                cancellationToken);
+        
+        if (dashboard == null)
+        {
+            return Result<Widget>.Failure([PostWidgetErrors.DashboardNotFound]);
+        }
+        
+        // Check if the widget may fit to dashboard
+        if (!WidgetFitToDashboard(request, dashboard))
+        {
+            return Result<Widget>.Failure([PostWidgetErrors.WrongWidgetPosition]);
+        }
+        
+        // Check if the widget has not already been created
+        var widgetExists = dashboard.Widgets.FirstOrDefault(x => x.Layout.Name == request.Name);
+
+        if (widgetExists != null)
+        {
+            return Result<Widget>.Failure([PostWidgetErrors.WidgetAlreadyExists]);
+        }
+        
+        // Get the operation
+        var operation = await operationQueryRepository.GetOperation(request.OwnerId, request.OperationId, cancellationToken);
+
+
+        if (operation == null)
+        {
+            return Result<Widget>.Failure([PostWidgetErrors.OperationNotFound]);
+        }
+
+        // Create the widget and save it to database
+
+        var widget = new Widget
+        {
+            Dashboard = dashboard,
+            Operation = operation,
+
+            WidgetEnabled = true,
+            
+            Type = request.WidgetType,
+            WidgetConfiguration = request.WidgetConfiguration,
+            
+            Position = request.Position,
+            Layout = new WidgetLayout
+            {
+                Icon = request.Icon,
+                Name = request.Name
+            },
+            
+            UpdatedAtUtc = DateTime.UtcNow,
+            CreatedAtUtc = DateTime.UtcNow
+        };
+
+        await commandRepository.SaveWidget(widget, cancellationToken);
+
+        return Result<Widget>.Success(widget);
+    }
+
+    private bool WidgetFitToDashboard(PostWidgetCommand request, Dashboard dashboard)
+    {
+        return dashboard.Layout.Columns >= request.Position.X + request.Position.Width;
+    }
+}

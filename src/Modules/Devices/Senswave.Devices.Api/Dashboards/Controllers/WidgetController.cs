@@ -1,8 +1,10 @@
 using Senswave.Abstractions.Contexts;
 using Senswave.Devices.Api.Dashboards.Contracts.GetWidget;
+using Senswave.Devices.Api.Dashboards.Contracts.PostWidget;
 using Senswave.Devices.Api.Dashboards.Extensions;
 using Senswave.Devices.Application.Dashboards.Features.GetWidget;
 using Senswave.Shared.Extensions;
+using Senswave.Shared.Resulting;
 
 namespace Senswave.Devices.Api.Dashboards.Controllers;
 
@@ -35,5 +37,33 @@ public class WidgetController(IMediator mediator, IRequestContext context)
         var response = result.Data.ToResponse();
 
         return Results.Ok(response);
+    }
+
+    [HttpPost]
+    [ProducesResponseType(typeof(WidgetCreatedDto), 201)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    [ProducesResponseType(typeof(ProblemDetails), 409)]
+    public async Task<IResult> PostWidget([FromBody] PostWidgetDto dto)
+    {
+        var request = dto.ToCommand(context.SessionUserId);
+
+        if (request == null)
+        {
+            return Results.BadRequest("Wrong WidgetType");
+        }
+
+        var results = await mediator.Send(request);
+
+        if (results.IsFailure)
+            return results.ToResultsDetails();
+
+        var response = new WidgetCreatedDto
+        {
+            WidgetId = results.Data.Id
+        };
+
+        return Results.Created($"/{results.Data.Id}", response);
     }
 }

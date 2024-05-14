@@ -7,7 +7,7 @@ public class PostDashboardTest(TestApiFactory factory): BaseDeviceTest(factory)
 {
 
     private const string _basePath = "api/devices/dashboards";
-    private static Random _random = new Random();
+    
     
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
@@ -88,12 +88,7 @@ public class PostDashboardTest(TestApiFactory factory): BaseDeviceTest(factory)
     }
 
     
-    private static string RandomString(int length)
-    {
-        const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-        return new string(Enumerable.Repeat(chars, length)
-            .Select(s => s[_random.Next(s.Length)]).ToArray());
-    }
+    
 
     private PostDashboardTestDto CreateRequest(Guid deviceId, string name, int columns)
     {

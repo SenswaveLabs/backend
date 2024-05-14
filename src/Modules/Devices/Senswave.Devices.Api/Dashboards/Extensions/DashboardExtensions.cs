@@ -1,9 +1,12 @@
 ﻿using Senswave.Devices.Api.Dashboards.Contracts.GetDashboards;
 using Senswave.Devices.Api.Dashboards.Contracts.GetWidget;
 using Senswave.Devices.Api.Dashboards.Contracts.PostDashboard;
+using Senswave.Devices.Api.Dashboards.Contracts.PostWidget;
 using Senswave.Devices.Api.Dashboards.Contracts.Shared;
 using Senswave.Devices.Application.Dashboards.Features.PostDashboard;
+using Senswave.Devices.Application.Dashboards.Features.PostWidget;
 using Senswave.Devices.Domain.Dashboards.Entities;
+using Senswave.Devices.Domain.Dashboards.ValueObjects;
 using Senswave.Devices.Domain.Enums;
 using Senswave.Devices.Domain.Operations.Entities;
 
@@ -101,6 +104,39 @@ internal static class DashboardExtensions
 
             Columns = dto.Columns
         };
+    }
+
+    public static PostWidgetCommand? ToCommand(this PostWidgetDto dto, Guid ownerId)
+    {
+        var command =  new PostWidgetCommand
+        {
+            OwnerId = ownerId,
+            DashboardId = dto.DashboardId,
+            OperationId = dto.OperationId,
+
+            Icon = dto.Icon,
+            Name = dto.Name,
+            Position = new WidgetPosition
+            {
+                X = dto.Position.X,
+                Y = dto.Position.Y,
+                Height = dto.Position.Height,
+                Width = dto.Position.Width
+            },
+            
+            WidgetConfiguration = dto.WidgetConfiguration
+        };
+
+        try
+        {
+            command.WidgetType = (WidgetType) Enum.Parse(typeof(WidgetType), dto.WidgetType);
+        }
+        catch (Exception ex) when (ex is ArgumentNullException || ex is ArgumentException || ex is OverflowException || ex is InvalidOperationException)
+        {
+            return null;
+        }
+
+        return command;
     }
     
 }
