@@ -1,0 +1,13 @@
+using Senswave.Devices.Domain.Dashboards.Entities;
+using Senswave.Devices.Domain.Dashboards.Repositories;
+
+namespace Senswave.Devices.Infrastructure.Dashboards.Repositories;
+
+internal class DashboardCommandRepository(DevicesContext context): IDashboardCommandRepository
+{
+    public async Task SaveDashboard(Dashboard dashboard, CancellationToken cancellationToken)
+    {
+        await context.Dashboards.AddAsync(dashboard, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+}

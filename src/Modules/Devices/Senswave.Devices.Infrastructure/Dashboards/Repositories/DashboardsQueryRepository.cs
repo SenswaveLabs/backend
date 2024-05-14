@@ -22,4 +22,12 @@ internal class DashboardsQueryRepository(DevicesContext context) : IDashboardsQu
         .ThenInclude(x => x.OperationValues)
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellation);
+
+    public async Task<bool> IsDashboardExists(Guid userId, Guid deviceId, string dashboardName, CancellationToken cancellationToken)
+    {
+        var dashboard = await context.Dashboards
+            .FirstOrDefaultAsync(x => x.Device.Id == deviceId && x.Bar.Name == dashboardName
+                                                              && x.OwnerId == userId, cancellationToken);
+        return dashboard != null;
+    }
 }

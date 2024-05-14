@@ -33,4 +33,10 @@ internal class DevicesQueryRepository(DevicesContext context) : IDevicesQueryRep
     public Task<int> CountDevicesForHome(Guid homeId, CancellationToken cancellationToken) 
         => context.Devices
             .CountAsync(x => x.HomeId == homeId, cancellationToken);
+
+    public async Task<Device?> GetDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken)
+    {
+        return await context.Devices
+            .FirstOrDefaultAsync(x => x.OwnerId == userId && x.Id == deviceId, cancellationToken);
+    }
 }

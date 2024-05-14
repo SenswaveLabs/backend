@@ -1,5 +1,6 @@
 ﻿using Senswave.Abstractions.Contexts;
 using Senswave.Devices.Api.Dashboards.Contracts.GetDashboards;
+using Senswave.Devices.Api.Dashboards.Contracts.PostDashboard;
 using Senswave.Devices.Api.Dashboards.Contracts.Shared;
 using Senswave.Devices.Api.Dashboards.Extensions;
 using Senswave.Devices.Application.Dashboards.Features.GetDashboard;
@@ -59,5 +60,29 @@ public class DashboardController(IMediator mediator, IRequestContext context)
         var data = result.Data.ToDto();
 
         return Results.Ok(data);
+    }
+
+    [HttpPost]
+    [ProducesResponseType(typeof(PostDashboardDto), 201)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    public async Task<IResult> PostDashboard([FromBody] PostDashboardDto request)
+    {
+        var command = request.ToCommand(context.SessionUserId);
+
+        var result = await mediator.Send(command);
+
+        if (result.IsFailure)
+        {
+            return result.ToResultsDetails();
+        }
+
+        var response = new DashboardCreatedDto
+        {
+            DashboardId = result.Data.Id
+        };
+
+        return Results.Created($"/{result.Data.Id}", response);
     }
 }

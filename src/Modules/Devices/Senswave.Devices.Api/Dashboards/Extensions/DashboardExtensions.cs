@@ -1,6 +1,8 @@
 ﻿using Senswave.Devices.Api.Dashboards.Contracts.GetDashboards;
 using Senswave.Devices.Api.Dashboards.Contracts.GetWidget;
+using Senswave.Devices.Api.Dashboards.Contracts.PostDashboard;
 using Senswave.Devices.Api.Dashboards.Contracts.Shared;
+using Senswave.Devices.Application.Dashboards.Features.PostDashboard;
 using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Enums;
 using Senswave.Devices.Domain.Operations.Entities;
@@ -86,4 +88,19 @@ internal static class DashboardExtensions
             Operation = widget.Operation.ToDto()
         };
     }
+
+    public static PostDashboardCommand ToCommand(this PostDashboardDto dto, Guid ownerId)
+    {
+        return new PostDashboardCommand
+        {
+            OwnerId = ownerId,
+            DeviceId = dto.DeviceId,
+
+            Name = dto.Name,
+            Icon = dto.Icon,
+
+            Columns = dto.Columns
+        };
+    }
+    
 }
