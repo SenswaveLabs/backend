@@ -7,7 +7,17 @@ public class WidgetCommandRepository(DevicesContext context): IWidgetCommandRepo
 {
     public async Task SaveWidget(Widget widget, CancellationToken cancellationToken)
     {
-        await context.Widgets.AddAsync(widget, cancellationToken);
+        if (widget.Dashboard != null)
+        {
+            context.Dashboards.Attach(widget.Dashboard);
+        }
+
+        if (widget.Operation != null)
+        {
+            context.Operations.Attach(widget.Operation);
+        }
+
+        await context.Widgets.AddAsync(widget);
         await context.SaveChangesAsync(cancellationToken);
     }
 }

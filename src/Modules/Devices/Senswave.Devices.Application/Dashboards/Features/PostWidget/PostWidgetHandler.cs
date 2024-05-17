@@ -1,4 +1,3 @@
-using System.Data;
 using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Dashboards.ValueObjects;
@@ -14,9 +13,8 @@ public class PostWidgetHandler(IDashboardsQueryRespository dashboardsQueryRespos
     public async Task<IResult<Widget>> Handle(PostWidgetCommand request, CancellationToken cancellationToken)
     {
         // Check if the dashboard exists
-        var dashboard =
-            await dashboardsQueryRespository.GetDashboardWithWidgets(request.OwnerId, request.DashboardId,
-                cancellationToken);
+        var dashboard = await dashboardsQueryRespository
+            .GetDashboardWithWidgets(request.OwnerId, request.DashboardId, cancellationToken);
         
         if (dashboard == null)
         {
@@ -74,8 +72,6 @@ public class PostWidgetHandler(IDashboardsQueryRespository dashboardsQueryRespos
         return Result<Widget>.Success(widget);
     }
 
-    private bool WidgetFitToDashboard(PostWidgetCommand request, Dashboard dashboard)
-    {
-        return dashboard.Layout.Columns >= request.Position.X + request.Position.Width;
-    }
+    private static bool WidgetFitToDashboard(PostWidgetCommand request, Dashboard dashboard) 
+        => dashboard.Layout.Columns >= request.Position.X + request.Position.Width;
 }

@@ -1,4 +1,3 @@
-using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Repositories;
 
@@ -9,7 +8,7 @@ public class GetOperationsHandler(IOperationQueryRepository repository)
 {
     public async Task<IResult<IEnumerable<Operation>>> Handle(GetOperationsQuery request, CancellationToken cancellationToken)
     {
-        var operations = await repository.GetOperationsToHome(request.UserId, request.HomeId, request.Page, request.Size, cancellationToken);
+        var operations = await repository.GetOperations(request.UserId, request.DeviceId, request.Page, request.Size, cancellationToken);
 
         if (operations.Count == 0)
         {

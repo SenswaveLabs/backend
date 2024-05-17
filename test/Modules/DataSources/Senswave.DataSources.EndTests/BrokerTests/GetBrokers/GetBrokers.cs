@@ -1,4 +1,5 @@
 ﻿using Senswave.TestInfrastructure;
+using Senswave.TestInfrastructure.BaseTest;
 using System.Net;
 using System.Text.Json;
 using Xunit;
@@ -6,10 +7,8 @@ using Xunit;
 namespace Senswave.DataSources.EndTests.BrokerTests.NewFolder;
 
 [Collection("Sequential")]
-public class GetBrokers(TestApiFactory factory) : BaseEndToEndTest(factory)
+public class GetBrokers(TestApiFactory factory) : BaseFeatureTest(factory)
 {
-    private const string _basePath = "api/datasources/brokers";
-
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
@@ -17,7 +16,7 @@ public class GetBrokers(TestApiFactory factory) : BaseEndToEndTest(factory)
         var client = Factory.CreateClient();
 
         // Act
-        var response = await client.GetAsync($"{_basePath}");
+        var response = await client.GetAsync(_baseBrokersPath);
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -28,12 +27,13 @@ public class GetBrokers(TestApiFactory factory) : BaseEndToEndTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
 
         // Act
-        var response = await client.GetAsync($"{_basePath}");
+        await AuthorizeClientAsUser(client);
+        var response = await client.GetAsync(_baseBrokersPath);
         var responseContent = await response.Content.ReadAsStringAsync();
         var brokerConnections = JsonSerializer.Deserialize<IList<object>>(responseContent) ?? [];
+
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(response.Content);
@@ -45,10 +45,11 @@ public class GetBrokers(TestApiFactory factory) : BaseEndToEndTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
 
         // Act
-        var response = await client.GetAsync($"{_basePath}?size=300&page=2");
+        await AuthorizeClientAsUser(client);
+        var response = await client.GetAsync($"{_baseBrokersPath}?size=3000&page=2");
+
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

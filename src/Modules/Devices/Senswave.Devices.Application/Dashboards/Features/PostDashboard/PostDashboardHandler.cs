@@ -51,7 +51,7 @@ public class PostDashboardHandler(IDevicesQueryRepository devicesQueryRepository
                 Rows = 0
             },
 
-            Widgets = new List<Widget>(),
+            Widgets = [],
 
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow

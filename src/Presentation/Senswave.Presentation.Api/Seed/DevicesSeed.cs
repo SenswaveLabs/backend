@@ -34,7 +34,9 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
             return;
         }
 
-        var devices = await devicesContext.Devices.Where(x => x.OwnerId == user.Id).ToListAsync();
+        var devices = await devicesContext.Devices
+            .Where(x => x.OwnerId == user.Id)
+            .ToListAsync();
 
         if (devices.Count > 0)
         {
@@ -42,7 +44,10 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
             return;
         }
 
-        var home = await context.Homes.FirstOrDefaultAsync(x => x.OwnerId == user.Id);
+        var home = await context.Homes
+            .Include(x => x.Rooms)
+            .Where(x => x.Name == "My Home")
+            .FirstOrDefaultAsync(x => x.OwnerId == user.Id);
 
         if (home == null)
         {
@@ -63,7 +68,7 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
         var subscribtion = new Subscribtion
         {
             Broker = broker,
-            Topic = $"Seed/Topic/{Guid.NewGuid()}",
+            Topic = $"home/all",
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
         };
@@ -71,41 +76,97 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
         await dsContext.Subscribtions.AddAsync(subscribtion);
         await dsContext.SaveChangesAsync();
 
-        var operation = new Operation
-        {
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow,
-
-            DataReferenceId = subscribtion.Id,
-            Name = "Seeded Operation",
-            IsJsonMatch = true,
-            OperationType = OperationType.TextValue,
-            OperationConfiguration = "{\"jsonFieldName\": [\"value\"]}",
-            
-            HomeId = home.Id,
-            OwnerId = user.Id
-        };
-
-        await devicesContext.Operations.AddAsync(operation);
-        await devicesContext.SaveChangesAsync();
-
         var device = new Device
         {
             OwnerId = user.Id,
-            HomeId = home.Id,
+            HomeReferenceId = home.Id,
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
-
             Dashboards = [],
             View = new DeviceView
             {
-                Name = "Seed Device",
-                Icon = "leaf-outline",
+                Name = "Lamp",
+                Icon = "bulb-outline",
+            },
+            RoomReferenceId = home.Rooms.First().Id,
+            StateOperation = null,
+        };
+
+        var device1 = new Device
+        {
+            OwnerId = user.Id,
+            HomeReferenceId = home.Id,
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+            Dashboards = [],
+            View = new DeviceView
+            {
+                Name = "Heater",
+                Icon = "flame-outline",
+            },
+
+            RoomReferenceId = home.Rooms.Last().Id,
+            StateOperation = null,
+        };
+
+        var device2 = new Device
+        {
+            OwnerId = user.Id,
+            HomeReferenceId = home.Id,
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+            Dashboards = [],
+            View = new DeviceView
+            {
+                Name = "TV",
+                Icon = "tv-outline",
             },
             StateOperation = null,
         };
 
-        await devicesContext.Devices.AddAsync(device);
+        await devicesContext.Devices.AddRangeAsync([device, device1, device2]);
+        await devicesContext.SaveChangesAsync();
+
+        var operation = new Operation
+        {
+            Device = device,
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+
+            DataSourceReferenceId = subscribtion.Id,
+            Name = "Seeded Operation",
+            IsJsonMatch = true,
+            OperationType = OperationType.TextValue,
+            OperationConfiguration = "{\"jsonFieldName\": [\"value\"]}",
+        };
+
+        var operation1 = new Operation
+        {
+            Device = device1,
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+
+            DataSourceReferenceId = subscribtion.Id,
+            Name = "Seeded Operation",
+            IsJsonMatch = true,
+            OperationType = OperationType.TextValue,
+            OperationConfiguration = "{\"jsonFieldName\": [\"value\"]}",
+        };
+
+        var operation2 = new Operation
+        {
+            Device = device2,
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+
+            DataSourceReferenceId = subscribtion.Id,
+            Name = "Seeded Operation",
+            IsJsonMatch = true,
+            OperationType = OperationType.TextValue,
+            OperationConfiguration = "{\"jsonFieldName\": [\"value\"]}",
+        };
+
+        await devicesContext.Operations.AddRangeAsync([operation, operation1, operation2]);
         await devicesContext.SaveChangesAsync();
 
         var dashboard = new Dashboard

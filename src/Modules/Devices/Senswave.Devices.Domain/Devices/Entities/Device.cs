@@ -7,12 +7,13 @@ namespace Senswave.Devices.Domain.Devices.Entities;
 public class Device : AuditableEntity
 {
     public Guid OwnerId { get; set; }
-    public Guid HomeId { get; set; }
-    public Guid? RoomId { get; set; }
+    public Guid HomeReferenceId { get; set; }
+    public Guid? RoomReferenceId { get; set; }
 
     // Turn on/off Operation
     public Operation? StateOperation { get; set; }
     public DeviceView View { get; set; }
 
     public IList<Dashboard> Dashboards { get; set; } = [];
+    public IList<Operation> Operations { get; set; } = [];
 }

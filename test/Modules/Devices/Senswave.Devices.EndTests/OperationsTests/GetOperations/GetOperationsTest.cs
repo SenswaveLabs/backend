@@ -1,21 +1,18 @@
-using Senswave.Devices.Api.Operations.Contracts.GetOperations;
+using Senswave.TestInfrastructure.BaseTest;
 
 namespace Senswave.Devices.EndTests.OperationsTests.GetOperations;
 
 [Collection("Sequential")]
-public class GetOperationsTest(TestApiFactory factory): BaseDeviceTest(factory)
+public class GetOperationsTest(TestApiFactory factory) : BaseFeatureTest(factory)
 {
-    private const string basePath = "/api/operations/home";
-
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
         var client = Factory.CreateClient();
-        var homeId = await EnsureUserHasHome();
         
         // Act
-        var path = $"{basePath}/{homeId}";
+        var path = $"{_baseOperationsPath}";
         var response = await client.GetAsync(path);
         
         // Assert
@@ -23,16 +20,19 @@ public class GetOperationsTest(TestApiFactory factory): BaseDeviceTest(factory)
     }
 
     [Fact]
-    public async Task UserCanGetHomeOperation()
+    public async Task UserCanGetDeviceOperations()
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
 
-        var homeId = await EnsureUserHasHome();
-        
         // Act
-        var path = $"{basePath}/{homeId}";
+        var broker = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(broker, homeId);
+        var deviceId = await PostDevice(homeId);
+        await PostBooleanOperation(deviceId);
+        await AuthorizeClientAsUser(client);
+        var path = $"{_baseOperationsPath}?deviceId={deviceId}";
         var response = await client.GetAsync(path);
         
         // Assert
@@ -42,7 +42,7 @@ public class GetOperationsTest(TestApiFactory factory): BaseDeviceTest(factory)
         var data = JsonSerializer.Deserialize<IList<OperationResponseDto>>(responseContent) ?? [];
         
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.True(data.Count > 0);
+        Assert.True(data.Count == 1);
     }
 
     [Fact]
@@ -50,13 +50,14 @@ public class GetOperationsTest(TestApiFactory factory): BaseDeviceTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
 
-        var homeId = await EnsureUserHasHome();
-        
         // Act
-        var path = $"{basePath}/{homeId}?page=2&size=3000";
-        var response = await client.GetAsync(path);
+        var broker = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(broker, homeId);
+        var deviceId = await PostDevice(homeId);
+        await AuthorizeClientAsUser(client);
+        var response = await client.GetAsync($"{_baseOperationsPath}?deviceId={deviceId}&page=2&size=3000");
         
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

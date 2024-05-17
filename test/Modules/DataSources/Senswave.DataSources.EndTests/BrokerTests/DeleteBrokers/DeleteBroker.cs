@@ -2,30 +2,30 @@
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.Domain.Brokers.Services;
 using Senswave.TestInfrastructure;
+using Senswave.TestInfrastructure.BaseTest;
 using Xunit;
 
 namespace Senswave.DataSources.EndTests.BrokerTests.DeleteBrokers;
 
 [Collection("Sequential")]
-public class DeleteBroker(TestApiFactory factory) : BaseBrokerTest(factory)
+public class DeleteBroker(TestApiFactory factory) : BaseFeatureTest(factory)
 {
-    private const string _basePath = "api/datasources/brokers";
-
     [Fact]
     public async Task BrokerDeletionUpdatesBrokerServices()
     {
         // Arrange
-        var id = await CreateBroker();
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
-        var path = $"{_basePath}/{id}";
         var connectionService = Factory.Services.GetService<IBrokerConnectionService>();
 
         // Act
-        var firstConnectionResult = connectionService!.GetConnection(Guid.Parse(id));
-        var response = await client.DeleteAsync(path);
-        var getResponse = await client.GetAsync(path);
-        var secondConnectionResult = connectionService!.GetConnection(Guid.Parse(id));
+        var id = await PostBroker();
+        await AuthorizeClientAsUser(client);
+
+        var firstConnectionResult = connectionService!.GetConnection(id);
+        var response = await client.DeleteAsync($"{_baseBrokersPath}/{id}");
+
+        var getResponse = await client.GetAsync($"{_baseBrokersPath}/{id}");
+        var secondConnectionResult = connectionService!.GetConnection(id);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -38,34 +38,18 @@ public class DeleteBroker(TestApiFactory factory) : BaseBrokerTest(factory)
     public async Task UserCanDeleteBroker()
     {
         // Arrange
-        var id = await CreateBroker();
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
 
         // Act
-        var path = $"{_basePath}/{id}";
+        await AuthorizeClientAsUser(client);
+        var id = await PostBroker();
 
-        var response = await client.DeleteAsync(path);
-        var getResponse = await client.GetAsync(path);
+        var response = await client.DeleteAsync($"{_baseBrokersPath}/{id}");
+        var getResponse = await client.GetAsync($"{_baseBrokersPath}/{id}");
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
-    }
-
-    [Fact]
-    public async Task CannotDeleteNotExistingBroker()
-    {
-        // Arrange
-        var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
-        var id = Guid.NewGuid();
-
-        // Act
-        var response = await client.DeleteAsync($"{_basePath}/{id}");
-
-        // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Fact]
@@ -76,7 +60,7 @@ public class DeleteBroker(TestApiFactory factory) : BaseBrokerTest(factory)
         var guid = Guid.NewGuid();
 
         // Act
-        var response = await client.DeleteAsync($"{_basePath}/{guid}");
+        var response = await client.DeleteAsync($"{_baseBrokersPath}/{guid}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);

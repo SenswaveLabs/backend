@@ -1,7 +1,8 @@
-﻿using MassTransit.Testing;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.Domain.Brokers.Services;
 using Senswave.TestInfrastructure;
+using Senswave.TestInfrastructure.BaseTest;
+using Senswave.TestInfrastructure.BaseTest.Models;
 using Senswave.TestInfrastructure.Extensions;
 using System.Net;
 using Xunit;
@@ -9,7 +10,7 @@ using Xunit;
 namespace Senswave.DataSources.EndTests.BrokerTests.PostBroker;
 
 [Collection("Sequential")]
-public class PostBroker(TestApiFactory factory) : BaseBrokerTest(factory)
+public class PostBroker(TestApiFactory factory) : BaseFeatureTest(factory)
 {
     private const string _basePath = "api/datasources/brokers";
 
@@ -17,14 +18,12 @@ public class PostBroker(TestApiFactory factory) : BaseBrokerTest(factory)
     public async Task PostBrokerCreatesConnection()
     {
         // Arrange
-        var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
         var connectionService = Factory.Services.GetService<IBrokerConnectionService>();
 
         // Act
-        var id = await CreateBroker();
+        var id = await PostBroker();
 
-        var service = connectionService!.GetConnection(Guid.Parse(id));
+        var service = connectionService!.GetConnection(id);
 
         // Assert
         Assert.True(service.IsSuccess);
@@ -51,7 +50,6 @@ public class PostBroker(TestApiFactory factory) : BaseBrokerTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
         var request = new PostBrokerRequest()
         {
             Name = "a",
@@ -64,6 +62,7 @@ public class PostBroker(TestApiFactory factory) : BaseBrokerTest(factory)
         }.Serialize();
 
         // Act
+        await AuthorizeClientAsUser(client);
         var response = await client.PostAsync(_basePath, request);
 
         // Assert
@@ -75,7 +74,6 @@ public class PostBroker(TestApiFactory factory) : BaseBrokerTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
         var request = new PostBrokerRequest()
         {
             Name = "Seed Connection",
@@ -89,6 +87,7 @@ public class PostBroker(TestApiFactory factory) : BaseBrokerTest(factory)
         }.Serialize();
 
         // Act
+        await AuthorizeClientAsUser(client);
         await client.PostAsync(_basePath, request);
         var response = await client.PostAsync(_basePath, request);
 
@@ -101,24 +100,26 @@ public class PostBroker(TestApiFactory factory) : BaseBrokerTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
         var request = new PostBrokerRequest()
         {
             Name = "Seed Connection 2",
             Description = "Seed Connection",
             Username = "Seed",
             Password = "Seed123!",
-            Url = "da9c85bf397c4910b03ad4656cf8cd67.s1.eu.hivemq.cloud",
+            Url = "ancd",
             ClientName = "Seed Connection",
             Port = 1883,
             Protocol = "tls"
         }.Serialize();
 
         // Act
+        await AuthorizeClientAsUser(client);
         var response = await client.PostAsync(_basePath, request);
+        var response2 = await client.PostAsync(_basePath, request);
 
         // Assert
-        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, response2.StatusCode);
     }
 
     [Fact]
@@ -126,7 +127,6 @@ public class PostBroker(TestApiFactory factory) : BaseBrokerTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
         var request = new PostBrokerRequest()
         {
             Name = "TEST Seed Connection 2",
@@ -140,6 +140,7 @@ public class PostBroker(TestApiFactory factory) : BaseBrokerTest(factory)
         }.Serialize();
 
         // Act
+        await AuthorizeClientAsUser(client);
         var response = await client.PostAsync(_basePath, request);
 
         // Assert

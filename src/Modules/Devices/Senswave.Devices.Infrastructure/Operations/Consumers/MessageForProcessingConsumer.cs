@@ -3,22 +3,22 @@ using Senswave.Abstractions.Messaging;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Devices.Domain.Operations.ValueObjects;
-using Senswave.Integration.DataSource.Events;
-using Senswave.Integration.Devices.Events;
+using Senswave.Integration.Messaging.FromDevice;
+using Senswave.Integration.Messaging.ToUser;
 
 namespace Senswave.Devices.Application.Operations.Consumers;
 
 public class MessageForProcessingConsumer(IConsumersOperationRepository repository, 
     IMessageProcessor processor,
-    IMessageBus messageBus) : IConsumer<MessageForProcessing>
+    IMessageBus messageBus) : IConsumer<MessageReceivedFromDeviceEvent>
 {
-    public async Task Consume(ConsumeContext<MessageForProcessing> context)
+    public async Task Consume(ConsumeContext<MessageReceivedFromDeviceEvent> context)
     {
         //TODO: Inbox
 
-        var operations = await repository.GetOperationsForSubscribtion(context.Message.SubscribtionId, context.CancellationToken);
+        var operations = await repository.GetOperationsBySubscribtionWithDevice(context.Message.SubscribtionId, context.CancellationToken);
 
-        var processedOperations = new List<ProcessedOperation>();
+        var processedOperations = new List<MessageProcessedByOperationEvent>();
 
         foreach (var operation in operations)
         {
@@ -35,9 +35,9 @@ public class MessageForProcessingConsumer(IConsumersOperationRepository reposito
 
                 operation.OperationValues.Add(operationValue);
 
-                processedOperations.Add(new ProcessedOperation
+                processedOperations.Add(new MessageProcessedByOperationEvent
                 {
-                    HomeId = operation.HomeId,
+                    HomeId = operation.Device.HomeReferenceId,
                     OperationId = operation.Id,
                     OperationType = nameof(operation.OperationType),
                     OperationValue = result.Data

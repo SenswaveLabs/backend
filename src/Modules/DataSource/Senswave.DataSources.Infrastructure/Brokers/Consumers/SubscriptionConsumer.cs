@@ -2,12 +2,12 @@ using MassTransit;
 using Senswave.DataSources.Domain.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.Services;
-using Senswave.Integration.DataSource.Shared;
 using Senswave.Integration.DataSource.Subscription;
+using Senswave.Integration.Shared;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Consumers;
 
-internal class SubscriptionConsumer(IBrokerRepository brokerRepository,
+public class SubscriptionConsumer(IBrokerRepository brokerRepository,
     IBrokerConnectionService connectionService)
     : IConsumer<SubscriptionRequest>
 {
@@ -22,7 +22,7 @@ internal class SubscriptionConsumer(IBrokerRepository brokerRepository,
         {
             var incorrect = new SubscriptionResponse()
             {
-                MessageStatusCode = MessageStatusCode.Failure
+                MessageStatusCode = InternalRequestStatus.Failure
             };
             await context.RespondAsync(incorrect);
             return;
@@ -35,7 +35,7 @@ internal class SubscriptionConsumer(IBrokerRepository brokerRepository,
             await context.RespondAsync(new SubscriptionResponse()
             {
                 SubscriptionId = brokerSub.Id,
-                MessageStatusCode = MessageStatusCode.Success
+                MessageStatusCode = InternalRequestStatus.Success
             });
             return;
         }
@@ -68,7 +68,7 @@ internal class SubscriptionConsumer(IBrokerRepository brokerRepository,
         var response = new SubscriptionResponse
         {
             SubscriptionId = subscription.Id,
-            MessageStatusCode = MessageStatusCode.Success
+            MessageStatusCode = InternalRequestStatus.Success
         };
 
         await context.RespondAsync(response);

@@ -1,4 +1,7 @@
-﻿using Senswave.TestInfrastructure;
+﻿using Senswave.Homes.EndTests.HomesTests.GetHome;
+using Senswave.TestInfrastructure;
+using Senswave.TestInfrastructure.BaseTest;
+using Senswave.TestInfrastructure.BaseTest.Models;
 using Senswave.TestInfrastructure.Extensions;
 using System.Net;
 using System.Text.Json;
@@ -6,26 +9,21 @@ using System.Text.Json;
 namespace Senswave.Homes.EndTests.HomesTests.PutHomeBroker;
 
 [Collection("Sequential")]
-public class PutHomeBrokerTests(TestApiFactory factory) : BaseHomeTests(factory)
+public class PutHomeBrokerTests(TestApiFactory factory) : BaseFeatureTest(factory)
 {
-    private const string _basePath = "api/homes/homes";
-
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
         var client = Factory.CreateClient();
-
-        var homeId = await PostHome();
-
         var request = new PutHomeBrokerRequest()
         {
             BrokerId = Guid.NewGuid()
-        }
-            .Serialize();
+        }.Serialize();
 
         // Act
-        var response = await client.PutAsync($"{_basePath}/{homeId}/broker", request);
+        var homeId = await PostHome();
+        var response = await client.PutAsync($"{_baseHomesPath}/{homeId}/broker", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -36,18 +34,15 @@ public class PutHomeBrokerTests(TestApiFactory factory) : BaseHomeTests(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
-
-        var homeId = await PostHome();
-
         var request = new PutHomeBrokerRequest()
         {
             BrokerId = Guid.NewGuid()
-        }
-            .Serialize();
+        }.Serialize();
 
         // Act
-        var response = await client.PutAsync($"{_basePath}/{homeId}/broker", request);
+        var homeId = await PostHome();
+        await AuthorizeClientAsUser(client);
+        var response = await client.PutAsync($"{_baseHomesPath}/{homeId}/broker", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -58,51 +53,26 @@ public class PutHomeBrokerTests(TestApiFactory factory) : BaseHomeTests(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
-
-        var homeId = await PostHome();
-
-        var brokerId = await PostBroker(client);
-
+        var brokerId = await PostBroker();
         var request = new PutHomeBrokerRequest()
         {
             BrokerId = brokerId
-        }
-            .Serialize();
-
-        // Act
-        var response = await client.PutAsync($"{_basePath}/{homeId}/broker", request);
-
-        // Assert
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-    }
-
-
-    public static async Task<Guid> PostBroker(HttpClient client)
-    {
-        // Arrange
-        var request = new PostBrokerRequest()
-        {
-            Name = Guid.NewGuid().ToString()[..29],
-            Description = "Seed Connection",
-            Username = "Seed",
-            Password = "Seed123!",
-            Url = Guid.NewGuid().ToString(),
-            ClientName = "Seed Connection",
-            Port = 1883,
-            Protocol = "tls"
         }.Serialize();
 
         // Act
-        var response = await client.PostAsync("api/datasources/brokers", request);
-
-        var content = await response.Content.ReadAsStringAsync();
+        var homeId = await PostHome();
+        await AuthorizeClientAsUser(client);
+        var response = await client.PutAsync($"{_baseHomesPath}/{homeId}/broker", request);
+        var response1 = await client.GetAsync($"{_baseHomesPath}/{homeId}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response1.StatusCode);
 
-        var broker = JsonSerializer.Deserialize<PostBrokerResponse>(content);
+        var content = await response1.Content.ReadAsStringAsync();
+        var home = JsonSerializer.Deserialize<GetHomeResponse>(content);
 
-        return broker!.Id;
+        Assert.NotNull(home);
+        Assert.Equal(brokerId, home!.DefaultBrokerId);
     }
 }

@@ -1,4 +1,5 @@
 ﻿using Senswave.TestInfrastructure;
+using Senswave.TestInfrastructure.BaseTest;
 using Senswave.TestInfrastructure.Extensions;
 using System.Net;
 using Xunit;
@@ -6,7 +7,7 @@ using Xunit;
 namespace Senswave.DataSources.EndTests.BrokerTests.PutCredentials;
 
 [Collection("Sequential")]
-public class PutCredentials(TestApiFactory factory) : BaseBrokerTest(factory)
+public class PutCredentials(TestApiFactory factory) : BaseFeatureTest(factory)
 {
     private const string _basePath = "api/datasources/brokers";
 
@@ -15,8 +16,6 @@ public class PutCredentials(TestApiFactory factory) : BaseBrokerTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        var id = await CreateBroker();
-
         var request = new PutCredentialsRequest
         {
             Password = "password",
@@ -24,6 +23,7 @@ public class PutCredentials(TestApiFactory factory) : BaseBrokerTest(factory)
         }.Serialize();
 
         // Act
+        var id = await PostBroker();
         var response = await client.PutAsync($"{_basePath}/{id}/credentials", request);
 
         // Assert
@@ -35,8 +35,6 @@ public class PutCredentials(TestApiFactory factory) : BaseBrokerTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
-        var id = await CreateBroker();
         var request = new PutCredentialsRequest
         {
             Password = "password",
@@ -44,6 +42,8 @@ public class PutCredentials(TestApiFactory factory) : BaseBrokerTest(factory)
         }.Serialize();
 
         // Act
+        var id = await PostBroker();
+        await AuthorizeClientAsUser(client);
         var response = await client.PutAsync($"{_basePath}/{id}/credentials", request);
 
         // Assert
@@ -55,8 +55,6 @@ public class PutCredentials(TestApiFactory factory) : BaseBrokerTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
-        var id = await CreateBroker();
         var request = new PutCredentialsRequest
         {
             Password = Guid.NewGuid().ToString(),
@@ -64,6 +62,8 @@ public class PutCredentials(TestApiFactory factory) : BaseBrokerTest(factory)
         }.Serialize();
 
         // Act
+        var id = await PostBroker();
+        await AuthorizeClientAsUser(client);
         var response = await client.PutAsync($"{_basePath}/{id}/credentials", request);
 
         // Assert
@@ -75,19 +75,18 @@ public class PutCredentials(TestApiFactory factory) : BaseBrokerTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
-        var id = await CreateBroker();
+        var stealer = Factory.CreateClient();
         var request = new PutCredentialsRequest
         {
             Password = "password",
             Username = "username"
         }.Serialize();
 
-        var stealer = Factory.CreateClient();
-        await AuthorizeClientAsUser(stealer);
-
         // Act
+        var id = await PostBroker();
+        await AuthorizeClientAsUser(client);
         var response = await client.PutAsync($"{_basePath}/{id}/credentials", request);
+        await AuthorizeClientAsAdmin(stealer);
         var stealerResponse = await stealer.PutAsync($"{_basePath}/{id}/credentials", request);
 
         // Assert

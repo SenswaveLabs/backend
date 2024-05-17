@@ -9,7 +9,13 @@ public class GetOperationsValidator: AbstractValidator<GetOperationsQuery>
         RuleFor(o => o.UserId)
             .NotEmpty();
 
-        RuleFor(o => o.HomeId)
+        RuleFor(o => o.DeviceId)
             .NotEmpty();
+
+        RuleFor(o => o.Page)
+            .GreaterThan(0);
+
+        RuleFor(o => o.Size)
+            .GreaterThan(0);
     }
 }

@@ -80,7 +80,7 @@ public class DashboardController(IMediator mediator, IRequestContext context)
 
         var response = new DashboardCreatedDto
         {
-            DashboardId = result.Data.Id
+            Id = result.Data.Id
         };
 
         return Results.Created($"/{result.Data.Id}", response);

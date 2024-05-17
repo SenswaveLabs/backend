@@ -10,4 +10,10 @@ internal class OperationCommandRepository(DevicesContext context): IOperationCom
         context.Operations.Add(operation);
         return context.SaveChangesAsync(cancellationToken);
     }
+
+    public Task UpdateAndSaveOperation(Operation operation, CancellationToken cancellationToken)
+    {
+        context.Attach(operation);
+        return context.SaveChangesAsync(cancellationToken);
+    }
 }

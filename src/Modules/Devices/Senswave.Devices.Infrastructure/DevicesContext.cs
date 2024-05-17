@@ -18,7 +18,9 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
         modelBuilder.HasDefaultSchema("Devices");
 
         modelBuilder.Entity<Device>()
-            .ToTable("Devices");
+            .ToTable("Devices")
+            .HasMany(d => d.Operations)
+            .WithOne(o => o.Device);
 
         modelBuilder.Entity<Device>()
             .OwnsOne(x => x.View)

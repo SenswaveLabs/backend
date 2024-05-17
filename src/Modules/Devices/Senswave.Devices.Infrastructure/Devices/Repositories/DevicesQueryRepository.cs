@@ -9,7 +9,7 @@ internal class DevicesQueryRepository(DevicesContext context) : IDevicesQueryRep
     public Task<List<Device>> GetDevicesWithOperations(Guid userId, Guid homeId, int page, int size, CancellationToken cancellation) 
         => context.Devices
         .Where(x => x.OwnerId == userId)
-        .Where(x => x.HomeId == homeId)
+        .Where(x => x.HomeReferenceId == homeId)
         .Include(x => x.StateOperation)
         .ThenInclude(x => x!.OperationValues)
         .OrderBy(x => x.View.Name)
@@ -28,11 +28,11 @@ internal class DevicesQueryRepository(DevicesContext context) : IDevicesQueryRep
 
     public Task<Device?> GetDeviceByName(Guid userId, Guid homeId, string name, CancellationToken cancellationToken) 
         => context.Devices
-            .FirstOrDefaultAsync(x => x.OwnerId == userId && x.HomeId == homeId && x.View.Name == name, cancellationToken);
+            .FirstOrDefaultAsync(x => x.OwnerId == userId && x.HomeReferenceId == homeId && x.View.Name == name, cancellationToken);
 
     public Task<int> CountDevicesForHome(Guid homeId, CancellationToken cancellationToken) 
         => context.Devices
-            .CountAsync(x => x.HomeId == homeId, cancellationToken);
+            .CountAsync(x => x.HomeReferenceId == homeId, cancellationToken);
 
     public async Task<Device?> GetDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken)
     {

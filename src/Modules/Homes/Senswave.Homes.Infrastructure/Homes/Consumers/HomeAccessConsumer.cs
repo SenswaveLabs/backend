@@ -1,7 +1,6 @@
 ﻿using MassTransit;
 using Senswave.Homes.Domain.Homes.Repositories;
-using Senswave.Integration.Homes.Access;
-using Senswave.Integration.Homes.AccessGranted;
+using Senswave.Integration.Homes.HomeAccess;
 
 namespace Senswave.Homes.Infrastructure.Homes.Consumers;
 

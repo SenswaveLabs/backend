@@ -11,18 +11,14 @@ namespace Senswave.Devices.Api.Operations.Extensions;
 
 internal static class OperationsExtensions
 {
-    public static OperationDto ToListItemDto(this Operation operation, Guid homeId)
-    {
-        var operationDto = new OperationDto
+    public static OperationDto ToListItemDto(this Operation operation)
+        => new()
         {
             Id = operation.Id,
-            Name = operation.Name,
-            HomeId = homeId
+            Name = operation.Name
         };
-        return operationDto;
-    }
 
-    public static OperationDetailsDto ToDetailDto(this ExtendedOperationDto extendedOperation)
+    public static OperationDetailsDto ToDetailDto(this ExtendedOperation extendedOperation)
     {
         var operation = extendedOperation.Operation;
         var topic = extendedOperation.Topic;
@@ -33,7 +29,6 @@ internal static class OperationsExtensions
         var operationDetails = new OperationDetailsDto()
         {
             Id = operation.Id,
-            HomeId = operation.HomeId,
             IsJsonMatch = operation.IsJsonMatch,
             Name = operation.Name,
             OperationConfiguration = operation.OperationConfiguration,
@@ -54,7 +49,7 @@ internal static class OperationsExtensions
     {
         var command = new PostOperationCommand
         {
-            HomeId = dto.HomeId,
+            DeviceId = dto.DeviceId,
             IsJsonMatch = dto.IsJsonMatch,
             Name = dto.Name,
             OperationConfiguration = dto.OperationConfiguration,
@@ -65,9 +60,10 @@ internal static class OperationsExtensions
         OperationType type;
         try
         {
+            //TODO: Make switch case for this and when it doesn't match return InvalidOperation then in validator return error
             type = (OperationType)Enum.Parse(typeof(OperationType), dto.OperationType);
         }
-        catch (Exception ex)
+        catch
         {
             return null;
         }

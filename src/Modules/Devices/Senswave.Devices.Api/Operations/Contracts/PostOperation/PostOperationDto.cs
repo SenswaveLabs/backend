@@ -4,7 +4,7 @@ namespace Senswave.Devices.Api.Operations.Contracts.PostOperation;
 
 public class PostOperationDto
 {
-    public Guid HomeId { get; set; } = Guid.Empty;
+    public Guid DeviceId { get; set; } = Guid.Empty;
     
     public string Name { get; set; } = string.Empty;
     public bool IsJsonMatch { get; set; }

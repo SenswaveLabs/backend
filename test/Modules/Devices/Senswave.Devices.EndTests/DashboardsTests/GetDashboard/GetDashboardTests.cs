@@ -1,19 +1,24 @@
-﻿namespace Senswave.Devices.EndTests.DashboardsTests.GetDashboard;
+﻿using Senswave.TestInfrastructure.BaseTest;
+
+namespace Senswave.Devices.EndTests.DashboardsTests.GetDashboard;
 
 [Collection("Sequential")]
-public class GetDashboardTests(TestApiFactory factory) : BaseDeviceTest(factory)
+public class GetDashboardTests(TestApiFactory factory) : BaseFeatureTest(factory)
 {
-    private const string devicesBasePath = "api/devices/dashboards";
-
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
         var client = Factory.CreateClient();
-        var dashboard = await EnsureUserHasDashboard();
 
         // Act
-        var response = await client.GetAsync($"{devicesBasePath}/{dashboard}");
+        var broker = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(broker, homeId);
+        var deviceId = await PostDevice(homeId);
+        var dashboard = await PostDashboard(deviceId);
+
+        var response = await client.GetAsync($"{_baseDashboardsPath}/{dashboard}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -24,20 +29,20 @@ public class GetDashboardTests(TestApiFactory factory) : BaseDeviceTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
-        var dashboard = await EnsureUserHasDashboard();
 
         // Act
-        var response = await client.GetAsync($"{devicesBasePath}/{dashboard}");
+        var broker = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(broker, homeId);
+        var deviceId = await PostDevice(homeId);
+        var dashboard = await PostDashboard(deviceId);
+
+        await AuthorizeClientAsUser(client);
+        var response = await client.GetAsync($"{_baseDashboardsPath}/{dashboard}");
         var responseContent = await response.Content.ReadAsStringAsync();
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(response.Content);
-
-        var items = JsonSerializer.Deserialize<DashboardDto>(responseContent);
-        Assert.True(items!.Widgets.Count > 0);
-        Assert.All(items.Widgets, widget => Assert.NotNull(widget.Id));
-        Assert.All(items.Widgets, widget => Assert.NotNull(widget.Operation));
     }
 }

@@ -4,7 +4,6 @@ using Senswave.Devices.Api.Dashboards.Contracts.PostWidget;
 using Senswave.Devices.Api.Dashboards.Extensions;
 using Senswave.Devices.Application.Dashboards.Features.GetWidget;
 using Senswave.Shared.Extensions;
-using Senswave.Shared.Resulting;
 
 namespace Senswave.Devices.Api.Dashboards.Controllers;
 
@@ -61,7 +60,7 @@ public class WidgetController(IMediator mediator, IRequestContext context)
 
         var response = new WidgetCreatedDto
         {
-            WidgetId = results.Data.Id
+            Id = results.Data.Id
         };
 
         return Results.Created($"/{results.Data.Id}", response);

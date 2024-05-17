@@ -1,14 +1,14 @@
 using System.Net;
 using Senswave.TestInfrastructure;
+using Senswave.TestInfrastructure.BaseTest;
+using Senswave.TestInfrastructure.BaseTest.Models;
 using Senswave.TestInfrastructure.Extensions;
 
 namespace Senswave.Homes.EndTests.HomesTests.PostHome;
 
 [Collection("Sequential")]
-public class PostHomeTest(TestApiFactory factory) : BaseEndToEndTest(factory)
+public class PostHomeTest(TestApiFactory factory) : BaseFeatureTest(factory)
 {
-    private const string _basePath = "api/homes/homeS";
-
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
@@ -19,7 +19,7 @@ public class PostHomeTest(TestApiFactory factory) : BaseEndToEndTest(factory)
             .Serialize();
 
         // Act
-        var response = await client.PostAsync(_basePath, request);
+        var response = await client.PostAsync(_baseHomesPath, request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -30,7 +30,6 @@ public class PostHomeTest(TestApiFactory factory) : BaseEndToEndTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
         
         var request1 = new PostHomeRequest
         {
@@ -59,8 +58,9 @@ public class PostHomeTest(TestApiFactory factory) : BaseEndToEndTest(factory)
         }.Serialize();
         
         // Act
-        var response1 = await client.PostAsync(_basePath, request1);
-        var response2 = await client.PostAsync(_basePath, request2);
+        await AuthorizeClientAsUser(client);
+        var response1 = await client.PostAsync(_baseHomesPath, request1);
+        var response2 = await client.PostAsync(_baseHomesPath, request2);
         
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response1.StatusCode);
@@ -72,8 +72,6 @@ public class PostHomeTest(TestApiFactory factory) : BaseEndToEndTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
-        
         var request = new PostHomeRequest
         {
             Name = "Testowy Domek",
@@ -86,9 +84,10 @@ public class PostHomeTest(TestApiFactory factory) : BaseEndToEndTest(factory)
             Latitude = 76, 
             Longitude = 51 
         }.Serialize();
-        
+
         // Act
-        var response = await client.PostAsync(_basePath, request);
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(_baseHomesPath, request);
         
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -99,8 +98,6 @@ public class PostHomeTest(TestApiFactory factory) : BaseEndToEndTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
-        
         var request = new PostHomeRequest
         {
             Name = "Testowy Domek",
@@ -113,9 +110,10 @@ public class PostHomeTest(TestApiFactory factory) : BaseEndToEndTest(factory)
             Latitude = 76, // Out of range
             Longitude = 51 // Out of range
         }.Serialize();
-        
+
         // Act
-        var response = await client.PostAsync(_basePath, request);
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(_baseHomesPath, request);
         
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);

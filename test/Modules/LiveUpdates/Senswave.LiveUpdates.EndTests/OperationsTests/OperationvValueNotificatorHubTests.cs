@@ -1,13 +1,14 @@
 ﻿using MassTransit.Testing;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.Integration.Devices.Events;
+using Senswave.Integration.Messaging.ToUser;
+using Senswave.TestInfrastructure.BaseTest;
 
 namespace Senswave.LiveUpdates.EndTests.OperationsTests;
 
 
 [Collection("Sequential")]
-public class OperationvValueNotificatorHubTests(TestApiFactory factory) : BaseLiveUpdateTest(factory)
+public class OperationvValueNotificatorHubTests(TestApiFactory factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
@@ -16,7 +17,6 @@ public class OperationvValueNotificatorHubTests(TestApiFactory factory) : BaseLi
 
         Exception ex = default!;
         var client = Factory.CreateClient();
-
         var connection = new HubConnectionBuilder()
             .WithUrl("http://localhost/operation-values-notifications", options =>
             {
@@ -73,11 +73,8 @@ public class OperationvValueNotificatorHubTests(TestApiFactory factory) : BaseLi
     {
         // Arrange
         var client = Factory.CreateClient();
-
-        await AuthorizeClientAsAdmin(client);
-
+        await AuthorizeClientAsUser(client);
         var header = client.DefaultRequestHeaders.Authorization;
-
         var connection = new HubConnectionBuilder()
             .WithUrl("http://localhost/operation-values-notifications", options =>
             {
@@ -87,18 +84,15 @@ public class OperationvValueNotificatorHubTests(TestApiFactory factory) : BaseLi
             .WithAutomaticReconnect()
             .Build();
 
-        var homeId = await GetAdminHomeId();
-
         connection.On<Guid, string>("AccessNotGrantedToHome", (homeId, message) =>
         {
             Assert.Fail();
         });
 
         // Act
+        var homeId = await PostHome();
         await connection.StartAsync();
-
         await connection.InvokeAsync("ObserveOperationValueNotificationForHome", homeId.ToString());
-
         await Task.Delay(1000);
 
         // Assert
@@ -110,7 +104,7 @@ public class OperationvValueNotificatorHubTests(TestApiFactory factory) : BaseLi
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsUser(client);
+        await AuthorizeClientAsAdmin(client);
         var header = client.DefaultRequestHeaders.Authorization;
 
         var connection = new HubConnectionBuilder()
@@ -123,8 +117,7 @@ public class OperationvValueNotificatorHubTests(TestApiFactory factory) : BaseLi
             .Build();
 
         bool received = false;
-        var adminHomeId = await GetAdminHomeId();
-
+        var adminHomeId = await PostHome();
         connection.On<Guid, string>("AccessNotGrantedToHome", (homeId, message) =>
         {
             Assert.Equal(adminHomeId, homeId);
@@ -135,6 +128,7 @@ public class OperationvValueNotificatorHubTests(TestApiFactory factory) : BaseLi
         await connection.StartAsync();
         await connection.InvokeAsync("ObserveOperationValueNotificationForHome", adminHomeId);
         await Task.Delay(1000);
+
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
         Assert.True(received);
@@ -146,7 +140,7 @@ public class OperationvValueNotificatorHubTests(TestApiFactory factory) : BaseLi
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
+        await AuthorizeClientAsUser(client);
         var header = client.DefaultRequestHeaders.Authorization;
         var connection = new HubConnectionBuilder()
             .WithUrl("http://localhost/operation-values-notifications", options =>
@@ -157,7 +151,6 @@ public class OperationvValueNotificatorHubTests(TestApiFactory factory) : BaseLi
             .WithAutomaticReconnect()
             .Build();
 
-        var homeId = await GetAdminHomeId();
         var testHarness = Factory.Services.GetService<ITestHarness>();
 
         var receivedInformation = false;
@@ -175,19 +168,18 @@ public class OperationvValueNotificatorHubTests(TestApiFactory factory) : BaseLi
         });
 
         // Act
+        var homeId = await PostHome();
         await connection.StartAsync();
         await connection.InvokeAsync("ObserveOperationValueNotificationForHome", homeId.ToString());
-
-        await Task.Delay(1000);
-
-        await testHarness!.Bus.Publish(new ProcessedOperation
+        await Task.Delay(500);
+        await testHarness!.Bus.Publish(new MessageProcessedByOperationEvent
         {
             HomeId = homeId,
             OperationId = Guid.NewGuid(),
             OperationValue = message
         });
 
-        await Task.Delay(1000);
+        await Task.Delay(500);
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);

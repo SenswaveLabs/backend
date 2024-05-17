@@ -19,7 +19,7 @@ public class ValueDisplayValidator<T>: PropertyValidator<T, string>
                 return false;
             }
 
-            if (IsDisplayWrong(valueDisplayWidget.DefaultDisplay))
+            if (ValueDisplayValidator<T>.IsDisplayWrong(valueDisplayWidget.DefaultDisplay))
                 return false;
 
             return true;
@@ -30,9 +30,6 @@ public class ValueDisplayValidator<T>: PropertyValidator<T, string>
         }
     }
 
-    private bool IsDisplayWrong(string display)
-    {
-        return !ValidatorExtension.IsStringValueValid(display);
-    }
+    private static bool IsDisplayWrong(string display) => !ValidatorExtension.IsStringValueValid(display);
     public override string Name => "ValueDisplayValidator";
 }

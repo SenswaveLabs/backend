@@ -1,6 +1,6 @@
 ﻿using MassTransit;
 using Senswave.Homes.Domain.Homes.Repositories;
-using Senswave.Integration.Homes.BrokerUsage;
+using Senswave.Integration.Homes.BrokerUsedInHome;
 
 namespace Senswave.Homes.Infrastructure.Homes.Consumers;
 

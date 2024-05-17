@@ -1,7 +1,7 @@
 ﻿using Senswave.Abstractions.Commands;
 using Senswave.Api.Seed;
 using Senswave.Infrastructure;
-using Senswave.Integration.DataSource.Events;
+using Senswave.Integration.Messaging.FromDevice;
 using Senswave.Shared.Resulting;
 using System.Reflection;
 
@@ -16,7 +16,7 @@ public abstract class BaseModuleTest
         [
             typeof(ICommand).Assembly,
             typeof(InfrastructureModule).Assembly,
-            typeof(MessageForProcessing).Assembly,
+            typeof(MessageReceivedFromDeviceEvent).Assembly,
             typeof(Result).Assembly,
         ];
 

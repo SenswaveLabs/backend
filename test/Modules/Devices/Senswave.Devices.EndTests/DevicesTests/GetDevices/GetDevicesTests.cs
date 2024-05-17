@@ -1,21 +1,21 @@
 ﻿using Senswave.Devices.EndTests.DevicesTests.Shared;
+using Senswave.TestInfrastructure.BaseTest;
 
 namespace Senswave.Devices.EndTests.DevicesTests.GetDevices;
 
 [Collection("Sequential")]
-public class GetDevicesTests(TestApiFactory factory) : BaseDeviceTest(factory)
+public class GetDevicesTests(TestApiFactory factory) : BaseFeatureTest(factory)
 {
-    private const string devicesBasePath = "api/devices";
-
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
         var client = Factory.CreateClient();
-        var ensureUserHasHome = await EnsureUserHasHome();
 
         // Act
-        var response = await client.GetAsync($"{devicesBasePath}?homeId={ensureUserHasHome}");
+        var homeId = await PostHome();
+        await PostDevice(homeId);
+        var response = await client.GetAsync($"{_baseDevicesPath}?homeId={homeId}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -26,11 +26,12 @@ public class GetDevicesTests(TestApiFactory factory) : BaseDeviceTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
-        var ensureUserHasHome = await EnsureUserHasHome();
 
         // Act
-        var response = await client.GetAsync($"{devicesBasePath}?homeId={ensureUserHasHome}");
+        var homeId = await PostHome();
+        await PostDevice(homeId);
+        await AuthorizeClientAsUser(client);
+        var response = await client.GetAsync($"{_baseDevicesPath}?homeId={homeId}");
         var responseContent = await response.Content.ReadAsStringAsync();
 
         // Assert
@@ -46,11 +47,12 @@ public class GetDevicesTests(TestApiFactory factory) : BaseDeviceTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
-        var ensureUserHasHome = await EnsureUserHasHome();
 
         // Act
-        var response = await client.GetAsync($"{devicesBasePath}?homeId={ensureUserHasHome}&size=300&page=2");
+        var homeId = await PostHome();
+        await PostDevice(homeId);
+        await AuthorizeClientAsUser(client);
+        var response = await client.GetAsync($"{_baseDevicesPath}?homeId={homeId}&size=3000&page=2");
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

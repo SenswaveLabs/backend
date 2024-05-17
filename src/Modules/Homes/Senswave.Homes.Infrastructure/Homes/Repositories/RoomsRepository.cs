@@ -15,6 +15,7 @@ internal sealed class RoomsRepository(HomeContext context) : IRoomRepository
     public Task UpdateAndSaveRoom(Room room, CancellationToken cancellationToken)
     {
         context.Attach(room);;
+        context.Entry(room).State = EntityState.Modified;
         return context.SaveChangesAsync(cancellationToken);
     }
 

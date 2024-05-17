@@ -21,7 +21,7 @@ public class RadioButtonValidator<T>: PropertyValidator<T, string>
 
             foreach (var option in radioButtonWidget.Options)
             {
-                if (IsOptionFalse(option))
+                if (RadioButtonValidator<T>.IsOptionFalse(option))
                     return false;
             }
 
@@ -33,10 +33,7 @@ public class RadioButtonValidator<T>: PropertyValidator<T, string>
         }
     }
 
-    private bool IsOptionFalse(RadioButtonOption option)
-    {
-        return string.IsNullOrEmpty(option.OptionName) || string.IsNullOrEmpty(option.Icon) ||
+    private static bool IsOptionFalse(RadioButtonOption option) => string.IsNullOrEmpty(option.OptionName) || string.IsNullOrEmpty(option.Icon) ||
                !ValidatorExtension.IsStringValueValid(option.Value);
-    }
     public override string Name => "RadioButtonValidator";
 }

@@ -94,13 +94,13 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("HomeId")
+                    b.Property<Guid>("HomeReferenceId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("OwnerId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("RoomId")
+                    b.Property<Guid?>("RoomReferenceId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("StateOperationId")
@@ -125,10 +125,10 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("DataReferenceId")
+                    b.Property<Guid>("DataSourceReferenceId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("HomeId")
+                    b.Property<Guid>("DeviceId")
                         .HasColumnType("uuid");
 
                     b.Property<bool>("IsJsonMatch")
@@ -145,13 +145,12 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.Property<int>("OperationType")
                         .HasColumnType("integer");
 
-                    b.Property<Guid>("OwnerId")
-                        .HasColumnType("uuid");
-
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DeviceId");
 
                     b.ToTable("Operations", "Devices");
                 });
@@ -329,6 +328,12 @@ namespace Senswave.Devices.Infrastructure.Migrations
 
             modelBuilder.Entity("Senswave.Devices.Domain.Operations.Entities.Operation", b =>
                 {
+                    b.HasOne("Senswave.Devices.Domain.Devices.Entities.Device", "Device")
+                        .WithMany("Operations")
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.OwnsMany("Senswave.Devices.Domain.Operations.ValueObjects.OperationValue", "OperationValues", b1 =>
                         {
                             b1.Property<Guid>("OperationId")
@@ -357,6 +362,8 @@ namespace Senswave.Devices.Infrastructure.Migrations
                             b1.Navigation("Operation");
                         });
 
+                    b.Navigation("Device");
+
                     b.Navigation("OperationValues");
                 });
 
@@ -368,6 +375,8 @@ namespace Senswave.Devices.Infrastructure.Migrations
             modelBuilder.Entity("Senswave.Devices.Domain.Devices.Entities.Device", b =>
                 {
                     b.Navigation("Dashboards");
+
+                    b.Navigation("Operations");
                 });
 #pragma warning restore 612, 618
         }

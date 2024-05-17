@@ -1,20 +1,20 @@
+using Senswave.TestInfrastructure.BaseTest;
+
 namespace Senswave.Devices.EndTests.DevicesTests.GetDevice;
 
 [Collection("Sequential")]
-public class GetDeviceTest(TestApiFactory factory): BaseDeviceTest(factory)
+public class GetDeviceTest(TestApiFactory factory) : BaseFeatureTest(factory)
 {
-    private const string devicesBasePath = "api/devices";
-
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
         var client = Factory.CreateClient();
-        var deviceId = await EnsureUserHasDevice();
         
         // Act
-        var path = $"{devicesBasePath}/{deviceId}";
-        var response = await client.GetAsync(path);
+        var homeId = await PostHome();
+        var deviceId = await PostDevice(homeId);
+        var response = await client.GetAsync($"{_baseDevicesPath}/{deviceId}");
         
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -25,12 +25,12 @@ public class GetDeviceTest(TestApiFactory factory): BaseDeviceTest(factory)
     {
         // Arrange
         var admin = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(admin);
-        var deviceId = await EnsureUserHasDevice();
-        
+
         // Act
-        var path = $"{devicesBasePath}/{deviceId}";
-        var response = await admin.GetAsync(path);
+        var homeId = await PostHome();
+        var deviceId = await PostDevice(homeId);
+        await AuthorizeClientAsUser(admin);
+        var response = await admin.GetAsync($"{_baseDevicesPath}/{deviceId}");
         
         // Assert
         var data = await response.Content.ReadAsStringAsync();
@@ -48,15 +48,12 @@ public class GetDeviceTest(TestApiFactory factory): BaseDeviceTest(factory)
     {
         // Arrange
         var admin = Factory.CreateClient();
-        var stealer = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(admin);
-        await AuthorizeClientAsUser(stealer);
-        
-        var deviceId = await EnsureUserHasDevice(forAdmin: true);
-        
+
         // Act
-        var path = $"{devicesBasePath}/{deviceId}";
-        var response = await stealer.GetAsync(path);
+        var homeId = await PostHome();
+        var deviceId = await PostDevice(homeId);
+        await AuthorizeClientAsAdmin(admin);
+        var response = await admin.GetAsync($"{_baseDevicesPath}/{deviceId}");
         
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

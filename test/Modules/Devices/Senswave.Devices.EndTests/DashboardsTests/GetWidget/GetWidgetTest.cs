@@ -1,20 +1,25 @@
+using Senswave.TestInfrastructure.BaseTest;
+
 namespace Senswave.Devices.EndTests.DashboardsTests.GetWidget;
 
 [Collection("Sequential")]
-public class GetWidgetTest(TestApiFactory factory) : BaseDeviceTest(factory)
+public class GetWidgetTest(TestApiFactory factory) : BaseFeatureTest(factory)
 {
-
-    private const string BasePath = "/api/devices/widgets";
-
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
         var admin = Factory.CreateClient();
-        var widgetId = await EnsureUserHasWidget();
-        
+
         // Act
-        var response = await admin.GetAsync($"{BasePath}/{widgetId}");
+        var broker = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(broker, homeId);
+        var deviceId = await PostDevice(homeId);
+        var dashboard = await PostDashboard(deviceId);
+        var operation = await PostBooleanOperation(deviceId);
+        var widget = await PostSwitchWidget(operation, dashboard);
+        var response = await admin.GetAsync($"{_baseWidgetsPath}/{widget}");
         
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -24,12 +29,18 @@ public class GetWidgetTest(TestApiFactory factory) : BaseDeviceTest(factory)
     public async Task UserCanGetHisWidget()
     {
         // Arrange
-        var admin = Factory.CreateClient();
-        var widgetId = await EnsureUserHasWidget();
-        await AuthorizeClientAsAdmin(admin);
-        
+        var client = Factory.CreateClient();
+
         // Act
-        var response = await admin.GetAsync($"{BasePath}/{widgetId}");
+        var broker = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(broker, homeId);
+        var deviceId = await PostDevice(homeId);
+        var dashboard = await PostDashboard(deviceId);
+        var operation = await PostBooleanOperation(deviceId);
+        var widget = await PostSwitchWidget(operation, dashboard);
+        await AuthorizeClientAsUser(client);
+        var response = await client.GetAsync($"{_baseWidgetsPath}/{widget}");
         
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -40,11 +51,17 @@ public class GetWidgetTest(TestApiFactory factory) : BaseDeviceTest(factory)
     {
         // Arrange
         var stealer = Factory.CreateClient();
-        var widgetId = await EnsureUserHasWidget(forAdmin:true);
-        await AuthorizeClientAsUser(stealer);
-        
+
         // Act
-        var response = await stealer.GetAsync($"{BasePath}/{widgetId}");
+        var broker = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(broker, homeId);
+        var deviceId = await PostDevice(homeId);
+        var dashboard = await PostDashboard(deviceId);
+        var operation = await PostBooleanOperation(deviceId);
+        var widget = await PostSwitchWidget(operation, dashboard);
+        await AuthorizeClientAsAdmin(stealer);
+        var response = await stealer.GetAsync($"{_baseWidgetsPath}/{widget}");
         
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

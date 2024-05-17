@@ -1,20 +1,23 @@
+using Senswave.TestInfrastructure.BaseTest;
+
 namespace Senswave.Devices.EndTests.OperationsTests.GetOperation;
 
 [Collection("Sequential")]
-public class GetOperationTest(TestApiFactory factory): BaseDeviceTest(factory)
+public class GetOperationTest(TestApiFactory factory) : BaseFeatureTest(factory)
 {
-    private const string basePath = "api/operations";
-    
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
         var client = Factory.CreateClient();
-        var operationId = await EnsureUserHasOperation();
-        
+
         // Act
-        var path = $"{basePath}/{operationId}";
-        var response = await client.GetAsync(path);
+        var broker = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(broker, homeId);
+        var deviceId = await PostDevice(homeId);
+        var operationId = await PostBooleanOperation(deviceId);
+        var response = await client.GetAsync($"{_baseOperationsPath}/{operationId}");
         
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -25,13 +28,16 @@ public class GetOperationTest(TestApiFactory factory): BaseDeviceTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        var operationId = await EnsureUserHasOperation();
-        await AuthorizeClientAsAdmin(client);
-        
+
         // Act
-        var path = $"{basePath}/{operationId}";
-        var response = await client.GetAsync(path);
-        
+        await AuthorizeClientAsUser(client);
+        var broker = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(broker, homeId);
+        var deviceId = await PostDevice(homeId);
+        var operationId = await PostBooleanOperation(deviceId);
+        var response = await client.GetAsync($"{_baseOperationsPath}/{operationId}");
+
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -41,13 +47,16 @@ public class GetOperationTest(TestApiFactory factory): BaseDeviceTest(factory)
     {
         // Arrange
         var stealer = Factory.CreateClient();
-        var operationId = await EnsureUserHasOperation();
-        await AuthorizeClientAsUser(stealer);
-        
+
         // Act
-        var path = $"{basePath}/{operationId}";
-        var response = await stealer.GetAsync(path);
-        
+        await AuthorizeClientAsAdmin(stealer);
+        var broker = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(broker, homeId);
+        var deviceId = await PostDevice(homeId);
+        var operationId = await PostBooleanOperation(deviceId);
+        var response = await stealer.GetAsync($"{_baseOperationsPath}/{operationId}");
+
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

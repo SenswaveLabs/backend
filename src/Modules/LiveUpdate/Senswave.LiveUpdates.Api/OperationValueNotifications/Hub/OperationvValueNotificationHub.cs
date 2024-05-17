@@ -3,8 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Contexts;
-using Senswave.Integration.Homes.Access;
-using Senswave.Integration.Homes.AccessGranted;
+using Senswave.Integration.Homes.HomeAccess;
 using SignalRSwaggerGen.Attributes;
 
 namespace Senswave.LiveUpdates.Api.Operations.Hub;

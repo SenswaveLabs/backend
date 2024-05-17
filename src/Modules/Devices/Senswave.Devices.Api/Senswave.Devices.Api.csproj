@@ -7,13 +7,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\Shared\Senswave.Abstractions\Senswave.Abstractions.csproj" />
-    <ProjectReference Include="..\Senswave.Devices.Application\Senswave.Devices.Application.csproj" />
-    <ProjectReference Include="..\Senswave.Devices.Infrastructure\Senswave.Devices.Infrastructure.csproj" />
+    <Compile Remove="Dashboards\Contracts\GetDashboard\**" />
+    <EmbeddedResource Remove="Dashboards\Contracts\GetDashboard\**" />
+    <None Remove="Dashboards\Contracts\GetDashboard\**" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Dashboards\Contracts\GetDashboard\" />
+    <ProjectReference Include="..\..\..\Shared\Senswave.Abstractions\Senswave.Abstractions.csproj" />
+    <ProjectReference Include="..\Senswave.Devices.Application\Senswave.Devices.Application.csproj" />
+    <ProjectReference Include="..\Senswave.Devices.Infrastructure\Senswave.Devices.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

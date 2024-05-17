@@ -80,7 +80,7 @@ public class DeviceController(IMediator mediator, IRequestContext context)
 
         var response = new DeviceCreated
         {
-            DeviceId = result.Data.Id
+            Id = result.Data.Id
         };
 
         return Results.Created($"/{result.Data.Id}", response);

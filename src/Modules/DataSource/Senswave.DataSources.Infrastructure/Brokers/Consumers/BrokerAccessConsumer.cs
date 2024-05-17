@@ -4,7 +4,7 @@ using Senswave.Integration.DataSource.BrokerAccess;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Consumers;
 
-internal class BrokerAccessConsumer(IBrokerRepository repository) : IConsumer<BrokerAccessRequest>
+public class BrokerAccessConsumer(IBrokerRepository repository) : IConsumer<BrokerAccessRequest>
 {
     public async Task Consume(ConsumeContext<BrokerAccessRequest> context)
     {

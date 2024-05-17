@@ -1,23 +1,21 @@
+using Senswave.TestInfrastructure.BaseTest;
+using Senswave.TestInfrastructure.BaseTest.Models;
 using Senswave.TestInfrastructure.Extensions;
 
 namespace Senswave.Devices.EndTests.DashboardsTests.PostDashboard;
 
 [Collection("Sequential")]
-public class PostDashboardTest(TestApiFactory factory): BaseDeviceTest(factory)
+public class PostDashboardTest(TestApiFactory factory) : BaseFeatureTest(factory)
 {
-
-    private const string _basePath = "api/devices/dashboards";
-    
-    
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var admin = factory.CreateClient();
-        var request = new PostDashboardTestDto().Serialize();
+        var admin = Factory.CreateClient();
+        var request = new PostDashboardRequest().Serialize();
         
         // Act
-        var response = await admin.PostAsync(_basePath, request);
+        var response = await admin.PostAsync(_baseDashboardsPath, request);
         
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -27,15 +25,16 @@ public class PostDashboardTest(TestApiFactory factory): BaseDeviceTest(factory)
     public async Task UserCanNotCreateDashboardToNotHisDevice()
     {
         // Arrange
-        var malicious = factory.CreateClient();
-        await AuthorizeClientAsUser(malicious);
+        var malicious = Factory.CreateClient();
+        var broker = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(broker, homeId);
+        var deviceId = await PostDevice(homeId);
+        var request = CreateRequest(deviceId, Guid.NewGuid().ToString().Substring(1, 20), 4).Serialize();
 
-        var adminDevice = await EnsureUserHasDevice(forAdmin: true);
-        string name = Guid.NewGuid().ToString().Substring(1, 20);
-        var request = CreateRequest(adminDevice, name, 4).Serialize();
-        
         // Act
-        var response = await malicious.PostAsync(_basePath, request);
+        await AuthorizeClientAsAdmin(malicious);
+        var response = await malicious.PostAsync(_baseDashboardsPath, request);
         
         // Arrange
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -45,15 +44,17 @@ public class PostDashboardTest(TestApiFactory factory): BaseDeviceTest(factory)
     public async Task UserCanCreateDashboard()
     {   
         // Arrange
-        var admin = factory.CreateClient();
-        await AuthorizeClientAsAdmin(admin);
+        var client = Factory.CreateClient();
+        var broker = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(broker, homeId);
+        var deviceId = await PostDevice(homeId);
+        var request = CreateRequest(deviceId, Guid.NewGuid().ToString().Substring(1, 20), 4)
+            .Serialize();
 
-        var adminDevice = await EnsureUserHasDevice(forAdmin: true);
-        string name = Guid.NewGuid().ToString().Substring(1, 20);
-        var request = CreateRequest(adminDevice, name, 4).Serialize();
-        
         // Act
-        var response = await admin.PostAsync(_basePath, request);
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(_baseDashboardsPath, request);
         
         // Arrange
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -63,22 +64,25 @@ public class PostDashboardTest(TestApiFactory factory): BaseDeviceTest(factory)
     public async Task ValdidationWorking()
     {
         // Arrange
-        var admin = factory.CreateClient();
-        await AuthorizeClientAsAdmin(admin);
+        var admin = Factory.CreateClient();
 
-        var adminDevice = await EnsureUserHasDevice(forAdmin: true);
+        var broker = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(broker, homeId);
+        var deviceId = await PostDevice(homeId);
 
-        string name = RandomString(99);
-        var tooLongName = CreateRequest(adminDevice, name + "123", 4).Serialize();
-        var columnOutOfRange = CreateRequest(adminDevice, name, 7).Serialize();
-        var correctRequest = CreateRequest(adminDevice, name, 5).Serialize();
-        var dashboardAlreadyCreated = CreateRequest(adminDevice, name, 1).Serialize();
-        
+        string name = $"{Guid.Empty}{Guid.NewGuid()}{Guid.NewGuid()}";
+        var tooLongName = CreateRequest(deviceId, name + "123", 4).Serialize();
+        var columnOutOfRange = CreateRequest(deviceId, name, 7).Serialize();
+        var correctRequest = CreateRequest(deviceId, "CORRNAME", 5).Serialize();
+        var dashboardAlreadyCreated = CreateRequest(deviceId, "CORRNAME", 1).Serialize();
+
         // Act
-        var wrongResponse1 = await admin.PostAsync(_basePath, tooLongName);
-        var wrongResponse2 = await admin.PostAsync(_basePath, columnOutOfRange);
-        var createdResponse = await admin.PostAsync(_basePath, correctRequest);
-        var wrongResponse3 = await admin.PostAsync(_basePath, dashboardAlreadyCreated);
+        await AuthorizeClientAsUser(admin);
+        var wrongResponse1 = await admin.PostAsync(_baseDashboardsPath, tooLongName);
+        var wrongResponse2 = await admin.PostAsync(_baseDashboardsPath, columnOutOfRange);
+        var createdResponse = await admin.PostAsync(_baseDashboardsPath, correctRequest);
+        var wrongResponse3 = await admin.PostAsync(_baseDashboardsPath, dashboardAlreadyCreated);
         
         // Arrange
         Assert.Equal(HttpStatusCode.BadRequest, wrongResponse1.StatusCode);
@@ -87,17 +91,12 @@ public class PostDashboardTest(TestApiFactory factory): BaseDeviceTest(factory)
         Assert.Equal(HttpStatusCode.Conflict, wrongResponse3.StatusCode);
     }
 
-    
-    
-
-    private PostDashboardTestDto CreateRequest(Guid deviceId, string name, int columns)
-    {
-        return new PostDashboardTestDto
+    private static PostDashboardRequest CreateRequest(Guid deviceId, string name, int columns) 
+        => new()
         {
             DeviceId = deviceId,
             Name = name,
             Columns = columns,
             Icon = "print-outline"
         };
-    }
 }

@@ -2,7 +2,7 @@
 using Senswave.DataSources.Domain.Brokers.Repositories;
 using MediatR;
 using MassTransit;
-using Senswave.Integration.Homes.BrokerUsage;
+using Senswave.Integration.Homes.BrokerUsedInHome;
 
 namespace Senswave.DataSources.Application.Brokers.Features.DeleteBroker;
 

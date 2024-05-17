@@ -12,7 +12,7 @@ public class PostOperationValidator : AbstractValidator<PostOperationCommand>
         RuleFor(x => x.OwnerId)
             .NotEmpty();
 
-        RuleFor(x => x.HomeId)
+        RuleFor(x => x.DeviceId)
             .NotEmpty();
 
         RuleFor(x => x.Name)

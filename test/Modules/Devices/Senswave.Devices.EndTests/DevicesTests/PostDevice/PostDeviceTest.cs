@@ -1,21 +1,21 @@
+using Senswave.TestInfrastructure.BaseTest;
+using Senswave.TestInfrastructure.BaseTest.Models;
 using Senswave.TestInfrastructure.Extensions;
 
 namespace Senswave.Devices.EndTests.DevicesTests.PostDevice;
 
 [Collection("Sequential")]
-public class PostDeviceTest(TestApiFactory factory) : BaseDeviceTest(factory)
+public class PostDeviceTest(TestApiFactory factory) : BaseFeatureTest(factory)
 {
-    private const string _baseDevicePath = "api/devices";
-
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
         var client = Factory.CreateClient();
-        var ensureUserHasHome = await EnsureUserHasHome();
-        var request = CreateExampleRequest(ensureUserHasHome, "Freezer300");
+        var homeId = await PostHome();
+        var request = CreateExampleRequest(homeId, "Freezer300");
 
         // Act
-        var response = await client.PostAsync(_baseDevicePath, request.Serialize());
+        var response = await client.PostAsync(_baseDevicesPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -26,14 +26,12 @@ public class PostDeviceTest(TestApiFactory factory) : BaseDeviceTest(factory)
     {
         // Arrange
         var malicious = Factory.CreateClient();
-
-        var adminHome = await EnsureUserHasHome();
-        await AuthorizeClientAsUser(malicious);
-
-        var request = CreateExampleRequest(adminHome, "Freezer300");
+        var homeId = await PostHome();
+        var request = CreateExampleRequest(homeId, "Freezer300");
 
         // Act
-        var response = await malicious.PostAsync(_baseDevicePath, request.Serialize());
+        await AuthorizeClientAsAdmin(malicious);
+        var response = await malicious.PostAsync(_baseDevicesPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -43,17 +41,13 @@ public class PostDeviceTest(TestApiFactory factory) : BaseDeviceTest(factory)
     public async Task UserCanAddDevice()
     {
         // Arrange
-        var admin = Factory.CreateClient();
-
-        var adminHome = await EnsureUserHasHome();
-        await AuthorizeClientAsAdmin(admin);
-
-        var uniquePostfix = Guid.NewGuid().ToString()[..10];
-
-        var request = CreateExampleRequest(adminHome, "Freezer" + uniquePostfix);
+        var client = Factory.CreateClient();
+        var homeId = await PostHome();
+        var request = CreateExampleRequest(homeId, "Freezer" + Guid.NewGuid().ToString()[..10]);
 
         // Act
-        var response = await admin.PostAsync(_baseDevicePath, request.Serialize());
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(_baseDevicesPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -62,25 +56,21 @@ public class PostDeviceTest(TestApiFactory factory) : BaseDeviceTest(factory)
     [Fact]
     public async Task UserCanNotAddDeviceWithTheSameName()
     {
-        var admin = Factory.CreateClient();
-
-        var adminHome = await EnsureUserHasHome();
-        await AuthorizeClientAsAdmin(admin);
-
-        var uniquePostfix = Guid.NewGuid().ToString()[..10];
-
-        var request = CreateExampleRequest(adminHome, "Freezer" + uniquePostfix);
+        var client = Factory.CreateClient();
+        var homeId = await PostHome();
+        var request = CreateExampleRequest(homeId, "Freezer" +  Guid.NewGuid().ToString()[..10]);
 
         // Act
-        var successAdd = await admin.PostAsync(_baseDevicePath, request.Serialize());
-        var refuseToAdd = await admin.PostAsync(_baseDevicePath, request.Serialize());
+        await AuthorizeClientAsUser(client);
+        var successAdd = await client.PostAsync(_baseDevicesPath, request.Serialize());
+        var refuseToAdd = await client.PostAsync(_baseDevicesPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, successAdd.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, refuseToAdd.StatusCode);
     }
 
-    private static PostDeviceTestDto CreateExampleRequest(Guid homeId, string name)
+    private static PostDeviceRequest CreateExampleRequest(Guid homeId, string name)
         => new()
         {
             HomeId = homeId,

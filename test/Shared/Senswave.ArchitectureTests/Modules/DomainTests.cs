@@ -1,9 +1,4 @@
-﻿using Senswave.Abstractions.Commands;
-using Senswave.Abstractions.Entities;
-using Senswave.Infrastructure;
-using Senswave.Integration.DataSource.Events;
-using Senswave.Shared.Resulting;
-using System.Collections.Immutable;
+﻿using Senswave.Abstractions.Entities;
 using System.Reflection;
 
 namespace Senswave.ArchitectureTests.Modules;

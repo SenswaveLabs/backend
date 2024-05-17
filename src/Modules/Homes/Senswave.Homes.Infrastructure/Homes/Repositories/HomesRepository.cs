@@ -21,6 +21,7 @@ internal class HomesRepository(HomeContext context) : IHomeRepository
     public Task UpdateAndSaveHome(Home home, CancellationToken cancellationToken)
     {
         context.Attach(home);
+        context.Entry(home).State = EntityState.Modified;
         return context.SaveChangesAsync(cancellationToken);
     }
 

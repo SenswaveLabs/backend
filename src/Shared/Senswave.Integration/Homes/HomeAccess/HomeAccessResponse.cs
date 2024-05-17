@@ -1,4 +1,4 @@
-﻿namespace Senswave.Integration.Homes.Access;
+﻿namespace Senswave.Integration.Homes.HomeAccess;
 
 public record HomeAccessResponse
 {

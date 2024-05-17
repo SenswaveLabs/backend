@@ -1,22 +1,21 @@
 using System.Net;
 using Senswave.TestInfrastructure;
+using Senswave.TestInfrastructure.BaseTest;
 
 namespace Senswave.Homes.EndTests.HomesTests.DeleteHome;
 
 [Collection("Sequential")]
-public class DeleteHomeTest(TestApiFactory factory): BaseHomeTests(factory)
+public class DeleteHomeTest(TestApiFactory factory) : BaseFeatureTest(factory)
 {
-    private static readonly string _basePath = "api/homes/homes";
-    
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var id = await PostHome();
         var client = Factory.CreateClient();
-        
+
         // Act
-        var path = $"{_basePath}/{id}";
+        var id = await PostHome();
+        var path = $"{_baseHomesPath}/{id}";
         var response = await client.DeleteAsync(path);
 
         // Assert
@@ -28,11 +27,11 @@ public class DeleteHomeTest(TestApiFactory factory): BaseHomeTests(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
         var randomGuid = Guid.NewGuid();
-        
+
         // Act
-        var path = $"{_basePath}/{randomGuid}";
+        await AuthorizeClientAsUser(client);
+        var path = $"{_baseHomesPath}/{randomGuid}";
         var response = await client.DeleteAsync(path);
         
         // Assert
@@ -44,12 +43,12 @@ public class DeleteHomeTest(TestApiFactory factory): BaseHomeTests(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
-        var id = await PostHome();
 
         // Act
-        var response = await client.DeleteAsync($"{_basePath}/{id}");
-        var getResponse = await client.GetAsync($"{_basePath}/{id}");
+        var id = await PostHome();
+        await AuthorizeClientAsUser(client);
+        var response = await client.DeleteAsync($"{_baseHomesPath}/{id}");
+        var getResponse = await client.GetAsync($"{_baseHomesPath}/{id}");
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -61,20 +60,18 @@ public class DeleteHomeTest(TestApiFactory factory): BaseHomeTests(factory)
     {
         // Arrange
         var admin = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(admin);
-
         var client = Factory.CreateClient();
-        await AuthorizeClientAsUser(client);
 
-        var id = await PostHome();
-        
         // Act
-        var clientResponse = await client.DeleteAsync($"{_basePath}/{id}");
-        var adminResponse = await admin.DeleteAsync($"{_basePath}/{id}");
+        var id = await PostHome();
+        await AuthorizeClientAsAdmin(admin);
+        await AuthorizeClientAsUser(client);
+        var adminResponse = await admin.DeleteAsync($"{_baseHomesPath}/{id}");
+        var clientResponse = await client.DeleteAsync($"{_baseHomesPath}/{id}");
         
         // Assert
-        Assert.Equal(HttpStatusCode.OK, adminResponse.StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, clientResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, clientResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, adminResponse.StatusCode);
         
     }
 }

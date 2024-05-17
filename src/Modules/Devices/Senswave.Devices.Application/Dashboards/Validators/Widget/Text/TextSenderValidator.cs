@@ -19,7 +19,7 @@ public class TextSenderValidator<T>: PropertyValidator<T, string>
                 return false;
             }
 
-            if (IsPayloadWrong(textSenderWidget.DefaultPayload))
+            if (TextSenderValidator<T>.IsPayloadWrong(textSenderWidget.DefaultPayload))
                 return false;
 
             return true;
@@ -30,10 +30,8 @@ public class TextSenderValidator<T>: PropertyValidator<T, string>
         }
     }
 
-    private bool IsPayloadWrong(string defaultPayload)
-    {
-        return !ValidatorExtension.IsStringValueValid(defaultPayload);
-    }
-    
+    private static bool IsPayloadWrong(string defaultPayload) 
+        => !ValidatorExtension.IsStringValueValid(defaultPayload);
+
     public override string Name => "TextSenderValidator";
 }

@@ -1,10 +1,9 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Events;
 using Senswave.DataSources.Application.Brokers.Events.Handlers;
 using Senswave.DataSources.Application.Brokers.Events;
 using Senswave.Abstractions.Messaging;
-using Senswave.Integration.DataSource.Events;
+using Senswave.Integration.Messaging.FromDevice;
 
 namespace Senswave.DataSources.Application.Brokers.ModuleEvents.Handlers;
 
@@ -15,7 +14,7 @@ internal class SendMessageForProcessing(IServiceScopeFactory factory, ILogger<Sa
         using var scope = factory.CreateScope();
         var repository = scope.ServiceProvider.GetRequiredService<IMessageBus>();
 
-        var message = new MessageForProcessing
+        var message = new MessageReceivedFromDeviceEvent
         {
             BrokerId = notification.BrokerId,
             SubscribtionId = notification.SubscribtionId,

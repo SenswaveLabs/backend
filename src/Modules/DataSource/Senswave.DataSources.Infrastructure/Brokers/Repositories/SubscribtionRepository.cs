@@ -1,4 +1,5 @@
-﻿using Senswave.DataSources.Domain.Brokers.Entities;
+﻿using Microsoft.EntityFrameworkCore;
+using Senswave.DataSources.Domain.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.ValueObjects;
 
@@ -24,8 +25,7 @@ internal class SubscribtionRepository(DataSourceContext context) : ISubscribtion
         return true;
     }
 
-    public async Task<Subscribtion?> GetSubscription(Guid subscriptionId, CancellationToken cancellationToken)
-    {
-        return await context.Subscribtions.FindAsync(subscriptionId);
-    }
+    public Task<Subscribtion?> GetSubscription(Guid subscriptionId, CancellationToken cancellationToken) 
+        => context.Subscribtions
+        .FirstOrDefaultAsync(x => x.Id == subscriptionId, cancellationToken);
 }

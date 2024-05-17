@@ -6,9 +6,10 @@ namespace Senswave.Devices.Infrastructure.Operations.Repositories;
 
 internal class ConsumerOperationRepository(DevicesContext context) : IConsumersOperationRepository
 {
-    public Task<List<Operation>> GetOperationsForSubscribtion(Guid subscribtionId, CancellationToken cancellationToken)
+    public Task<List<Operation>> GetOperationsBySubscribtionWithDevice(Guid subscribtionId, CancellationToken cancellationToken)
         => context.Operations
-        .Where(o => o.DataReferenceId == subscribtionId)
+        .Where(o => o.DataSourceReferenceId == subscribtionId)
+        .Include(o => o.Device)
         .Include(o => o.OperationValues)
         .ToListAsync(cancellationToken);
 
@@ -18,6 +19,20 @@ internal class ConsumerOperationRepository(DevicesContext context) : IConsumersO
         return context.SaveChangesAsync(cancellationToken);
     }
 
-    
+    public Task<List<Operation>> GetOperationsByDevice(Guid userId, Guid deviceId, int pageNo, int size, CancellationToken cancellationToken) 
+        => context.Operations
+            .Where(x => x.Device.OwnerId == userId)
+            .Where(o => o.Device.Id == deviceId)
+            .Include(o => o.OperationValues)
+            .OrderBy(o => o.Name)
+            .Skip((pageNo - 1) * size)
+            .Take(size)
+            .ToListAsync(cancellationToken);
+
+    public Task<Operation?> GetOperation(Guid userId, Guid operationId, CancellationToken cancellationToken) 
+        => context.Operations
+            .Where(x => x.Device.OwnerId == userId)
+            .Where(x => x.Id == operationId)
+            .FirstOrDefaultAsync(cancellationToken);
 }
 

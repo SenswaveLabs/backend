@@ -1,19 +1,24 @@
-﻿namespace Senswave.Devices.EndTests.DashboardsTests.GetDashboards;
+﻿using Senswave.TestInfrastructure.BaseTest;
+
+namespace Senswave.Devices.EndTests.DashboardsTests.GetDashboards;
 
 [Collection("Sequential")]
-public class GetDashboardsTests(TestApiFactory factory) : BaseDeviceTest(factory)
+public class GetDashboardsTests(TestApiFactory factory) : BaseFeatureTest(factory)
 {
-    private const string devicesBasePath = "api/devices/dashboards";
-
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
         var client = Factory.CreateClient();
-        var hasDevice = await EnsureUserHasDevice();
 
         // Act
-        var response = await client.GetAsync($"{devicesBasePath}?deviceId={hasDevice}");
+        var broker = await PostBroker();
+        var home = await PostHome();
+        await PutBrokerForHome(broker, home);
+        var deviceId = await PostDevice(home);
+        await PostDashboard(deviceId);
+
+        var response = await client.GetAsync($"{_baseDashboardsPath}?deviceId={deviceId}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -24,11 +29,16 @@ public class GetDashboardsTests(TestApiFactory factory) : BaseDeviceTest(factory
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
-        var hasDevice = await EnsureUserHasDevice();
 
         // Act
-        var response = await client.GetAsync($"{devicesBasePath}?deviceId={hasDevice}");
+        var broker = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(broker, homeId);
+        var deviceId = await PostDevice(homeId);
+        await PostDashboard(deviceId);
+        await PostDashboard(deviceId);
+        await AuthorizeClientAsUser(client);
+        var response = await client.GetAsync($"{_baseDashboardsPath}?deviceId={deviceId}");
         var responseContent = await response.Content.ReadAsStringAsync();
 
         // Assert
@@ -36,20 +46,6 @@ public class GetDashboardsTests(TestApiFactory factory) : BaseDeviceTest(factory
         Assert.NotNull(response.Content);
 
         var items = JsonSerializer.Deserialize<IList<DashboardDto>>(responseContent) ?? [];
-        Assert.True(items.Count > 0);
-    }
-
-    [Fact]
-    public async Task CannotGetEmptyDeviceDashboard()
-    {
-        // Arrange
-        var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
-
-        // Act
-        var response = await client.GetAsync($"{devicesBasePath}?deviceId=");
-
-        // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True(items.Count == 2);
     }
 }

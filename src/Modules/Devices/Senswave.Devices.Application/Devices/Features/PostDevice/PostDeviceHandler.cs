@@ -2,8 +2,7 @@ using MassTransit;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.ValueObjects;
-using Senswave.Integration.Homes.Access;
-using Senswave.Integration.Homes.AccessGranted;
+using Senswave.Integration.Homes.HomeAccess;
 using Senswave.Integration.Homes.RoomAccess;
 
 namespace Senswave.Devices.Application.Devices.Features.PostDevice;
@@ -39,7 +38,7 @@ public class PostDeviceHandler(IDeviceCommandRepository commandRepository,
 
         var device = new Device()
         {
-            HomeId = request.HomeId,
+            HomeReferenceId = request.HomeId,
             OwnerId = request.UserId,
             Dashboards = [],
 
@@ -65,7 +64,7 @@ public class PostDeviceHandler(IDeviceCommandRepository commandRepository,
                 }, cancellationToken);
 
             if (hasRoomAccess.Message.IsGranted)
-                device.RoomId = request.RoomId;
+                device.RoomReferenceId = request.RoomId;
         }
 
         // Saving data

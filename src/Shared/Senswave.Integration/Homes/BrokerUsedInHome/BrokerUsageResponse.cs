@@ -1,4 +1,4 @@
-﻿namespace Senswave.Integration.Homes.BrokerUsage;
+﻿namespace Senswave.Integration.Homes.BrokerUsedInHome;
 
 public class BrokerUsageResponse
 {

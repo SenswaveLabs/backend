@@ -1,26 +1,24 @@
-using System.Net;
 using Senswave.TestInfrastructure;
+using Senswave.TestInfrastructure.BaseTest;
 using Senswave.TestInfrastructure.Extensions;
+using System.Net;
 
 namespace Senswave.Homes.EndTests.HomesTests.PatchHome;
 
 [Collection("Sequential")]
-public class PatchHomeTest(TestApiFactory factory): BaseHomeTests(factory)
+public class PatchHomeTest(TestApiFactory factory) : BaseFeatureTest(factory)
 {
-    private const string _basePath = "api/homes/homes";
-
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var id = await PostHome();
         var client = Factory.CreateClient();
-        
-        // No matter what I send it should return Unauthorized
-        var request = new PatchHomeRequest().Serialize();
-        
+        var request = new PatchHomeRequest()
+            .Serialize();
+
         // Act
-        var path = $"{_basePath}/{id}";
+        var id = await PostHome();
+        var path = $"{_baseHomesPath}/{id}";
         var response = await client.PatchAsync(path, request);
 
         // Assert
@@ -31,20 +29,16 @@ public class PatchHomeTest(TestApiFactory factory): BaseHomeTests(factory)
     public async Task UserMayUpdateHisHome()
     {
         // Arrange
-        var id = await PostHome();
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
-
-        var changedName = "Patch Home";
-        // No matter what I send it should return Unauthorized
         var request = new PatchHomeRequest()
         {
-            Name = changedName
+            Name = "Patch Home"
         }.Serialize();
-        
+
         // Act
-        var path = $"{_basePath}/{id}";
-        var response = await client.PatchAsync(path, request);
+        var id = await PostHome();
+        await AuthorizeClientAsUser(client);
+        var response = await client.PatchAsync($"{_baseHomesPath}/{id}", request);
         
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -54,22 +48,20 @@ public class PatchHomeTest(TestApiFactory factory): BaseHomeTests(factory)
     public async Task UserCanNotUpdateNotHisHome()
     {
         // Arrange
-        var id = await PostHome();
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
-        
         var fraud = Factory.CreateClient();
-        await AuthorizeClientAsUser(fraud);
-        
-        // No matter what I send it should return Unauthorized
         var request = new PatchHomeRequest()
         {
             Name = "Patch Home"
         }.Serialize();
-        
+
         // Act
-        var path = $"{_basePath}/{id}";
-        var response = await fraud.PatchAsync(path, request);
+        var id = await PostHome();
+
+        await AuthorizeClientAsUser(client);
+        await AuthorizeClientAsAdmin(fraud);
+
+        var response = await fraud.PatchAsync($"{_baseHomesPath}/{id}", request);
         
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -79,29 +71,23 @@ public class PatchHomeTest(TestApiFactory factory): BaseHomeTests(factory)
     public async Task ValidationWorking()
     {
         // Arrange
-        var id = await PostHome();
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
-        
         var fraud = Factory.CreateClient();
-        await AuthorizeClientAsUser(fraud);
-        
-        // No matter what I send it should return Unauthorized
         var wrongNameRequest = new PatchHomeRequest()
         {
             Name = "Patch Home Patch Home Patch Home Patch Home Patch Home Patch Home Patch Home"
         }.Serialize();
-
         var wrongLongitudeRequest = new PatchHomeRequest()
         {
             Longitude = -181
         }.Serialize();
-        
-        
+
         // Act
-        var path = $"{_basePath}/{id}";
-        var response1 = await fraud.PatchAsync(path, wrongNameRequest);
-        var response2 = await fraud.PatchAsync(path, wrongLongitudeRequest);
+        var id = await PostHome();
+        await AuthorizeClientAsUser(fraud);
+        await AuthorizeClientAsAdmin(client);
+        var response1 = await fraud.PatchAsync($"{_baseHomesPath}/{id}", wrongNameRequest);
+        var response2 = await fraud.PatchAsync($"{_baseHomesPath}/{id}", wrongLongitudeRequest);
         
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response1.StatusCode);

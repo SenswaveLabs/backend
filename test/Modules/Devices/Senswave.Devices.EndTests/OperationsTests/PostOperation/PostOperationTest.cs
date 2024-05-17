@@ -1,21 +1,21 @@
+using Senswave.TestInfrastructure.BaseTest;
+using Senswave.TestInfrastructure.BaseTest.Models;
 using Senswave.TestInfrastructure.Extensions;
 
 namespace Senswave.Devices.EndTests.OperationsTests.PostOperation;
 
 [Collection("Sequential")]
-public class PostOperationTest(TestApiFactory factory): BaseDeviceTest(factory)
+public class PostOperationTest(TestApiFactory factory) : BaseFeatureTest(factory)
 {
-    private const string _basePath = "api/operations";
-    
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
         var client = Factory.CreateClient();
-        var request = new PostOperationTestDto().Serialize();
+        var request = new PostOperationRequest().Serialize();
         
         // Act
-        var response = await client.PostAsync(_basePath, request);
+        var response = await client.PostAsync(_baseOperationsPath, request);
         
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -26,31 +26,33 @@ public class PostOperationTest(TestApiFactory factory): BaseDeviceTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
+        var brokerId = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(brokerId, homeId);
+        var deviceId = await PostDevice(homeId);
+        await AuthorizeClientAsUser(client);
 
-        var homeId = await EnsureUserHasHome();
-
-        var emptyNameRequest = CreateRequest(homeId);
+        var emptyNameRequest = CreateRequest(deviceId);
         emptyNameRequest.Name = "";
 
-        var wrongBooleanValueConf = CreateRequest(homeId);
+        var wrongBooleanValueConf = CreateRequest(deviceId);
         wrongBooleanValueConf.OperationType = "BooleanValue";
         wrongBooleanValueConf.OperationConfiguration =
             "{\"jsonFieldName\": [\"value\"], \"one\": \"1\", \"offValue\": \"0\"}";
 
-        var wrongNumericValueConf = CreateRequest(homeId);
+        var wrongNumericValueConf = CreateRequest(deviceId);
         wrongNumericValueConf.OperationType = "NumberValue";
         wrongNumericValueConf.OperationConfiguration = "{\"jsonFieldName\": [\"value\"],\"type\": \"d\"}";
         
-        var wrongTextValueConf = CreateRequest(homeId);
+        var wrongTextValueConf = CreateRequest(deviceId);
         wrongTextValueConf.OperationType = "TextValue";
         wrongTextValueConf.OperationConfiguration = "";
         
         // Act
-        var wrong1 = await client.PostAsync(_basePath, emptyNameRequest.Serialize());
-        var wrong2 = await client.PostAsync(_basePath, wrongBooleanValueConf.Serialize());
-        var wrong3 = await client.PostAsync(_basePath, wrongNumericValueConf.Serialize());
-        var wrong4 = await client.PostAsync(_basePath, wrongTextValueConf.Serialize());
+        var wrong1 = await client.PostAsync(_baseOperationsPath, emptyNameRequest.Serialize());
+        var wrong2 = await client.PostAsync(_baseOperationsPath, wrongBooleanValueConf.Serialize());
+        var wrong3 = await client.PostAsync(_baseOperationsPath, wrongNumericValueConf.Serialize());
+        var wrong4 = await client.PostAsync(_baseOperationsPath, wrongTextValueConf.Serialize());
         
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, wrong1.StatusCode);
@@ -64,14 +66,13 @@ public class PostOperationTest(TestApiFactory factory): BaseDeviceTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
+        var homeId = await PostHome();
+        var deviceId = await PostDevice(homeId);
+        var request = CreateRequest(deviceId);
 
-        var home = await EnsureUserHasHome(forAdmin:false);
-
-        var request = CreateRequest(home);
-        
         // Act
-        var response = await client.PostAsync(_basePath, request.Serialize());
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(_baseOperationsPath, request.Serialize());
         
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -82,25 +83,27 @@ public class PostOperationTest(TestApiFactory factory): BaseDeviceTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
 
-        var home = await EnsureUserHasHome();
+        var brokerId = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(brokerId, homeId);
+        var deviceId = await PostDevice(homeId);
+        var request = CreateRequest(deviceId);
 
-        var request = CreateRequest(home);
-        
         // Act
-        var response = await client.PostAsync(_basePath, request.Serialize());
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(_baseOperationsPath, request.Serialize());
         
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
 
 
-    private PostOperationTestDto CreateRequest(Guid homeId)
+    private static PostOperationRequest CreateRequest(Guid deviceId)
     {
-        return new PostOperationTestDto
+        return new PostOperationRequest
         {
-            HomeId = homeId,
+            DeviceId = deviceId,
             IsJsonMatch = true,
             Name = Guid.NewGuid().ToString().Substring(1, 20),
             OperationType = "BooleanValue",

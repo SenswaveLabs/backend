@@ -2,6 +2,7 @@
 using Senswave.DataSources.Application.Brokers.Models;
 using Senswave.DataSources.Domain.Brokers.Services;
 using Senswave.TestInfrastructure;
+using Senswave.TestInfrastructure.BaseTest;
 using Senswave.TestInfrastructure.Extensions;
 using System.Net;
 using Xunit;
@@ -9,7 +10,7 @@ using Xunit;
 namespace Senswave.DataSources.EndTests.BrokerTests.PatchBroker;
 
 [Collection("Sequential")]
-public class PatchBroker(TestApiFactory factory) : BaseBrokerTest(factory)
+public class PatchBroker(TestApiFactory factory) : BaseFeatureTest(factory)
 {
     private const string _basePath = "api/datasources/brokers";
 
@@ -18,9 +19,7 @@ public class PatchBroker(TestApiFactory factory) : BaseBrokerTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
-        var id = await CreateBroker();
-
+        var connectionService = Factory.Services.GetService<IBrokerConnectionService>();
         var request = new PatchBrokerRequest
         {
             ClientName = "clientName2345",
@@ -31,12 +30,12 @@ public class PatchBroker(TestApiFactory factory) : BaseBrokerTest(factory)
             Url = "url.com"
         }.Serialize();
 
-        var connectionService = Factory.Services.GetService<IBrokerConnectionService>();
-
         // Act
+        var id = await PostBroker();
+
+        await AuthorizeClientAsUser(client);
         var response = await client.PatchAsync($"{_basePath}/{id}", request);
-        var service = connectionService!.GetConnection(Guid.Parse(id));
-        var connection = (BrokerConnection)service.Data;
+        var connection = (BrokerConnection)connectionService!.GetConnection(id).Data;
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -48,8 +47,6 @@ public class PatchBroker(TestApiFactory factory) : BaseBrokerTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        var id = await CreateBroker();
-
         var request = new PatchBrokerRequest
         {
             ClientName = "clientName",
@@ -61,6 +58,7 @@ public class PatchBroker(TestApiFactory factory) : BaseBrokerTest(factory)
         }.Serialize();
 
         // Act
+        var id = await PostBroker();
         var response = await client.PatchAsync($"{_basePath}/{id}", request);
 
         // Assert
@@ -72,9 +70,6 @@ public class PatchBroker(TestApiFactory factory) : BaseBrokerTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
-        var id = await CreateBroker();
-
         var request = new PatchBrokerRequest
         {
             ClientName = "clientName",
@@ -86,6 +81,9 @@ public class PatchBroker(TestApiFactory factory) : BaseBrokerTest(factory)
         }.Serialize();
 
         // Act
+        var id = await PostBroker();
+
+        await AuthorizeClientAsUser(client);
         var response = await client.PatchAsync($"{_basePath}/{id}", request);
 
         // Assert
@@ -97,9 +95,6 @@ public class PatchBroker(TestApiFactory factory) : BaseBrokerTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
-        var id = await CreateBroker();
-
         var request = new PatchBrokerRequest
         {
             ClientName = "clientName",
@@ -111,6 +106,9 @@ public class PatchBroker(TestApiFactory factory) : BaseBrokerTest(factory)
         }.Serialize();
 
         // Act
+        var id = await PostBroker();
+
+        await AuthorizeClientAsUser(client);
         var response = await client.PatchAsync($"{_basePath}/{id}", request);
 
         // Assert
@@ -122,8 +120,6 @@ public class PatchBroker(TestApiFactory factory) : BaseBrokerTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
-        var id = await CreateBroker();
         var request = new PatchBrokerRequest
         {
             ClientName = "clientName",
@@ -135,10 +131,13 @@ public class PatchBroker(TestApiFactory factory) : BaseBrokerTest(factory)
         }.Serialize();
 
         var stealer = Factory.CreateClient();
-        await AuthorizeClientAsUser(stealer);
 
         // Act
+        var id = await PostBroker();
+
+        await AuthorizeClientAsUser(client);
         var response = await client.PatchAsync($"{_basePath}/{id}", request);
+        await AuthorizeClientAsAdmin(stealer);
         var stealerResponse = await stealer.PatchAsync($"{_basePath}/{id}", request);
 
         // Assert
