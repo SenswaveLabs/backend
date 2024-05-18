@@ -47,7 +47,7 @@ public class PutOperationValueHandler(
         var operationProcessed = new PublishMessageRequest()
         {
             DataSourceReferenceId = operation.DataSourceReferenceId,
-            Payload = preparingResult.Data,
+            Payload = preparingResult.Data.ToString()!,
         };
         // Send message to device
         var published = await requestClient.GetResponse<PublishMessageResponse>(operationProcessed, cancellationToken);

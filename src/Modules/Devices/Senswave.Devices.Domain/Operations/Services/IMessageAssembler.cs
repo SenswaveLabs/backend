@@ -5,5 +5,5 @@ namespace Senswave.Devices.Domain.Operations.Services;
 
 public interface IMessageAssembler
 {
-    IResult<string> PrepareMessage(Operation operation, string value);
+    IResult<object> PrepareMessage(Operation operation, string value);
 }

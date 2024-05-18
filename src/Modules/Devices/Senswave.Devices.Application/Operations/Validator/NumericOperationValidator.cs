@@ -30,10 +30,6 @@ public class NumericOperationValidator<T> : PropertyValidator<T, string> where T
             if (!NumericOperationValidator<T>.IsRangedValid(configuration, operation))
                 return false;
 
-            if (operation.IsIntegerType != NumericOperation.IntegerType && 
-                operation.IsIntegerType != NumericOperation.DoubleType)
-                return false;
-
             return true;
         }
         catch (JsonException)
@@ -44,10 +40,10 @@ public class NumericOperationValidator<T> : PropertyValidator<T, string> where T
 
     private static bool IsRangedValid(string configuration, NumericOperation operation)
     {
-        if (operation.HasRangeCheck != NumericOperation.RangedType)
+        if (operation.IsRanged)
             return true;
 
-        if (operation.IsIntegerType == NumericOperation.IntegerType)
+        if (operation.IsIntegerType)
         {
             var intOperation = JsonSerializer.Deserialize<IntegerOperation>(configuration);
 
@@ -60,7 +56,7 @@ public class NumericOperationValidator<T> : PropertyValidator<T, string> where T
             return true;
         }
 
-        if (operation.IsIntegerType == NumericOperation.DoubleType)
+        if (operation.IsIntegerType)
         {
             var doubleOperation = JsonSerializer.Deserialize<DoubleOperation>(configuration);
 

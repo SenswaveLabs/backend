@@ -68,12 +68,20 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
         var subscribtion = new Subscribtion
         {
             Broker = broker,
-            Topic = $"home/all",
+            Topic = $"plantMonitor/air/dht11/1/temperature",
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
         };
 
-        await dsContext.Subscribtions.AddAsync(subscribtion);
+        var subscribtion1 = new Subscribtion
+        {
+            Broker = broker,
+            Topic = $"plantMonitor/air/dht11/1/temperature/unit",
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+        };
+
+        await dsContext.Subscribtions.AddRangeAsync([subscribtion, subscribtion1]);
         await dsContext.SaveChangesAsync();
 
         var device = new Device
@@ -124,7 +132,52 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
             StateOperation = null,
         };
 
-        await devicesContext.Devices.AddRangeAsync([device, device1, device2]);
+        var device3 = new Device
+        {
+            OwnerId = user.Id,
+            HomeReferenceId = home.Id,
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+            Dashboards = [],
+            View = new DeviceView
+            {
+                Name = "Lamp Kitchen",
+                Icon = "bulb-outline",
+            },
+            StateOperation = null,
+        };
+
+        var device4 = new Device
+        {
+            OwnerId = user.Id,
+            HomeReferenceId = home.Id,
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+            Dashboards = [],
+            View = new DeviceView
+            {
+                Name = "LEDS My Room",
+                Icon = "bulb-outline",
+            },
+            StateOperation = null,
+        };
+
+        var device5 = new Device
+        {
+            OwnerId = user.Id,
+            HomeReferenceId = home.Id,
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+            Dashboards = [],
+            View = new DeviceView
+            {
+                Name = "TV 2",
+                Icon = "tv-outline",
+            },
+            StateOperation = null,
+        };
+
+        await devicesContext.Devices.AddRangeAsync([device, device1, device2, device3, device4, device5]);
         await devicesContext.SaveChangesAsync();
 
         var operation = new Operation
@@ -135,9 +188,22 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
 
             DataSourceReferenceId = subscribtion.Id,
             Name = "Seeded Operation",
+            IsJsonMatch = false,
+            OperationType = OperationType.TextValue,
+            OperationConfiguration = "{}",
+        };
+
+        var operation0 = new Operation
+        {
+            Device = device,
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+
+            DataSourceReferenceId = subscribtion1.Id,
+            Name = "Seeded Operation",
             IsJsonMatch = true,
             OperationType = OperationType.TextValue,
-            OperationConfiguration = "{\"jsonFieldName\": [\"value\"]}",
+            OperationConfiguration = "{\"jsonFieldName\": [\"unit\"]}",
         };
 
         var operation1 = new Operation
@@ -149,24 +215,24 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
             DataSourceReferenceId = subscribtion.Id,
             Name = "Seeded Operation",
             IsJsonMatch = true,
-            OperationType = OperationType.TextValue,
-            OperationConfiguration = "{\"jsonFieldName\": [\"value\"]}",
+            OperationType = OperationType.BooleanValue,
+            OperationConfiguration = "{\"jsonFieldName\": [\"value\"],\"treatAsString\": true, \"one\": \"1\", \"offValue\": \"0\"}",
         };
 
         var operation2 = new Operation
         {
-            Device = device2,
+            Device = device1,
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
 
             DataSourceReferenceId = subscribtion.Id,
             Name = "Seeded Operation",
             IsJsonMatch = true,
-            OperationType = OperationType.TextValue,
-            OperationConfiguration = "{\"jsonFieldName\": [\"value\"]}",
+            OperationType = OperationType.NumberValue,
+            OperationConfiguration = "{\"jsonFieldName\": [\"value\", \"value\"], \"numericType\": true, \"numericTypeCheck\": true , \"minNumericValue\": \"0\", \"maxNumericValue\": \"100\"}",
         };
 
-        await devicesContext.Operations.AddRangeAsync([operation, operation1, operation2]);
+        await devicesContext.Operations.AddRangeAsync([operation, operation0, operation1, operation2]);
         await devicesContext.SaveChangesAsync();
 
         var dashboard = new Dashboard
@@ -178,7 +244,7 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
             Bar = new DashboardBar
             {
                 Icon = "eye-outline",
-                Name = "Seed Dashboard",
+                Name = "Data",
             },
             Widgets = [],
             Layout = new DashboardLayout
@@ -188,7 +254,26 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
             },
         };
 
-        await devicesContext.Dashboards.AddAsync(dashboard);
+        var dashboard1 = new Dashboard
+        {
+            OwnerId = user.Id,
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+            Device = device,
+            Bar = new DashboardBar
+            {
+                Icon = "hardware-chip-outline",
+                Name = "Hardware",
+            },
+            Widgets = [],
+            Layout = new DashboardLayout
+            {
+                Columns = 4,
+                Rows = 10,
+            },
+        };
+
+        await devicesContext.Dashboards.AddRangeAsync([dashboard, dashboard1]);
         await devicesContext.SaveChangesAsync();
 
         var widgets = new List<Widget>
@@ -198,12 +283,12 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
                 Dashboard = dashboard,
                 CreatedAtUtc = DateTime.UtcNow,
                 UpdatedAtUtc = DateTime.UtcNow,
-                Operation = operation,
+                Operation = operation1,
                 WidgetEnabled = true,
                 Layout = new WidgetLayout
                 {
                     Icon = "american-football-outline",
-                    Name = "Seed Widget",
+                    Name = "Farenheit",
                 },
                 Position = new WidgetPosition
                 {
@@ -213,7 +298,29 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
                     Y = 0,
                 },
                 Type = WidgetType.Button,
-                WidgetConfiguration = "{\"buttonPayload\": \"value\"}",
+                WidgetConfiguration = "{\"buttonPayload\": \"F\"}",
+            },
+            new()
+            {
+                Dashboard = dashboard,
+                CreatedAtUtc = DateTime.UtcNow,
+                UpdatedAtUtc = DateTime.UtcNow,
+                Operation = operation1,
+                WidgetEnabled = true,
+                Layout = new WidgetLayout
+                {
+                    Icon = "american-football-outline",
+                    Name = "Farenheit",
+                },
+                Position = new WidgetPosition
+                {
+                    Height = 1,
+                    Width = 2,
+                    X = 0,
+                    Y = 0,
+                },
+                Type = WidgetType.RadioButton,
+                WidgetConfiguration = "{\"options\": [{\"optionName\":\"Farenheit\",\"icon\":\"thermometer-outline\",\"value\":\"F\"}, {\"optionName\":\"Celcius\",\"icon\":\"thermometer-outline\",\"value\":\"C\"}, {\"optionName\":\"Kelwin\",\"icon\":\"thermometer-outline\",\"value\":\"K\"}]}",
             },
             new() 
             {
@@ -225,7 +332,7 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
                 Layout = new WidgetLayout
                 {
                     Icon = "baseball-outline",
-                    Name = "Seed Widget",
+                    Name = "Not working",
                 },
                 Position = new WidgetPosition
                 {
@@ -234,8 +341,8 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
                     X = 0,
                     Y = 0,
                 },
-                Type = WidgetType.Switch,
-                WidgetConfiguration = "{\"switchOnPayload\": \"on\", \"switchOffPayload\": \"off\"}",
+                Type = WidgetType.ValueDisplay,
+                WidgetConfiguration = "{\"DefaultDisplay\": \"No Value\"}",
             },
         };
 

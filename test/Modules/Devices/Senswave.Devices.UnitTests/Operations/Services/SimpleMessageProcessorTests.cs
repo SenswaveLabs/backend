@@ -16,7 +16,39 @@ public class SimpleMessageProcessorTests
         var operation = new Operation()
         {
             Id = Guid.NewGuid(),
-            OperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"onValue\": \"1\", \"offValue\": \"0\"}",
+            OperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"treatAsString\": false}",
+            OperationType = OperationType.BooleanValue,
+            IsJsonMatch = true,
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+        };
+
+        var logger = Mock.Of<ILogger<SimpleMessageProcessor>>()!;
+        var processor = new SimpleMessageProcessor(logger);
+
+        //Act
+
+        var value1 = processor.ProcessMessage(operation, "{\"value\": false, \"Value\": \"off\"}");
+        var value2 = processor.ProcessMessage(operation, "{\"value\": true, \"Value\": \"off\"}");
+        var value3 = processor.ProcessMessage(operation, "{\"value\": xd, \"Value\": \"off\"}");
+
+        //Assert
+        Assert.True(value1.IsSuccess);
+        Assert.Equal("off", value1.Data);
+        Assert.True(value2.IsSuccess);
+        Assert.Equal("on", value2.Data);
+        Assert.False(value3.IsSuccess);
+    }
+
+    [Fact]
+    public void JsonBooleanMessageProcessedTexted()
+    {
+        //Arrange
+
+        var operation = new Operation()
+        {
+            Id = Guid.NewGuid(),
+            OperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"treatAsString\": true, \"onValue\": \"1\", \"offValue\": \"0\"}",
             OperationType = OperationType.BooleanValue,
             IsJsonMatch = true,
             CreatedAtUtc = DateTime.UtcNow,
@@ -78,7 +110,7 @@ public class SimpleMessageProcessorTests
         var operation = new Operation()
         {
             Id = Guid.NewGuid(),
-            OperationConfiguration = "{\"jsonFieldName\": [\"value\", \"value\"], \"type\": \"int\", \"numericTypeCheck\": \"ranged\" , \"minNumericValue\": \"0\", \"maxNumericValue\": \"100\"}",
+            OperationConfiguration = "{\"jsonFieldName\": [\"value\", \"value\"], \"numericType\": true, \"numericTypeCheck\": true , \"minNumericValue\": \"0\", \"maxNumericValue\": \"100\"}",
             OperationType = OperationType.NumberValue,
             IsJsonMatch = true,
             CreatedAtUtc = DateTime.UtcNow,
@@ -89,9 +121,9 @@ public class SimpleMessageProcessorTests
         var processor = new SimpleMessageProcessor(logger);
 
         //Act
-        var value1 = processor.ProcessMessage(operation, "{\"value\": {\"value\": \"100\"}}");
-        var value2 = processor.ProcessMessage(operation, "{\"value\": {\"value\": \"105\"}}");
-        var value3 = processor.ProcessMessage(operation, "{\"value\": {\"value\": \"0\"}}");
+        var value1 = processor.ProcessMessage(operation, "{\"value\": {\"value\": 100}}");
+        var value2 = processor.ProcessMessage(operation, "{\"value\": {\"value\": 105}}");
+        var value3 = processor.ProcessMessage(operation, "{\"value\": {\"value\": 0}}");
         var value4 = processor.ProcessMessage(operation, "{\"value\": {\"value\": \"-1\"}}");
 
         //Assert
@@ -113,7 +145,40 @@ public class SimpleMessageProcessorTests
         var operation = new Operation()
         {
             Id = Guid.NewGuid(),
-            OperationConfiguration = "{\"onValue\": \"1\", \"offValue\": \"0\"}",
+            OperationConfiguration = "{\"treatAsString\": false}",
+            OperationType = OperationType.BooleanValue,
+            IsJsonMatch = false,
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+        };
+
+        var logger = Mock.Of<ILogger<SimpleMessageProcessor>>()!;
+        var processor = new SimpleMessageProcessor(logger);
+
+        //Act
+
+        var value1 = processor.ProcessMessage(operation, "false");
+        var value2 = processor.ProcessMessage(operation, "true");
+        var value3 = processor.ProcessMessage(operation, "xd");
+
+        //Assert
+        Assert.True(value1.IsSuccess);
+        Assert.Equal("off", value1.Data);
+        Assert.True(value2.IsSuccess);
+        Assert.Equal("on", value2.Data);
+        Assert.False(value3.IsSuccess);
+    }
+
+
+    [Fact]
+    public void BooleanMessageProcessedTexted()
+    {
+        //Arrange
+
+        var operation = new Operation()
+        {
+            Id = Guid.NewGuid(),
+            OperationConfiguration = "{\"treatAsString\": true, \"onValue\": \"1\", \"offValue\": \"0\"}",
             OperationType = OperationType.BooleanValue,
             IsJsonMatch = false,
             CreatedAtUtc = DateTime.UtcNow,
@@ -175,7 +240,7 @@ public class SimpleMessageProcessorTests
         var operation = new Operation()
         {
             Id = Guid.NewGuid(),
-            OperationConfiguration = "{\"type\": \"int\", \"numericTypeCheck\": \"ranged\" , \"minNumericValue\": \"0\", \"maxNumericValue\": \"100\"}",
+            OperationConfiguration = "{\"numericType\": true, \"numericTypeCheck\": true , \"minNumericValue\": 0, \"maxNumericValue\": 100}",
             OperationType = OperationType.NumberValue,
             IsJsonMatch = false,
             CreatedAtUtc = DateTime.UtcNow,

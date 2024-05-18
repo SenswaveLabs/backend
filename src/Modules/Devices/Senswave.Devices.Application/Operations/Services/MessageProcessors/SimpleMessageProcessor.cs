@@ -4,6 +4,7 @@ using Senswave.Devices.Domain.Enums;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Exceptions.Interpreter;
 using Senswave.Devices.Domain.Operations.Models;
+using Senswave.Devices.Domain.Operations.Models.Numeric;
 using Senswave.Devices.Domain.Operations.Services;
 
 namespace Senswave.Devices.Application.Operations.Services.MessageProcessors;
@@ -35,6 +36,11 @@ public class SimpleMessageProcessor(ILogger<SimpleMessageProcessor> logger) : IM
             logger.LogError("Failed to interprete operation {operation}: {message}", operation, ex.Message);
             return Result<string>.Failure([]);
         }
+        catch (FormatException ex)
+        {
+            logger.LogError("Failed to interprete boolean operation {operation}: {message}", operation, ex.Message);
+            return Result<string>.Failure([]);
+        }
     }
 
     private string ReadJsonValue(Guid operation, JObject configuration, string payload)
@@ -43,7 +49,7 @@ public class SimpleMessageProcessor(ILogger<SimpleMessageProcessor> logger) : IM
         {
             var jsonPayload = JObject.Parse(payload);
 
-            var fields = configuration.GetValue("jsonFieldName")!.ToObject<string[]>()!;
+            var fields = configuration.GetValue(JsonOperation.JsonNamesArrayName)!.ToObject<string[]>()!;
             var last = fields[^1];
             fields = fields[..^1];
 
@@ -72,9 +78,11 @@ public class SimpleMessageProcessor(ILogger<SimpleMessageProcessor> logger) : IM
 
     private static string ProcessNumericValue(JObject configuration, string value)
     {
-        var type = configuration["type"];
+        var type = configuration
+            .GetValue(NumericOperation.TypeFieldName)!
+            .ToObject<bool>();
 
-        if (type!.Value<string>() == "int")
+        if (type)
             return ProcessInt(configuration, value);
 
         return ProcessDouble(configuration, value);
@@ -87,19 +95,20 @@ public class SimpleMessageProcessor(ILogger<SimpleMessageProcessor> logger) : IM
         if (!isIntNumber)
             throw new InvalidCastException("Received value is not number.");
 
-        var isRanged = configuration.GetValue("numericTypeCheck")!.ToString();
+        var isRanged = configuration
+            .GetValue(NumericOperation.RangedFieldName)!
+            .ToObject<bool>();
 
-        if (isRanged != "ranged")
+        if (!isRanged)
             return value;
 
-        var minValue = configuration.GetValue("minNumericValue")!.ToString();
-        var maxValue = configuration.GetValue("maxNumericValue")!.ToString();
+        var min = configuration
+            .GetValue(IntegerOperation.MinimalValueName)!
+            .ToObject<int>();
 
-        var minReaded = int.TryParse(minValue, out var min);
-        var maxReaded = int.TryParse(maxValue, out var max);
-
-        if (!maxReaded || !minReaded)
-            throw new InvalidCastException("Min or MaX value is not number.");
+        var max = configuration
+            .GetValue(IntegerOperation.MaximalValueName)!
+            .ToObject<int>();
 
         currentValue = Math.Min(Math.Max(min, currentValue), max);
 
@@ -113,19 +122,20 @@ public class SimpleMessageProcessor(ILogger<SimpleMessageProcessor> logger) : IM
         if (!isNumber)
             throw new InvalidCastException("Received value is not number.");
 
-        var isDoubleRanged = configuration.GetValue("numericTypeCheck")!.ToString();
+        var isDoubleRanged = configuration
+            .GetValue(NumericOperation.RangedFieldName)!
+            .ToObject<bool>();
 
-        if (isDoubleRanged != "ranged")
+        if (!isDoubleRanged)
             return value;
 
-        var minValue = configuration.GetValue("minNumericValue")!.ToString();
-        var maxValue = configuration.GetValue("maxNumericValue")!.ToString();
+        var min = configuration
+            .GetValue(DoubleOperation.MinimalValueName)!
+            .ToObject<double>();
 
-        var minReaded = double.TryParse(minValue, out var min);
-        var maxReaded = double.TryParse(maxValue, out var max);
-
-        if (!maxReaded || !minReaded)
-            throw new InvalidCastException("Min or MaX value is not number.");
+        var max = configuration
+            .GetValue(DoubleOperation.MaximalValueName)!
+            .ToObject<double>();
 
         currentValue = Math.Min(Math.Max(min, currentValue), max);
 
@@ -134,12 +144,23 @@ public class SimpleMessageProcessor(ILogger<SimpleMessageProcessor> logger) : IM
 
     private static string ProcessBooleanValue(JObject configuration, string value)
     {
-        var onValue = configuration.GetValue(BooleanOperation.FieldOnName)!.ToString();
+        var treatAsString = configuration
+            .GetValue(BooleanOperation.TreatAsString)!
+            .ToObject<bool>();
+
+        if (!treatAsString)
+        {
+           return bool.Parse(value) ? "on" : "off";
+        }
+
+        var onValue = configuration
+            .GetValue(BooleanOperation.FieldOnName)!
+            .ToObject<string>();
 
         if (onValue == value)
             return "on";
 
-        var offValue = configuration.GetValue(BooleanOperation.FieldOffName)!.ToString();
+        var offValue = configuration.GetValue(BooleanOperation.FieldOffName)!.ToObject<string>();
 
         if (offValue == value)
             return "off";

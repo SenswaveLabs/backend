@@ -26,6 +26,9 @@ internal class BooleanOperationValidator<T> : PropertyValidator<T, string> where
             if (!ValidatorExtensions.IsJsonNameValid(context.InstanceToValidate.IsJsonMatch, operation.JsonNames))
                 return false;
 
+            if (!operation.ShouldTreatAsString)
+                return true;
+
             if (!ValidatorExtensions.IsValueValid(operation.OnValue))
                 return false;
 

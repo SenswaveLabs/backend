@@ -38,7 +38,7 @@ public class PostOperationTest(TestApiFactory factory) : BaseFeatureTest(factory
         var wrongBooleanValueConf = CreateRequest(deviceId);
         wrongBooleanValueConf.OperationType = "BooleanValue";
         wrongBooleanValueConf.OperationConfiguration =
-            "{\"jsonFieldName\": [\"value\"], \"one\": \"1\", \"offValue\": \"0\"}";
+            "{\"jsonFieldName\": [\"value\"],\"treatAsString\": true, \"one\": \"1\", \"offValue\": \"0\"}";
 
         var wrongNumericValueConf = CreateRequest(deviceId);
         wrongNumericValueConf.OperationType = "NumberValue";
@@ -107,7 +107,7 @@ public class PostOperationTest(TestApiFactory factory) : BaseFeatureTest(factory
             IsJsonMatch = true,
             Name = Guid.NewGuid().ToString().Substring(1, 20),
             OperationType = "BooleanValue",
-            OperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"onValue\": \"1\", \"offValue\": \"0\"}",
+            OperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"treatAsString\": true, \"onValue\": \"1\", \"offValue\": \"0\"}",
             Topic = "home/example-topic"
         };
     }
