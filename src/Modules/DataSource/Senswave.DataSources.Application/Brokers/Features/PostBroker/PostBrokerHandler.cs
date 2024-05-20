@@ -9,15 +9,20 @@ public class PostBrokerConnectionHandler(IBrokerRepository repository, IBrokerCo
 {
     public async Task<IResult<Broker>> Handle(PostBrokerCommand request, CancellationToken cancellationToken)
     {
-        var nameExists = await repository.BrokerNameAlreadyInUser(request.Name, request.UserId, cancellationToken);
+        var nameExists = await repository.BrokerNameUsedByUser(request.Name, request.UserId, cancellationToken);
 
         if (nameExists)
             return Result<Broker>.Failure([PostBrokerErrors.NameAlreadyUsed]);
 
-        var brokerExists = await repository.SimilarBrokerExistsForUser(request.UserId, request.Url, request.Port, cancellationToken);
+        var brokerExists = await repository.BrokerExistsForUser(request.UserId, request.Url, request.Port, cancellationToken);
 
         if (brokerExists)
             return Result<Broker>.Failure([PostBrokerErrors.BrokerAlreadyUsed]);
+
+        var clientNameUsedForBroker = await repository.IsClientNameUsedForBroker(request.ClientName, request.Url, request.Port, cancellationToken);
+
+        if (clientNameUsedForBroker)
+            return Result<Broker>.Failure([PostBrokerErrors.ClientNameInUser]);
 
         var broker = new Broker
         {

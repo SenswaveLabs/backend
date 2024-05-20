@@ -18,11 +18,11 @@ internal class BrokerRepository(DataSourceContext context) : IBrokerRepository
         return context.SaveChangesAsync(cancellationToken);
     }
 
-    public Task<bool> SimilarBrokerExistsForUser(Guid userId, string url, int port, CancellationToken cancellationToken)
+    public Task<bool> BrokerExistsForUser(Guid userId, string url, int port, CancellationToken cancellationToken)
         => context.Brokers
         .AnyAsync(x => x.BrokerInfo.Url == url && x.BrokerInfo.Port == port && x.OwnerId == userId, cancellationToken);
 
-    public Task<bool> BrokerNameAlreadyInUser(string name, Guid userId, CancellationToken cancellationToken)
+    public Task<bool> BrokerNameUsedByUser(string name, Guid userId, CancellationToken cancellationToken)
         => context.Brokers
         .AnyAsync(x => x.Name == name && x.OwnerId == userId, cancellationToken);
 
@@ -47,7 +47,11 @@ internal class BrokerRepository(DataSourceContext context) : IBrokerRepository
         return context.SaveChangesAsync(cancellationToken);
     }
 
-    public Task<int> SaveChangesAsync(CancellationToken cancellationToken) 
+    public Task<int> SaveChangesAsync(CancellationToken cancellationToken)
         => context
         .SaveChangesAsync(cancellationToken);
+
+    public Task<bool> IsClientNameUsedForBroker(string clientName, string url, int port, CancellationToken cancellationToken) 
+        => context.Brokers
+            .AnyAsync(x => x.BrokerInfo.ClientName == clientName && x.BrokerInfo.Url == url && x.BrokerInfo.Port == port, cancellationToken);
 }

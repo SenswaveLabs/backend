@@ -3,8 +3,10 @@ using Senswave.DataSources.Application.Brokers.Models;
 using Senswave.DataSources.Domain.Brokers.Services;
 using Senswave.TestInfrastructure;
 using Senswave.TestInfrastructure.BaseTest;
+using Senswave.TestInfrastructure.BaseTest.Models;
 using Senswave.TestInfrastructure.Extensions;
 using System.Net;
+using System.Text.Json;
 using Xunit;
 
 namespace Senswave.DataSources.EndTests.BrokerTests.PatchBroker;
@@ -143,5 +145,43 @@ public class PatchBroker(TestApiFactory factory) : BaseFeatureTest(factory)
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, stealerResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task UsersCannotCreateBrokersWithSameClientName()
+    {
+        // Arrange
+        var client = Factory.CreateClient();
+        var request = new PostBrokerRequest()
+        {
+            Name = "Seed 231",
+            Description = "Seed 3123",
+            Username = "Seed",
+            Password = "Seed123!",
+            Url = "da9cFGHDF8.s1.eu.hivemq.cloud",
+            ClientName = "clientName",
+            Port = 31777,
+            Protocol = "tls"
+        };
+        var patchRequest = new PatchBrokerRequest
+        {
+            ClientName = "clientName"
+        }.Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var userReponse = await client.PostAsync(_basePath, request.Serialize());
+
+        await AuthorizeClientAsAdmin(client);
+        request.ClientName = Guid.NewGuid().ToString()[..29];
+        var adminResponse = await client.PostAsync(_basePath, request.Serialize());
+        var stringResponse = await adminResponse.Content.ReadAsStringAsync();
+        var idResponse = JsonSerializer.Deserialize<IdResponse>(stringResponse);
+        var failResponse = await client.PatchAsync($"{_basePath}/{idResponse!.Id}", patchRequest);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, userReponse.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, adminResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, failResponse.StatusCode);
     }
 }

@@ -146,4 +146,33 @@ public class PostBroker(TestApiFactory factory) : BaseFeatureTest(factory)
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
+
+    [Fact]
+    public async Task UsersCannotCreateBrokersWithSameClientName()
+    {
+        // Arrange
+        var client = Factory.CreateClient();
+        var request = new PostBrokerRequest()
+        {
+            Name = "Seed Connection 231",
+            Description = "Seed Connection 3123",
+            Username = "Seed",
+            Password = "Seed123!",
+            Url = "da9c8.s1.eu.hivemq.cloud",
+            ClientName = Guid.NewGuid().ToString()[..29],
+            Port = 2137,
+            Protocol = "tls"
+        }.Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(_basePath, request);
+
+        await AuthorizeClientAsAdmin(client);
+        var failResponse = await client.PostAsync(_basePath, request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, failResponse.StatusCode);
+    }
 }

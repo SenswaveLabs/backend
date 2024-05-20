@@ -94,6 +94,7 @@ public class BrokerController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 409)]
     public async Task<IResult> PatchBrokerCredentials([FromRoute] string brokerId, PatchBrokerDto dto)
     {
         var query = new PatchBrokerCommand
