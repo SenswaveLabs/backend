@@ -57,7 +57,7 @@ public class PostBroker(TestApiFactory factory) : BaseFeatureTest(factory)
             Url = "&*((x@#!$@!#%@#5",
             ClientName = "Seed Connection",
             Port = 1883,
-            Protocol = "tls"
+            ProtocolVersion = "MqttV5"
 
         }.Serialize();
 
@@ -83,7 +83,7 @@ public class PostBroker(TestApiFactory factory) : BaseFeatureTest(factory)
             Url = "da9c85bf397c4910b03ad4656cf8cd67.s1.eu.hivemq.cloud",
             ClientName = "Seed Connection",
             Port = 1883,
-            Protocol = "tls"
+            ProtocolVersion = "MqttV5"
         }.Serialize();
 
         // Act
@@ -109,7 +109,7 @@ public class PostBroker(TestApiFactory factory) : BaseFeatureTest(factory)
             Url = "ancd",
             ClientName = "Seed Connection",
             Port = 1883,
-            Protocol = "tls"
+            ProtocolVersion = "MqttV5"
         }.Serialize();
 
         // Act
@@ -136,7 +136,7 @@ public class PostBroker(TestApiFactory factory) : BaseFeatureTest(factory)
             Url = "testtest",
             ClientName = "Seed Connection",
             Port = 1883,
-            Protocol = "tls"
+            ProtocolVersion = "MqttV311"
         }.Serialize();
 
         // Act
@@ -161,7 +161,7 @@ public class PostBroker(TestApiFactory factory) : BaseFeatureTest(factory)
             Url = "da9c8.s1.eu.hivemq.cloud",
             ClientName = Guid.NewGuid().ToString()[..29],
             Port = 2137,
-            Protocol = "tls"
+            ProtocolVersion = "MqttV310"
         }.Serialize();
 
         // Act

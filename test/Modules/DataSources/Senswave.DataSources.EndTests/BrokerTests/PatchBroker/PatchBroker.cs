@@ -161,7 +161,7 @@ public class PatchBroker(TestApiFactory factory) : BaseFeatureTest(factory)
             Url = "da9cFGHDF8.s1.eu.hivemq.cloud",
             ClientName = "clientName",
             Port = 31777,
-            Protocol = "tls"
+            ProtocolVersion = "MqttV5"
         };
         var patchRequest = new PatchBrokerRequest
         {

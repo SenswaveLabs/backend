@@ -11,5 +11,5 @@ public record PostBrokerDto
     public string Url { get; set; } = string.Empty;
     public string ClientName { get; set; } = string.Empty;
     public int Port { get; set; }
-    public string Protocol { get; set; } = string.Empty;
+    public string ProtocolVersion { get; set; } = string.Empty;
 }

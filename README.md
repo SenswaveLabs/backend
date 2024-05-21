@@ -46,6 +46,8 @@ Organized with clarity in mind, the solution is neatly divided into two primary 
 
 In all cases swager should be available at: ```http://localhost:8080/swagger/index.html```
 
+Remember to create ```.env``` file for ```docker-compose```.
+
 #### Windows
 
 Run: ```docker compose up -d```

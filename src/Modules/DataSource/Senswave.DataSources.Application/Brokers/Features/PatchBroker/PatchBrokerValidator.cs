@@ -31,11 +31,5 @@ public class PatchBrokerValidator : AbstractValidator<PatchBrokerCommand>
 
         RuleFor(x => x.Port)
             .GreaterThanOrEqualTo(0);
-
-        RuleFor(x => x.Protocol)
-            .Empty()
-            .When(x => string.IsNullOrWhiteSpace(x.Protocol))
-            .Length(1, 10)
-            .When(x => !string.IsNullOrWhiteSpace(x.Protocol));
     }
 }

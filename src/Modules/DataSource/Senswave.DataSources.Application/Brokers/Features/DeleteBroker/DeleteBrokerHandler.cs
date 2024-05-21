@@ -1,6 +1,5 @@
 ﻿using Senswave.DataSources.Domain.Brokers.Services;
 using Senswave.DataSources.Domain.Brokers.Repositories;
-using MediatR;
 using MassTransit;
 using Senswave.Integration.Homes.BrokerUsedInHome;
 

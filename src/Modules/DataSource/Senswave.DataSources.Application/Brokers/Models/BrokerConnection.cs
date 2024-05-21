@@ -1,12 +1,11 @@
 ﻿using MediatR;
-using Microsoft.Extensions.Logging;
 using MQTTnet;
 using MQTTnet.Client;
 using MQTTnet.Extensions.ManagedClient;
-using MQTTnet.Formatter;
 using MQTTnet.Server;
 using Senswave.DataSources.Application.Brokers.Events;
-using Senswave.DataSources.Domain.Brokers.Entities;
+using Senswave.DataSources.Application.Brokers.Extensions;
+using Senswave.DataSources.Domain.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Models;
 using Senswave.DataSources.Domain.Brokers.ValueObjects;
 using System.Text;
@@ -20,31 +19,37 @@ public class BrokerConnection(Guid id, IMediator mediator, IManagedMqttClient mq
     public bool IsWorking { get; private set; }
 
     private readonly Dictionary<Guid, string> _subscribtions = [];
+    private readonly Dictionary<string, DateTime> _lastReceived = [];
     private readonly Guid _id = id;
 
     public async Task Start(BrokerInfo info, BrokerCredentials credentials)
     {
+        if (info.ProtocolVersion == BrokerProtocolVersion.None)
+        {
+            logger.LogInformation("Invalid protocol type for broker {clientName} {url} {port}", info.ClientName, info.Url, info.Port);
+            return;
+        }
+
         var mqttOptionsBuilder = new MqttClientOptionsBuilder()
             .WithClientId(info.ClientName)
             .WithTcpServer(info.Url, info.Port)
-            .WithCredentials(credentials.Username, credentials.Password)
-            .WithProtocolVersion(MqttProtocolVersion.V500)
-            .WithMaximumPacketSize(1 * 1024)
-            .WithReceiveMaximum(1000)
-            .WithKeepAlivePeriod(TimeSpan.FromSeconds(30))
-            .WithCleanSession();
+            .WithProtocolVersion(info.ProtocolVersion.ToMqttProtocolVersion())
+            .WithKeepAlivePeriod(TimeSpan.FromSeconds(60));
 
-        //TODO: Add protocol version
-
-        if (info.Protocol == "tls")
+        if (info.ProtocolVersion == BrokerProtocolVersion.MqttV5)
         {
-            var tlsOptions = new MqttClientTlsOptions
-            {
-                UseTls = true
-            };
-
-            mqttOptionsBuilder.WithTlsOptions(tlsOptions);
+            mqttOptionsBuilder
+                .WithCleanStart()
+                .WithMaximumPacketSize(2 * 1024);
         }
+        else
+        {
+            mqttOptionsBuilder
+                .WithCleanSession();
+        }
+
+        mqttOptionsBuilder.WithTlsOptions(new MqttClientTlsOptions { UseTls = true });
+        mqttOptionsBuilder.WithCredentials(credentials.Username, credentials.Password);
 
         var mqttOptions = mqttOptionsBuilder.Build();
 
@@ -138,6 +143,22 @@ public class BrokerConnection(Guid id, IMediator mediator, IManagedMqttClient mq
             return;
         }
 
+        if (args.ApplicationMessage.PayloadSegment.Count > 2 * 1024)
+        {
+            logger.LogWarning("Message on topic {topic} ignored due to payload size.", args.ApplicationMessage.Topic);
+            return;
+        }
+
+        if (_lastReceived.TryGetValue(args.ApplicationMessage.Topic, out var lastReceived))
+        {
+
+            if (DateTime.UtcNow - lastReceived < TimeSpan.FromSeconds(1))
+            {
+                logger.LogWarning("Message on topic {topic} ignored due to timespan.", args.ApplicationMessage.Topic);
+                return;
+            }
+        }
+
         logger.LogInformation("Message received for subscribtion {control} on topic {topic}", subscribtion.Key, args.ApplicationMessage.Topic);
 
         var payload = Encoding.UTF8.GetString(args.ApplicationMessage.PayloadSegment);
@@ -146,6 +167,7 @@ public class BrokerConnection(Guid id, IMediator mediator, IManagedMqttClient mq
 
         await mediator.Publish(message, default);
     }
+
     private Task Connected(MqttClientConnectedEventArgs args)
     {
         IsWorking = true;
@@ -153,11 +175,18 @@ public class BrokerConnection(Guid id, IMediator mediator, IManagedMqttClient mq
         return Task.CompletedTask;
     }
 
-    private Task Disconnected(MqttClientDisconnectedEventArgs arg)
+    private async Task Disconnected(MqttClientDisconnectedEventArgs arg)
     {
         IsWorking = false;
-        logger.LogWarning("Connection with id {brokerId} lost: {arg}", _id, arg);
-        return Task.CompletedTask;
+
+        logger.LogWarning("Connection with id {brokerId} lost: {arg}", _id, arg.Reason);
+
+        if (arg.Reason == MqttClientDisconnectReason.SessionTakenOver)
+        {
+            logger.LogError("Connection {id} was taken over by another client.", _id);
+        }
+
+        await mqttClient.StopAsync();
     }
 
     #endregion

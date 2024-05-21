@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Senswave.DataSources.Domain.Brokers.Entities;
+using Senswave.DataSources.Domain.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.ValueObjects;
 using Senswave.DataSources.Infrastructure;
 using Senswave.Users.Domain.Entity;
@@ -29,7 +30,7 @@ public class DataSourcesSeed(UserManager<User> userManager,
             Url = "da9c85bf397c4910b03ad4656cf8cd67.s1.eu.hivemq.cloud",
             Port = 8883,
             ClientName = Guid.NewGuid().ToString(),
-            Protocol = "tls",
+            ProtocolVersion = BrokerProtocolVersion.MqttV5,
         }
     };
 

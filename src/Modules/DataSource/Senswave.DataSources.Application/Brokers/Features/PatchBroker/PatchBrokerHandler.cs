@@ -1,4 +1,5 @@
 ﻿using Senswave.DataSources.Domain.Brokers.Entities;
+using Senswave.DataSources.Domain.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.Services;
 
@@ -65,10 +66,10 @@ public class PatchBrokerHandler(IBrokerConnectionService brokerConnectionService
             broker.BrokerInfo.ClientName = request.ClientName;
         }
 
-        if (!string.IsNullOrEmpty(request.Protocol))
+        if (request.ProtocolVersion != BrokerProtocolVersion.None)
         {
             serviceUpdateRequired = true;
-            broker.BrokerInfo.Protocol = request.Protocol;
+            broker.BrokerInfo.ProtocolVersion = request.ProtocolVersion;
         }
 
         if (request.Port > 0)

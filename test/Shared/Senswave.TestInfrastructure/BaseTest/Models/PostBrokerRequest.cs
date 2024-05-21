@@ -18,6 +18,6 @@ public class PostBrokerRequest
     public string ClientName { get; set; } = string.Empty;
     [JsonPropertyName("port")]
     public short Port { get; set; }
-    [JsonPropertyName("Protocol")]
-    public string Protocol { get; set; } = string.Empty;
+    [JsonPropertyName("protocolVersion")]
+    public string ProtocolVersion { get; set; } = string.Empty;
 }

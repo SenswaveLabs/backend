@@ -56,7 +56,6 @@ public class BaseFeatureTest(TestApiFactory factory) : IClassFixture<TestApiFact
         var response = await client.PostAsJsonAsync("/api/auth/login", loginRequest);
 
         //Assert
-
         var responseContent = await response.Content.ReadAsStringAsync();
         Assert.True(response.IsSuccessStatusCode);
         var token = JsonSerializer.Deserialize<AuthResponse>(responseContent) ?? new();
@@ -83,7 +82,7 @@ public class BaseFeatureTest(TestApiFactory factory) : IClassFixture<TestApiFact
             Url=placeholder,
             ClientName="Seed Connection",
             Port= (short)random.Next(5000, 10000),
-            Protocol="tls"
+            ProtocolVersion="MqttV5"
         }.Serialize();
 
         //Act

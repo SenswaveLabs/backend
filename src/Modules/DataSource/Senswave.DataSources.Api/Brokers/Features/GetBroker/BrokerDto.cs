@@ -7,7 +7,7 @@ public class BrokerDto
     public string Description { get; init; }
 
     public string Url { get; init; }
-    public string Protocol { get; init; }
+    public string ProtocolVersion { get; init; }
     public string ClientName { get; init; }
     public int Port { get; init; }
 

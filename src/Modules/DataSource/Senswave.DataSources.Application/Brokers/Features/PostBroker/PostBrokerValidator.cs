@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using Senswave.DataSources.Domain.Brokers.Enums;
 
 namespace Senswave.DataSources.Application.Brokers.Features.PostBroker;
 
@@ -25,9 +26,8 @@ public class PostBrokerValidator : AbstractValidator<PostBrokerCommand>
         RuleFor(x => x.Port)
             .GreaterThan(0);
 
-        RuleFor(x => x.Protocol)
-            .NotEmpty()
-            .Length(1, 10);
+        RuleFor(x => x.ProtocolVersion)
+            .Must(x => x != BrokerProtocolVersion.None);
 
         RuleFor(x => x.Username)
             .NotEmpty()

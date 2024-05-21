@@ -1,5 +1,6 @@
 ﻿using Senswave.Abstractions.Commands;
 using Senswave.DataSources.Domain.Brokers.Entities;
+using Senswave.DataSources.Domain.Brokers.Enums;
 
 namespace Senswave.DataSources.Application.Brokers.Features.PostBroker;
 
@@ -15,5 +16,5 @@ public class PostBrokerCommand : ICommand<Broker>
     public string Url { get; set; } = string.Empty;
     public string ClientName { get; set; } = string.Empty;
     public int Port { get; set; }
-    public string Protocol { get; set; } = string.Empty;
+    public BrokerProtocolVersion ProtocolVersion { get; set; }
 }

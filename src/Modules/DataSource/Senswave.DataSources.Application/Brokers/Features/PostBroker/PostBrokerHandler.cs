@@ -40,7 +40,7 @@ public class PostBrokerConnectionHandler(IBrokerRepository repository, IBrokerCo
                 Url = request.Url,
                 ClientName = request.ClientName,
                 Port = request.Port,
-                Protocol = request.Protocol
+                ProtocolVersion = request.ProtocolVersion
             },
 
             CreatedAtUtc = DateTime.UtcNow,

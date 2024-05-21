@@ -8,7 +8,6 @@ using Senswave.DataSources.Api.Brokers.Features.PutCredentials;
 using Senswave.DataSources.Application.Brokers.Features.DeleteBroker;
 using Senswave.DataSources.Application.Brokers.Features.GetBroker;
 using Senswave.DataSources.Application.Brokers.Features.GetBrokers;
-using Senswave.DataSources.Application.Brokers.Features.PatchBroker;
 using Senswave.DataSources.Application.Brokers.Features.PutBrokerCredentials;
 using Senswave.Infrastructure.Extensions;
 
@@ -95,21 +94,11 @@ public class BrokerController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 409)]
-    public async Task<IResult> PatchBrokerCredentials([FromRoute] string brokerId, PatchBrokerDto dto)
+    public async Task<IResult> PatchBroker([FromRoute] Guid brokerId, PatchBrokerDto dto)
     {
-        var query = new PatchBrokerCommand
-        {
-            UserId = context.SessionUserId,
-            BrokerId = brokerId.ToGuid(),
-            Name = dto.Name,
-            Description = dto.Description,
-            Url = dto.Url,
-            ClientName = dto.ClientName,
-            Port = dto.Port,
-            Protocol = dto.Protocol
-        };
+        var command = dto.ToCommand(context.SessionUserId, brokerId);
 
-        var result = await mediator.Send(query);
+        var result = await mediator.Send(command);
 
         if (result.IsFailure)
             return result.ToResultsDetails();

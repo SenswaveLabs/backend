@@ -112,9 +112,8 @@ namespace Senswave.DataSources.Infrastructure.Migrations
                             b1.Property<int>("Port")
                                 .HasColumnType("integer");
 
-                            b1.Property<string>("Protocol")
-                                .IsRequired()
-                                .HasColumnType("text");
+                            b1.Property<int>("ProtocolVersion")
+                                .HasColumnType("integer");
 
                             b1.Property<string>("Url")
                                 .IsRequired()
