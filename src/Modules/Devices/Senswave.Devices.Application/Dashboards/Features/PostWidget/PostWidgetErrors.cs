@@ -14,5 +14,8 @@ public class PostWidgetErrors
     public static Error WrongWidgetPosition => Error.Validation("WrongWidgetPosition",
         "Widget can not fit to dashboard. Provided wrong positions of the widget");
 
+    public static Error DashboardOperationConflict => Error.Conflict("DashboardOperationConflict",
+        "Wrong Operation. The operation should run on the same device as the dashboard");
+
 
 }

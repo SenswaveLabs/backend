@@ -152,6 +152,30 @@ public class PostWidgetTest(TestApiFactory factory) : BaseFeatureTest(factory)
         Assert.Equal(HttpStatusCode.Conflict, wrongResponse.StatusCode);
     }
 
+    [Fact]
+    public async Task OperationAndDashboardMustHaveTheSameDevice()
+    {
+        // Arrange
+        var client = Factory.CreateClient();
+
+        var broker = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(broker, homeId);
+        var deviceId1 = await PostDevice(homeId);
+        var deviceId2 = await PostDevice(homeId);
+        
+        var dashboard = await PostDashboard(deviceId1);
+        var operation = await PostBooleanOperation(deviceId2);
+        var request = CreateRequest(dashboard, operation);
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(_baseWidgetsPath, request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
 
     private static PostWidgetRequest CreateRequest(Guid dashboardId, Guid operationId)
         => new()

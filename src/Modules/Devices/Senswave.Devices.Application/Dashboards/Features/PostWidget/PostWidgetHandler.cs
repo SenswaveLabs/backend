@@ -36,14 +36,19 @@ public class PostWidgetHandler(IDashboardsQueryRespository dashboardsQueryRespos
         }
         
         // Get the operation
-        var operation = await operationQueryRepository.GetOperation(request.OwnerId, request.OperationId, cancellationToken);
-
+        var operation = await operationQueryRepository.GetOperationWithDevice(request.OwnerId, request.OperationId, cancellationToken);
 
         if (operation == null)
         {
             return Result<Widget>.Failure([PostWidgetErrors.OperationNotFound]);
         }
-
+        
+        // Check if the operation has got the same device as dashboard
+        if (operation.Device.Id != dashboard.Device.Id)
+        {
+            return Result<Widget>.Failure([PostWidgetErrors.DashboardOperationConflict]);
+        }
+        
         // Create the widget and save it to database
 
         var widget = new Widget
@@ -66,7 +71,11 @@ public class PostWidgetHandler(IDashboardsQueryRespository dashboardsQueryRespos
             UpdatedAtUtc = DateTime.UtcNow,
             CreatedAtUtc = DateTime.UtcNow
         };
-
+        
+        // Have to set at least one of (operation, dashboard) device to null
+        //  because "The instance of entity type 'Device' cannot be tracked ..." occurs 
+        dashboard.Device = null;
+        
         await commandRepository.SaveWidget(widget, cancellationToken);
 
         return Result<Widget>.Success(widget);
