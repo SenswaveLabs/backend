@@ -1,0 +1,27 @@
+﻿using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Senswave.Abstractions.Modules;
+using Senswave.Automations.Application;
+using Senswave.Automations.Infrastructure;
+using Senswave.Automations.Domain;
+
+namespace Senswave.Automations.Api;
+
+internal class AutomationsModule : IModule
+{
+    public string Name => "Automations";
+
+    public void Register(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddAutomationsDomain()
+            .AddAutomationsInfrastructure()
+            .AddAutomationsApplication();
+
+    }
+
+    public void Use(IApplicationBuilder app)
+    {
+       
+    }
+}
