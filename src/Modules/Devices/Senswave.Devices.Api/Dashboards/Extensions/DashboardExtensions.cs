@@ -1,8 +1,10 @@
 ﻿using Senswave.Devices.Api.Dashboards.Contracts.GetDashboards;
 using Senswave.Devices.Api.Dashboards.Contracts.GetWidget;
+using Senswave.Devices.Api.Dashboards.Contracts.PatchDashboard;
 using Senswave.Devices.Api.Dashboards.Contracts.PostDashboard;
 using Senswave.Devices.Api.Dashboards.Contracts.PostWidget;
 using Senswave.Devices.Api.Dashboards.Contracts.Shared;
+using Senswave.Devices.Application.Dashboards.Features.PatchDashboard;
 using Senswave.Devices.Application.Dashboards.Features.PostDashboard;
 using Senswave.Devices.Application.Dashboards.Features.PostWidget;
 using Senswave.Devices.Domain.Dashboards.Entities;
@@ -138,5 +140,18 @@ internal static class DashboardExtensions
 
         return command;
     }
-    
+
+    public static PatchDashboardCommand ToCommand(this PatchDashboardDto dto, Guid userId, Guid dashboardId)
+        => new PatchDashboardCommand
+        {
+            DashboardId = dashboardId,
+            OwnerId = userId,
+
+            DeviceId = dto.DeviceId,
+            Name = dto.Name,
+            Icon = dto.Icon,
+
+            Columns = dto.Columns
+        };
+
 }

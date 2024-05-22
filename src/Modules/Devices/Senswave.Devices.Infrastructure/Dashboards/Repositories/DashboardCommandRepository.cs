@@ -10,4 +10,10 @@ internal class DashboardCommandRepository(DevicesContext context): IDashboardCom
         await context.Dashboards.AddAsync(dashboard, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
     }
+    
+    public async Task UploadDashboard(Dashboard dashboard, CancellationToken cancellationToken)
+    {
+        context.Dashboards.Update(dashboard);
+        await context.SaveChangesAsync(cancellationToken);
+    }
 }

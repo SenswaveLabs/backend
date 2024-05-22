@@ -272,7 +272,7 @@ public class BaseFeatureTest(TestApiFactory factory) : IClassFixture<TestApiFact
         return postResponse!.Id;
     }
 
-    protected async Task<Guid> PostSwitchWidget(Guid operationId, Guid dashboardId)
+    protected async Task<Guid> PostSwitchWidget(Guid operationId, Guid dashboardId, int x=0)
     {
         // Arrange
         var client = Factory.CreateClient();
@@ -289,7 +289,7 @@ public class BaseFeatureTest(TestApiFactory factory) : IClassFixture<TestApiFact
 
             Position = new PositionRequestModel
             {
-                X = 0,
+                X = x,
                 Y = 0,
                 Height = 1,
                 Width = 1
