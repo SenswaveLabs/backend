@@ -1,5 +1,6 @@
 ﻿using Senswave.Abstractions.Contexts;
 using Senswave.Devices.Api.Devices.Contracts.GetDevices;
+using Senswave.Devices.Api.Devices.Contracts.PatchDevice;
 using Senswave.Devices.Api.Devices.Contracts.PostDevice;
 using Senswave.Devices.Api.Devices.Extensions;
 using Senswave.Devices.Application.Devices.Features.GetDevice;
@@ -85,5 +86,28 @@ public class DeviceController(IMediator mediator, IRequestContext context)
 
         return Results.Created($"/{result.Data.Id}", response);
     }
+
+    [HttpPatch("{deviceId}")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 409)]
+    public async Task<IResult> PatchBroker([FromRoute] Guid deviceId, [FromBody] PatchDeviceDto request)
+    {
+        var command = request.ToCommand(context.SessionUserId, deviceId);
+
+        var response = await mediator.Send(command);
+
+        if (response.IsFailure)
+        {
+            return response.ToResultsDetails();
+        }
+        
+        return Results.NoContent();
+    }
+    
+        
+    
     
 }

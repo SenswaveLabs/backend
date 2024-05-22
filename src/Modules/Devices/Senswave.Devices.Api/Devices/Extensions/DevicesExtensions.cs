@@ -1,5 +1,7 @@
 ﻿using Senswave.Devices.Api.Devices.Contracts.GetDevices;
+using Senswave.Devices.Api.Devices.Contracts.PatchDevice;
 using Senswave.Devices.Api.Devices.Contracts.PostDevice;
+using Senswave.Devices.Application.Devices.Features.PatchDevice;
 using Senswave.Devices.Application.Devices.Features.PostDevice;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Enums;
@@ -41,6 +43,20 @@ internal static class DevicesExtensions
             Icon = postDeviceDto.Icon,
             Name = postDeviceDto.Name,
             UserId = userId,
+        };
+    }
+
+    public static PatchDeviceCommand ToCommand(this PatchDeviceDto dto, Guid userId, Guid deviceID)
+    {
+        return new PatchDeviceCommand
+        {
+            DeviceId = deviceID,
+            OwnerId = userId,
+            HomeId = dto.HomeId,
+            RoomId = dto.RoomId,
+
+            Icon = dto.Icon,
+            Name = dto.Name
         };
     }
 }

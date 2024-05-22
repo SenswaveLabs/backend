@@ -5,4 +5,5 @@ namespace Senswave.Devices.Domain.Devices.Repositories;
 public interface IDeviceCommandRepository
 {
     Task<Device> SaveDevice(Device device, CancellationToken cancellationToken);
+    Task UploadChanges(CancellationToken cancellationToken);
 }

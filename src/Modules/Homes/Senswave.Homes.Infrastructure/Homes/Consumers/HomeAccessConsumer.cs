@@ -13,6 +13,7 @@ public class HomeAccessConsumer(IHomeSharingRepository repository) : IConsumer<H
         var response = new HomeAccessResponse
         {
             IsGranted = canRead,
+            HasBroker = true  // TODO: Change it to checking in database if home has got broker
         };
 
         await context.RespondAsync(response);

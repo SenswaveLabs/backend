@@ -24,7 +24,7 @@ public class PostDeviceHandler(IDeviceCommandRepository commandRepository,
             return Result<Device>.Failure([PostDeviceError.HomeNotFound]);
         }
 
-        if (isOwner.Message.HasBroker)
+        if (!isOwner.Message.HasBroker)
         {
             return Result<Device>.Failure([PostDeviceError.BrokerNotAssigned]);
         }

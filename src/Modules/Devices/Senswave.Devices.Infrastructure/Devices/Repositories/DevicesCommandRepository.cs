@@ -12,4 +12,9 @@ public class DevicesCommandRepository(DevicesContext context): IDeviceCommandRep
 
         return addedDevice.Entity;
     }
+
+    public async Task UploadChanges(CancellationToken cancellationToken)
+    {
+        await context.SaveChangesAsync(cancellationToken);
+    }
 }
