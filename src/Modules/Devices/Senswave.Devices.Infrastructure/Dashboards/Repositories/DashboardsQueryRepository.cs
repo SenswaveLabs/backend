@@ -39,4 +39,11 @@ internal class DashboardsQueryRepository(DevicesContext context) : IDashboardsQu
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.OwnerId == userId && x.Id == dashboardId, cancellationToken);
     }
+
+    public Task<Dashboard?> GetDashboardWithWidgetsTracked(Guid userId, Guid dashboardId, CancellationToken cancellationToken)
+        => context.Dashboards
+            .Include(x => x.Widgets)
+            .Include(x => x.Device)
+            .FirstOrDefaultAsync(x => x.OwnerId == userId && x.Id == dashboardId, cancellationToken);
+    
 }

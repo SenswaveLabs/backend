@@ -1,3 +1,4 @@
+using Senswave.Devices.Api.Dashboards.Contracts.Shared;
 using Senswave.Devices.Domain.Dashboards.ValueObjects;
 
 namespace Senswave.Devices.Api.Dashboards.Contracts.PostWidget;

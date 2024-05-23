@@ -1,5 +1,6 @@
 using Senswave.Abstractions.Contexts;
 using Senswave.Devices.Api.Dashboards.Contracts.GetWidget;
+using Senswave.Devices.Api.Dashboards.Contracts.PatchWidget;
 using Senswave.Devices.Api.Dashboards.Contracts.PostWidget;
 using Senswave.Devices.Api.Dashboards.Extensions;
 using Senswave.Devices.Application.Dashboards.Features.GetWidget;
@@ -47,12 +48,7 @@ public class WidgetController(IMediator mediator, IRequestContext context)
     public async Task<IResult> PostWidget([FromBody] PostWidgetDto dto)
     {
         var request = dto.ToCommand(context.SessionUserId);
-
-        if (request == null)
-        {
-            return Results.BadRequest("Wrong WidgetType");
-        }
-
+        
         var results = await mediator.Send(request);
 
         if (results.IsFailure)
@@ -64,5 +60,23 @@ public class WidgetController(IMediator mediator, IRequestContext context)
         };
 
         return Results.Created($"/{results.Data.Id}", response);
+    }
+
+    [HttpPatch("{widgetId}")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    [ProducesResponseType(typeof(ProblemDetails), 409)]
+    public async Task<IResult> PatchWidget([FromRoute] Guid widgetId, [FromBody] PatchWidgetDto request)
+    {
+        var command = request.ToCommand(context.SessionUserId, widgetId);
+
+        var result = await mediator.Send(command);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+
+        return Results.NoContent();
     }
 }

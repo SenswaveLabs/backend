@@ -20,4 +20,10 @@ public class WidgetCommandRepository(DevicesContext context): IWidgetCommandRepo
         await context.Widgets.AddAsync(widget);
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task UploadWidget(Widget widget, CancellationToken cancellationToken)
+    {
+        context.Widgets.Update(widget);
+        await context.SaveChangesAsync(cancellationToken);
+    }
 }

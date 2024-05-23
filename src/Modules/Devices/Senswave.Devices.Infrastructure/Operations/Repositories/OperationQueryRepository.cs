@@ -29,4 +29,12 @@ internal class OperationRepository(DevicesContext context) : IOperationQueryRepo
         .Where(o => o.Id == operationId)
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<Operation?> GetOperationWithDeviceTracked(Guid userId, Guid operationId, CancellationToken cancellationToken)
+        => context.Operations
+            .Include(o => o.Device)
+            .Where(o => o.Device.OwnerId == userId)
+            .Where(o => o.Id == operationId)
+            .FirstOrDefaultAsync(cancellationToken);
+    
 }

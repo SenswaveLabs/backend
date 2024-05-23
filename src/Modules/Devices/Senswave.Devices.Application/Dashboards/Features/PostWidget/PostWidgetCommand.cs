@@ -15,7 +15,7 @@ public class PostWidgetCommand: ICommand<Widget>
     public string Name { get; set; } = string.Empty;
     public string Icon { get; set; } = string.Empty;
 
-    public WidgetType WidgetType { get; set; }
+    public WidgetType? WidgetType { get; set; }
     public string WidgetConfiguration { get; set; } = string.Empty;
     
     public WidgetPosition Position { get; set; }

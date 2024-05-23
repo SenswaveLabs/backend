@@ -8,4 +8,6 @@ public interface IDashboardsQueryRespository
     Task<Dashboard?> GetFullDashboard(Guid userId, Guid dashboardId, CancellationToken cancellation);
     Task<bool> IsDashboardExists(Guid userId, Guid deviceId, string dashboardName, CancellationToken cancellationToken);
     Task<Dashboard?> GetDashboardWithWidgets(Guid userId, Guid dashboardId, CancellationToken cancellationToken);
+    
+    Task<Dashboard?> GetDashboardWithWidgetsTracked(Guid userId, Guid dashboardId, CancellationToken cancellationToken);
 }

@@ -1,6 +1,7 @@
 using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Dashboards.ValueObjects;
+using Senswave.Devices.Domain.Enums;
 using Senswave.Devices.Domain.Operations.Repositories;
 
 namespace Senswave.Devices.Application.Dashboards.Features.PostWidget;
@@ -14,7 +15,7 @@ public class PostWidgetHandler(IDashboardsQueryRespository dashboardsQueryRespos
     {
         // Check if the dashboard exists
         var dashboard = await dashboardsQueryRespository
-            .GetDashboardWithWidgets(request.OwnerId, request.DashboardId, cancellationToken);
+            .GetDashboardWithWidgetsTracked(request.OwnerId, request.DashboardId, cancellationToken);
         
         if (dashboard == null)
         {
@@ -36,7 +37,7 @@ public class PostWidgetHandler(IDashboardsQueryRespository dashboardsQueryRespos
         }
         
         // Get the operation
-        var operation = await operationQueryRepository.GetOperationWithDevice(request.OwnerId, request.OperationId, cancellationToken);
+        var operation = await operationQueryRepository.GetOperationWithDeviceTracked(request.OwnerId, request.OperationId, cancellationToken);
 
         if (operation == null)
         {
@@ -58,7 +59,7 @@ public class PostWidgetHandler(IDashboardsQueryRespository dashboardsQueryRespos
 
             WidgetEnabled = true,
             
-            Type = request.WidgetType,
+            Type = (WidgetType) request.WidgetType!,
             WidgetConfiguration = request.WidgetConfiguration,
             
             Position = request.Position,
@@ -71,10 +72,6 @@ public class PostWidgetHandler(IDashboardsQueryRespository dashboardsQueryRespos
             UpdatedAtUtc = DateTime.UtcNow,
             CreatedAtUtc = DateTime.UtcNow
         };
-        
-        // Have to set at least one of (operation, dashboard) device to null
-        //  because "The instance of entity type 'Device' cannot be tracked ..." occurs 
-        dashboard.Device = null;
         
         await commandRepository.SaveWidget(widget, cancellationToken);
 

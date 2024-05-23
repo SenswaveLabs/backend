@@ -1,0 +1,143 @@
+using Senswave.Devices.Domain.Dashboards.Entities;
+using Senswave.Devices.Domain.Dashboards.Repositories;
+using Senswave.Devices.Domain.Dashboards.ValueObjects;
+using Senswave.Devices.Domain.Enums;
+using Senswave.Devices.Domain.Operations.Repositories;
+
+namespace Senswave.Devices.Application.Dashboards.Features.PatchWidget;
+
+public class PatchWidgetHandler(IWidgetQueryRepository queryRepository,
+                                IDashboardsQueryRespository dashboardsQueryRespository,
+                                IOperationQueryRepository operationQueryRepository,
+                                IWidgetCommandRepository commandRepository)
+    : ICommandHandler<PatchWidgetCommand>
+{
+    public async Task<IResult> Handle(PatchWidgetCommand request, CancellationToken cancellationToken)
+    {
+        // Check if the widget exists
+        var widget = await queryRepository.GetWidgetTracked(request.OwnerId, request.WidgetId, cancellationToken);
+        
+        if (widget == null)
+            return Result.Failure([PatchWidgetErrors.WidgetNotFound]);
+        
+        // Check if the dashboard exists
+        var dashboard =
+            await dashboardsQueryRespository.GetDashboardWithWidgetsTracked(request.OwnerId, request.DashboardId,
+                cancellationToken);
+        
+        if (dashboard == null)
+            return Result.Failure([PatchWidgetErrors.DashboardNotFound]);
+
+        widget.Dashboard = dashboard;
+        
+        // Check if provided name is free to use (no widget is using it)
+        var nameChangeResult = await NameToChange(widget, request, dashboard.Widgets);
+        if (nameChangeResult.IsFailure)
+            return nameChangeResult;
+        
+        // Check if operation exists
+        var operation =
+            await operationQueryRepository.GetOperationWithDeviceTracked(request.OwnerId, request.OperationId,
+                cancellationToken);
+        
+        if (operation == null)
+            return Result.Failure([PatchWidgetErrors.OperationNotFound]); 
+        
+        widget.Operation = operation;
+        
+        // Check if operation and dashboard has got the same device
+        if (operation.Device.Id != dashboard.Device.Id)
+            return Result.Failure([PatchWidgetErrors.OperationDashboardConflict]);
+        
+        // Check if new widget position can fit to dashboard and will not collide with different widgets
+        var positionChangeResult = await PositionToChange(widget, request.Position, dashboard);
+        if (positionChangeResult.IsFailure)
+            return positionChangeResult;
+        
+        // Change other attributes
+        WidgetAttrToChange(widget, request);
+        
+        // Save changes
+        await commandRepository.UploadWidget(widget, cancellationToken);
+        
+        return Result.Success();
+    }
+
+
+    private async Task<IResult> PositionToChange(Widget widget, WidgetPosition position, Dashboard dashboard)
+    {
+        if (!(dashboard.Layout.Columns >= position.X + position.Width))
+            return Result.Failure([PatchWidgetErrors.WidgetNotFitDashboard]);
+        
+        if (widget.Position.X == position.X && widget.Position.Y == position.Y &&
+            widget.Position.Width == position.Width && widget.Position.Height == position.Height)
+            return Result.Success();
+        
+        var widgetXEnd = widget.Position.X + widget.Position.Width - 1;
+        var widgetYEnd = widget.Position.Y + widget.Position.Height - 1;
+        
+        foreach (var anotherWidget in dashboard.Widgets)
+        {
+            if (anotherWidget.Id == widget.Id)
+                continue;
+            
+            if (WidgetsCollides(anotherWidget, widget.Position.X, widget.Position.Y, widgetXEnd, widgetYEnd))
+                return Result.Failure([PatchWidgetErrors.WidgetNotFitDashboard]);
+        }
+        
+        // Everything ok. Change the value of widget
+        widget.Position = position;
+        return Result.Success();
+    }
+    
+    private async Task<IResult> NameToChange(Widget widget, PatchWidgetCommand command, IList<Widget> widgets)
+    {
+        if (string.IsNullOrEmpty(command.Name))
+            return Result.Success();
+
+        if (widget.Layout.Name == command.Name)
+            return Result.Success();
+        
+        var widgetExists = widgets.FirstOrDefault(x => x.Layout.Name == command.Name);
+
+        if (widgetExists != null)
+            return Result<Widget>.Failure([PatchWidgetErrors.NameAlreadyUsed]);
+
+        widget.Layout.Name = command.Name;
+        return Result.Success();
+    }
+    
+    private void WidgetAttrToChange(Widget widget, PatchWidgetCommand command)
+    {
+        if (!string.IsNullOrEmpty(command.Icon))
+            widget.Layout.Icon = command.Icon;
+
+        if (command.WidgetType != null)
+            widget.Type = (WidgetType) command.WidgetType;
+
+        if (!string.IsNullOrEmpty(command.WidgetConfiguration))
+            widget.WidgetConfiguration = command.WidgetConfiguration;
+    }
+
+    private bool WidgetsCollides(Widget anotherWidget, int widgetX, int widgetY, int widgetXEnd, int widgetYEnd)
+    {
+        if (Between(anotherWidget.Position.X, widgetX, widgetXEnd))
+            return true;
+
+        if (Between(anotherWidget.Position.X + anotherWidget.Position.Width - 1, widgetX, widgetXEnd))
+            return true;
+
+        if (Between(anotherWidget.Position.Y, widgetY, widgetYEnd))
+            return true;
+
+        if (Between(anotherWidget.Position.Y + anotherWidget.Position.Height - 1, widgetY, widgetYEnd))
+            return true;
+
+        return false;
+    }
+    
+    private bool Between(int num, int start, int end)
+    {
+        return start <= num && num <= end;
+    }
+}

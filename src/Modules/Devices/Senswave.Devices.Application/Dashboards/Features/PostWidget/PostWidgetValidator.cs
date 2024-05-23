@@ -28,6 +28,7 @@ public class PostWidgetValidator: AbstractValidator<PostWidgetCommand>
             .Length(1, 100);
 
         RuleFor(x => x.WidgetType)
+            .NotEmpty()
             .IsInEnum();
         
         RuleFor(x => x.WidgetConfiguration)
