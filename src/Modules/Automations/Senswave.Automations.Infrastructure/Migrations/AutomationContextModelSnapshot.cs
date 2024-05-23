@@ -18,6 +18,7 @@ namespace Senswave.Automations.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
+                .HasDefaultSchema("Automations")
                 .HasAnnotation("ProductVersion", "8.0.4")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
@@ -58,7 +59,7 @@ namespace Senswave.Automations.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Automations");
+                    b.ToTable("Automations", "Automations");
                 });
 
             modelBuilder.Entity("Senswave.Automations.Domain.Entities.Automation", b =>
@@ -83,7 +84,7 @@ namespace Senswave.Automations.Infrastructure.Migrations
 
                             b1.HasKey("AutomationId", "Id");
 
-                            b1.ToTable("AutomationCondition");
+                            b1.ToTable("AutomationCondition", "Automations");
 
                             b1.WithOwner()
                                 .HasForeignKey("AutomationId");
@@ -109,7 +110,7 @@ namespace Senswave.Automations.Infrastructure.Migrations
 
                             b1.HasKey("AutomationId", "Id");
 
-                            b1.ToTable("AutomationResult");
+                            b1.ToTable("AutomationResult", "Automations");
 
                             b1.WithOwner()
                                 .HasForeignKey("AutomationId");

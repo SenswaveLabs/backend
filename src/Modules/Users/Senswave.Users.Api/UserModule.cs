@@ -36,6 +36,9 @@ public class UserModule : IModule
             options.User.AllowedUserNameCharacters =
             "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+";
             options.User.RequireUniqueEmail = true;
+
+            // SignIn settings.
+            options.SignIn.RequireConfirmedEmail = true;
         });
 
         services.AddAuthorizationBuilder()
@@ -57,7 +60,7 @@ public class UserModule : IModule
 
         services.AddTransient<IDatabaseInitializer, RoleInitializer>();
 
-        services.AddUsersInfrastructure();
+        services.AddUsersInfrastructure(configuration);
     }
 
     public void Use(IApplicationBuilder app)

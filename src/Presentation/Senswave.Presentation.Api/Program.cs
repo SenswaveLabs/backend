@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Senswave.Api.Seed;
 using Senswave.Infrastructure.Persistence;
 using Serilog;
+using System.Net;
 
 namespace Senswave.Api;
 
@@ -19,24 +20,23 @@ public class Program
 
         using var scope = app.Services.CreateScope();
 
-        var adcp = scope.ServiceProvider.GetRequiredService<IActionDescriptorCollectionProvider>();
-        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+        ListAvailableEndpoints(scope);
 
-        ListAvailableEndpoints(adcp, logger);
-
+        //Initialize database
         var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
         await databaseContextInitializer.Initialize(CancellationToken.None);
 
-        var z = scope.ServiceProvider.GetServices<INotificationHandler<INotification>>();
-        var x = scope.ServiceProvider.GetServices<IRequestHandler<IRequest>>();
-
+        //Seed databases
         await SeedDatabase(scope);
 
         await app.RunAsync();
     }
 
-    private static void ListAvailableEndpoints(IActionDescriptorCollectionProvider actionDescriptorCollectionProvider, ILogger<Program> logger)
+    private static void ListAvailableEndpoints(IServiceScope scope)
     {
+        var actionDescriptorCollectionProvider = scope.ServiceProvider.GetRequiredService<IActionDescriptorCollectionProvider>();
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+
         var actionDescriptors = actionDescriptorCollectionProvider.ActionDescriptors.Items;
 
         foreach (var actionDescriptor in actionDescriptors)

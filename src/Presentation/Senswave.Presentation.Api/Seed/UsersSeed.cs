@@ -45,6 +45,7 @@ public class UsersSeed(UserContext dbContext,
         {
             UserName = email,
             Email = email,
+            EmailConfirmed = true,
         };
 
         var result = await userManager.CreateAsync(user, password);

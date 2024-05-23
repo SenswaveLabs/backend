@@ -13,5 +13,35 @@ public class UserContext(IOptions<PostgreSqlOptions> options) : IdentityDbContex
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        var schema = "Users";
+
+        modelBuilder
+            .Entity<User>()
+            .ToTable("Users", schema);
+
+        modelBuilder
+            .Entity<IdentityRole<Guid>>()
+            .ToTable("Roles", schema);
+
+        modelBuilder
+            .Entity<IdentityUserClaim<Guid>>()
+            .ToTable("UserClaims", schema);
+
+        modelBuilder
+            .Entity<IdentityUserRole<Guid>>()
+            .ToTable("UserRoles", schema);
+
+        modelBuilder
+            .Entity<IdentityUserLogin<Guid>>()
+            .ToTable("UserLogins", schema);
+
+        modelBuilder
+            .Entity<IdentityRoleClaim<Guid>>()
+            .ToTable("RoleClaims", schema);
+
+        modelBuilder
+            .Entity<IdentityUserToken<Guid>>()
+            .ToTable("UserTokens", schema);
     }
 }

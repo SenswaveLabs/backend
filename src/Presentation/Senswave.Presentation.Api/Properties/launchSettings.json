@@ -1,6 +1,6 @@
 {
   "profiles": {
-    "https": {
+    "Development": {
       "commandName": "Project",
       "launchBrowser": true,
       "launchUrl": "swagger",
@@ -15,12 +15,18 @@
         "PostgreSql__Username": "postgres",
         "PostgreSql__Password": "postgres",
         "PostgreSql__ErrorDetail": "true",
+        "Smtp__Enabled": "false",
+        "Smtp__Host": "localhost",
+        "Smtp__Port": "25",
+        "Smtp__User": "root",
+        "Smtp__Password": "test",
+        "Smtp__SenderEmail": "test_sender@senswave.com",
         "Seed__Enabled": "true"
       },
       "dotnetRunMessages": true,
       "applicationUrl": "https://localhost:8080;http://localhost:8081"
     },
-    "https no seed": {
+    "Production": {
       "commandName": "Project",
       "launchBrowser": true,
       "launchUrl": "swagger",
@@ -35,17 +41,39 @@
         "PostgreSql__Username": "postgres",
         "PostgreSql__Password": "postgres",
         "PostgreSql__ErrorDetail": "true",
+        "Smtp__Enabled": "true",
+        "Smtp__Host": "localhost",
+        "Smtp__Port": "25",
+        "Smtp__User": "root",
+        "Smtp__Password": "test",
+        "Smtp__SenderEmail": "test_sender@senswave.com",
         "Seed__Enabled": "false"
       },
       "dotnetRunMessages": true,
       "applicationUrl": "https://localhost:8080;http://localhost:8081"
     },
-    "Docker": {
+    "DockerDevelopment": {
       "commandName": "Docker",
       "launchBrowser": true,
       "launchUrl": "{Scheme}://{ServiceHost}:{ServicePort}/swagger",
       "environmentVariables": {
-
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "MessageBus__Host": "rabbitmq://localhost",
+        "MessageBus__Username": "guest",
+        "MessageBus__Password": "guest",
+        "PostgreSql__Host": "localhost",
+        "PostgreSql__Port": "5433",
+        "PostgreSql__Database": "senswave",
+        "PostgreSql__Username": "postgres",
+        "PostgreSql__Password": "postgres",
+        "PostgreSql__ErrorDetail": "true",
+        "Smtp__Enabled": "true",
+        "Smtp__Host": "localhost",
+        "Smtp__Port": "25",
+        "Smtp__User": "root",
+        "Smtp__Password": "test",
+        "Smtp__SenderEmail": "test_sender@senswave.com",
+        "Seed__Enabled": "true"
       },
       "publishAllPorts": true,
       "useSSL": true

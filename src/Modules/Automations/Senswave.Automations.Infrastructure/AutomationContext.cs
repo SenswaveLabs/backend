@@ -12,6 +12,10 @@ internal class AutomationContext(IOptions<PostgreSqlOptions> options) : DbContex
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+
+        modelBuilder.HasDefaultSchema("Automations");
+
         modelBuilder
             .Entity<Automation>()
             .OwnsMany(x => x.Results);

@@ -56,6 +56,20 @@ services:
       interval: 10s
       timeout: 10s
       retries: 15
+  senswave.smtp4dev:
+    image: rnwood/smtp4dev
+    container_name: ${DOCKER_REGISTRY-}Senswave.Smtp
+    ports:
+      - '8082:80'
+      - '${Smtp__Port}:${Smtp__Port}'
+      - '143:143'
+    networks:
+      - senswave_network
+    volumes:
+      - smtp4dev:/smtp4dev
+    environment:
+      - ServerOptions__HostName=${Smtp__Host}
+      - ServerOptions__Port=${Smtp__Port}
 
 volumes:
   rabbitmqdata:
@@ -63,4 +77,6 @@ volumes:
   rabbitmqlog:
     driver: local
   postgres:
+    driver: local
+  smtp4dev:
     driver: local
