@@ -8,6 +8,7 @@ using Senswave.Users.Domain.ValueObjects;
 using Microsoft.Extensions.Configuration;
 using Senswave.Abstractions.Initialization;
 using Senswave.Users.Infrastructure;
+using Senswave.Homes.Application;
 
 namespace Senswave.Users.Api;
 
@@ -60,7 +61,8 @@ public class UserModule : IModule
 
         services.AddTransient<IDatabaseInitializer, RoleInitializer>();
 
-        services.AddUsersInfrastructure(configuration);
+        services.AddUsersApplication()
+            .AddUsersInfrastructure(configuration);
     }
 
     public void Use(IApplicationBuilder app)

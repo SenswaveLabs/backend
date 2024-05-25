@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Repositories;
 
@@ -14,6 +15,7 @@ internal class OperationCommandRepository(DevicesContext context): IOperationCom
     public Task UpdateAndSaveOperation(Operation operation, CancellationToken cancellationToken)
     {
         context.Attach(operation);
+        context.Entry(operation).State = EntityState.Modified;  
         return context.SaveChangesAsync(cancellationToken);
     }
 }

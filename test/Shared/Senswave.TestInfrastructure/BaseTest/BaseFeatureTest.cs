@@ -16,6 +16,7 @@ public class BaseFeatureTest(TestApiFactory factory) : IClassFixture<TestApiFact
     protected readonly string _baseOperationsPath = "api/operations";
     protected readonly string _baseDashboardsPath = "api/devices/dashboards";
     protected readonly string _baseWidgetsPath = "api/devices/widgets";
+    protected readonly string _baseUsersPath = "api/user";
 
     protected TestApiFactory Factory => factory;
     protected readonly HttpMessageHandler _handler = factory.Server.CreateHandler();

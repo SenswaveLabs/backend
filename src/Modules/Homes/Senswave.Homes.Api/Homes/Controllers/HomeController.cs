@@ -4,7 +4,6 @@ using Senswave.Homes.Api.Homes.Features.GetHome;
 using Senswave.Homes.Api.Homes.Features.GetHomes;
 using Senswave.Homes.Api.Homes.Features.PatchHome;
 using Senswave.Homes.Api.Homes.Features.PostHome;
-using Senswave.Homes.Api.Homes.Features.PostRoom;
 using Senswave.Homes.Api.Homes.Features.PutHomeBroker;
 using Senswave.Homes.Application.Homes.Features.DeleteHome;
 using Senswave.Homes.Application.Homes.Features.GetHome;
