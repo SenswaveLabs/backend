@@ -12,7 +12,7 @@ public class ButtonValidator<T>: PropertyValidator<T, string>
     {
         try
         {
-            ButtonWidget buttonWidget = JsonConvert.DeserializeObject<ButtonWidget>(value);
+            ButtonWidget buttonWidget = JsonConvert.DeserializeObject<ButtonWidget>(value)!;
 
             if (buttonWidget == null)
             {

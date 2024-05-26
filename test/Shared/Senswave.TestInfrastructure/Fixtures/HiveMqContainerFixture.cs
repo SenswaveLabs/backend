@@ -7,7 +7,7 @@ public class HiveMqContainerFixture
 {
     public IContainer Container { get; }
 
-    public string Image => "hivemq/hivemq-ce:latest";
+    public static string Image => "hivemq/hivemq-ce:latest";
 
     public HiveMqContainerFixture()
     {

@@ -40,8 +40,8 @@ public class TestApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             {
                 config.Host(new Uri(connectionString), host =>
                 {
-                    host.Username(rabbitMqFixture.Username);
-                    host.Password(rabbitMqFixture.Password);
+                    host.Username(RabbitMqContainerFixture.Username);
+                    host.Password(RabbitMqContainerFixture.Password);
                 });
                 config.ConfigureEndpoints(context);
             });

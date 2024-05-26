@@ -90,7 +90,7 @@ internal static class WidgetExtensions
     }
 
     public static WidgetPosition ToWidgetPosition(this PositionDto dto)
-        => new WidgetPosition
+        => new()
         {
             X = dto.X,
             Y = dto.Y,

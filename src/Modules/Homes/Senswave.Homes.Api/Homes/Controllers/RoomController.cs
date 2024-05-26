@@ -34,7 +34,7 @@ public class RoomController(IMediator mediator, IRequestContext context)
         return Results.Created($"/{result.Data.Id}", response);
     }
 
-    [HttpPatch("homes/{homeId}/rooms/{roomId}")]
+    [HttpPatch("homes/{homeId}/rooms/{roomId:guid}")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]

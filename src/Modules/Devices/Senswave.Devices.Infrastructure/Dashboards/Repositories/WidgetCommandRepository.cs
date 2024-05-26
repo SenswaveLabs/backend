@@ -17,7 +17,7 @@ public class WidgetCommandRepository(DevicesContext context): IWidgetCommandRepo
             context.Operations.Attach(widget.Operation);
         }
 
-        await context.Widgets.AddAsync(widget);
+        await context.Widgets.AddAsync(widget, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
     }
 

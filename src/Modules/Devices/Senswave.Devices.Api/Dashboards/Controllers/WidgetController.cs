@@ -48,6 +48,9 @@ public class WidgetController(IMediator mediator, IRequestContext context)
     public async Task<IResult> PostWidget([FromBody] PostWidgetDto dto)
     {
         var request = dto.ToCommand(context.SessionUserId);
+
+        if (request == null)
+            return Results.BadRequest();
         
         var results = await mediator.Send(request);
 

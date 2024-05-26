@@ -11,17 +11,17 @@ public class PatchDashboardTest(TestApiFactory factory) : BaseFeatureTest(factor
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var user = factory.CreateClient();
+        var user = Factory.CreateClient();
 
         var home = await PostHome();
 
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
         var request = ToRequest(device);
-        
+
         // Act
         var response = await user.PatchAsync($"{_baseDashboardsPath}/{dashboard}", request.Serialize());
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -30,18 +30,18 @@ public class PatchDashboardTest(TestApiFactory factory) : BaseFeatureTest(factor
     public async Task UserCanPatchDashboard()
     {
         // Arrange
-        var user = factory.CreateClient();
+        var user = Factory.CreateClient();
         await AuthorizeClientAsUser(user);
-        
+
         var home = await PostHome();
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
-        
+
         var request = ToRequest(device);
-        
+
         // Act
         var response = await user.PatchAsync($"{_baseDashboardsPath}/{dashboard}", request.Serialize());
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
@@ -49,17 +49,17 @@ public class PatchDashboardTest(TestApiFactory factory) : BaseFeatureTest(factor
     [Fact]
     public async Task MaliciousUserCanNotPatchDashboard()
     {
-        var malicious = factory.CreateClient();
+        var malicious = Factory.CreateClient();
         await AuthorizeClientAsAdmin(malicious);
         var home = await PostHome();
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
-        
+
         var request = ToRequest(device);
-        
+
         // Act
         var response = await malicious.PatchAsync($"{_baseDashboardsPath}/{dashboard}", request.Serialize());
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -68,26 +68,26 @@ public class PatchDashboardTest(TestApiFactory factory) : BaseFeatureTest(factor
     public async Task CanNotChangeDeviceIfWidgetExists()
     {
         // Arrange
-        var user = factory.CreateClient();
+        var user = Factory.CreateClient();
         await AuthorizeClientAsUser(user);
-        
+
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
-        
+
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
-        
+
         var operation = await PostBooleanOperation(device);
-        var widget = await PostSwitchWidget(operation, dashboard);
+        await PostSwitchWidget(operation, dashboard);
 
         var anotherDevice = await PostDevice(home);
-        
+
         var request = ToRequest(anotherDevice);
-        
+
         // Act
         var response = await user.PatchAsync($"{_baseDashboardsPath}/{dashboard}", request.Serialize());
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
@@ -96,20 +96,20 @@ public class PatchDashboardTest(TestApiFactory factory) : BaseFeatureTest(factor
     public async Task NameOfDashboardAlreadyUsed()
     {
         // Arrange
-        var user = factory.CreateClient();
+        var user = Factory.CreateClient();
         await AuthorizeClientAsUser(user);
-        
+
         var home = await PostHome();
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
         var dashboardWithTheSameName = await PostDashboard(device);
-        
+
         var request = ToRequest(device);
-        
+
         // Act
         var response = await user.PatchAsync($"{_baseDashboardsPath}/{dashboard}", request.Serialize());
         var wrongResponse = await user.PatchAsync($"{_baseDashboardsPath}/{dashboardWithTheSameName}", request.Serialize());
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, wrongResponse.StatusCode);
@@ -119,38 +119,37 @@ public class PatchDashboardTest(TestApiFactory factory) : BaseFeatureTest(factor
     public async Task WidgetPositionOutOfRange()
     {
         // Arrange
-        var user = factory.CreateClient();
+        var user = Factory.CreateClient();
         await AuthorizeClientAsUser(user);
-        
+
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
-        
+
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
-        
+
         var operation = await PostBooleanOperation(device);
-        var widget = await PostSwitchWidget(operation, dashboard, x:3);
+        await PostSwitchWidget(operation, dashboard, x: 3);
 
         var anotherDevice = await PostDevice(home);
-        
+
         var request = ToRequest(anotherDevice);
-        
+
         // Act
         var response = await user.PatchAsync($"{_baseDashboardsPath}/{dashboard}", request.Serialize());
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
-    
-    private PatchDashboardTestDto ToRequest(Guid deviceId)
-        => new PatchDashboardTestDto
-        {
-            DeviceId = deviceId,
 
-            Name = Guid.NewGuid().ToString(),
-            Icon = Guid.NewGuid().ToString(),
+    private static PatchDashboardTestDto ToRequest(Guid deviceId) => new()
+    {
+        DeviceId = deviceId,
 
-            Columns = 3
-        };
+        Name = Guid.NewGuid().ToString(),
+        Icon = Guid.NewGuid().ToString(),
+
+        Columns = 3
+    };
 }

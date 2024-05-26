@@ -9,7 +9,8 @@ public static class BrokerProtocolVersionExtensions
         "MqttV5" => BrokerProtocolVersion.MqttV5,
         "MqttV310" => BrokerProtocolVersion.MqttV310,
         "MqttV311" => BrokerProtocolVersion.MqttV311,
-        _ => BrokerProtocolVersion.None
+        "" => BrokerProtocolVersion.Empty,
+        _ => BrokerProtocolVersion.Invalid
     };
 
     public static string FromBrokerProtocolVersion(this BrokerProtocolVersion protocol) => protocol switch
@@ -17,6 +18,6 @@ public static class BrokerProtocolVersionExtensions
         BrokerProtocolVersion.MqttV5 => "MqttV5",
         BrokerProtocolVersion.MqttV310 => "MqttV310",
         BrokerProtocolVersion.MqttV311 => "MqttV311",
-        _ => throw new InvalidCastException(nameof(protocol)),
+        _ => "",
     };
 }

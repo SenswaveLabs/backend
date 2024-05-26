@@ -12,7 +12,7 @@ public class PatchDeviceTest(TestApiFactory factory) : BaseFeatureTest(factory)
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var admin = factory.CreateClient();
+        var admin = Factory.CreateClient();
         var home = await PostHome();
         var room = await PostRoom(home);
         var device = await PostDevice(home);
@@ -29,7 +29,7 @@ public class PatchDeviceTest(TestApiFactory factory) : BaseFeatureTest(factory)
     [Fact]
     public async Task ValidationWorking()
     {
-        var user = factory.CreateClient();
+        var user = Factory.CreateClient();
         await AuthorizeClientAsUser(user);
         
         var home = await PostHome();
@@ -55,7 +55,7 @@ public class PatchDeviceTest(TestApiFactory factory) : BaseFeatureTest(factory)
     public async Task DeviceShouldBelongToUser()
     {
         // Arrange
-        var admin = factory.CreateClient();
+        var admin = Factory.CreateClient();
         await AuthorizeClientAsAdmin(admin);
         
         var userHome = await PostHome();
@@ -74,7 +74,7 @@ public class PatchDeviceTest(TestApiFactory factory) : BaseFeatureTest(factory)
     [Fact]
     public async Task UserCanPatchDevice()
     {
-        var user = factory.CreateClient();
+        var user = Factory.CreateClient();
         await AuthorizeClientAsUser(user);
         
         var userHome = await PostHome();
@@ -93,7 +93,7 @@ public class PatchDeviceTest(TestApiFactory factory) : BaseFeatureTest(factory)
     [Fact]
     public async Task RoomShouldBeInHome()
     {
-        var user = factory.CreateClient();
+        var user = Factory.CreateClient();
         await AuthorizeClientAsUser(user);
         
         var userHome = await PostHome();
@@ -111,13 +111,13 @@ public class PatchDeviceTest(TestApiFactory factory) : BaseFeatureTest(factory)
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
     
-    private PatchDeviceTestDto ToRequest(Guid homeId, Guid roomId)
-        => new PatchDeviceTestDto
+    private static PatchDeviceTestDto ToRequest(Guid homeId, Guid roomId)
+        => new()
         {
             HomeId = homeId,
             RoomId = roomId,
-            Name = "Device" + Guid.NewGuid().ToString().Substring(1, 20),
-            Icon = "Icon" + Guid.NewGuid().ToString().Substring(1, 10)
+            Name = string.Concat("Device", Guid.NewGuid().ToString().AsSpan(1, 20)),
+            Icon = string.Concat("Icon", Guid.NewGuid().ToString().AsSpan(1, 10))
         };
 
 }

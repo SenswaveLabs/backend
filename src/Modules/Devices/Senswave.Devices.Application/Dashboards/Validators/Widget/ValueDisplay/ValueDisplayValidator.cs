@@ -12,7 +12,7 @@ public class ValueDisplayValidator<T>: PropertyValidator<T, string>
     {
         try
         {
-            ValueDisplayWidget valueDisplayWidget = JsonConvert.DeserializeObject<ValueDisplayWidget>(value);
+            ValueDisplayWidget valueDisplayWidget = JsonConvert.DeserializeObject<ValueDisplayWidget>(value)!;
 
             if (valueDisplayWidget == null)
             {

@@ -66,7 +66,7 @@ public class PatchBrokerHandler(IBrokerConnectionService brokerConnectionService
             broker.BrokerInfo.ClientName = request.ClientName;
         }
 
-        if (request.ProtocolVersion != BrokerProtocolVersion.None)
+        if (request.ProtocolVersion != BrokerProtocolVersion.Empty)
         {
             serviceUpdateRequired = true;
             broker.BrokerInfo.ProtocolVersion = request.ProtocolVersion;

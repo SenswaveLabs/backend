@@ -12,7 +12,7 @@ public class SwitchValidator<T>: PropertyValidator<T, string>
     {
         try
         {
-            SwitchWidget switchWidget = JsonConvert.DeserializeObject<SwitchWidget>(value);
+            SwitchWidget switchWidget = JsonConvert.DeserializeObject<SwitchWidget>(value)!;
 
             if (switchWidget == null)
             {

@@ -24,7 +24,7 @@ public class BrokerConnection(Guid id, IMediator mediator, IManagedMqttClient mq
 
     public async Task Start(BrokerInfo info, BrokerCredentials credentials)
     {
-        if (info.ProtocolVersion == BrokerProtocolVersion.None)
+        if (info.ProtocolVersion == BrokerProtocolVersion.Empty || info.ProtocolVersion ==  BrokerProtocolVersion.Invalid)
         {
             logger.LogInformation("Invalid protocol type for broker {clientName} {url} {port}", info.ClientName, info.Url, info.Port);
             return;

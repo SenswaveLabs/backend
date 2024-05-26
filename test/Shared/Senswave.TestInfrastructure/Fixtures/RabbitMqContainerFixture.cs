@@ -6,8 +6,8 @@ public class RabbitMqContainerFixture
 {
     public RabbitMqContainer Container { get; }
 
-    public string Username => "testguest";
-    public string Password => "testguest";
+    public static string Username => "testguest";
+    public static string Password => "testguest";
 
     public RabbitMqContainerFixture()
     {

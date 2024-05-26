@@ -125,7 +125,7 @@ public class SimpleMessageAssembler(ILogger<SimpleMessageAssembler> logger) : IM
             .GetValue("jsonFieldName")!
             .ToObject<string[]>()!;
 
-        JObject payload = null;
+        JObject? payload = null;
 
         for (int i = fields.Length - 1; i >= 0; i--)
         {

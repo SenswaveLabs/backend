@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using Senswave.DataSources.Domain.Brokers.Enums;
 
 namespace Senswave.DataSources.Application.Brokers.Features.PatchBroker;
 
@@ -31,5 +32,8 @@ public class PatchBrokerValidator : AbstractValidator<PatchBrokerCommand>
 
         RuleFor(x => x.Port)
             .GreaterThanOrEqualTo(0);
+
+        RuleFor(x => x.ProtocolVersion)
+            .NotEqual(BrokerProtocolVersion.Invalid);
     }
 }

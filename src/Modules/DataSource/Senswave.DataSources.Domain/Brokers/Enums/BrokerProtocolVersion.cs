@@ -2,8 +2,9 @@
 
 public enum BrokerProtocolVersion
 {
-    None = 0,
-    MqttV310,
-    MqttV311,
-    MqttV5
+    Empty = -2,
+    Invalid = -1,
+    MqttV5 = 0,
+    MqttV310 = 1,
+    MqttV311 = 2,
 }

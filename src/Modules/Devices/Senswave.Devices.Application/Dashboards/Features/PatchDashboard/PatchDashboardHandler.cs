@@ -40,7 +40,7 @@ public class PatchDashboardHandler(IDashboardsQueryRespository queryRespository,
             it is forbidden to shrink the width of the dashboard to columns = 2
             The function also pay attention on width of each tile
          */
-        var columnChangeStatus = await ColumnToChange(dashboard, request.Columns, cancellationToken);
+        var columnChangeStatus = ColumnToChange(dashboard, request.Columns);
         if (columnChangeStatus.IsFailure)
             return columnChangeStatus;
         
@@ -49,7 +49,7 @@ public class PatchDashboardHandler(IDashboardsQueryRespository queryRespository,
         return Result.Success();
     }
     
-    private async Task<IResult> ColumnToChange(Dashboard dashboard, int newColumns, CancellationToken cancellationToken)
+    private static Result ColumnToChange(Dashboard dashboard, int newColumns)
     {
         if (newColumns == 0)
             return Result.Success();
@@ -64,7 +64,7 @@ public class PatchDashboardHandler(IDashboardsQueryRespository queryRespository,
         return Result.Success();
     }
     
-    private void IconToChange(Dashboard dashboard, string newIcon)
+    private static void IconToChange(Dashboard dashboard, string newIcon)
     {
         if (!string.IsNullOrEmpty(newIcon))
             dashboard.Bar.Icon = newIcon;
@@ -96,7 +96,7 @@ public class PatchDashboardHandler(IDashboardsQueryRespository queryRespository,
         if (dashboard.Device.Id == command.DeviceId)
             return Result.Success();
         
-        if (command.DeviceId == null || command.DeviceId == Guid.Empty)
+        if (command.DeviceId == Guid.Empty)
             return Result.Success();
 
         if (dashboard.Widgets.Count > 0)

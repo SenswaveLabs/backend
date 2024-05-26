@@ -31,7 +31,7 @@ public class PatchWidgetHandler(IWidgetQueryRepository queryRepository,
         widget.Dashboard = dashboard;
         
         // Check if provided name is free to use (no widget is using it)
-        var nameChangeResult = await NameToChange(widget, request, dashboard.Widgets);
+        var nameChangeResult = NameToChange(widget, request, dashboard.Widgets);
         if (nameChangeResult.IsFailure)
             return nameChangeResult;
         
@@ -50,7 +50,7 @@ public class PatchWidgetHandler(IWidgetQueryRepository queryRepository,
             return Result.Failure([PatchWidgetErrors.OperationDashboardConflict]);
         
         // Check if new widget position can fit to dashboard and will not collide with different widgets
-        var positionChangeResult = await PositionToChange(widget, request.Position, dashboard);
+        var positionChangeResult = PositionToChange(widget, request.Position, dashboard);
         if (positionChangeResult.IsFailure)
             return positionChangeResult;
         
@@ -64,7 +64,7 @@ public class PatchWidgetHandler(IWidgetQueryRepository queryRepository,
     }
 
 
-    private async Task<IResult> PositionToChange(Widget widget, WidgetPosition position, Dashboard dashboard)
+    private static Result PositionToChange(Widget widget, WidgetPosition position, Dashboard dashboard)
     {
         if (!(dashboard.Layout.Columns >= position.X + position.Width))
             return Result.Failure([PatchWidgetErrors.WidgetNotFitDashboard]);
@@ -90,7 +90,7 @@ public class PatchWidgetHandler(IWidgetQueryRepository queryRepository,
         return Result.Success();
     }
     
-    private async Task<IResult> NameToChange(Widget widget, PatchWidgetCommand command, IList<Widget> widgets)
+    private static IResult NameToChange(Widget widget, PatchWidgetCommand command, IList<Widget> widgets)
     {
         if (string.IsNullOrEmpty(command.Name))
             return Result.Success();
@@ -107,7 +107,7 @@ public class PatchWidgetHandler(IWidgetQueryRepository queryRepository,
         return Result.Success();
     }
     
-    private void WidgetAttrToChange(Widget widget, PatchWidgetCommand command)
+    private static void WidgetAttrToChange(Widget widget, PatchWidgetCommand command)
     {
         if (!string.IsNullOrEmpty(command.Icon))
             widget.Layout.Icon = command.Icon;
@@ -119,7 +119,7 @@ public class PatchWidgetHandler(IWidgetQueryRepository queryRepository,
             widget.WidgetConfiguration = command.WidgetConfiguration;
     }
 
-    private bool WidgetsCollides(Widget anotherWidget, int widgetX, int widgetY, int widgetXEnd, int widgetYEnd)
+    private static bool WidgetsCollides(Widget anotherWidget, int widgetX, int widgetY, int widgetXEnd, int widgetYEnd)
     {
         if (Between(anotherWidget.Position.X, widgetX, widgetXEnd))
             return true;
@@ -136,7 +136,7 @@ public class PatchWidgetHandler(IWidgetQueryRepository queryRepository,
         return false;
     }
     
-    private bool Between(int num, int start, int end)
+    private static bool Between(int num, int start, int end)
     {
         return start <= num && num <= end;
     }

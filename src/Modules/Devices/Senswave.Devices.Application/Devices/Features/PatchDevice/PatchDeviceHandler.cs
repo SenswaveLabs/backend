@@ -22,7 +22,7 @@ public class PatchDeviceHandler(IRequestClient<HomeAccessRequest> homeAccessClie
         {
             return Result.Failure([PatchDeviceErrors.DeviceNotFound]);
         }
-        
+
         // Check if the user has access to home
         var isOwner = await homeAccessClient
             .GetResponse<HomeAccessResponse>(PrepareRequest(request.HomeId, request.OwnerId), cancellationToken);
@@ -38,7 +38,7 @@ public class PatchDeviceHandler(IRequestClient<HomeAccessRequest> homeAccessClie
         }
 
         device.HomeReferenceId = request.HomeId;
-        
+
         if (!await NameToChange(device, request, cancellationToken))
             return Result.Failure([PatchDeviceErrors.NameAlreadyUsed]);
 
@@ -51,7 +51,7 @@ public class PatchDeviceHandler(IRequestClient<HomeAccessRequest> homeAccessClie
             return Result.Failure([PatchDeviceErrors.RoomNotFound]);
         }
 
-        
+
         // Save all Changes
         await commandRepository.UploadChanges(cancellationToken);
         return Result.Success();
@@ -62,7 +62,7 @@ public class PatchDeviceHandler(IRequestClient<HomeAccessRequest> homeAccessClie
     {
         if (device.HomeReferenceId == request.RoomId)
             return true;
-        
+
         if (request.RoomId == null || request.RoomId == Guid.Empty)
             return true;
 
@@ -78,7 +78,7 @@ public class PatchDeviceHandler(IRequestClient<HomeAccessRequest> homeAccessClie
 
         return false;
     }
-    
+
     private async Task<bool> NameToChange(Device device, PatchDeviceCommand request, CancellationToken cancellationToken)
     {
         if (device.View.Name == request.Name)
@@ -86,7 +86,7 @@ public class PatchDeviceHandler(IRequestClient<HomeAccessRequest> homeAccessClie
 
         if (string.IsNullOrEmpty(request.Name))
             return true;
-        
+
         var deviceWithTheSameName = await queryRepository
             .GetDeviceByName(request.OwnerId, request.HomeId, request.Name, cancellationToken);
 
@@ -95,27 +95,25 @@ public class PatchDeviceHandler(IRequestClient<HomeAccessRequest> homeAccessClie
 
         device.View.Name = request.Name;
         return true;
-        
+
     }
 
-    private void IconToChange(Device device, string icon)
+    private static void IconToChange(Device device, string icon)
     {
         if (device.View.Icon != icon && !string.IsNullOrEmpty(icon))
             device.View.Icon = icon;
     }
-    
-    private HomeAccessRequest PrepareRequest(Guid homeId, Guid userId)
-        => new HomeAccessRequest
-        {
-            HomeId = homeId,
-            UserId = userId
-        };
 
-    private RoomAccessRequest PrepareRequest(Guid homeId, Guid roomId, Guid userId)
-        => new RoomAccessRequest
-        {
-            HomeId = homeId,
-            RoomId = roomId,
-            UserId = userId
-        };
+    private static HomeAccessRequest PrepareRequest(Guid homeId, Guid userId) => new()
+    {
+        HomeId = homeId,
+        UserId = userId
+    };
+
+    private static RoomAccessRequest PrepareRequest(Guid homeId, Guid roomId, Guid userId) => new()
+    {
+        HomeId = homeId,
+        RoomId = roomId,
+        UserId = userId
+    };
 }

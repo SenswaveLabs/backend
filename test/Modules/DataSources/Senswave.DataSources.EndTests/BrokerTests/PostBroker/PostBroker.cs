@@ -70,6 +70,30 @@ public class PostBroker(TestApiFactory factory) : BaseFeatureTest(factory)
     }
 
     [Fact]
+    public async Task IsValidationEnabledProtoclVersion()
+    {
+        // Arrange
+        var client = Factory.CreateClient();
+        var request = new PostBrokerRequest()
+        {
+            Name = "asdf",
+            Description = "See safd",
+            Url = "google.com",
+            ClientName = "Seed Connection",
+            Port = 1883,
+            ProtocolVersion = "sdfg"
+
+        }.Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(_basePath, request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
     public async Task NameAlreadyUsed()
     {
         // Arrange

@@ -14,5 +14,5 @@ public class PatchBrokerCommand : ICommand
     public string Url { get; set; } = string.Empty;
     public string ClientName { get; set; } = string.Empty;
     public int Port { get; set; }
-    public BrokerProtocolVersion ProtocolVersion { get; set; } = BrokerProtocolVersion.None;
+    public BrokerProtocolVersion ProtocolVersion { get; set; } = BrokerProtocolVersion.Empty;
 }

@@ -39,7 +39,7 @@ public class GetDashboardTests(TestApiFactory factory) : BaseFeatureTest(factory
 
         await AuthorizeClientAsUser(client);
         var response = await client.GetAsync($"{_baseDashboardsPath}/{dashboard}");
-        var responseContent = await response.Content.ReadAsStringAsync();
+        await response.Content.ReadAsStringAsync();
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

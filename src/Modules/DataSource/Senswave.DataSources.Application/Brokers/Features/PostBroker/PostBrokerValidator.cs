@@ -27,7 +27,8 @@ public class PostBrokerValidator : AbstractValidator<PostBrokerCommand>
             .GreaterThan(0);
 
         RuleFor(x => x.ProtocolVersion)
-            .Must(x => x != BrokerProtocolVersion.None);
+            .NotEqual(BrokerProtocolVersion.Invalid)
+            .NotEqual(BrokerProtocolVersion.Empty );
 
         RuleFor(x => x.Username)
             .NotEmpty()

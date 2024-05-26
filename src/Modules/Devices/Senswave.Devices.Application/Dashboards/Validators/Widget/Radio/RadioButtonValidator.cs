@@ -12,7 +12,7 @@ public class RadioButtonValidator<T>: PropertyValidator<T, string>
     {
         try
         {
-            RadioButtonWidget radioButtonWidget = JsonConvert.DeserializeObject<RadioButtonWidget>(value);
+            RadioButtonWidget radioButtonWidget = JsonConvert.DeserializeObject<RadioButtonWidget>(value)!;
 
             if (radioButtonWidget == null)
             {

@@ -12,7 +12,7 @@ public class TextSenderValidator<T>: PropertyValidator<T, string>
     {
         try
         {
-            TextSenderWidget textSenderWidget = JsonConvert.DeserializeObject<TextSenderWidget>(value);
+            TextSenderWidget textSenderWidget = JsonConvert.DeserializeObject<TextSenderWidget>(value)!;
 
             if (textSenderWidget == null)
             {

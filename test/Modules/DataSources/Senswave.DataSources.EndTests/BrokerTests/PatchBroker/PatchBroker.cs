@@ -28,7 +28,7 @@ public class PatchBroker(TestApiFactory factory) : BaseFeatureTest(factory)
             Description = "description",
             Name = "name",
             Port = 123,
-            Protocol = "protocol",
+            ProtocolVersion = "MqttV5",
             Url = "url.com"
         }.Serialize();
 
@@ -55,7 +55,7 @@ public class PatchBroker(TestApiFactory factory) : BaseFeatureTest(factory)
             Description = "description",
             Name = "name",
             Port = 123,
-            Protocol = "protocol",
+            ProtocolVersion = "protocol",
             Url = "url.com"
         }.Serialize();
 
@@ -78,7 +78,7 @@ public class PatchBroker(TestApiFactory factory) : BaseFeatureTest(factory)
             Description = "description",
             Name = "name",
             Port = 123,
-            Protocol = "protocol",
+            ProtocolVersion = "MqttV5",
             Url = "url.com"
         }.Serialize();
 
@@ -93,6 +93,31 @@ public class PatchBroker(TestApiFactory factory) : BaseFeatureTest(factory)
     }
 
     [Fact]
+    public async Task InvalidProtocolForBroker()
+    {
+        // Arrange
+        var client = Factory.CreateClient();
+        var request = new PatchBrokerRequest
+        {
+            ClientName = "clientName",
+            Description = "description",
+            Name = "name",
+            Port = 123,
+            ProtocolVersion = "protocol",
+            Url = "url.com"
+        }.Serialize();
+
+        // Act
+        var id = await PostBroker();
+
+        await AuthorizeClientAsUser(client);
+        var response = await client.PatchAsync($"{_basePath}/{id}", request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
     public async Task ValidationIsWorking()
     {
         // Arrange
@@ -103,7 +128,7 @@ public class PatchBroker(TestApiFactory factory) : BaseFeatureTest(factory)
             Description = "description",
             Name = "name",
             Port = 123,
-            Protocol = "protocol",
+            ProtocolVersion = "protocol",
             Url = "4#@#%$$#%#$%#$^#$)(*&^_)#$MJDFG123url.com"
         }.Serialize();
 
@@ -128,7 +153,7 @@ public class PatchBroker(TestApiFactory factory) : BaseFeatureTest(factory)
             Description = "description",
             Name = "name",
             Port = 123,
-            Protocol = "protocol",
+            ProtocolVersion = "MqttV5",
             Url = "url.com"
         }.Serialize();
 

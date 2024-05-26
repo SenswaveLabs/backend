@@ -134,19 +134,19 @@ namespace Senswave.Users.Infrastructure.Migrations
                 name: "PK_UserTokens",
                 schema: "Users",
                 table: "UserTokens",
-                columns: new[] { "UserId", "LoginProvider", "Name" });
+                columns: ["UserId", "LoginProvider", "Name"]);
 
             migrationBuilder.AddPrimaryKey(
                 name: "PK_UserRoles",
                 schema: "Users",
                 table: "UserRoles",
-                columns: new[] { "UserId", "RoleId" });
+                columns: ["UserId", "RoleId"]);
 
             migrationBuilder.AddPrimaryKey(
                 name: "PK_UserLogins",
                 schema: "Users",
                 table: "UserLogins",
-                columns: new[] { "LoginProvider", "ProviderKey" });
+                columns: ["LoginProvider", "ProviderKey"]);
 
             migrationBuilder.AddPrimaryKey(
                 name: "PK_UserClaims",
@@ -358,17 +358,17 @@ namespace Senswave.Users.Infrastructure.Migrations
             migrationBuilder.AddPrimaryKey(
                 name: "PK_AspNetUserTokens",
                 table: "AspNetUserTokens",
-                columns: new[] { "UserId", "LoginProvider", "Name" });
+                columns: ["UserId", "LoginProvider", "Name"]);
 
             migrationBuilder.AddPrimaryKey(
                 name: "PK_AspNetUserRoles",
                 table: "AspNetUserRoles",
-                columns: new[] { "UserId", "RoleId" });
+                columns: ["UserId", "RoleId"]);
 
             migrationBuilder.AddPrimaryKey(
                 name: "PK_AspNetUserLogins",
                 table: "AspNetUserLogins",
-                columns: new[] { "LoginProvider", "ProviderKey" });
+                columns: ["LoginProvider", "ProviderKey"]);
 
             migrationBuilder.AddPrimaryKey(
                 name: "PK_AspNetUserClaims",
