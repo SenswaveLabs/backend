@@ -1,5 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using Senswave.DataSources.Domain.Brokers.Services;
+using Senswave.DataSources.Domain.Connection.Services;
 using Senswave.TestInfrastructure;
 using Senswave.TestInfrastructure.BaseTest;
 using Senswave.TestInfrastructure.BaseTest.Models;
@@ -15,10 +15,10 @@ public class PostBroker(TestApiFactory factory) : BaseFeatureTest(factory)
     private const string _basePath = "api/datasources/brokers";
 
     [Fact]
-    public async Task PostBrokerCreatesConnection()
+    public async Task PostBrokerDoesNotCreateConnection()
     {
         // Arrange
-        var connectionService = Factory.Services.GetService<IBrokerConnectionService>();
+        var connectionService = Factory.Services.GetService<IConnectionClientService>();
 
         // Act
         var id = await PostBroker();
@@ -26,7 +26,7 @@ public class PostBroker(TestApiFactory factory) : BaseFeatureTest(factory)
         var service = connectionService!.GetConnection(id);
 
         // Assert
-        Assert.True(service.IsSuccess);
+        Assert.True(service.IsFailure);
     }
 
     [Fact]

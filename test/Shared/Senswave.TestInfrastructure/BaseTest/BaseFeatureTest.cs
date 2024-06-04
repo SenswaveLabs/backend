@@ -10,6 +10,7 @@ namespace Senswave.TestInfrastructure.BaseTest;
 
 public class BaseFeatureTest(TestApiFactory factory) : IClassFixture<TestApiFactory>
 {
+    protected readonly string _baseConnectionPath = "api/datasources/connections";
     protected readonly string _baseBrokersPath = "api/datasources/brokers";
     protected readonly string _baseHomesPath = "api/homes/homes";
     protected readonly string _baseDevicesPath = "api/devices";

@@ -216,7 +216,7 @@ public class DevicesSeed(HomeContext context, DataSourceContext dsContext, Devic
             Name = "Seeded Operation",
             IsJsonMatch = true,
             OperationType = OperationType.BooleanValue,
-            OperationConfiguration = "{\"jsonFieldName\": [\"value\"],\"treatAsString\": true, \"one\": \"1\", \"offValue\": \"0\"}",
+            OperationConfiguration = "{\"jsonFieldName\": [\"value\"],\"treatAsString\": true, \"onValue\": \"1\", \"offValue\": \"0\"}",
         };
 
         var operation2 = new Operation

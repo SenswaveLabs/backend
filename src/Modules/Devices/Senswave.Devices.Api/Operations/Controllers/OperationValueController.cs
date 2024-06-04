@@ -17,10 +17,6 @@ public class OperationValueController(IMediator mediator, IRequestContext contex
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     public async Task<IResult> OperationAction([FromBody] PutOperationValueDto dto, [FromRoute] Guid operationId)
     {
-        //TODO: Fix missing command handler 
-        // TODO: Payload Assembler
-        // TODO: Merge post operation
-
         var command = dto.ToCommand(context.SessionUserId, operationId);
 
         var result = await mediator.Send(command);

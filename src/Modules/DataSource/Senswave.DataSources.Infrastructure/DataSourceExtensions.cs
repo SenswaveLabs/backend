@@ -1,8 +1,10 @@
 ﻿using MassTransit.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.Domain.Brokers.Repositories;
+using Senswave.DataSources.Domain.Connection.Repositories;
 using Senswave.DataSources.Infrastructure.Brokers.Consumers;
 using Senswave.DataSources.Infrastructure.Brokers.Repositories;
+using Senswave.DataSources.Infrastructure.Connection.Repositories;
 
 namespace Senswave.DataSources.Infrastructure;
 
@@ -20,6 +22,8 @@ public static class DataSourceExtensions
         services.RegisterConsumer<SubscriptionConsumer>();
         services.RegisterConsumer<BrokerAccessConsumer>();
         services.RegisterConsumer<TopicConsumer>();
+
+        services.AddScoped<IConnectionRepository, ConnectionRepository>();
 
         return services;
     }

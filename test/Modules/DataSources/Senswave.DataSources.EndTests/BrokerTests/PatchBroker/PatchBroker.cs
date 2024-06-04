@@ -1,7 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-using Senswave.DataSources.Application.Brokers.Models;
-using Senswave.DataSources.Domain.Brokers.Services;
-using Senswave.TestInfrastructure;
+﻿using Senswave.TestInfrastructure;
 using Senswave.TestInfrastructure.BaseTest;
 using Senswave.TestInfrastructure.BaseTest.Models;
 using Senswave.TestInfrastructure.Extensions;
@@ -15,34 +12,6 @@ namespace Senswave.DataSources.EndTests.BrokerTests.PatchBroker;
 public class PatchBroker(TestApiFactory factory) : BaseFeatureTest(factory)
 {
     private const string _basePath = "api/datasources/brokers";
-
-    [Fact]
-    public async Task BrokerPatchAffectsService()
-    {
-        // Arrange
-        var client = Factory.CreateClient();
-        var connectionService = Factory.Services.GetService<IBrokerConnectionService>();
-        var request = new PatchBrokerRequest
-        {
-            ClientName = "clientName2345",
-            Description = "description",
-            Name = "name",
-            Port = 123,
-            ProtocolVersion = "MqttV5",
-            Url = "url.com"
-        }.Serialize();
-
-        // Act
-        var id = await PostBroker();
-
-        await AuthorizeClientAsUser(client);
-        var response = await client.PatchAsync($"{_basePath}/{id}", request);
-        var connection = (BrokerConnection)connectionService!.GetConnection(id).Data;
-
-        // Assert
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Equal("clientName2345", connection.MqttClient.Options.ClientOptions.ClientId);
-    }
 
     [Fact]
     public async Task ShouldBeSecuredEndpoint()

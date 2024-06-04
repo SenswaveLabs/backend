@@ -19,10 +19,6 @@ public class DataSourceContext(IOptions<PostgreSqlOptions> options) : DbContext(
             .ToTable("Brokers");
 
         modelBuilder.Entity<Broker>()
-            .OwnsOne(x => x.BrokerCredentials)
-            .ToTable("BrokerCredentials");
-
-        modelBuilder.Entity<Broker>()
             .OwnsOne(x => x.BrokerInfo)
             .ToTable("BrokerInfo");
 

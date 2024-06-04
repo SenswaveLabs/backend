@@ -1,18 +1,19 @@
 using MassTransit;
 using Senswave.DataSources.Domain.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Repositories;
-using Senswave.DataSources.Domain.Brokers.Services;
+using Senswave.DataSources.Domain.Connection.Services;
 using Senswave.Integration.DataSource.Subscription;
 using Senswave.Integration.Shared;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Consumers;
 
 public class SubscriptionConsumer(IBrokerRepository brokerRepository,
-    IBrokerConnectionService connectionService)
+    IConnectionClientService connectionService)
     : IConsumer<SubscriptionRequest>
 {
     public async Task Consume(ConsumeContext<SubscriptionRequest> context)
     {
+        //TODO: Optimize this
         var request = context.Message;
 
         // Get the broker

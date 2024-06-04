@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Senswave.DataSources.Domain.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.ValueObjects;
+using Senswave.DataSources.Domain.Connection.Services;
 using Senswave.DataSources.Infrastructure;
 using Senswave.Users.Domain.Entity;
 
@@ -10,24 +11,22 @@ namespace Senswave.Api.Seed;
 
 public class DataSourcesSeed(UserManager<User> userManager, 
     DataSourceContext databaseContext,
+    IConnectionClientService connectionService,
     ILogger<DataSourcesSeed> logger) : IDatabaseSeed
 {
     public int Order => 1;
+    
+    public static string HiveMqUrl => "da9c85bf397c4910b03ad4656cf8cd67.s1.eu.hivemq.cloud";
 
-    private static Broker ConnectionSeed => new()
+    private static Broker ConnectionSeed(int index) => new()
     {
-        Name = Guid.NewGuid().ToString()[..15],
+        Name = $"{Guid.NewGuid().ToString()[..15]}-{index}",
         Description = "This is a seed connection",
         CreatedAtUtc = DateTime.UtcNow,
         UpdatedAtUtc = DateTime.UtcNow,
-        BrokerCredentials = new BrokerCredentials
-        {
-            Username = "Seed1",
-            Password = "Seed123!",
-        },
         BrokerInfo = new BrokerInfo
         {
-            Url = "da9c85bf397c4910b03ad4656cf8cd67.s1.eu.hivemq.cloud",
+            Url = HiveMqUrl,
             Port = 8883,
             ClientName = Guid.NewGuid().ToString(),
             ProtocolVersion = BrokerProtocolVersion.MqttV5,
@@ -46,42 +45,49 @@ public class DataSourcesSeed(UserManager<User> userManager,
     public async Task Seed()
     {
         logger.LogInformation("Seeding data sources...");
-        var users = await userManager.Users.ToListAsync();
+        var allUsers = await userManager.Users.ToListAsync();
 
-        foreach (var user in users)
+        var ids = new List<Guid>();
+        var seedUsers = allUsers
+            .Where(user => UsersSeed.SeededUserEmail.Any(x => x == user.Email))
+            .ToList();
+
+        foreach(var user in seedUsers)
         {
-            await SeedUserConnection(user);
+            var id = await SeedUserConnection(user, seedUsers.IndexOf(user) + 1);
+            if (id != Guid.Empty)
+                ids.Add(id);
         }
 
         logger.LogInformation("Data sources seeded.");
+
+        logger.LogInformation("Starting seeded connections.");
+
+        foreach(var id in ids)
+        {
+            var broker = await databaseContext.Brokers
+                .Include(x => x.Subscribtions)
+                .FirstOrDefaultAsync(x => x.Id == id);
+
+            var status = await connectionService.AddAndStartConnection(id, broker!.BrokerInfo, "Seed1", "Seed123!", broker.Subscribtions);
+        
+            logger.LogInformation("Connection {id} started with status {status}", id, status.IsSuccess);
+        }
+
+        logger.LogInformation("Seeded connections started.");
     }
 
-    private async Task SeedUserConnection(User user)
+    private async Task<Guid> SeedUserConnection(User user, int count)
     {
-        if (!UsersSeed.SeededUserEmail.Any(x => x == user.Email))
-            return;
+        var existingConnection = await databaseContext.Brokers
+            .FirstOrDefaultAsync(x => x.OwnerId == user.Id && x.BrokerInfo.Url == HiveMqUrl);
 
-        var connectionExists = await databaseContext.Brokers
-            .AnyAsync(x => x.OwnerId == user.Id && x.BrokerInfo.Url == ConnectionSeed.BrokerInfo.Url);
-
-        if (connectionExists)
-            return;
+        if (existingConnection is not null)
+            return existingConnection.Id;
 
         logger.LogInformation("Seeding default connection for user {user}", user.Email);
 
-        var connection = ConnectionSeed;
-
-        if (user.Email == UsersSeed.SeededUserEmail[0])
-        {
-            connection.BrokerCredentials = new BrokerCredentials()
-            {
-                Username ="Seed2",
-                Password = "Seed123!"
-            };
-
-            connection.Name = "Seed Connection 2";
-        }
-
+        var connection = ConnectionSeed(count);
         connection.OwnerId = user.Id;
 
         var subscribtion = SubscribtionSeed(connection);
@@ -89,5 +95,7 @@ public class DataSourcesSeed(UserManager<User> userManager,
 
         await databaseContext.AddAsync(connection);
         await databaseContext.SaveChangesAsync();
+
+        return connection.Id;
     }
 }

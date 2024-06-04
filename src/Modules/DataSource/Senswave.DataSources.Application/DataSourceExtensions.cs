@@ -1,9 +1,9 @@
 ﻿using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using MQTTnet;
-using Senswave.DataSources.Application.Brokers.Factories;
-using Senswave.DataSources.Application.Brokers.Services;
-using Senswave.DataSources.Domain.Brokers.Services;
+using Senswave.DataSources.Application.Connection.Factories;
+using Senswave.DataSources.Application.Connection.Services;
+using Senswave.DataSources.Domain.Connection.Services;
 
 namespace Senswave.DataSources.Application;
 
@@ -15,11 +15,9 @@ public static class DataSourceExtensions
         services.AddMediatR(config => config.RegisterServicesFromAssembly(assembly));
         services.AddValidatorsFromAssembly(assembly);
 
-        services.AddSingleton<IBrokerConnectionService, BrokerConnectionService>();
+        services.AddSingleton<IConnectionClientService, ConnectionServicesManager>();
         services.AddSingleton<MqttFactory>(); 
-        services.AddSingleton<BrokerConnectionFactory>();
-
-        services.AddHostedService<BrokerConnectionInitializer>();
+        services.AddSingleton<ConnectionClientFactory>();
 
         return services;
     }

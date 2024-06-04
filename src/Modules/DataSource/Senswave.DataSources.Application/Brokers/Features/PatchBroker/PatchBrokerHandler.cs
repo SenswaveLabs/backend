@@ -1,11 +1,11 @@
 ﻿using Senswave.DataSources.Domain.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Repositories;
-using Senswave.DataSources.Domain.Brokers.Services;
+using Senswave.DataSources.Domain.Connection.Services;
 
 namespace Senswave.DataSources.Application.Brokers.Features.PatchBroker;
 
-public class PatchBrokerHandler(IBrokerConnectionService brokerConnectionService, 
+public class PatchBrokerHandler(IConnectionClientService brokerConnectionService, 
     IBrokerRepository repository) : ICommandHandler<PatchBrokerCommand>
 {
     public async Task<IResult> Handle(PatchBrokerCommand request, CancellationToken cancellationToken)
@@ -25,6 +25,12 @@ public class PatchBrokerHandler(IBrokerConnectionService brokerConnectionService
             if (brokerExists)
                 return Result<Broker>.Failure([PatchBrokerErrors.BrokerAlreadyUsed]);
         }
+
+        var exists = brokerConnectionService.ConnectionExists(request.BrokerId);
+
+        if (exists)
+            return Result<Broker>.Failure([PatchBrokerErrors.ConnectionExists]);
+        
 
         if (!string.IsNullOrEmpty(request.ClientName))
         {
@@ -48,44 +54,25 @@ public class PatchBrokerHandler(IBrokerConnectionService brokerConnectionService
             broker.Name = request.Name;
         }
 
-
-        bool serviceUpdateRequired = false;
-
         if (!string.IsNullOrEmpty(request.Description))
             broker.Description = request.Description;
 
         if (!string.IsNullOrEmpty(request.Url))
-        {
-            serviceUpdateRequired = true;
             broker.BrokerInfo.Url = request.Url;
-        }
 
         if (!string.IsNullOrEmpty(request.ClientName))
-        {
-            serviceUpdateRequired = true;
             broker.BrokerInfo.ClientName = request.ClientName;
-        }
 
         if (request.ProtocolVersion != BrokerProtocolVersion.Empty)
-        {
-            serviceUpdateRequired = true;
             broker.BrokerInfo.ProtocolVersion = request.ProtocolVersion;
-        }
+        
 
         if (request.Port > 0)
-        {
-            serviceUpdateRequired = true;
             broker.BrokerInfo.Port = request.Port;
-        }
-
+        
         broker.UpdatedAtUtc = DateTime.UtcNow;
 
         await repository.UpdateBrokerAndSave(broker, cancellationToken);
-
-        if (serviceUpdateRequired)
-        {
-            await brokerConnectionService.UpdateConnection(broker);
-        }
 
         return Result.Success();
     }

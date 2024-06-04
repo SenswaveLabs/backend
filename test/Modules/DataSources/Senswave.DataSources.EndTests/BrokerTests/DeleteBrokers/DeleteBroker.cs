@@ -1,6 +1,6 @@
 ﻿using System.Net;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.DataSources.Domain.Brokers.Services;
+using Senswave.DataSources.Domain.Connection.Services;
 using Senswave.TestInfrastructure;
 using Senswave.TestInfrastructure.BaseTest;
 using Xunit;
@@ -11,11 +11,11 @@ namespace Senswave.DataSources.EndTests.BrokerTests.DeleteBrokers;
 public class DeleteBroker(TestApiFactory factory) : BaseFeatureTest(factory)
 {
     [Fact]
-    public async Task BrokerDeletionUpdatesBrokerServices()
+    public async Task BrokerDeletionDoesNotAffectBrokerServicesIfNotWorking()
     {
         // Arrange
         var client = Factory.CreateClient();
-        var connectionService = Factory.Services.GetService<IBrokerConnectionService>();
+        var connectionService = Factory.Services.GetService<IConnectionClientService>();
 
         // Act
         var id = await PostBroker();
@@ -24,13 +24,13 @@ public class DeleteBroker(TestApiFactory factory) : BaseFeatureTest(factory)
         var firstConnectionResult = connectionService!.GetConnection(id);
         var response = await client.DeleteAsync($"{_baseBrokersPath}/{id}");
 
-        var getResponse = await client.GetAsync($"{_baseBrokersPath}/{id}");
         var secondConnectionResult = connectionService!.GetConnection(id);
+        var getResponse = await client.GetAsync($"{_baseBrokersPath}/{id}");
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
-        Assert.True(firstConnectionResult.IsSuccess);
+        Assert.True(firstConnectionResult.IsFailure);
         Assert.True(secondConnectionResult.IsFailure);
     }
 

@@ -1,6 +1,6 @@
 ﻿namespace Senswave.Integration.Homes.Events;
 
-
+//TODO: Event unused :(
 public class HomeBrokerAssignedEvent
 {
     //TODO: We are assuming that broker is connected all the time 

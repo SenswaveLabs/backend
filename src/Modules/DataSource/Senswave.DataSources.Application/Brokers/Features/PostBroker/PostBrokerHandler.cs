@@ -1,11 +1,12 @@
 ﻿using Senswave.DataSources.Domain.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Repositories;
-using Senswave.DataSources.Domain.Brokers.Services;
 using Senswave.DataSources.Domain.Brokers.ValueObjects;
 
 namespace Senswave.DataSources.Application.Brokers.Features.PostBroker;
 
-public class PostBrokerConnectionHandler(IBrokerRepository repository, IBrokerConnectionService brokerConnectionService, ILogger<PostBrokerConnectionHandler> logger) : ICommandHandler<PostBrokerCommand, Broker>
+public class PostBrokerConnectionHandler(IBrokerRepository repository, 
+    ILogger<PostBrokerConnectionHandler> logger) 
+    : ICommandHandler<PostBrokerCommand, Broker>
 {
     public async Task<IResult<Broker>> Handle(PostBrokerCommand request, CancellationToken cancellationToken)
     {
@@ -26,15 +27,9 @@ public class PostBrokerConnectionHandler(IBrokerRepository repository, IBrokerCo
 
         var broker = new Broker
         {
-
             OwnerId = request.UserId,
             Name = request.Name,
             Description = request.Description,
-            BrokerCredentials = new BrokerCredentials
-            {
-                Username = request.Username,
-                Password = request.Password,
-            },
             BrokerInfo = new BrokerInfo
             {
                 Url = request.Url,
@@ -50,8 +45,6 @@ public class PostBrokerConnectionHandler(IBrokerRepository repository, IBrokerCo
         await repository.AddBrokerAndSave(broker, cancellationToken);
 
         logger.LogInformation("Broker sucessfully created: {BrokerConnectionId}", broker.Id);
-
-        await brokerConnectionService.CreateConnection(broker);
 
         return Result<Broker>.Success(broker);
     }

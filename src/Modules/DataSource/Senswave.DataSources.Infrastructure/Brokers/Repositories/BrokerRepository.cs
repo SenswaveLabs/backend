@@ -33,6 +33,14 @@ internal class BrokerRepository(DataSourceContext context) : IBrokerRepository
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 
+    public Task<Broker?> GetBrokerWithSubscribtions(Guid brokerId, Guid userId, CancellationToken cancellationToken)
+        => context.Brokers
+        .Where(b => b.Id == brokerId)
+        .Where(b => b.OwnerId == userId)
+        .Include(b => b.Subscribtions)
+        .AsNoTracking()
+        .FirstOrDefaultAsync(cancellationToken);
+
     public Task<List<Broker>> GetBrokers(Guid userId, int skip, int size, CancellationToken cancellationToken)
         => context.Brokers
         .Where(b => b.OwnerId == userId)
