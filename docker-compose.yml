@@ -79,7 +79,7 @@ networks:
     name: 'dev-network'
     ipam:
       config:
-        - subnet: 192.168.192.1/24
+        - subnet: 192.168.192.0/24
 
 volumes:
   rabbitmqdata:

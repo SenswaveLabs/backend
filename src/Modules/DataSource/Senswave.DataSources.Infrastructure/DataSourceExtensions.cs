@@ -22,6 +22,7 @@ public static class DataSourceExtensions
         services.RegisterConsumer<CreateSubscriptionConsumer>();
         services.RegisterConsumer<BrokerAccessConsumer>();
         services.RegisterConsumer<TopicConsumer>();
+        services.RegisterConsumer<ChangeTopicConsumer>();
 
         services.AddScoped<IConnectionRepository, ConnectionRepository>();
 

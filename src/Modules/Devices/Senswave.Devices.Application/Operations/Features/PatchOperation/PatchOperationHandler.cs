@@ -1,0 +1,104 @@
+using MassTransit;
+using Senswave.Devices.Domain.Devices.Entities;
+using Senswave.Devices.Domain.Devices.Repositories;
+using Senswave.Devices.Domain.Enums;
+using Senswave.Devices.Domain.Operations.Entities;
+using Senswave.Devices.Domain.Operations.Repositories;
+using Senswave.Integration.DataSource.ChangeTopic;
+using Senswave.Shared.Extensions;
+
+namespace Senswave.Devices.Application.Operations.Features.PatchOperation;
+
+public class PatchOperationHandler(IOperationQueryRepository queryRepository,
+                                IDevicesQueryRepository deviceRepository,
+                                IOperationCommandRepository commandRepository,
+                                IRequestClient<ChangeTopicRequest> changeTopicClient)
+    : ICommandHandler<PatchOperationCommand, Guid>
+{
+    public async Task<IResult<Guid>> Handle(PatchOperationCommand request, CancellationToken cancellationToken)
+    {
+        // Get operation from database
+        var operation = await queryRepository.GetOperationWithDeviceTracked(request.OwnerId, request.OperationId, cancellationToken);
+
+        // Do not find operation with provided Guid
+        if (operation == null)
+        {
+            return Result<Guid>.Failure([PatchOperationError.OperationNotFound]);
+        }
+        
+        // Check if provided newDevice exists in the database
+        //  and check if the newDevice is in the same home as previous (they has to use the same datasource)
+        var deviceResult = await DeviceToChange(operation, request.DeviceId, request.OwnerId, cancellationToken);
+        
+        if (deviceResult.IsFailure)
+            return deviceResult;
+        
+        // Check if the topic is the same as previously and change if necessary
+        var topicResult = await TopicToChange(operation, request.Topic);
+        if (topicResult.IsFailure)
+            return topicResult;
+        
+        // Change another Operation params
+        OperationParamsToChange(operation, request);
+        
+        // Save all changes to database
+        await commandRepository.UpdateAndSaveOperation(operation, cancellationToken);
+
+        operation.UpdatedAtUtc = DateTime.UtcNow;
+        return Result<Guid>.Success(operation.Id);
+    }
+
+    private async Task<IResult<Guid>> DeviceToChange(Operation operation, Guid newDeviceId, Guid userId, 
+        CancellationToken cancellationToken)
+    {   
+        // Nothing to change 
+        if (operation.Device.Id == newDeviceId)
+            return Result<Guid>.Success(operation.Id);
+
+        var newDevice = await deviceRepository.GetDevice(userId, newDeviceId, cancellationToken);
+
+        if (newDevice == null)
+            return Result<Guid>.Failure([PatchOperationError.DeviceNotFound]);
+        
+        else if (newDevice.HomeReferenceId != operation.Device.HomeReferenceId)
+            return Result<Guid>.Failure([PatchOperationError.HomeConflict]);
+        
+        operation.Device = newDevice;
+        return Result<Guid>.Success(operation.Id);
+    }
+
+    private async Task<IResult<Guid>> TopicToChange(Operation operation, string newTopic)
+    {
+        if (string.IsNullOrEmpty(newTopic))
+            return Result<Guid>.Success(operation.Id);
+        
+        var response = await changeTopicClient.GetResponse<ChangeTopicResponse>(new ChangeTopicRequest
+        {
+            NewTopic = newTopic,
+            OldSubscriptionId = operation.DataSourceReferenceId
+        });
+
+        if (response.Message.IsFailure)
+            return Result<Guid>.Failure([PatchOperationError.PreviousSubscriptionNotFound]);
+
+        operation.DataSourceReferenceId = response.Message.NewSubsciptionId;
+        
+        return Result<Guid>.Success(operation.Id);
+    } 
+
+    private void OperationParamsToChange(Operation operation, PatchOperationCommand command)
+    {
+        if (!string.IsNullOrEmpty(command.Name))
+            operation.Name = command.Name;
+
+        if (command.IsJsonMatch != null)
+            operation.IsJsonMatch = (bool) command.IsJsonMatch;
+
+        if (command.Type != null)
+            operation.OperationType = (OperationType) command.Type;
+
+        if (!string.IsNullOrEmpty(command.OperationConfiguration))
+            operation.OperationConfiguration = command.OperationConfiguration;
+
+    }
+}

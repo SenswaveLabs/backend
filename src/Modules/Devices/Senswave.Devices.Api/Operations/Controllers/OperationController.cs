@@ -2,6 +2,9 @@ using Senswave.Abstractions.Contexts;
 using Senswave.Devices.Api.Operations.Contracts.GetOperation;
 using Senswave.Devices.Api.Operations.Contracts.GetOperations;
 using Senswave.Devices.Api.Operations.Contracts.PostOperation;
+using Senswave.Devices.Api.Operations.Contracts.OperationAction;
+using Senswave.Devices.Api.Operations.Contracts.PatchOperation;
+
 using Senswave.Devices.Api.Operations.Extensions;
 using Senswave.Devices.Application.Operations.Features.GetOperation;
 using Senswave.Devices.Application.Operations.Features.GetOperations;
@@ -15,7 +18,7 @@ namespace Senswave.Devices.Api.Operations.Controllers;
 public class OperationController(IMediator mediator, IRequestContext context)
 {
     [HttpGet]
-    [ProducesResponseType(typeof(IEnumerable<OperationDto>), 200)]
+    [ProducesResponseType(typeof(IEnumerable<GetOperationDto>), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -88,6 +91,23 @@ public class OperationController(IMediator mediator, IRequestContext context)
         };
 
         return Results.Created($"/{result.Data}", response);
+    }
+
+    [HttpPatch("{operationId}")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    public async Task<IResult> PatchOperation([FromRoute] Guid operationId, [FromBody] PatchOperationDto request)
+    {
+        var command = request.ToCommand(operationId, context.SessionUserId);
+
+        var result = await mediator.Send(command);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+
+        return Results.NoContent();
     }
     
 }
