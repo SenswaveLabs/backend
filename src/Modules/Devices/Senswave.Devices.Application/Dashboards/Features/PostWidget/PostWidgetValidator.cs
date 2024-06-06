@@ -52,6 +52,8 @@ public class PostWidgetValidator: AbstractValidator<PostWidgetCommand>
         RuleFor(x => x.Position)
             .NotEmpty();
 
+        //TODO: Rethink boundaries system
+
         RuleFor(x => x.Position.X)
             .InclusiveBetween(0, 5); // System supports columns [0,1,2,3,4,5] 
 
@@ -59,7 +61,7 @@ public class PostWidgetValidator: AbstractValidator<PostWidgetCommand>
             .GreaterThanOrEqualTo(0);
 
         RuleFor(x => x.Position.Height)
-            .GreaterThan(0); // TODO:Later add some boundaries
+            .GreaterThan(0);
 
         RuleFor(x => x.Position.Width)
             .InclusiveBetween(1, 6);

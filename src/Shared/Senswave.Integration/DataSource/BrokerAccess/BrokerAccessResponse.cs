@@ -1,7 +1,8 @@
-﻿namespace Senswave.Integration.DataSource.BrokerAccess;
+﻿using Senswave.Integration.Shared;
 
-public class BrokerAccessResponse
+namespace Senswave.Integration.DataSource.BrokerAccess;
+
+public record BrokerAccessResponse : BaseInternalResponse
 {
     public Guid OwnerId { get; set; } = Guid.Empty;
-    public bool IsGranted { get; set; } = false;
 }

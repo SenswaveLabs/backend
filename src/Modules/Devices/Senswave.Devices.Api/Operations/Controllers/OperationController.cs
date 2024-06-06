@@ -2,7 +2,6 @@ using Senswave.Abstractions.Contexts;
 using Senswave.Devices.Api.Operations.Contracts.GetOperation;
 using Senswave.Devices.Api.Operations.Contracts.GetOperations;
 using Senswave.Devices.Api.Operations.Contracts.PostOperation;
-using Senswave.Devices.Api.Operations.Contracts.OperationAction;
 using Senswave.Devices.Api.Operations.Extensions;
 using Senswave.Devices.Application.Operations.Features.GetOperation;
 using Senswave.Devices.Application.Operations.Features.GetOperations;
@@ -77,20 +76,12 @@ public class OperationController(IMediator mediator, IRequestContext context)
     public async Task<IResult> PostOperation([FromBody] PostOperationDto postOperationDto)
     {
         var command = postOperationDto.ToCommand(context.SessionUserId);
-
-        if (command == null)
-        {
-            //TODO: This should be in validator !! propably add widget type invalid to enum
-            return Results.BadRequest("WrongOperationType");
-        }
         
         var result = await mediator.Send(command);
 
         if (result.IsFailure)
-        {
             return result.ToResultsDetails();
-        }
-
+        
         var response = new OperationCreatedDto
         {
             Id = result.Data

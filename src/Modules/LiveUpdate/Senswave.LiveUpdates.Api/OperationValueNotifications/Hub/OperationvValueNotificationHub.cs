@@ -47,7 +47,7 @@ public class OperationvValueNotificationHub(IRequestContext requestContext,
 
         var response = await requestClient.GetResponse<HomeAccessResponse>(request);
 
-        if (!response.Message.IsGranted)
+        if (response.Message.IsFailure)
         {
             logger.LogWarning("Access not granted for user {user} to home {home}", homeId, requestContext.UserId);
             await Clients.Caller.AccessNotGrantedToHome(homeId, "User has invalid access rights.");

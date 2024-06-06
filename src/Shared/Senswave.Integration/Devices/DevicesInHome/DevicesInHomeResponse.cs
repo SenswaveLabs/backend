@@ -1,6 +1,6 @@
 ﻿namespace Senswave.Integration.Devices.DevicesInHome;
 
-public class DevicesInHomeResponse
+public record DevicesInHomeResponse
 {
     public int DevicesCount { get; set; }
 }

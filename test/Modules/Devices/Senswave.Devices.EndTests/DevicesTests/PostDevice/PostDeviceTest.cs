@@ -26,8 +26,10 @@ public class PostDeviceTest(TestApiFactory factory) : BaseFeatureTest(factory)
     {
         // Arrange
         var malicious = Factory.CreateClient();
-        var homeId = await PostHome();
-        var request = CreateExampleRequest(homeId, "Freezer300");
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        var request = CreateExampleRequest(home, "Freezer300");
 
         // Act
         await AuthorizeClientAsAdmin(malicious);
@@ -42,8 +44,10 @@ public class PostDeviceTest(TestApiFactory factory) : BaseFeatureTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        var homeId = await PostHome();
-        var request = CreateExampleRequest(homeId, "Freezer" + Guid.NewGuid().ToString()[..10]);
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        var request = CreateExampleRequest(home, "Freezer" + Guid.NewGuid().ToString()[..10]);
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -57,8 +61,10 @@ public class PostDeviceTest(TestApiFactory factory) : BaseFeatureTest(factory)
     public async Task UserCanNotAddDeviceWithTheSameName()
     {
         var client = Factory.CreateClient();
-        var homeId = await PostHome();
-        var request = CreateExampleRequest(homeId, "Freezer" +  Guid.NewGuid().ToString()[..10]);
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        var request = CreateExampleRequest(home, "Freezer" +  Guid.NewGuid().ToString()[..10]);
 
         // Act
         await AuthorizeClientAsUser(client);

@@ -44,7 +44,6 @@ internal sealed class ConnectionStatusHandler(IConnectionRepository connectionRe
             return Result<ConnectionStatusModel>.Success(successResponse);
         }
 
-        //TODO: Connection Error with logs -> todo when logs model for connection
         var response = new ConnectionStatusModel
         {
             ConnectionStatus = ClientConnectionStatus.ConnectionError

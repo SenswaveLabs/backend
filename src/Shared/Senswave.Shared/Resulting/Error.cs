@@ -10,7 +10,7 @@ public record Error : IError
     public ErrorType Type { get; }
     public string Description { get; }
 
-    private Error(string code, ErrorType type, string? description = null)
+    public Error(string code, ErrorType type, string? description = null)
     {
         Code = code;
         Type = type;

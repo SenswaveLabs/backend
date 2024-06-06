@@ -6,5 +6,5 @@ internal class PutOperationValueErrors
 
     public static Error OperationValueProcessingError => Error.Failure("OperationValueProcessingError", "Failed to prepare message to be send to device.");
 
-    internal static Error FailedToPublishMessage(string message) => Error.Failure("FailedToPublishMessage", $"Failed to publish message to device. Reason: {message}");
+    internal static Error FailedToPublishMessage => Error.Failure("FailedToPublishMessage", $"Failed to publish message to device.");
 }

@@ -9,6 +9,7 @@ public interface IBrokerRepository
     Task<bool> BrokerExistsForUser(Guid userId, string url, int port, CancellationToken cancellationToken);
     Task<Broker?> GetBroker(Guid brokerId, Guid userId, CancellationToken cancellationToken);
     Task<Broker?> GetBrokerWithSubscribtions(Guid brokerId, Guid userId, CancellationToken cancellationToken);
+    Task<Broker?> GetBrokerWithSubscribtions(Guid brokerId, CancellationToken cancellationToken);
     Task<List<Broker>> GetBrokers(Guid userId, int skip, int size, CancellationToken cancellationToken);
     Task<bool> BrokerNameUsedByUser(string name, Guid userId, CancellationToken cancellationToken);
     Task<int> RemoveBroker(Broker broker, CancellationToken cancellationToken);

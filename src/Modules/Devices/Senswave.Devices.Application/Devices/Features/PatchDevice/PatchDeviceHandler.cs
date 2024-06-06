@@ -1,5 +1,4 @@
 using MassTransit;
-using Senswave.Devices.Application.Devices.Features.PostDevice;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Integration.Homes.HomeAccess;
@@ -27,7 +26,7 @@ public class PatchDeviceHandler(IRequestClient<HomeAccessRequest> homeAccessClie
         var isOwner = await homeAccessClient
             .GetResponse<HomeAccessResponse>(PrepareRequest(request.HomeId, request.OwnerId), cancellationToken);
 
-        if (!isOwner.Message.IsGranted)
+        if (isOwner.Message.IsFailure)
         {
             return Result.Failure([PatchDeviceErrors.HomeNotFound]);
         }
@@ -70,7 +69,7 @@ public class PatchDeviceHandler(IRequestClient<HomeAccessRequest> homeAccessClie
             .GetResponse<RoomAccessResponse>(PrepareRequest(request.HomeId,
                 (Guid)request.RoomId!, request.OwnerId), cancellationToken);
 
-        if (hasRoomAccess.Message.IsGranted)
+        if (hasRoomAccess.Message.IsSuccess)
         {
             device.RoomReferenceId = request.RoomId;
             return true;

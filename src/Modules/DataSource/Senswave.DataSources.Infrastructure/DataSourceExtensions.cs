@@ -19,7 +19,7 @@ public static class DataSourceExtensions
         services.AddScoped<IEventConsumerRepository, EventConsumerRespository>();
 
         services.RegisterConsumer<PublishMessageConsumer>();
-        services.RegisterConsumer<SubscriptionConsumer>();
+        services.RegisterConsumer<CreateSubscriptionConsumer>();
         services.RegisterConsumer<BrokerAccessConsumer>();
         services.RegisterConsumer<TopicConsumer>();
 

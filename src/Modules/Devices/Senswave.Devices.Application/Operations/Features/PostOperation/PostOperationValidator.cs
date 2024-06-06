@@ -16,13 +16,14 @@ public class PostOperationValidator : AbstractValidator<PostOperationCommand>
             .NotEmpty();
 
         RuleFor(x => x.Name)
-            .Length(1, 50); // TODO: The length is to discuss
+            .Length(1, 50);
 
         RuleFor(x => x.Topic)
-            .Length(1, 50); // TODO: The length is to discuss
+            .Length(1, 50);
 
         RuleFor(x => x.Type)
-            .IsInEnum();
+            .NotEqual(OperationType.Invalid)
+            .NotEqual(OperationType.Empty);
 
         RuleFor(x => x.IsJsonMatch)
             .NotEmpty();

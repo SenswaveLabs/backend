@@ -8,8 +8,10 @@ internal class DevicesInHomeConsumer(IDevicesQueryRepository repository) : ICons
 {
     public async Task Consume(ConsumeContext<DevicesInHomeRequest> context)
     {
-        var devicesCount = await repository.CountDevicesForHome(context.Message.HomeId, context.CancellationToken);
-        await context.RespondAsync(new DevicesInHomeResponse
+        var devicesCount = await repository
+            .CountDevicesForHome(context.Message.HomeId, context.CancellationToken);
+
+        await context.RespondAsync(new DevicesInHomeResponse()
         {
             DevicesCount = devicesCount
         });

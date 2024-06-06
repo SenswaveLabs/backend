@@ -1,7 +1,8 @@
-﻿namespace Senswave.Integration.Homes.HomeAccess;
+﻿using Senswave.Integration.Shared;
 
-public record HomeAccessResponse
+namespace Senswave.Integration.Homes.HomeAccess;
+
+public record HomeAccessResponse : BaseInternalResponse
 {
-    public bool IsGranted { get; set; }
     public bool HasBroker { get; set; }
 }

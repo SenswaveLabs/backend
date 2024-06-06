@@ -3,11 +3,6 @@ using Senswave.Homes.Domain.Homes.Entities;
 
 namespace Senswave.Homes.Application.Homes.Features.PostHome;
 
-/*
- Command for Creating new Home
- There is no DefaultBrokerId (it may be added to the Home by PUT endpoints)
- TODO: Discuss this payload with front-end.
- */
 public class PostHomeCommand: ICommand<Home>
 {
     public Guid UserId { get; set; } = Guid.Empty;

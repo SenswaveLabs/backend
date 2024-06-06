@@ -1,3 +1,4 @@
+using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.TestInfrastructure.BaseTest;
 
 namespace Senswave.Devices.EndTests.DevicesTests.GetDevice;
@@ -12,8 +13,10 @@ public class GetDeviceTest(TestApiFactory factory) : BaseFeatureTest(factory)
         var client = Factory.CreateClient();
         
         // Act
-        var homeId = await PostHome();
-        var deviceId = await PostDevice(homeId);
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        var deviceId = await PostDevice(home);
         var response = await client.GetAsync($"{_baseDevicesPath}/{deviceId}");
         
         // Assert
@@ -27,8 +30,10 @@ public class GetDeviceTest(TestApiFactory factory) : BaseFeatureTest(factory)
         var admin = Factory.CreateClient();
 
         // Act
-        var homeId = await PostHome();
-        var deviceId = await PostDevice(homeId);
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        var deviceId = await PostDevice(home);
         await AuthorizeClientAsUser(admin);
         var response = await admin.GetAsync($"{_baseDevicesPath}/{deviceId}");
         
@@ -50,8 +55,10 @@ public class GetDeviceTest(TestApiFactory factory) : BaseFeatureTest(factory)
         var admin = Factory.CreateClient();
 
         // Act
-        var homeId = await PostHome();
-        var deviceId = await PostDevice(homeId);
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        var deviceId = await PostDevice(home);
         await AuthorizeClientAsAdmin(admin);
         var response = await admin.GetAsync($"{_baseDevicesPath}/{deviceId}");
         

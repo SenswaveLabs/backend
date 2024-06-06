@@ -1,7 +1,5 @@
-﻿namespace Senswave.Integration.Messaging.ToDevice;
+﻿using Senswave.Integration.Shared;
 
-public class PublishMessageResponse
-{
-    public bool Published { get; set; }
-    public string Message { get; set; }
-}
+namespace Senswave.Integration.Messaging.ToDevice;
+
+public record PublishMessageResponse : BaseInternalResponse { }

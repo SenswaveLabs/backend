@@ -14,8 +14,6 @@ public class MessageForProcessingConsumer(IConsumersOperationRepository reposito
 {
     public async Task Consume(ConsumeContext<MessageReceivedFromDeviceEvent> context)
     {
-        //TODO: Inbox
-
         var operations = await repository.GetOperationsBySubscribtionWithDevice(context.Message.SubscribtionId, context.CancellationToken);
 
         var processedOperations = new List<MessageProcessedByOperationEvent>();

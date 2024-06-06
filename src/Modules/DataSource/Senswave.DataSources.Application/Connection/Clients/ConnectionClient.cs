@@ -69,7 +69,6 @@ public class ConnectionClient(Guid id, IMediator mediator, IManagedMqttClient mq
 
         foreach (var subscribtion in _subscribtions)
         {
-            //TODO: add qos, retain
             await mqttClient.SubscribeAsync(subscribtion.Value);
         }
 
@@ -93,7 +92,7 @@ public class ConnectionClient(Guid id, IMediator mediator, IManagedMqttClient mq
     {
         if (!_subscribtions.TryGetValue(subscribtion, out var topic))
         {
-            logger.LogWarning("No subscribtion for topic {topic}", topic);
+            logger.LogError("Subscribtion does not exist.");
             return false;
         }
 

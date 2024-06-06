@@ -1,7 +1,7 @@
-﻿namespace Senswave.Integration.Homes.RoomAccess;
+﻿using Senswave.Integration.Shared;
 
-public class RoomAccessResponse
+namespace Senswave.Integration.Homes.RoomAccess;
+
+public record RoomAccessResponse : BaseInternalResponse
 {
-    public bool IsGranted { get; set; }
-    public Guid OwnerId { get; set; }
 }

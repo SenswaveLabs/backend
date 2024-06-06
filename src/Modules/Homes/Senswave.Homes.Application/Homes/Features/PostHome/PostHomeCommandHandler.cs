@@ -9,18 +9,11 @@ public class PostHomeCommandHandler(IHomeRepository repository, ILogger<PostHome
 {
     public async Task<IResult<Home>> Handle(PostHomeCommand request, CancellationToken cancellationToken)
     {
-        /* TODO: Assumed that user can not have two homes with the same names
-                    Another values may remains the same (location, broker, etc ...) */
-        
-        // Assumed that user may have got the n-homes with the same values
         var exists = await repository.HomeExists(request.UserId, request.Name, cancellationToken);
 
         if (exists)
-        {
             return Result<Home>.Failure([PostHomeError.NameAlreadyUsed]);
-        }
-       
-
+        
         var location = new Location
         {
             Country = request.Country,

@@ -12,7 +12,7 @@ namespace Senswave.Devices.Application.Operations.Features.PostOperation;
 public class PostOperationHandler(IOperationCommandRepository commandRepository,
     IDevicesQueryRepository deviceRepository,
     IRequestClient<DefaultBrokerRequest> defaultBrokerClient,
-    IRequestClient<SubscriptionRequest> subscriptionClient
+    IRequestClient<CreateSubscriptionRequest> subscriptionClient
     ): ICommandHandler<PostOperationCommand, Guid>
 {
     
@@ -32,14 +32,14 @@ public class PostOperationHandler(IOperationCommandRepository commandRepository,
                 HomeId = device.HomeReferenceId
             }, cancellationToken);
 
-        if (defaultBrokerResponse.Message.IsFailure())
+        if (defaultBrokerResponse.Message.IsFailure)
         {
             return Result<Guid>.Failure([PostOperationErrors.BrokerNotFound]);
         }
 
         // Get SubscriptionId from DataSource
         var subscriptionResponse = await subscriptionClient
-            .GetResponse<SubscriptionResponse>(new SubscriptionRequest
+            .GetResponse<CreateSubscriptionResponse>(new CreateSubscriptionRequest
             {
                 BrokerId = defaultBrokerResponse.Message.DefaultBrokerId,
                 OwnerId = request.OwnerId,

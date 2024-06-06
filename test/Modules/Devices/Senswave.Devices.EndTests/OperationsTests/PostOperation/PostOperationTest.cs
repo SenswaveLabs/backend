@@ -66,12 +66,14 @@ public class PostOperationTest(TestApiFactory factory) : BaseFeatureTest(factory
     {
         // Arrange
         var client = Factory.CreateClient();
-        var homeId = await PostHome();
-        var deviceId = await PostDevice(homeId);
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        var deviceId = await PostDevice(home);
         var request = CreateRequest(deviceId);
 
         // Act
-        await AuthorizeClientAsUser(client);
+        await AuthorizeClientAsAdmin(client);
         var response = await client.PostAsync(_baseOperationsPath, request.Serialize());
         
         // Assert

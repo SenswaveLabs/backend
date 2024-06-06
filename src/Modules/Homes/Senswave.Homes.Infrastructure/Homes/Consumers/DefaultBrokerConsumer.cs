@@ -1,29 +1,35 @@
 using MassTransit;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Integration.Homes.DefaultBrokerId;
-using Senswave.Integration.Homes.GetHome;
+using Senswave.Integration.Shared;
+using Senswave.Shared.Resulting;
 
 namespace Senswave.Homes.Infrastructure.Homes.Consumers;
 
 internal class DefaultBrokerConsumer(IHomeRepository repository) : IConsumer<DefaultBrokerRequest>
 {
+    private static DefaultBrokerResponse BrokerNotFound => new()
+    {
+        StatusCode = InternalRequestStatus.Failure,
+        Error = Error.Failure("BrokerNotFound", "Failed to find broker by subscription id.")
+    };
+
+    private static DefaultBrokerResponse SuccessResponse(Guid brokerId) => new()
+    {
+        DefaultBrokerId = brokerId,
+        StatusCode = InternalRequestStatus.Success
+    };
+
     public async Task Consume(ConsumeContext<DefaultBrokerRequest> context)
     {
-        var request = context.Message;
+        var home = await repository.GetHome(context.Message.UserId, context.Message.HomeId, context.CancellationToken);
 
-        var home = await repository.GetHome(request.UserId, request.HomeId, context.CancellationToken);
-        // Every exceptions will be handle in handlers that needs this informations
-
-
-        var response = new DefaultBrokerResponse();
-
-        if (home != null)
+        if (home is null)
         {
-            response.DefaultBrokerId = home.DefaultBrokerId;
-            response.StatusCode = DefaultBrokerStatusCode.Success;
+            await context.RespondAsync(BrokerNotFound);
+            return;
         }
-        
 
-        await context.RespondAsync(response);
+        await context.RespondAsync(SuccessResponse(home.DefaultBrokerId));
     }
 }

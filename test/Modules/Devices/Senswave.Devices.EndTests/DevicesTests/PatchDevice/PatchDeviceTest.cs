@@ -14,6 +14,8 @@ public class PatchDeviceTest(TestApiFactory factory) : BaseFeatureTest(factory)
         // Arrange
         var admin = Factory.CreateClient();
         var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
         var room = await PostRoom(home);
         var device = await PostDevice(home);
         
@@ -31,8 +33,10 @@ public class PatchDeviceTest(TestApiFactory factory) : BaseFeatureTest(factory)
     {
         var user = Factory.CreateClient();
         await AuthorizeClientAsUser(user);
-        
+
         var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
         var room = await PostRoom(home);
         var device = await PostDevice(home);
         
@@ -57,8 +61,10 @@ public class PatchDeviceTest(TestApiFactory factory) : BaseFeatureTest(factory)
         // Arrange
         var admin = Factory.CreateClient();
         await AuthorizeClientAsAdmin(admin);
-        
+
         var userHome = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, userHome);
         var userRoom = await PostRoom(userHome);
         var userDevice = await PostDevice(userHome);
         
@@ -76,8 +82,10 @@ public class PatchDeviceTest(TestApiFactory factory) : BaseFeatureTest(factory)
     {
         var user = Factory.CreateClient();
         await AuthorizeClientAsUser(user);
-        
+
         var userHome = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, userHome);
         var userRoom = await PostRoom(userHome);
         var userDevice = await PostDevice(userHome);
         
@@ -95,8 +103,10 @@ public class PatchDeviceTest(TestApiFactory factory) : BaseFeatureTest(factory)
     {
         var user = Factory.CreateClient();
         await AuthorizeClientAsUser(user);
-        
+
         var userHome = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, userHome);
         var anotherUserHome = await PostHome();
         
         var userRoom = await PostRoom(anotherUserHome);

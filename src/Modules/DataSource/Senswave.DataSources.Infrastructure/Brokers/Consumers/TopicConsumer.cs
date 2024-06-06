@@ -15,13 +15,13 @@ public class TopicConsumer(ISubscribtionRepository repository): IConsumer<Subscr
         
         if (subscription == null)
         {
-            response.MessageStatusCode = InternalRequestStatus.Failure;
+            response.StatusCode = InternalRequestStatus.Failure;
             await context.RespondAsync(response);
             return;
         }
 
         response.Topic = subscription.Topic;
-        response.MessageStatusCode = InternalRequestStatus.Success;
+        response.StatusCode = InternalRequestStatus.Success;
 
         await context.RespondAsync(response);
     }

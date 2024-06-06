@@ -1,9 +1,7 @@
 namespace Senswave.Integration.DataSource.Subscription;
-
-using Senswave.Integration.DataSource.Subscription;
 using Senswave.Integration.Shared;
 
-public record SubscriptionResponse: BaseResponse
+public record CreateSubscriptionResponse : BaseInternalResponse
 {
     public Guid SubscriptionId { get; set; } = Guid.Empty;
 }

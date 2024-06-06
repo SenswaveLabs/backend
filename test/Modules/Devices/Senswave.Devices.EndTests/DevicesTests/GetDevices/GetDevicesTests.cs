@@ -13,9 +13,11 @@ public class GetDevicesTests(TestApiFactory factory) : BaseFeatureTest(factory)
         var client = Factory.CreateClient();
 
         // Act
-        var homeId = await PostHome();
-        await PostDevice(homeId);
-        var response = await client.GetAsync($"{_baseDevicesPath}?homeId={homeId}");
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        await PostDevice(home);
+        var response = await client.GetAsync($"{_baseDevicesPath}?homeId={home}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -28,10 +30,12 @@ public class GetDevicesTests(TestApiFactory factory) : BaseFeatureTest(factory)
         var client = Factory.CreateClient();
 
         // Act
-        var homeId = await PostHome();
-        await PostDevice(homeId);
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        await PostDevice(home);
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseDevicesPath}?homeId={homeId}");
+        var response = await client.GetAsync($"{_baseDevicesPath}?homeId={home}");
         var responseContent = await response.Content.ReadAsStringAsync();
 
         // Assert
@@ -49,10 +53,12 @@ public class GetDevicesTests(TestApiFactory factory) : BaseFeatureTest(factory)
         var client = Factory.CreateClient();
 
         // Act
-        var homeId = await PostHome();
-        await PostDevice(homeId);
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        await PostDevice(home);
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseDevicesPath}?homeId={homeId}&size=3000&page=2");
+        var response = await client.GetAsync($"{_baseDevicesPath}?homeId={home}&size=3000&page=2");
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

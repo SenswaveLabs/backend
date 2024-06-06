@@ -1,3 +1,4 @@
+using Senswave.DataSources.Domain.Brokers.Entities;
 using Senswave.TestInfrastructure.BaseTest;
 using Senswave.TestInfrastructure.Extensions;
 
@@ -15,6 +16,8 @@ public class PatchDashboardTest(TestApiFactory factory) : BaseFeatureTest(factor
 
         var home = await PostHome();
 
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
         var request = ToRequest(device);
@@ -34,6 +37,8 @@ public class PatchDashboardTest(TestApiFactory factory) : BaseFeatureTest(factor
         await AuthorizeClientAsUser(user);
 
         var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
 
@@ -52,6 +57,8 @@ public class PatchDashboardTest(TestApiFactory factory) : BaseFeatureTest(factor
         var malicious = Factory.CreateClient();
         await AuthorizeClientAsAdmin(malicious);
         var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
 
@@ -100,6 +107,8 @@ public class PatchDashboardTest(TestApiFactory factory) : BaseFeatureTest(factor
         await AuthorizeClientAsUser(user);
 
         var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
         var dashboardWithTheSameName = await PostDashboard(device);

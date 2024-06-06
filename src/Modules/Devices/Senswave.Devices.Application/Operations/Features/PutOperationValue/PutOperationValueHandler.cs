@@ -52,11 +52,9 @@ public class PutOperationValueHandler(
         // Send message to device
         var published = await requestClient.GetResponse<PublishMessageResponse>(operationProcessed, cancellationToken);
 
-        if (!published.Message.Published)
-        {
-            return Result.Failure([PutOperationValueErrors.FailedToPublishMessage(published.Message.Message)]);
-        }
-
+        if (published.Message.IsFailure)
+            return Result.Failure([PutOperationValueErrors.FailedToPublishMessage, published.Message.Error]);
+        
         // Update other users values
         await bus.Publish(new MessageProcessedByOperationEvent
         {

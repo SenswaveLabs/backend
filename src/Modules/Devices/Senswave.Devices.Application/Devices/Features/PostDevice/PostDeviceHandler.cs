@@ -19,7 +19,7 @@ public class PostDeviceHandler(IDeviceCommandRepository commandRepository,
         var isOwner = await homeAccessClient
             .GetResponse<HomeAccessResponse>(PrepareRequest(request.HomeId, request.UserId), cancellationToken);
 
-        if (!isOwner.Message.IsGranted)
+        if (isOwner.Message.IsFailure)
         {
             return Result<Device>.Failure([PostDeviceError.HomeNotFound]);
         }
@@ -63,7 +63,7 @@ public class PostDeviceHandler(IDeviceCommandRepository commandRepository,
                     UserId = request.UserId
                 }, cancellationToken);
 
-            if (hasRoomAccess.Message.IsGranted)
+            if (hasRoomAccess.Message.IsSuccess)
                 device.RoomReferenceId = request.RoomId;
         }
 
