@@ -1,13 +1,13 @@
 using System.Net;
-using Senswave.TestInfrastructure;
-using Senswave.TestInfrastructure.BaseTest;
-using Senswave.TestInfrastructure.BaseTest.Models;
 using Senswave.TestInfrastructure.Extensions;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestFixtures;
+using Senswave.TestInfrastructure.TestFixtures.Models;
 
 namespace Senswave.Homes.EndTests.HomesTests.PostHome;
 
-[Collection("Sequential")]
-public class PostHomeTest(TestApiFactory factory) : BaseFeatureTest(factory)
+[Collection("Base E2E Tests Collection")]
+public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndpoint()

@@ -1,10 +1,11 @@
 using Senswave.Homes.Domain.Homes.Entities;
-using Senswave.TestInfrastructure.BaseTest;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestFixtures;
 
 namespace Senswave.Devices.EndTests.DevicesTests.GetDevice;
 
-[Collection("Sequential")]
-public class GetDeviceTest(TestApiFactory factory) : BaseFeatureTest(factory)
+[Collection("Base E2E Tests Collection")]
+public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndpoint()

@@ -1,10 +1,11 @@
-using Senswave.TestInfrastructure.BaseTest;
 using Senswave.TestInfrastructure.Extensions;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestFixtures;
 
 namespace Senswave.Devices.EndTests.DashboardsTests.PatchWidget;
 
-[Collection("Sequential")]
-public class PatchWidgetTest(TestApiFactory factory) : BaseFeatureTest(factory)
+[Collection("Base E2E Tests Collection")]
+public class PatchWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
 
     [Fact]

@@ -1,5 +1,5 @@
 ﻿using Senswave.Abstractions.Commands;
-using Senswave.Api.Seed;
+using Senswave.Api.Seed.Services;
 using Senswave.Infrastructure;
 using Senswave.Integration.Messaging.FromDevice;
 using Senswave.Shared.Resulting;

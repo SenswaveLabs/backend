@@ -1,9 +1,10 @@
-using Senswave.TestInfrastructure.BaseTest;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestFixtures;
 
 namespace Senswave.Devices.EndTests.OperationsTests.GetOperation;
 
-[Collection("Sequential")]
-public class GetOperationTest(TestApiFactory factory) : BaseFeatureTest(factory)
+[Collection("Base E2E Tests Collection")]
+public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndpoint()

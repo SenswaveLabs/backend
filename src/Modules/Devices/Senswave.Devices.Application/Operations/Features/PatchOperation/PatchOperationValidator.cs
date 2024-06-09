@@ -22,7 +22,7 @@ public class PatchOperationValidator: AbstractValidator<PatchOperationCommand>
             .Length(0, 50);
 
         RuleFor(x => x.Type)
-            .IsInEnum();
+            .NotEqual(OperationType.Invalid);
         
         // For PATCH operation configuration can be empty
         

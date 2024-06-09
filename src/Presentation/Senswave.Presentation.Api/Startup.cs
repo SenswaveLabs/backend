@@ -4,7 +4,6 @@ using System.Reflection;
 using Senswave.Infrastructure.Module;
 using Senswave.Infrastructure;
 using Senswave.Api.Seed;
-using Senswave.Api.Seed.Params;
 
 namespace Senswave.Api;
 
@@ -14,7 +13,6 @@ public class Startup
     private readonly IList<IModule> _modules;
     private readonly IConfiguration _configuration;
     private readonly bool _isProduction;
-    private readonly bool _shoudSeedData;
 
     public Startup(IConfiguration configuration)
     {
@@ -23,7 +21,6 @@ public class Startup
         _configuration = configuration;
 
         _isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
-        _shoudSeedData = configuration.GetValue<string>("Seed:Enabled") == "true";
     }
 
     public void ConfigureServices(IServiceCollection services)
@@ -31,7 +28,6 @@ public class Startup
         var assembly = typeof(Program).Assembly;
         services.AddValidatorsFromAssembly(assembly);
         services.AddMediatR(config => config.RegisterServicesFromAssembly(assembly));
-
         services.AddInfrastructure(_configuration);
 
         foreach (var module in _modules)
@@ -39,16 +35,7 @@ public class Startup
             module.Register(services, _configuration);
         }
 
-        if (_shoudSeedData)
-        {
-            // Inject Params
-            services.AddSingleton<LocationParams>();
-            
-            services.AddTransient<IDatabaseSeed, UsersSeed>();
-            services.AddTransient<IDatabaseSeed, DataSourcesSeed>();
-            services.AddTransient<IDatabaseSeed, HomeSeed>();
-            services.AddTransient<IDatabaseSeed, DevicesSeed>();
-        }
+        services.AddSeed(_configuration);
 
         if (_isProduction)
             return;

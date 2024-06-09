@@ -1,9 +1,10 @@
-using Senswave.TestInfrastructure.BaseTest;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestFixtures;
 
 namespace Senswave.Devices.EndTests.DashboardsTests.GetWidget;
 
-[Collection("Sequential")]
-public class GetWidgetTest(TestApiFactory factory) : BaseFeatureTest(factory)
+[Collection("Base E2E Tests Collection")]
+public class GetWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndpoint()

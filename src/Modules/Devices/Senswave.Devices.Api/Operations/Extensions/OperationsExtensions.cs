@@ -25,8 +25,8 @@ internal static class OperationsExtensions
     {
         var operation = extendedOperation.Operation;
         var topic = extendedOperation.Topic;
-        
-        var lastValue = operation.OperationValues.Any() ? 
+
+        var lastValue = operation.OperationValues.Any() ?
             operation.OperationValues.MaxBy(x => x.ProcessedAtUtc) : null;
 
         var operationDetails = new OperationDetailsDto()
@@ -48,55 +48,27 @@ internal static class OperationsExtensions
         return operationDetails;
     }
 
-    public static PostOperationCommand? ToCommand(this PostOperationDto dto, Guid ownerId)
+    public static PostOperationCommand ToCommand(this PostOperationDto dto, Guid ownerId) => new()
     {
-        var command = new PostOperationCommand
-        {
-            DeviceId = dto.DeviceId,
-            IsJsonMatch = dto.IsJsonMatch,
-            Name = dto.Name,
-            OperationConfiguration = dto.OperationConfiguration,
-            OwnerId = ownerId,
-            Topic = dto.Topic,
-        };
-        
-        OperationType type;
-        try
-        {
-            //TODO: Make switch case for this and when it doesn't match return InvalidOperation then in validator return error
-            type = (OperationType)Enum.Parse(typeof(OperationType), dto.OperationType);
-        }
-        catch
-        {
-            return null;
-        }
+        DeviceId = dto.DeviceId,
+        IsJsonMatch = dto.IsJsonMatch,
+        Name = dto.Name,
+        OperationConfiguration = dto.OperationConfiguration,
+        OwnerId = ownerId,
+        Topic = dto.Topic,
+        Type = dto.OperationType.ToOperationType()
+    };
 
-        command.Type = type;
-        return command;
-    }
-
-    public static PatchOperationCommand ToCommand(this PatchOperationDto dto, Guid operationId, Guid ownerId)
+    public static PatchOperationCommand ToCommand(this PatchOperationDto dto, Guid operationId, Guid ownerId) => new()
     {
-        var command = new PatchOperationCommand
-        {
-            OwnerId = ownerId,
-            DeviceId = dto.DeviceId,
-            OperationId = operationId,
+        OwnerId = ownerId,
+        DeviceId = dto.DeviceId,
+        OperationId = operationId,
 
-            IsJsonMatch = dto.IsJsonMatch,
-            Name = dto.Name,
-            OperationConfiguration = dto.OperationConfiguration,
-            Type = null,
-            Topic = dto.Topic
-        };
-
-        try
-        {
-            command.Type = (OperationType)Enum.Parse(typeof(OperationType), dto.OperationType);
-        }
-        catch {}
-
-        return command;
-    }
-    
+        IsJsonMatch = dto.IsJsonMatch,
+        Name = dto.Name,
+        OperationConfiguration = dto.OperationConfiguration,
+        Topic = dto.Topic,
+        Type = dto.OperationType.ToOperationType()
+    };
 }

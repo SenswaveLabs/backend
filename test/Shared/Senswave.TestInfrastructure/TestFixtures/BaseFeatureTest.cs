@@ -1,14 +1,15 @@
-﻿using Senswave.TestInfrastructure.BaseTest.Models;
-using Senswave.TestInfrastructure.Extensions;
+﻿using Senswave.TestInfrastructure.Extensions;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestFixtures.Models;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Xunit;
 
-namespace Senswave.TestInfrastructure.BaseTest;
+namespace Senswave.TestInfrastructure.TestFixtures;
 
-public class BaseFeatureTest(TestApiFactory factory) : IClassFixture<TestApiFactory>
+public class BaseFeatureTest(BaseTestEnvironment factory) : IClassFixture<BaseTestEnvironment>
 {
     protected readonly string _baseConnectionPath = "api/datasources/connections";
     protected readonly string _baseBrokersPath = "api/datasources/brokers";
@@ -19,7 +20,7 @@ public class BaseFeatureTest(TestApiFactory factory) : IClassFixture<TestApiFact
     protected readonly string _baseWidgetsPath = "api/devices/widgets";
     protected readonly string _baseUsersPath = "api/user";
 
-    protected TestApiFactory Factory => factory;
+    protected BaseTestEnvironment Factory => factory;
     protected readonly HttpMessageHandler _handler = factory.Server.CreateHandler();
 
     protected static async Task AuthorizeClientAsAdmin(HttpClient client)
@@ -77,14 +78,14 @@ public class BaseFeatureTest(TestApiFactory factory) : IClassFixture<TestApiFact
 
         var request = new PostBrokerRequest()
         {
-            Name=placeholder[..29],
-            Description="Seed Connection",
-            Username="Seed",
-            Password=placeholder[..29],
-            Url=placeholder,
-            ClientName="Seed Connection",
-            Port= (short)random.Next(5000, 10000),
-            ProtocolVersion="MqttV5"
+            Name = placeholder[..29],
+            Description = "Seed Connection",
+            Username = "Seed",
+            Password = placeholder[..29],
+            Url = placeholder,
+            ClientName = "Seed Connection",
+            Port = (short)random.Next(5000, 10000),
+            ProtocolVersion = "MqttV5"
         }.Serialize();
 
         //Act
@@ -194,7 +195,7 @@ public class BaseFeatureTest(TestApiFactory factory) : IClassFixture<TestApiFact
 
         var uniquePostfix = Guid.NewGuid().ToString()[..20];
 
-        var request = new PostDeviceRequest 
+        var request = new PostDeviceRequest
         {
             HomeId = homeId,
             Icon = "default-icon",
@@ -251,7 +252,7 @@ public class BaseFeatureTest(TestApiFactory factory) : IClassFixture<TestApiFact
         // Arrange
         var client = Factory.CreateClient();
 
-        var request = new PostDashboardRequest 
+        var request = new PostDashboardRequest
         {
             DeviceId = deviceId,
             Name = Guid.NewGuid().ToString().Substring(1, 20),
@@ -274,7 +275,7 @@ public class BaseFeatureTest(TestApiFactory factory) : IClassFixture<TestApiFact
         return postResponse!.Id;
     }
 
-    protected async Task<Guid> PostSwitchWidget(Guid operationId, Guid dashboardId, int x=0)
+    protected async Task<Guid> PostSwitchWidget(Guid operationId, Guid dashboardId, int x = 0)
     {
         // Arrange
         var client = Factory.CreateClient();

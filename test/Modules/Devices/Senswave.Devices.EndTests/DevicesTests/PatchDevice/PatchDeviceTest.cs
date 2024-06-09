@@ -1,11 +1,12 @@
 using Senswave.Devices.EndTests.Models;
-using Senswave.TestInfrastructure.BaseTest;
 using Senswave.TestInfrastructure.Extensions;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestFixtures;
 
 namespace Senswave.Devices.EndTests.DevicesTests.PatchDevice;
 
-[Collection("Sequential")]
-public class PatchDeviceTest(TestApiFactory factory) : BaseFeatureTest(factory)
+[Collection("Base E2E Tests Collection")]
+public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
 
     [Fact]

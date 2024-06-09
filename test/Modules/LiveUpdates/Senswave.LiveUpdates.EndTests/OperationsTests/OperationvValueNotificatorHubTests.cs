@@ -2,13 +2,14 @@
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Integration.Messaging.ToUser;
-using Senswave.TestInfrastructure.BaseTest;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestFixtures;
 
 namespace Senswave.LiveUpdates.EndTests.OperationsTests;
 
 
-[Collection("Sequential")]
-public class OperationvValueNotificatorHubTests(TestApiFactory factory) : BaseFeatureTest(factory)
+[Collection("Base E2E Tests Collection")]
+public class OperationvValueNotificatorHubTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndpoint()

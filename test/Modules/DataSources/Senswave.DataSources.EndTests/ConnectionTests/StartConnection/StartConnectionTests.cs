@@ -1,15 +1,15 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.Domain.Connection.Services;
-using Senswave.TestInfrastructure;
-using Senswave.TestInfrastructure.BaseTest;
 using Senswave.TestInfrastructure.Extensions;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestFixtures;
 using System.Net;
 using Xunit;
 
 namespace Senswave.DataSources.EndTests.ConnectionTests.StartConnection;
 
-[Collection("Sequential")]
-public class StartConnectionTests(TestApiFactory apiFactory) : BaseFeatureTest(apiFactory)
+[Collection("Base E2E Tests Collection")]
+public class StartConnectionTests(BaseTestEnvironment apiFactory) : BaseFeatureTest(apiFactory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndpoint()

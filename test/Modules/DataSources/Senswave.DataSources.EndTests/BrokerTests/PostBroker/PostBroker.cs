@@ -1,16 +1,16 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.Domain.Connection.Services;
-using Senswave.TestInfrastructure;
-using Senswave.TestInfrastructure.BaseTest;
-using Senswave.TestInfrastructure.BaseTest.Models;
 using Senswave.TestInfrastructure.Extensions;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestFixtures;
+using Senswave.TestInfrastructure.TestFixtures.Models;
 using System.Net;
 using Xunit;
 
 namespace Senswave.DataSources.EndTests.BrokerTests.PostBroker;
 
-[Collection("Sequential")]
-public class PostBroker(TestApiFactory factory) : BaseFeatureTest(factory)
+[Collection("Base E2E Tests Collection")]
+public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     private const string _basePath = "api/datasources/brokers";
 

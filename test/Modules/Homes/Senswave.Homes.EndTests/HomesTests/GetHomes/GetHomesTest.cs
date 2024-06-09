@@ -1,12 +1,12 @@
 using System.Net;
 using System.Text.Json;
-using Senswave.TestInfrastructure;
-using Senswave.TestInfrastructure.BaseTest;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestFixtures;
 
 namespace Senswave.Homes.EndTests.HomesTests.GetHomes;
 
-[Collection("Sequential")]
-public class GetHomesTest(TestApiFactory factory): BaseFeatureTest(factory)
+[Collection("Base E2E Tests Collection")]
+public class GetHomesTest(BaseTestEnvironment factory): BaseFeatureTest(factory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndPoint()
@@ -26,15 +26,18 @@ public class GetHomesTest(TestApiFactory factory): BaseFeatureTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
 
         // Act
+        await PostHome();
+        await AuthorizeClientAsUser(client);
         var response = await client.GetAsync($"{_baseHomesPath}");
-        var responseContent = await response.Content.ReadAsStringAsync();
-        var homes = JsonSerializer.Deserialize<IList<object>>(responseContent) ?? [];
         
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var homes = JsonSerializer.Deserialize<IList<object>>(responseContent) ?? [];
+
         Assert.NotNull(response.Content);
         Assert.True(homes.Count > 0);
     }
@@ -44,9 +47,9 @@ public class GetHomesTest(TestApiFactory factory): BaseFeatureTest(factory)
     {
         // Arrange
         var client = Factory.CreateClient();
-        await AuthorizeClientAsAdmin(client);
 
         // Act
+        await AuthorizeClientAsUser(client);
         var response = await client.GetAsync($"{_baseHomesPath}?size=3000&page=2");
         
         // Assert

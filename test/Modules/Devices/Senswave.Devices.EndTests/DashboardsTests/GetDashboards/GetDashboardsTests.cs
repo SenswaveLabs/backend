@@ -1,9 +1,10 @@
-﻿using Senswave.TestInfrastructure.BaseTest;
+﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestFixtures;
 
 namespace Senswave.Devices.EndTests.DashboardsTests.GetDashboards;
 
-[Collection("Sequential")]
-public class GetDashboardsTests(TestApiFactory factory) : BaseFeatureTest(factory)
+[Collection("Base E2E Tests Collection")]
+public class GetDashboardsTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndpoint()

@@ -1,12 +1,12 @@
-using Senswave.TestInfrastructure;
-using Senswave.TestInfrastructure.BaseTest;
 using Senswave.TestInfrastructure.Extensions;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestFixtures;
 using System.Net;
 
 namespace Senswave.Homes.EndTests.HomesTests.PatchHome;
 
-[Collection("Sequential")]
-public class PatchHomeTest(TestApiFactory factory) : BaseFeatureTest(factory)
+[Collection("Base E2E Tests Collection")]
+public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndpoint()

@@ -9,23 +9,23 @@ using Senswave.Infrastructure.Persistence;
 using Senswave.Api;
 using Xunit;
 using DotNet.Testcontainers.Containers;
+using Senswave.TestInfrastructure.TestFixtures;
 
-namespace Senswave.TestInfrastructure;
+namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
-public class TestApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
+public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private static readonly PostgreSqlContainerFixture postgresFixture = new();
     private static readonly RabbitMqContainerFixture rabbitMqFixture = new();
+    private static readonly BaseEnvironmentFixture environmentFixture = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.ConfigureTestServices(services =>
         {
-            ReplacePostgreSqlOptions(services);
+            ReplacePostgreSql(services);
             ReplaceRabbitMqBus(services);
         });
-
-        Environment.SetEnvironmentVariable("Seed__Enabled", "true");
     }
 
     private static void ReplaceRabbitMqBus(IServiceCollection services)
@@ -47,18 +47,18 @@ public class TestApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             });
         });
     }
-    private static void ReplacePostgreSqlOptions(IServiceCollection services)
+    private static void ReplacePostgreSql(IServiceCollection services)
     {
         services.Configure<PostgreSqlOptions>(options =>
-            {
-                options.Host = "localhost";
-                options.Port = postgresFixture.Container.GetMappedPublicPort(5432).ToString();
-                options.Username = postgresFixture.Username;
-                options.Password = postgresFixture.Password;
-                options.Database = postgresFixture.Database;
-            });
+        {
+            options.Host = "localhost";
+            options.Port = postgresFixture.Container.GetMappedPublicPort(5432).ToString();
+            options.Username = postgresFixture.Username;
+            options.Password = postgresFixture.Password;
+            options.Database = postgresFixture.Database;
+        });
     }
-    
+
     public async Task InitializeAsync()
     {
         await postgresFixture.InitializeAsync();
@@ -73,6 +73,14 @@ public class TestApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         {
             throw new InvalidOperationException("RqbbitMq container is not running.");
         }
+
+        using var scope = Services.CreateScope();
+
+        var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
+        await databaseContextInitializer.Initialize(CancellationToken.None);
+
+        var userInitializer = new TestUsersInitializer(scope);
+        await userInitializer.InitializeUsers();
     }
 
     public new Task DisposeAsync()

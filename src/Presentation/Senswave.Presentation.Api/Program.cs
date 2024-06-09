@@ -1,7 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
-using Senswave.Api.Seed;
+using Senswave.Api.Seed.Services;
 using Senswave.Infrastructure.Persistence;
 using Serilog;
 using System.Net;
@@ -52,8 +52,7 @@ public class Program
     private static async Task SeedDatabase(IServiceScope scope)
     {
         var seeds = scope.ServiceProvider
-            .GetServices<IDatabaseSeed>()
-            .OrderBy(x => x.Order);
+            .GetServices<IDatabaseSeed>();
 
         foreach (var seed in seeds)
         {

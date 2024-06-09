@@ -1,12 +1,12 @@
-﻿using Senswave.TestInfrastructure;
-using Senswave.TestInfrastructure.BaseTest;
+﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestFixtures;
 using System.Net;
 using Xunit;
 
 namespace Senswave.DataSources.EndTests.BrokerTests.GetBroker;
 
-[Collection("Sequential")]
-public class GetBrokerTests(TestApiFactory factory) : BaseFeatureTest(factory)
+[Collection("Base E2E Tests Collection")]
+public class GetBrokerTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndpoint()

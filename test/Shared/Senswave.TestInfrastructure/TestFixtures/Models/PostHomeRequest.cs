@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Senswave.TestInfrastructure.BaseTest.Models;
+namespace Senswave.TestInfrastructure.TestFixtures.Models;
 
 public class PostHomeRequest
 {

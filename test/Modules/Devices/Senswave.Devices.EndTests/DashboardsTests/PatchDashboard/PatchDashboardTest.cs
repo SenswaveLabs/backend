@@ -1,11 +1,12 @@
 using Senswave.DataSources.Domain.Brokers.Entities;
-using Senswave.TestInfrastructure.BaseTest;
 using Senswave.TestInfrastructure.Extensions;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestFixtures;
 
 namespace Senswave.Devices.EndTests.DashboardsTests.PatchDashboard;
 
-[Collection("Sequential")]
-public class PatchDashboardTest(TestApiFactory factory) : BaseFeatureTest(factory)
+[Collection("Base E2E Tests Collection")]
+public class PatchDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
 
     [Fact]

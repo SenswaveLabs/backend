@@ -1,0 +1,731 @@
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Senswave.Api.Seed.Configuration;
+using Senswave.DataSources.Domain.Brokers.Entities;
+using Senswave.DataSources.Domain.Brokers.ValueObjects;
+using Senswave.DataSources.Domain.Connection.Services;
+using Senswave.DataSources.Infrastructure;
+using Senswave.Devices.Domain.Dashboards.Entities;
+using Senswave.Devices.Domain.Dashboards.Models.RadioButton;
+using Senswave.Devices.Domain.Dashboards.ValueObjects;
+using Senswave.Devices.Domain.Devices.Entities;
+using Senswave.Devices.Domain.Devices.ValueObjects;
+using Senswave.Devices.Domain.Enums;
+using Senswave.Devices.Domain.Operations.Entities;
+using Senswave.Devices.Infrastructure;
+using Senswave.Homes.Domain.Homes.Entities;
+using Senswave.Homes.Domain.Homes.ValueObjects;
+using Senswave.Homes.Infrastructure;
+using Senswave.Users.Domain.Entity;
+using System.Text.Json;
+
+namespace Senswave.Api.Seed.Services.Implementations;
+
+public class UserSeed(
+    IOptions<SeedConfiguration> configuration,
+    IConnectionClientService connectionService,
+    UserManager<User> userManager,
+    DataSourceContext dataSourceContext,
+    HomeContext homeContext,
+    DevicesContext deviceContext,
+    ILogger<UserSeed> logger) : IDatabaseSeed
+{
+    protected readonly SeedConfiguration seedConfiguration = configuration.Value;
+    protected readonly SeedUserConfiguration seedUser = configuration.Value.User;
+
+    protected readonly UserManager<User> _userManager = userManager;
+    protected readonly ILogger<UserSeed> _logger = logger;
+
+    public async Task Seed()
+    {
+        if (!seedConfiguration.Enabled)
+        {
+            _logger.LogInformation("Seeding is disabled. Skipping user initialization...");
+            return;
+        }
+
+        var existingUser = await _userManager.FindByEmailAsync(seedUser.Email);
+
+        if (existingUser is not null)
+        {
+            _logger.LogInformation("User {user} already seeded.", existingUser.Email);
+            await StartBroker(existingUser.Id);
+            return;
+        }
+
+        _logger.LogInformation("Starting seeding user: {user}.", seedUser.Email);
+
+        var user = await CreateUser(seedUser);
+        var broker = await CreateBroker(user.Id);
+
+        var home = await CreateHome(user.Id, broker.Id);
+        var livingRoom = await CreateRoom(home, "Living Room");
+        var kitchen = await CreateRoom(home, "Kitchen");
+        var testsRoom = await CreateRoom(home, "Tests Room");
+
+        var ed1 = await CreateDevice(user.Id, home.Id, "Empty Device 1", livingRoom.Id);
+        await CreateDashboard(user.Id, ed1);
+
+        await CreateDevice(user.Id, home.Id, "Empty Device 2", livingRoom.Id);
+
+        var ed3 = await CreateDevice(user.Id, home.Id, "Empty Device 3");
+        await CreateDashboard(user.Id, ed3);
+
+        var ed4 = await CreateDevice(user.Id, home.Id, "Empty Device 4", kitchen.Id);
+        await CreateDashboard(user.Id, ed4);
+
+        await CreateDevice(user.Id, home.Id, "Empty Device 5", kitchen.Id);
+
+        await CreatePicoLamp(broker, user.Id, home.Id, testsRoom.Id);
+        await CreatePlantMonitor(broker, user.Id, home.Id, testsRoom.Id);
+
+        await StartBroker(user.Id);
+    }
+
+    #region Base Entities
+    protected async Task StartBroker(Guid userId)
+    {
+        _logger.LogInformation("Starting connection for user {user}.", seedUser.Email);
+
+        var broker = await dataSourceContext.Brokers
+            .Include(x => x.Subscribtions)
+            .FirstOrDefaultAsync(x => x.OwnerId == userId && x.BrokerInfo.Url == seedUser.Broker.Url);
+
+        var status = await connectionService
+            .AddAndStartConnection(broker.Id, broker!.BrokerInfo, "Seed1", "Seed123!", broker.Subscribtions);
+
+        _logger.LogInformation("Connection started for user {user}.", seedUser.Email);
+    }
+    protected async Task<Room> CreateRoom(Home home, string name)
+    {
+        var room = new Room
+        {
+            Home = home,
+            Name = name,
+        };
+
+        await homeContext.Rooms.AddAsync(room);
+        await homeContext.SaveChangesAsync();
+
+        _logger.LogInformation("Room {room} created for user {user}.", name, seedUser.Email);
+
+        return room;
+    }
+    protected async Task<User> CreateUser(SeedUserConfiguration seedUser)
+    {
+        var user = new User
+        {
+            UserName = seedUser.Email,
+            Email = seedUser.Email,
+            EmailConfirmed = true,
+        };
+
+        var result = await _userManager.CreateAsync(user, seedUser.Password);
+
+        if (!result.Succeeded)
+        {
+            _logger.LogError("Error creating user {user}.", seedUser.Email);
+            throw new ArgumentException("Error creating user.");
+        }
+
+        await _userManager.AddToRoleAsync(user, seedUser.UserRole.NormalizedName);
+
+        _logger.LogInformation("User created {user} with role {role}.", seedUser.Email, seedUser.Role);
+
+        return user;
+    }
+    protected async Task<Broker> CreateBroker(Guid user)
+    {
+        var broker = new Broker
+        {
+            OwnerId = user,
+            Name = seedUser.Broker.Name,
+            Description = "Seed broker Connection",
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+            BrokerInfo = new BrokerInfo
+            {
+                Url = seedUser.Broker.Url,
+                Port = seedUser.Broker.Port,
+                ClientName = Guid.NewGuid().ToString(),
+                ProtocolVersion = DataSources.Domain.Brokers.Enums.BrokerProtocolVersion.MqttV5,
+            }
+        };
+
+        await dataSourceContext.Brokers.AddAsync(broker);
+
+        await dataSourceContext.SaveChangesAsync();
+
+        _logger.LogInformation("Broker created for user {user}.", seedUser.Email);
+
+        return broker;
+    }
+    protected async Task<Home> CreateHome(Guid user, Guid broker)
+    {
+        var home = new Home
+        {
+            OwnerId = user,
+            DefaultBrokerId = broker,
+            Name = "Seed Home",
+            Icon = "planet-outline",
+            Location = new Location
+            {
+                Country = "Poland",
+                City = "Warsaw",
+                Street = "Marszałkowska",
+                HouseNumber = "21a",
+                Latitude = 75.1,
+                Longitude = 89.2,
+            },
+            Description = "Seed Home Connection",
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+        };
+
+        await homeContext.Homes.AddAsync(home);
+        await homeContext.SaveChangesAsync();
+
+        _logger.LogInformation("Home created for user {user}.", seedUser.Email);
+
+        return home;
+    }
+    protected async Task<Device> CreateDevice(Guid user, Guid home, string name, Guid? roomId = null)
+    {
+        var device = new Device
+        {
+            OwnerId = user,
+            HomeReferenceId = home,
+            RoomReferenceId = roomId ?? null,
+            View = new DeviceView
+            {
+                Name = name,
+                Icon = "bulb-outline"
+            },
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+        };
+
+        await deviceContext.Devices.AddAsync(device);
+        await deviceContext.SaveChangesAsync();
+
+        _logger.LogInformation("Device: {device} created for user {user}.", name, seedUser.Email);
+
+        return device;
+    }
+    protected async Task<Dashboard> CreateDashboard(Guid user, Device device)
+    {
+        var dashboard = new Dashboard
+        {
+            OwnerId = user,
+            Widgets = [],
+            Device = device,
+            Bar = new DashboardBar
+            {
+                Name = "Bar 1",
+                Icon = "eye-outline",
+            },
+            Layout = new DashboardLayout
+            {
+                Columns = 5,
+                Rows = 10,
+            },
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+        };
+
+        await deviceContext.Dashboards.AddAsync(dashboard);
+        await deviceContext.SaveChangesAsync();
+
+        _logger.LogInformation("Dashboard created for user {user}.", seedUser.Email);   
+
+        return dashboard;
+    }
+    protected async Task<Subscribtion> CreateSubscribtion(Broker broker, string topic)
+    {
+        var subscribtion = new Subscribtion
+        {
+            Broker = broker,
+            Topic = topic,
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+        };
+
+        await dataSourceContext.Subscribtions.AddAsync(subscribtion);
+        await dataSourceContext.SaveChangesAsync();
+
+        _logger.LogInformation("Subscribtion: {topic} created for user {user}.", topic, seedUser.Email);
+
+        return subscribtion;
+    }
+    protected async Task<Operation> CreateOperationWithSubscribtion(Device device, Broker broker, string topic, string configuration, OperationType operationType)
+    {
+        var subscribtion = await CreateSubscribtion(broker, topic);
+
+        var operation = new Operation
+        {
+            Name = "state",
+            DataSourceReferenceId = subscribtion.Id,
+            Device = device,
+
+            IsJsonMatch = true,
+            OperationType = operationType,
+            OperationConfiguration = configuration,
+
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+        };
+
+        await deviceContext.Operations.AddAsync(operation);
+        await deviceContext.SaveChangesAsync();
+
+        _logger.LogInformation("Operation: {operation} created for user {user}.", operation.Name, seedUser.Email);
+
+        return operation;
+    }
+
+    #endregion
+
+    #region Pico Lamp
+
+    protected async Task CreatePicoLamp(Broker broker, Guid user, Guid home, Guid roomId)
+    {
+        //TODO: Switch configuration does not reuire anything it just sends on /off information
+        //TODO: boolean operation understands ints as well ??
+
+        var device = await CreateDevice(user, home, "Pico Lamp", roomId);
+        var dashboard = await CreateDashboard(user, device);
+        var stateOperation = await CreateOperationWithSubscribtion(device,
+            broker,
+            "state",
+            "{\"jsonFieldName\": [\"state\"], \"numericType\": true, \"numericTypeCheck\": true , \"minNumericValue\": \"0\", \"maxNumericValue\": \"1\"}",
+            OperationType.NumberValue);
+
+        //device.StateOperation = stateOperation;
+        deviceContext.Devices.Update(device);
+        await deviceContext.SaveChangesAsync();
+
+        var switchStateWidget = new Widget
+        {
+            Dashboard = dashboard,
+
+            Type = WidgetType.Switch,
+            Position = new WidgetPosition
+            {
+                X = 0,
+                Y = 0,
+                Width = 4,
+                Height = 1,
+            },
+            Layout = new WidgetLayout
+            {
+                Icon = "american-football-outline",
+                Name = "Status",
+            },
+            Operation = stateOperation,
+            WidgetEnabled = true,
+            WidgetConfiguration = "{\"onValue\": \"1\", \"offValue\": \"0\"}",
+
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+        };
+
+        await deviceContext.Widgets.AddAsync(switchStateWidget);
+        await deviceContext.SaveChangesAsync();
+
+        await AddPicoLampModes(broker, dashboard);
+        await AddPicoLampBrightnes(broker, dashboard);
+
+        _logger.LogInformation("Device: Pico Lamp created for user {user}.", seedUser.Email);
+    }
+    private async Task AddPicoLampModes(Broker broker, Dashboard dashboard)
+    {
+        var operation = await CreateOperationWithSubscribtion(
+            dashboard.Device,
+            broker,
+            "new_mode",
+            "{\"jsonFieldName\": [\"mode\"],\"numericType\": true, \"numericTypeCheck\": true , \"minNumericValue\": \"0\", \"maxNumericValue\": \"10\"}",
+            OperationType.NumberValue);
+
+        var radioButtonOptions = new RadioButtonWidget
+        {
+            Options =
+            [
+                new RadioButtonOption()
+                {
+                    Icon = "bulb-outline",
+                    OptionName = "Normal",
+                    Value = "1",
+                },
+                new RadioButtonOption()
+                {
+                    Icon = "bulb-outline",
+                    OptionName = "Party",
+                    Value = "2",
+                },
+                new RadioButtonOption()
+                {
+                    Icon = "bulb-outline",
+                    OptionName = "Party 2",
+                    Value = "3",
+                },
+                new RadioButtonOption()
+                {
+                    Icon = "bulb-outline",
+                    OptionName = "Loading",
+                    Value = "4",
+                },
+                new RadioButtonOption()
+                {
+                    Icon = "bulb-outline",
+                    OptionName = "RGB",
+                    Value = "5",
+                },
+            ]
+        };
+
+        var switchStateWidget = new Widget
+        {
+            Dashboard = dashboard,
+
+            Type = WidgetType.RadioButton,
+            Position = new WidgetPosition
+            {
+                X = 0,
+                Y = 1,
+                Width = 5,
+                Height = 2,
+            },
+            Layout = new WidgetLayout
+            {
+                Icon = "american-football-outline",
+                Name = "Mode",
+            },
+            Operation = operation,
+            WidgetEnabled = true,
+            WidgetConfiguration = JsonSerializer.Serialize(radioButtonOptions),
+
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+        };
+
+        await deviceContext.Widgets.AddAsync(switchStateWidget);
+        await deviceContext.SaveChangesAsync();
+    }
+    private async Task AddPicoLampBrightnes(Broker broker, Dashboard dashboard)
+    {
+        var operation = await CreateOperationWithSubscribtion(
+           dashboard.Device,
+           broker,
+           "update_mode",
+           "{\"jsonFieldName\": [\"brightness\"], \"numericType\": false, \"numericTypeCheck\": true , \"minNumericValue\": \"0\", \"maxNumericValue\": \"1\"}",
+           OperationType.NumberValue);
+
+        var widgets = new List<Widget>()
+        {
+            new()
+            {
+               Dashboard = dashboard,
+
+                Type = WidgetType.RadioButton,
+                Position = new WidgetPosition
+                {
+                    X = 0,
+                    Y = 4,
+                    Width = 1,
+                    Height = 1,
+                },
+                Layout = new WidgetLayout
+                {
+                    Icon = "bulb-outline",
+                    Name = "Low Bright",
+                },
+                Operation = operation,
+                WidgetEnabled = true,
+                WidgetConfiguration = "{\"buttonPayload\": \"0.1\"}",
+
+                CreatedAtUtc = DateTime.UtcNow,
+                UpdatedAtUtc = DateTime.UtcNow,
+            },
+            new()
+            {
+               Dashboard = dashboard,
+
+                Type = WidgetType.RadioButton,
+                Position = new WidgetPosition
+                {
+                    X = 2,
+                    Y = 4,
+                    Width = 1,
+                    Height = 1,
+                },
+                Layout = new WidgetLayout
+                {
+                    Icon = "bulb-outline",
+                    Name = "Medium Bright",
+                },
+                Operation = operation,
+                WidgetEnabled = true,
+                WidgetConfiguration = "{\"buttonPayload\": \"0.5\"}",
+
+                CreatedAtUtc = DateTime.UtcNow,
+                UpdatedAtUtc = DateTime.UtcNow,
+            },
+            new()
+            {
+               Dashboard = dashboard,
+
+                Type = WidgetType.RadioButton,
+                Position = new WidgetPosition
+                {
+                    X = 3,
+                    Y = 4,
+                    Width = 1,
+                    Height = 1,
+                },
+                Layout = new WidgetLayout
+                {
+                    Icon = "bulb-outline",
+                    Name = "Big Bright",
+                },
+                Operation = operation,
+                WidgetEnabled = true,
+                WidgetConfiguration = "{\"buttonPayload\": \"1\"}",
+
+                CreatedAtUtc = DateTime.UtcNow,
+                UpdatedAtUtc = DateTime.UtcNow,
+            }
+        };
+
+        await deviceContext.Widgets.AddRangeAsync(widgets);
+        await deviceContext.SaveChangesAsync();
+    }
+
+    #endregion
+
+    #region Plant Monitor
+
+    protected async Task CreatePlantMonitor(Broker broker, Guid user, Guid home, Guid roomId)
+    {
+        var device = await CreateDevice(user, home, "Plant Monitor", roomId);
+        var dashboard = await CreateDashboard(user, device);
+
+        await AddPlantMonitorDHT(broker, dashboard, device);
+        await AddPlantMonitorHumidity(broker, dashboard, device);
+        await AddPlantMonitorInsolation(broker, dashboard, device);
+
+        await deviceContext.SaveChangesAsync();
+
+        _logger.LogInformation("Device: Pico Lamp created for user {user}.", seedUser.Email);
+    }
+    private async Task AddPlantMonitorInsolation(Broker broker, Dashboard dashboard, Device device)
+    {
+        var moistureOperation = await CreateOperationWithSubscribtion(device,
+            broker,
+            "plantMonitor/light/is/4/insolation",
+            "{\"jsonFieldName\": [\"value\"], \"numericType\": false, \"numericTypeCheck\": false}",
+            OperationType.NumberValue);
+
+        var widgets = new List<Widget>()
+        {
+            new()
+            {
+               Dashboard = dashboard,
+
+                Type = WidgetType.ValueDisplay,
+                Position = new WidgetPosition
+                {
+                    X = 1,
+                    Y = 6,
+                    Width = 3,
+                    Height = 1,
+                },
+                Layout = new WidgetLayout
+                {
+                    Icon = "bulb-outline",
+                    Name = "Insolation",
+                },
+                Operation = moistureOperation,
+                WidgetEnabled = true,
+                WidgetConfiguration = "{\"defaultDisplay\": \"?\"}",
+
+                CreatedAtUtc = DateTime.UtcNow,
+                UpdatedAtUtc = DateTime.UtcNow,
+            }
+        };
+
+        await deviceContext.Widgets.AddRangeAsync(widgets);
+        await deviceContext.SaveChangesAsync();
+    }
+    private async Task AddPlantMonitorHumidity(Broker broker, Dashboard dashboard, Device device)
+    {
+        var moistureOperation = await CreateOperationWithSubscribtion(device,
+            broker,
+            "plantMonitor/soil/gravity_v1/3/moisture",
+            "{\"jsonFieldName\": [\"value\"], \"numericType\": false, \"numericTypeCheck\": false}",
+            OperationType.NumberValue);
+
+        var widgets = new List<Widget>()
+        {
+            new()
+            {
+               Dashboard = dashboard,
+
+                Type = WidgetType.ValueDisplay,
+                Position = new WidgetPosition
+                {
+                    X = 1,
+                    Y = 4,
+                    Width = 3,
+                    Height = 1,
+                },
+                Layout = new WidgetLayout
+                {
+                    Icon = "bulb-outline",
+                    Name = "Moisture",
+                },
+                Operation = moistureOperation,
+                WidgetEnabled = true,
+                WidgetConfiguration = "{\"defaultDisplay\": \"?\"}",
+
+                CreatedAtUtc = DateTime.UtcNow,
+                UpdatedAtUtc = DateTime.UtcNow,
+            }
+        };
+
+        await deviceContext.Widgets.AddRangeAsync(widgets);
+        await deviceContext.SaveChangesAsync();
+    }
+    private async Task AddPlantMonitorDHT(Broker broker, Dashboard dashboard, Device device)
+    {
+        var dhtAvabilityOperation = await CreateOperationWithSubscribtion(device, 
+            broker,
+            "plantMonitor/air/dht11/1/availability",
+            "{\"jsonFieldName\": [\"value\"], \"numericType\": false, \"numericTypeCheck\": false}", 
+            OperationType.TextValue);
+
+        var dhtHumidityOperation = await CreateOperationWithSubscribtion(device,
+            broker,
+            "plantMonitor/air/dht11/1/humidity",
+            "{\"jsonFieldName\": [\"value\"], \"numericType\": false, \"numericTypeCheck\": false}",
+            OperationType.NumberValue);
+
+        var dhtTemperatureOperation = await CreateOperationWithSubscribtion(device,
+            broker,
+            "plantMonitor/air/dht11/1/temperature",
+            "{\"jsonFieldName\": [\"value\"], \"numericType\": false, \"numericTypeCheck\": false}",
+            OperationType.NumberValue);
+
+        var dhtTemperatureUnitOperation = await CreateOperationWithSubscribtion(device,
+            broker,
+            "plantMonitor/air/dht11/1/temperature",
+            "{\"jsonFieldName\": [\"unit\"]}",
+            OperationType.TextValue);
+
+
+        var widgets = new List<Widget>()
+        {
+            new()
+            {
+               Dashboard = dashboard,
+
+                Type = WidgetType.Switch,
+                Position = new WidgetPosition
+                {
+                    X = 0,
+                    Y = 0,
+                    Width = 2,
+                    Height = 1,
+                },
+                Layout = new WidgetLayout
+                {
+                    Icon = "bulb-outline",
+                    Name = "DHT Working",
+                },
+                Operation = dhtAvabilityOperation,
+                WidgetEnabled = true,
+                WidgetConfiguration = "{\"onValue\": \"on\", \"offValue\": \"off\"}",
+
+                CreatedAtUtc = DateTime.UtcNow,
+                UpdatedAtUtc = DateTime.UtcNow,
+            },
+            new()
+            {
+               Dashboard = dashboard,
+
+                Type = WidgetType.ValueDisplay,
+                Position = new WidgetPosition
+                {
+                    X = 0,
+                    Y = 1,
+                    Width = 3,
+                    Height = 1,
+                },
+                Layout = new WidgetLayout
+                {
+                    Icon = "bulb-outline",
+                    Name = "DHT Temp",
+                },
+                Operation = dhtTemperatureOperation,
+                WidgetEnabled = true,
+                WidgetConfiguration = "{\"defaultDisplay\": \"?\"}",
+
+                CreatedAtUtc = DateTime.UtcNow,
+                UpdatedAtUtc = DateTime.UtcNow,
+            },
+            new()
+            {
+               Dashboard = dashboard,
+
+                Type = WidgetType.ValueDisplay,
+                Position = new WidgetPosition
+                {
+                    X = 3,
+                    Y = 1,
+                    Width = 2,
+                    Height = 1,
+                },
+                Layout = new WidgetLayout
+                {
+                    Icon = "bulb-outline",
+                    Name = "Unit",
+                },
+                Operation = dhtTemperatureUnitOperation,
+                WidgetEnabled = true,
+                WidgetConfiguration = "{\"defaultDisplay\": \"C\"}",
+
+                CreatedAtUtc = DateTime.UtcNow,
+                UpdatedAtUtc = DateTime.UtcNow,
+            },
+            new()
+            {
+               Dashboard = dashboard,
+
+                Type = WidgetType.ValueDisplay,
+                Position = new WidgetPosition
+                {
+                    X = 0,
+                    Y = 2,
+                    Width = 3,
+                    Height = 1,
+                },
+                Layout = new WidgetLayout
+                {
+                    Icon = "bulb-outline",
+                    Name = "DHT Hum",
+                },
+                Operation = dhtHumidityOperation,
+                WidgetEnabled = true,
+                WidgetConfiguration = "{\"defaultDisplay\": \"?\"}",
+
+                CreatedAtUtc = DateTime.UtcNow,
+                UpdatedAtUtc = DateTime.UtcNow,
+            },
+        };
+
+        await deviceContext.Widgets.AddRangeAsync(widgets);
+        await deviceContext.SaveChangesAsync();
+    }
+
+    #endregion
+}

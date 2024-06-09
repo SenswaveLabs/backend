@@ -1,4 +1,4 @@
-﻿namespace Senswave.TestInfrastructure.BaseTest.Models;
+﻿namespace Senswave.TestInfrastructure.TestFixtures.Models;
 
 public class PostBrokerRequest
 {

@@ -1,14 +1,14 @@
 ﻿using Senswave.DataSources.Domain.Connection.Enums;
-using Senswave.TestInfrastructure;
-using Senswave.TestInfrastructure.BaseTest;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestFixtures;
 using System.Net;
 using System.Text.Json;
 using Xunit;
 
 namespace Senswave.DataSources.EndTests.ConnectionTests.ConnectionStatus;
 
-[Collection("Sequential")]
-public class ConnectionStatusTests(TestApiFactory apiFactory) : BaseFeatureTest(apiFactory)
+[Collection("Base E2E Tests Collection")]
+public class ConnectionStatusTests(BaseTestEnvironment apiFactory) : BaseFeatureTest(apiFactory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
