@@ -7,6 +7,7 @@ public interface IConnectionClient
 {
     Guid Id { get; }
     bool IsWorking { get; }
+    DateTime StoppedWorkingUtc { get; }
 
     Task Start(BrokerInfo info, string username, string password, IList<Subscribtion> subscribtions);
     Task Stop();

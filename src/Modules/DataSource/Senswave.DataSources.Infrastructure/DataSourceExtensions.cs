@@ -25,6 +25,7 @@ public static class DataSourceExtensions
         services.RegisterConsumer<ChangeTopicConsumer>();
 
         services.AddScoped<IConnectionRepository, ConnectionRepository>();
+        services.AddScoped<IConnectionHostingRepository, ConnectionHostingRepository>();
 
         return services;
     }

@@ -14,11 +14,16 @@ using System.Text;
 
 namespace Senswave.DataSources.Application.Connection.Clients;
 
-public class ConnectionClient(Guid id, IMediator mediator, IManagedMqttClient mqttClient, ILogger<ConnectionClient> logger) : IConnectionClient
+public class ConnectionClient(Guid id, 
+    IMediator mediator, 
+    IManagedMqttClient mqttClient, 
+    ILogger<ConnectionClient> logger) : IConnectionClient
 {
     public IManagedMqttClient MqttClient => mqttClient;
 
     public bool IsWorking { get; private set; }
+
+    public DateTime StoppedWorkingUtc { get; private set; }
 
     public Guid Id => _id;
     private readonly Guid _id = id;
@@ -194,6 +199,7 @@ public class ConnectionClient(Guid id, IMediator mediator, IManagedMqttClient mq
             logger.LogError("Connection {id} was taken over by another client.", Id);
         }
 
+        StoppedWorkingUtc = DateTime.UtcNow;
         await mqttClient.StopAsync();
     }
 

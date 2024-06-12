@@ -16,7 +16,7 @@ internal class DataSourcesModule : IModule
     {
         services.AddDataSourcesDomain()
             .AddDataSourcesInfrastructure()
-            .AddDataSourcesApplication();
+            .AddDataSourcesApplication(configuration);
     }
 
     public void Use(IApplicationBuilder app)
