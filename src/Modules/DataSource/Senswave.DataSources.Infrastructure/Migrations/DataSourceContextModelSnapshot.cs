@@ -79,27 +79,6 @@ namespace Senswave.DataSources.Infrastructure.Migrations
 
             modelBuilder.Entity("Senswave.DataSources.Domain.Brokers.Entities.Broker", b =>
                 {
-                    b.OwnsOne("Senswave.DataSources.Domain.Brokers.ValueObjects.BrokerCredentials", "BrokerCredentials", b1 =>
-                        {
-                            b1.Property<Guid>("BrokerId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<string>("Password")
-                                .IsRequired()
-                                .HasColumnType("text");
-
-                            b1.Property<string>("Username")
-                                .IsRequired()
-                                .HasColumnType("text");
-
-                            b1.HasKey("BrokerId");
-
-                            b1.ToTable("BrokerCredentials", "DataSources");
-
-                            b1.WithOwner()
-                                .HasForeignKey("BrokerId");
-                        });
-
                     b.OwnsOne("Senswave.DataSources.Domain.Brokers.ValueObjects.BrokerInfo", "BrokerInfo", b1 =>
                         {
                             b1.Property<Guid>("BrokerId")
@@ -127,9 +106,6 @@ namespace Senswave.DataSources.Infrastructure.Migrations
                                 .HasForeignKey("BrokerId");
                         });
 
-                    b.Navigation("BrokerCredentials")
-                        .IsRequired();
-
                     b.Navigation("BrokerInfo")
                         .IsRequired();
                 });
@@ -142,37 +118,7 @@ namespace Senswave.DataSources.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.OwnsMany("Senswave.DataSources.Domain.Brokers.ValueObjects.SubscribtionEvent", "Events", b1 =>
-                        {
-                            b1.Property<Guid>("SubscribtionId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<int>("Id")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("integer");
-
-                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
-
-                            b1.Property<string>("Payload")
-                                .IsRequired()
-                                .HasColumnType("text");
-
-                            b1.Property<DateTime>("ReceivedAtUtc")
-                                .HasColumnType("timestamp with time zone");
-
-                            b1.HasKey("SubscribtionId", "Id");
-
-                            b1.ToTable("SubscribtionEvents", "DataSources");
-
-                            b1.WithOwner("Subscribtion")
-                                .HasForeignKey("SubscribtionId");
-
-                            b1.Navigation("Subscribtion");
-                        });
-
                     b.Navigation("Broker");
-
-                    b.Navigation("Events");
                 });
 
             modelBuilder.Entity("Senswave.DataSources.Domain.Brokers.Entities.Broker", b =>

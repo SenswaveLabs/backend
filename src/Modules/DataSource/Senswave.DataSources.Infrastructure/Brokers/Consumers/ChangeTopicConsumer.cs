@@ -28,7 +28,6 @@ public class ChangeTopicConsumer(ISubscribtionRepository repository): IConsumer<
             {
                 Broker = oldSubscription.Broker,
                 Topic = message.NewTopic,
-                Events = new List<SubscribtionEvent>(),
 
                 CreatedAtUtc = DateTime.UtcNow,
                 UpdatedAtUtc = DateTime.UtcNow

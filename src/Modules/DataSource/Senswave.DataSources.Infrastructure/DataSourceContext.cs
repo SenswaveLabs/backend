@@ -25,10 +25,6 @@ public class DataSourceContext(IOptions<PostgreSqlOptions> options) : DbContext(
         modelBuilder.Entity<Subscribtion>()
             .ToTable("Subscribtions");
 
-        modelBuilder.Entity<Subscribtion>()
-            .OwnsMany(x => x.Events)
-            .ToTable("SubscribtionEvents");
-
         base.OnModelCreating(modelBuilder);
     }
 }

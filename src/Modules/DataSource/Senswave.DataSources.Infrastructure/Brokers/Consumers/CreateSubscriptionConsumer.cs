@@ -50,7 +50,6 @@ public class CreateSubscriptionConsumer(
         {
             Broker = broker,
             Topic = context.Message.Topic,
-            Events = [],
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow
         };

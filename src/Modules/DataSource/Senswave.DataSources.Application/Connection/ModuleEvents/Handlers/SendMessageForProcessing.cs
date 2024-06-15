@@ -2,11 +2,10 @@
 using Senswave.Abstractions.Events;
 using Senswave.Abstractions.Messaging;
 using Senswave.Integration.Messaging.FromDevice;
-using Senswave.DataSources.Application.Connection.ModuleEvents;
 
 namespace Senswave.DataSources.Application.Connection.ModuleEvents.Handlers;
 
-internal class SendMessageForProcessing(IServiceScopeFactory factory, ILogger<SaveMessageHandler> logger) : IModuleEventHandler<MessageNotification>
+internal class SendMessageForProcessing(IServiceScopeFactory factory, ILogger<SendMessageForProcessing> logger) : IModuleEventHandler<MessageNotification>
 {
     public async Task Handle(MessageNotification notification, CancellationToken cancellationToken)
     {

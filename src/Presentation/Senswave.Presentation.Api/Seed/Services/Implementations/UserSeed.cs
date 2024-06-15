@@ -618,7 +618,7 @@ public class UserSeed(
 
         var dhtTemperatureUnitOperation = await CreateOperationWithSubscribtion(device,
             broker,
-            "plantMonitor/air/dht11/1/temperature",
+            "plantMonitor/air/dht11/1/temperature/unit",
             "{\"jsonFieldName\": [\"unit\"]}",
             OperationType.TextValue);
 
