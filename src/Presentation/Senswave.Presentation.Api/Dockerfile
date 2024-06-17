@@ -22,6 +22,5 @@ FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
 EXPOSE 8080
-EXPOSE 8081
 
 ENTRYPOINT ["dotnet", "Senswave.Api.dll"]

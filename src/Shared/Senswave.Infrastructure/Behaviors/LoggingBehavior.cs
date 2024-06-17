@@ -10,17 +10,17 @@ internal sealed class LoggingBehaviour<TRequest, TResponse>(ILogger<IPipelineBeh
 {
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
-        logger.LogInformation("Request path: {@RequestPath}. Request Id: {RequestId}. Processing started.");
+        logger.LogInformation("Request: {@RequestPath}. Request Id: {RequestId}. Processing started.");
 
         var response = await next();
 
         if (response.IsFailure)
         {
-            logger.LogError("Request path: {@RequestPath}. Request Id: {RequestId}. Finished processing with errors {@Errors}.", response.Errors);
+            logger.LogError("Request: {@RequestPath}. Request Id: {RequestId}. Procesing failed: {@Errors}.", response.Errors);
             return response;
         }
 
-        logger.LogInformation("Request path: {@RequestPath}. Request Id: {RequestId}. Finished processing with success.");
+        logger.LogInformation("Request: {@RequestPath}. Request Id: {RequestId}. Processing succeded.");
         return response;
     }
 }

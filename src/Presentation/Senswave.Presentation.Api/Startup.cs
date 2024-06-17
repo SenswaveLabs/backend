@@ -12,15 +12,14 @@ public class Startup
     private readonly IList<Assembly> _assemblies;
     private readonly IList<IModule> _modules;
     private readonly IConfiguration _configuration;
-    private readonly bool _isProduction;
+    private readonly IWebHostEnvironment _environment;
 
-    public Startup(IConfiguration configuration)
+    public Startup(IConfiguration configuration, IWebHostEnvironment environment)
     {
         _assemblies = ModuleLoader.LoadAssemblies();
         _modules = ModuleLoader.LoadModules(_assemblies);
         _configuration = configuration;
-
-        _isProduction = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Production";
+        _environment = environment;
     }
 
     public void ConfigureServices(IServiceCollection services)
@@ -36,9 +35,6 @@ public class Startup
         }
 
         services.AddSeed(_configuration);
-
-        if (_isProduction)
-            return;
     }
 
     public void Configure(IApplicationBuilder app, ILogger<Startup> logger)
@@ -57,13 +53,9 @@ public class Startup
         _assemblies.Clear();
         _modules.Clear();
 
-        if (_isProduction)
-            return;
-
         app.UseEndpoints(endpoints =>
         {
             endpoints.MapControllers();
-            endpoints.MapGet("/", context => context.Response.WriteAsync("Senswave API"));
         });
     }
 }

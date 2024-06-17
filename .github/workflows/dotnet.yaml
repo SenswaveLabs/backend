@@ -25,7 +25,7 @@ jobs:
         run: dotnet restore ./Senswave.sln
 
       - name: Build
-        run: dotnet build ./Senswave.sln --no-restore
+        run: dotnet build ./Senswave.sln --no-restore --configuration Release
 
       - name: Test
-        run: dotnet test ./Senswave.sln --no-build
+        run: dotnet test ./Senswave.sln --no-build --configuration Release

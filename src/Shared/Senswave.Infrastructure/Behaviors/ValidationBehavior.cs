@@ -16,11 +16,11 @@ internal sealed class ValidationBehaviour<TRequest, TResponse>(
     {
         if (!validators.Any())
         {
-            logger.LogInformation("Request path: {@RequestPath}. Request Id: {RequestId}. Validation skipped.");
+            logger.LogInformation("Request: {@RequestPath}. Request Id: {RequestId}. Validation skip.");
             return await next();
         }
 
-        logger.LogInformation("Request path: {@RequestPath}. Request Id: {RequestId}. Starting validation.");
+        logger.LogDebug("Request: {@RequestPath}. Request Id: {RequestId}. Validation start.");
 
         var errors = validators.Select(validator => validator.Validate(request))
             .SelectMany(validationResult => validationResult.Errors)
@@ -31,7 +31,7 @@ internal sealed class ValidationBehaviour<TRequest, TResponse>(
 
         if (errors.Length != 0)
         {
-            logger.LogError("Request path: {@RequestPath}. Request Id: {RequestId}. Validation failed with errors: {@errors}.", errors);
+            logger.LogError("Request: {@RequestPath}. Request Id: {RequestId}. Validation failed: {@errors}.", errors);
 
             if (typeof(TResponse) == typeof(Result) || typeof(TResponse) == typeof(IResult))
                 return (Result.Failure(errors) as TResponse)!;
@@ -45,7 +45,7 @@ internal sealed class ValidationBehaviour<TRequest, TResponse>(
             return (TResponse)result;
         }
 
-        logger.LogInformation("Request path: {@RequestPath}. Request Id: {RequestId}. Validation successfull.");
+        logger.LogInformation("Request: {@RequestPath}. Request Id: {RequestId}. Validation success.");
         return await next();
     }
 }

@@ -1,19 +1,18 @@
-version: '3.4'
+
+name: senswave
 
 services:
   senswave.presentation.api:
-    image: ${DOCKER_REGISTRY-}senswaveapi
-    container_name: ${DOCKER_REGISTRY-}Senswave.Presentation.Api
+    container_name: Senswave.Presentation.Api
     build:
-      context: .
+      context: ../
       dockerfile: src/Presentation/Senswave.Presentation.Api/Dockerfile
     networks:
       - senswave_network
     env_file: 
         .env
     ports:
-     - 8080:8080
-     - 8081:8081
+     - 8090:8080
     depends_on:
       senswave.database:
         condition: service_healthy
@@ -22,8 +21,8 @@ services:
         condition: service_healthy
         restart: true
   senswave.database:
-    image: postgres:15
-    container_name: ${DOCKER_REGISTRY-}Senswave.Database
+    image: postgres:16.3
+    container_name: Senswave.Database
     networks:
       - senswave_network
     environment:
@@ -41,7 +40,7 @@ services:
       retries: 15
   senswave.rabbitmq:
     image: rabbitmq:3-management
-    container_name: ${DOCKER_REGISTRY-}Senswave.Queue
+    container_name: Senswave.Queue
     hostname: senswave-queue
     networks:
       - senswave_network
@@ -61,9 +60,9 @@ services:
       retries: 15
   senswave.smtp4dev:
     image: rnwood/smtp4dev
-    container_name: ${DOCKER_REGISTRY-}Senswave.Smtp
+    container_name: Senswave.Smtp
     ports:
-      - '8082:80'
+      - '8091:80'
       - '${Smtp__Port}:${Smtp__Port}'
       - '143:143'
     networks:
@@ -73,14 +72,12 @@ services:
     environment:
       - ServerOptions__HostName=${Smtp__Host}
       - ServerOptions__Port=${Smtp__Port}
-
 networks:
   senswave_network:
     name: 'dev-network'
     ipam:
       config:
         - subnet: 192.168.192.0/24
-
 volumes:
   rabbitmqdata:
     driver: local

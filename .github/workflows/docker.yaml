@@ -23,13 +23,13 @@ jobs:
           dotnet-version: '8.x' 
           
       - name: Create env file
-        run: cp .env.template .env
+        run: cp docker/.env.template docker/.env
       
       - name: Create Images
-        run: docker compose build --no-cache
+        run: docker compose -f docker/docker-compose.yml build --no-cache
       
       - name: Run Containers
-        run: docker compose up -d
+        run: docker compose -f docker/docker-compose.yml up -d
 
       - name: Teardown
-        run: docker compose stop
+        run: docker compose -f docker/docker-compose.yml stop

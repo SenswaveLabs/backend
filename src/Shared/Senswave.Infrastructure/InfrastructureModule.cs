@@ -1,5 +1,4 @@
 ﻿using MassTransit;
-using MassTransit.Configuration;
 using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
@@ -23,7 +22,7 @@ public static class InfrastructureModule
     public static void AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddExceptionHandler<GlobalExceptionHandler>();
-        services.AddTransient<TimingMiddleware>();
+        services.AddScoped<TimingMiddleware>();
 
         services.AddOptions();
         services.AddEndpointsApiExplorer();
@@ -109,6 +108,7 @@ public static class InfrastructureModule
     public static void UseInfrastructure(this IApplicationBuilder app)
     {
         app.UseExceptionHandler();
+        app.UseMiddleware<TimingMiddleware>();
 
         app.UseSwagger();
         app.UseSwaggerUI();

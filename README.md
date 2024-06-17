@@ -42,25 +42,36 @@ More Description will be added.
 
 Organized with clarity in mind, the solution is neatly divided into two primary folders: ```test``` and ```src```.
 
-### Running Containers
+### Develoopment Environment
 
-In all cases swager should be available at: ```http://localhost:8080/swagger/index.html```
+#### Docker Compose
 
-Remember to create ```.env``` file for ```docker-compose```.
+- Create ```.env``` file.
+- Copy contents of ```.env.template``` to ```.env``` 
+- Run: ```docker compose up -d```
 
-#### Windows
+#### Visual Studio
 
-Run: ```docker compose up -d```
-
-#### MacOS
-
-Run: ```docker-compose -f docker-compose.mac.yml up -d```
-
-#### Development
-
-Run: ```docker compose up -d``` and stop Api container.
-Then using Rider or VS run https launchsetting.
+Run docker compose and remove api ale should be working fine.
+Also you can set separetly required contianers and provide valid configuration.
 
 ##### Certificates
 
-If certificates are missing run ```dotnent dev-certs https -t``` to generate certificates for localhost.
+If certificates are missing for visual stuido https run ```dotnent dev-certs https -t``` to generate certificates for localhost.
+
+#### Ngrok
+
+Ngrok allows to host local host port (api) to the internet so that allows to test on real device.
+
+- Run Docker Compose
+- Create ngrok account
+- install ngrok ```brew install ngrok/ngrok/ngrok```
+- add ngrok token ``` ngrok config add-authtoken ... ```
+- run ``` ngrok http http://localhost:portapki ```
+
+This will generate random https app domain.
+Optionally you can create static domain and change last command to include static domain.
+
+### Swagger
+
+If ```ASPNETCORE_ENVIRONMENT=Development```, swager should be available at: ```http://localhost:{provided port most liekly 8080 or 8090}/swagger/index.html```
