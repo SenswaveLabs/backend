@@ -39,27 +39,34 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var wrongBooleanValueConf = CreateRequest(deviceId);
         wrongBooleanValueConf.OperationType = "BooleanValue";
         wrongBooleanValueConf.OperationConfiguration =
-            "{\"jsonFieldName\": [\"value\"],\"treatAsString\": true, \"one\": \"1\", \"offValue\": \"0\"}";
+            "{\"isJson\": true, \"treatAsString\": true}";
 
         var wrongNumericValueConf = CreateRequest(deviceId);
         wrongNumericValueConf.OperationType = "NumberValue";
-        wrongNumericValueConf.OperationConfiguration = "{\"jsonFieldName\": [\"value\"],\"type\": \"d\"}";
-        
+        wrongNumericValueConf.OperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"isJson\": false, \"numericTypeCheck\": true, \"minValue\": 0.0}";
+
         var wrongTextValueConf = CreateRequest(deviceId);
         wrongTextValueConf.OperationType = "TextValue";
         wrongTextValueConf.OperationConfiguration = "";
-        
+
+
+        var wrongIntegerValueConf = CreateRequest(deviceId);
+        wrongIntegerValueConf.OperationType = "IntegerValue";
+        wrongIntegerValueConf.OperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"isJson\": false, \"numericTypeCheck\": true, \"minValue\": 0.0}";
+
         // Act
         var wrong1 = await client.PostAsync(_baseOperationsPath, emptyNameRequest.Serialize());
         var wrong2 = await client.PostAsync(_baseOperationsPath, wrongBooleanValueConf.Serialize());
         var wrong3 = await client.PostAsync(_baseOperationsPath, wrongNumericValueConf.Serialize());
         var wrong4 = await client.PostAsync(_baseOperationsPath, wrongTextValueConf.Serialize());
-        
+        var wrong5 = await client.PostAsync(_baseOperationsPath, wrongIntegerValueConf.Serialize());
+
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, wrong1.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, wrong2.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, wrong3.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, wrong4.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, wrong5.StatusCode);
     }
 
     [Fact]

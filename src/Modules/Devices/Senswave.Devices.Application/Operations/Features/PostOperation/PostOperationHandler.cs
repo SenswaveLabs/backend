@@ -2,15 +2,15 @@ using MassTransit;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Repositories;
+using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Integration.DataSource.Subscription;
 using Senswave.Integration.Homes.DefaultBrokerId;
-
-
 
 namespace Senswave.Devices.Application.Operations.Features.PostOperation;
 
 public class PostOperationHandler(IOperationCommandRepository commandRepository,
     IDevicesQueryRepository deviceRepository,
+    IOperationValidator operationValidator,
     IRequestClient<DefaultBrokerRequest> defaultBrokerClient,
     IRequestClient<CreateSubscriptionRequest> subscriptionClient
     ): ICommandHandler<PostOperationCommand, Guid>
@@ -18,6 +18,15 @@ public class PostOperationHandler(IOperationCommandRepository commandRepository,
     
     public async Task<IResult<Guid>> Handle(PostOperationCommand request, CancellationToken cancellationToken)
     {
+        var isOperationValid = await operationValidator.Validate(request.Type, request.OperationConfiguration);
+
+        if (isOperationValid.IsFailure)
+        {
+            return Result<Guid>.Failure((Error[])isOperationValid.Errors);
+        }
+
+        request.OperationConfiguration = isOperationValid.Data;
+
         var device = await deviceRepository.GetDevice(request.OwnerId, request.DeviceId, cancellationToken);
 
         if (device is null)

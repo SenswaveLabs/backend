@@ -228,7 +228,7 @@ public class BaseFeatureTest(BaseTestEnvironment factory) : IClassFixture<BaseTe
             IsJsonMatch = true,
             Name = Guid.NewGuid().ToString().Substring(1, 20),
             OperationType = "BooleanValue",
-            OperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"treatAsString\": true, \"onValue\": \"1\", \"offValue\": \"0\"}",
+            OperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"treatAsString\": true}",
             Topic = "home/example-topic"
         }.Serialize();
 

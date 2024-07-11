@@ -9,7 +9,7 @@ using Senswave.Integration.Messaging.ToUser;
 namespace Senswave.Devices.Application.Operations.Consumers;
 
 public class MessageForProcessingConsumer(IConsumersOperationRepository repository, 
-    IMessageProcessor processor,
+    IOperationMessageProcessor processor,
     IMessageBus messageBus) : IConsumer<MessageReceivedFromDeviceEvent>
 {
     public async Task Consume(ConsumeContext<MessageReceivedFromDeviceEvent> context)

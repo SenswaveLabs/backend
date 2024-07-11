@@ -55,7 +55,7 @@ public class PatchOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         var incorrectConf = CreateRequest(guids["device"]);
         incorrectConf.OperationConfiguration =
-            "{\"jsonFieldName\": [\"value\"], \"treatAsString\": true, \"onalue\": \"1\", \"oValue\": \"0\"}";
+            "{\"isJson\": true, \"treatAsString\": true}";
 
         var operationTypeNotExists = CreateRequest(guids["device"]);
         operationTypeNotExists.OperationType = "Non-existing";
@@ -134,7 +134,7 @@ public class PatchOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         IsJsonMatch = true,
         Name = "Operation: " + Guid.NewGuid(),
         OperationConfiguration =
-                "{\"jsonFieldName\": [\"value\"], \"treatAsString\": true, \"onValue\": \"1\", \"offValue\": \"0\"}",
+                "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"treatAsString\": true, \"onValue\": \"1\", \"offValue\": \"0\"}",
         OperationType = "BooleanValue",
         Topic = "topic/" + Guid.NewGuid()
     };

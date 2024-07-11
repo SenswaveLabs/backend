@@ -11,7 +11,7 @@ public class Operation : AuditableEntity
     public Guid DataSourceReferenceId { get; set; }
 
     public string Name { get; set; } = string.Empty;
-    public bool IsJsonMatch { get; set; }
+    public bool IsJsonMatch { get; set; } // TODO: Transfer to Configuration
     public OperationType OperationType { get; set; }
     public string OperationConfiguration { get; set; } = string.Empty;
 

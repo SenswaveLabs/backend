@@ -1,22 +1,33 @@
 using MassTransit;
-using Senswave.Devices.Domain.Devices.Entities;
+using Senswave.Devices.Application.Operations.Services;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Enums;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Repositories;
+using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Integration.DataSource.ChangeTopic;
-using Senswave.Shared.Extensions;
 
 namespace Senswave.Devices.Application.Operations.Features.PatchOperation;
 
 public class PatchOperationHandler(IOperationQueryRepository queryRepository,
                                 IDevicesQueryRepository deviceRepository,
+                                IOperationValidator operationValidator,
                                 IOperationCommandRepository commandRepository,
                                 IRequestClient<ChangeTopicRequest> changeTopicClient)
     : ICommandHandler<PatchOperationCommand, Guid>
 {
     public async Task<IResult<Guid>> Handle(PatchOperationCommand request, CancellationToken cancellationToken)
     {
+        //Assuming whole OperationConfiguration is provided always
+        var isOperationValid = await operationValidator.Validate(request.Type, request.OperationConfiguration);
+
+        if (isOperationValid.IsFailure)
+        {
+            return Result<Guid>.Failure((Error[])isOperationValid.Errors);
+        }
+
+        request.OperationConfiguration = isOperationValid.Data;
+
         // Get operation from database
         var operation = await queryRepository.GetOperationWithDeviceTracked(request.OwnerId, request.OperationId, cancellationToken);
 
@@ -94,8 +105,8 @@ public class PatchOperationHandler(IOperationQueryRepository queryRepository,
         if (command.IsJsonMatch != null)
             operation.IsJsonMatch = (bool) command.IsJsonMatch;
 
-        if (command.Type != null)
-            operation.OperationType = (OperationType) command.Type;
+        if (command.Type != OperationType.Empty)
+            operation.OperationType = command.Type;
 
         if (!string.IsNullOrEmpty(command.OperationConfiguration))
             operation.OperationConfiguration = command.OperationConfiguration;

@@ -9,6 +9,7 @@ public static class OperationTypeExtensions
         "NumberValue" => OperationType.NumberValue,
         "BooleanValue" => OperationType.BooleanValue,
         "TextValue" => OperationType.TextValue,
+        "IntegerValue" => OperationType.IntegerValue,
         "" => OperationType.Empty,
         _ => OperationType.Invalid
     };
@@ -18,6 +19,7 @@ public static class OperationTypeExtensions
         OperationType.NumberValue => "NumberValue",
         OperationType.BooleanValue => "BooleanValue",
         OperationType.TextValue => "TextValue",
+        OperationType.IntegerValue => "IntegerValue",
         _ => "",
     };
 }

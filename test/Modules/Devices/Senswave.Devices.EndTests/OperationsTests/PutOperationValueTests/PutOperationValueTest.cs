@@ -46,7 +46,7 @@ public class PutOperationValueTest(BaseTestEnvironment factory) : BaseFeatureTes
 
         var putOperation = new PutOperationValueRequest
         {
-            Value = "on"
+            Value = "true"
         }.Serialize();
 
         using var scope = Factory.Server.Services.CreateScope();
@@ -84,7 +84,7 @@ public class PutOperationValueTest(BaseTestEnvironment factory) : BaseFeatureTes
 
         var putOperation = new PutOperationValueRequest
         {
-            Value = "on"
+            Value = "true"
         }.Serialize();
 
         using var scope = Factory.Server.Services.CreateScope();

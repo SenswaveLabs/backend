@@ -12,7 +12,7 @@ namespace Senswave.Devices.Application.Operations.Features.PutOperationValue;
 public class PutOperationValueHandler(
     IOperationQueryRepository repository,
     IOperationCommandRepository commandRepository,
-    IMessageAssembler interpreter,
+    IOperationMessageAssembler interpreter,
     IRequestClient<PublishMessageRequest> requestClient,
     IMessageBus bus,
     ILogger<PutOperationValueHandler> logger)
@@ -27,7 +27,7 @@ public class PutOperationValueHandler(
             return Result.Failure([PutOperationValueErrors.OperationNotFound]);
         }
 
-        var preparingResult = interpreter.PrepareMessage(operation, request.Value);
+        var preparingResult = interpreter.AssembleMessage(operation, request.Value);
 
         if (preparingResult.IsFailure)
         {

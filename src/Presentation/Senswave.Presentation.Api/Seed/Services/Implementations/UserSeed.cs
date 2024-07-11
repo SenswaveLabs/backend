@@ -93,7 +93,7 @@ public class UserSeed(
             .FirstOrDefaultAsync(x => x.OwnerId == userId && x.BrokerInfo.Url == seedUser.Broker.Url);
 
         var status = await connectionService
-            .AddAndStartConnection(broker.Id, broker!.BrokerInfo, "Seed1", "Seed123!", broker.Subscribtions);
+            .AddAndStartConnection(broker!.Id, broker!.BrokerInfo, "Seed1", "Seed123!", broker.Subscribtions);
 
         _logger.LogInformation("Connection started for user {user}.", seedUser.Email);
     }
@@ -298,7 +298,7 @@ public class UserSeed(
         var stateOperation = await CreateOperationWithSubscribtion(device,
             broker,
             "state",
-            "{\"jsonFieldName\": [\"state\"], \"numericType\": true, \"numericTypeCheck\": true , \"minNumericValue\": \"0\", \"maxNumericValue\": \"1\"}",
+            "{\"jsonFieldName\": [\"state\"], \"isJson\": true, \"numericType\": true, \"numericTypeCheck\": true , \"minValue\": \"0\", \"maxValue\": \"1\"}",
             OperationType.NumberValue);
 
         //device.StateOperation = stateOperation;
@@ -344,7 +344,7 @@ public class UserSeed(
             dashboard.Device,
             broker,
             "new_mode",
-            "{\"jsonFieldName\": [\"mode\"],\"numericType\": true, \"numericTypeCheck\": true , \"minNumericValue\": \"0\", \"maxNumericValue\": \"10\"}",
+            "{\"jsonFieldName\": [\"mode\"],\"numericType\": true, \"numericTypeCheck\": true , \"minValue\": \"0\", \"maxValue\": \"10\"}",
             OperationType.NumberValue);
 
         var radioButtonOptions = new RadioButtonWidget
@@ -418,7 +418,7 @@ public class UserSeed(
            dashboard.Device,
            broker,
            "update_mode",
-           "{\"jsonFieldName\": [\"brightness\"], \"numericType\": false, \"numericTypeCheck\": true , \"minNumericValue\": \"0\", \"maxNumericValue\": \"1\"}",
+           "{\"jsonFieldName\": [\"brightness\"], \"isJson\": true, \"numericType\": false, \"numericTypeCheck\": true , \"minValue\": \"0\", \"maxValue\": \"1\"}",
            OperationType.NumberValue);
 
         var widgets = new List<Widget>()
@@ -523,7 +523,7 @@ public class UserSeed(
         var moistureOperation = await CreateOperationWithSubscribtion(device,
             broker,
             "plantMonitor/light/is/4/insolation",
-            "{\"jsonFieldName\": [\"value\"], \"numericType\": false, \"numericTypeCheck\": false}",
+            "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"numericType\": false, \"numericTypeCheck\": false}",
             OperationType.NumberValue);
 
         var widgets = new List<Widget>()
@@ -562,7 +562,7 @@ public class UserSeed(
         var moistureOperation = await CreateOperationWithSubscribtion(device,
             broker,
             "plantMonitor/soil/gravity_v1/3/moisture",
-            "{\"jsonFieldName\": [\"value\"], \"numericType\": false, \"numericTypeCheck\": false}",
+            "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"numericType\": false, \"numericTypeCheck\": false}",
             OperationType.NumberValue);
 
         var widgets = new List<Widget>()
@@ -601,25 +601,25 @@ public class UserSeed(
         var dhtAvabilityOperation = await CreateOperationWithSubscribtion(device, 
             broker,
             "plantMonitor/air/dht11/1/availability",
-            "{\"jsonFieldName\": [\"value\"], \"numericType\": false, \"numericTypeCheck\": false}", 
+            "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"numericType\": false, \"numericTypeCheck\": false}", 
             OperationType.TextValue);
 
         var dhtHumidityOperation = await CreateOperationWithSubscribtion(device,
             broker,
             "plantMonitor/air/dht11/1/humidity",
-            "{\"jsonFieldName\": [\"value\"], \"numericType\": false, \"numericTypeCheck\": false}",
+            "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"numericType\": false, \"numericTypeCheck\": false}",
             OperationType.NumberValue);
 
         var dhtTemperatureOperation = await CreateOperationWithSubscribtion(device,
             broker,
             "plantMonitor/air/dht11/1/temperature",
-            "{\"jsonFieldName\": [\"value\"], \"numericType\": false, \"numericTypeCheck\": false}",
-            OperationType.NumberValue);
+            "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"numericType\": false, \"numericTypeCheck\": false}",
+            OperationType.NumberValue); 
 
         var dhtTemperatureUnitOperation = await CreateOperationWithSubscribtion(device,
             broker,
             "plantMonitor/air/dht11/1/temperature/unit",
-            "{\"jsonFieldName\": [\"unit\"]}",
+            "{\"jsonFieldName\": [\"unit\"], \"isJson\": true}",
             OperationType.TextValue);
 
 

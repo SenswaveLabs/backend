@@ -3,7 +3,7 @@ using Senswave.Devices.Domain.Operations.Entities;
 
 namespace Senswave.Devices.Domain.Operations.Services;
 
-public interface IMessageProcessor
+public interface IOperationMessageAssembler
 {
-    IResult<string> ProcessMessage(Operation operation, string payload);
+    IResult<object> AssembleMessage(Operation operation, string value);
 }
