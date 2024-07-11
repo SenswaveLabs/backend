@@ -7,9 +7,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Dashboards\Contracts\GetDashboard\**" />
-    <EmbeddedResource Remove="Dashboards\Contracts\GetDashboard\**" />
-    <None Remove="Dashboards\Contracts\GetDashboard\**" />
+    <Compile Remove="Dashboards\Features\GetDashboard\**" />
+    <EmbeddedResource Remove="Dashboards\Features\GetDashboard\**" />
+    <None Remove="Dashboards\Features\GetDashboard\**" />
   </ItemGroup>
 
   <ItemGroup>

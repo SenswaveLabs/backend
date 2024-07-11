@@ -9,7 +9,7 @@ namespace Senswave.Homes.Api.Homes.Controllers;
 [Authorize(AuthenticationSchemes = "Identity.Bearer")]
 public class RoomController(IMediator mediator, IRequestContext context)
 {
-    [HttpPost("homes/{homeId}/rooms")]
+    [HttpPost("homes/{homeId:guid}/rooms")]
     [ProducesResponseType(201)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -34,7 +34,7 @@ public class RoomController(IMediator mediator, IRequestContext context)
         return Results.Created($"/{result.Data.Id}", response);
     }
 
-    [HttpPatch("homes/{homeId}/rooms/{roomId:guid}")]
+    [HttpPatch("homes/{homeId:guid}/rooms/{roomId:guid}")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]

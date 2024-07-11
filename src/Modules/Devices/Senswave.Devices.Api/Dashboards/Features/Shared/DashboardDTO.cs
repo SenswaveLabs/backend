@@ -9,5 +9,5 @@ public class DashboardDTO
     public int Columns { get; set; }
     public int Rows { get; set; }
 
-    public List<WidgetDTO> Widgets { get; set; }
+    public List<WidgetDto> Widgets { get; set; }
 }

@@ -1,4 +1,5 @@
-﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
+﻿using Senswave.DataSources.EndTests.BrokerTests.GetBrokers;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestFixtures;
 using System.Net;
 using System.Text.Json;
@@ -23,21 +24,22 @@ public class GetBrokers(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     }
 
     [Fact]
-    public async Task GetBrokerConnection()
+    public async Task GetBroker()
     {
         // Arrange
         var client = Factory.CreateClient();
+        await PostBroker();
 
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.GetAsync(_baseBrokersPath);
         var responseContent = await response.Content.ReadAsStringAsync();
-        var brokerConnections = JsonSerializer.Deserialize<IList<object>>(responseContent) ?? [];
+        var brokerConnections = JsonSerializer.Deserialize<BrokerListDto>(responseContent) ?? new();
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.NotNull(response.Content);
-        Assert.True(brokerConnections.Count > 0);
+        Assert.NotNull(responseContent);
+        Assert.True(brokerConnections.Items.Count() > 0);
     }
 
     [Fact]

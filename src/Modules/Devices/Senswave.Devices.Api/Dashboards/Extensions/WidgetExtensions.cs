@@ -13,9 +13,9 @@ namespace Senswave.Devices.Api.Dashboards.Extensions;
 
 internal static class WidgetExtensions
 {
-    public static WidgetDTO ToDto(this Widget widget)
+    public static WidgetDto ToDto(this Widget widget)
     {
-        return new WidgetDTO
+        return new WidgetDto
         {
             Id = widget.Id,
             Name = widget.Layout.Name,
@@ -44,9 +44,9 @@ internal static class WidgetExtensions
         };
     }
     
-    public static WidgetResponse ToResponse(this Widget widget)
+    public static FullWidgetDto ToResponse(this Widget widget)
     {
-        return new WidgetResponse
+        return new FullWidgetDto
         {
             Id = widget.Id,
             DashboardId = widget.Dashboard.Id,

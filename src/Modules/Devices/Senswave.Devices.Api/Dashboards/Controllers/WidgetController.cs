@@ -14,8 +14,8 @@ namespace Senswave.Devices.Api.Dashboards.Controllers;
 public class WidgetController(IMediator mediator, IRequestContext context)
 {
 
-    [HttpGet("{widgetId}")]
-    [ProducesResponseType(typeof(WidgetResponse), 200)]
+    [HttpGet("{widgetId:guid}")]
+    [ProducesResponseType(typeof(FullWidgetDto), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -65,7 +65,7 @@ public class WidgetController(IMediator mediator, IRequestContext context)
         return Results.Created($"/{results.Data.Id}", response);
     }
 
-    [HttpPatch("{widgetId}")]
+    [HttpPatch("{widgetId:guid}")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]

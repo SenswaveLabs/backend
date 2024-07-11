@@ -13,7 +13,7 @@ namespace Senswave.Devices.Api.Dashboards.Extensions;
 
 internal static class DashboardExtensions
 {
-    public static DashboardListItemDTO ToListDto(this Dashboard dashboard) => new()
+    public static DashboardListItemDto ToListDto(this Dashboard dashboard) => new()
     {
         Id = dashboard.Id,
         Name = dashboard.Bar.Name,

@@ -35,15 +35,14 @@ public class GetOperationsTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         await AuthorizeClientAsUser(client);
         var path = $"{_baseOperationsPath}?deviceId={deviceId}";
         var response = await client.GetAsync(path);
-        
+
         // Assert
-        Assert.NotNull(response.Content);
-        
-        var responseContent = await response.Content.ReadAsStringAsync();
-        var data = JsonSerializer.Deserialize<IList<OperationResponseDto>>(responseContent) ?? [];
-        
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.True(data.Count == 1);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var data = JsonSerializer.Deserialize<OperationListResponse>(responseContent) ?? new();
+        Assert.NotNull(responseContent);
+        Assert.True(data.Operations.Count() == 1);
     }
 
     [Fact]

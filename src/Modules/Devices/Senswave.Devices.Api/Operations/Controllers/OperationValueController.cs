@@ -10,7 +10,7 @@ namespace Senswave.Devices.Api.Operations.Controllers;
 [Authorize(AuthenticationSchemes = "Identity.Bearer")]
 public class OperationValueController(IMediator mediator, IRequestContext context)
 {
-    [HttpPut("{operationId}/action")]
+    [HttpPut("{operationId:guid}/action")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]

@@ -36,10 +36,10 @@ public class GetHomesTest(BaseTestEnvironment factory): BaseFeatureTest(factory)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         var responseContent = await response.Content.ReadAsStringAsync();
-        var homes = JsonSerializer.Deserialize<IList<object>>(responseContent) ?? [];
+        var dto = JsonSerializer.Deserialize<HomeListDto>(responseContent) ?? new();
 
-        Assert.NotNull(response.Content);
-        Assert.True(homes.Count > 0);
+        Assert.NotNull(responseContent);
+        Assert.True(dto.Homes.Length > 0);
     }
 
     [Fact]
@@ -55,5 +55,4 @@ public class GetHomesTest(BaseTestEnvironment factory): BaseFeatureTest(factory)
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
-
-} 
+}

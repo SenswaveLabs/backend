@@ -4,14 +4,36 @@ using Senswave.Devices.Api.Devices.Contracts.PostDevice;
 using Senswave.Devices.Application.Devices.Features.PatchDevice;
 using Senswave.Devices.Application.Devices.Features.PostDevice;
 using Senswave.Devices.Domain.Devices.Entities;
-using Senswave.Devices.Domain.Enums;
 
 
 namespace Senswave.Devices.Api.Devices.Extensions;
 
 internal static class DevicesExtensions
 {
-    public static DeviceDTO ToListItemDto(this Device device)
+    public static ListItemDeviceDto ToListItemDto(this Device device)
+    {
+        var lastOperationValue = device?.StateOperation?.OperationValues
+            .OrderBy(x => x.ProcessedAtUtc)
+            .LastOrDefault();
+
+        var operationDto = lastOperationValue != null ? new ListItemOperationDto
+        {
+            Id = device!.StateOperation!.Id,
+            Type = nameof(device.StateOperation.OperationType),
+            Value = lastOperationValue.Value,
+            ProcessedAtUtc = lastOperationValue.ProcessedAtUtc,
+        } : null;
+
+        return new ListItemDeviceDto
+        {
+            Id = device!.Id,
+            Icon = device.View.Icon,
+            Name = device.View.Name,
+            Operation = operationDto,
+        };
+    }
+
+    public static DeviceDTO ToDto(this Device device)
     {
         var lastOperationValue = device?.StateOperation?.OperationValues
             .OrderBy(x => x.ProcessedAtUtc)

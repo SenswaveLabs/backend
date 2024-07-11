@@ -15,7 +15,7 @@ namespace Senswave.Devices.Api.Devices.Controllers;
 public class DeviceController(IMediator mediator, IRequestContext context)
 {
     [HttpGet]
-    [ProducesResponseType(typeof(IEnumerable<DeviceDTO>), 200)]
+    [ProducesResponseType(typeof(DeviceListDto), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -34,13 +34,16 @@ public class DeviceController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var data = result.Data
-            .Select(x => x.ToListItemDto());
+        var response = new DeviceListDto
+        {
+            Items = result.Data
+            .Select(x => x.ToListItemDto())
+        };
 
-        return Results.Ok(data);
+        return Results.Ok(response);
     }
 
-    [HttpGet("{deviceId}")]
+    [HttpGet("{deviceId:guid}")]
     [ProducesResponseType(typeof(IEnumerable<DeviceDTO>), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
@@ -58,8 +61,7 @@ public class DeviceController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        // Use GetDevices/DeviceDTO
-        var data = result.Data.ToListItemDto();
+        var data = result.Data.ToDto();
 
         return Results.Ok(data);
     }
@@ -87,7 +89,7 @@ public class DeviceController(IMediator mediator, IRequestContext context)
         return Results.Created($"/{result.Data.Id}", response);
     }
 
-    [HttpPatch("{deviceId}")]
+    [HttpPatch("{deviceId:guid}")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -106,8 +108,4 @@ public class DeviceController(IMediator mediator, IRequestContext context)
         
         return Results.NoContent();
     }
-    
-        
-    
-    
 }

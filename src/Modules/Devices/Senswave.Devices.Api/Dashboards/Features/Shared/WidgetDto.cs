@@ -1,6 +1,6 @@
 ﻿namespace Senswave.Devices.Api.Dashboards.Contracts.Shared;
 
-public class WidgetDTO
+public class WidgetDto
 {
     public Guid Id { get; set; }
     public string Name { get; set; }

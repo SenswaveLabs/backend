@@ -41,10 +41,9 @@ public class GetDevicesTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.NotNull(response.Content);
-
-        var items = JsonSerializer.Deserialize<IList<DeviceDto>>(responseContent) ?? [];
-        Assert.True(items.Count > 0);
+        Assert.NotNull(responseContent);
+        var items = JsonSerializer.Deserialize<DeviceListDto>(responseContent) ?? new();
+        Assert.True(items.Items.Count() > 0);
     }
 
     [Fact]

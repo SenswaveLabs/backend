@@ -46,7 +46,7 @@ public class GetDashboardsTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(response.Content);
 
-        var items = JsonSerializer.Deserialize<IList<DashboardDto>>(responseContent) ?? [];
-        Assert.True(items.Count == 2);
+        var items = JsonSerializer.Deserialize<DashboardListDto>(responseContent) ?? new();
+        Assert.True(items.Dashboards.Count() == 2);
     }
 }

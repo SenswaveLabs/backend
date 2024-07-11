@@ -2,9 +2,7 @@ using Senswave.Abstractions.Contexts;
 using Senswave.Devices.Api.Operations.Contracts.GetOperation;
 using Senswave.Devices.Api.Operations.Contracts.GetOperations;
 using Senswave.Devices.Api.Operations.Contracts.PostOperation;
-using Senswave.Devices.Api.Operations.Contracts.OperationAction;
 using Senswave.Devices.Api.Operations.Contracts.PatchOperation;
-
 using Senswave.Devices.Api.Operations.Extensions;
 using Senswave.Devices.Application.Operations.Features.GetOperation;
 using Senswave.Devices.Application.Operations.Features.GetOperations;
@@ -18,7 +16,7 @@ namespace Senswave.Devices.Api.Operations.Controllers;
 public class OperationController(IMediator mediator, IRequestContext context)
 {
     [HttpGet]
-    [ProducesResponseType(typeof(IEnumerable<GetOperationDto>), 200)]
+    [ProducesResponseType(typeof(OperationListDto), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -39,19 +37,22 @@ public class OperationController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var response = result.Data
-            .Select(o => o.ToListItemDto());
+        var response = new OperationListDto
+        {
+            Items = result.Data
+            .Select(o => o.ToListItemDto())
+        };
 
         return Results.Ok(response);
     }
 
 
-    [HttpGet("{operationId}")]
+    [HttpGet("{operationId:guid}")]
     [ProducesResponseType(typeof(OperationDetailsDto), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> GetOperationsToHome([FromRoute] Guid operationId)
+    public async Task<IResult> GetOperation([FromRoute] Guid operationId)
     {
         var query = new GetOperationQuery
         {
@@ -93,7 +94,7 @@ public class OperationController(IMediator mediator, IRequestContext context)
         return Results.Created($"/{result.Data}", response);
     }
 
-    [HttpPatch("{operationId}")]
+    [HttpPatch("{operationId:guid}")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]

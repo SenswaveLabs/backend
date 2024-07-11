@@ -4,12 +4,12 @@ using Senswave.Devices.Api.Dashboards.Contracts.PatchDashboard;
 using Senswave.Devices.Api.Dashboards.Contracts.PostDashboard;
 using Senswave.Devices.Api.Dashboards.Contracts.Shared;
 using Senswave.Devices.Api.Dashboards.Extensions;
+using Senswave.Devices.Api.Dashboards.Features.GetDashboards;
 using Senswave.Devices.Application.Dashboards.Features.GetDashboard;
 using Senswave.Devices.Application.Dashboards.Features.GetDashboards;
 using Senswave.Shared.Extensions;
 
 namespace Senswave.Devices.Api.Dashboards.Controllers;
-
 
 [ApiController]
 [Route("api/devices/dashboards")]
@@ -17,7 +17,7 @@ namespace Senswave.Devices.Api.Dashboards.Controllers;
 public class DashboardController(IMediator mediator, IRequestContext context)
 {
     [HttpGet]
-    [ProducesResponseType(typeof(IEnumerable<DashboardListItemDTO>), 200)]
+    [ProducesResponseType(typeof(DashboardListDto), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -34,13 +34,16 @@ public class DashboardController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var data = result.Data
-            .Select(x => x.ToListDto());
+        var response = new DashboardListDto
+        {
+            Items = result.Data
+            .Select(x => x.ToListDto())
+        };
 
-        return Results.Ok(data);
+        return Results.Ok(response);
     }
 
-    [HttpGet("{dashboardId}")]
+    [HttpGet("{dashboardId:guid}")]
     [ProducesResponseType(typeof(DashboardDTO), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
@@ -87,7 +90,7 @@ public class DashboardController(IMediator mediator, IRequestContext context)
         return Results.Created($"/{result.Data.Id}", response);
     }
     
-    [HttpPatch("{dashboardId}")]
+    [HttpPatch("{dashboardId:guid}")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]

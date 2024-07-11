@@ -2,7 +2,7 @@ using Senswave.Devices.Api.Dashboards.Contracts.Shared;
 
 namespace Senswave.Devices.Api.Dashboards.Contracts.GetWidget;
 
-public class WidgetResponse: WidgetDTO
+public class FullWidgetDto : WidgetDto
 {
     public Guid DashboardId { get; set; }
     

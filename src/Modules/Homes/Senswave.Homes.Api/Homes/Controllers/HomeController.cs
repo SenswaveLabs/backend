@@ -18,7 +18,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
 {
 
     [HttpGet("homes")]
-    [ProducesResponseType(typeof(IEnumerable<HomeListItemDto>), 200)]
+    [ProducesResponseType(typeof(HomeListDto), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -36,13 +36,17 @@ public class HomeController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var data = result.Data
-            .Select(x => x.ToListItemDto());
+        var data = new HomeListDto
+        {
+            Items = result.Data
+            .Select(x => x.ToListItemDto())
+            .ToList()
+        };
 
         return Results.Ok(data);
     }
 
-    [HttpGet("homes/{homeId}")]
+    [HttpGet("homes/{homeId:guid}")]
     [ProducesResponseType(typeof(HomeDto), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
@@ -91,7 +95,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
         return Results.Created($"/{result.Data.Id}", response);
     }
 
-    [HttpDelete("homes/{homeId}")]
+    [HttpDelete("homes/{homeId:guid}")]
     [ProducesResponseType(typeof(HomeDeletedDto), 200)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     public async Task<IResult> DeleteHome([FromRoute] Guid homeId)
@@ -115,7 +119,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
         return Results.Ok(response);
     }
 
-    [HttpPatch("homes/{homeId}")]
+    [HttpPatch("homes/{homeId:guid}")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -134,7 +138,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
         return Results.NoContent();
     }
 
-    [HttpPut("homes/{homeId}/broker")]
+    [HttpPut("homes/{homeId:guid}/broker")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]

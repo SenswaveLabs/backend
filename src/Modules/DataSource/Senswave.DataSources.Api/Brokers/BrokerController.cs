@@ -17,7 +17,7 @@ namespace Senswave.DataSources.Api.Brokers;
 public class BrokerController(IMediator mediator, IRequestContext context)
 {
     [HttpGet]
-    [ProducesResponseType(typeof(IEnumerable<BrokerListItemDto>), 200)]
+    [ProducesResponseType(typeof(BrokerListDto), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -35,13 +35,16 @@ public class BrokerController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var data = result.Data
-            .Select(x => x.ToListItemDto());
+        var response = new BrokerListDto
+        {
+            Items = result.Data
+            .Select(x => x.ToListItemDto())
+        };
 
-        return Results.Ok(data);
+        return Results.Ok(response);
     }
 
-    [HttpGet("{brokerId}")]
+    [HttpGet("{brokerId:guid}")]
     [ProducesResponseType(typeof(BrokerDto), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
@@ -58,12 +61,12 @@ public class BrokerController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var data = result.Data.ToDto();
+        var response = result.Data.ToDto();
 
-        return Results.Ok(data);
+        return Results.Ok(response);
     }
 
-    [HttpPatch("{brokerId}")]
+    [HttpPatch("{brokerId:guid}")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -103,7 +106,7 @@ public class BrokerController(IMediator mediator, IRequestContext context)
         return Results.Created($"/{result.Data.Id}", response);
     }
 
-    [HttpDelete("{brokerId}")]
+    [HttpDelete("{brokerId:guid}")]
     [ProducesResponseType(typeof(BrokerDeletedDto), 200)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     public async Task<IResult> DeleteBroker([FromRoute] string brokerId)

@@ -1,6 +1,6 @@
 ﻿namespace Senswave.Devices.Api.Dashboards.Contracts.GetDashboards;
 
-internal class DashboardListItemDTO
+public class DashboardListItemDto
 {
     public Guid Id { get; set; }
     public string Name { get; set; }

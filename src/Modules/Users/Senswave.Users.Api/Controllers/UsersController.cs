@@ -7,7 +7,6 @@ using Senswave.Users.Api.Features.GetSettings;
 using Senswave.Users.Application.Features.GetSettings;
 using Senswave.Shared.Extensions;
 using Senswave.Users.Api.Extensions;
-using Senswave.Users.Application.Features.PatchSettings;
 using Senswave.Users.Api.Features.PatchSettings;
 
 namespace Senswave.Users.Api.Controllers;
