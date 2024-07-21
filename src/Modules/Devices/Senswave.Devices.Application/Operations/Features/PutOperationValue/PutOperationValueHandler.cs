@@ -14,7 +14,7 @@ public class PutOperationValueHandler(
     IOperationCommandRepository commandRepository,
     IOperationMessageAssembler interpreter,
     IRequestClient<PublishMessageRequest> requestClient,
-    IMessageBus bus,
+    IPublishMessageBus bus,
     ILogger<PutOperationValueHandler> logger)
     : ICommandHandler<PutOperationValueCommand>
 {

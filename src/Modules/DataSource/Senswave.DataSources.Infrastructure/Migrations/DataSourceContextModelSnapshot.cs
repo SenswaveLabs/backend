@@ -51,6 +51,86 @@ namespace Senswave.DataSources.Infrastructure.Migrations
                     b.ToTable("Brokers", "DataSources");
                 });
 
+            modelBuilder.Entity("Senswave.DataSources.Domain.Brokers.Entities.Connection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BrokerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BrokerId")
+                        .IsUnique();
+
+                    b.ToTable("Connections", "DataSources");
+                });
+
+            modelBuilder.Entity("Senswave.DataSources.Domain.Brokers.Entities.Log", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Data")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SessionId");
+
+                    b.ToTable("Logs", "DataSources");
+                });
+
+            modelBuilder.Entity("Senswave.DataSources.Domain.Brokers.Entities.Session", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConnectionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Finished")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConnectionId");
+
+                    b.ToTable("Sessions", "DataSources");
+                });
+
             modelBuilder.Entity("Senswave.DataSources.Domain.Brokers.Entities.Subscribtion", b =>
                 {
                     b.Property<Guid>("Id")
@@ -110,6 +190,39 @@ namespace Senswave.DataSources.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Senswave.DataSources.Domain.Brokers.Entities.Connection", b =>
+                {
+                    b.HasOne("Senswave.DataSources.Domain.Brokers.Entities.Broker", "Broker")
+                        .WithOne("Connection")
+                        .HasForeignKey("Senswave.DataSources.Domain.Brokers.Entities.Connection", "BrokerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Broker");
+                });
+
+            modelBuilder.Entity("Senswave.DataSources.Domain.Brokers.Entities.Log", b =>
+                {
+                    b.HasOne("Senswave.DataSources.Domain.Brokers.Entities.Session", "Session")
+                        .WithMany("Logs")
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Session");
+                });
+
+            modelBuilder.Entity("Senswave.DataSources.Domain.Brokers.Entities.Session", b =>
+                {
+                    b.HasOne("Senswave.DataSources.Domain.Brokers.Entities.Connection", "Connection")
+                        .WithMany("Sessions")
+                        .HasForeignKey("ConnectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Connection");
+                });
+
             modelBuilder.Entity("Senswave.DataSources.Domain.Brokers.Entities.Subscribtion", b =>
                 {
                     b.HasOne("Senswave.DataSources.Domain.Brokers.Entities.Broker", "Broker")
@@ -123,7 +236,20 @@ namespace Senswave.DataSources.Infrastructure.Migrations
 
             modelBuilder.Entity("Senswave.DataSources.Domain.Brokers.Entities.Broker", b =>
                 {
+                    b.Navigation("Connection")
+                        .IsRequired();
+
                     b.Navigation("Subscribtions");
+                });
+
+            modelBuilder.Entity("Senswave.DataSources.Domain.Brokers.Entities.Connection", b =>
+                {
+                    b.Navigation("Sessions");
+                });
+
+            modelBuilder.Entity("Senswave.DataSources.Domain.Brokers.Entities.Session", b =>
+                {
+                    b.Navigation("Logs");
                 });
 #pragma warning restore 612, 618
         }

@@ -95,7 +95,8 @@ public static class InfrastructureModule
                 config.ConfigureEndpoints(context);
             });
         });
-        services.AddTransient<IMessageBus, MessageBus>();
+        services.AddScoped<IPublishMessageBus, PublishMessageBus>(); // TODO: This was transient
+        services.AddSingleton<IMessageBus, MessageBus>();
 
         services.AddTransient<DatabaseContextInitializer>();
 

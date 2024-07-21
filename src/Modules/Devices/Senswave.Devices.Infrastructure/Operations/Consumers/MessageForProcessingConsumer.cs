@@ -10,7 +10,7 @@ namespace Senswave.Devices.Application.Operations.Consumers;
 
 public class MessageForProcessingConsumer(IConsumersOperationRepository repository, 
     IOperationMessageProcessor processor,
-    IMessageBus messageBus) : IConsumer<MessageReceivedFromDeviceEvent>
+    IPublishMessageBus messageBus) : IConsumer<MessageReceivedFromDeviceEvent>
 {
     public async Task Consume(ConsumeContext<MessageReceivedFromDeviceEvent> context)
     {

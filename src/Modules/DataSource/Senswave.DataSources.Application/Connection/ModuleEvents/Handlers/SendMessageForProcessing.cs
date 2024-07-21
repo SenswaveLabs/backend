@@ -10,7 +10,7 @@ internal class SendMessageForProcessing(IServiceScopeFactory factory, ILogger<Se
     public async Task Handle(MessageNotification notification, CancellationToken cancellationToken)
     {
         using var scope = factory.CreateScope();
-        var repository = scope.ServiceProvider.GetRequiredService<IMessageBus>();
+        var repository = scope.ServiceProvider.GetRequiredService<IPublishMessageBus>();
 
         var message = new MessageReceivedFromDeviceEvent
         {

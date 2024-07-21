@@ -1,0 +1,276 @@
+﻿using MQTTnet;
+using MQTTnet.Client;
+using System.Text;
+using Microsoft.Extensions.Logging;
+using Senswave.Abstractions.Messaging;
+using Senswave.Abstractions.Resulting;
+using Senswave.Integration.Messaging.FromDevice;
+using Senswave.Integration.DataSource.BrokerConnection;
+using Senswave.Shared.Resulting;
+
+namespace Senswave.DataSources.BrokerConnection.Clients.Implementations;
+
+public abstract class BaseClient : IClient
+{
+    #region Errors
+
+    private static Error AlreadyConnected => Error.Failure("AlreadyConnected");
+    private static Error AlreadyDisconnected => Error.Failure("AlreadyDisconnected");
+    private static Error ClientNotConnected => Error.Failure("ClientNotConnected");
+
+    #endregion
+
+    private readonly Dictionary<string, DateTime> _subscribtions;
+    private readonly MqttClientOptionsBuilder _optionsBuilder;
+
+    private readonly Guid _brokerId;
+    private readonly Guid _sessionId;
+
+    private readonly ILogger<BaseClient> _logger;
+    private readonly IDisposable _loggerScope;
+
+    private readonly IMessageBus _bus;
+    private readonly IMqttClient _client;
+
+    private bool _remove;
+    public bool Remove => _remove;
+
+    protected static CancellationToken DefaultCanncellation => new CancellationTokenSource(TimeSpan.FromSeconds(5)).Token;
+
+    protected BaseClient(
+        Guid brokerId,
+        Guid sessionId,
+        MqttFactory factory,
+        MqttClientOptionsBuilder optionsBuilder,
+        IMessageBus messageBus,
+        ILogger<BaseClient> logger,
+        IList<string> subscribtions)
+    {
+        _brokerId = brokerId;
+        _sessionId = sessionId;
+
+        _optionsBuilder = optionsBuilder;
+        _subscribtions = subscribtions
+            .Select(x => (x, DateTime.UtcNow))
+            .ToDictionary();
+
+        _bus = messageBus;
+        _logger = logger;
+        _loggerScope = logger.BeginScope("SessionId: {sessionId}", sessionId)!;
+
+        _client = factory.CreateMqttClient();
+        _client.ConnectedAsync += OnConnected;
+        _client.DisconnectedAsync += OnDisconnected;
+        _client.ApplicationMessageReceivedAsync += OnReceived;
+
+    }
+
+    public async virtual Task<IResult> Restart(CancellationToken cancellationToken = default)
+    {
+        if (_client.IsConnected) 
+            return Result.Failure([AlreadyConnected]);
+        
+        await _client.ReconnectAsync(cancellationToken);
+
+        return Result.Success();
+    }
+
+    public async virtual Task<IResult> Start(string username, string password, CancellationToken cancellationToken = default)
+    {
+        if (_client.IsConnected)
+            return Result.Failure([AlreadyConnected]);
+
+        var options = _optionsBuilder.Build();
+        
+        await _client.ConnectAsync(options, cancellationToken);
+
+        return Result.Success();
+    }
+
+    public async virtual Task<IResult> Stop(CancellationToken cancellationToken = default)
+    {
+        if (!_client.IsConnected)
+            return Result.Failure([AlreadyDisconnected]);
+
+        await _client.DisconnectAsync(cancellationToken: cancellationToken);
+        return Result.Success();
+    }
+
+    public async virtual Task<IResult> Publish(string topic, string payload, CancellationToken cancellation = default)
+    {
+        if (!_client.IsConnected)
+            return Result.Failure([ClientNotConnected]);
+
+        await _client.PublishAsync(BuildMessage(topic, payload), cancellation);
+
+        return Result.Success();
+    }
+
+    public async virtual Task<IResult> Subscribe(string topic, CancellationToken cancellationToken = default)
+    {
+        if (_subscribtions.ContainsKey(topic))
+            return Result.Success();
+
+        _subscribtions.Add(topic, DateTime.UtcNow);
+
+        if (!_client.IsConnected)
+            return Result.Success();
+
+        await _client.SubscribeAsync(BuildSubscribtion(topic), cancellationToken);
+
+        return Result.Success();
+    }
+
+    public async virtual Task<IResult> Unsubscribe(string topic, CancellationToken cancellationToken = default)
+    {
+        _subscribtions.Remove(topic);
+
+        if (_client.IsConnected)
+            await _client.UnsubscribeAsync(BuildUnsubscribtion(topic), cancellationToken);
+        
+        return Result.Success();
+    }
+
+    #region Callbacks
+
+    protected virtual async Task OnReceived(MqttApplicationMessageReceivedEventArgs args)
+    {
+        if (_subscribtions.TryGetValue(args.ApplicationMessage.Topic, out var result))
+        {
+            _logger.LogDebug("Unsubscribbing to topic that should not be subscribed");
+            await _client.UnsubscribeAsync(args.ApplicationMessage.Topic);
+            return;
+        }
+
+        var receivedAt = DateTime.UtcNow;
+        var lastReceive = _subscribtions[args.ApplicationMessage.Topic];
+
+        if (receivedAt - lastReceive < TimeSpan.FromSeconds(1))
+        {
+            _logger.LogDebug("Received message too fast.");
+            return;
+        }
+
+        _subscribtions[args.ApplicationMessage.Topic] = receivedAt;
+
+        var message = new MessageReceivedEvent()
+        {
+            Payload = Encoding.UTF8.GetString(args.ApplicationMessage.PayloadSegment),
+            Topic = args.ApplicationMessage.Topic,
+            BrokerId = _brokerId
+        };
+
+        await _bus.Publish(message, DefaultCanncellation);
+    }
+
+    protected virtual async Task OnConnected(MqttClientConnectedEventArgs args)
+    {
+        _logger.LogInformation("Client connected");
+        await _bus.Publish(Connected(), DefaultCanncellation);
+
+        foreach (var (topic, date) in _subscribtions)
+        {
+            _logger.LogDebug("Subscribing to topic: {topic}", topic);
+            await _client.SubscribeAsync(BuildSubscribtion(topic));
+        }
+
+        _remove = false;
+    }
+
+    protected virtual async Task OnDisconnected(MqttClientDisconnectedEventArgs arg)
+    {
+        if (arg.Reason == MqttClientDisconnectReason.SessionTakenOver)
+        {
+            _logger.LogWarning("Session was taken over");
+            await _bus.Publish(ConnectionBrokern(), DefaultCanncellation);
+            _remove = true;
+            return;
+        }
+
+        await _bus.Publish(Disconnected(), DefaultCanncellation);
+
+        for  (int tries = 0; tries < 5; tries++)
+        {
+            await Task.Delay(tries * 3 * 1000);
+            await _client.ReconnectAsync();
+
+            if (_client.IsConnected) 
+            {
+                _logger.LogInformation("Succeeded to reconnect with Client");
+                return;
+            }
+        }
+
+        if (_client.IsConnected)
+        {
+            _logger.LogInformation("Succeeded to reconnect with Client");
+            return;
+        }
+
+        _remove = true;
+    }
+
+    #endregion
+
+    #region Protected
+
+    protected static MqttClientSubscribeOptions BuildSubscribtion(string topic)
+    {
+        var topicFilter = new MqttTopicFilterBuilder()
+            .WithTopic(topic)
+            .Build();
+
+        return new MqttClientSubscribeOptionsBuilder()
+            .WithTopicFilter(topicFilter)
+            .Build();
+    }
+
+    protected static MqttClientUnsubscribeOptions BuildUnsubscribtion(string topic)
+    {
+        var topicFilter = new MqttTopicFilterBuilder()
+            .WithTopic(topic)
+            .Build();
+
+        return new MqttClientUnsubscribeOptionsBuilder()
+            .WithTopicFilter(topicFilter)
+            .Build();
+    }
+
+    protected static MqttApplicationMessage BuildMessage(string topic, string payload) 
+        => new MqttApplicationMessageBuilder()
+           .WithTopic(topic)
+           .WithPayload(payload).Build();
+
+    #endregion
+
+    #region Messages
+
+    protected LogConnectionBroken ConnectionBrokern() => new()
+    {
+        BrokerId = _brokerId,
+        SessionId = _sessionId,
+    };
+
+    protected LogConnected Connected() => new()
+    {
+        BrokerId = _brokerId,
+        SessionId = _sessionId,
+    };
+
+    protected LogDisconnected Disconnected() => new()
+    {
+        BrokerId = _brokerId,
+        SessionId = _sessionId,
+    };
+
+    #endregion
+
+    #region IDisposable
+
+    public void Dispose()
+    {
+        _loggerScope.Dispose();
+    }
+
+    #endregion
+}
