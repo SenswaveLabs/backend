@@ -1,8 +1,8 @@
 ﻿using Senswave.DataSources.Domain.Brokers.Enums;
 
-namespace Senswave.DataSources.BrokerConnection.Models;
+namespace Senswave.DataSources.BrokerConnection.Features.Start;
 
-public class ClientData
+public class StartClientModel
 {
     public Guid BrokerId { get; set; }
     public Guid SessionId { get; set; }
@@ -10,7 +10,10 @@ public class ClientData
     public string Server { get; set; } = string.Empty;
     public int Port { get; set; }
     public string ClientName { get; set; } = string.Empty;
+    public BrokerProtocolVersion ProtocolVersion { get; set; }
 
-    public BrokerProtocolVersion ProtocolVersion { get; set; } //TODO: Possible Circullar dependency ? 
+    public string Username { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
+
     public IList<string> Subscribtions { get; internal set; }
 }

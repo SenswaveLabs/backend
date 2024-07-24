@@ -1,6 +1,6 @@
 using MassTransit;
 using Senswave.DataSources.Domain.Brokers.Repositories;
-using Senswave.Integration.DataSource.Topic;
+using Senswave.Integration.DataSource.SubscribtionTopic;
 using Senswave.Integration.Shared;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Consumers;

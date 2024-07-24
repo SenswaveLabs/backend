@@ -4,6 +4,7 @@ namespace Senswave.DataSources.Api.Brokers.Extensions;
 
 public static class BrokerProtocolVersionExtensions
 {
+    //TODO: REMOE THIS FUNCTIONS FOR Domain
     public static BrokerProtocolVersion ToBrokerProtocolVersion(this string protocol) => protocol switch
     {
         "MqttV5" => BrokerProtocolVersion.MqttV5,

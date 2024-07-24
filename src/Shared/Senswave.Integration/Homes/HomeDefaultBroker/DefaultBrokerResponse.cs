@@ -1,6 +1,6 @@
 using Senswave.Integration.Shared;
 
-namespace Senswave.Integration.Homes.DefaultBrokerId;
+namespace Senswave.Integration.Homes.HomeDefaultBroker;
 
 /*
  * Message send to Homes modules to get DefaultBrokerId

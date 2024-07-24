@@ -1,4 +1,4 @@
-﻿namespace Senswave.Integration.DataSource.BrokerConnection;
+﻿namespace Senswave.Integration.DataSource.BrokerConnection.Logging;
 
 public record BaseLog
 {

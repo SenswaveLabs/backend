@@ -1,4 +1,4 @@
-namespace Senswave.Integration.Homes.DefaultBrokerId;
+namespace Senswave.Integration.Homes.HomeDefaultBroker;
 
 public record DefaultBrokerRequest
 {

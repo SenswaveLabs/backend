@@ -4,6 +4,9 @@ namespace Senswave.DataSources.BrokerConnection.Clients;
 
 public interface IClient : IDisposable
 {
+    Guid BrokerId { get; }
+    Guid SessionId { get; }
+
     Task<IResult> Start(string username, string password, CancellationToken cancellation = default);
     Task<IResult> Stop(CancellationToken cancellation = default);
     Task<IResult> Restart(CancellationToken cancellation = default);

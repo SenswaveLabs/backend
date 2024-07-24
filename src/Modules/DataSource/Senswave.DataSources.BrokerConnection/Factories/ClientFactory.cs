@@ -5,7 +5,7 @@ using Senswave.Abstractions.Messaging;
 using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.BrokerConnection.Clients;
 using Senswave.DataSources.BrokerConnection.Clients.Implementations;
-using Senswave.DataSources.BrokerConnection.Models;
+using Senswave.DataSources.BrokerConnection.Features.Start;
 using Senswave.DataSources.Domain.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Extensions;
 using Senswave.Shared.Resulting;
@@ -23,7 +23,7 @@ public class ClientFactory(
 
     #endregion
 
-    public IResult<IClient> Create(ClientData data)
+    public IResult<IClient> Create(StartClientModel data)
     {
         if (!data.ProtocolVersion.IsValidForNetClient())
         {

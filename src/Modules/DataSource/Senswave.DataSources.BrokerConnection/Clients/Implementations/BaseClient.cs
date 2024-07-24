@@ -5,8 +5,8 @@ using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Messaging;
 using Senswave.Abstractions.Resulting;
 using Senswave.Integration.Messaging.FromDevice;
-using Senswave.Integration.DataSource.BrokerConnection;
 using Senswave.Shared.Resulting;
+using Senswave.Integration.DataSource.BrokerConnection.Logging;
 
 namespace Senswave.DataSources.BrokerConnection.Clients.Implementations;
 
@@ -23,17 +23,15 @@ public abstract class BaseClient : IClient
     private readonly Dictionary<string, DateTime> _subscribtions;
     private readonly MqttClientOptionsBuilder _optionsBuilder;
 
-    private readonly Guid _brokerId;
-    private readonly Guid _sessionId;
-
     private readonly ILogger<BaseClient> _logger;
     private readonly IDisposable _loggerScope;
 
     private readonly IMessageBus _bus;
     private readonly IMqttClient _client;
 
-    private bool _remove;
-    public bool Remove => _remove;
+    public bool Remove { get; private set; } = false;
+    public Guid BrokerId { get; private set; }
+    public Guid SessionId { get; private set; }
 
     protected static CancellationToken DefaultCanncellation => new CancellationTokenSource(TimeSpan.FromSeconds(5)).Token;
 
@@ -46,17 +44,17 @@ public abstract class BaseClient : IClient
         ILogger<BaseClient> logger,
         IList<string> subscribtions)
     {
-        _brokerId = brokerId;
-        _sessionId = sessionId;
+
+        BrokerId = brokerId;
+        SessionId = sessionId;
 
         _optionsBuilder = optionsBuilder;
-        _subscribtions = subscribtions
-            .Select(x => (x, DateTime.UtcNow))
+        _subscribtions = subscribtions.Select(x => (x, DateTime.UtcNow))
             .ToDictionary();
 
         _bus = messageBus;
         _logger = logger;
-        _loggerScope = logger.BeginScope("SessionId: {sessionId}", sessionId)!;
+        _loggerScope = logger.BeginScope("[BrokerId: {brokerId}][SessionId: {sessionId}]", brokerId, sessionId)!;
 
         _client = factory.CreateMqttClient();
         _client.ConnectedAsync += OnConnected;
@@ -157,7 +155,7 @@ public abstract class BaseClient : IClient
         {
             Payload = Encoding.UTF8.GetString(args.ApplicationMessage.PayloadSegment),
             Topic = args.ApplicationMessage.Topic,
-            BrokerId = _brokerId
+            BrokerId = BrokerId
         };
 
         await _bus.Publish(message, DefaultCanncellation);
@@ -174,7 +172,7 @@ public abstract class BaseClient : IClient
             await _client.SubscribeAsync(BuildSubscribtion(topic));
         }
 
-        _remove = false;
+        Remove = false;
     }
 
     protected virtual async Task OnDisconnected(MqttClientDisconnectedEventArgs arg)
@@ -183,7 +181,7 @@ public abstract class BaseClient : IClient
         {
             _logger.LogWarning("Session was taken over");
             await _bus.Publish(ConnectionBrokern(), DefaultCanncellation);
-            _remove = true;
+            Remove = true;
             return;
         }
 
@@ -207,7 +205,7 @@ public abstract class BaseClient : IClient
             return;
         }
 
-        _remove = true;
+        Remove = true;
     }
 
     #endregion
@@ -247,20 +245,20 @@ public abstract class BaseClient : IClient
 
     protected LogConnectionBroken ConnectionBrokern() => new()
     {
-        BrokerId = _brokerId,
-        SessionId = _sessionId,
+        BrokerId = BrokerId,
+        SessionId = SessionId,
     };
 
     protected LogConnected Connected() => new()
     {
-        BrokerId = _brokerId,
-        SessionId = _sessionId,
+        BrokerId = BrokerId,
+        SessionId = SessionId,
     };
 
     protected LogDisconnected Disconnected() => new()
     {
-        BrokerId = _brokerId,
-        SessionId = _sessionId,
+        BrokerId = BrokerId,
+        SessionId = SessionId,
     };
 
     #endregion
@@ -270,6 +268,8 @@ public abstract class BaseClient : IClient
     public void Dispose()
     {
         _loggerScope.Dispose();
+        _client.Dispose();
+        _subscribtions.Clear();
     }
 
     #endregion

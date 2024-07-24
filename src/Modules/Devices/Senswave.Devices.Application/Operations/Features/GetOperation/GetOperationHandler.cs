@@ -1,6 +1,6 @@
 using MassTransit;
 using Senswave.Devices.Domain.Operations.Repositories;
-using Senswave.Integration.DataSource.Topic;
+using Senswave.Integration.DataSource.SubscribtionTopic;
 
 namespace Senswave.Devices.Application.Operations.Features.GetOperation;
 

@@ -1,5 +1,16 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using MassTransit.Configuration;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using MQTTnet;
+using Senswave.DataSources.BrokerConnection.Factories;
+using Senswave.DataSources.BrokerConnection.Features.FinishClient;
+using Senswave.DataSources.BrokerConnection.Features.Publish;
+using Senswave.DataSources.BrokerConnection.Features.Start;
+using Senswave.DataSources.BrokerConnection.Features.Stop;
+using Senswave.DataSources.BrokerConnection.Features.Subscribe;
+using Senswave.DataSources.BrokerConnection.Features.Unsubscribe;
+using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.DataSources.BrokerConnection.Services.Implementation;
 
 namespace Senswave.DataSources.BrokerConnection;
 
@@ -7,7 +18,20 @@ public static class DataSourceExtensions
 {
     public static IServiceCollection AddBrokerConnection(this IServiceCollection services, IConfiguration configuration)
     {
-        // TODO: Use Env to instert properly
+        var assembly = typeof(DataSourceExtensions).Assembly;
+        services.AddMediatR(config => config.RegisterServicesFromAssembly(assembly));
+
+        //consumers
+        services.RegisterConsumer<PublishMessageConsumer>();
+        // TODO: services.RegisterConsumer<RestartClientConsumer>();
+        services.RegisterConsumer<StartClientConsumer>();
+        services.RegisterConsumer<StopClientConsumer>();
+        services.RegisterConsumer<SubscribeConsumer>();
+        services.RegisterConsumer<UnsubscribeConsumer>();
+
+        services.AddSingleton<MqttFactory>();
+        services.AddTransient<ClientFactory>();
+        services.AddSingleton<IClientService, ClientService>();
 
         return services;
     }

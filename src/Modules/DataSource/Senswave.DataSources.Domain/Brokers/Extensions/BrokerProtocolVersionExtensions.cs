@@ -11,4 +11,21 @@ public static class BrokerProtocolVersionExtensions
         BrokerProtocolVersion.MqttV5 => true,
         _ => false,
     };
+
+    public static BrokerProtocolVersion ToProtocol(this string protocol) => protocol switch
+    {
+        "MqttV5" => BrokerProtocolVersion.MqttV5,
+        "MqttV310" => BrokerProtocolVersion.MqttV310,
+        "MqttV311" => BrokerProtocolVersion.MqttV311,
+        "" => BrokerProtocolVersion.Empty,
+        _ => BrokerProtocolVersion.Invalid
+    };
+
+    public static string FromProtocol(this BrokerProtocolVersion protocol) => protocol switch
+    {
+        BrokerProtocolVersion.MqttV5 => "MqttV5",
+        BrokerProtocolVersion.MqttV310 => "MqttV310",
+        BrokerProtocolVersion.MqttV311 => "MqttV311",
+        _ => "",
+    };
 }

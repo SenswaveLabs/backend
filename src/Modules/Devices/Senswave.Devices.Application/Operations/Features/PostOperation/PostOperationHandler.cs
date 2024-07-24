@@ -3,8 +3,8 @@ using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
-using Senswave.Integration.DataSource.Subscription;
-using Senswave.Integration.Homes.DefaultBrokerId;
+using Senswave.Integration.DataSource.CreateSubscription;
+using Senswave.Integration.Homes.HomeDefaultBroker;
 
 namespace Senswave.Devices.Application.Operations.Features.PostOperation;
 

@@ -1,6 +1,6 @@
 using Senswave.Integration.Shared;
 
-namespace Senswave.Integration.DataSource.Topic;
+namespace Senswave.Integration.DataSource.SubscribtionTopic;
 
 public record SubscribtionTopicResponse : BaseInternalResponse
 {

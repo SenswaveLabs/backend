@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using Senswave.DataSources.Domain.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Repositories;
 using Senswave.DataSources.Domain.Connection.Services;
-using Senswave.Integration.DataSource.Subscription;
+using Senswave.Integration.DataSource.CreateSubscription;
 using Senswave.Integration.Shared;
 using Senswave.Shared.Resulting;
 

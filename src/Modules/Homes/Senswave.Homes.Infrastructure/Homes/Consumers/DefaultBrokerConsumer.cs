@@ -1,6 +1,6 @@
 using MassTransit;
 using Senswave.Homes.Domain.Homes.Repositories;
-using Senswave.Integration.Homes.DefaultBrokerId;
+using Senswave.Integration.Homes.HomeDefaultBroker;
 using Senswave.Integration.Shared;
 using Senswave.Shared.Resulting;
 
