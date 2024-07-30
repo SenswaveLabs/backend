@@ -3,8 +3,8 @@ using Senswave.Abstractions.Messaging;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Devices.Domain.Operations.ValueObjects;
-using Senswave.Integration.Messaging.FromDevice;
-using Senswave.Integration.Messaging.ToUser;
+using Senswave.Integration.DataTransfer.MessageOperationProcessed;
+using Senswave.Integration.DataTransfer.MessageReceivedFromDevice;
 
 namespace Senswave.Devices.Application.Operations.Consumers;
 
@@ -16,7 +16,7 @@ public class MessageForProcessingConsumer(IConsumersOperationRepository reposito
     {
         var operations = await repository.GetOperationsBySubscribtionWithDevice(context.Message.SubscribtionId, context.CancellationToken);
 
-        var processedOperations = new List<MessageProcessedByOperationEvent>();
+        var processedOperations = new List<MessageOperationProcessedEvent>();
 
         foreach (var operation in operations)
         {
@@ -33,7 +33,7 @@ public class MessageForProcessingConsumer(IConsumersOperationRepository reposito
 
                 operation.OperationValues.Add(operationValue);
 
-                processedOperations.Add(new MessageProcessedByOperationEvent
+                processedOperations.Add(new MessageOperationProcessedEvent
                 {
                     HomeId = operation.Device.HomeReferenceId,
                     OperationId = operation.Id,

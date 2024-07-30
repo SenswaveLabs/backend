@@ -1,7 +1,6 @@
 using Senswave.Devices.EndTests.Models;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 
 namespace Senswave.Devices.EndTests.DevicesTests.PatchDevice;
 
@@ -13,7 +12,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var admin = Factory.CreateClient();
+        var admin = CreateClient();
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
@@ -32,7 +31,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     [Fact]
     public async Task ValidationWorking()
     {
-        var user = Factory.CreateClient();
+        var user = CreateClient();
         await AuthorizeClientAsUser(user);
 
         var home = await PostHome();
@@ -60,7 +59,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     public async Task DeviceShouldBelongToUser()
     {
         // Arrange
-        var admin = Factory.CreateClient();
+        var admin = CreateClient();
         await AuthorizeClientAsAdmin(admin);
 
         var userHome = await PostHome();
@@ -81,7 +80,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     [Fact]
     public async Task UserCanPatchDevice()
     {
-        var user = Factory.CreateClient();
+        var user = CreateClient();
         await AuthorizeClientAsUser(user);
 
         var userHome = await PostHome();
@@ -102,7 +101,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     [Fact]
     public async Task RoomShouldBeInHome()
     {
-        var user = Factory.CreateClient();
+        var user = CreateClient();
         await AuthorizeClientAsUser(user);
 
         var userHome = await PostHome();

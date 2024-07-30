@@ -6,6 +6,8 @@ public interface IClient : IDisposable
 {
     Guid BrokerId { get; }
     Guid SessionId { get; }
+    bool IsConnected { get; }
+    bool Remove { get; } //TODO: Other functrion separeate interface ? 
 
     Task<IResult> Start(string username, string password, CancellationToken cancellation = default);
     Task<IResult> Stop(CancellationToken cancellation = default);

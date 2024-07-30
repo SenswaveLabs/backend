@@ -5,7 +5,7 @@ using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
 using Senswave.Integration.Shared;
 using Senswave.Shared.Resulting;
 
-namespace Senswave.DataSources.BrokerConnection.Features.Publish;
+namespace Senswave.DataSources.BrokerConnection.Features.PublishMessage;
 
 public class PublishMessageConsumer(IClientService clientService) : IConsumer<PublishMessageRequest>
 {

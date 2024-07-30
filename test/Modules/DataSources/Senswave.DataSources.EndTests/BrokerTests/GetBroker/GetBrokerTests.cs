@@ -1,5 +1,4 @@
 ﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 using System.Net;
 using Xunit;
 
@@ -12,7 +11,7 @@ public class GetBrokerTests(BaseTestEnvironment factory) : BaseFeatureTest(facto
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         // Act
         var id = await PostBroker();
@@ -26,7 +25,7 @@ public class GetBrokerTests(BaseTestEnvironment factory) : BaseFeatureTest(facto
     public async Task UserCanGetHisBroker()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -41,8 +40,8 @@ public class GetBrokerTests(BaseTestEnvironment factory) : BaseFeatureTest(facto
     public async Task UserCanNotGetNotHisBroker()
     {
         // Arrange
-        var client = Factory.CreateClient();
-        var stealer = Factory.CreateClient();
+        var client = CreateClient();
+        var stealer = CreateClient();
 
 
         // Act

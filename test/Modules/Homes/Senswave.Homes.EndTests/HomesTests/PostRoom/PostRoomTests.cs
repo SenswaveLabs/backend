@@ -1,6 +1,5 @@
 ﻿using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 using System.Net;
 
 namespace Senswave.Homes.EndTests.HomesTests.PostRoom;
@@ -12,7 +11,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PostRoomRequest()
             .Serialize();
 
@@ -29,7 +28,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task IsValidationWorking()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PostRoomRequest
         {
             Name = "Te",
@@ -48,7 +47,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task AuthenticatedUserAddsRoom()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PostRoomRequest
         {
             Name = "Testowy pokój",
@@ -67,7 +66,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task HomeNameAlreadyUserd()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PostRoomRequest
         {
             Name = "Testowy pokój",
@@ -88,7 +87,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task InvalidHomeForUser()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         var request = new PostRoomRequest
         {

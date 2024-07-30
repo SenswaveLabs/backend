@@ -1,6 +1,5 @@
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 using Senswave.TestInfrastructure.TestFixtures.Models;
 
 namespace Senswave.Devices.EndTests.OperationsTests.PostOperation;
@@ -12,7 +11,7 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PostOperationRequest().Serialize();
         
         // Act
@@ -26,7 +25,7 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
     public async Task ValidationWorking()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var brokerId = await PostBroker();
         var homeId = await PostHome();
         await PutBrokerForHome(brokerId, homeId);
@@ -73,7 +72,7 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
     public async Task UserCanNotMakeOperationToNotHisHome()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
@@ -92,7 +91,7 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
     public async Task UserCanCreateOperation()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         var brokerId = await PostBroker();
         var homeId = await PostHome();

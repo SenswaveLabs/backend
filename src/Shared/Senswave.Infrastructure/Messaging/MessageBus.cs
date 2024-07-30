@@ -9,9 +9,8 @@ public class MessageBus(IBus bus, ILogger<MessageBus> logger) : IMessageBus
     {
         try
         {
-            logger.LogInformation("Event Type: {@RequestName}, Time: {@DateTimeUtc}, Message reported to message bus.",
-                typeof(T).Name,
-            DateTime.UtcNow);
+            logger.LogInformation("Event Type: {@RequestName}, Message reported to message bus.",
+                typeof(T).Name);
 
             await bus.Publish(data, cancellationToken);
         }

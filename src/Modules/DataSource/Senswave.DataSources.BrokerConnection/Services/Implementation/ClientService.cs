@@ -1,13 +1,12 @@
-﻿using MassTransit.Mediator;
+﻿using MediatR;
 using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.BrokerConnection.Clients;
 using Senswave.DataSources.BrokerConnection.Factories;
-using Senswave.DataSources.BrokerConnection.Features.FinishClient;
 using Senswave.DataSources.BrokerConnection.Features.Start;
+using Senswave.DataSources.BrokerConnection.Features.Terminate;
 using Senswave.Shared.Resulting;
 using System.Collections.Concurrent;
-using System.Threading;
 
 namespace Senswave.DataSources.BrokerConnection.Services.Implementation;
 
@@ -20,14 +19,14 @@ public class ClientService(ILogger<ClientService> logger,
     private static Error ConnectionAlreadyExists => Error.Failure("ConnectionAlreadyExists");
     private static Error FailedToStartConnection => Error.Failure("FailedToStartConnection");
 
-    private static Error ClientDoesNotExist => Error.Failure("ClientDoesNotExist");
+    private static Error ClientNotFound => Error.NotFound("ClientDoesNotExist");
     #endregion
 
     private readonly IDisposable _loggerScope = logger.BeginScope("[Client Service]")!;
 
     private readonly ConcurrentDictionary<Guid, IClient> _clients = new();
 
-    public async Task<IResult> StartConnection(StartClientModel model, CancellationToken cancellation)
+    public async Task<IResult> StartClient(StartClientModel model, CancellationToken cancellation)
     {
         if (_clients.ContainsKey(model.BrokerId))
         {
@@ -52,7 +51,6 @@ public class ClientService(ILogger<ClientService> logger,
 
         var isAdded = _clients.TryAdd(model.BrokerId, client);
 
-
         logger.LogDebug("[BrokerId: {brokerId}][SessionId: {sessionId}] Client starting and adding to collection.");
 
         if (isAdded)
@@ -67,12 +65,12 @@ public class ClientService(ILogger<ClientService> logger,
         return Result.Failure([FailedToStartConnection]);
     }
 
-    public IResult StopConnection(Guid brokerId)
+    public IResult StopClient(Guid brokerId)
     {
         if (!_clients.TryRemove(brokerId, out var client))
         {
             logger.LogWarning("[BrokerId: {brokerId}] Broker client does not exists.", brokerId);
-            return Result.Failure([ClientDoesNotExist]);
+            return Result.Failure([ClientNotFound]);
         }
 
         TerminateClient(client);
@@ -82,21 +80,21 @@ public class ClientService(ILogger<ClientService> logger,
 
     public async Task<IResult> PublishToClient(Guid brokerId, string topic, string payload, CancellationToken cancellationToken)
     {
-        if (!_clients.TryRemove(brokerId, out var client))
+        if (!_clients.TryGetValue(brokerId, out var client))
         {
             logger.LogWarning("[BrokerId: {brokerId}] Broker client does not exists.", brokerId);
-            return Result.Failure([ClientDoesNotExist]);
+            return Result.Failure([ClientNotFound]);
         }
 
         return await client.Publish(topic, payload, cancellationToken);
     }
 
-    public async Task<IResult> SubscribeTopicFromClient(Guid brokerId, string topic, CancellationToken cancellationToken)
+    public async Task<IResult> SubscribeTopicForClient(Guid brokerId, string topic, CancellationToken cancellationToken)
     {
-        if (!_clients.TryRemove(brokerId, out var client))
+        if (!_clients.TryGetValue(brokerId, out var client))
         {
             logger.LogWarning("[BrokerId: {brokerId}] Broker client does not exists.", brokerId);
-            return Result.Failure([ClientDoesNotExist]);
+            return Result.Failure([ClientNotFound]);
         }
 
         return await client.Subscribe(topic, cancellationToken);
@@ -104,20 +102,31 @@ public class ClientService(ILogger<ClientService> logger,
 
     public async Task<IResult> UnsubscribeTopicFromClient(Guid brokerId, string topic, CancellationToken cancellationToken)
     {
-        if (!_clients.TryRemove(brokerId, out var client))
+        if (!_clients.TryGetValue(brokerId, out var client))
         {
             logger.LogWarning("[BrokerId: {brokerId}] Broker client does not exists.", brokerId);
-            return Result.Failure([ClientDoesNotExist]);
+            return Result.Failure([ClientNotFound]);
         }
 
         return await client.Unsubscribe(topic, cancellationToken);
+    }
+
+    public IResult<IClient> GetClient(Guid brokerId)
+    {
+        if (!_clients.TryGetValue(brokerId, out var client))
+        {
+            logger.LogWarning("[BrokerId: {brokerId}] Broker client does not exists.", brokerId);
+            return Result<IClient>.Failure([ClientNotFound]);
+        }
+
+        return Result<IClient>.Success(client);
     }
 
     #region Events
 
     private void TerminateClient(IClient client)
     {
-        mediator.Send(new TerminateEvent
+        mediator.Publish(new TerminateEvent
         {
             Client = client,
         });
@@ -131,7 +140,7 @@ public class ClientService(ILogger<ClientService> logger,
     {
         _loggerScope.Dispose();
 
-        foreach (var (key, client) in _clients)
+        foreach (var (_, client) in _clients)
         {
             client.Dispose();
         }

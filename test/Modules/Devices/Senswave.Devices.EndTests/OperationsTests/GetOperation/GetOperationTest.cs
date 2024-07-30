@@ -1,5 +1,4 @@
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 
 namespace Senswave.Devices.EndTests.OperationsTests.GetOperation;
 
@@ -10,7 +9,7 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         // Act
         var broker = await PostBroker();
@@ -28,7 +27,7 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task UserCanGetHisOperation()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -47,7 +46,7 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task UserCanNotGetNotHisOperation()
     {
         // Arrange
-        var stealer = Factory.CreateClient();
+        var stealer = CreateClient();
 
         // Act
         await AuthorizeClientAsAdmin(stealer);

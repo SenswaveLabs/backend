@@ -1,6 +1,5 @@
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 using Senswave.TestInfrastructure.TestFixtures.Models;
 
 namespace Senswave.Devices.EndTests.DashboardsTests.PostDashboard;
@@ -12,7 +11,7 @@ public class PostDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var admin = Factory.CreateClient();
+        var admin = CreateClient();
         var request = new PostDashboardRequest().Serialize();
         
         // Act
@@ -26,7 +25,7 @@ public class PostDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
     public async Task UserCanNotCreateDashboardToNotHisDevice()
     {
         // Arrange
-        var malicious = Factory.CreateClient();
+        var malicious = CreateClient();
         var broker = await PostBroker();
         var homeId = await PostHome();
         await PutBrokerForHome(broker, homeId);
@@ -45,7 +44,7 @@ public class PostDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
     public async Task UserCanCreateDashboard()
     {   
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var broker = await PostBroker();
         var homeId = await PostHome();
         await PutBrokerForHome(broker, homeId);
@@ -65,7 +64,7 @@ public class PostDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
     public async Task ValdidationWorking()
     {
         // Arrange
-        var admin = Factory.CreateClient();
+        var admin = CreateClient();
 
         var broker = await PostBroker();
         var homeId = await PostHome();

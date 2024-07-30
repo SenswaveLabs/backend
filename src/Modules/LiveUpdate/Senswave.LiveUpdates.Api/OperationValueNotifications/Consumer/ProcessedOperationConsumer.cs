@@ -1,7 +1,7 @@
 ﻿using MassTransit;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging;
-using Senswave.Integration.Messaging.ToUser;
+using Senswave.Integration.DataTransfer.MessageOperationProcessed;
 using Senswave.LiveUpdates.Api.Operations.Hub;
 
 namespace Senswave.LiveUpdates.Api.Operations.Consumer;
@@ -9,9 +9,9 @@ namespace Senswave.LiveUpdates.Api.Operations.Consumer;
 public class ProcessedOperationConsumer(IHubContext<OperationvValueNotificationHub, 
     IOperationValueNotificationClient> hubContext,
     ILogger<OperationvValueNotificationHub> logger)
-    : IConsumer<MessageProcessedByOperationEvent>
+    : IConsumer<MessageOperationProcessedEvent>
 {
-    public async Task Consume(ConsumeContext<MessageProcessedByOperationEvent> context)
+    public async Task Consume(ConsumeContext<MessageOperationProcessedEvent> context)
     {
         var homeId = context.Message.HomeId;
         var operationId = context.Message.OperationId;

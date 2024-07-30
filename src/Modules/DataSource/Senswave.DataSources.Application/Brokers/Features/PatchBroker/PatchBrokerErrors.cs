@@ -4,8 +4,8 @@ internal class PatchBrokerErrors
 {
     public static Error NotFound 
         => Error.NotFound("BrokerNotFound", "Broker not found");
-    public static Error ConnectionExists 
-        => Error.Failure("ConnectionExists", "Connection exists for this broker. First disconnect connection.");
+    public static Error ClientExists 
+        => Error.Failure("ClientExists", "Client exists for this broker. First disconnect client.");
     public static Error NameAlreadyUsed 
         => Error.Conflict("NameAlreadyUsed", "Name already used by other broker.");
     public static Error BrokerAlreadyUsed 

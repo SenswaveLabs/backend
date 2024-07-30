@@ -1,0 +1,41 @@
+﻿using MassTransit;
+using Microsoft.Extensions.Logging;
+using Senswave.Abstractions.Messaging;
+using Senswave.DataSources.Domain.Brokers.Repositories;
+using Senswave.Integration.DataSource.BrokerConnection.Events;
+using Senswave.Integration.DataTransfer.MessageReceivedFromDevice;
+
+namespace Senswave.DataSources.Infrastructure.Brokers.Features.MessageReceivedFromDevice;
+
+internal class MessageReceivedConsumer(IPublishMessageBus messageBus,
+    ISubscribtionRepository repository,
+    ILogger<MessageReceivedConsumer> logger)
+    : IConsumer<MessageReceivedEvent>
+{
+    public async Task Consume(ConsumeContext<MessageReceivedEvent> context)
+    {
+        var subscribtion = await repository.GetSubscriptionByTopic(context.Message.BrokerId, context.Message.Topic, context.CancellationToken);
+
+        if (subscribtion == null)
+        {
+            logger.LogError("[Broker: {brokerId}][Topic: {topic}] Failed to match subscribtion for topic.",
+                context.Message.BrokerId,
+                context.Message.Topic);
+            return;
+        }
+
+        logger.LogDebug("[Broker: {brokerId}][Topic: {topic}][Subscribtion: {subscribtionId}] Subscribtion found for topic.",
+            context.Message.BrokerId,
+            context.Message.Topic,
+            subscribtion.Id);
+
+        var message = new MessageReceivedFromDeviceEvent
+        {
+            BrokerId = context.Message.BrokerId,
+            SubscribtionId = subscribtion.Id,
+            Payload = context.Message.Payload
+        };
+
+        await messageBus.Publish(message, context.CancellationToken);
+    }
+}

@@ -1,6 +1,5 @@
 using System.Net;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 
 namespace Senswave.Homes.EndTests.HomesTests.DeleteHome;
 
@@ -11,7 +10,7 @@ public class DeleteHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         // Act
         var id = await PostHome();
@@ -26,7 +25,7 @@ public class DeleteHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
     public async Task CanNotDeleteNotExistingHome()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var randomGuid = Guid.NewGuid();
 
         // Act
@@ -42,7 +41,7 @@ public class DeleteHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
     public async Task UserCanDeleteExistingHome()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         // Act
         var id = await PostHome();
@@ -59,8 +58,8 @@ public class DeleteHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
     public async Task UserCanNotDeleteAnotherUserHome()
     {
         // Arrange
-        var admin = Factory.CreateClient();
-        var client = Factory.CreateClient();
+        var admin = CreateClient();
+        var client = CreateClient();
 
         // Act
         var id = await PostHome();

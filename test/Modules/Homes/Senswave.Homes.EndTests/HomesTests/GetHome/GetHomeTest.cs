@@ -1,6 +1,5 @@
 using System.Net;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 
 namespace Senswave.Homes.EndTests.HomesTests.GetHome;
 
@@ -11,7 +10,7 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         // Act
         var id = await PostHome();
@@ -25,7 +24,7 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task UserMayGetHisHome()
     {        
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         // Act
         var id = await PostHome();
@@ -40,7 +39,7 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task UserCanNotGetAnotherUserHome()
     {        
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         // Act
         var id = await PostHome();

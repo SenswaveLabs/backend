@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Senswave.Api.Seed.Configuration;
-using Senswave.DataSources.Domain.Connection.Services;
+using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.DataSources.Infrastructure;
 using Senswave.Devices.Infrastructure;
 using Senswave.Homes.Infrastructure;
@@ -10,13 +10,13 @@ using Senswave.Users.Domain.Entity;
 namespace Senswave.Api.Seed.Services.Implementations;
 
 public class AdminSeed(IOptions<SeedConfiguration> configuration,
-    IConnectionClientService connectionService,
+    IClientService clientService,
     UserManager<User> userManager, 
     DataSourceContext dataSourceContext, 
     HomeContext homeContext,
     DevicesContext deviceContext, 
     ILogger<UserSeed> logger) 
-    : UserSeed(configuration, connectionService, userManager, dataSourceContext, homeContext, deviceContext, logger), IDatabaseSeed
+    : UserSeed(configuration, clientService, userManager, dataSourceContext, homeContext, deviceContext, logger), IDatabaseSeed
 {
     protected new readonly SeedConfiguration seedConfiguration = configuration.Value;
     protected new readonly SeedUserConfiguration seedUser = configuration.Value.Admin;

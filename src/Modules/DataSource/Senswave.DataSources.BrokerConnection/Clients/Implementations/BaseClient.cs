@@ -4,12 +4,17 @@ using System.Text;
 using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Messaging;
 using Senswave.Abstractions.Resulting;
-using Senswave.Integration.Messaging.FromDevice;
 using Senswave.Shared.Resulting;
 using Senswave.Integration.DataSource.BrokerConnection.Logging;
+using Senswave.Integration.DataSource.BrokerConnection.Events;
 
 namespace Senswave.DataSources.BrokerConnection.Clients.Implementations;
 
+
+// TODO: Add logging
+// TODO: Concurrent Dictionary           
+// TODO: Parametrize tls usage
+// TODO: Test Reconnecting
 public abstract class BaseClient : IClient
 {
     #region Errors
@@ -29,6 +34,8 @@ public abstract class BaseClient : IClient
     private readonly IMessageBus _bus;
     private readonly IMqttClient _client;
 
+    public bool IsReconnecting { get; private set; } = false;
+    public bool IsConnected => _client.IsConnected;
     public bool Remove { get; private set; } = false;
     public Guid BrokerId { get; private set; }
     public Guid SessionId { get; private set; }
@@ -60,7 +67,6 @@ public abstract class BaseClient : IClient
         _client.ConnectedAsync += OnConnected;
         _client.DisconnectedAsync += OnDisconnected;
         _client.ApplicationMessageReceivedAsync += OnReceived;
-
     }
 
     public async virtual Task<IResult> Restart(CancellationToken cancellationToken = default)
@@ -75,14 +81,25 @@ public abstract class BaseClient : IClient
 
     public async virtual Task<IResult> Start(string username, string password, CancellationToken cancellationToken = default)
     {
-        if (_client.IsConnected)
-            return Result.Failure([AlreadyConnected]);
+        try
+        {
+            if (_client.IsConnected)
+                return Result.Failure([AlreadyConnected]);
 
-        var options = _optionsBuilder.Build();
-        
-        await _client.ConnectAsync(options, cancellationToken);
+            _optionsBuilder
+                .WithCredentials(username, password);
+                
+            var options = _optionsBuilder.Build();
 
-        return Result.Success();
+            var result = await _client.ConnectAsync(options, cancellationToken);
+
+            return Result.Success();
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "Failed to start connection with broker");
+            return Result.Failure([]);
+        }
     }
 
     public async virtual Task<IResult> Stop(CancellationToken cancellationToken = default)
@@ -133,23 +150,20 @@ public abstract class BaseClient : IClient
 
     protected virtual async Task OnReceived(MqttApplicationMessageReceivedEventArgs args)
     {
-        if (_subscribtions.TryGetValue(args.ApplicationMessage.Topic, out var result))
+        if (!_subscribtions.TryGetValue(args.ApplicationMessage.Topic, out var result))
         {
             _logger.LogDebug("Unsubscribbing to topic that should not be subscribed");
             await _client.UnsubscribeAsync(args.ApplicationMessage.Topic);
             return;
         }
 
-        var receivedAt = DateTime.UtcNow;
-        var lastReceive = _subscribtions[args.ApplicationMessage.Topic];
-
-        if (receivedAt - lastReceive < TimeSpan.FromSeconds(1))
+        if (DateTime.UtcNow - result < TimeSpan.FromSeconds(1))
         {
-            _logger.LogDebug("Received message too fast.");
+            _logger.LogWarning("Received message too fast.");
             return;
         }
 
-        _subscribtions[args.ApplicationMessage.Topic] = receivedAt;
+        _subscribtions[args.ApplicationMessage.Topic] = DateTime.UtcNow;
 
         var message = new MessageReceivedEvent()
         {
@@ -166,7 +180,7 @@ public abstract class BaseClient : IClient
         _logger.LogInformation("Client connected");
         await _bus.Publish(Connected(), DefaultCanncellation);
 
-        foreach (var (topic, date) in _subscribtions)
+        foreach (var (topic, _) in _subscribtions)
         {
             _logger.LogDebug("Subscribing to topic: {topic}", topic);
             await _client.SubscribeAsync(BuildSubscribtion(topic));
@@ -177,13 +191,27 @@ public abstract class BaseClient : IClient
 
     protected virtual async Task OnDisconnected(MqttClientDisconnectedEventArgs arg)
     {
-        if (arg.Reason == MqttClientDisconnectReason.SessionTakenOver)
+        //TODO: Rethink mechanism -> it causes a loop
+        //if (arg.Reason == MqttClientDisconnectReason.SessionTakenOver)
+        //{
+        //    _logger.LogWarning("Session was taken over");
+        //    await _bus.Publish(ConnectionBrokern(), DefaultCanncellation);
+        //    Remove = true;
+        //    return;
+        //}
+
+        if (arg.Reason == MqttClientDisconnectReason.NotAuthorized)
         {
-            _logger.LogWarning("Session was taken over");
+            _logger.LogWarning("Invalid credentials");
             await _bus.Publish(ConnectionBrokern(), DefaultCanncellation);
             Remove = true;
             return;
         }
+
+        if (IsReconnecting)
+            return;
+
+        IsReconnecting = true;
 
         await _bus.Publish(Disconnected(), DefaultCanncellation);
 
@@ -205,6 +233,7 @@ public abstract class BaseClient : IClient
             return;
         }
 
+        IsReconnecting = false;
         Remove = true;
     }
 

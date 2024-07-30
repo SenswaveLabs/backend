@@ -1,6 +1,5 @@
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 using Senswave.TestInfrastructure.TestFixtures.Models;
 
 namespace Senswave.Devices.EndTests.DevicesTests.PostDevice;
@@ -11,7 +10,7 @@ public class PostDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var homeId = await PostHome();
         var request = CreateExampleRequest(homeId, "Freezer300");
 
@@ -26,7 +25,7 @@ public class PostDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
     public async Task UserCanNotCreateDeviceToNotHisHome()
     {
         // Arrange
-        var malicious = Factory.CreateClient();
+        var malicious = CreateClient();
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
@@ -44,7 +43,7 @@ public class PostDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
     public async Task UserCanAddDevice()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
@@ -61,7 +60,7 @@ public class PostDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
     [Fact]
     public async Task UserCanNotAddDeviceWithTheSameName()
     {
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);

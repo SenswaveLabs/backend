@@ -1,7 +1,7 @@
 ﻿using Senswave.Abstractions.Commands;
 using Senswave.Api.Seed.Services;
 using Senswave.Infrastructure;
-using Senswave.Integration.Messaging.FromDevice;
+using Senswave.Integration.DataTransfer.MessageReceivedFromDevice;
 using Senswave.Shared.Resulting;
 using System.Reflection;
 

@@ -1,6 +1,5 @@
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 using System.Net;
 
 namespace Senswave.Homes.EndTests.HomesTests.PatchHome;
@@ -12,7 +11,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PatchHomeRequest()
             .Serialize();
 
@@ -29,7 +28,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task UserMayUpdateHisHome()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PatchHomeRequest()
         {
             Name = "Patch Home"
@@ -48,8 +47,8 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task UserCanNotUpdateNotHisHome()
     {
         // Arrange
-        var client = Factory.CreateClient();
-        var fraud = Factory.CreateClient();
+        var client = CreateClient();
+        var fraud = CreateClient();
         var request = new PatchHomeRequest()
         {
             Name = "Patch Home"
@@ -71,8 +70,8 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task ValidationWorking()
     {
         // Arrange
-        var client = Factory.CreateClient();
-        var fraud = Factory.CreateClient();
+        var client = CreateClient();
+        var fraud = CreateClient();
         var wrongNameRequest = new PatchHomeRequest()
         {
             Name = "Patch Home Patch Home Patch Home Patch Home Patch Home Patch Home Patch Home"

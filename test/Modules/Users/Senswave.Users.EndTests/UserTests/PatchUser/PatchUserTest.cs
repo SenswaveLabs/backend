@@ -1,6 +1,5 @@
 ﻿using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 using System.Net;
 
 namespace Senswave.Users.EndTests.UserTests.PatchUser;
@@ -12,7 +11,7 @@ public class PatchUserTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         // Act
         var response = await client.PatchAsync($"{_baseUsersPath}/settings", new StringContent(""));
@@ -25,7 +24,7 @@ public class PatchUserTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task UserCanUpdateHisProfile()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new
         {
             Language = "pl",
@@ -45,7 +44,7 @@ public class PatchUserTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task ValidationIsWorking()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new
         {
             Language = "234sd",

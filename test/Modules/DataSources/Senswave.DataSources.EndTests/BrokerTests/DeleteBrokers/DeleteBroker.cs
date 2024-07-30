@@ -1,8 +1,7 @@
 ﻿using System.Net;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.DataSources.Domain.Connection.Services;
+using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 using Xunit;
 
 namespace Senswave.DataSources.EndTests.BrokerTests.DeleteBrokers;
@@ -14,17 +13,17 @@ public class DeleteBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task BrokerDeletionDoesNotAffectBrokerServicesIfNotWorking()
     {
         // Arrange
-        var client = Factory.CreateClient();
-        var connectionService = Factory.Services.GetService<IConnectionClientService>();
+        var client = CreateClient();
+        var connectionService = Services.GetRequiredService<IClientService>();
 
         // Act
         var id = await PostBroker();
         await AuthorizeClientAsUser(client);
 
-        var firstConnectionResult = connectionService!.GetConnection(id);
+        var firstConnectionResult = connectionService!.GetClient(id);
         var response = await client.DeleteAsync($"{_baseBrokersPath}/{id}");
 
-        var secondConnectionResult = connectionService!.GetConnection(id);
+        var secondConnectionResult = connectionService!.GetClient(id);
         var getResponse = await client.GetAsync($"{_baseBrokersPath}/{id}");
 
         // Assert
@@ -38,7 +37,7 @@ public class DeleteBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task UserCanDeleteBroker()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -56,7 +55,7 @@ public class DeleteBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var guid = Guid.NewGuid();
 
         // Act

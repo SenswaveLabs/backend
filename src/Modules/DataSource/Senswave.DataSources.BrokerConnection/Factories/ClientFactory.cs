@@ -14,12 +14,14 @@ namespace Senswave.DataSources.BrokerConnection.Factories;
 
 public class ClientFactory(
     IMessageBus messageBus, 
+    ILogger<ClientFactory> logger,
     ILogger<BaseClient> baseClientLogger,
     MqttFactory factory)
 {
     #region Errors
 
     private static readonly Error FailedToCreateClient = Error.Failure("FailedToCreateClient");
+    private static readonly Error ClientHasInvalidConfigration = Error.Failure("ClientHasInvalidConfigration");
 
     #endregion
 
@@ -27,7 +29,8 @@ public class ClientFactory(
     {
         if (!data.ProtocolVersion.IsValidForNetClient())
         {
-            return Result<IClient>.Failure([]);
+            logger.LogError("[BrokerId: {brokerid}][SessionId: {sessionId}] Client has invaid protocol version.", data.BrokerId, data.SessionId);
+            return Result<IClient>.Failure([ClientHasInvalidConfigration]);
         }
 
         var mqttOptionsBuilder = new MqttClientOptionsBuilder();
@@ -36,6 +39,10 @@ public class ClientFactory(
             .WithClientId(data.ClientName)
             .WithTcpServer(data.Server, data.Port)
             .WithKeepAlivePeriod(TimeSpan.FromSeconds(120));
+
+        //TODO: Paramterize
+        if (data.Server != "127.0.0.1" && data.Server != "localhost")
+            mqttOptionsBuilder.WithTls();
 
         if (data.ProtocolVersion == BrokerProtocolVersion.MqttV5)
         {
@@ -56,6 +63,8 @@ public class ClientFactory(
 
             return Result<IClient>.Success(client);
         }
+
+        logger.LogError("[BrokerId: {brokerid}][SessionId: {sessionId}] Failed to create client.", data.BrokerId, data.SessionId);
 
         return Result<IClient>.Failure([FailedToCreateClient]);
     }

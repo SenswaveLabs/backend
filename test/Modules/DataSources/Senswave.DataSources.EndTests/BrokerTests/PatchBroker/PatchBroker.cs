@@ -1,6 +1,5 @@
 ﻿using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 using Senswave.TestInfrastructure.TestFixtures.Models;
 using System.Net;
 using System.Text.Json;
@@ -17,7 +16,7 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PatchBrokerRequest
         {
             ClientName = "clientName",
@@ -40,7 +39,7 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task UserCanUpdateHisBroker()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PatchBrokerRequest
         {
             ClientName = "clientName",
@@ -65,7 +64,7 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task InvalidProtocolForBroker()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PatchBrokerRequest
         {
             ClientName = "clientName",
@@ -90,7 +89,7 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task ValidationIsWorking()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PatchBrokerRequest
         {
             ClientName = "clientName",
@@ -115,7 +114,7 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task UserCanNotUpdateNotHisBroker()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PatchBrokerRequest
         {
             ClientName = "clientName",
@@ -126,7 +125,7 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
             Url = "url.com"
         }.Serialize();
 
-        var stealer = Factory.CreateClient();
+        var stealer = CreateClient();
 
         // Act
         var id = await PostBroker();
@@ -145,13 +144,11 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task UsersCannotCreateBrokersWithSameClientName()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PostBrokerRequest()
         {
             Name = "Seed 231",
             Description = "Seed 3123",
-            Username = "Seed",
-            Password = "Seed123!",
             Url = "da9cFGHDF8.s1.eu.hivemq.cloud",
             ClientName = "clientName",
             Port = 31777,

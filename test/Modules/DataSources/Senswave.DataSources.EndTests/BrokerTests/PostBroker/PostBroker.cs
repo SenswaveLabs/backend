@@ -1,8 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using Senswave.DataSources.Domain.Connection.Services;
+using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 using Senswave.TestInfrastructure.TestFixtures.Models;
 using System.Net;
 using Xunit;
@@ -18,12 +17,12 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task PostBrokerDoesNotCreateConnection()
     {
         // Arrange
-        var connectionService = Factory.Services.GetService<IConnectionClientService>();
+        var connectionService = Services.GetRequiredService<IClientService>();
 
         // Act
         var id = await PostBroker();
 
-        var service = connectionService!.GetConnection(id);
+        var service = connectionService!.GetClient(id);
 
         // Assert
         Assert.True(service.IsFailure);
@@ -33,7 +32,7 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         var request = new PostBrokerRequest()
             .Serialize();
@@ -49,7 +48,7 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task IsValidationEnabled()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PostBrokerRequest()
         {
             Name = "a",
@@ -73,7 +72,7 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task IsValidationEnabledProtoclVersion()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PostBrokerRequest()
         {
             Name = "asdf",
@@ -97,13 +96,11 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task NameAlreadyUsed()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PostBrokerRequest()
         {
             Name = "Seed Connection",
             Description = "Seed Connection",
-            Username = "Seed",
-            Password = "Seed123!",
             Url = "da9c85bf397c4910b03ad4656cf8cd67.s1.eu.hivemq.cloud",
             ClientName = "Seed Connection",
             Port = 1883,
@@ -123,13 +120,11 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task UrlAndPortAlreadyUsed()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PostBrokerRequest()
         {
             Name = "Seed Connection 2",
             Description = "Seed Connection",
-            Username = "Seed",
-            Password = "Seed123!",
             Url = "ancd",
             ClientName = "Seed Connection",
             Port = 1883,
@@ -150,13 +145,11 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task AbleToAddBroker()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PostBrokerRequest()
         {
             Name = "TEST Seed Connection 2",
             Description = "Seed Connection",
-            Username = "Seed",
-            Password = "Seed123!",
             Url = "testtest",
             ClientName = "Seed Connection",
             Port = 1883,
@@ -175,13 +168,11 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task UsersCannotCreateBrokersWithSameClientName()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PostBrokerRequest()
         {
             Name = "Seed Connection 231",
             Description = "Seed Connection 3123",
-            Username = "Seed",
-            Password = "Seed123!",
             Url = "da9c8.s1.eu.hivemq.cloud",
             ClientName = Guid.NewGuid().ToString()[..29],
             Port = 2137,

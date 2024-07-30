@@ -1,6 +1,5 @@
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 
 namespace Senswave.Devices.EndTests.DevicesTests.GetDevice;
 
@@ -11,7 +10,7 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         
         // Act
         var home = await PostHome();
@@ -28,7 +27,7 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task UserCanGetHisDevice()
     {
         // Arrange
-        var admin = Factory.CreateClient();
+        var admin = CreateClient();
 
         // Act
         var home = await PostHome();
@@ -53,7 +52,7 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task UserCanNotGetNotHisDevice()
     {
         // Arrange
-        var admin = Factory.CreateClient();
+        var admin = CreateClient();
 
         // Act
         var home = await PostHome();

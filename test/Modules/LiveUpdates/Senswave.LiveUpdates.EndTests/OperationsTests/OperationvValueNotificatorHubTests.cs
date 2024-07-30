@@ -1,9 +1,8 @@
 ﻿using MassTransit.Testing;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.Integration.Messaging.ToUser;
+using Senswave.Integration.DataTransfer.MessageOperationProcessed;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 
 namespace Senswave.LiveUpdates.EndTests.OperationsTests;
 
@@ -17,11 +16,11 @@ public class OperationvValueNotificatorHubTests(BaseTestEnvironment factory) : B
         // Arrange
 
         Exception ex = default!;
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var connection = new HubConnectionBuilder()
             .WithUrl("http://localhost/operation-values-notifications", options =>
             {
-                options.HttpMessageHandlerFactory = _ => Factory.Server.CreateHandler();
+                options.HttpMessageHandlerFactory = _ => CreateHandler();
             })
             .WithAutomaticReconnect()
             .Build();
@@ -46,7 +45,7 @@ public class OperationvValueNotificatorHubTests(BaseTestEnvironment factory) : B
     public async Task UserCanConnect()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         await AuthorizeClientAsAdmin(client);
 
@@ -55,7 +54,7 @@ public class OperationvValueNotificatorHubTests(BaseTestEnvironment factory) : B
         var connection = new HubConnectionBuilder()
             .WithUrl("http://localhost/operation-values-notifications", options =>
             {
-                options.HttpMessageHandlerFactory = _ => Factory.Server.CreateHandler();
+                options.HttpMessageHandlerFactory = _ => CreateHandler();
                 options.AccessTokenProvider = () => Task.FromResult(header!.Parameter);
             })
             .WithAutomaticReconnect()
@@ -73,13 +72,13 @@ public class OperationvValueNotificatorHubTests(BaseTestEnvironment factory) : B
     public async Task OwnerCanObserveHisHome()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         await AuthorizeClientAsUser(client);
         var header = client.DefaultRequestHeaders.Authorization;
         var connection = new HubConnectionBuilder()
             .WithUrl("http://localhost/operation-values-notifications", options =>
             {
-                options.HttpMessageHandlerFactory = _ => Factory.Server.CreateHandler();
+                options.HttpMessageHandlerFactory = _ => CreateHandler();
                 options.AccessTokenProvider = () => Task.FromResult(header!.Parameter);
             })
             .WithAutomaticReconnect()
@@ -104,14 +103,14 @@ public class OperationvValueNotificatorHubTests(BaseTestEnvironment factory) : B
     public async Task UserCannotAccessRandomHome()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         await AuthorizeClientAsAdmin(client);
         var header = client.DefaultRequestHeaders.Authorization;
 
         var connection = new HubConnectionBuilder()
             .WithUrl("http://localhost/operation-values-notifications", options =>
             {
-                options.HttpMessageHandlerFactory = _ => Factory.Server.CreateHandler();
+                options.HttpMessageHandlerFactory = _ => CreateHandler();
                 options.AccessTokenProvider = () => Task.FromResult(header!.Parameter);
             })
             .WithAutomaticReconnect()
@@ -140,19 +139,19 @@ public class OperationvValueNotificatorHubTests(BaseTestEnvironment factory) : B
     public async Task OwnerReceivesUpdates()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         await AuthorizeClientAsUser(client);
         var header = client.DefaultRequestHeaders.Authorization;
         var connection = new HubConnectionBuilder()
             .WithUrl("http://localhost/operation-values-notifications", options =>
             {
-                options.HttpMessageHandlerFactory = _ => Factory.Server.CreateHandler();
+                options.HttpMessageHandlerFactory = _ => CreateHandler();
                 options.AccessTokenProvider = () => Task.FromResult(header!.Parameter);
             })
             .WithAutomaticReconnect()
             .Build();
 
-        var testHarness = Factory.Services.GetService<ITestHarness>();
+        var testHarness = Services.GetRequiredService<ITestHarness>();
 
         var receivedInformation = false;
         var receivedMessage = string.Empty;
@@ -173,7 +172,7 @@ public class OperationvValueNotificatorHubTests(BaseTestEnvironment factory) : B
         await connection.StartAsync();
         await connection.InvokeAsync("ObserveOperationValueNotificationForHome", homeId.ToString());
         await Task.Delay(500);
-        await testHarness!.Bus.Publish(new MessageProcessedByOperationEvent
+        await testHarness!.Bus.Publish(new MessageOperationProcessedEvent
         {
             HomeId = homeId,
             OperationId = Guid.NewGuid(),

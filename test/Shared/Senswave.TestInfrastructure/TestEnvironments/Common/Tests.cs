@@ -1,0 +1,309 @@
+﻿using Senswave.TestInfrastructure.TestFixtures.Models;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Net;
+using System.Text.Json;
+using Senswave.TestInfrastructure.Extensions;
+
+namespace Senswave.TestInfrastructure.TestEnvironments.Common;
+
+internal class Tests
+{
+    #region Authorization
+
+    private static string AdminToken = string.Empty;
+    public static async Task AuthorizeClientAsAdmin(HttpClient client)
+    {
+        //Arrange
+        if (!string.IsNullOrEmpty(AdminToken))
+        {
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", AdminToken);
+            return;
+        }
+
+        var loginRequest = new
+        {
+            Email = "admin@gmail.com",
+            Password = "Admin123!"
+        };
+
+        //Act
+        var response = await client.PostAsJsonAsync("/api/auth/login", loginRequest);
+
+        //Assert
+        Assert.True(response.IsSuccessStatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var token = JsonSerializer.Deserialize<AuthResponse>(responseContent) ?? new();
+
+        Assert.NotEmpty(token.AccessToken);
+
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.AccessToken);
+        AdminToken = token.AccessToken;
+    }
+
+    private static string UserToken = string.Empty;
+    public static async Task AuthorizeClientAsUser(HttpClient client)
+    {
+        //Arrange
+        if (!string.IsNullOrEmpty(UserToken))
+        {
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", UserToken);
+            return;
+        }
+
+        var loginRequest = new
+        {
+            Email = "user@gmail.com",
+            Password = "User123!"
+        };
+
+        //Act
+        var response = await client.PostAsJsonAsync("/api/auth/login", loginRequest);
+
+        //Assert
+        var responseContent = await response.Content.ReadAsStringAsync();
+        Assert.True(response.IsSuccessStatusCode, responseContent);
+        var token = JsonSerializer.Deserialize<AuthResponse>(responseContent) ?? new();
+
+        Assert.NotEmpty(token.AccessToken);
+
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.AccessToken);
+        UserToken = token.AccessToken;
+    }
+
+    #endregion
+
+    #region Base DataSource
+    public static async Task<Guid> PostBroker(HttpClient client)
+    {
+        //Arrange
+        Random random = new();
+        var placeholder = Guid.NewGuid().ToString();
+
+        var request = new PostBrokerRequest()
+        {
+            Name = placeholder[..29],
+            Description = "Seed Connection",
+            Url = placeholder,
+            ClientName = "Seed Connection",
+            Port = (short)random.Next(5000, 10000),
+            ProtocolVersion = "MqttV5"
+        }.Serialize();
+
+        //Act
+        await AuthorizeClientAsUser(client);
+
+        var response = await client.PostAsync(Paths.BrokersPath, request);
+
+        //Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
+    }
+
+    #endregion
+
+    #region Base Homes
+
+    public static async Task<Guid> PostHome(HttpClient client)
+    {
+        // Arrange
+        var request = new PostHomeRequest
+        {
+            Name = Guid.NewGuid().ToString()[..27],
+            Description = "To jest testowy domek",
+            Icon = "ikonka",
+            Country = "Sri Lanka",
+            City = "Sri Dźajawardanapura Kotte",
+            Street = "St. Street",
+            HouseNumber = "21",
+            Latitude = 76,
+            Longitude = 51
+        }.Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.HomesPath, request);
+
+        //Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
+    }
+
+    public static async Task<Guid> PutBrokerForHome(HttpClient client, Guid brokerId, Guid homeId)
+    {
+        // Arrange
+        var request = new PutHomeBrokerRequest
+        {
+            BrokerId = brokerId
+        }.Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PutAsync($"{Paths.HomesPath}/{homeId}/broker", request);
+
+        //Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        return homeId;
+    }
+
+    public static async Task<Guid> PostRoom(HttpClient client, Guid homeId)
+    {
+        // Arrange
+        var request = new PostRoomRequest
+        {
+            Name = "Testowy pokój",
+        }.Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync($"{Paths.HomesPath}/{homeId}/rooms", request);
+
+        //Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
+    }
+
+    #endregion
+
+    #region Base Devices
+
+    public static async Task<Guid> PostDevice(HttpClient client, Guid homeId)
+    {
+        // Arrange
+        var uniquePostfix = Guid.NewGuid().ToString()[..20];
+
+        var request = new PostDeviceRequest
+        {
+            HomeId = homeId,
+            Icon = "default-icon",
+            Name = uniquePostfix,
+        };
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.DevicesPath, request.Serialize());
+
+        //Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
+    }
+
+    public static async Task<Guid> PostBooleanOperation(HttpClient client, Guid deviceId)
+    {
+        // Arrange
+        var request = new PostOperationRequest
+        {
+            DeviceId = deviceId,
+            IsJsonMatch = true,
+            Name = Guid.NewGuid().ToString().Substring(1, 20),
+            OperationType = "BooleanValue",
+            OperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"treatAsString\": true}",
+            Topic = "home/example-topic"
+        }.Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.OperationsPath, request);
+
+        //Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
+    }
+
+    public static async Task<Guid> PostDashboard(HttpClient client, Guid deviceId)
+    {
+        // Arrange
+        var request = new PostDashboardRequest
+        {
+            DeviceId = deviceId,
+            Name = Guid.NewGuid().ToString().Substring(1, 20),
+            Columns = 4,
+            Icon = "default-icon"
+        }.Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.DashboardsPath, request);
+
+        //Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
+    }
+
+    public static async Task<Guid> PostSwitchWidget(HttpClient client, Guid operationId, Guid dashboardId, int x = 0)
+    {
+        // Arrange
+        var request = new PostWidgetRequest
+        {
+            DashboardId = dashboardId,
+            OperationId = operationId,
+
+            Icon = "bandage-outline",
+            Name = "Widget" + Guid.NewGuid(),
+            WidgetType = "Switch",
+            WidgetConfiguration = "{\"onValue\": \"on\",\"offValue\": \"off\"}",
+
+            Position = new PositionRequestModel
+            {
+                X = x,
+                Y = 0,
+                Height = 1,
+                Width = 1
+            }
+        }.Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.WidgetsPath, request);
+
+        //Assert
+        var responseContent = await response.Content.ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
+    }
+
+    #endregion
+}

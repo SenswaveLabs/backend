@@ -1,6 +1,5 @@
 ﻿using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 using System.Net;
 
 namespace Senswave.Homes.EndTests.HomesTests.PatchRoom;
@@ -12,7 +11,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PatchRoomRequest()
             .Serialize();
 
@@ -29,7 +28,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task IsValidationWorking()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PatchRoomRequest
         {
             Name = "Te",
@@ -49,7 +48,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task AuthenticatedUserUpdatesRoom()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PatchRoomRequest
         {
             Name = "TestRoom123",
@@ -69,7 +68,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task CannotPatchToNotHisRoom()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PatchRoomRequest
         {
             Name = "Test Room",

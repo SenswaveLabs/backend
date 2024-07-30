@@ -1,5 +1,4 @@
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 
 namespace Senswave.Devices.EndTests.DashboardsTests.GetWidget;
 
@@ -10,7 +9,7 @@ public class GetWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var admin = Factory.CreateClient();
+        var admin = CreateClient();
 
         // Act
         var broker = await PostBroker();
@@ -30,7 +29,7 @@ public class GetWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task UserCanGetHisWidget()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         // Act
         var broker = await PostBroker();
@@ -51,7 +50,7 @@ public class GetWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task UserCanNotStealWidget()
     {
         // Arrange
-        var stealer = Factory.CreateClient();
+        var stealer = CreateClient();
 
         // Act
         var broker = await PostBroker();

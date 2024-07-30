@@ -1,5 +1,4 @@
 ﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 using System.Net;
 
 namespace Senswave.Users.EndTests.UserTests.GetUser;
@@ -11,7 +10,7 @@ public class GetUserTests(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         // Act
         var response = await client.GetAsync(_baseUsersPath);
@@ -24,7 +23,7 @@ public class GetUserTests(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task UserCanRetriveBasicInformation()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         // Act
         await AuthorizeClientAsUser(client);

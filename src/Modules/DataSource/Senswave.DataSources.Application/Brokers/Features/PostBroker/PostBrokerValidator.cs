@@ -28,14 +28,6 @@ public class PostBrokerValidator : AbstractValidator<PostBrokerCommand>
 
         RuleFor(x => x.ProtocolVersion)
             .NotEqual(BrokerProtocolVersion.Invalid)
-            .NotEqual(BrokerProtocolVersion.Empty );
-
-        RuleFor(x => x.Username)
-            .NotEmpty()
-            .Length(3, 30);
-
-        RuleFor(x => x.Password)
-            .NotEmpty()
-            .Length(3, 30);
+            .NotEqual(BrokerProtocolVersion.Empty);
     }
 }

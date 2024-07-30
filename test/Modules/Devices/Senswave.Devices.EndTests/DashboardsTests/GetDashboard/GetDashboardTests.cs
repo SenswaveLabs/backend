@@ -1,5 +1,4 @@
 ﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 
 namespace Senswave.Devices.EndTests.DashboardsTests.GetDashboard;
 
@@ -10,7 +9,7 @@ public class GetDashboardTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         // Act
         var broker = await PostBroker();
@@ -29,7 +28,7 @@ public class GetDashboardTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
     public async Task GetDashboard()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         // Act
         var broker = await PostBroker();

@@ -5,6 +5,7 @@ using Senswave.DataSources.Api.Brokers.Features.PostBroker;
 using Senswave.DataSources.Application.Brokers.Features.PatchBroker;
 using Senswave.DataSources.Application.Brokers.Features.PostBroker;
 using Senswave.DataSources.Domain.Brokers.Entities;
+using Senswave.DataSources.Domain.Brokers.Extensions;
 
 namespace Senswave.DataSources.Api.Brokers.Extensions;
 
@@ -27,22 +28,20 @@ public static class BrokerExtensions
         Url = connection.BrokerInfo.Url,
         ClientName = connection.BrokerInfo.ClientName,
         Port = connection.BrokerInfo.Port,
-        ProtocolVersion = connection.BrokerInfo.ProtocolVersion.FromBrokerProtocolVersion(),
+        ProtocolVersion = connection.BrokerInfo.ProtocolVersion.FromProtocol(),
         CreatedAt = connection.CreatedAtUtc,
         UpdatedAt = connection.UpdatedAtUtc
     };
 
     public static PostBrokerCommand ToCommand(this PostBrokerDto request, Guid userId)
     {
-        var version = request.ProtocolVersion.ToBrokerProtocolVersion();
+        var version = request.ProtocolVersion.ToProtocol();
 
         return new()
         {
             UserId = userId,
             Name = request.Name,
             Description = request.Description,
-            Username = request.Username,
-            Password = request.Password,
             Url = request.Url,
             ClientName = request.ClientName,
             Port = request.Port,
@@ -59,7 +58,7 @@ public static class BrokerExtensions
         Url = dto.Url,
         ClientName = dto.ClientName,
         Port = dto.Port,
-        ProtocolVersion = dto.ProtocolVersion.ToBrokerProtocolVersion()
+        ProtocolVersion = dto.ProtocolVersion.ToProtocol()
     };
 
 }

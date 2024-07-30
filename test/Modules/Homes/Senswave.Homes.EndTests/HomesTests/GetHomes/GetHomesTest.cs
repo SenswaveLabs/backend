@@ -1,7 +1,6 @@
 using System.Net;
 using System.Text.Json;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 
 namespace Senswave.Homes.EndTests.HomesTests.GetHomes;
 
@@ -12,7 +11,7 @@ public class GetHomesTest(BaseTestEnvironment factory): BaseFeatureTest(factory)
     public async Task ShouldBeSecuredEndPoint()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
     
         // Act
         var response = await client.GetAsync($"{_baseHomesPath}");
@@ -25,7 +24,7 @@ public class GetHomesTest(BaseTestEnvironment factory): BaseFeatureTest(factory)
     public async Task GetHome()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         // Act
         await PostHome();
@@ -46,7 +45,7 @@ public class GetHomesTest(BaseTestEnvironment factory): BaseFeatureTest(factory)
     public async Task FailedToGetNextPage()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         // Act
         await AuthorizeClientAsUser(client);

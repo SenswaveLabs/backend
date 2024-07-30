@@ -1,75 +1,43 @@
 ﻿using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.TestInfrastructure.Fixtures;
-using MassTransit;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.EntityFrameworkCore;
 using Senswave.Infrastructure.Persistence;
 using Senswave.Api;
-using Xunit;
 using DotNet.Testcontainers.Containers;
-using Senswave.TestInfrastructure.TestFixtures;
+using Senswave.TestInfrastructure.ContainerFixtures;
+using Senswave.TestInfrastructure.Fixtures;
+using Senswave.TestInfrastructure.Extensions;
+using Senswave.TestInfrastructure.TestSetup.Initializers;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
 public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private static readonly PostgreSqlContainerFixture postgresFixture = new();
-    private static readonly RabbitMqContainerFixture rabbitMqFixture = new();
-    private static readonly BaseEnvironmentFixture environmentFixture = new();
+    internal static readonly PostgreSqlContainerFixture PostgresFixture = new();
+    internal static readonly RabbitMqContainerFixture RabbitMqFixture = new();
+    internal static readonly BaseEnvironmentFixture EnvironmentFixture = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.ConfigureTestServices(services =>
         {
-            ReplacePostgreSql(services);
-            ReplaceRabbitMqBus(services);
-        });
-    }
-
-    private static void ReplaceRabbitMqBus(IServiceCollection services)
-    {
-        var connectionString = rabbitMqFixture.Container.GetConnectionString();
-
-        services.AddMassTransitTestHarness(bus =>
-        {
-            bus.SetKebabCaseEndpointNameFormatter();
-
-            bus.UsingRabbitMq((context, config) =>
-            {
-                config.Host(new Uri(connectionString), host =>
-                {
-                    host.Username(RabbitMqContainerFixture.Username);
-                    host.Password(RabbitMqContainerFixture.Password);
-                });
-                config.ConfigureEndpoints(context);
-            });
-        });
-    }
-    private static void ReplacePostgreSql(IServiceCollection services)
-    {
-        services.Configure<PostgreSqlOptions>(options =>
-        {
-            options.Host = "localhost";
-            options.Port = postgresFixture.Container.GetMappedPublicPort(5432).ToString();
-            options.Username = postgresFixture.Username;
-            options.Password = postgresFixture.Password;
-            options.Database = postgresFixture.Database;
+            services.ReplaceRabbitMqBus(RabbitMqFixture);
+            services.ReplacePostgreSql(PostgresFixture);
         });
     }
 
     public async Task InitializeAsync()
     {
-        await postgresFixture.InitializeAsync();
-        await rabbitMqFixture.InitializeAsync();
+        await PostgresFixture.InitializeAsync();
+        await RabbitMqFixture.InitializeAsync();
 
-        if (postgresFixture.Container.State != TestcontainersStates.Running)
+        if (PostgresFixture.Container.State != TestcontainersStates.Running)
         {
             throw new InvalidOperationException("PostgreSQL container is not running.");
         }
 
-        if (rabbitMqFixture.Container.State != TestcontainersStates.Running)
+        if (RabbitMqFixture.Container.State != TestcontainersStates.Running)
         {
             throw new InvalidOperationException("RqbbitMq container is not running.");
         }

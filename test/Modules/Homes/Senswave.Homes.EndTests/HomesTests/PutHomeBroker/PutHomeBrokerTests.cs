@@ -1,7 +1,6 @@
 ﻿using Senswave.Homes.EndTests.HomesTests.GetHome;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 using Senswave.TestInfrastructure.TestFixtures.Models;
 using System.Net;
 using System.Text.Json;
@@ -15,7 +14,7 @@ public class PutHomeBrokerTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PutHomeBrokerRequest()
         {
             BrokerId = Guid.NewGuid()
@@ -33,7 +32,7 @@ public class PutHomeBrokerTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task ValidationWorks()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PutHomeBrokerRequest()
         {
             BrokerId = Guid.NewGuid()
@@ -52,7 +51,7 @@ public class PutHomeBrokerTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task UserCanPutBrokerForHome()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var brokerId = await PostBroker();
         var request = new PutHomeBrokerRequest()
         {

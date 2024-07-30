@@ -19,7 +19,7 @@ public class StartClientConsumer(IClientService clientService) : IConsumer<Start
     {
         var model = context.Message.ToModel();
 
-        var result = await clientService.StartConnection(model, context.CancellationToken);
+        var result = await clientService.StartClient(model, context.CancellationToken);
 
         var response = result.IsSuccess ? Success() : Failure(result.Errors);
         

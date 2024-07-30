@@ -1,7 +1,6 @@
 using Senswave.DataSources.Domain.Brokers.Entities;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 
 namespace Senswave.Devices.EndTests.DashboardsTests.PatchDashboard;
 
@@ -13,7 +12,7 @@ public class PatchDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var user = Factory.CreateClient();
+        var user = CreateClient();
 
         var home = await PostHome();
 
@@ -34,7 +33,7 @@ public class PatchDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task UserCanPatchDashboard()
     {
         // Arrange
-        var user = Factory.CreateClient();
+        var user = CreateClient();
         await AuthorizeClientAsUser(user);
 
         var home = await PostHome();
@@ -55,7 +54,7 @@ public class PatchDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     [Fact]
     public async Task MaliciousUserCanNotPatchDashboard()
     {
-        var malicious = Factory.CreateClient();
+        var malicious = CreateClient();
         await AuthorizeClientAsAdmin(malicious);
         var home = await PostHome();
         var broker = await PostBroker();
@@ -76,7 +75,7 @@ public class PatchDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task CanNotChangeDeviceIfWidgetExists()
     {
         // Arrange
-        var user = Factory.CreateClient();
+        var user = CreateClient();
         await AuthorizeClientAsUser(user);
 
         var home = await PostHome();
@@ -104,7 +103,7 @@ public class PatchDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task NameOfDashboardAlreadyUsed()
     {
         // Arrange
-        var user = Factory.CreateClient();
+        var user = CreateClient();
         await AuthorizeClientAsUser(user);
 
         var home = await PostHome();
@@ -129,7 +128,7 @@ public class PatchDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task WidgetPositionOutOfRange()
     {
         // Arrange
-        var user = Factory.CreateClient();
+        var user = CreateClient();
         await AuthorizeClientAsUser(user);
 
         var home = await PostHome();

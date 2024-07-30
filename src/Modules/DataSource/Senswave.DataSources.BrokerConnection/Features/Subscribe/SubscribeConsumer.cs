@@ -8,6 +8,6 @@ public class SubscribeConsumer(IClientService clientService) : IConsumer<Subscri
 {
     public async Task Consume(ConsumeContext<SubscribeNotification> context)
     {
-        await clientService.UnsubscribeTopicFromClient(context.Message.BrokerId, context.Message.Topic, context.CancellationToken);
+        await clientService.SubscribeTopicForClient(context.Message.BrokerId, context.Message.Topic, context.CancellationToken);
     }
 }

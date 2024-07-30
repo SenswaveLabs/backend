@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Events;
 
-namespace Senswave.DataSources.BrokerConnection.Features.FinishClient;
+namespace Senswave.DataSources.BrokerConnection.Features.Terminate;
 
 public class TerminateHandler(ILogger<TerminateHandler> logger) : IModuleEventHandler<TerminateEvent>
 {

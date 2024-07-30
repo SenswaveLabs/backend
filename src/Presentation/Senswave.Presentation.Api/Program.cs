@@ -1,10 +1,8 @@
-using MediatR;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Senswave.Api.Seed.Services;
 using Senswave.Infrastructure.Persistence;
 using Serilog;
-using System.Net;
 
 namespace Senswave.Api;
 

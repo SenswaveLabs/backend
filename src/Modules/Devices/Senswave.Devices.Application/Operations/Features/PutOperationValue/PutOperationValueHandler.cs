@@ -4,8 +4,8 @@ using Senswave.Abstractions.Messaging;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Devices.Domain.Operations.ValueObjects;
-using Senswave.Integration.Messaging.ToDevice;
-using Senswave.Integration.Messaging.ToUser;
+using Senswave.Integration.DataTransfer.MessageOperationProcessed;
+using Senswave.Integration.DataTransfer.PublishMessage;
 
 namespace Senswave.Devices.Application.Operations.Features.PutOperationValue;
 
@@ -13,7 +13,7 @@ public class PutOperationValueHandler(
     IOperationQueryRepository repository,
     IOperationCommandRepository commandRepository,
     IOperationMessageAssembler interpreter,
-    IRequestClient<PublishMessageRequest> requestClient,
+    IRequestClient<PublishMessageToDeviceRequest> requestClient,
     IPublishMessageBus bus,
     ILogger<PutOperationValueHandler> logger)
     : ICommandHandler<PutOperationValueCommand>
@@ -44,19 +44,19 @@ public class PutOperationValueHandler(
 
         operation.OperationValues.Add(newOperationValue);
 
-        var operationProcessed = new PublishMessageRequest()
+        var operationProcessed = new PublishMessageToDeviceRequest()
         {
             DataSourceReferenceId = operation.DataSourceReferenceId,
             Payload = preparingResult.Data.ToString()!,
         };
         // Send message to device
-        var published = await requestClient.GetResponse<PublishMessageResponse>(operationProcessed, cancellationToken);
+        var published = await requestClient.GetResponse<PublishMessageToDeviceResponse>(operationProcessed, cancellationToken);
 
         if (published.Message.IsFailure)
             return Result.Failure([PutOperationValueErrors.FailedToPublishMessage, published.Message.Error]);
         
         // Update other users values
-        await bus.Publish(new MessageProcessedByOperationEvent
+        await bus.Publish(new MessageOperationProcessedEvent
         {
             OperationId = operation.Id,
             HomeId = operation.Device.HomeReferenceId,

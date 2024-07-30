@@ -6,8 +6,8 @@ public static class BrokerProtocolVersionExtensions
 {
     public static bool IsValidForNetClient(this BrokerProtocolVersion version) => version switch
     {
-        BrokerProtocolVersion.MqttV310 |
-        BrokerProtocolVersion.MqttV311 |
+        BrokerProtocolVersion.MqttV310 or
+        BrokerProtocolVersion.MqttV311 or
         BrokerProtocolVersion.MqttV5 => true,
         _ => false,
     };

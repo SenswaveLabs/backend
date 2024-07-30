@@ -1,17 +1,16 @@
 using MassTransit;
-using Microsoft.Extensions.Logging;
+using Senswave.Abstractions.Messaging;
 using Senswave.DataSources.Domain.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Repositories;
-using Senswave.DataSources.Domain.Connection.Services;
+using Senswave.Integration.DataSource.BrokerConnection.Notifications;
 using Senswave.Integration.DataSource.CreateSubscription;
 using Senswave.Integration.Shared;
 using Senswave.Shared.Resulting;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Consumers;
 
-public class CreateSubscriptionConsumer(
-    IBrokerRepository brokerRepository,
-    IConnectionClientService connectionService)
+public class CreateSubscriptionConsumer(IBrokerRepository brokerRepository,
+    IMessageBus messageBus)
     : IConsumer<CreateSubscriptionRequest>
 {
 
@@ -58,12 +57,13 @@ public class CreateSubscriptionConsumer(
         broker.Subscribtions.Add(subscription);
         await brokerRepository.UpdateBrokerAndSave(broker, context.CancellationToken);
 
-        var remoteConnection = connectionService.GetConnection(broker.Id);
-
-        if (remoteConnection.IsSuccess)
+        var message = new SubscribeNotification
         {
-            await remoteConnection.Data.Subscribe(subscription.Id, subscription.Topic);
-        }
+            BrokerId = context.Message.BrokerId,
+            Topic = context.Message.Topic
+        };
+
+        await messageBus.Publish(message);
 
         await context.RespondAsync(SubscribtionExists(subscription.Id));
     }

@@ -9,9 +9,7 @@ public sealed class PublishMessageBus(IPublishEndpoint publishEndpoint, ILogger<
     {
         try
         {
-            logger.LogInformation("Event Type: {@RequestName}, Time: {@DateTimeUtc}, Message reported to message bus.", 
-                typeof(T).Name,
-                DateTime.UtcNow);
+            logger.LogInformation("Event Type: {@RequestName}, Message reported to message bus.", typeof(T).Name);
 
             await publishEndpoint.Publish(data, cancellationToken);
         }

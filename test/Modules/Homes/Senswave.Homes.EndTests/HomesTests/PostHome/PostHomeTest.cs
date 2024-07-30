@@ -1,7 +1,6 @@
 using System.Net;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 using Senswave.TestInfrastructure.TestFixtures.Models;
 
 namespace Senswave.Homes.EndTests.HomesTests.PostHome;
@@ -13,7 +12,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         var request = new PostHomeRequest()
             .Serialize();
@@ -29,7 +28,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task IsValidationWorking()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         
         var request1 = new PostHomeRequest
         {
@@ -71,7 +70,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task AuthenticatedUserAddHome()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PostHomeRequest
         {
             Name = "Testowy Domek",
@@ -97,7 +96,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task HomeNameAlreadyUserd()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PostHomeRequest
         {
             Name = "Testowy Domek",

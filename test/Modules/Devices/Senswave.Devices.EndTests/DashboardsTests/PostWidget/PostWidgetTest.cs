@@ -1,6 +1,5 @@
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 using Senswave.TestInfrastructure.TestFixtures.Models;
 
 namespace Senswave.Devices.EndTests.DashboardsTests.PostWidget;
@@ -12,7 +11,7 @@ public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         var request = new PostWidgetRequest().Serialize();
 
         // Act
@@ -26,7 +25,7 @@ public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
     public async Task UserCanNotPostWidgetToNotHisDashboard()
     {
         // Arrange
-        var malicious = Factory.CreateClient();
+        var malicious = CreateClient();
         await AuthorizeClientAsUser(malicious);
 
         var broker = await PostBroker();
@@ -49,7 +48,7 @@ public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
     public async Task UserCanNotPostWidgetWithNotHisOperation()
     {
         // Arrange
-        var malicious = Factory.CreateClient();
+        var malicious = CreateClient();
 
         var broker = await PostBroker();
         var homeId = await PostHome();
@@ -71,7 +70,7 @@ public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
     public async Task UserCanCreateWidget()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         var broker = await PostBroker();
         var homeId = await PostHome();
@@ -93,7 +92,7 @@ public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
     public async Task ValidationWorking()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         var broker = await PostBroker();
         var homeId = await PostHome();
@@ -132,7 +131,7 @@ public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
     public async Task OnlyOneWidgetWithTheSameName()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         var broker = await PostBroker();
         var homeId = await PostHome();
@@ -157,7 +156,7 @@ public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
     public async Task OperationAndDashboardMustHaveTheSameDevice()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         var broker = await PostBroker();
         var homeId = await PostHome();

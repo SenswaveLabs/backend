@@ -39,7 +39,8 @@ public class PostBrokerConnectionHandler(IBrokerRepository repository,
             },
 
             CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow
+            UpdatedAtUtc = DateTime.UtcNow,
+            Connection = new()
         };
 
         await repository.AddBrokerAndSave(broker, cancellationToken);

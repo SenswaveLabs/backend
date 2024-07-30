@@ -1,6 +1,5 @@
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 
 namespace Senswave.Devices.EndTests.OperationsTests.PatchOperation;
 
@@ -11,7 +10,7 @@ public class PatchOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var user = Factory.CreateClient();
+        var user = CreateClient();
 
         var guids = await BaseGuids();
         var request = CreateRequest(guids["device"]);
@@ -28,7 +27,7 @@ public class PatchOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task UserCanPatchOperation()
     {
         // Arrange
-        var user = Factory.CreateClient();
+        var user = CreateClient();
         await AuthorizeClientAsUser(user);
 
         var guids = await BaseGuids();
@@ -45,7 +44,7 @@ public class PatchOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task ValidationWorking()
     {
         // Arrange
-        var user = Factory.CreateClient();
+        var user = CreateClient();
         await AuthorizeClientAsUser(user);
 
         var guids = await BaseGuids();
@@ -75,7 +74,7 @@ public class PatchOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task CanNotChangeToDeviceFromAnotherHome()
     {
         // Arrange
-        var user = Factory.CreateClient();
+        var user = CreateClient();
         await AuthorizeClientAsUser(user);
 
         var guids = await BaseGuids();
@@ -98,7 +97,7 @@ public class PatchOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task CanNotPatchNoExistsingOperation()
     {
         // Arrange
-        var user = Factory.CreateClient();
+        var user = CreateClient();
         await AuthorizeClientAsUser(user);
 
         var guids = await BaseGuids();

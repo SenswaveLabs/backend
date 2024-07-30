@@ -20,7 +20,7 @@ public class StopClientConsumer(IClientService clientService) : IConsumer<StopCl
     {
         var model = context.Message;
 
-        var result = clientService.StopConnection(context.Message.BrokerId);
+        var result = clientService.StopClient(context.Message.BrokerId);
 
         var response = result.IsSuccess ? Success() : Failure(result.Errors);
 

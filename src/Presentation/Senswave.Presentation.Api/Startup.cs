@@ -20,6 +20,9 @@ public class Startup
         _modules = ModuleLoader.LoadModules(_assemblies);
         _configuration = configuration;
         _environment = environment;
+
+        if (_modules.Count == 0)
+            throw new InvalidDataException("Failed to load modules");
     }
 
     public void ConfigureServices(IServiceCollection services)
@@ -39,7 +42,6 @@ public class Startup
 
     public void Configure(IApplicationBuilder app, ILogger<Startup> logger)
     {
-
         logger.LogInformation("Modules: {modules}", string.Join(", ", _modules.Select(x => x.Name)));
         app.UseInfrastructure();
 
@@ -49,9 +51,6 @@ public class Startup
         {
             module.Use(app);
         }
-
-        _assemblies.Clear();
-        _modules.Clear();
 
         app.UseEndpoints(endpoints =>
         {

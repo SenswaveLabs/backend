@@ -1,12 +1,12 @@
 using MassTransit;
 using Senswave.DataSources.Domain.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Repositories;
-using Senswave.DataSources.Domain.Brokers.ValueObjects;
 using Senswave.Integration.DataSource.ChangeTopic;
 using Senswave.Integration.Shared;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Consumers;
 
+//TODO: Fix
 public class ChangeTopicConsumer(ISubscribtionRepository repository): IConsumer<ChangeTopicRequest>
 {
     public async Task Consume(ConsumeContext<ChangeTopicRequest> context)

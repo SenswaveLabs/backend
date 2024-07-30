@@ -1,11 +1,9 @@
-﻿using Senswave.DataSources.EndTests.BrokerTests.GetBrokers;
-using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
+﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Net;
 using System.Text.Json;
 using Xunit;
 
-namespace Senswave.DataSources.EndTests.BrokerTests.NewFolder;
+namespace Senswave.DataSources.EndTests.BrokerTests.GetBrokers;
 
 [Collection("Base E2E Tests Collection")]
 public class GetBrokers(BaseTestEnvironment factory) : BaseFeatureTest(factory)
@@ -14,7 +12,7 @@ public class GetBrokers(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         // Act
         var response = await client.GetAsync(_baseBrokersPath);
@@ -27,7 +25,7 @@ public class GetBrokers(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task GetBroker()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
         await PostBroker();
 
         // Act
@@ -39,14 +37,14 @@ public class GetBrokers(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(responseContent);
-        Assert.True(brokerConnections.Items.Count() > 0);
+        Assert.True(brokerConnections.Items.Any());
     }
 
     [Fact]
     public async Task FailsToGetSecondPage()
     {
         // Arrange
-        var client = Factory.CreateClient();
+        var client = CreateClient();
 
         // Act
         await AuthorizeClientAsUser(client);

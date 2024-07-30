@@ -1,6 +1,5 @@
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures;
 
 namespace Senswave.Devices.EndTests.DashboardsTests.PatchWidget;
 
@@ -12,7 +11,7 @@ public class PatchWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var user = Factory.CreateClient();
+        var user = CreateClient();
 
         var entitiesMap = await BaseArrange();
 
@@ -29,7 +28,7 @@ public class PatchWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     public async Task UserCanPatchWidget()
     {
         // Arrange
-        var user = Factory.CreateClient();
+        var user = CreateClient();
         await AuthorizeClientAsUser(user);
 
         var entitiesMap = await BaseArrange();
@@ -47,7 +46,7 @@ public class PatchWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     public async Task ValidationWorking()
     {
         // Arrange
-        var user = Factory.CreateClient();
+        var user = CreateClient();
         await AuthorizeClientAsUser(user);
 
         var entitiesMap = await BaseArrange();
@@ -76,7 +75,7 @@ public class PatchWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     public async Task DashboardAndOperationShouldHaveTheSameDevice()
     {
         // Arrange
-        var user = Factory.CreateClient();
+        var user = CreateClient();
         await AuthorizeClientAsUser(user);
 
         var entitiesMap = await BaseArrange();
@@ -95,7 +94,7 @@ public class PatchWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     public async Task NewWidgetCollideWithOthers()
     {
         // Arrange
-        var user = Factory.CreateClient();
+        var user = CreateClient();
         await AuthorizeClientAsUser(user);
 
         var entitiesMap = await BaseArrange();
