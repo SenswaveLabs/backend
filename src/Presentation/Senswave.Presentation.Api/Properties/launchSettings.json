@@ -8,7 +8,10 @@
         "ASPNETCORE_ENVIRONMENT": "Development",
         "Smtp__Enabled": "false",
         "PostgreSql__ErrorDetail": "true",
-        "Seed__Enabled": "true"
+        "Seed__Enabled": "true",
+        "Serilog__MinimumLevel__Default": "Verbose",
+        "Serilog__Override__Microsoft": "Verbose",
+        "Serilog__Override__System": "Verbose"
       },
       "dotnetRunMessages": true,
       "applicationUrl": "http://localhost:8080;https://localhost:8081"

@@ -7,6 +7,6 @@ public class Log : AuditableEntity
 {
     public Session Session { get; set; }
 
-    public LogType Type { get; set; } = LogType.Information;
+    public ClientEventType Type { get; set; } = ClientEventType.Information;
     public string Data { get; set; } = string.Empty;
 }

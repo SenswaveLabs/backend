@@ -5,4 +5,5 @@ public class BrokerOptions
     public const string SectionName = "Modules:DataSource:Brokers";
 
     public bool IsCluster { get; set; } = false;
+    public ClientOptions Client { get; set; } = new();
 }

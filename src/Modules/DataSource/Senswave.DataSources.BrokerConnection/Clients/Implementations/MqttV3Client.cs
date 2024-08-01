@@ -1,19 +1,30 @@
 ﻿using Microsoft.Extensions.Logging;
-using MQTTnet;
 using MQTTnet.Client;
 using Senswave.Abstractions.Messaging;
+using Senswave.DataSources.Domain.Brokers.Options;
 
 namespace Senswave.DataSources.BrokerConnection.Clients.Implementations;
 
-public class MqttV3Client(Guid brokerId, Guid sessionId, MqttFactory factory, MqttClientOptionsBuilder optionsBuilder, IMessageBus messageBus, ILogger<BaseClient> logger, IList<string> subscribtions)
-    : ThreadSaveClient(brokerId, sessionId, factory, optionsBuilder, messageBus, logger, subscribtions)
+public class MqttV3Client(
+        Guid brokerId,
+        Guid sessionId,
+        IList<string> subscribtions,
+        IMqttClient client,
+        MqttClientOptionsBuilder optionsBuilder,
+        IMessageBus messageBus,
+        ILogger<BaseClient> logger,
+        ClientOptions options)
+    : BaseClient(brokerId, sessionId, subscribtions, client, optionsBuilder, messageBus, logger, options)
 {
     protected override async Task OnReceived(MqttApplicationMessageReceivedEventArgs args)
     {
         var payloadLength = args.ApplicationMessage.PayloadSegment.Count;
 
-        if (payloadLength > 1024 * 4)
+        if (payloadLength > _options.MaximalSizeOfMessageInBytes)
+        {
+            _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Message is too long ignoring message.");
             return;
+        }
 
         await base.OnReceived(args);
     }

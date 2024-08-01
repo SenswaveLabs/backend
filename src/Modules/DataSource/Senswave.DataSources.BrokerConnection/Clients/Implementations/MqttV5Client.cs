@@ -1,10 +1,20 @@
 ﻿using Microsoft.Extensions.Logging;
-using MQTTnet;
+using Microsoft.Extensions.Options;
 using MQTTnet.Client;
 using Senswave.Abstractions.Messaging;
+using Senswave.DataSources.Domain.Brokers.Options;
 
 namespace Senswave.DataSources.BrokerConnection.Clients.Implementations;
 
-public class MqttV5Client(Guid brokerId, Guid sessionId, MqttFactory factory, MqttClientOptionsBuilder optionsBuilder, IMessageBus messageBus, ILogger<BaseClient> logger, IList<string> subscribtions) : ThreadSaveClient(brokerId, sessionId, factory, optionsBuilder, messageBus, logger, subscribtions)
+public class MqttV5Client(
+        Guid brokerId,
+        Guid sessionId,
+        IList<string> subscribtions,
+        IMqttClient client,
+        MqttClientOptionsBuilder optionsBuilder,
+        IMessageBus messageBus,
+        ILogger<BaseClient> logger,
+        ClientOptions options)
+    : BaseClient(brokerId, sessionId, subscribtions, client, optionsBuilder, messageBus, logger, options)
 {
 }
