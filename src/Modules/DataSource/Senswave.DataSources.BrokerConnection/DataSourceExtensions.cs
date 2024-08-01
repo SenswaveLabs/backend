@@ -29,8 +29,9 @@ public static class DataSourceExtensions
         services.RegisterConsumer<UnsubscribeConsumer>();
         services.RegisterConsumer<ClientExistsConsumer>();
 
-        services.AddSingleton<MqttFactory>();
+        services.AddTransient<MqttFactory>();
         services.AddTransient<ClientFactory>();
+
         services.AddSingleton<IClientService, ClientService>();
 
         return services;

@@ -15,4 +15,5 @@ public class PatchBrokerCommand : ICommand
     public string ClientName { get; set; } = string.Empty;
     public int Port { get; set; }
     public BrokerProtocolVersion ProtocolVersion { get; set; } = BrokerProtocolVersion.Empty;
+    public bool? UseTls { get; set; }
 }

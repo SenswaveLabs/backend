@@ -24,9 +24,6 @@ public class Program
         var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
         await databaseContextInitializer.Initialize(CancellationToken.None);
 
-        //Seed databases
-        await SeedDatabase(scope);
-
         await app.RunAsync();
     }
 
@@ -44,17 +41,6 @@ public class Program
                 var endpoint = $"{controllerActionDescriptor.ControllerName}/{controllerActionDescriptor.ActionName}";
                 logger.LogInformation("Endpoint: {endpoint}", endpoint);
             }
-        }
-    }
-
-    private static async Task SeedDatabase(IServiceScope scope)
-    {
-        var seeds = scope.ServiceProvider
-            .GetServices<IDatabaseSeed>();
-
-        foreach (var seed in seeds)
-        {
-            await seed.Seed();
         }
     }
 }

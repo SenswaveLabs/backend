@@ -14,4 +14,6 @@ public class PostBrokerRequest
     public int Port { get; set; }
     [JsonPropertyName("protocolVersion")]
     public string ProtocolVersion { get; set; } = string.Empty;
+    [JsonPropertyName("useTls")]
+    public bool UseTls { get; set; } = false;
 }

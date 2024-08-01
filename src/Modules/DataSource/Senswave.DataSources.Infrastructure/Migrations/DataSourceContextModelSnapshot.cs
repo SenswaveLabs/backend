@@ -178,6 +178,9 @@ namespace Senswave.DataSources.Infrastructure.Migrations
                                 .IsRequired()
                                 .HasColumnType("text");
 
+                            b1.Property<bool>("UseTls")
+                                .HasColumnType("boolean");
+
                             b1.HasKey("BrokerId");
 
                             b1.ToTable("BrokerInfo", "DataSources");

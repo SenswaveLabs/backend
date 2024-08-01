@@ -8,7 +8,7 @@ public static class DataSourceExtensions
 {
     public static IServiceCollection AddDataSourcesDomain(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddOptions<BrokerOptions>(BrokerOptions.SectionName);
+        services.Configure<BrokerOptions>(configuration.GetSection(BrokerOptions.SectionName));
 
         return services;
     }

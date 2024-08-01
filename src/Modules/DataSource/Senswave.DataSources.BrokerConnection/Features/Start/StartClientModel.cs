@@ -11,6 +11,7 @@ public class StartClientModel
     public int Port { get; set; }
     public string ClientName { get; set; } = string.Empty;
     public BrokerProtocolVersion ProtocolVersion { get; set; }
+    public bool UseTls { get; set; }
 
     public string Username { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;

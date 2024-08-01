@@ -73,6 +73,7 @@ internal sealed class StartClientHandler(
         ClientName = broker.BrokerInfo.ClientName,
         Port = broker.BrokerInfo.Port,
         Protocol = broker.BrokerInfo.ProtocolVersion.FromProtocol(),
+        UseTls = broker.BrokerInfo.UseTls,
 
         Subscribtions = broker.Subscribtions.Select(x => x.Topic).ToList(),
 

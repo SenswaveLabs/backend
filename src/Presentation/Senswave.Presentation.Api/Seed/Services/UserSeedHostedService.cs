@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using MassTransit;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Senswave.Api.Seed.Configuration;
+using Senswave.DataSources.BrokerConnection.Clients;
 using Senswave.DataSources.BrokerConnection.Features.Start;
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.DataSources.Domain.Brokers.Entities;
@@ -21,30 +23,53 @@ using Senswave.Homes.Infrastructure;
 using Senswave.Users.Domain.Entity;
 using System.Text.Json;
 
-namespace Senswave.Api.Seed.Services.Implementations;
+namespace Senswave.Api.Seed.Services;
 
-public class UserSeed(
-    IOptions<SeedConfiguration> configuration,
-    IClientService clientService,
-    UserManager<User> userManager,
-    DataSourceContext dataSourceContext,
-    HomeContext homeContext,
-    DevicesContext deviceContext,
-    ILogger<UserSeed> logger) : IDatabaseSeed
+public class UserSeedHostedService : BackgroundService, IDisposable
 {
-    protected readonly SeedConfiguration seedConfiguration = configuration.Value;
-    protected readonly SeedUserConfiguration seedUser = configuration.Value.User;
+    protected readonly SeedConfiguration seedConfiguration;
+    protected readonly SeedUserConfiguration seedUser;
 
-    protected readonly UserManager<User> _userManager = userManager;
-    protected readonly ILogger<UserSeed> _logger = logger;
+    protected readonly ILogger<UserSeedHostedService> _logger;
+    protected readonly IBusControl _busControl;
+    protected readonly IServiceScope _scope;
 
-    public async Task Seed()
+    protected readonly IClientService _clientService;
+    protected readonly DataSourceContext _dataSourceContext;
+    protected readonly HomeContext _homeContext;
+    protected readonly DevicesContext _deviceContext; 
+    protected readonly UserManager<User> _userManager;
+
+    public UserSeedHostedService(
+        IOptions<SeedConfiguration> configuration, 
+        IBusControl busControl,
+        IServiceScopeFactory scopeFactory,
+        ILogger<UserSeedHostedService> logger)
+    {
+        seedConfiguration = configuration.Value;
+        seedUser = configuration.Value.User;
+
+        _logger = logger;
+        _busControl = busControl;
+
+        _scope = scopeFactory.CreateScope();
+
+        _clientService = _scope.ServiceProvider.GetRequiredService<IClientService>();
+        _dataSourceContext = _scope.ServiceProvider.GetRequiredService<DataSourceContext>();
+        _homeContext = _scope.ServiceProvider.GetRequiredService<HomeContext>();
+        _deviceContext = _scope.ServiceProvider.GetRequiredService<DevicesContext>(); 
+        _userManager = _scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+    }
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         if (!seedConfiguration.Enabled)
         {
             _logger.LogInformation("Seeding is disabled. Skipping user initialization...");
             return;
         }
+
+        await WaitForBus();
 
         var existingUser = await _userManager.FindByEmailAsync(seedUser.Email);
 
@@ -84,12 +109,25 @@ public class UserSeed(
         await StartBroker(user.Id);
     }
 
+    protected async Task WaitForBus()
+    {
+        while (true)
+        {
+            var health = _busControl.CheckHealth();
+
+            if (health.Status == BusHealthStatus.Healthy)
+                return;
+
+            await Task.Delay(100);
+        }
+    }
+
     #region Base Entities
     protected async Task StartBroker(Guid userId)
     {
         _logger.LogInformation("Starting connection for user {user}.", seedUser.Email);
 
-        var broker = await dataSourceContext.Brokers
+        var broker = await _dataSourceContext.Brokers
             .Include(x => x.Subscribtions)
             .FirstOrDefaultAsync(x => x.OwnerId == userId && x.BrokerInfo.Url == seedUser.Broker.Url);
 
@@ -100,7 +138,7 @@ public class UserSeed(
             UpdatedAtUtc = DateTime.UtcNow,
         };
 
-        await dataSourceContext.Sessions.AddAsync(newSession);
+        await _dataSourceContext.Sessions.AddAsync(newSession);
 
         var model = new StartClientModel
         {
@@ -111,6 +149,7 @@ public class UserSeed(
             ClientName = broker.BrokerInfo.ClientName,
             ProtocolVersion = broker.BrokerInfo.ProtocolVersion,
             Port = broker.BrokerInfo.Port,
+            UseTls = broker.BrokerInfo.UseTls,
 
             Subscribtions = broker.Subscribtions.Select(x => x.Topic).ToList(),
 
@@ -118,7 +157,7 @@ public class UserSeed(
             Password = seedUser.Broker.Password
         };
 
-        var status = await clientService.StartClient(model, CancellationToken.None);
+        var status = await _clientService.StartClient(model, CancellationToken.None);
 
         _logger.LogInformation("Connection started for user {user}.", seedUser.Email);
     }
@@ -130,8 +169,8 @@ public class UserSeed(
             Name = name,
         };
 
-        await homeContext.Rooms.AddAsync(room);
-        await homeContext.SaveChangesAsync();
+        await _homeContext.Rooms.AddAsync(room);
+        await _homeContext.SaveChangesAsync();
 
         _logger.LogInformation("Room {room} created for user {user}.", name, seedUser.Email);
 
@@ -175,13 +214,14 @@ public class UserSeed(
                 Port = seedUser.Broker.Port,
                 ClientName = Guid.NewGuid().ToString(),
                 ProtocolVersion = DataSources.Domain.Brokers.Enums.BrokerProtocolVersion.MqttV5,
+                UseTls = true,
             },
             Connection = new()
         };
 
-        await dataSourceContext.Brokers.AddAsync(broker);
+        await _dataSourceContext.Brokers.AddAsync(broker);
 
-        await dataSourceContext.SaveChangesAsync();
+        await _dataSourceContext.SaveChangesAsync();
 
         _logger.LogInformation("Broker created for user {user}.", seedUser.Email);
 
@@ -209,8 +249,8 @@ public class UserSeed(
             UpdatedAtUtc = DateTime.UtcNow,
         };
 
-        await homeContext.Homes.AddAsync(home);
-        await homeContext.SaveChangesAsync();
+        await _homeContext.Homes.AddAsync(home);
+        await _homeContext.SaveChangesAsync();
 
         _logger.LogInformation("Home created for user {user}.", seedUser.Email);
 
@@ -232,8 +272,8 @@ public class UserSeed(
             UpdatedAtUtc = DateTime.UtcNow,
         };
 
-        await deviceContext.Devices.AddAsync(device);
-        await deviceContext.SaveChangesAsync();
+        await _deviceContext.Devices.AddAsync(device);
+        await _deviceContext.SaveChangesAsync();
 
         _logger.LogInformation("Device: {device} created for user {user}.", name, seedUser.Email);
 
@@ -260,10 +300,10 @@ public class UserSeed(
             UpdatedAtUtc = DateTime.UtcNow,
         };
 
-        await deviceContext.Dashboards.AddAsync(dashboard);
-        await deviceContext.SaveChangesAsync();
+        await _deviceContext.Dashboards.AddAsync(dashboard);
+        await _deviceContext.SaveChangesAsync();
 
-        _logger.LogInformation("Dashboard created for user {user}.", seedUser.Email);   
+        _logger.LogInformation("Dashboard created for user {user}.", seedUser.Email);
 
         return dashboard;
     }
@@ -277,8 +317,8 @@ public class UserSeed(
             UpdatedAtUtc = DateTime.UtcNow,
         };
 
-        await dataSourceContext.Subscribtions.AddAsync(subscribtion);
-        await dataSourceContext.SaveChangesAsync();
+        await _dataSourceContext.Subscribtions.AddAsync(subscribtion);
+        await _dataSourceContext.SaveChangesAsync();
 
         _logger.LogInformation("Subscribtion: {topic} created for user {user}.", topic, seedUser.Email);
 
@@ -302,8 +342,8 @@ public class UserSeed(
             UpdatedAtUtc = DateTime.UtcNow,
         };
 
-        await deviceContext.Operations.AddAsync(operation);
-        await deviceContext.SaveChangesAsync();
+        await _deviceContext.Operations.AddAsync(operation);
+        await _deviceContext.SaveChangesAsync();
 
         _logger.LogInformation("Operation: {operation} created for user {user}.", operation.Name, seedUser.Email);
 
@@ -328,8 +368,8 @@ public class UserSeed(
             OperationType.IntegerValue);
 
         //device.StateOperation = stateOperation;
-        deviceContext.Devices.Update(device);
-        await deviceContext.SaveChangesAsync();
+        _deviceContext.Devices.Update(device);
+        await _deviceContext.SaveChangesAsync();
 
         var switchStateWidget = new Widget
         {
@@ -356,8 +396,8 @@ public class UserSeed(
             UpdatedAtUtc = DateTime.UtcNow,
         };
 
-        await deviceContext.Widgets.AddAsync(switchStateWidget);
-        await deviceContext.SaveChangesAsync();
+        await _deviceContext.Widgets.AddAsync(switchStateWidget);
+        await _deviceContext.SaveChangesAsync();
 
         await AddPicoLampModes(broker, dashboard);
         await AddPicoLampBrightnes(broker, dashboard);
@@ -435,8 +475,8 @@ public class UserSeed(
             UpdatedAtUtc = DateTime.UtcNow,
         };
 
-        await deviceContext.Widgets.AddAsync(switchStateWidget);
-        await deviceContext.SaveChangesAsync();
+        await _deviceContext.Widgets.AddAsync(switchStateWidget);
+        await _deviceContext.SaveChangesAsync();
     }
     private async Task AddPicoLampBrightnes(Broker broker, Dashboard dashboard)
     {
@@ -523,8 +563,8 @@ public class UserSeed(
             }
         };
 
-        await deviceContext.Widgets.AddRangeAsync(widgets);
-        await deviceContext.SaveChangesAsync();
+        await _deviceContext.Widgets.AddRangeAsync(widgets);
+        await _deviceContext.SaveChangesAsync();
     }
 
     #endregion
@@ -540,7 +580,7 @@ public class UserSeed(
         await AddPlantMonitorHumidity(broker, dashboard, device);
         await AddPlantMonitorInsolation(broker, dashboard, device);
 
-        await deviceContext.SaveChangesAsync();
+        await _deviceContext.SaveChangesAsync();
 
         _logger.LogInformation("Device: Pico Lamp created for user {user}.", seedUser.Email);
     }
@@ -580,8 +620,8 @@ public class UserSeed(
             }
         };
 
-        await deviceContext.Widgets.AddRangeAsync(widgets);
-        await deviceContext.SaveChangesAsync();
+        await _deviceContext.Widgets.AddRangeAsync(widgets);
+        await _deviceContext.SaveChangesAsync();
     }
     private async Task AddPlantMonitorHumidity(Broker broker, Dashboard dashboard, Device device)
     {
@@ -619,15 +659,15 @@ public class UserSeed(
             }
         };
 
-        await deviceContext.Widgets.AddRangeAsync(widgets);
-        await deviceContext.SaveChangesAsync();
+        await _deviceContext.Widgets.AddRangeAsync(widgets);
+        await _deviceContext.SaveChangesAsync();
     }
     private async Task AddPlantMonitorDHT(Broker broker, Dashboard dashboard, Device device)
     {
-        var dhtAvabilityOperation = await CreateOperationWithSubscribtion(device, 
+        var dhtAvabilityOperation = await CreateOperationWithSubscribtion(device,
             broker,
             "plantMonitor/air/dht11/1/availability",
-            "{\"jsonFieldName\": [\"value\"], \"isJson\": true}", 
+            "{\"jsonFieldName\": [\"value\"], \"isJson\": true}",
             OperationType.TextValue);
 
         var dhtHumidityOperation = await CreateOperationWithSubscribtion(device,
@@ -640,7 +680,7 @@ public class UserSeed(
             broker,
             "plantMonitor/air/dht11/1/temperature",
             "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"numericTypeCheck\": true}",
-            OperationType.NumberValue); 
+            OperationType.NumberValue);
 
         var dhtTemperatureUnitOperation = await CreateOperationWithSubscribtion(device,
             broker,
@@ -749,8 +789,19 @@ public class UserSeed(
             },
         };
 
-        await deviceContext.Widgets.AddRangeAsync(widgets);
-        await deviceContext.SaveChangesAsync();
+        await _deviceContext.Widgets.AddRangeAsync(widgets);
+        await _deviceContext.SaveChangesAsync();
+    }
+
+    #endregion
+
+    #region IDisposable
+
+    public override void Dispose()
+    {
+        base.Dispose();
+        _scope.Dispose();
+        GC.SuppressFinalize(this);
     }
 
     #endregion

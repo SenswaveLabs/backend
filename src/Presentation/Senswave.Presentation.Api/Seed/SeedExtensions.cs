@@ -1,6 +1,5 @@
 ﻿using Senswave.Api.Seed.Configuration;
 using Senswave.Api.Seed.Services;
-using Senswave.Api.Seed.Services.Implementations;
 
 namespace Senswave.Api.Seed;
 
@@ -10,8 +9,8 @@ public static class SeedExtensions
     {
         services.Configure<SeedConfiguration>(configuration.GetSection(SeedConfiguration.SectionName));
 
-        services.AddScoped<IDatabaseSeed, UserSeed>();
-        services.AddScoped<IDatabaseSeed, AdminSeed>();
+        services.AddHostedService<UserSeedHostedService>();
+        services.AddHostedService<AdminSeedHostedService>();
 
         return services;
     }

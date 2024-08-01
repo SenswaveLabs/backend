@@ -12,4 +12,5 @@ public record PostBrokerDto
     public string ClientName { get; set; } = string.Empty;
     public int Port { get; set; }
     public string ProtocolVersion { get; set; } = string.Empty;
+    public bool UseTls { get; set; }
 }

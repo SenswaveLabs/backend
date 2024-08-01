@@ -9,4 +9,5 @@ public class BrokerInfo : ValueObject
     public string ClientName { get; set; } = string.Empty;
     public BrokerProtocolVersion ProtocolVersion { get; set; } = BrokerProtocolVersion.MqttV5;
     public int Port { get; set; }
+    public bool UseTls { get; set; }
 }

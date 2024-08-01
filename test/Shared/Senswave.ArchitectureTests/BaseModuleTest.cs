@@ -1,5 +1,5 @@
 ﻿using Senswave.Abstractions.Commands;
-using Senswave.Api.Seed.Services;
+using Senswave.Api.Seed;
 using Senswave.Infrastructure;
 using Senswave.Integration.DataTransfer.MessageReceivedFromDevice;
 using Senswave.Shared.Resulting;
@@ -10,7 +10,7 @@ namespace Senswave.ArchitectureTests;
 public abstract class BaseModuleTest
 {
     protected Assembly Infrastructure = typeof(InfrastructureModule).Assembly;
-    protected Assembly Presentation = typeof(IDatabaseSeed).Assembly;
+    protected Assembly Presentation = typeof(SeedExtensions).Assembly;
 
     protected static Assembly[] SharedAssemblies =>
         [

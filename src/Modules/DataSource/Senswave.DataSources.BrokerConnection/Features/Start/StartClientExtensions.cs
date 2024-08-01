@@ -14,6 +14,7 @@ internal static class StartClientExtensions
         ClientName = request.ClientName,
         Port = request.Port,
         ProtocolVersion = request.Protocol.ToProtocol(),
+        UseTls = request.UseTls,
 
         Username = request.Username,
         Password = request.Password,

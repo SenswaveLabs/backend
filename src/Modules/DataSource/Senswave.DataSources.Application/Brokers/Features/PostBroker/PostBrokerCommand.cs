@@ -14,4 +14,5 @@ public class PostBrokerCommand : ICommand<Broker>
     public string ClientName { get; set; } = string.Empty;
     public int Port { get; set; }
     public BrokerProtocolVersion ProtocolVersion { get; set; }
+    public bool UseTls { get; set; }
 }

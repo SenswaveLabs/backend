@@ -11,41 +11,42 @@ namespace Senswave.DataSources.Api.Brokers.Extensions;
 
 public static class BrokerExtensions
 {
-    public static BrokerListItemDto ToListItemDto(this Broker connection) => new()
+    public static BrokerListItemDto ToListItemDto(this Broker broker) => new()
     {
-        Id = connection.Id,
-        Name = connection.Name,
-        Description = connection.Description,
-        CreatedAt = connection.CreatedAtUtc,
-        UpdatedAt = connection.UpdatedAtUtc
+        Id = broker.Id,
+        Name = broker.Name,
+        Description = broker.Description,
+        CreatedAt = broker.CreatedAtUtc,
+        UpdatedAt = broker.UpdatedAtUtc
     };
 
-    public static BrokerDto ToDto(this Broker connection) => new()
+    public static BrokerDto ToDto(this Broker broker) => new()
     {
-        Id = connection.Id,
-        Name = connection.Name,
-        Description = connection.Description,
-        Url = connection.BrokerInfo.Url,
-        ClientName = connection.BrokerInfo.ClientName,
-        Port = connection.BrokerInfo.Port,
-        ProtocolVersion = connection.BrokerInfo.ProtocolVersion.FromProtocol(),
-        CreatedAt = connection.CreatedAtUtc,
-        UpdatedAt = connection.UpdatedAtUtc
+        Id = broker.Id,
+        Name = broker.Name,
+        Description = broker.Description,
+        Url = broker.BrokerInfo.Url,
+        ClientName = broker.BrokerInfo.ClientName,
+        Port = broker.BrokerInfo.Port,
+        ProtocolVersion = broker.BrokerInfo.ProtocolVersion.FromProtocol(),
+        CreatedAt = broker.CreatedAtUtc,
+        UpdatedAt = broker.UpdatedAtUtc
     };
 
-    public static PostBrokerCommand ToCommand(this PostBrokerDto request, Guid userId)
+    public static PostBrokerCommand ToCommand(this PostBrokerDto dto, Guid userId)
     {
-        var version = request.ProtocolVersion.ToProtocol();
+        var version = dto.ProtocolVersion.ToProtocol();
 
         return new()
         {
             UserId = userId,
-            Name = request.Name,
-            Description = request.Description,
-            Url = request.Url,
-            ClientName = request.ClientName,
-            Port = request.Port,
-            ProtocolVersion = version
+            Name = dto.Name,
+            Description = dto.Description,
+            Url = dto.Url,
+            ClientName = dto.ClientName,
+            Port = dto.Port,
+            ProtocolVersion = version,
+            UseTls = dto.UseTls
         };
     }
 
@@ -58,7 +59,8 @@ public static class BrokerExtensions
         Url = dto.Url,
         ClientName = dto.ClientName,
         Port = dto.Port,
-        ProtocolVersion = dto.ProtocolVersion.ToProtocol()
+        ProtocolVersion = dto.ProtocolVersion.ToProtocol(),
+        UseTls = dto.UseTls
     };
 
 }

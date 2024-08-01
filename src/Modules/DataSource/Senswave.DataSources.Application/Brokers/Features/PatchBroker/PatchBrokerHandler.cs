@@ -66,11 +66,13 @@ public class PatchBrokerHandler(IRequestClient<ClientExistsRequest> clientExists
 
         if (request.ProtocolVersion != BrokerProtocolVersion.Empty)
             broker.BrokerInfo.ProtocolVersion = request.ProtocolVersion;
-        
 
         if (request.Port > 0)
             broker.BrokerInfo.Port = request.Port;
-        
+
+        if (request.UseTls is not null)
+            broker.BrokerInfo.UseTls = request.UseTls.Value;
+
         broker.UpdatedAtUtc = DateTime.UtcNow;
 
         await repository.UpdateBrokerAndSave(broker, cancellationToken);

@@ -44,9 +44,7 @@ public class ClientFactory(
             .WithKeepAlivePeriod(TimeSpan.FromSeconds(120))
             .WithoutPacketFragmentation();
 
-        //TODO: Paramterize tls options
-        //TODO: Parametrize keepalive
-        if (data.Server != "127.0.0.1" && data.Server != "localhost")
+        if (data.UseTls)
             mqttOptionsBuilder.WithTlsOptions(new MqttClientTlsOptions { UseTls = true });
 
         var clientOptions = options.Value?.Client ?? new ClientOptions();

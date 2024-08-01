@@ -14,7 +14,6 @@ namespace Senswave.DataSources.BrokerConnection.Clients.Implementations;
 
 // TODO: Bus logs return type
 // TODO: Integration Tests
-// TODO: Parametrize tls usage !Important
 public abstract class BaseClient : IClient
 {
     protected static CancellationToken DefaultCanncellation => new CancellationTokenSource(TimeSpan.FromSeconds(5)).Token;
@@ -26,6 +25,7 @@ public abstract class BaseClient : IClient
     protected static Error FailedToAddSubscribtion => Error.Failure("FailedToAddSubscribtion");
     protected static Error ConnectionIsAlreadyRestarting => Error.Failure("ConnectionIsAlreadyRestarting");
     protected static Error OperationCancelled => Error.Failure("OperationCancelled");
+    protected static Error FailedToReconnect => Error.Failure("FailedToReconnect");
 
     #endregion
 
@@ -86,16 +86,16 @@ public abstract class BaseClient : IClient
 
     public async virtual Task<IResult> Restart(CancellationToken cancellationToken = default)
     {
+        if (_client.IsConnected)
+        {
+            _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cannot restart client when client is already connected.", BrokerId, SessionId);
+            return Result.Failure([AlreadyConnected]);
+        }
+
         var enteredSemaphore = false;
         try
         {
-            if (_client.IsConnected)
-            {
-                _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cannot restart client when client is already connected.", BrokerId, SessionId);
-                return Result.Failure([AlreadyConnected]);
-            }
-
-            var access = await _restartSemaphore.WaitAsync(100);
+            var access = await _restartSemaphore.WaitAsync(100, cancellationToken);
 
             if (!access)
                 return Result.Failure([ConnectionIsAlreadyRestarting]);
@@ -111,6 +111,11 @@ public abstract class BaseClient : IClient
         {
             _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Restart operation was cancelled.", BrokerId, SessionId);
             return Result.Failure([OperationCancelled]);
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "[BrokerId: {brokerId}] [SessionId: {sessionId}] Failed to manually reconnect.", BrokerId, SessionId);
+            return Result.Failure([FailedToReconnect]);
         }
         finally
         {
@@ -380,6 +385,7 @@ public abstract class BaseClient : IClient
 
     protected async Task Reconnect()
     {
+        var enteredSemaphore = false;
         try
         {
             var access = await _restartSemaphore.WaitAsync(100);
@@ -387,6 +393,8 @@ public abstract class BaseClient : IClient
             // If no access return
             if (!access)
                 return;
+
+            enteredSemaphore = true;
 
             //If reconnecting failed return
             if (Remove)
@@ -396,27 +404,28 @@ public abstract class BaseClient : IClient
 
             for (int tries = 1; tries < _options.ReconnectAttempts + 1; tries++)
             {
-                await _client.ReconnectAsync(DefaultCanncellation);
-
-                if (_client.IsConnected)
+                try
                 {
-                    _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Succeeded to reconnect with client.", BrokerId, SessionId);
-                    return;
+                    await _client.ReconnectAsync(DefaultCanncellation);
+                }
+                catch
+                {
+                    _logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] [ {try}/{total} ] Failed to reconnect .", BrokerId, SessionId, tries, _options.ReconnectAttempts);
                 }
 
-                var delay = tries * _options.ReconnectMilisecondSpanBetweenAttempts;
+                if (_client.IsConnected)
+                    return;
+                
+                var delay = _options.ReconnectMilisecondSpanBetweenAttempts * tries;
                 await Task.Delay(delay);
             }
 
             Remove = true;
         }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "[BrokerId: {brokerId}] [SessionId: {sessionId}] Failed to reconnect.", BrokerId, SessionId);
-        }
         finally
         {
-            _restartSemaphore.Release();
+            if (enteredSemaphore)
+                _restartSemaphore.Release();
         }
     }
 

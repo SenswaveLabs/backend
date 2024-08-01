@@ -35,7 +35,8 @@ public class PostBrokerConnectionHandler(IBrokerRepository repository,
                 Url = request.Url,
                 ClientName = request.ClientName,
                 Port = request.Port,
-                ProtocolVersion = request.ProtocolVersion
+                ProtocolVersion = request.ProtocolVersion,
+                UseTls = request.UseTls,
             },
 
             CreatedAtUtc = DateTime.UtcNow,

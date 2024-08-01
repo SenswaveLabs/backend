@@ -8,6 +8,5 @@ public class ClientOptions
     public int MaximalSizeOfMessageInBytes { get; set; } = 4096;
 
     public int ReconnectAttempts { get; set; } = 5;
-    public int ReconnectSpanFactor { get; set; } = 2;
     public int ReconnectMilisecondSpanBetweenAttempts { get; set; } = 10000;
 }

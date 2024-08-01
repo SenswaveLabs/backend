@@ -1,33 +1,28 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using MassTransit;
 using Microsoft.Extensions.Options;
 using Senswave.Api.Seed.Configuration;
-using Senswave.DataSources.BrokerConnection.Services;
-using Senswave.DataSources.Infrastructure;
-using Senswave.Devices.Infrastructure;
-using Senswave.Homes.Infrastructure;
-using Senswave.Users.Domain.Entity;
 
-namespace Senswave.Api.Seed.Services.Implementations;
+namespace Senswave.Api.Seed.Services;
 
-public class AdminSeed(IOptions<SeedConfiguration> configuration,
-    IClientService clientService,
-    UserManager<User> userManager, 
-    DataSourceContext dataSourceContext, 
-    HomeContext homeContext,
-    DevicesContext deviceContext, 
-    ILogger<UserSeed> logger) 
-    : UserSeed(configuration, clientService, userManager, dataSourceContext, homeContext, deviceContext, logger), IDatabaseSeed
+public class AdminSeedHostedService(
+        IOptions<SeedConfiguration> configuration,
+        IBusControl busControl,
+        IServiceScopeFactory scopeFactory,
+        ILogger<UserSeedHostedService> logger)
+    : UserSeedHostedService(configuration, busControl, scopeFactory, logger)
 {
     protected new readonly SeedConfiguration seedConfiguration = configuration.Value;
     protected new readonly SeedUserConfiguration seedUser = configuration.Value.Admin;
 
-    public new async Task Seed()
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         if (!seedConfiguration.Enabled)
         {
             _logger.LogInformation("Seeding is disabled. Skipping admin initialization...");
             return;
         }
+
+        await WaitForBus();
 
         var existingUser = await _userManager.FindByEmailAsync(seedUser.Email);
 
