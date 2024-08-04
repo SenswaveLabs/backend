@@ -2,10 +2,15 @@
 
 public enum ClientEventType
 {
+    Empty = -1,
+
     Connected = 0,
     Disconnected = 1,
+    Reconnecting = 2,
+    FinishedByUser = 3,
 
-    Information = 10,
-    Warning = 11,
-    Error = 12,
+    MessageReceived = 10,
+    MessageIgnored = 11,
+    MessagePublished = 12,
+    FailedToPublishMessage = 13,
 }

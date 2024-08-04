@@ -58,7 +58,7 @@ public class ClientController(IMediator mediator, IRequestContext context)
 
         var response = new GetClientStateResponse
         {
-            ConnectionStatus = result.Data.ConnectionStatus.ToString()
+            ConnectionStatus = result.Data.State.ToString()
         };
 
         return Results.Ok(response);

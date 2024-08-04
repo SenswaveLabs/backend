@@ -8,17 +8,25 @@ public static class ClientEventTypeExtensions
     {
         "Connected" => ClientEventType.Connected,
         "Disconnected" => ClientEventType.Disconnected,
-        "Information" => ClientEventType.Information,
-        "Warning" => ClientEventType.Warning,
-        _ => ClientEventType.Error
+        "Reconnecting" => ClientEventType.Reconnecting,
+        "FinishedByUser" => ClientEventType.FinishedByUser,
+        "MessageIgnored" => ClientEventType.MessageIgnored,
+        "MessagePublished" => ClientEventType.MessagePublished,
+        "MessageReceived" => ClientEventType.MessageReceived,
+        "FailedToPublishMessage" => ClientEventType.FailedToPublishMessage,
+        _ => ClientEventType.Empty
     };
 
-    public static string FromProtocol(this ClientEventType protocol) => protocol switch
+    public static string FromEventType(this ClientEventType protocol) => protocol switch
     {
         ClientEventType.Connected => "Connected",
         ClientEventType.Disconnected => "Disconnected",
-        ClientEventType.Information => "Information",
-        ClientEventType.Warning => "Warning",
-        _ => "Error",
+        ClientEventType.Reconnecting => "Reconnecting",
+        ClientEventType.FinishedByUser => "FinishedByUser",
+        ClientEventType.MessageIgnored => "MessageIgnored",
+        ClientEventType.MessagePublished => "MessagePublished",
+        ClientEventType.MessageReceived => "MessageReceived",
+        ClientEventType.FailedToPublishMessage => "FailedToPublishMessage",
+        _ => "Empty",
     };
 }

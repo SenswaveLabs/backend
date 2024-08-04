@@ -8,6 +8,7 @@ public class Connection : AuditableEntity
     public Guid BrokerId { get; set; }
     public Broker Broker { get; set; }
 
-    public ConnectionStatus Status { get; set; } = ConnectionStatus.NotStarted;
+    // TODO: Remove this ? 
+    public ConnectionStatus Status { get; set; } = ConnectionStatus.NotStarted; 
     public IList<Session> Sessions { get; set; } = [];
 }

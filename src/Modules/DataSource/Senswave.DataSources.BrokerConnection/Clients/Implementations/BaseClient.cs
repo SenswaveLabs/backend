@@ -181,7 +181,13 @@ public abstract class BaseClient : IClient
             }
 
             _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Stopping client.", BrokerId, SessionId);
+
+            Remove = false;
+            _client.DisconnectedAsync -= OnDisconnected;
+
             await _client.DisconnectAsync(cancellationToken: cancellationToken);
+
+            _client.DisconnectedAsync += OnDisconnected;
 
             return Result.Success();
         }
@@ -293,6 +299,7 @@ public abstract class BaseClient : IClient
             if (CanProcessMessageOnTopic(lastProcessingTime))
             {
                 _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Message could not be processed. Received message too fast", BrokerId, SessionId, args.ApplicationMessage.Topic);
+                await _bus.Publish(MessageIgnored(args.ApplicationMessage.Topic));
                 return;
             }
 
@@ -302,7 +309,8 @@ public abstract class BaseClient : IClient
             {
                 Payload = Encoding.UTF8.GetString(args.ApplicationMessage.PayloadSegment),
                 Topic = args.ApplicationMessage.Topic,
-                BrokerId = BrokerId
+                BrokerId = BrokerId,
+                SessionId = SessionId,
             };
 
             _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Received message: {message}", BrokerId, SessionId, args.ApplicationMessage.Topic, message.Payload);
@@ -326,13 +334,14 @@ public abstract class BaseClient : IClient
         try
         {
             _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client connected.", BrokerId, SessionId);
-            await _bus.Publish(Connected(), DefaultCanncellation);
 
             foreach (var (topic, _) in _subscribtions)
             {
                 await _client.SubscribeAsync(BuildSubscribtion(topic));
                 _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] Subscribed to topic: {topic}", BrokerId, SessionId, topic);
             }
+
+            await _bus.Publish(Connected(), DefaultCanncellation);
 
             Remove = false;
         }
@@ -358,7 +367,7 @@ public abstract class BaseClient : IClient
             if (arg.Reason == MqttClientDisconnectReason.SessionTakenOver)
             {
                 _logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] Session was taken over, client stopping.", BrokerId, SessionId);
-                await _bus.Publish(ConnectionBroken(), DefaultCanncellation);
+                await _bus.Publish(Disconnected(arg.Reason.ToString()), DefaultCanncellation);
                 Remove = true;
                 return;
             }
@@ -366,12 +375,12 @@ public abstract class BaseClient : IClient
             if (arg.Reason == MqttClientDisconnectReason.NotAuthorized)
             {
                 _logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] Could not authorize to client", BrokerId, SessionId);
-                await _bus.Publish(ConnectionBroken(), DefaultCanncellation);
+                await _bus.Publish(Disconnected(arg.Reason.ToString()), DefaultCanncellation);
                 Remove = true;
                 return;
             }
 
-            await Reconnect();
+            await Reconnect(arg.Reason.ToString());
         }
         catch (OperationCanceledException)
         {
@@ -383,7 +392,7 @@ public abstract class BaseClient : IClient
 
     #region Protected
 
-    protected async Task Reconnect()
+    protected async Task Reconnect(string reason)
     {
         var enteredSemaphore = false;
         try
@@ -400,7 +409,7 @@ public abstract class BaseClient : IClient
             if (Remove)
                 return;
 
-            await _bus.Publish(Disconnected(), DefaultCanncellation);
+            await _bus.Publish(ReconnectingLog(reason), DefaultCanncellation);
 
             for (int tries = 1; tries < _options.ReconnectAttempts + 1; tries++)
             {
@@ -410,16 +419,20 @@ public abstract class BaseClient : IClient
                 }
                 catch
                 {
-                    _logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] [ {try}/{total} ] Failed to reconnect .", BrokerId, SessionId, tries, _options.ReconnectAttempts);
+                    _logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] [ {try}/{total} ] Failed to reconnect.", BrokerId, SessionId, tries, _options.ReconnectAttempts);
                 }
 
                 if (_client.IsConnected)
                     return;
-                
+
                 var delay = _options.ReconnectMilisecondSpanBetweenAttempts * tries;
                 await Task.Delay(delay);
+
+                if (_client.IsConnected)
+                    return;
             }
 
+            await _bus.Publish(Disconnected(reason), DefaultCanncellation);
             Remove = true;
         }
         finally
@@ -462,23 +475,31 @@ public abstract class BaseClient : IClient
 
     #region Messages
 
-    protected LogConnectionBroken ConnectionBroken() => new()
-    {
-        BrokerId = BrokerId,
-        SessionId = SessionId,
-
-    };
-
-    protected LogConnected Connected() => new()
+    protected ConnectedLog Connected() => new()
     {
         BrokerId = BrokerId,
         SessionId = SessionId,
     };
 
-    protected LogDisconnected Disconnected() => new()
+    protected MessageIgnoredLog MessageIgnored(string topic) => new()
     {
         BrokerId = BrokerId,
         SessionId = SessionId,
+        Topic = topic
+    };
+
+    protected DisconnectedLog Disconnected(string reason) => new()
+    {
+        BrokerId = BrokerId,
+        SessionId = SessionId,
+        Reason = reason
+    };
+
+    protected ReconnectingLog ReconnectingLog(string reason) => new()
+    {
+        BrokerId = BrokerId,
+        SessionId = SessionId,
+        Reason = reason
     };
 
     #endregion

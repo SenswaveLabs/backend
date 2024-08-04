@@ -6,4 +6,7 @@ public interface ISessionRepository
 {
     Task<int> CreateSessionAndSave(Session session, CancellationToken cancellationToken);
     Task<int> SessionFailedToStart(Session session, CancellationToken cancellationToken);
+    Task<int> AddSessionLog(Guid sessionId, Log log, CancellationToken cancellationToken);
+    Task<int> CreateLogForCurrentBrokerSession(Guid id, Log log, CancellationToken cancellationToken);
+    Task FinishSession(Guid sessionId, CancellationToken cancellationToken);
 }

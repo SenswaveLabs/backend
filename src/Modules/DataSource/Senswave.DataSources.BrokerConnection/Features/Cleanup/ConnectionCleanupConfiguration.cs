@@ -1,4 +1,4 @@
-﻿namespace Senswave.DataSources.Application.Connection.Features.ConnectionCleanup;
+﻿namespace Senswave.DataSources.BrokerConnection.Features.Cleanup;
 
 public class ConnectionCleanupConfiguration
 {

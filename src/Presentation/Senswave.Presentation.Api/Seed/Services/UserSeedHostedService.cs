@@ -129,6 +129,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
 
         var broker = await _dataSourceContext.Brokers
             .Include(x => x.Subscribtions)
+            .Include(x => x.Connection)
             .FirstOrDefaultAsync(x => x.OwnerId == userId && x.BrokerInfo.Url == seedUser.Broker.Url);
 
         var newSession = new Session
@@ -138,7 +139,10 @@ public class UserSeedHostedService : BackgroundService, IDisposable
             UpdatedAtUtc = DateTime.UtcNow,
         };
 
+        await _dataSourceContext.Sessions.ExecuteUpdateAsync(x => x.SetProperty(s => s.Finished, true));
+
         await _dataSourceContext.Sessions.AddAsync(newSession);
+        await _dataSourceContext.SaveChangesAsync();
 
         var model = new StartClientModel
         {

@@ -6,7 +6,7 @@ namespace Senswave.DataSources.BrokerConnection.Services;
 
 public interface IClientService
 {
-    IResult StopClient(Guid brokerId);
+    IResult<Guid> StopClient(Guid brokerId);
     Task<IResult> StartClient(StartClientModel model, CancellationToken cancellation);
     IResult<IClient> GetClient(Guid brokerId);
 

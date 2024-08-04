@@ -2,8 +2,9 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MQTTnet;
-using Senswave.DataSources.BrokerConnection.Factories;
+using Senswave.DataSources.BrokerConnection.Clients;
 using Senswave.DataSources.BrokerConnection.Features.ClientExists;
+using Senswave.DataSources.BrokerConnection.Features.GetClientState;
 using Senswave.DataSources.BrokerConnection.Features.PublishMessage;
 using Senswave.DataSources.BrokerConnection.Features.Start;
 using Senswave.DataSources.BrokerConnection.Features.Stop;
@@ -28,6 +29,7 @@ public static class DataSourceExtensions
         services.RegisterConsumer<SubscribeConsumer>();
         services.RegisterConsumer<UnsubscribeConsumer>();
         services.RegisterConsumer<ClientExistsConsumer>();
+        services.RegisterConsumer<ClientStateConsumer>();
 
         services.AddTransient<MqttFactory>();
         services.AddTransient<ClientFactory>();

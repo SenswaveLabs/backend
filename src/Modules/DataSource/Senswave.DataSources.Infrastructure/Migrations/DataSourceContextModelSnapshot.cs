@@ -159,7 +159,7 @@ namespace Senswave.DataSources.Infrastructure.Migrations
 
             modelBuilder.Entity("Senswave.DataSources.Domain.Brokers.Entities.Broker", b =>
                 {
-                    b.OwnsOne("Senswave.DataSources.Domain.Brokers.ValueObjects.BrokerInfo", "BrokerInfo", b1 =>
+                    b.OwnsOne("Senswave.DataSources.Domain.Brokers.Entities.Broker.BrokerInfo#Senswave.DataSources.Domain.Brokers.ValueObjects.BrokerInfo", "BrokerInfo", b1 =>
                         {
                             b1.Property<Guid>("BrokerId")
                                 .HasColumnType("uuid");

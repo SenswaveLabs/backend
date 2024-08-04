@@ -4,7 +4,6 @@ using MQTTnet;
 using MQTTnet.Client;
 using Senswave.Abstractions.Messaging;
 using Senswave.Abstractions.Resulting;
-using Senswave.DataSources.BrokerConnection.Clients;
 using Senswave.DataSources.BrokerConnection.Clients.Implementations;
 using Senswave.DataSources.BrokerConnection.Features.Start;
 using Senswave.DataSources.Domain.Brokers.Enums;
@@ -12,7 +11,7 @@ using Senswave.DataSources.Domain.Brokers.Extensions;
 using Senswave.DataSources.Domain.Brokers.Options;
 using Senswave.Shared.Resulting;
 
-namespace Senswave.DataSources.BrokerConnection.Factories;
+namespace Senswave.DataSources.BrokerConnection.Clients;
 
 public class ClientFactory(
     IMessageBus messageBus,
@@ -53,7 +52,7 @@ public class ClientFactory(
         if (data.ProtocolVersion == BrokerProtocolVersion.MqttV5)
         {
             mqttOptionsBuilder.WithProtocolVersion(MQTTnet.Formatter.MqttProtocolVersion.V500)
-                .WithMaximumPacketSize((uint) clientOptions.MaximalSizeOfMessageInBytes)
+                .WithMaximumPacketSize((uint)clientOptions.MaximalSizeOfMessageInBytes)
                 .WithCleanStart();
 
             var client = new MqttV5Client(data.BrokerId, data.SessionId, data.Subscribtions, mqttClient, mqttOptionsBuilder, messageBus, baseClientLogger, clientOptions);

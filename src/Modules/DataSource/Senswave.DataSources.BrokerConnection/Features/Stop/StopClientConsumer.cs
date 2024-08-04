@@ -22,7 +22,7 @@ public class StopClientConsumer(IClientService clientService) : IConsumer<StopCl
 
         var result = clientService.StopClient(context.Message.BrokerId);
 
-        var response = result.IsSuccess ? Success() : Failure(result.Errors);
+        var response = result.IsSuccess ? Success(result.Data) : Failure(result.Errors);
 
         await context.RespondAsync(response);
     }
@@ -33,12 +33,15 @@ public class StopClientConsumer(IClientService clientService) : IConsumer<StopCl
     {
         StatusCode = InternalRequestStatus.Failure,
         Error = errors.Length > 0 ? (Error)errors[0] : FailedToStart,
+        ClientFound = false
     };
 
 
-    public static StopClientResponse Success() => new()
+    public static StopClientResponse Success(Guid sessionId) => new()
     {
-        StatusCode = InternalRequestStatus.Success
+        StatusCode = InternalRequestStatus.Success,
+        ClientFound = true,
+        SessionId = sessionId
     };
 
     #endregion

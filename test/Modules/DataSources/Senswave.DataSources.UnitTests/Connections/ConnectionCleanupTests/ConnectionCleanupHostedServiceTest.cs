@@ -3,7 +3,6 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moq;
 using Senswave.Abstractions.Resulting;
-using Senswave.DataSources.Application.Connection.Features.ConnectionCleanup;
 using Senswave.Shared.Resulting;
 
 namespace Senswave.DataSources.UnitTests.Connections.ConnectionCleanupTests;

@@ -2,7 +2,6 @@
 using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.BrokerConnection.Clients;
-using Senswave.DataSources.BrokerConnection.Factories;
 using Senswave.DataSources.BrokerConnection.Features.Start;
 using Senswave.DataSources.BrokerConnection.Features.Terminate;
 using Senswave.Shared.Resulting;
@@ -51,7 +50,9 @@ public class ClientService(ILogger<ClientService> logger,
 
         var isAdded = _clients.TryAdd(model.BrokerId, client);
 
-        logger.LogDebug("[BrokerId: {brokerId}][SessionId: {sessionId}] Client starting and adding to collection.");
+        logger.LogDebug("[BrokerId: {brokerId}][SessionId: {sessionId}] Client starting and adding to collection.",
+            model.BrokerId,
+            model.SessionId);
 
         if (isAdded)
             return Result.Success();
@@ -65,17 +66,17 @@ public class ClientService(ILogger<ClientService> logger,
         return Result.Failure([FailedToStartConnection]);
     }
 
-    public IResult StopClient(Guid brokerId)
+    public IResult<Guid> StopClient(Guid brokerId)
     {
         if (!_clients.TryRemove(brokerId, out var client))
         {
             logger.LogWarning("[BrokerId: {brokerId}] Broker client does not exists.", brokerId);
-            return Result.Failure([ClientNotFound]);
+            return Result<Guid>.Failure([ClientNotFound]);
         }
 
         TerminateClient(client);
 
-        return Result.Success();
+        return Result<Guid>.Success(client.SessionId);
     }
 
     public async Task<IResult> PublishToClient(Guid brokerId, string topic, string payload, CancellationToken cancellationToken)

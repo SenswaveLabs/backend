@@ -8,6 +8,7 @@ namespace Senswave.DataSources.Application.Brokers.Features.StopClient;
 internal class StopClientHandler(  
     IRequestClient<ClientExistsRequest> clientExistsClient,
     IRequestClient<StopClientRequest> stopClientClient,
+    ISessionRepository sessionRepository,
     IConnectionRepository connectionRepository)
     : ICommandHandler<StopClientCommand>
 {
@@ -23,7 +24,12 @@ internal class StopClientHandler(
         if (!clientExists.Message.ClientExists)
             return Result.Failure([StartClientErrors.ClientIsNotRunning]);
 
-        await stopClientClient.GetResponse<StopClientResponse>(StopClient(request.BrokerId), cancellationToken);
+        var response = await stopClientClient.GetResponse<StopClientResponse>(StopClient(request.BrokerId), cancellationToken);
+
+        if (response.Message.IsFailure)
+            return Result.Failure([response.Message.Error]);
+
+        await sessionRepository.FinishSession(response.Message.SessionId, cancellationToken);
 
         return Result.Success();
     }

@@ -1,5 +1,4 @@
-﻿using MassTransit.Courier.Contracts;
-using Senswave.DataSources.Domain.Brokers.Entities;
+﻿using Senswave.DataSources.Domain.Brokers.Entities;
 
 namespace Senswave.DataSources.Domain.Brokers.Repositories;
 

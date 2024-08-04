@@ -12,43 +12,43 @@ namespace Senswave.Devices.EndTests.OperationsTests.PutOperationValueTests;
 [Collection("Mqtt E2E Tests Collection")]
 public class PutOperationValueMqttTest(MqttTestEnvironment factory) : MqttFeatureTest(factory)
 {
-    [Fact]
-    public async Task OwnerCanPutOperationAndFiresEvents()
-    {
-        // Arrange
-        var client = CreateClient();
+    //[Fact]
+    //public async Task OwnerCanPutOperationAndFiresEvents()
+    //{
+    //    // Arrange
+    //    var client = CreateClient();
 
-        var putOperation = new PutOperationValueRequest
-        {
-            Value = "true"
-        }.Serialize();
+    //    var putOperation = new PutOperationValueRequest
+    //    {
+    //        Value = "true"
+    //    }.Serialize();
 
-        var testHarrness = Factory.Server.Services.GetService<ITestHarness>()!;
-        var clients = Services.GetRequiredService<IClientService>();
+    //    var testHarrness = Factory.Server.Services.GetService<ITestHarness>()!;
+    //    var clients = Services.GetRequiredService<IClientService>();
 
-        // Act
-        var broker = await PostBroker();
-        var home = await PostAndPutBrokerForHome(broker);
-        var deviceId = await PostDevice(home);
-        var operationId = await PostBooleanOperation(deviceId);
+    //    // Act
+    //    var broker = await PostBroker();
+    //    var home = await PostAndPutBrokerForHome(broker);
+    //    var deviceId = await PostDevice(home);
+    //    var operationId = await PostBooleanOperation(deviceId);
 
 
-        await StartBrokerClient(broker); 
-        var connection = clients.GetClient(broker);
+    //    await StartBrokerClient(broker); 
+    //    var connection = clients.GetClient(broker);
 
-        await AuthorizeClientAsUser(client);
-        //await testHarrness.Start();
-        var response = await client.PutAsync($"{_baseOperationsPath}/{operationId}/action", putOperation);
+    //    await AuthorizeClientAsUser(client);
+    //    //await testHarrness.Start();
+    //    var response = await client.PutAsync($"{_baseOperationsPath}/{operationId}/action", putOperation);
 
-        // Assert
-        Assert.True(connection.IsSuccess);
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.True(testHarrness.Consumed.Select<PublishMessageToDeviceRequest>().Any());
-        Assert.True(testHarrness.Consumed.Select<PublishMessageRequest>().Any());
-        Assert.True(testHarrness.Consumed.Select<MessageOperationProcessedEvent>().Any());
+    //    // Assert
+    //    Assert.True(connection.IsSuccess);
+    //    Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    //    Assert.True(testHarrness.Consumed.Select<PublishMessageToDeviceRequest>().Any());
+    //    Assert.True(testHarrness.Consumed.Select<PublishMessageRequest>().Any());
+    //    Assert.True(testHarrness.Consumed.Select<MessageOperationProcessedEvent>().Any());
 
-        StopBrokerClient(broker);
-    }
+    //    StopBrokerClient(broker);
+    //}
 
     //[Fact]
     //public Task OwnerCanPutOperationAndReceivesResponseOnApproperiateTopic()

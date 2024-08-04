@@ -2,6 +2,5 @@
 
 public class GetClientStateResponse
 {
-    //todo: extend
     public string ConnectionStatus { get; set; }
 }

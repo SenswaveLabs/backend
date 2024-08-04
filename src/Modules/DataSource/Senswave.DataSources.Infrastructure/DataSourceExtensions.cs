@@ -2,8 +2,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.Domain.Brokers.Repositories;
 using Senswave.DataSources.Infrastructure.Brokers.Consumers;
+using Senswave.DataSources.Infrastructure.Brokers.Features.ClientLogging;
 using Senswave.DataSources.Infrastructure.Brokers.Features.MessageReceivedFromDevice;
-using Senswave.DataSources.Infrastructure.Brokers.Features.PublishMessage;
+using Senswave.DataSources.Infrastructure.Brokers.Features.PublishMessageToDevice;
 using Senswave.DataSources.Infrastructure.Brokers.Repositories;
 
 namespace Senswave.DataSources.Infrastructure;
@@ -26,6 +27,11 @@ public static class DataSourceExtensions
         services.RegisterConsumer<TopicConsumer>();
         services.RegisterConsumer<ChangeTopicConsumer>();
         services.RegisterConsumer<MessageReceivedConsumer>();
+
+        services.RegisterConsumer<ClientConnectedLogHandler>();
+        services.RegisterConsumer<ClientDisconnectedLogHandler>();
+        services.RegisterConsumer<ClientReconnectingLogHandler>();
+        services.RegisterConsumer<MessageIgnoredLogHandler>();
 
         return services;
     }

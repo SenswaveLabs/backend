@@ -2,8 +2,7 @@
 
 namespace Senswave.DataSources.Application.Brokers.Features.GetClient;
 
-public class GetClientStateModel
+public record GetClientStateModel
 {
-    public ConnectionStatus ConnectionStatus { get; set; }
-    public string? ErrorMessage { get; set; }
+    public ClientState State { get; set; } = ClientState.NotStarted;
 }
