@@ -1,4 +1,4 @@
-﻿namespace Senswave.DataSources.Api.Brokers.Features.GetClient;
+﻿namespace Senswave.DataSources.Api.Brokers.Features.GetClientState;
 
 public class GetClientStateResponse
 {

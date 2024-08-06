@@ -6,5 +6,7 @@ public class BaseEnvironmentFixture
     {
         Environment.SetEnvironmentVariable("Seed__Enabled", "false");
         Environment.SetEnvironmentVariable("Smtp__Enabled", "false");
+        //TODO: Comment
+        //Environment.SetEnvironmentVariable("TESTCONTAINERS_REUSE_ENABLE", "true");
     }
 }

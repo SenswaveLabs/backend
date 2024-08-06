@@ -9,7 +9,7 @@ public class PostgreSqlContainerFixture
 
     public PostgreSqlContainer Container { get; }
 
-    public static string Image => "postgres:15";
+    public static string Image => "postgres:16.3";
     public static string Database => "senswave";
     public static string Username => "testuser";
     public static string Password => "testuser";
@@ -25,6 +25,9 @@ public class PostgreSqlContainerFixture
                     .WithUsername(Username)
                     .WithPassword(Password)
                     .WithCleanUp(true);
+
+        if (Environment.GetEnvironmentVariable("TESTCONTAINERS_REUSE_ENABLE")=="true")
+            builder.WithReuse(true);
 
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
         {

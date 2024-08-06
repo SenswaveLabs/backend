@@ -19,6 +19,9 @@ public class RabbitMqContainerFixture
             .WithPassword(Password)
             .WithUsername(Username);
 
+        if (Environment.GetEnvironmentVariable("TESTCONTAINERS_REUSE_ENABLE")=="true")
+            builder.WithReuse(true);
+
         Container = builder.Build();
     }
 

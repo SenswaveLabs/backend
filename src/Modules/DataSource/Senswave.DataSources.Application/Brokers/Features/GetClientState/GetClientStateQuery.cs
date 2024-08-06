@@ -1,6 +1,6 @@
 ﻿using Senswave.Abstractions.Queries;
 
-namespace Senswave.DataSources.Application.Brokers.Features.GetClient;
+namespace Senswave.DataSources.Application.Brokers.Features.GetClientState;
 
 public class GetClientStateQuery : IQuery<GetClientStateModel>
 {

@@ -12,6 +12,7 @@ namespace Senswave.Devices.EndTests.OperationsTests.PutOperationValueTests;
 [Collection("Mqtt E2E Tests Collection")]
 public class PutOperationValueMqttTest(MqttTestEnvironment factory) : MqttFeatureTest(factory)
 {
+    //TODO
     //[Fact]
     //public async Task OwnerCanPutOperationAndFiresEvents()
     //{

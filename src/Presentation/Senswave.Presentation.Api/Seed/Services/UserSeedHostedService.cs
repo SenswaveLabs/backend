@@ -129,18 +129,17 @@ public class UserSeedHostedService : BackgroundService, IDisposable
 
         var broker = await _dataSourceContext.Brokers
             .Include(x => x.Subscribtions)
-            .Include(x => x.Connection)
-            .FirstOrDefaultAsync(x => x.OwnerId == userId && x.BrokerInfo.Url == seedUser.Broker.Url);
+            .FirstAsync(x => x.OwnerId == userId && x.BrokerInfo.Url == seedUser.Broker.Url);
 
         var newSession = new Session
         {
-            Connection = broker!.Connection,
+            Broker = broker,
+            Finished = false,
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
         };
 
         await _dataSourceContext.Sessions.ExecuteUpdateAsync(x => x.SetProperty(s => s.Finished, true));
-
         await _dataSourceContext.Sessions.AddAsync(newSession);
         await _dataSourceContext.SaveChangesAsync();
 
@@ -219,8 +218,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
                 ClientName = Guid.NewGuid().ToString(),
                 ProtocolVersion = DataSources.Domain.Brokers.Enums.BrokerProtocolVersion.MqttV5,
                 UseTls = true,
-            },
-            Connection = new()
+            }
         };
 
         await _dataSourceContext.Brokers.AddAsync(broker);

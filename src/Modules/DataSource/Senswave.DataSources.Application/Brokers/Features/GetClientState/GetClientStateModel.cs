@@ -1,6 +1,6 @@
 ﻿using Senswave.DataSources.Domain.Brokers.Enums;
 
-namespace Senswave.DataSources.Application.Brokers.Features.GetClient;
+namespace Senswave.DataSources.Application.Brokers.Features.GetClientState;
 
 public record GetClientStateModel
 {

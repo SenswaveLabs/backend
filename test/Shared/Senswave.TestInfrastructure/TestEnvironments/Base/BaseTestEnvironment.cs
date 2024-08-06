@@ -14,9 +14,10 @@ namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
 public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
+
+    internal static readonly BaseEnvironmentFixture EnvironmentFixture = new();
     internal static readonly PostgreSqlContainerFixture PostgresFixture = new();
     internal static readonly RabbitMqContainerFixture RabbitMqFixture = new();
-    internal static readonly BaseEnvironmentFixture EnvironmentFixture = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {

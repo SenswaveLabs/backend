@@ -1,5 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 using Senswave.Api;
+using Senswave.DataSources.Domain.Brokers.Entities;
+using Senswave.DataSources.Domain.Brokers.Enums;
+using Senswave.DataSources.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Common;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Base;
@@ -16,6 +20,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected readonly string _baseDashboardsPath = Paths.DashboardsPath;
     protected readonly string _baseWidgetsPath = Paths.WidgetsPath;
     protected readonly string _baseUsersPath = Paths.UsersPath;
+    protected string BaseSessionsPath(Guid brokerId) => Paths.SessionsPath(brokerId);
 
     #endregion
 
@@ -27,10 +32,10 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     #region Authorization
 
-    protected static async Task AuthorizeClientAsAdmin(HttpClient client) 
+    protected static async Task AuthorizeClientAsAdmin(HttpClient client)
         => await Tests.AuthorizeClientAsAdmin(client);
 
-    protected static async Task AuthorizeClientAsUser(HttpClient client) 
+    protected static async Task AuthorizeClientAsUser(HttpClient client)
         => await Tests.AuthorizeClientAsUser(client);
 
     #endregion
@@ -38,30 +43,122 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     #region DataSource
     protected async Task<Guid> PostBroker() => await Tests.PostBroker(Factory.CreateClient());
 
+    /// <summary>
+    /// Sessions are created internally and cannot be posted (starting with client starting).
+    /// So it can be created only with mqtt tests.
+    /// </summary>
+    /// <returns></returns>
+    protected async Task<Guid> PrepareSessionWithLogs(Guid brokerId)
+    {
+        using var scope = Factory.Server.Services.CreateScope();
+
+        var context = scope.ServiceProvider.GetRequiredService<DataSourceContext>();
+
+        var broker = await context.Brokers.FindAsync(brokerId);
+
+        var session = new Session
+        {
+            Broker = broker!,
+            Logs = [],
+            Finished = false,
+
+            UpdatedAtUtc = DateTime.UtcNow,
+            CreatedAtUtc = DateTime.UtcNow,
+        };
+
+        context.Sessions.Add(session);
+        var added = await context.SaveChangesAsync();
+
+        Assert.True(added > 0);
+
+        var logs = new List<Log>
+        {
+            new()
+            {
+                Session = session,
+
+                Type = ClientEventType.Connected,
+                Data = string.Empty,
+
+                CreatedAtUtc = DateTime.UtcNow,
+                UpdatedAtUtc = DateTime.UtcNow,
+            },
+            new()
+            {
+                Session = session,
+
+                Type = ClientEventType.Reconnecting,
+                Data = "{\"Reason\":\"ServerBusy\"}",
+
+                CreatedAtUtc = DateTime.UtcNow,
+                UpdatedAtUtc = DateTime.UtcNow,
+            }
+        };
+
+        foreach (var log in logs)
+            session.Logs.Add(log);
+
+        context.Sessions.Update(session);
+        added = await context.SaveChangesAsync();
+
+        Assert.True(added > 0);
+
+        return session.Id;
+    }
+
+    protected async Task<Guid> FinishSession(Guid sessionId)
+    {
+        using var scope = Factory.Server.Services.CreateScope();
+
+        var context = scope.ServiceProvider.GetRequiredService<DataSourceContext>();
+
+        var session = await context.Sessions.FindAsync(sessionId);
+
+        var logs = new Log()
+        {
+            Session = session!,
+
+            Type = ClientEventType.Disconnected,
+            Data = "{\"Reason\":\"ServerBusy\"}",
+
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+        };
+
+        session!.Logs.Add(logs);
+        session.Finished = true;
+        context.Sessions.Update(session);
+        var added = await context.SaveChangesAsync();
+
+        Assert.True(added > 0);
+
+        return session.Id;
+    }
+
     #endregion
 
     #region Homes
 
-    protected async Task<Guid> PostHome() 
+    protected async Task<Guid> PostHome()
         => await Tests.PostHome(Factory.CreateClient());
 
-    protected async Task<Guid> PutBrokerForHome(Guid brokerId, Guid homeId) 
+    protected async Task<Guid> PutBrokerForHome(Guid brokerId, Guid homeId)
         => await Tests.PutBrokerForHome(Factory.CreateClient(), brokerId, homeId);
 
-    protected async Task<Guid> PostRoom(Guid homeId) 
+    protected async Task<Guid> PostRoom(Guid homeId)
         => await Tests.PostRoom(Factory.CreateClient(), homeId);
 
     #endregion
 
     #region Devices
 
-    protected async Task<Guid> PostDevice(Guid homeId) 
+    protected async Task<Guid> PostDevice(Guid homeId)
         => await Tests.PostDevice(Factory.CreateClient(), homeId);
 
     protected async Task<Guid> PostBooleanOperation(Guid deviceId)
         => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId);
 
-    protected async Task<Guid> PostDashboard(Guid deviceId) 
+    protected async Task<Guid> PostDashboard(Guid deviceId)
         => await Tests.PostDashboard(Factory.CreateClient(), deviceId);
 
     protected async Task<Guid> PostSwitchWidget(Guid operationId, Guid dashboardId, int x = 0)

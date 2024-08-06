@@ -9,15 +9,15 @@ internal class StopClientHandler(
     IRequestClient<ClientExistsRequest> clientExistsClient,
     IRequestClient<StopClientRequest> stopClientClient,
     ISessionRepository sessionRepository,
-    IConnectionRepository connectionRepository)
+    IBrokerRepository brokerRepository)
     : ICommandHandler<StopClientCommand>
 {
     public async Task<IResult> Handle(StopClientCommand request, CancellationToken cancellationToken)
     {
-        var connectionAccess = await connectionRepository.HasConnectionAccess(request.BrokerId, request.UserId, cancellationToken);
+        var broker = await brokerRepository.GetBroker(request.BrokerId, request.UserId, cancellationToken);
 
-        if (!connectionAccess)
-            return Result.Failure([StartClientErrors.ConnectionNotFound]);
+        if (broker is null)
+            return Result.Failure([StartClientErrors.BrokerNotFound]);
 
         var clientExists = await clientExistsClient.GetResponse<ClientExistsResponse>(ClientExists(request.BrokerId), cancellationToken);
 

@@ -7,8 +7,6 @@ using Senswave.Integration.DataSource.BrokerConnection.Start;
 
 namespace Senswave.DataSources.Application.Brokers.Features.StartClient;
 
-
-//TODO; Check what happens in we fail to start session (not existing broker)
 internal sealed class StartClientHandler(
     IRequestClient<ClientExistsRequest> clientExistsClient,
     IRequestClient<StartClientRequest> startClientClient,
@@ -28,14 +26,14 @@ internal sealed class StartClientHandler(
         if (clientExists.Message.ClientExists)
             return Result.Failure([StartClientErrors.ClientIsRunning]);
 
-        foreach(var session in broker.Connection.Sessions)
+        foreach(var session in broker.Sessions)
         {
            session.Finished = true;
         }
 
         var newSession = new Session
         {
-            Connection = broker.Connection,
+            Broker = broker,
 
             Finished = false,
             Logs = [],
@@ -53,9 +51,6 @@ internal sealed class StartClientHandler(
 
         if (result.Message.IsSuccess)
             return Result.Success();
-
-        newSession.Finished = true;
-        newSession.Connection.Status = Domain.Brokers.Enums.ConnectionStatus.FailedToStart;
 
         await sessionRepository.SessionFailedToStart(newSession, cancellationToken);
 

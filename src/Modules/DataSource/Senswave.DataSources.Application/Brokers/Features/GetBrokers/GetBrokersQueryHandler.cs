@@ -3,7 +3,7 @@ using Senswave.DataSources.Domain.Brokers.Repositories;
 
 namespace Senswave.DataSources.Application.Brokers.Features.GetBrokers;
 
-public class GetBrokerConnectionsHandler(IBrokerRepository repository) : IQueryHandler<GetBrokersQuery, IEnumerable<Broker>>
+public class GetBrokersHandler(IBrokerRepository repository) : IQueryHandler<GetBrokersQuery, IEnumerable<Broker>>
 {
     public async Task<IResult<IEnumerable<Broker>>> Handle(GetBrokersQuery request, CancellationToken cancellationToken)
     {
@@ -12,7 +12,7 @@ public class GetBrokerConnectionsHandler(IBrokerRepository repository) : IQueryH
         var brokers = await repository.GetBrokers(request.UserId, skip, request.Size, cancellationToken);
 
         if (brokers.Count == 0)
-            return Result<IEnumerable<Broker>>.Failure([GetBrokerConnectionsErrors.NoConnectionsFound]);
+            return Result<IEnumerable<Broker>>.Failure([GetBrokersErrors.BrokersNotFound]);
 
         return Result<IEnumerable<Broker>>.Success(brokers);
     }

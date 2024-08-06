@@ -18,7 +18,6 @@ public static class DataSourceExtensions
         services.AddScoped<IBrokerRepository, BrokerRepository>();
         services.AddScoped<ISubscribtionRepository, SubscribtionRepository>();
         services.AddScoped<ISessionRepository, SessionRepository>();
-        services.AddScoped<IConnectionRepository, ConnectionRepository>();
         services.AddScoped<IConnectionHostingRepository, ConnectionHostingRepository>(); // TODO: to remove
 
         services.RegisterConsumer<PublishMessageToDeviceConsumer>();

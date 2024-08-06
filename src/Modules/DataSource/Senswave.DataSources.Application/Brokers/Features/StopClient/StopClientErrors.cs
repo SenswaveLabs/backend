@@ -2,6 +2,6 @@
 
 internal class StartClientErrors
 {
-    public static Error ConnectionNotFound => Error.NotFound("ConnectionNotFound", "Broker not found.");
+    public static Error BrokerNotFound => Error.NotFound("BrokerNotFound", "Broker not found.");
     public static Error ClientIsNotRunning => Error.Failure("ClientIsNotRunning");
 }

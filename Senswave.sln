@@ -128,7 +128,14 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Users", "Users", "{51AAD020
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Users.EndTests", "test\Modules\Users\Senswave.Users.EndTests\Senswave.Users.EndTests.csproj", "{1A79C980-5B50-4AD0-BBCE-BCAD77AD3DD4}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.DataSources.BrokerConnection", "src\Modules\DataSource\Senswave.DataSources.BrokerConnection\Senswave.DataSources.BrokerConnection.csproj", "{80DC5F7B-4419-45E9-9F57-1E74892C1FE5}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.DataSources.BrokerConnection", "src\Modules\DataSource\Senswave.DataSources.BrokerConnection\Senswave.DataSources.BrokerConnection.csproj", "{80DC5F7B-4419-45E9-9F57-1E74892C1FE5}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docker", "docker", "{ECFF567B-D15F-4EEF-9408-5244BF946435}"
+	ProjectSection(SolutionItems) = preProject
+		docker\.env = docker\.env
+		docker\.env.template = docker\.env.template
+		docker\docker-compose.yml = docker\docker-compose.yml
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

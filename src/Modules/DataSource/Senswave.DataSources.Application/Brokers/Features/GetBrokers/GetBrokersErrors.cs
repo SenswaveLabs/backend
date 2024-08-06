@@ -2,7 +2,7 @@
 
 namespace Senswave.DataSources.Application.Brokers.Features.GetBrokers;
 
-public static class GetBrokerConnectionsErrors
+public static class GetBrokersErrors
 {
-    public static Error NoConnectionsFound => Error.NotFound("NoBrokersFound", "No connections found.");
+    public static Error BrokersNotFound => Error.NotFound("BrokersNotFound", "No brokers found.");
 }

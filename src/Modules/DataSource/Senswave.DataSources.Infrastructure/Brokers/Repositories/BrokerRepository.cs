@@ -45,7 +45,6 @@ internal class BrokerRepository(DataSourceContext context) : IBrokerRepository
         .Where(b => b.Id == brokerId)
         .Where(b => b.OwnerId == userId)
         .Include(b => b.Subscribtions)
-        .Include(x => x.Connection)
         .FirstOrDefaultAsync(cancellationToken);
 
     public Task<List<Broker>> GetBrokers(Guid userId, int skip, int size, CancellationToken cancellationToken)

@@ -8,7 +8,7 @@ public class Broker : AuditableEntity
     public Guid OwnerId { get; set; } = Guid.Empty;
 
     public IList<Subscribtion> Subscribtions { get; set; } = [];
-    public Connection Connection { get; set; }
+    public IList<Session> Sessions { get; set; } = [];
 
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;

@@ -22,7 +22,7 @@ internal class SessionRepository(DataSourceContext context) : ISessionRepository
     public async Task<int> CreateLogForCurrentBrokerSession(Guid brokerId, Log log, CancellationToken cancellationToken)
     {
         var session = await context.Sessions
-            .Where(x => x.Connection.BrokerId == brokerId)
+            .Where(x => x.Broker.Id == brokerId)
             .OrderBy(x => x.CreatedAtUtc)
             .LastAsync(cancellationToken);
 
@@ -33,12 +33,8 @@ internal class SessionRepository(DataSourceContext context) : ISessionRepository
 
     public Task<int> SessionFailedToStart(Session session, CancellationToken cancellationToken)
     {
-        context.Sessions.Attach(session);
-        context.Connections.Attach(session.Connection);
-
         session.Finished = true;
-        session.Connection.Status = ConnectionStatus.FailedToStart;
-        //TODO: Verify if context saves changes
+        context.Sessions.Attach(session);
         return context.SaveChangesAsync(cancellationToken);
     }
 
@@ -69,4 +65,14 @@ internal class SessionRepository(DataSourceContext context) : ISessionRepository
 
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    public Task<List<Session>> GetBrokerSessions(Guid userId, Guid brokerId, int skip, int size, CancellationToken cancellationToken)
+        => context.Sessions
+        .Where(x => x.Broker.Id == brokerId)
+        .Where(x => x.Broker.OwnerId == userId)
+        .Skip(skip)
+        .Take(size)
+        .AsNoTracking()
+        .OrderByDescending(x => x.CreatedAtUtc)
+        .ToListAsync(cancellationToken);
 }
