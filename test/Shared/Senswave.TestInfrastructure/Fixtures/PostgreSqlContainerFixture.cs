@@ -3,7 +3,7 @@ using Testcontainers.PostgreSql;
 
 namespace Senswave.TestInfrastructure.ContainerFixtures;
 
-public class PostgreSqlContainerFixture
+public class PostgreSqlContainerFixture : IAsyncLifetime
 {
     private const string UnixSocketAddr = "unix:/var/run/docker.sock";
 
@@ -26,8 +26,9 @@ public class PostgreSqlContainerFixture
                     .WithPassword(Password)
                     .WithCleanUp(true);
 
-        if (Environment.GetEnvironmentVariable("TESTCONTAINERS_REUSE_ENABLE")=="true")
-            builder.WithReuse(true);
+#if DEBUG
+        builder.WithReuse(true);
+#endif
 
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
         {

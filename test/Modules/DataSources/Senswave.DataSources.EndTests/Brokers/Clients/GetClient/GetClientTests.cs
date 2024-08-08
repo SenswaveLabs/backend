@@ -17,7 +17,7 @@ public class GetClientTests(BaseTestEnvironment apiFactory) : BaseFeatureTest(ap
 
         // Act
         var brokerId = await PostBroker();
-        var response = await client.GetAsync($"{_baseConnectionPath}/{brokerId}");
+        var response = await client.GetAsync($"{_baseClientsPath}/{brokerId}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -31,7 +31,7 @@ public class GetClientTests(BaseTestEnvironment apiFactory) : BaseFeatureTest(ap
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseConnectionPath}/{Guid.NewGuid()}");
+        var response = await client.GetAsync($"{_baseClientsPath}/{Guid.NewGuid()}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -46,7 +46,7 @@ public class GetClientTests(BaseTestEnvironment apiFactory) : BaseFeatureTest(ap
         // Act
         var brokerId = await PostBroker();
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseConnectionPath}/{brokerId}");
+        var response = await client.GetAsync($"{_baseClientsPath}/{brokerId}");
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

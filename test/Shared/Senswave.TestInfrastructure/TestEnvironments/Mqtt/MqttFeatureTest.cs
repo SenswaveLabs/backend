@@ -1,11 +1,8 @@
-﻿using MassTransit.Testing;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.DataSources.BrokerConnection.Features.Start;
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.DataSources.Infrastructure;
 using Senswave.Homes.Infrastructure;
-using Senswave.TestInfrastructure.ContainerFixtures;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Common;
 using Senswave.TestInfrastructure.TestFixtures.Models;
@@ -19,7 +16,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 {
     #region Paths
 
-    protected readonly string _baseConnectionPath = Paths.ConnectionPath;
+    protected readonly string _baseClientsPath = Paths.ClientsPath;
     protected readonly string _baseBrokersPath = Paths.BrokersPath;
     protected readonly string _baseHomesPath = Paths.HomesPath;
     protected readonly string _baseDevicesPath = Paths.DevicesPath;
@@ -46,39 +43,31 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     #endregion
 
     #region DataSource
+    protected async Task<Guid> PostBroker() => await Tests.PostBroker(Factory.CreateClient());
 
-    protected async Task<Guid> PostBroker()
+    protected async Task<Guid> PostMqttBroker()
     {
         //Arrange
         var client = Factory.CreateClient();
         using var scope = Factory.Services.CreateScope();
         var dataSourceContext = scope.ServiceProvider.GetRequiredService<DataSourceContext>();
-        var name = "RabbitMqBroker";
-        var port = MqttTestEnvironment.RabbitMqMqttPort;
+        var name = "TestBroker";
 
         var broker = await dataSourceContext.Brokers
-            .FirstOrDefaultAsync(x => x.Name == name && x.BrokerInfo.Port == port);
+            .FirstOrDefaultAsync(x => x.Name == name && x.BrokerInfo.Port == Factory.MqttPort);
 
         if (broker is not null)
             return broker.Id;
-
-        broker = await dataSourceContext.Brokers
-                .FirstOrDefaultAsync(x => x.Name == name);
-
-        if (broker is not null)
-        {
-            dataSourceContext.Brokers.Remove(broker);
-            await dataSourceContext.SaveChangesAsync();
-        }
 
         var request = new PostBrokerRequest()
         {
             Name = name,
             Description = "Seed Connection",
-            Url = "localhost",
             ClientName = "Seed Connection",
-            Port = port,
-            ProtocolVersion = "MqttV310"
+            Url = Factory.MqttHostname,
+            Port = Factory.MqttPort,
+            ProtocolVersion = Factory.MqttVersion,
+            UseTls = Factory.MqttTls
         }.Serialize();
 
         //Act
@@ -104,14 +93,14 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
         var request = new StartClientRequest()
         {
-            Password = RabbitMqContainerFixture.Username,
-            Username = RabbitMqContainerFixture.Password
+            Password = Factory.MqttPassword,
+            Username = Factory.MqttUsername
         }.Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
 
-        var response = await client.PostAsync($"{_baseConnectionPath}/{brokerId}", request);
+        var response = await client.PostAsync($"{_baseClientsPath}/{brokerId}", request);
         var clientResult = clientService.GetClient(brokerId);
 
         // Assert
@@ -119,7 +108,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         Assert.True(clientResult.IsSuccess);
     }
 
-    public void StopBrokerClient(Guid brokerId)
+    public void StopBrokerClientInternal(Guid brokerId)
     {
         var clientService = Services.GetRequiredService<IClientService>();
         clientService.StopClient(brokerId);

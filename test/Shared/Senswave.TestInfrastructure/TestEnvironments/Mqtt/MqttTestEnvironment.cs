@@ -9,16 +9,25 @@ using Senswave.TestInfrastructure.ContainerFixtures;
 using Senswave.TestInfrastructure.Fixtures;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestSetup.Initializers;
+using Senswave.TestInfrastructure.Fixtures.Mqtt;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 
 public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    internal static readonly RabbitMqMqttContainerFixture RabbitMqFixture = new();
+    internal static readonly RabbitMqContainerFixture RabbitMqFixture = new();
     internal static readonly PostgreSqlContainerFixture PostgresFixture = new();
     internal static readonly BaseEnvironmentFixture EnvironmentFixture = new();
 
-    public static int RabbitMqMqttPort => RabbitMqFixture.Container.GetMappedPublicPort(1883);
+    internal static readonly IMqttFixture MqttFixture = new HiveMqCloudContainerFixture();
+
+    public string MqttHostname => MqttFixture.Hostname;
+    public int MqttPort => MqttFixture.Port;
+    public bool MqttTls => MqttFixture.UseTls;
+    public string MqttVersion => MqttFixture.MqttVersion;
+
+    public string MqttUsername => MqttFixture.MqttUsername;
+    public string MqttPassword => MqttFixture.MqttPassword;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {

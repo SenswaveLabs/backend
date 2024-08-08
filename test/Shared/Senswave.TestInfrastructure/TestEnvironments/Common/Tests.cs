@@ -14,12 +14,13 @@ internal class Tests
     private static string AdminToken = string.Empty;
     public static async Task AuthorizeClientAsAdmin(HttpClient client)
     {
+        // TODO: Session caching should be aware of Factory (Mqtt/Base)
         //Arrange
-        if (!string.IsNullOrEmpty(AdminToken))
-        {
-            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", AdminToken);
-            return;
-        }
+        //if (!string.IsNullOrEmpty(AdminToken))
+        //{
+        //    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", AdminToken);
+        //    return;
+        //}
 
         var loginRequest = new
         {
@@ -45,12 +46,13 @@ internal class Tests
     private static string UserToken = string.Empty;
     public static async Task AuthorizeClientAsUser(HttpClient client)
     {
+        // TODO: Session caching should be aware of Factory (Mqtt/Base)
         //Arrange
-        if (!string.IsNullOrEmpty(UserToken))
-        {
-            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", UserToken);
-            return;
-        }
+        //if (!string.IsNullOrEmpty(UserToken))
+        //{
+        //    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", UserToken);
+        //    return;
+        //}
 
         var loginRequest = new
         {

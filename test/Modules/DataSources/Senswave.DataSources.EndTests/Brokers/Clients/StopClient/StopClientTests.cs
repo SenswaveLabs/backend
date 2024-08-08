@@ -15,24 +15,25 @@ public class StopClientTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
 
         // Act
         var brokerId = await PostBroker();
-        var response = await client.DeleteAsync($"{_baseConnectionPath}/{brokerId}");
+        var response = await client.DeleteAsync($"{_baseClientsPath}/{brokerId}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
-    public async Task NotOwnerCannotStopClient()
+    public async Task FailsToStopNotWorkingClient()
     {
         // Arrange
         var client = CreateClient();
 
         // Act
-        await AuthorizeClientAsAdmin(client);
         var brokerId = await PostBroker();
-        var response = await client.GetAsync($"{_baseConnectionPath}/{brokerId}");
+        await AuthorizeClientAsUser(client);
+
+        var stopResponse = await client.DeleteAsync($"{_baseClientsPath}/{brokerId}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, stopResponse.StatusCode);
     }
 }

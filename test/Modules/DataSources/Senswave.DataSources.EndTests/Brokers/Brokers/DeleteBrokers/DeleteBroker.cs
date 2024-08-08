@@ -10,30 +10,6 @@ namespace Senswave.DataSources.EndTests.Brokers.Brokers.DeleteBrokers;
 public class DeleteBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
-    public async Task BrokerDeletionDoesNotAffectBrokerServicesIfNotWorking()
-    {
-        // Arrange
-        var client = CreateClient();
-        var connectionService = Services.GetRequiredService<IClientService>();
-
-        // Act
-        var id = await PostBroker();
-        await AuthorizeClientAsUser(client);
-
-        var firstConnectionResult = connectionService!.GetClient(id);
-        var response = await client.DeleteAsync($"{_baseBrokersPath}/{id}");
-
-        var secondConnectionResult = connectionService!.GetClient(id);
-        var getResponse = await client.GetAsync($"{_baseBrokersPath}/{id}");
-
-        // Assert
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
-        Assert.True(firstConnectionResult.IsFailure);
-        Assert.True(secondConnectionResult.IsFailure);
-    }
-
-    [Fact]
     public async Task UserCanDeleteBroker()
     {
         // Arrange

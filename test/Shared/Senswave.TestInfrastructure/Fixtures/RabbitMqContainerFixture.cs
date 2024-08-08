@@ -2,9 +2,9 @@
 
 namespace Senswave.TestInfrastructure.ContainerFixtures;
 
-public class RabbitMqContainerFixture
+public class RabbitMqContainerFixture : IAsyncLifetime
 {
-    public RabbitMqContainer Container { get; }
+    public RabbitMqContainer Container;
 
     public static string Username => "testguest";
     public static string Password => "testguest";
@@ -15,12 +15,12 @@ public class RabbitMqContainerFixture
             .WithImage("rabbitmq:latest")
             .WithPortBinding(15672, true)
             .WithPortBinding(5672, true)
-            .WithPortBinding(1883, true)
             .WithPassword(Password)
             .WithUsername(Username);
 
-        if (Environment.GetEnvironmentVariable("TESTCONTAINERS_REUSE_ENABLE")=="true")
-            builder.WithReuse(true);
+#if DEBUG
+        builder.WithReuse(true);
+#endif
 
         Container = builder.Build();
     }

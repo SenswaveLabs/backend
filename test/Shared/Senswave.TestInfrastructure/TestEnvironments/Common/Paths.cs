@@ -2,7 +2,7 @@
 
 public class Paths
 {
-    public const string ConnectionPath = "api/datasources/clients";
+    public const string ClientsPath = "api/datasources/clients";
     public const string BrokersPath = "api/datasources/brokers";
     public const string HomesPath = "api/homes/homes";
     public const string DevicesPath = "api/devices";

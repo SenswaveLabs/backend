@@ -12,7 +12,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 {
     #region Paths
 
-    protected readonly string _baseConnectionPath = Paths.ConnectionPath;
+    protected readonly string _baseClientsPath = Paths.ClientsPath;
     protected readonly string _baseBrokersPath = Paths.BrokersPath;
     protected readonly string _baseHomesPath = Paths.HomesPath;
     protected readonly string _baseDevicesPath = Paths.DevicesPath;
