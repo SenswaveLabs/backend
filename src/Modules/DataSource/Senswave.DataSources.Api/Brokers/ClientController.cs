@@ -42,7 +42,7 @@ public class ClientController(IMediator mediator, IRequestContext context)
     }
 
     [HttpGet("{brokerId:guid}")]
-    public async Task<IResult> GetConnectionStatus(Guid brokerId)
+    public async Task<IResult> GetStatus(Guid brokerId)
     {
         var query = new GetClientStateQuery
         {
@@ -57,7 +57,8 @@ public class ClientController(IMediator mediator, IRequestContext context)
 
         var response = new GetClientStateResponse
         {
-            ConnectionStatus = result.Data.State.ToString()
+            ConnectionStatus = result.Data.State.ToString(),
+            LatestSessionId = result.Data.LatestSession,
         };
 
         return Results.Ok(response);

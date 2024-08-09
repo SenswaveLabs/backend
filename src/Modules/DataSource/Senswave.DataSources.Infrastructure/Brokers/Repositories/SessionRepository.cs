@@ -54,7 +54,7 @@ internal class SessionRepository(DataSourceContext context) : ISessionRepository
 
         session.Finished = true;
 
-        session.Logs.Add(new Log 
+        session.Logs.Add(new Log
         {
             Type = ClientEventType.FinishedByUser,
 
@@ -75,4 +75,12 @@ internal class SessionRepository(DataSourceContext context) : ISessionRepository
         .AsNoTracking()
         .OrderByDescending(x => x.CreatedAtUtc)
         .ToListAsync(cancellationToken);
+
+    public Task<Session?> GetLatestSessionForBroker(Guid brokerId, Guid userId, CancellationToken cancellationToken)
+         => context.Sessions
+        .Where(x => x.Broker.Id == brokerId)
+        .Where(x => x.Broker.OwnerId == userId)
+        .AsNoTracking()
+        .OrderBy(x => x.CreatedAtUtc)
+        .LastOrDefaultAsync(cancellationToken);
 }

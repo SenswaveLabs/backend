@@ -10,4 +10,5 @@ public interface ISessionRepository
     Task<int> CreateLogForCurrentBrokerSession(Guid id, Log log, CancellationToken cancellationToken);
     Task FinishSession(Guid sessionId, CancellationToken cancellationToken);
     Task<List<Session>> GetBrokerSessions(Guid userId, Guid brokerId, int skip, int size, CancellationToken cancellationToken);
+    Task<Session?> GetLatestSessionForBroker(Guid brokerId, Guid userId, CancellationToken cancellationToken);
 }

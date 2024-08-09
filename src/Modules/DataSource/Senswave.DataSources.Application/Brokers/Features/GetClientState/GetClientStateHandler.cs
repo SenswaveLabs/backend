@@ -5,11 +5,14 @@ using Senswave.Integration.DataSource.BrokerConnection.ClientExists;
 
 namespace Senswave.DataSources.Application.Brokers.Features.GetClientState;
 
-internal sealed class GetClientStateHandler(IBrokerRepository brokerRepository, IRequestClient<ClientStateRequest> requestClient) : IQueryHandler<GetClientStateQuery, GetClientStateModel>
+internal sealed class GetClientStateHandler(
+    IBrokerRepository brokerRepository, 
+    ISessionRepository sessionRepository,
+    IRequestClient<ClientStateRequest> requestClient) 
+    : IQueryHandler<GetClientStateQuery, GetClientStateModel>
 {
     public async Task<IResult<GetClientStateModel>> Handle(GetClientStateQuery request, CancellationToken cancellationToken)
     {
-        //TODO: Change it to Include Current session if exists?
         var broker = await brokerRepository.GetBroker(request.BrokerId, request.UserId, cancellationToken);
 
         if (broker is null)
@@ -24,6 +27,11 @@ internal sealed class GetClientStateHandler(IBrokerRepository brokerRepository, 
         {
             State = (ClientState)state.Message.ClientState,
         };
+
+        var latestSession = await sessionRepository.GetLatestSessionForBroker(request.BrokerId, request.UserId, cancellationToken);
+
+        if (latestSession is not null && latestSession.Id != Guid.Empty)
+            response.LatestSession = latestSession.Id;
 
         return Result<GetClientStateModel>.Success(response);
     }

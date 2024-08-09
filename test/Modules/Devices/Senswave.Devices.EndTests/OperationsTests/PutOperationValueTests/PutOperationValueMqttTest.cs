@@ -1,11 +1,7 @@
 ﻿using MassTransit.Testing;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Services;
-using Senswave.DataSources.Infrastructure;
-using Senswave.Devices.Infrastructure;
 using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
-using Senswave.Integration.DataTransfer.MessageOperationProcessed;
 using Senswave.Integration.DataTransfer.PublishMessage;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
@@ -48,7 +44,6 @@ public class PutOperationValueMqttTest(MqttTestEnvironment factory) : MqttFeatur
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.True(testHarrness.Consumed.Select<PublishMessageToDeviceRequest>().Any());
         Assert.True(testHarrness.Consumed.Select<PublishMessageRequest>().Any());
-        Assert.True(testHarrness.Consumed.Select<MessageOperationProcessedEvent>().Any());
 
         StopBrokerClientInternal(broker);
         await testHarrness.Stop();

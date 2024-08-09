@@ -7,7 +7,7 @@ using Xunit;
 namespace Senswave.DataSources.EndTests.Brokers.Clients.GetClient;
 
 [Collection("Base E2E Tests Collection")]
-public class GetClientTests(BaseTestEnvironment apiFactory) : BaseFeatureTest(apiFactory)
+public class GetClientStatusTests(BaseTestEnvironment apiFactory) : BaseFeatureTest(apiFactory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
@@ -56,5 +56,30 @@ public class GetClientTests(BaseTestEnvironment apiFactory) : BaseFeatureTest(ap
         Assert.NotNull(status);
         Assert.NotNull(status!.ConnectionStatus);
         Assert.Equal(ConnectionStatus.NotStarted.ToString(), status!.ConnectionStatus);
+    }
+
+    [Fact]
+    public async Task CanGetStatusWithValidSession()
+    {
+        // Arrange
+        var client = CreateClient();
+
+        // Act
+        var brokerId = await PostBroker();
+        var sessionOld = await PrepareSessionWithLogs(brokerId);
+        var session = await PrepareSessionWithLogs(brokerId);
+        await AuthorizeClientAsUser(client);
+
+        var response = await client.GetAsync($"{_baseClientsPath}/{brokerId}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var content = await response.Content.ReadAsStringAsync();
+        var status = JsonSerializer.Deserialize<GetClientResponse>(content);
+        Assert.NotNull(status);
+        Assert.NotNull(status!.ConnectionStatus);
+        Assert.Equal(ConnectionStatus.NotStarted.ToString(), status!.ConnectionStatus);
+        Assert.Equal(session, status.LatestSessionId);
     }
 }
