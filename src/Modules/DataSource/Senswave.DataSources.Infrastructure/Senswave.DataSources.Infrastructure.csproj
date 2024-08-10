@@ -14,6 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Brokers\Sessions\Features\" />
     <Folder Include="Migrations\" />
   </ItemGroup>
 

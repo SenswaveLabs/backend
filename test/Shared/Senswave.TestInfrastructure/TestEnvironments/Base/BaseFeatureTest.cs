@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Api;
-using Senswave.DataSources.Domain.Brokers.Entities;
-using Senswave.DataSources.Domain.Brokers.Enums;
+using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
+using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 using Senswave.DataSources.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Common;
 
@@ -20,7 +20,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected readonly string _baseDashboardsPath = Paths.DashboardsPath;
     protected readonly string _baseWidgetsPath = Paths.WidgetsPath;
     protected readonly string _baseUsersPath = Paths.UsersPath;
-    protected string BaseSessionsPath(Guid brokerId) => Paths.SessionsPath(brokerId);
+    protected static string BaseSessionsPath(Guid brokerId) => Paths.SessionsPath(brokerId);
 
     #endregion
 
@@ -77,7 +77,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
             {
                 Session = session,
 
-                Type = ClientEventType.Connected,
+                Type = SessionEventType.Connected,
                 Data = string.Empty,
 
                 CreatedAtUtc = DateTime.UtcNow,
@@ -87,7 +87,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
             {
                 Session = session,
 
-                Type = ClientEventType.Reconnecting,
+                Type = SessionEventType.Reconnecting,
                 Data = "{\"Reason\":\"ServerBusy\"}",
 
                 CreatedAtUtc = DateTime.UtcNow,
@@ -118,7 +118,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         {
             Session = session!,
 
-            Type = ClientEventType.Disconnected,
+            Type = SessionEventType.Disconnected,
             Data = "{\"Reason\":\"ServerBusy\"}",
 
             CreatedAtUtc = DateTime.UtcNow,

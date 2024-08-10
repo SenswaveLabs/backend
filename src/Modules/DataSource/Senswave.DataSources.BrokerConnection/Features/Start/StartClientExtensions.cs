@@ -1,5 +1,5 @@
 ﻿using Senswave.Integration.DataSource.BrokerConnection.Start;
-using Senswave.DataSources.Domain.Brokers.Extensions;
+using Senswave.DataSources.Domain.Brokers.Brokers.Extensions;
 
 namespace Senswave.DataSources.BrokerConnection.Features.Start;
 

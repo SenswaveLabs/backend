@@ -13,4 +13,8 @@
     <ProjectReference Include="..\Senswave.DataSources.Infrastructure\Senswave.DataSources.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Brokers\Clients\Features\StopClient\" />
+  </ItemGroup>
+
 </Project>

@@ -14,7 +14,7 @@ public class GetSessionsTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
         // Arrange
         var client = CreateClient();
         var broker = await PostBroker();
-        var session = await PrepareSessionWithLogs(broker);
+        await PrepareSessionWithLogs(broker);
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -33,16 +33,30 @@ public class GetSessionsTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
         // Arrange
         var client = CreateClient();
         var broker = await PostBroker();
-        var session = await PrepareSessionWithLogs(broker);
+        await PrepareSessionWithLogs(broker);
 
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.GetAsync($"{BaseSessionsPath(broker)}?page=2");
-        var responseContent = await response.Content.ReadAsStringAsync();
-        var sessions = JsonSerializer.Deserialize<SessionsDto>(responseContent) ?? new();
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ValidatonWorks()
+    {
+        // Arrange
+        var client = CreateClient();
+        var broker = await PostBroker();
+        await PrepareSessionWithLogs(broker);
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.GetAsync($"{BaseSessionsPath(broker)}?page=-1");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -55,7 +69,7 @@ public class GetSessionsTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
         for(int i = 0; i < 8; i++)
         {
             var session = await PrepareSessionWithLogs(broker);
-            var log = await FinishSession(session);
+            await FinishSession(session);
             await Task.Delay(100);
         }
 

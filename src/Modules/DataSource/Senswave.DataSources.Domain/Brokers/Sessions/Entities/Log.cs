@@ -1,0 +1,12 @@
+﻿using Senswave.Abstractions.Entities;
+using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
+
+namespace Senswave.DataSources.Domain.Brokers.Sessions.Entities;
+
+public class Log : AuditableEntity
+{
+    public Session Session { get; set; }
+
+    public SessionEventType Type { get; set; } = SessionEventType.Connected;
+    public string Data { get; set; }
+}

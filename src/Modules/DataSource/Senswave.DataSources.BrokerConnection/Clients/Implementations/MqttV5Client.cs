@@ -2,7 +2,7 @@
 using Microsoft.Extensions.Options;
 using MQTTnet.Client;
 using Senswave.Abstractions.Messaging;
-using Senswave.DataSources.Domain.Brokers.Options;
+using Senswave.DataSources.Domain.Brokers.Clients.Options;
 
 namespace Senswave.DataSources.BrokerConnection.Clients.Implementations;
 

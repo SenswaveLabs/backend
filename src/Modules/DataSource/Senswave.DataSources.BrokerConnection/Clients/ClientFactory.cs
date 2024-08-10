@@ -6,9 +6,10 @@ using Senswave.Abstractions.Messaging;
 using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.BrokerConnection.Clients.Implementations;
 using Senswave.DataSources.BrokerConnection.Features.Start;
-using Senswave.DataSources.Domain.Brokers.Enums;
-using Senswave.DataSources.Domain.Brokers.Extensions;
-using Senswave.DataSources.Domain.Brokers.Options;
+using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
+using Senswave.DataSources.Domain.Brokers.Brokers.Extensions;
+using Senswave.DataSources.Domain.Brokers.Brokers.Options;
+using Senswave.DataSources.Domain.Brokers.Clients.Options;
 using Senswave.Shared.Resulting;
 
 namespace Senswave.DataSources.BrokerConnection.Clients;

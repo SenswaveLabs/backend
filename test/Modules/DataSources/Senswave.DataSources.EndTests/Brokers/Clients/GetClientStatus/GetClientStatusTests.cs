@@ -1,4 +1,4 @@
-﻿using Senswave.DataSources.Domain.Brokers.Enums;
+﻿using Senswave.DataSources.Domain.Brokers.Clients.Enums;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Net;
 using System.Text.Json;
@@ -55,7 +55,7 @@ public class GetClientStatusTests(BaseTestEnvironment apiFactory) : BaseFeatureT
         var status = JsonSerializer.Deserialize<GetClientResponse>(content);
         Assert.NotNull(status);
         Assert.NotNull(status!.ConnectionStatus);
-        Assert.Equal(ConnectionStatus.NotStarted.ToString(), status!.ConnectionStatus);
+        Assert.Equal(ClientState.NotStarted.ToString(), status!.ConnectionStatus);
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public class GetClientStatusTests(BaseTestEnvironment apiFactory) : BaseFeatureT
 
         // Act
         var brokerId = await PostBroker();
-        var sessionOld = await PrepareSessionWithLogs(brokerId);
+        await PrepareSessionWithLogs(brokerId);
         var session = await PrepareSessionWithLogs(brokerId);
         await AuthorizeClientAsUser(client);
 
@@ -79,7 +79,7 @@ public class GetClientStatusTests(BaseTestEnvironment apiFactory) : BaseFeatureT
         var status = JsonSerializer.Deserialize<GetClientResponse>(content);
         Assert.NotNull(status);
         Assert.NotNull(status!.ConnectionStatus);
-        Assert.Equal(ConnectionStatus.NotStarted.ToString(), status!.ConnectionStatus);
+        Assert.Equal(ClientState.NotStarted.ToString(), status!.ConnectionStatus);
         Assert.Equal(session, status.LatestSessionId);
     }
 }

@@ -3,11 +3,12 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Senswave.Api.Seed.Configuration;
-using Senswave.DataSources.BrokerConnection.Clients;
 using Senswave.DataSources.BrokerConnection.Features.Start;
 using Senswave.DataSources.BrokerConnection.Services;
-using Senswave.DataSources.Domain.Brokers.Entities;
-using Senswave.DataSources.Domain.Brokers.ValueObjects;
+using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
+using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
+using Senswave.DataSources.Domain.Brokers.Brokers.ValueObjects;
+using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Infrastructure;
 using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Models.RadioButton;
@@ -216,7 +217,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
                 Url = seedUser.Broker.Url,
                 Port = seedUser.Broker.Port,
                 ClientName = Guid.NewGuid().ToString(),
-                ProtocolVersion = DataSources.Domain.Brokers.Enums.BrokerProtocolVersion.MqttV5,
+                ProtocolVersion = BrokerProtocolVersion.MqttV5,
                 UseTls = true,
             }
         };

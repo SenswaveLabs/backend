@@ -1,4 +1,3 @@
-using Senswave.DataSources.Domain.Brokers.Entities;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 

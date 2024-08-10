@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.BrokerConnection.Clients;
 using Senswave.DataSources.BrokerConnection.Services;
-using Senswave.DataSources.Domain.Brokers.Enums;
+using Senswave.DataSources.Domain.Brokers.Clients.Enums;
 using Senswave.Integration.DataSource.BrokerConnection.ClientExists;
 using Senswave.Integration.Shared;
 

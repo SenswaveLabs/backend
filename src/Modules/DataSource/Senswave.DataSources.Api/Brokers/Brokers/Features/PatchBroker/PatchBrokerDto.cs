@@ -1,0 +1,13 @@
+﻿namespace Senswave.DataSources.Api.Brokers.Brokers.Features.PatchBroker;
+
+public class PatchBrokerDto
+{
+    public string Name { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+
+    public string Url { get; set; } = string.Empty;
+    public string ClientName { get; set; } = string.Empty;
+    public int Port { get; set; }
+    public string ProtocolVersion { get; set; } = string.Empty;
+    public bool? UseTls { get; set; } = null;
+}

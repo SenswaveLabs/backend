@@ -8,7 +8,7 @@ using Senswave.Shared.Resulting;
 using Senswave.Integration.DataSource.BrokerConnection.Logging;
 using Senswave.Integration.DataSource.BrokerConnection.Events;
 using System.Collections.Concurrent;
-using Senswave.DataSources.Domain.Brokers.Options;
+using Senswave.DataSources.Domain.Brokers.Clients.Options;
 
 namespace Senswave.DataSources.BrokerConnection.Clients.Implementations;
 

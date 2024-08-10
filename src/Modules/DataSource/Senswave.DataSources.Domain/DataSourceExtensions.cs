@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.DataSources.Domain.Brokers.Options;
+using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 
 namespace Senswave.DataSources.Domain;
 

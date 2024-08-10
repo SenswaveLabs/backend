@@ -2,7 +2,8 @@
 using Microsoft.Extensions.Options;
 using Senswave.Infrastructure.Persistence;
 using Senswave.Infrastructure.Extensions;
-using Senswave.DataSources.Domain.Brokers.Entities;
+using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
+using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 
 namespace Senswave.DataSources.Infrastructure;
 

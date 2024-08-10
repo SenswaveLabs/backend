@@ -1,11 +1,14 @@
 ﻿using MassTransit.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.DataSources.Domain.Brokers.Repositories;
-using Senswave.DataSources.Infrastructure.Brokers.Consumers;
-using Senswave.DataSources.Infrastructure.Brokers.Features.ClientLogging;
-using Senswave.DataSources.Infrastructure.Brokers.Features.MessageReceivedFromDevice;
-using Senswave.DataSources.Infrastructure.Brokers.Features.PublishMessageToDevice;
-using Senswave.DataSources.Infrastructure.Brokers.Repositories;
+using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
+using Senswave.DataSources.Domain.Brokers.Clients.Repositories;
+using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
+using Senswave.DataSources.Infrastructure.Brokers.Brokers.Features;
+using Senswave.DataSources.Infrastructure.Brokers.Brokers.Repositories;
+using Senswave.DataSources.Infrastructure.Brokers.Clients.Features.ClientLogging;
+using Senswave.DataSources.Infrastructure.Brokers.Clients.Repositories;
+using Senswave.DataSources.Infrastructure.Brokers.Features;
+using Senswave.DataSources.Infrastructure.Brokers.Sessions.Repositories;
 
 namespace Senswave.DataSources.Infrastructure;
 

@@ -1,4 +1,4 @@
-﻿using Senswave.DataSources.Domain.Brokers.Enums;
+﻿using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
 
 namespace Senswave.DataSources.BrokerConnection.Features.Start;
 
