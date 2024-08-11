@@ -1,11 +1,12 @@
-﻿using MassTransit.Configuration;
+﻿using MQTTnet;
+using MassTransit.Configuration;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using MQTTnet;
 using Senswave.DataSources.BrokerConnection.Clients;
 using Senswave.DataSources.BrokerConnection.Features.ClientExists;
 using Senswave.DataSources.BrokerConnection.Features.GetClientState;
 using Senswave.DataSources.BrokerConnection.Features.PublishMessage;
+using Senswave.DataSources.BrokerConnection.Features.Restart;
 using Senswave.DataSources.BrokerConnection.Features.Start;
 using Senswave.DataSources.BrokerConnection.Features.Stop;
 using Senswave.DataSources.BrokerConnection.Features.Subscribe;
@@ -22,7 +23,7 @@ public static class DataSourceExtensions
         var assembly = typeof(DataSourceExtensions).Assembly;
         services.AddMediatR(config => config.RegisterServicesFromAssembly(assembly));
 
-        // TODO: services.RegisterConsumer<RestartClientConsumer>();
+        services.RegisterConsumer<RestartClientConsumer>();
         services.RegisterConsumer<PublishMessageConsumer>();
         services.RegisterConsumer<StartClientConsumer>();
         services.RegisterConsumer<StopClientConsumer>();

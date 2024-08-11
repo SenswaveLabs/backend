@@ -17,12 +17,6 @@ public class StopClientMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
     {
         // Arrange
         var client = CreateClient();
-        var startRequest = new StartClientRequest()
-        {
-            Password = Factory.MqttPassword,
-            Username = Factory.MqttUsername
-        }.Serialize();
-
         var clientService = Services.GetRequiredService<IClientService>();
         var testHarness = Services.GetRequiredService<ITestHarness>()!;
 
@@ -48,12 +42,6 @@ public class StopClientMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
     {
         // Arrange
         var client = CreateClient();
-        var startRequest = new StartClientRequest()
-        {
-            Password = Factory.MqttPassword,
-            Username = Factory.MqttUsername
-        }.Serialize();
-
         var clientService = Services.GetRequiredService<IClientService>();
         var testHarness = Services.GetRequiredService<ITestHarness>()!;
 

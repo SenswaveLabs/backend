@@ -1,5 +1,4 @@
-﻿using Senswave.DataSources.Api.Brokers.Brokers.Features.GetBrokers;
-using Senswave.DataSources.Api.Brokers.Sessions.Extensions;
+﻿using Senswave.DataSources.Api.Brokers.Sessions.Extensions;
 using Senswave.DataSources.Api.Brokers.Sessions.Features.GetSession;
 using Senswave.DataSources.Api.Brokers.Sessions.Features.GetSessions;
 using Senswave.DataSources.Application.Brokers.Sessions.GetSession;
@@ -8,7 +7,7 @@ using Senswave.DataSources.Application.Brokers.Sessions.GetSessions;
 namespace Senswave.DataSources.Api.Brokers.Sessions.Controllers;
 
 [ApiController]
-[Route("api/datasources/brokers/{brokerId}")]
+[Route("api/datasources/brokers/{brokerId:guid}")]
 [Authorize(AuthenticationSchemes = "Identity.Bearer")]
 public class SessionController(IMediator mediator, IRequestContext context)
 {
@@ -41,7 +40,7 @@ public class SessionController(IMediator mediator, IRequestContext context)
         return Results.Ok(response);
     }
 
-    [HttpGet("sessions/{sessionId}")]
+    [HttpGet("sessions/{sessionId:guid}")]
     [ProducesResponseType(typeof(SessionDto), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]

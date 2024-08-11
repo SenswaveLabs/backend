@@ -1,0 +1,39 @@
+﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
+using System.Net;
+using Xunit;
+
+namespace Senswave.DataSources.EndTests.Brokers.Clients.RestartClient;
+
+[Collection("Base E2E Tests Collection")]
+public class RestartClientTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+{
+    [Fact]
+    public async Task ShouldBeSecuredEndpoint()
+    {
+        // Arrange
+        var client = CreateClient();
+
+        // Act
+        var brokerId = await PostBroker();
+        var response = await client.PatchAsync($"{_baseClientsPath}/{brokerId}/restart", null);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task FailsToRestartNotWorkingClient()
+    {
+        // Arrange
+        var client = CreateClient();
+
+        // Act
+        var brokerId = await PostBroker();
+        await AuthorizeClientAsUser(client);
+
+        var stopResponse = await client.PatchAsync($"{_baseClientsPath}/{brokerId}/restart", null);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, stopResponse.StatusCode);
+    }
+}

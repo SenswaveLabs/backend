@@ -14,6 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Brokers\Clients\Features\RestartClient\" />
     <Folder Include="Brokers\Clients\Features\StopClient\" />
   </ItemGroup>
 

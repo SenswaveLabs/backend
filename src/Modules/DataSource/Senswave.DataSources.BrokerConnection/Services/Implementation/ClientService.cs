@@ -25,7 +25,7 @@ public class ClientService(ILogger<ClientService> logger,
 
     private readonly ConcurrentDictionary<Guid, IClient> _clients = new();
 
-    public async Task<IResult> StartClient(StartClientModel model, CancellationToken cancellation)
+    public async Task<IResult> StartClient(StartClientModel model, CancellationToken cancellationToken)
     {
         if (_clients.ContainsKey(model.BrokerId))
         {
@@ -43,7 +43,7 @@ public class ClientService(ILogger<ClientService> logger,
 
         var client = result.Data;
 
-        var startResult = await client.Start(model.Username, model.Password, cancellation);
+        var startResult = await client.Start(model.Username, model.Password, cancellationToken);
 
         if (startResult.IsFailure)
             return startResult;
@@ -77,6 +77,19 @@ public class ClientService(ILogger<ClientService> logger,
         TerminateClient(client);
 
         return Result<Guid>.Success(client.SessionId);
+    }
+
+    public async Task<IResult> RestartClient(Guid brokerId, CancellationToken cancellationToken)
+    {
+        if (!_clients.TryGetValue(brokerId, out var client))
+        {
+            logger.LogWarning("[BrokerId: {brokerId}] Broker client does not exists.", brokerId);
+            return Result.Failure([ClientNotFound]);
+        }
+
+        var restart = await client.Restart(cancellationToken);
+
+        return restart;
     }
 
     public async Task<IResult> PublishToClient(Guid brokerId, string topic, string payload, CancellationToken cancellationToken)

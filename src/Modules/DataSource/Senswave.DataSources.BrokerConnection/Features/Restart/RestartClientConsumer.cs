@@ -1,12 +1,23 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using MassTransit;
+using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.Integration.DataSource.BrokerConnection.Restart;
+using Senswave.Integration.Shared;
+using Senswave.Shared.Resulting;
 
-namespace Senswave.DataSources.BrokerConnection.Features.Restart
+namespace Senswave.DataSources.BrokerConnection.Features.Restart;
+
+public class RestartClientConsumer(IClientService clientService) : IConsumer<RestartClientRequest>
 {
-    internal class RestartClientConsumer
+    public async Task Consume(ConsumeContext<RestartClientRequest> context)
     {
+        var restart = await clientService.RestartClient(context.Message.BrokerId, context.CancellationToken);
+
+        var response = new RestartClientResponse
+        {
+            StatusCode = restart.IsSuccess ? InternalRequestStatus.Success : InternalRequestStatus.Failure,
+            Error = (Error)(restart.IsSuccess ? Error.None : restart.Errors[0])
+        };
+
+        await context.RespondAsync(response);
     }
 }

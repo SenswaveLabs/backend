@@ -1,12 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿namespace Senswave.Integration.DataSource.BrokerConnection.Restart;
 
-namespace Senswave.Integration.DataSource.BrokerConnection.Restart
+public record RestartClientRequest
 {
-    internal class RestartClientRequest
-    {
-    }
+    public Guid BrokerId { get; set; }
 }

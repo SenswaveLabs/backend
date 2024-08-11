@@ -13,4 +13,5 @@ public interface IClientService
     Task<IResult> PublishToClient(Guid brokerId, string topic, string payload, CancellationToken cancellationToken);
     Task<IResult> SubscribeTopicForClient(Guid brokerId, string topic, CancellationToken cancellationToken);
     Task<IResult> UnsubscribeTopicFromClient(Guid brokerId, string topic, CancellationToken cancellationToken);
+    Task<IResult> RestartClient(Guid brokerId, CancellationToken cancellationToken);
 }

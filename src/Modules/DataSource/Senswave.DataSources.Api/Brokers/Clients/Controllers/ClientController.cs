@@ -2,6 +2,7 @@
 using Senswave.DataSources.Api.Brokers.Clients.Features.GetClientState;
 using Senswave.DataSources.Api.Brokers.Clients.Features.StartClient;
 using Senswave.DataSources.Application.Brokers.Clients.GetClientState;
+using Senswave.DataSources.Application.Brokers.Clients.RestartClient;
 using Senswave.DataSources.Application.Brokers.Clients.StopClient;
 
 namespace Senswave.DataSources.Api.Brokers.Clients.Controllers;
@@ -56,7 +57,7 @@ public class ClientController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     public async Task<IResult> GetStatus(Guid brokerId)
     {
-        var query = new GetClientStateQuery
+        var query = new ClientStateQuery
         {
             BrokerId = brokerId,
             UserId = context.SessionUserId
@@ -74,5 +75,26 @@ public class ClientController(IMediator mediator, IRequestContext context)
         };
 
         return Results.Ok(response);
+    }
+
+    [HttpPatch("{brokerId:guid}/restart")]
+    [ProducesResponseType(typeof(GetClientStateResponse), 204)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    public async Task<IResult> RestartClient(Guid brokerId)
+    {
+        var query = new RestartClientCommand
+        {
+            BrokerId = brokerId,
+            UserId = context.SessionUserId
+        };
+
+        var result = await mediator.Send(query);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+
+        return Results.NoContent();
     }
 }

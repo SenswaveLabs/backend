@@ -1,12 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Senswave.Integration.Shared;
 
-namespace Senswave.Integration.DataSource.BrokerConnection.Restart
-{
-    internal class RestartClientResponse
-    {
-    }
-}
+namespace Senswave.Integration.DataSource.BrokerConnection.Restart;
+
+public record RestartClientResponse : BaseInternalResponse;
