@@ -2,6 +2,4 @@
 
 namespace Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
 
-public record PublishMessageResponse : BaseInternalResponse
-{
-}
+public record PublishMessageResponse : BaseInternalResponse;

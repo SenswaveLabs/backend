@@ -11,14 +11,12 @@ public class ClientExistsConsumer(IClientService clientService) : IConsumer<Clie
 
     public static ClientExistsResponse ClientExist => new()
     {
-        ClientExists = true,
         StatusCode = InternalRequestStatus.Success
     };
 
     public static ClientExistsResponse ClientDoesNotExist => new()
     {
-        ClientExists = false,
-        StatusCode = InternalRequestStatus.Success
+        StatusCode = InternalRequestStatus.Failure
     };
 
     #endregion

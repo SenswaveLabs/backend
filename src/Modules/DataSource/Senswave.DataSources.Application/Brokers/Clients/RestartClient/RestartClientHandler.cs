@@ -1,12 +1,11 @@
-﻿using MassTransit;
-using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
-using Senswave.Integration.DataSource.BrokerConnection.Restart;
+﻿using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
+using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
 
 namespace Senswave.DataSources.Application.Brokers.Clients.RestartClient;
 
 public sealed class RestartClientHandler(
     IBrokerRepository brokerRepository,
-    IRequestClient<RestartClientRequest> requestClient) 
+    IClientProxy clientProxy) 
     : ICommandHandler<RestartClientCommand>
 {
     public async Task<IResult> Handle(RestartClientCommand request, CancellationToken cancellationToken)
@@ -16,12 +15,10 @@ public sealed class RestartClientHandler(
         if (access is null)
             return Result.Failure([RestartClientErrors.BrokerNotFound]);
 
-        var response = await requestClient.GetResponse<RestartClientResponse>(new RestartClientRequest { BrokerId = request.BrokerId });
+        var response = await clientProxy.Restart(request.BrokerId, cancellationToken);
 
-        if (response.Message.IsFailure)
-        {
-            return Result.Failure([RestartClientErrors.FailedToRestartClient, response.Message.Error]);
-        }
+        if (response.IsFailure)
+            return Result.Failure([RestartClientErrors.BrokerNotFound]);
 
         return Result.Success();
     }

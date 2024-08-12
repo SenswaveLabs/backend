@@ -32,15 +32,12 @@ public class StopClientConsumer(IClientService clientService) : IConsumer<StopCl
     public static StopClientResponse Failure(IError[] errors) => new()
     {
         StatusCode = InternalRequestStatus.Failure,
-        Error = errors.Length > 0 ? (Error)errors[0] : FailedToStart,
-        ClientFound = false
+        Error = errors.Length > 0 ? (Error)errors[0] : FailedToStart
     };
-
 
     public static StopClientResponse Success(Guid sessionId) => new()
     {
         StatusCode = InternalRequestStatus.Success,
-        ClientFound = true,
         SessionId = sessionId
     };
 

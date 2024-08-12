@@ -1,5 +1,5 @@
-﻿using MassTransit;
-using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
+﻿using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
+using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
 using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
 using Senswave.Integration.DataSource.BrokerConnection.ClientExists;
 using Senswave.Integration.DataSource.BrokerConnection.Stop;
@@ -7,8 +7,7 @@ using Senswave.Integration.DataSource.BrokerConnection.Stop;
 namespace Senswave.DataSources.Application.Brokers.Clients.StopClient;
 
 internal class StopClientHandler(
-    IRequestClient<ClientExistsRequest> clientExistsClient,
-    IRequestClient<StopClientRequest> stopClientClient,
+    IClientProxy clientProxy,
     ISessionRepository sessionRepository,
     IBrokerRepository brokerRepository)
     : ICommandHandler<StopClientCommand>
@@ -20,17 +19,17 @@ internal class StopClientHandler(
         if (broker is null)
             return Result.Failure([StartClientErrors.BrokerNotFound]);
 
-        var clientExists = await clientExistsClient.GetResponse<ClientExistsResponse>(ClientExists(request.BrokerId), cancellationToken);
+        var clientExists = await clientProxy.ClientExists(request.BrokerId, cancellationToken);
 
-        if (!clientExists.Message.ClientExists)
+        if (clientExists.IsFailure)
             return Result.Failure([StartClientErrors.ClientIsNotRunning]);
 
-        var response = await stopClientClient.GetResponse<StopClientResponse>(StopClient(request.BrokerId), cancellationToken);
+        var response = await clientProxy.Stop(request.BrokerId, cancellationToken);
 
-        if (response.Message.IsFailure)
-            return Result.Failure([response.Message.Error]);
+        if (response.IsFailure)
+            return Result.Failure([StartClientErrors.FailedToStopClient]);
 
-        await sessionRepository.FinishSession(response.Message.SessionId, cancellationToken);
+        await sessionRepository.FinishSession(response.Data, cancellationToken);
 
         return Result.Success();
     }

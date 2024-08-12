@@ -1,17 +1,15 @@
-﻿using MassTransit;
-using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
+﻿using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Brokers.Extensions;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
+using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
-using Senswave.Integration.DataSource.BrokerConnection.ClientExists;
 using Senswave.Integration.DataSource.BrokerConnection.Start;
 
 namespace Senswave.DataSources.Application.Brokers.Clients.StartClient;
 
 internal sealed class StartClientHandler(
-    IRequestClient<ClientExistsRequest> clientExistsClient,
-    IRequestClient<StartClientRequest> startClientClient,
+    IClientProxy clientProxy,
     IBrokerRepository brokerRepository,
     ISessionRepository sessionRepository)
     : ICommandHandler<StartClientCommand>
@@ -23,9 +21,9 @@ internal sealed class StartClientHandler(
         if (broker is null)
             return Result.Failure([StartClientErrors.BrokerNotFound]);
 
-        var clientExists = await clientExistsClient.GetResponse<ClientExistsResponse>(new ClientExistsRequest() { BrokerId = broker.Id }, cancellationToken);
+        var clientExists = await clientProxy.ClientExists(request.BrokerId, cancellationToken);
 
-        if (clientExists.Message.ClientExists)
+        if (clientExists.IsSuccess)
             return Result.Failure([StartClientErrors.ClientIsRunning]);
 
         foreach (var session in broker.Sessions)
@@ -49,14 +47,14 @@ internal sealed class StartClientHandler(
         if (rowsChanged == 0)
             return Result.Failure([StartClientErrors.FailedToStartSession]);
 
-        var result = await startClientClient.GetResponse<StartClientResponse>(StartClient(broker, newSession.Id, request.Username, request.Password), cancellationToken);
+        var result = await clientProxy.Start(broker, newSession.Id, request.Username, request.Password, cancellationToken);
 
-        if (result.Message.IsSuccess)
+        if (result.IsSuccess)
             return Result.Success();
 
         await sessionRepository.SessionFailedToStart(newSession, cancellationToken);
 
-        return Result.Failure([StartClientErrors.FailedToStartSession, result.Message.Error]);
+        return Result.Failure([StartClientErrors.FailedToStartSession]);
     }
 
     #region Messages

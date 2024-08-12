@@ -1,15 +1,13 @@
-﻿using MassTransit;
-using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
-using Senswave.DataSources.Domain.Brokers.Clients.Enums;
+﻿using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
+using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
 using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
-using Senswave.Integration.DataSource.BrokerConnection.ClientExists;
 
 namespace Senswave.DataSources.Application.Brokers.Clients.GetClientState;
 
 internal sealed class ClientStateHandler(
     IBrokerRepository brokerRepository,
     ISessionRepository sessionRepository,
-    IRequestClient<ClientStateRequest> requestClient)
+    IClientProxy clientProxy)
     : IQueryHandler<ClientStateQuery, ClientStateModel>
 {
     public async Task<IResult<ClientStateModel>> Handle(ClientStateQuery request, CancellationToken cancellationToken)
@@ -19,14 +17,14 @@ internal sealed class ClientStateHandler(
         if (broker is null)
             return Result<ClientStateModel>.Failure([ClientStateErrors.BrokerNotFound]);
 
-        var state = await requestClient.GetResponse<ClientStateResponse>(new ClientStateRequest { BrokerId = request.BrokerId }, cancellationToken);
+        var state = await clientProxy.ClientState(request.BrokerId, cancellationToken);
 
-        if (state.Message.IsFailure)
+        if (state.IsFailure)
             return Result<ClientStateModel>.Failure([ClientStateErrors.FailedToGetStatus]);
 
         var response = new ClientStateModel
         {
-            State = (ClientState)state.Message.ClientState,
+            State = state.Data,
         };
 
         var latestSession = await sessionRepository.GetLatestSessionForBroker(request.BrokerId, request.UserId, cancellationToken);

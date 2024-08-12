@@ -3,7 +3,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.Integration.DataSource.BrokerConnection.Stop;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
-using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Net;
 using Xunit;
 

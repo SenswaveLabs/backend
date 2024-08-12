@@ -1,12 +1,11 @@
-﻿using MassTransit;
-using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
+﻿using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
-using Senswave.Integration.DataSource.BrokerConnection.ClientExists;
+using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
 
 namespace Senswave.DataSources.Application.Brokers.Brokers.PatchBroker;
 
-public class PatchBrokerHandler(IRequestClient<ClientExistsRequest> clientExistsClient,
+public class PatchBrokerHandler(IClientProxy clienProxy,
     IBrokerRepository repository) : ICommandHandler<PatchBrokerCommand>
 {
     public async Task<IResult> Handle(PatchBrokerCommand request, CancellationToken cancellationToken)
@@ -27,11 +26,10 @@ public class PatchBrokerHandler(IRequestClient<ClientExistsRequest> clientExists
                 return Result<Broker>.Failure([PatchBrokerErrors.BrokerAlreadyUsed]);
         }
 
-        var exists = await clientExistsClient.GetResponse<ClientExistsResponse>(new ClientExistsRequest { BrokerId = broker.Id }, cancellationToken);
+        var exists = await clienProxy.ClientExists(request.BrokerId, cancellationToken);
 
-        if (exists.Message.ClientExists)
+        if (exists.IsSuccess)
             return Result<Broker>.Failure([PatchBrokerErrors.ClientExists]);
-
 
         if (!string.IsNullOrEmpty(request.ClientName))
         {

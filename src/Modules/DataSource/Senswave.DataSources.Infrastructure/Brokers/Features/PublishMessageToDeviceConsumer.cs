@@ -1,22 +1,23 @@
 ﻿using MassTransit;
+using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging;
-using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
 using Senswave.Integration.DataTransfer.PublishMessage;
 using Senswave.Integration.Shared;
 using Senswave.Shared.Resulting;
-using System.Text.Json.Nodes;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
+using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Features;
 
 public class PublishMessageToDeviceConsumer(
     ISubscribtionRepository repository,
     ISessionRepository sessionRepository,
-    IRequestClient<PublishMessageRequest> requestClient,
-    ILogger<PublishMessageToDeviceConsumer> logger) : IConsumer<PublishMessageToDeviceRequest>
+    IClientProxy clientProxy,
+    ILogger<PublishMessageToDeviceConsumer> logger) 
+    : IConsumer<PublishMessageToDeviceRequest>
 {
     public async Task Consume(ConsumeContext<PublishMessageToDeviceRequest> context)
     {
@@ -31,24 +32,21 @@ public class PublishMessageToDeviceConsumer(
                 return;
             }
 
-            var message = new PublishMessageRequest
-            {
-                BrokerId = subscribtion.Broker.Id,
-                Payload = context.Message.Payload,
-                Topic = subscribtion.Topic
-            };
-
-            var publishResponse = await requestClient.GetResponse<PublishMessageResponse>(message, context.CancellationToken);
+            var publishResponse = await clientProxy.PublishMessage(subscribtion.Broker.Id,
+                context.Message.Payload, 
+                subscribtion.Topic, 
+                context.CancellationToken);
 
             var response = MessagePublished;
 
-            if (publishResponse.Message.IsFailure)
+            if (publishResponse.IsFailure)
             {
                 logger.LogError("[Subscribtion: {subscriptionId}] Failed to publish message to broker for subscription.", context.Message.DataSourceReferenceId);
                 response = FailedToSendMessage;
             }
 
-            await sessionRepository.CreateLogForCurrentBrokerSession(subscribtion.Broker.Id, CreateLog(publishResponse.Message.IsFailure, subscribtion.Topic), context.CancellationToken);
+            var log = CreateLog(publishResponse.IsSuccess, subscribtion.Topic);
+            await sessionRepository.CreateLogForCurrentBrokerSession(subscribtion.Broker.Id, log, context.CancellationToken);
 
             await context.RespondAsync(response);
         }
@@ -66,7 +64,6 @@ public class PublishMessageToDeviceConsumer(
         {
             ["Topic"] = topic
         };
-
 
         return new()
         {

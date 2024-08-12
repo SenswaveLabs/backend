@@ -2,6 +2,4 @@
 
 namespace Senswave.Integration.DataSource.BrokerConnection.Start;
 
-public record StartClientResponse : BaseInternalResponse
-{
-}
+public record StartClientResponse : BaseInternalResponse;
