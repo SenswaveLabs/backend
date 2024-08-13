@@ -3,6 +3,7 @@ using Senswave.TestInfrastructure.TestEnvironments.Base;
 namespace Senswave.Devices.EndTests.DashboardsTests.GetWidget;
 
 [Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
 public class GetWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]

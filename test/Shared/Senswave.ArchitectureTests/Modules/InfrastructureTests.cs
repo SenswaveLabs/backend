@@ -2,6 +2,7 @@
 
 namespace Senswave.ArchitectureTests.Modules;
 
+[Trait("Collection", "ArchitectureTests")]
 public class InfrastructureTests : BaseModuleTest
 {
     [Fact]

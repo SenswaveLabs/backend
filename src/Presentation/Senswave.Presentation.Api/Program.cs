@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
-using Senswave.Api.Seed.Services;
 using Senswave.Infrastructure.Persistence;
 using Serilog;
 
@@ -17,30 +16,24 @@ public class Program
         var app = builder.Build();
 
         using var scope = app.Services.CreateScope();
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+        logger.LogInformation("Initializing application...");
 
-        ListAvailableEndpoints(scope);
+        ListAvailableEndpoints(scope, logger);
 
-        //Initialize database
         var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
         await databaseContextInitializer.Initialize(CancellationToken.None);
 
+        logger.LogInformation("Starting application...");
         await app.RunAsync();
     }
 
-    private static void ListAvailableEndpoints(IServiceScope scope)
+    private static void ListAvailableEndpoints(IServiceScope scope, ILogger<Program> logger)
     {
         var actionDescriptorCollectionProvider = scope.ServiceProvider.GetRequiredService<IActionDescriptorCollectionProvider>();
-        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
 
-        var actionDescriptors = actionDescriptorCollectionProvider.ActionDescriptors.Items;
-
-        foreach (var actionDescriptor in actionDescriptors)
-        {
+        foreach (var actionDescriptor in actionDescriptorCollectionProvider.ActionDescriptors.Items)
             if (actionDescriptor is ControllerActionDescriptor controllerActionDescriptor)
-            {
-                var endpoint = $"{controllerActionDescriptor.ControllerName}/{controllerActionDescriptor.ActionName}";
-                logger.LogInformation("Endpoint: {endpoint}", endpoint);
-            }
-        }
+                logger.LogDebug("Controller: {controllerName}, Action: {action}", controllerActionDescriptor.ControllerName, controllerActionDescriptor.ActionName);
     }
 }

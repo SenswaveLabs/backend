@@ -9,6 +9,7 @@ using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 namespace Senswave.Devices.EndTests.OperationsTests.PutOperationValueTests;
 
 [Collection("Mqtt E2E Tests Collection")]
+[Trait("Collection", "MqttEndTest")]
 public class PutOperationValueMqttTest(MqttTestEnvironment factory) : MqttFeatureTest(factory)
 {
     [Fact]

@@ -27,5 +27,17 @@ jobs:
       - name: Build
         run: dotnet build ./Senswave.sln --no-restore --configuration Release
 
-      - name: Test
-        run: dotnet test ./Senswave.sln --no-build --configuration Release
+      - name: Architecture Tests
+        run: dotnet test ./Senswave.sln --no-build --configuration Release --filter "Collection=ArchitectureTests"
+
+      - name: Unit Tests
+        run: dotnet test ./Senswave.sln --no-build --configuration Release --filter "Collection=UnitTests"
+
+      - name: Integration Tests
+        run: dotnet test ./Senswave.sln --no-build --configuration Release --filter "Collection=IntegrationTests"
+
+      - name: End Tests
+        run: dotnet test ./Senswave.sln --no-build --configuration Release --filter "Collection=EndTest"
+
+      - name: Mqtt End Tests
+        run: dotnet test ./Senswave.sln --no-build --configuration Release --filter "Collection=MqttEndTest"

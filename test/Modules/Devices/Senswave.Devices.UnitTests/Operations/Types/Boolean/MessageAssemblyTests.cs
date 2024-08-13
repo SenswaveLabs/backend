@@ -1,6 +1,4 @@
-﻿
-
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using Moq;
 using Senswave.Devices.Application.Operations.Services;
 using Senswave.Devices.Domain.Enums;
@@ -9,6 +7,7 @@ using Senswave.Devices.UnitTests.Extensions;
 
 namespace Senswave.Devices.UnitTests.Operations.Types.Boolean;
 
+[Trait("Collection", "UnitTests")]
 public class MessageAssemblyTests
 {
     [Fact]

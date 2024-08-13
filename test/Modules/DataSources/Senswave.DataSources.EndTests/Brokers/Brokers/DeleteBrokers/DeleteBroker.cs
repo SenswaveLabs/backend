@@ -7,6 +7,7 @@ using Xunit;
 namespace Senswave.DataSources.EndTests.Brokers.Brokers.DeleteBrokers;
 
 [Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
 public class DeleteBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]

@@ -5,6 +5,7 @@ using Senswave.TestInfrastructure.TestEnvironments.Base;
 namespace Senswave.Homes.EndTests.HomesTests.GetHomes;
 
 [Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
 public class GetHomesTest(BaseTestEnvironment factory): BaseFeatureTest(factory)
 {
     [Fact]

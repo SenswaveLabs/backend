@@ -5,6 +5,7 @@ using System.Net;
 namespace Senswave.Users.EndTests.UserTests.PatchUser;
 
 [Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
 public class PatchUserTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]

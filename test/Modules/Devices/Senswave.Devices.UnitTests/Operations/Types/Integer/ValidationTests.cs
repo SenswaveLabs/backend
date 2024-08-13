@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 
 namespace Senswave.Devices.UnitTests.Operations.Types.Integer;
 
+[Trait("Collection", "UnitTests")]
 public class ValidationTests
 {
     [Fact]

@@ -7,6 +7,7 @@ using Xunit;
 namespace Senswave.DataSources.EndTests.Brokers.Brokers.PatchBroker;
 
 [Collection("Mqtt E2E Tests Collection")]
+[Trait("Collection", "MqttEndTest")]
 public class PatchBrokerMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(factory)
 {
     [Fact]

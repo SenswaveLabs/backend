@@ -11,6 +11,7 @@ namespace Senswave.DataSources.EndTests.Brokers.Clients.StartClient;
 
 
 [Collection("Mqtt E2E Tests Collection")]
+[Trait("Collection", "MqttEndTest")]
 public class StartClientMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(factory)
 {
     [Fact]

@@ -6,6 +6,7 @@ using Senswave.Devices.Domain.Enums;
 
 namespace Senswave.Devices.UnitTests.Operations.Types.Boolean;
 
+[Trait("Collection", "UnitTests")]
 public class ValidationTests
 {
     [Fact]

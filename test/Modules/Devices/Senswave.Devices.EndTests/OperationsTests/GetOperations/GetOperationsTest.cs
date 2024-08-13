@@ -3,6 +3,7 @@ using Senswave.TestInfrastructure.TestEnvironments.Base;
 namespace Senswave.Devices.EndTests.OperationsTests.GetOperations;
 
 [Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
 public class GetOperationsTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]

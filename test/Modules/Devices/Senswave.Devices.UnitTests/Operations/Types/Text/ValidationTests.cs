@@ -4,6 +4,7 @@ using Senswave.Devices.Application.Operations.Services;
 using Senswave.Devices.Domain.Enums;
 namespace Senswave.Devices.UnitTests.Operations.Types.Text;
 
+[Trait("Collection", "UnitTests")]
 public class ValidationTests
 {
     [Fact]

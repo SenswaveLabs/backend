@@ -4,6 +4,7 @@ using Senswave.TestInfrastructure.TestEnvironments.Base;
 namespace Senswave.Homes.EndTests.HomesTests.DeleteHome;
 
 [Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
 public class DeleteHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]

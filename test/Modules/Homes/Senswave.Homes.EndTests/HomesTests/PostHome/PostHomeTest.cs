@@ -6,6 +6,7 @@ using Senswave.TestInfrastructure.TestFixtures.Models;
 namespace Senswave.Homes.EndTests.HomesTests.PostHome;
 
 [Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
 public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]

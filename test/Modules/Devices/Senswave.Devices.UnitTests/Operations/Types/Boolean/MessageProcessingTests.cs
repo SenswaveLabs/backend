@@ -6,6 +6,7 @@ using Senswave.Devices.Domain.Operations.Entities;
 
 namespace Senswave.Devices.UnitTests.Operations.Types.Boolean;
 
+[Trait("Collection", "UnitTests")]
 public class MessageProcessingTests
 {
     [Fact]

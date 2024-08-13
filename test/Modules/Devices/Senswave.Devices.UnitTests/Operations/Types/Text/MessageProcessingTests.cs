@@ -7,6 +7,7 @@ using Senswave.Devices.Domain.Operations.Entities;
 
 namespace Senswave.Devices.UnitTests.Operations.Types.Text;
 
+[Trait("Collection", "UnitTests")]
 public class MessageProcessingTests
 {
     [Fact]

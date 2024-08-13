@@ -5,6 +5,7 @@ using System.Net;
 namespace Senswave.Homes.EndTests.HomesTests.PatchRoom;
 
 [Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
 public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]

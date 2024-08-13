@@ -3,6 +3,7 @@
 namespace Senswave.Devices.EndTests.DashboardsTests.GetDashboards;
 
 [Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
 public class GetDashboardsTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]

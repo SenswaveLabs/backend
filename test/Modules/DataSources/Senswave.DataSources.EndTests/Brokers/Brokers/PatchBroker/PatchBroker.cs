@@ -7,6 +7,7 @@ using Xunit;
 namespace Senswave.DataSources.EndTests.Brokers.Brokers.PatchBroker;
 
 [Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
 public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     private const string _basePath = "api/datasources/brokers";

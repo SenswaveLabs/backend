@@ -8,6 +8,8 @@ public class DatabaseContextInitializer(IServiceProvider serviceProvider, ILogge
 {
     public async Task Initialize(CancellationToken cancellationToken = default)
     {
+        logger.LogInformation("Migrating database...");
+
         var dbContextTypes = AppDomain.CurrentDomain.GetAssemblies()
             .SelectMany(x => x.GetTypes())
             .Where(x => typeof(DbContext).IsAssignableFrom(x) && !x.IsInterface && x != typeof(DbContext));
@@ -16,18 +18,18 @@ public class DatabaseContextInitializer(IServiceProvider serviceProvider, ILogge
         foreach (var dbContextType in dbContextTypes)
         {
             if (scope.ServiceProvider.GetService(dbContextType) is not DbContext dbContext)
-            {
                 continue;
-            }
-
+            
             logger.LogInformation("Running migration for db context: {context}", dbContextType);
             await dbContext.Database.MigrateAsync(cancellationToken);
-            logger.LogInformation("Finished running migrations for db context: {context}", dbContextType);
+            logger.LogDebug("Finished running migrations for db context: {context}", dbContextType);
         }
 
         var initializers = scope.ServiceProvider
             .GetServices<IDatabaseInitializer>()
             .ToList();
+
+        logger.LogInformation("Initializing database...");
 
         foreach (var initializer in initializers)
         {
@@ -35,7 +37,7 @@ public class DatabaseContextInitializer(IServiceProvider serviceProvider, ILogge
             {
                 logger.LogInformation("Running the initializer: {initializer}", initializer.GetType().Name);
                 await initializer.Initialize();
-                logger.LogInformation("Initializer: {initializer} completed its tasks.", initializer.GetType().Name);
+                logger.LogDebug("Initializer: {initializer} completed its tasks.", initializer.GetType().Name);
             }
             catch (Exception exception)
             {

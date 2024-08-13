@@ -19,10 +19,10 @@ public class RoleInitializer(UserContext dbContext,
 
     private async Task AddRolesAsync()
     {
+        logger.LogDebug("Initializing roles.");
         await AddRole(RoleTypes.Admin);
         await AddRole(RoleTypes.User);
-
-        logger.LogInformation("Initialized roles.");
+        logger.LogDebug("Initialized roles.");
     }
 
     private async Task AddRole(RoleTypes roleData)

@@ -9,6 +9,7 @@ using Xunit;
 namespace Senswave.DataSources.EndTests.Brokers.Clients.RestartClient;
 
 [Collection("Mqtt E2E Tests Collection")]
+[Trait("Collection", "MqttEndTest")]
 public class RestartClientMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(factory)
 {
     [Fact]

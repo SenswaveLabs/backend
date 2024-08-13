@@ -4,6 +4,7 @@ using Senswave.TestInfrastructure.TestEnvironments.Base;
 namespace Senswave.Devices.EndTests.OperationsTests.PutOperationValueTests;
 
 [Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
 public class PutOperationValueTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]

@@ -5,6 +5,7 @@ using Senswave.Abstractions.Queries;
 
 namespace Senswave.ArchitectureTests.Modules;
 
+[Trait("Collection", "ArchitectureTests")]
 public class ApplicationTests : BaseModuleTest
 {
     [Fact]

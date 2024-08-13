@@ -5,6 +5,7 @@ using Senswave.Devices.Domain.Enums;
 using Senswave.Devices.Domain.Operations.Entities;
 namespace Senswave.Devices.UnitTests.Operations.Types.Integer;
 
+[Trait("Collection", "UnitTests")]
 public class MessageProcessingTests
 {
     [Fact]

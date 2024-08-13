@@ -5,6 +5,7 @@ using Senswave.TestInfrastructure.TestEnvironments.Base;
 namespace Senswave.Devices.EndTests.DevicesTests.PatchDevice;
 
 [Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
 public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
 

@@ -5,6 +5,7 @@ using Senswave.TestInfrastructure.TestFixtures.Models;
 namespace Senswave.Devices.EndTests.DashboardsTests.PostWidget;
 
 [Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
 public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]

@@ -4,6 +4,7 @@ using Senswave.TestInfrastructure.TestEnvironments.Base;
 namespace Senswave.Devices.EndTests.DashboardsTests.PatchDashboard;
 
 [Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
 public class PatchDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
 

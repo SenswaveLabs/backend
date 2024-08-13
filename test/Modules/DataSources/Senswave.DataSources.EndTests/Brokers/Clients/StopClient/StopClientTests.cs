@@ -5,6 +5,7 @@ using Xunit;
 namespace Senswave.DataSources.EndTests.Brokers.Clients.StopClient;
 
 [Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
 public class StopClientTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]

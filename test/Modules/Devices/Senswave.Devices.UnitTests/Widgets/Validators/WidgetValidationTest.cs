@@ -3,6 +3,7 @@ using Senswave.Devices.Domain.Enums;
 
 namespace Senswave.Devices.UnitTests.Widgets.Validators;
 
+[Trait("Collection", "UnitTests")]
 public class WidgetValidationTest
 {
     [Fact]

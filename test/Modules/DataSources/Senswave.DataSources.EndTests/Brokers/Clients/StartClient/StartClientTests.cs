@@ -6,6 +6,7 @@ using Xunit;
 namespace Senswave.DataSources.EndTests.Brokers.Clients.StartClient;
 
 [Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
 public class StartClientTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]

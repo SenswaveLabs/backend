@@ -6,6 +6,7 @@ using Xunit;
 namespace Senswave.DataSources.EndTests.Brokers.Sessions.GetSessions;
 
 [Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
 public class GetSessionsTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]

@@ -3,6 +3,7 @@ using System.Reflection;
 
 namespace Senswave.ArchitectureTests.Modules;
 
+[Trait("Collection", "ArchitectureTests")]
 public class DomainTests : BaseModuleTest
 {
     [Fact]

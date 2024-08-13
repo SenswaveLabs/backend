@@ -8,6 +8,7 @@ namespace Senswave.LiveUpdates.EndTests.OperationsTests;
 
 
 [Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
 public class OperationvValueNotificatorHubTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
