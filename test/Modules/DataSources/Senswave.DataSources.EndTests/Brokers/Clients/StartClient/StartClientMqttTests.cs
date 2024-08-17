@@ -1,7 +1,6 @@
 ﻿using MassTransit.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Services;
-using Senswave.TestInfrastructure.ContainerFixtures;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Net;
@@ -44,7 +43,7 @@ public class StartClientMqttTests(MqttTestEnvironment factory) : MqttFeatureTest
         Assert.True(getClient.IsSuccess);
         Assert.True(await testHarness.Published.Any<Integration.DataSource.BrokerConnection.Start.StartClientRequest>());
 
-        StopBrokerClientInternal(broker);
+        await StopBrokerClientInternal(broker);
     }
 
     [Fact]
@@ -77,6 +76,6 @@ public class StartClientMqttTests(MqttTestEnvironment factory) : MqttFeatureTest
         Assert.True(getClient.IsFailure);
         Assert.True(await testHarness.Published.Any<Integration.DataSource.BrokerConnection.Start.StartClientRequest>());
 
-        StopBrokerClientInternal(broker);
+        await StopBrokerClientInternal(broker);
     }
 }

@@ -42,7 +42,7 @@ public class DeleteBrokerMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         Assert.True(thirdConnectionResult.IsSuccess);
         Assert.True(fourthConnectionResult.IsFailure);
 
-        StopBrokerClientInternal(id);
+        await StopBrokerClientInternal(id);
     }
 
     [Fact]
@@ -68,6 +68,6 @@ public class DeleteBrokerMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         Assert.True(firstConnectionResult.IsSuccess);
         Assert.True(secondConnectionResult.IsSuccess);
 
-        StopBrokerClientInternal(id);
+        await StopBrokerClientInternal(id);
     }
 }

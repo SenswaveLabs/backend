@@ -18,8 +18,7 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
     internal static readonly RabbitMqContainerFixture RabbitMqFixture = new();
     internal static readonly PostgreSqlContainerFixture PostgresFixture = new();
     internal static readonly BaseEnvironmentFixture EnvironmentFixture = new();
-
-    internal static readonly IMqttFixture MqttFixture = new HiveMqCloudContainerFixture();
+    internal static readonly IMqttFixture MqttFixture = new MosquittoContainerFixture();
 
     public string MqttHostname => MqttFixture.Hostname;
     public int MqttPort => MqttFixture.Port;

@@ -41,6 +41,6 @@ public class PatchBrokerMqttTests(MqttTestEnvironment factory) : MqttFeatureTest
         Assert.True(firstConnectionResult.IsSuccess);
         Assert.True(secondConnectionResult.IsSuccess);
 
-        StopBrokerClientInternal(id);
+        await StopBrokerClientInternal(id);
     }
 }

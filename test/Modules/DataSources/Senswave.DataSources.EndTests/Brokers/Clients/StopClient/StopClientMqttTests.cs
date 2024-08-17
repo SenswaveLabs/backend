@@ -35,6 +35,8 @@ public class StopClientMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
         Assert.Equal(HttpStatusCode.NoContent, stopResponse.StatusCode);
         Assert.True(currentClient.IsFailure);
         Assert.True(await testHarness.Published.Any<StopClientRequest>());
+
+        await StopBrokerClientInternal(brokerId);
     }
 
     [Fact]
@@ -61,6 +63,6 @@ public class StopClientMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
         Assert.True(currentClient.IsSuccess);
         Assert.True(await testHarness.Published.Any<StopClientRequest>());
 
-        StopBrokerClientInternal(brokerId);
+        await StopBrokerClientInternal(brokerId);
     }
 }

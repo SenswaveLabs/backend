@@ -1,4 +1,8 @@
-﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
+﻿using MassTransit.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.Integration.DataSource.BrokerConnection.Restart;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Net;
 using Xunit;
 
@@ -36,5 +40,25 @@ public class RestartClientTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, stopResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task NotOwnerCanRestartConnection()
+    {
+        // Arrange
+        var client = CreateClient();
+        var clientService = Services.GetRequiredService<IClientService>();
+        var testHarness = Services.GetRequiredService<ITestHarness>()!;
+
+        // Act
+        var brokerId = await PostBroker();
+        await AuthorizeClientAsAdmin(client);
+
+        await testHarness.Start();
+        var restartResponse = await client.PatchAsync($"{_baseClientsPath}/{brokerId}/restart", null);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, restartResponse.StatusCode);
+        Assert.False(await testHarness.Published.Any<RestartClientRequest>());
     }
 }

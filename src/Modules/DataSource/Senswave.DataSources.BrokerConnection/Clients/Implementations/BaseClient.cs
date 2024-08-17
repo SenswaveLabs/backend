@@ -73,7 +73,8 @@ public abstract class BaseClient : IClient
 
         _optionsBuilder = optionsBuilder;
         _options = options;
-        _subscribtions = new(subscribtions.Select(x => KeyValuePair.Create(x, DateTime.UtcNow)));
+        var received = DateTime.UtcNow - TimeSpan.FromMilliseconds(_options.MilisecondSpanBetweenMessagesOnSameTopic);
+        _subscribtions = new(subscribtions.Select(x => KeyValuePair.Create(x, received)));
 
         _bus = messageBus;
         _logger = logger;
@@ -227,7 +228,7 @@ public abstract class BaseClient : IClient
         {
             if (_subscribtions.ContainsKey(topic))
             {
-                _logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Subscribtion already exists.", BrokerId, SessionId, topic);
+                _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Subscribtion already exists.", BrokerId, SessionId, topic);
                 return Result.Success();
             }
 
@@ -469,7 +470,8 @@ public abstract class BaseClient : IClient
            .WithTopic(topic)
     .WithPayload(payload).Build();
 
-    protected virtual bool CanProcessMessageOnTopic(DateTime lastReceived) => DateTime.UtcNow - lastReceived < TimeSpan.FromMilliseconds(_options.MilisecondSpanBetweenMessagesOnSameTopic);
+    protected virtual bool CanProcessMessageOnTopic(DateTime lastReceived) 
+        => DateTime.UtcNow - lastReceived < TimeSpan.FromMilliseconds(_options.MilisecondSpanBetweenMessagesOnSameTopic);
 
     #endregion
 

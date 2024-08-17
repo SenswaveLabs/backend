@@ -139,6 +139,11 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docker", "docker", "{ECFF56
 		docker\docker-compose.yml = docker\docker-compose.yml
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "mosquitto", "mosquitto", "{23CAC5C5-311D-44CF-88F8-0CECD0A77E77}"
+	ProjectSection(SolutionItems) = preProject
+		docker\mosquitto\docker-compose.yml = docker\mosquitto\docker-compose.yml
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -377,6 +382,7 @@ Global
 		{51AAD020-7A5A-41FA-8FDC-3779F27EEAF4} = {7D04E1AA-5B1D-48A1-80B5-972BD1ABA54C}
 		{1A79C980-5B50-4AD0-BBCE-BCAD77AD3DD4} = {51AAD020-7A5A-41FA-8FDC-3779F27EEAF4}
 		{80DC5F7B-4419-45E9-9F57-1E74892C1FE5} = {FC032835-C30E-4D7D-9BAD-6F7E7BC0B964}
+		{23CAC5C5-311D-44CF-88F8-0CECD0A77E77} = {ECFF567B-D15F-4EEF-9408-5244BF946435}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {C605F8EC-8EEE-4465-89C1-A9170BAC849D}

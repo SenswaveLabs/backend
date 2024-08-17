@@ -88,6 +88,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     public async Task StartBrokerClient(Guid brokerId)
     {
         // Arrange
+        await Task.Delay(1000);
         var client = CreateClient();
         var clientService = Services.GetRequiredService<IClientService>();
 
@@ -98,20 +99,39 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         }.Serialize();
 
         // Act
-        await AuthorizeClientAsUser(client);
-
-        var response = await client.PostAsync($"{_baseClientsPath}/{brokerId}", request);
         var clientResult = clientService.GetClient(brokerId);
 
-        // Assert
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.True(clientResult.IsSuccess);
+        if (clientResult.IsSuccess)
+        {
+            clientService.StopClient(brokerId);
+        }
+
+        await AuthorizeClientAsUser(client);
+
+        for (int i = 0; i < 5; i++)
+        {
+            var response = await client.PostAsync($"{_baseClientsPath}/{brokerId}", request);
+            clientResult = clientService.GetClient(brokerId);
+
+            if (clientResult.IsSuccess)
+            {
+                Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+                Assert.True(clientResult.IsSuccess);
+                return;
+            }
+        }
+
+        Assert.Fail("Failed to connect with broker");
     }
 
-    public void StopBrokerClientInternal(Guid brokerId)
+    public async Task StopBrokerClientInternal(Guid brokerId)
     {
+        // Arrange
         var clientService = Services.GetRequiredService<IClientService>();
-        clientService.StopClient(brokerId);
+        
+        // Act
+        var result =  clientService.StopClient(brokerId);
+        await Task.Delay(1000);
     }
 
     #endregion

@@ -46,7 +46,7 @@ public class PutOperationValueMqttTest(MqttTestEnvironment factory) : MqttFeatur
         Assert.True(testHarrness.Consumed.Select<PublishMessageToDeviceRequest>().Any());
         Assert.True(testHarrness.Consumed.Select<PublishMessageRequest>().Any());
 
-        StopBrokerClientInternal(broker);
+        await StopBrokerClientInternal(broker);
         await testHarrness.Stop();
     }
 }

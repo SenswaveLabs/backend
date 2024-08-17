@@ -160,6 +160,7 @@ public class ClientService(ILogger<ClientService> logger,
         }
 
         _clients.Clear();  
+        GC.SuppressFinalize(this);
     }
 
     #endregion
