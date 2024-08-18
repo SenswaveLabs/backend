@@ -11,7 +11,7 @@ public class PatchWidgetDto
     public string Icon { get; set; } = string.Empty;
 
     public string WidgetType { get; set; } = string.Empty;
-    public string WidgetConfiguration { get; set; } = string.Empty;
+    public string WidgetConfiguration { get; set; } = "{}";
     
     public PositionDto Position { get; set; }
 }

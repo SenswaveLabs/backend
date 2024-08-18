@@ -1,4 +1,3 @@
-using Senswave.Devices.Application.Devices.Features.PatchDevice;
 using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Devices.Repositories;

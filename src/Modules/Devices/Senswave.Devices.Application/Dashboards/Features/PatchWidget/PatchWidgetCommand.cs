@@ -17,7 +17,7 @@ public class PatchWidgetCommand: ICommand
     public string Icon { get; set; } = string.Empty;
 
     public WidgetType? WidgetType { get; set; }
-    public string WidgetConfiguration { get; set; } = string.Empty;
-    
+    public string WidgetConfiguration { get; set; } = "{}";
+
     public WidgetPosition Position { get; set; }
 }

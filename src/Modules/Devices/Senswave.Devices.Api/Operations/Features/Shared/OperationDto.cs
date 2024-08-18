@@ -7,7 +7,7 @@ public class OperationDto
     public string Name { get; set; } = string.Empty;
     public bool IsJsonMatch { get; set; }
     public string OperationType { get; set; } = string.Empty;
-    public string OperationConfiguration { get; set; } = string.Empty;
+    public string OperationConfiguration { get; set; } = "{}";
 
     public string Topic { get; set; } = string.Empty;
 }
