@@ -18,7 +18,7 @@ using Senswave.DataSources.BrokerConnection.Features.Terminate;
 namespace Senswave.DataSources.IntegrationTests.Brokers.Clients;
 
 [Collection("Base Integration Tests Collection")]
-[Trait("Collection", "IntegrationTests")]
+[Trait("Collection", "MqttIntegrationTests")]
 public class ClientServiceTests : IClassFixture<MosquittoContainerFixture>
 {
     public const int MilisecondSpanBetweenMessagesOnSameTopic = 1000;

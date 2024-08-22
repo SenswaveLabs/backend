@@ -7,11 +7,14 @@ services:
     build:
       context: ../
       dockerfile: src/Presentation/Senswave.Presentation.Api/Dockerfile
+      args:
+        BUILD_CONFIGURATION: ${BUILD_CONFIGURATION}
     networks:
       - senswave_network
     env_file: 
         .env
     ports:
+     - 8091:8081
      - 8090:8080
     depends_on:
       senswave.database:
@@ -20,6 +23,8 @@ services:
       senswave.rabbitmq:
         condition: service_healthy
         restart: true
+    volumes: 
+      - .\https:/https/ 
   senswave.database:
     image: postgres:16.3
     container_name: Senswave.Database
@@ -30,7 +35,7 @@ services:
       - POSTGRES_USER=${PostgreSql__Username} 
       - POSTGRES_PASSWORD=${PostgreSql__Password} 
     volumes:
-      - postgres:/var/lib/postgresql/data
+      - ./postgres-data:/var/lib/postgresql/data
     ports:
       - ${PostgreSql__Port}:5432
     healthcheck:
@@ -62,7 +67,7 @@ services:
     image: rnwood/smtp4dev
     container_name: Senswave.Smtp
     ports:
-      - '8091:80'
+      - '8092:80'
       - '${Smtp__Port}:${Smtp__Port}'
       - '143:143'
     networks:

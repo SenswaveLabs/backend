@@ -400,3 +400,5 @@ FodyWeavers.xsd
 .idea/
 
 docker/mosquitto/data/mosquitto.db
+/docker/postgres-data/base
+/docker/postgres-data
