@@ -8,7 +8,7 @@ using Senswave.LiveUpdates.Api.Operations.Hub;
 
 namespace Senswave.LiveUpdates.Api;
 
-public class LiveUpdateModule : IModule
+public class LiveUpdateModule : ISenswaveModule
 {
     public string Name => "Live Update";
 

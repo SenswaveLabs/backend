@@ -8,7 +8,7 @@ using Senswave.Devices.Infrastructure;
 
 namespace Senswave.Devices.Api;
 
-public class DevicesModule : IModule
+public class DevicesModule : ISenswaveModule
 {
     public string Name => "Devices";
 

@@ -7,7 +7,7 @@ using Senswave.Homes.Infrastructure;
 
 namespace Senswave.Homes.Api;
 
-public class HomeModule : IModule
+public class HomeModule : ISenswaveModule
 {
     public string Name => "Homes";
     

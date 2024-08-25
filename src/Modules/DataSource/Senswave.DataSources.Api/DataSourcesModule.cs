@@ -11,7 +11,7 @@ using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 
 namespace Senswave.DataSources.Api;
 
-internal class DataSourcesModule : IModule
+internal class DataSourcesModule : ISenswaveModule
 {
     public string Name => "Data Sources";
 

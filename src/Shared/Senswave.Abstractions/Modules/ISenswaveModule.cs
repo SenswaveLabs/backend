@@ -4,7 +4,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace Senswave.Abstractions.Modules;
 
-public interface IModule
+public interface ISenswaveModule
 {
     string Name { get; }
     void Register(IServiceCollection services, IConfiguration configuration);

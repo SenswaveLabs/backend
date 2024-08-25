@@ -12,7 +12,7 @@ using Senswave.Abstractions.Persistence;
 
 namespace Senswave.Users.Api;
 
-public class UserModule : IModule
+public class UserModule : ISenswaveModule
 {
     public string Name => "User";
 

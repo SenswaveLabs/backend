@@ -8,7 +8,7 @@ using Senswave.Automations.Domain;
 
 namespace Senswave.Automations.Api;
 
-internal class AutomationsModule : IModule
+internal class AutomationsModule : ISenswaveModule
 {
     public string Name => "Automations";
 

@@ -9,15 +9,15 @@ namespace Senswave.Api;
 
 public class Startup
 {
-    private readonly IList<Assembly> _assemblies;
-    private readonly IList<IModule> _modules;
+    private readonly IList<Assembly> _senswaveAssemblies;
+    private readonly IList<ISenswaveModule> _modules;
     private readonly IConfiguration _configuration;
     private readonly IWebHostEnvironment _environment;
 
     public Startup(IConfiguration configuration, IWebHostEnvironment environment)
     {
-        _assemblies = ModuleLoader.LoadAssemblies();
-        _modules = ModuleLoader.LoadModules(_assemblies);
+        _senswaveAssemblies = ModuleLoader.LoadAssemblies();
+        _modules = ModuleLoader.LoadModules(_senswaveAssemblies);
         _configuration = configuration;
         _environment = environment;
 
