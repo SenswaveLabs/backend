@@ -3,7 +3,6 @@ using Xunit;
 using MQTTnet;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Senswave.Abstractions.Messaging;
 using Senswave.DataSources.BrokerConnection.Clients;
 using Senswave.DataSources.BrokerConnection.Clients.Implementations;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
@@ -15,6 +14,7 @@ using Senswave.Integration.DataSource.BrokerConnection.Logging;
 using MQTTnet.Client;
 using MQTTnet.Formatter;
 using Senswave.Integration.DataSource.BrokerConnection.Events;
+using Senswave.Abstractions.Messaging.Interfaces;
 
 namespace Senswave.DataSources.IntegrationTests.Brokers.Clients;
 

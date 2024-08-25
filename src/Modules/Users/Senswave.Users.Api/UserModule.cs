@@ -6,9 +6,9 @@ using Senswave.Users.Domain.Entity;
 using Microsoft.AspNetCore.Routing;
 using Senswave.Users.Domain.ValueObjects;
 using Microsoft.Extensions.Configuration;
-using Senswave.Abstractions.Initialization;
 using Senswave.Users.Infrastructure;
 using Senswave.Homes.Application;
+using Senswave.Abstractions.Persistence;
 
 namespace Senswave.Users.Api;
 

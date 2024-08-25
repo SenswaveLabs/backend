@@ -1,4 +1,4 @@
-﻿namespace Senswave.Abstractions.Initialization;
+﻿namespace Senswave.Abstractions.Persistence;
 
 public interface IDatabaseInitializer
 {

@@ -1,7 +1,7 @@
 ﻿using MassTransit;
-using Senswave.Abstractions.Messaging;
+using Senswave.Abstractions.Messaging.Interfaces;
 
-namespace Senswave.Infrastructure.Messaging;
+namespace Senswave.Infrastructure.Messaging.Implementations;
 
 public sealed class PublishMessageBus(IPublishEndpoint publishEndpoint, ILogger<PublishMessageBus> logger) : IPublishMessageBus
 {

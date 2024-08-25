@@ -1,7 +1,6 @@
 ﻿using Moq;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Senswave.Abstractions.Messaging;
 using Senswave.DataSources.BrokerConnection.Clients.Implementations;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using MQTTnet;
@@ -9,6 +8,7 @@ using Senswave.DataSources.Domain.Brokers.Clients.Options;
 using Senswave.DataSources.BrokerConnection.Clients;
 using Senswave.DataSources.BrokerConnection.Features.Start;
 using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
+using Senswave.Abstractions.Messaging.Interfaces;
 
 namespace Senswave.DataSources.UnitTests.Brokers.Clients.ClientFactoryTests;
 

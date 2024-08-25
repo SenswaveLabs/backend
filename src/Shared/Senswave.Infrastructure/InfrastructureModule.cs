@@ -1,17 +1,16 @@
-﻿using MassTransit;
-using MediatR;
+﻿using MediatR;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi.Models;
 using Senswave.Abstractions.Cache;
 using Senswave.Abstractions.Contexts;
-using Senswave.Abstractions.Messaging;
 using Senswave.Infrastructure.Behaviors;
 using Senswave.Infrastructure.Cache;
 using Senswave.Infrastructure.Contexts;
-using Senswave.Infrastructure.Messaging;
+using Senswave.Infrastructure.Messaging.Extensions;
 using Senswave.Infrastructure.Middlewares;
 using Senswave.Infrastructure.Persistence;
 
@@ -67,6 +66,7 @@ public static class InfrastructureModule
         services.AddProblemDetails();
 
         services.Configure<PostgreSqlOptions>(configuration.GetSection(PostgreSqlOptions.SectionName));
+        services.AddTransient<DatabaseContextInitializer>();
 
         services.AddDistributedMemoryCache();
         services.AddSingleton<ICacheService, InMemoryCacheService>();
@@ -75,44 +75,24 @@ public static class InfrastructureModule
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(LoggingBehaviour<,>));
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehaviour<,>));
 
-        services.Configure<MessageBusOptions>(configuration.GetSection(MessageBusOptions.SectionName));
-        services.AddMassTransit(bus =>
-        {
-
-            bus.SetKebabCaseEndpointNameFormatter();
-
-            bus.UsingRabbitMq((context, config) =>
-            {
-
-                var options = context.GetRequiredService<IOptions<MessageBusOptions>>().Value;
-
-                config.Host(new Uri(options.Host), host =>
-                {
-                    host.Username(options.Username);
-                    host.Password(options.Password);
-                });
-
-                config.ConfigureEndpoints(context);
-            });
-        });
-        services.AddScoped<IPublishMessageBus, PublishMessageBus>(); // TODO: This was transient
-        services.AddSingleton<IMessageBus, MessageBus>();
-
-        services.AddTransient<DatabaseContextInitializer>();
+        services.AddMessaging(configuration);
 
         services.AddControllers();
 
         services.AddHttpContextAccessor();
-        services.AddTransient<IRequestContext, UserRequestContext>();
+        services.AddScoped<IRequestContext, UserRequestContext>();
     }
 
-    public static void UseInfrastructure(this IApplicationBuilder app)
+    public static void UseInfrastructure(this IApplicationBuilder app, IWebHostEnvironment environment)
     {
         app.UseExceptionHandler();
         app.UseMiddleware<TimingMiddleware>();
 
-        app.UseSwagger();
-        app.UseSwaggerUI();
+        if (environment.IsDevelopment())
+        {
+            app.UseSwagger();
+            app.UseSwaggerUI();
+        }
 
         app.UseHttpsRedirection();
         app.UseRouting();

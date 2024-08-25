@@ -43,7 +43,7 @@ public class Startup
     public void Configure(IApplicationBuilder app, ILogger<Startup> logger)
     {
         logger.LogInformation("Modules: {modules}", string.Join(", ", _modules.Select(x => x.Name)));
-        app.UseInfrastructure();
+        app.UseInfrastructure(_environment);
 
         var modules = _modules.OrderBy(m => m.Name != "User").ToList();
 

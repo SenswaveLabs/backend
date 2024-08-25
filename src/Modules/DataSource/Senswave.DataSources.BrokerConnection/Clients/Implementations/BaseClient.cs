@@ -2,13 +2,13 @@
 using MQTTnet.Client;
 using System.Text;
 using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Messaging;
 using Senswave.Abstractions.Resulting;
 using Senswave.Shared.Resulting;
 using Senswave.Integration.DataSource.BrokerConnection.Logging;
 using Senswave.Integration.DataSource.BrokerConnection.Events;
 using System.Collections.Concurrent;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
+using Senswave.Abstractions.Messaging.Interfaces;
 
 namespace Senswave.DataSources.BrokerConnection.Clients.Implementations;
 

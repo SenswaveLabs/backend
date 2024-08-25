@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.Abstractions.Initialization;
+using Senswave.Abstractions.Persistence;
 
 namespace Senswave.Infrastructure.Persistence;
 

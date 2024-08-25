@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Initialization;
+using Senswave.Abstractions.Persistence;
 using Senswave.Users.Domain.ValueObjects;
 using Senswave.Users.Infrastructure;
 

@@ -1,4 +1,4 @@
-﻿namespace Senswave.Abstractions.Messaging;
+﻿namespace Senswave.Abstractions.Messaging.Interfaces;
 
 public interface IMessageBus
 {

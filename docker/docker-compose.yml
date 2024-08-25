@@ -14,8 +14,8 @@ services:
     env_file: 
         .env
     ports:
-     - 8091:8081
      - 8090:8080
+     - 8091:8081
     depends_on:
       senswave.database:
         condition: service_healthy
@@ -56,8 +56,8 @@ services:
       - rabbitmqdata:/var/lib/rabbitmq
       - rabbitmqlog:/var/log/rabbitmq
     environment:
-      RABBITMQ_DEFAULT_USER: ${MessageBus__Username}
-      RABBITMQ_DEFAULT_PASS: ${MessageBus__Password}
+      RABBITMQ_DEFAULT_USER: ${MessageBus__RabbitMq__Username}
+      RABBITMQ_DEFAULT_PASS: ${MessageBus__RabbitMq__Password}
     healthcheck:
       test: ["CMD", "rabbitmqctl", "status"]
       interval: 10s
