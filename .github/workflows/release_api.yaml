@@ -22,13 +22,13 @@ jobs:
           dotnet-version: '8.0.x'
           
       - name: Restore
-        run: dotnet restore ./Senswave.sln
+        run: dotnet restore ./src/Presentation/Senswave.Presentation.Api/Senswave.Api.csproj
 
       - name: Build
-        run: dotnet build ./Senswave.sln --no-restore --configuration Release
+        run: dotnet build ./src/Presentation/Senswave.Presentation.Api/Senswave.Api.csproj --no-restore --configuration Release
         
       - name: Publish
-        run: dotnet publish ./Senswave.sln --configuration Release --no-build --output '${{ env.AZURE_WEBAPP_PACKAGE_PATH }}'
+        run: dotnet publish ./src/Presentation/Senswave.Presentation.Api/Senswave.Api.csproj --configuration Release --no-build --output '${{ env.AZURE_WEBAPP_PACKAGE_PATH }}'
         
       - name: Deployment
         uses: azure/webapps-deploy@v3
