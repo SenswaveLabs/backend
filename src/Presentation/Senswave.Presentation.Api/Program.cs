@@ -11,6 +11,10 @@ public class Program
     {
         var builder = Host.CreateDefaultBuilder(args)
             .ConfigureWebHostDefaults(webBuilder => webBuilder.UseStartup<Startup>())
+            .ConfigureLogging(logging =>
+            {
+                logging.AddAzureWebAppDiagnostics();
+            })
             .UseSerilog((context, configuration) => configuration.ReadFrom.Configuration(context.Configuration));
 
         var app = builder.Build();
