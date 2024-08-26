@@ -4,6 +4,7 @@ using Senswave.Devices.Api.Operations.Contracts.GetOperations;
 using Senswave.Devices.Api.Operations.Contracts.PostOperation;
 using Senswave.Devices.Api.Operations.Contracts.PatchOperation;
 using Senswave.Devices.Api.Operations.Extensions;
+using Senswave.Devices.Application.Operations.Features.DeleteOperation;
 using Senswave.Devices.Application.Operations.Features.GetOperation;
 using Senswave.Devices.Application.Operations.Features.GetOperations;
 using Senswave.Shared.Extensions;
@@ -110,5 +111,27 @@ public class OperationController(IMediator mediator, IRequestContext context)
 
         return Results.NoContent();
     }
+
+    [HttpDelete("{operationId:guid}")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    public async Task<IResult> DeleteOperation([FromRoute] Guid operationId)
+    {
+        var command = new DeleteOperationCommand
+        {
+            OwnerId = context.SessionUserId,
+            OperationId = operationId
+        };
+
+        var result = await mediator.Send(command);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+
+        return Results.NoContent();
+    }
+    
     
 }

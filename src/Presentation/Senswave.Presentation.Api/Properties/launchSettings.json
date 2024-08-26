@@ -53,7 +53,7 @@
         "ASPNETCORE_ENVIRONMENT": "Development",
         "PostgreSql__ErrorDetail": "true",
         "Smtp__Enabled": "true",
-        "Seed__Enabled": "false",
+        "Seed__Enabled": "true",
         "MessageBus__Type": "RabbitMq"
       },
       "dotnetRunMessages": true,

@@ -22,4 +22,8 @@ internal class WidgetQueryRepository(DevicesContext context): IWidgetQueryReposi
             .Include(x => x.Dashboard)
             .Include(x => x.Operation)
             .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<bool> ExistsWidgetWithOperation(Guid userId, Guid operationId, CancellationToken cancellationToken)
+        => context.Widgets
+            .AnyAsync(w => w.Operation.Id == operationId && w.Operation.Device.OwnerId == userId, cancellationToken);
 }

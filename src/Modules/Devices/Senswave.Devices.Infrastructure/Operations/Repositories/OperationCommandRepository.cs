@@ -18,4 +18,10 @@ internal class OperationCommandRepository(DevicesContext context): IOperationCom
         context.Entry(operation).State = EntityState.Modified;  
         return context.SaveChangesAsync(cancellationToken);
     }
+
+    public Task RemoveOperation(Operation operation, CancellationToken cancellationToken)
+    {
+        context.Operations.Remove(operation);
+        return context.SaveChangesAsync(cancellationToken);
+    }
 }
