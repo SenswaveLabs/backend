@@ -26,4 +26,12 @@ public class WidgetCommandRepository(DevicesContext context): IWidgetCommandRepo
         context.Widgets.Update(widget);
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task DeleteWidget(Widget widget, CancellationToken cancellationToken)
+    {
+        context.Widgets.Remove(widget);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    
 }

@@ -3,6 +3,7 @@ using Senswave.Devices.Api.Dashboards.Contracts.GetWidget;
 using Senswave.Devices.Api.Dashboards.Contracts.PatchWidget;
 using Senswave.Devices.Api.Dashboards.Contracts.PostWidget;
 using Senswave.Devices.Api.Dashboards.Extensions;
+using Senswave.Devices.Application.Dashboards.Features.DeleteWidget;
 using Senswave.Devices.Application.Dashboards.Features.GetWidget;
 using Senswave.Shared.Extensions;
 
@@ -82,4 +83,26 @@ public class WidgetController(IMediator mediator, IRequestContext context)
 
         return Results.NoContent();
     }
+
+    [HttpDelete("{widgetId:guid}")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    public async Task<IResult> DeleteOperation([FromRoute] Guid widgetId)
+    {
+        var command = new DeleteWidgetCommand
+        {
+            OwnerId = context.SessionUserId,
+            WidgetId = widgetId
+        };
+
+        var result = await mediator.Send(command);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+        
+        return Results.NoContent();
+    }
+    
 }
