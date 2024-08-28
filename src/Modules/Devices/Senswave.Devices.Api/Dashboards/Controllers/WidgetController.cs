@@ -89,7 +89,7 @@ public class WidgetController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
-    public async Task<IResult> DeleteOperation([FromRoute] Guid widgetId)
+    public async Task<IResult> DeleteWidget([FromRoute] Guid widgetId)
     {
         var command = new DeleteWidgetCommand
         {

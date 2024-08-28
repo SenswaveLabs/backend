@@ -5,6 +5,7 @@ using Senswave.Devices.Api.Dashboards.Contracts.PostDashboard;
 using Senswave.Devices.Api.Dashboards.Contracts.Shared;
 using Senswave.Devices.Api.Dashboards.Extensions;
 using Senswave.Devices.Api.Dashboards.Features.GetDashboards;
+using Senswave.Devices.Application.Dashboards.Features.DeleteDashboard;
 using Senswave.Devices.Application.Dashboards.Features.GetDashboard;
 using Senswave.Devices.Application.Dashboards.Features.GetDashboards;
 using Senswave.Shared.Extensions;
@@ -105,6 +106,27 @@ public class DashboardController(IMediator mediator, IRequestContext context)
         if (response.IsFailure)
             return response.ToResultsDetails();
         
+        return Results.NoContent();
+    }
+    
+    [HttpDelete("{dashboardId:guid}")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    public async Task<IResult> DeleteDashboard([FromRoute] Guid dashboardId)
+    {
+        var command = new DeleteDashboardCommand
+        {
+            OwnerId = context.SessionUserId,
+            DashboardId = dashboardId
+        };
+
+        var response = await mediator.Send(command);
+
+        if (response.IsFailure)
+            return response.ToResultsDetails();
+
         return Results.NoContent();
     }
 }

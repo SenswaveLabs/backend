@@ -16,4 +16,11 @@ internal class DashboardCommandRepository(DevicesContext context): IDashboardCom
         context.Dashboards.Update(dashboard);
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task DeleteDashboardWithWidgets(Dashboard dashboard, CancellationToken cancellationToken)
+    {
+        context.Widgets.RemoveRange(dashboard.Widgets);
+        context.Dashboards.Remove(dashboard);
+        await context.SaveChangesAsync(cancellationToken);
+    }
 }
