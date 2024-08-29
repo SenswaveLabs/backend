@@ -15,12 +15,13 @@ using MQTTnet.Client;
 using MQTTnet.Formatter;
 using Senswave.Integration.DataSource.BrokerConnection.Events;
 using Senswave.Abstractions.Messaging.Interfaces;
+using System.Text;
 
 namespace Senswave.DataSources.IntegrationTests.Brokers.Clients;
 
 [Collection("Base Integration Tests Collection")]
 [Trait("Collection", "MqttIntegrationTests")]
-public class ClientsTests : IClassFixture<MosquittoContainerFixture>
+public class ClientsTests : IClassFixture<MosquittoFixture>
 {
     public const int MilisecondSpanBetweenMessagesOnSameTopic = 1000;
     public const int MaximalSizeOfMessageInBytes = 1024;
@@ -45,7 +46,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
 
     private Dictionary<string, int> _messages;
 
-    public ClientsTests(MosquittoContainerFixture fixture)
+    public ClientsTests(MosquittoFixture fixture)
     {
         _fixture = fixture;
 
@@ -688,6 +689,96 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.True(client.IsConnected);
         Assert.True(publishedFirst.IsSuccess);
         Assert.False(_messages.ContainsKey(nameof(MessageReceivedEvent)));
+
+        // Cleanup
+        await Cleanup(client, cts.Token);
+        await Cleanup(observer, cts.Token);
+    }
+
+    [Theory]
+    [MemberData(nameof(BrokerData))]
+    public async Task ClientDoesNotReceivesDuplicates(BrokerProtocolVersion brokerProtocolVersion)
+    {
+        // Arrange
+        _messages = [];
+        var model = BaseClientModel(brokerProtocolVersion);
+        var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        var topic = model.Subscribtions.First();
+        var observer = await StartObserverClient(topic, cts.Token);
+        var payload = new string('a', 512);
+
+        var receivedByObserver = new List<(string, string)>();
+        observer.ApplicationMessageReceivedAsync += (e) =>
+        {
+            var payload = Encoding.UTF8.GetString(e.ApplicationMessage.PayloadSegment);
+            receivedByObserver.Add((e.ApplicationMessage.Topic, payload));
+            return Task.CompletedTask;
+        };
+
+        // Act
+        var clientResult = _clientFactory.Create(model);
+        var client = clientResult.Data!;
+
+        var startResult = await client.Start(_fixture.MqttUsername, _fixture.MqttPassword, cts.Token)!;
+        var publishResult = await client.Publish(topic, payload, cts.Token)!;
+        await Task.Delay(2000);
+
+        // Assert
+        Assert.True(clientResult.IsSuccess);
+        Assert.True(startResult.IsSuccess);
+        Assert.True(client.IsConnected);
+        Assert.True(publishResult.IsSuccess);
+        Assert.False(_messages.ContainsKey(nameof(MessageReceivedEvent)));
+        Assert.True(receivedByObserver.Count == 1);
+        Assert.True(receivedByObserver[0].Item2 == payload);
+
+        // Cleanup
+        await Cleanup(client, cts.Token);
+        await Cleanup(observer, cts.Token);
+    }
+
+    [Theory]
+    [MemberData(nameof(BrokerData))]
+    public async Task ClientDoesNotReceivesDuplicatesButReceivesValidMessages(BrokerProtocolVersion brokerProtocolVersion)
+    {
+        // Arrange
+        _messages = [];
+        var model = BaseClientModel(brokerProtocolVersion);
+        var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        var topic = model.Subscribtions.First();
+        var observer = await StartObserverClient(topic, cts.Token);
+        var payload = new string('a', 512);
+
+        var receivedByObserver = new List<(string, string)>();
+        observer.ApplicationMessageReceivedAsync += (e) =>
+        {
+            var payload = Encoding.UTF8.GetString(e.ApplicationMessage.PayloadSegment);
+            receivedByObserver.Add((e.ApplicationMessage.Topic, payload));
+            return Task.CompletedTask;
+        };
+
+        // Act
+        var clientResult = _clientFactory.Create(model);
+        var client = clientResult.Data!;
+
+        var startResult = await client.Start(_fixture.MqttUsername, _fixture.MqttPassword, cts.Token)!;
+        var publishResult = await client.Publish(topic, payload, cts.Token)!;
+        await Task.Delay(200);
+
+        var publishSecondResult = await observer.PublishStringAsync(topic, payload, cancellationToken: cts.Token)!;
+        await Task.Delay(1000);
+
+        // Assert
+        Assert.True(clientResult.IsSuccess);
+        Assert.True(startResult.IsSuccess);
+        Assert.True(client.IsConnected);
+        Assert.True(publishResult.IsSuccess);
+        Assert.True(publishSecondResult.IsSuccess);
+        Assert.True(_messages.ContainsKey(nameof(MessageReceivedEvent)));
+        Assert.True(_messages[nameof(MessageReceivedEvent)] == 1);
+        Assert.True(receivedByObserver.Count == 2);
+        Assert.True(receivedByObserver[0].Item2 == payload);
+        Assert.True(receivedByObserver[1].Item2 == payload);
 
         // Cleanup
         await Cleanup(client, cts.Token);

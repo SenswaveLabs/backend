@@ -3,7 +3,7 @@ using System.Text;
 
 namespace Senswave.TestInfrastructure.Fixtures.Mqtt;
 
-public class MosquittoContainerFixture : IMqttFixture //,IAsyncLifetime
+public class MosquittoFixture : IMqttFixture //,IAsyncLifetime
 {
     //private readonly IContainer _container;
 
@@ -18,7 +18,7 @@ public class MosquittoContainerFixture : IMqttFixture //,IAsyncLifetime
 
     public string MqttVersion => "MqttV5";
 
-    public MosquittoContainerFixture()
+    public MosquittoFixture()
     {
         //var configFolderPath = PrepareConfiguration();
 

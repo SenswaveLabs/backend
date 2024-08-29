@@ -13,7 +13,6 @@ using Senswave.Abstractions.Messaging.Interfaces;
 namespace Senswave.DataSources.BrokerConnection.Clients.Implementations;
 
 // TODO: Bus logs return type
-// TODO: Integration Tests
 public abstract class BaseClient : IClient
 {
     protected static CancellationToken DefaultCanncellation => new CancellationTokenSource(TimeSpan.FromSeconds(5)).Token;
@@ -288,40 +287,8 @@ public abstract class BaseClient : IClient
 
     protected virtual async Task OnReceived(MqttApplicationMessageReceivedEventArgs args)
     {
-        try
-        {
-            if (!_subscribtions.TryGetValue(args.ApplicationMessage.Topic, out var lastProcessingTime))
-            {
-                _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] Unsubscribbing to topic that should not be subscribed.", BrokerId, SessionId);
-                await _client.UnsubscribeAsync(args.ApplicationMessage.Topic);
-                return;
-            }
-
-            if (CanProcessMessageOnTopic(lastProcessingTime))
-            {
-                _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Message could not be processed. Received message too fast", BrokerId, SessionId, args.ApplicationMessage.Topic);
-                await _bus.Publish(MessageIgnored(args.ApplicationMessage.Topic));
-                return;
-            }
-
-            _subscribtions[args.ApplicationMessage.Topic] = DateTime.UtcNow;
-
-            var message = new MessageReceivedEvent()
-            {
-                Payload = Encoding.UTF8.GetString(args.ApplicationMessage.PayloadSegment),
-                Topic = args.ApplicationMessage.Topic,
-                BrokerId = BrokerId,
-                SessionId = SessionId,
-            };
-
-            _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Received message: {message}", BrokerId, SessionId, args.ApplicationMessage.Topic, message.Payload);
-
-            await _bus.Publish(message, DefaultCanncellation);
-        }
-        catch (OperationCanceledException)
-        {
-            _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cancellation in Receive callback.", BrokerId, SessionId);
-        }
+        var message = Encoding.UTF8.GetString(args.ApplicationMessage.PayloadSegment);
+        await ProcessReceivedMessage(args.ApplicationMessage.Topic, message);
     }
 
     /// <summary>
@@ -393,6 +360,57 @@ public abstract class BaseClient : IClient
 
     #region Protected
 
+    protected virtual async Task ProcessReceivedMessage(string topic, string message)
+    {
+        try
+        {
+            if (!_subscribtions.TryGetValue(topic, out var lastProcessingTime))
+            {
+                _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] Unsubscribbing to topic that should not be subscribed.", 
+                    BrokerId, 
+                    SessionId);
+                await _client.UnsubscribeAsync(topic);
+                return;
+            }
+
+            if (CanProcessMessageOnTopic(lastProcessingTime))
+            {
+                _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Message could not be processed. Received message too fast", 
+                    BrokerId, 
+                    SessionId, 
+                    topic);
+
+                await _bus.Publish(MessageIgnored(topic));
+                return;
+            }
+
+            _subscribtions[topic] = DateTime.UtcNow;
+
+            var receivedMessage = new MessageReceivedEvent()
+            {
+                Payload = message,
+                Topic = topic,
+                BrokerId = BrokerId,
+                SessionId = SessionId,
+            };
+
+            _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Received message: {message}", 
+                BrokerId, 
+                SessionId, 
+                topic, 
+                message);
+
+            await _bus.Publish(receivedMessage, DefaultCanncellation);
+        }
+        catch (OperationCanceledException)
+        {
+            _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cancellation in Receive callback.", 
+                BrokerId, 
+                SessionId);
+        }
+    }
+
+
     protected async Task Reconnect(string reason)
     {
         var enteredSemaphore = false;
@@ -443,7 +461,7 @@ public abstract class BaseClient : IClient
         }
     }
 
-    protected static MqttClientSubscribeOptions BuildSubscribtion(string topic)
+    protected virtual MqttClientSubscribeOptions BuildSubscribtion(string topic)
     {
         var topicFilter = new MqttTopicFilterBuilder()
             .WithTopic(topic)

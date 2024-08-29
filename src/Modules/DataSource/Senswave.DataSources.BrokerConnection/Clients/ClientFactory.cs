@@ -5,6 +5,7 @@ using MQTTnet.Client;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.BrokerConnection.Clients.Implementations;
+using Senswave.DataSources.BrokerConnection.Clients.Implementations.MqttV3;
 using Senswave.DataSources.BrokerConnection.Features.Start;
 using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Brokers.Extensions;
@@ -38,6 +39,7 @@ public class ClientFactory(
 
         var mqttOptionsBuilder = new MqttClientOptionsBuilder();
 
+        //TODO: Websockets support
         mqttOptionsBuilder.WithCleanSession(true)
             .WithClientId(data.ClientName)
             .WithTcpServer(data.Server, data.Port)
@@ -52,7 +54,8 @@ public class ClientFactory(
 
         if (data.ProtocolVersion == BrokerProtocolVersion.MqttV5)
         {
-            mqttOptionsBuilder.WithProtocolVersion(MQTTnet.Formatter.MqttProtocolVersion.V500)
+            mqttOptionsBuilder
+                .WithProtocolVersion(MQTTnet.Formatter.MqttProtocolVersion.V500)
                 .WithMaximumPacketSize((uint)clientOptions.MaximalSizeOfMessageInBytes)
                 .WithCleanStart();
 

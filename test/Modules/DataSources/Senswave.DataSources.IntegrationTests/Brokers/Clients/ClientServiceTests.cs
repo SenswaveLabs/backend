@@ -19,7 +19,7 @@ namespace Senswave.DataSources.IntegrationTests.Brokers.Clients;
 
 [Collection("Base Integration Tests Collection")]
 [Trait("Collection", "MqttIntegrationTests")]
-public class ClientServiceTests : IClassFixture<MosquittoContainerFixture>
+public class ClientServiceTests : IClassFixture<MosquittoFixture>
 {
     public const int MilisecondSpanBetweenMessagesOnSameTopic = 1000;
     public const int MaximalSizeOfMessageInBytes = 1024;
@@ -47,7 +47,7 @@ public class ClientServiceTests : IClassFixture<MosquittoContainerFixture>
 
     private Dictionary<string, int> _messages;
 
-    public ClientServiceTests(MosquittoContainerFixture fixture)
+    public ClientServiceTests(MosquittoFixture fixture)
     {
         _fixture = fixture;
 

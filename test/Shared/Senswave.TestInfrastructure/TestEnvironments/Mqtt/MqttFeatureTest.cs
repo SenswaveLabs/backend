@@ -131,7 +131,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         
         // Act
         var result =  clientService.StopClient(brokerId);
-        await Task.Delay(1000);
+        await Task.Delay(2000);
     }
 
     #endregion

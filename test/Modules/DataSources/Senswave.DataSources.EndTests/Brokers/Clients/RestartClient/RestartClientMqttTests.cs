@@ -30,15 +30,20 @@ public class RestartClientMqttTests(MqttTestEnvironment factory) : MqttFeatureTe
         var stopResult = await clientResult.Data.Stop();
         var disconnected = clientResult.Data.IsConnected;
 
+        var clientNotRemoved1 = clientService.GetClient(brokerId);
         await testHarness.Start();
+        var clientNotRemoved2 = clientService.GetClient(brokerId);
         var restartResponse = await client.PatchAsync($"{_baseClientsPath}/{brokerId}/restart", null);
         var currentClient = clientService.GetClient(brokerId);
+        await Task.Delay(100);
 
         // Assert
         Assert.True(clientResult.IsSuccess);
         Assert.True(connected);
         Assert.True(stopResult.IsSuccess);
         Assert.False(disconnected);
+        Assert.True(clientNotRemoved1.IsSuccess);
+        Assert.True(clientNotRemoved2.IsSuccess, "Client Suddenly Removed");
         Assert.Equal(HttpStatusCode.NoContent, restartResponse.StatusCode);
         Assert.True(currentClient.IsSuccess);
         Assert.True(currentClient.Data.IsConnected);
