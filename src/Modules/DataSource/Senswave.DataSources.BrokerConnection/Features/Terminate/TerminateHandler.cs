@@ -13,7 +13,7 @@ public class TerminateHandler(ILogger<TerminateHandler> logger) : IModuleEventHa
 
         await notification.Client.Stop(cancellationToken);
         await Task.Delay(60000, CancellationToken.None);
-
+        await notification.Client.Stop(CancellationToken.None);
         notification.Client.Dispose();
     }
 }

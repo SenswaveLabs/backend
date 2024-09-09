@@ -5,7 +5,6 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Senswave.DataSources.BrokerConnection.Clients;
-using Senswave.DataSources.BrokerConnection.Clients.Implementations;
 using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
@@ -14,6 +13,7 @@ using Senswave.DataSources.BrokerConnection.Services.Implementation;
 using Senswave.DataSources.BrokerConnection.Features.Start;
 using Senswave.DataSources.BrokerConnection.Features.Terminate;
 using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.DataSources.BrokerConnection.Factories;
 
 namespace Senswave.DataSources.IntegrationTests.Brokers.Clients;
 
@@ -94,8 +94,6 @@ public class ClientServiceTests : IClassFixture<MosquittoFixture>
 
         _clientService = new ClientService(_serviceLoggerMock.Object, _mediatorMock.Object, _clientFactory);
     }
-
-    //TODO: Test that client is not destroyed with stop command // Test concurrency for stop / start?
 
     #region Start
 

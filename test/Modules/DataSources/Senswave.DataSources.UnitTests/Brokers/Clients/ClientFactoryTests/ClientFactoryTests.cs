@@ -1,5 +1,5 @@
-﻿using Senswave.DataSources.BrokerConnection.Clients.Implementations;
-using Senswave.DataSources.BrokerConnection.Clients.Implementations.MqttV3;
+﻿using Senswave.DataSources.BrokerConnection.Clients;
+using Senswave.DataSources.BrokerConnection.Clients.MqttV3;
 using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
 
 namespace Senswave.DataSources.UnitTests.Brokers.Clients.ClientFactoryTests;

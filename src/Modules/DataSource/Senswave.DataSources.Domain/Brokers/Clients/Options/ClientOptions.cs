@@ -13,4 +13,6 @@ public class ClientOptions
     public int ReconnectMilisecondSpanBetweenAttempts { get; set; } = 10000;
 
     public MqttV3Options MqttV3 { get; set; } = new();
+
+    public ClientCleanupOptions ClientCleanup { get; set; } = new();
 }

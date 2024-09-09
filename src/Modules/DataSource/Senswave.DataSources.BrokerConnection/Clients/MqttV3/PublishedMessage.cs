@@ -1,4 +1,4 @@
-﻿namespace Senswave.DataSources.BrokerConnection.Clients.Implementations.MqttV3;
+﻿namespace Senswave.DataSources.BrokerConnection.Clients.MqttV3;
 
 public record PublishedMessage
 {

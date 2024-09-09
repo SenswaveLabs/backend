@@ -4,7 +4,7 @@ using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
 using MQTTnet;
 
-namespace Senswave.DataSources.BrokerConnection.Clients.Implementations;
+namespace Senswave.DataSources.BrokerConnection.Clients;
 
 public class MqttV5Client(
         Guid brokerId,

@@ -1,0 +1,72 @@
+﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Senswave.Abstractions.Resulting;
+using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.DataSources.Domain.Brokers.Clients.Entities;
+using Senswave.DataSources.Domain.Brokers.Clients.Options;
+using Senswave.Shared.Resulting;
+
+namespace Senswave.DataSources.BrokerConnection.Features.Cleanup;
+
+public class CleanupService(IClientService clientService,
+    IOptions<ClientCleanupOptions> cleanupOptions,
+    ILogger<CleanupService> logger) : ICleanupService
+{
+
+    private readonly ClientCleanupOptions _configuration = cleanupOptions.Value
+    ?? throw new ArgumentNullException("Missing cleanup configuration");
+
+    #region Errors
+
+    public static Error FailedToGetClients = Error.Failure("FailedToGetClients", "Failed to get clients for cleanup.");
+    public static Error OperationTimedOut = Error.Failure("OperationTimedOut", "Operation timed out.");
+
+    #endregion
+
+    public IResult RemoveUnusedClients(CancellationToken cancellationToken)
+    {
+        var clientsResult = clientService.GetClientIds();
+
+        if (clientsResult.IsFailure)
+        {
+            logger.LogError("[Cleanup] Failed to get clients for cleanup.");
+            return Result.Failure([FailedToGetClients]);
+        }
+
+        foreach (var client in clientsResult.Data)
+        {
+            if (cancellationToken.IsCancellationRequested)
+            {
+                logger.LogWarning("[Cleanup] Cleanup operation is stopping due to cancellation token.");
+                return Result.Failure([OperationTimedOut]);
+            }
+            StopConnectionIfApplicative(client);
+        }
+
+        return Result.Success();
+
+    }
+
+    #region Privates
+
+    private void StopConnectionIfApplicative(Guid clientIdentifier)
+    {
+        var exists = clientService.GetClient(clientIdentifier);
+
+        if (exists.IsFailure)
+            return;
+
+        if (!ShouldBeRemoved(exists.Data))
+            return;
+
+        logger.LogInformation("[Client Cleaner][Client: {ClientId}] Transfering client to cleanup.", clientIdentifier);
+        var result = clientService.StopClient(clientIdentifier);
+
+        if (result.IsFailure)
+            logger.LogError("[Client Cleaner][Client: {ClientId}] Failed to transfer client to cleanup.", clientIdentifier);
+    }
+    private bool ShouldBeRemoved(IClient client) => client.Remove && 
+        DateTime.UtcNow - client.DisconnectedAtUtc > TimeSpan.FromMilliseconds(_configuration.ClientCleanupSpanMiliseconds);
+
+    #endregion
+}

@@ -1,13 +1,16 @@
 ﻿using Senswave.Abstractions.Resulting;
 
-namespace Senswave.DataSources.BrokerConnection.Clients;
+namespace Senswave.DataSources.Domain.Brokers.Clients.Entities;
 
 public interface IClient : IDisposable
 {
     Guid BrokerId { get; }
     Guid SessionId { get; }
+
     bool IsConnected { get; }
-    bool Remove { get; } //TODO: Other functrion separeate interface ? 
+
+    bool Remove { get; }
+    DateTime DisconnectedAtUtc { get; }
 
     Task<IResult> Start(string username, string password, CancellationToken cancellation = default);
     Task<IResult> Stop(CancellationToken cancellation = default);

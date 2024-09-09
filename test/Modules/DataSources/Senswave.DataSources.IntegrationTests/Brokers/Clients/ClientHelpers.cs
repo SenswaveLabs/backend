@@ -1,5 +1,5 @@
 ﻿using MQTTnet.Client;
-using Senswave.DataSources.BrokerConnection.Clients;
+using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 
 namespace Senswave.DataSources.IntegrationTests.Brokers.Clients;
 

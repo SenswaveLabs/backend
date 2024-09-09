@@ -9,8 +9,9 @@ using Senswave.Integration.DataSource.BrokerConnection.Events;
 using System.Collections.Concurrent;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
 using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 
-namespace Senswave.DataSources.BrokerConnection.Clients.Implementations;
+namespace Senswave.DataSources.BrokerConnection.Clients;
 
 // TODO: Bus logs return type
 public abstract class BaseClient : IClient
@@ -43,7 +44,18 @@ public abstract class BaseClient : IClient
 
     public bool IsConnected => _client.IsConnected;
 
-    public bool Remove { get; private set; } = false;
+    private bool _remove;
+    public bool Remove
+    {
+        get => _remove;
+        private set
+        {
+            DisconnectedAtUtc = value ? DateTime.UtcNow : DateTime.MaxValue;
+            _remove = value;
+        }
+    }
+
+    public DateTime DisconnectedAtUtc { get; private set; } = DateTime.MaxValue;
 
     public Guid BrokerId { get; private set; }
     public Guid SessionId { get; private set; }
@@ -82,6 +94,8 @@ public abstract class BaseClient : IClient
         _client.ConnectedAsync += OnConnected;
         _client.DisconnectedAsync += OnDisconnected;
         _client.ApplicationMessageReceivedAsync += OnReceived;
+
+        Remove = false;
     }
 
     public async virtual Task<IResult> Restart(CancellationToken cancellationToken = default)
@@ -366,8 +380,8 @@ public abstract class BaseClient : IClient
         {
             if (!_subscribtions.TryGetValue(topic, out var lastProcessingTime))
             {
-                _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] Unsubscribbing to topic that should not be subscribed.", 
-                    BrokerId, 
+                _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] Unsubscribbing to topic that should not be subscribed.",
+                    BrokerId,
                     SessionId);
                 await _client.UnsubscribeAsync(topic);
                 return;
@@ -375,9 +389,9 @@ public abstract class BaseClient : IClient
 
             if (CanProcessMessageOnTopic(lastProcessingTime))
             {
-                _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Message could not be processed. Received message too fast", 
-                    BrokerId, 
-                    SessionId, 
+                _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Message could not be processed. Received message too fast",
+                    BrokerId,
+                    SessionId,
                     topic);
 
                 await _bus.Publish(MessageIgnored(topic));
@@ -394,18 +408,18 @@ public abstract class BaseClient : IClient
                 SessionId = SessionId,
             };
 
-            _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Received message: {message}", 
-                BrokerId, 
-                SessionId, 
-                topic, 
+            _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Received message: {message}",
+                BrokerId,
+                SessionId,
+                topic,
                 message);
 
             await _bus.Publish(receivedMessage, DefaultCanncellation);
         }
         catch (OperationCanceledException)
         {
-            _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cancellation in Receive callback.", 
-                BrokerId, 
+            _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cancellation in Receive callback.",
+                BrokerId,
                 SessionId);
         }
     }
@@ -488,7 +502,7 @@ public abstract class BaseClient : IClient
            .WithTopic(topic)
     .WithPayload(payload).Build();
 
-    protected virtual bool CanProcessMessageOnTopic(DateTime lastReceived) 
+    protected virtual bool CanProcessMessageOnTopic(DateTime lastReceived)
         => DateTime.UtcNow - lastReceived < TimeSpan.FromMilliseconds(_options.MilisecondSpanBetweenMessagesOnSameTopic);
 
     #endregion

@@ -4,16 +4,17 @@ using MQTTnet;
 using MQTTnet.Client;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Abstractions.Resulting;
-using Senswave.DataSources.BrokerConnection.Clients.Implementations;
-using Senswave.DataSources.BrokerConnection.Clients.Implementations.MqttV3;
+using Senswave.DataSources.BrokerConnection.Clients;
+using Senswave.DataSources.BrokerConnection.Clients.MqttV3;
 using Senswave.DataSources.BrokerConnection.Features.Start;
 using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Brokers.Extensions;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
+using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
 using Senswave.Shared.Resulting;
 
-namespace Senswave.DataSources.BrokerConnection.Clients;
+namespace Senswave.DataSources.BrokerConnection.Factories;
 
 public class ClientFactory(
     IMessageBus messageBus,

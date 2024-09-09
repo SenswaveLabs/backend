@@ -1,9 +1,10 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Resulting;
-using Senswave.DataSources.BrokerConnection.Clients;
+using Senswave.DataSources.BrokerConnection.Factories;
 using Senswave.DataSources.BrokerConnection.Features.Start;
 using Senswave.DataSources.BrokerConnection.Features.Terminate;
+using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 using Senswave.Shared.Resulting;
 using System.Collections.Concurrent;
 
@@ -68,6 +69,14 @@ public class ClientService(ILogger<ClientService> logger,
 
     public IResult<Guid> StopClient(Guid brokerId)
     {
+        //TODO: Possible problematic situation with Client cleanup
+        // - client disconnected
+        // - user clicks restart (start)
+        // - in mentime client is being removed by clenaup
+        // - start will return succes but right after client will be stopped and removed.
+        // Some kind of deadlock if first client will be stopped and then right after started again?
+        // Trick Is Used that after 60 seconds client is stopped again.
+
         if (!_clients.TryRemove(brokerId, out var client))
         {
             logger.LogWarning("[BrokerId: {brokerId}] Broker client does not exists.", brokerId);
@@ -134,6 +143,13 @@ public class ClientService(ILogger<ClientService> logger,
         }
 
         return Result<IClient>.Success(client);
+    }
+
+    public IResult<List<Guid>> GetClientIds()
+    {
+        var clients = _clients.Keys.ToList();
+
+        return Result<List<Guid>>.Success(clients);
     }
 
     #region Events

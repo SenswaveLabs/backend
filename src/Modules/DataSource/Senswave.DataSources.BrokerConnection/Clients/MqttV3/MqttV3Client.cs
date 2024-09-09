@@ -7,7 +7,7 @@ using Senswave.Shared.Resulting;
 using System.Collections.Concurrent;
 using System.Text;
 
-namespace Senswave.DataSources.BrokerConnection.Clients.Implementations.MqttV3;
+namespace Senswave.DataSources.BrokerConnection.Clients.MqttV3;
 
 public class MqttV3Client(
         Guid brokerId,

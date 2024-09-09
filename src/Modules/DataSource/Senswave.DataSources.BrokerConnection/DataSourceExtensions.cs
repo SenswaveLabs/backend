@@ -2,7 +2,6 @@
 using MassTransit.Configuration;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.DataSources.BrokerConnection.Clients;
 using Senswave.DataSources.BrokerConnection.Features.ClientExists;
 using Senswave.DataSources.BrokerConnection.Features.GetClientState;
 using Senswave.DataSources.BrokerConnection.Features.PublishMessage;
@@ -13,6 +12,9 @@ using Senswave.DataSources.BrokerConnection.Features.Subscribe;
 using Senswave.DataSources.BrokerConnection.Features.Unsubscribe;
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.DataSources.BrokerConnection.Services.Implementation;
+using Senswave.DataSources.BrokerConnection.Factories;
+using Senswave.DataSources.BrokerConnection.Features.Cleanup;
+using Senswave.DataSources.Domain.Brokers.Clients.Options;
 
 namespace Senswave.DataSources.BrokerConnection;
 
@@ -36,6 +38,10 @@ public static class DataSourceExtensions
         services.AddTransient<ClientFactory>();
 
         services.AddSingleton<IClientService, ClientService>();
+        services.AddSingleton<ICleanupService, CleanupService>();
+        services.AddHostedService<CleanupHostedService>();
+
+        services.Configure<ClientCleanupOptions>(configuration.GetSection(ClientCleanupOptions.SectionName));
 
         return services;
     }

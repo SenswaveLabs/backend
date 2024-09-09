@@ -1,5 +1,5 @@
 ﻿using Senswave.Abstractions.Events;
-using Senswave.DataSources.BrokerConnection.Clients;
+using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 
 namespace Senswave.DataSources.BrokerConnection.Features.Terminate;
 

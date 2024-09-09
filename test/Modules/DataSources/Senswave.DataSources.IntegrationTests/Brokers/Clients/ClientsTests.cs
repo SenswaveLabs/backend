@@ -4,7 +4,6 @@ using MQTTnet;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Senswave.DataSources.BrokerConnection.Clients;
-using Senswave.DataSources.BrokerConnection.Clients.Implementations;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
 using Senswave.TestInfrastructure.Fixtures.Mqtt;
@@ -16,6 +15,8 @@ using MQTTnet.Formatter;
 using Senswave.Integration.DataSource.BrokerConnection.Events;
 using Senswave.Abstractions.Messaging.Interfaces;
 using System.Text;
+using Senswave.DataSources.Domain.Brokers.Clients.Entities;
+using Senswave.DataSources.BrokerConnection.Factories;
 
 namespace Senswave.DataSources.IntegrationTests.Brokers.Clients;
 
