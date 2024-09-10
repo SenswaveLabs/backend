@@ -10,4 +10,5 @@ public interface IDevicesQueryRepository
     Task<Device?> GetDeviceByName(Guid userId, Guid homeId, string name, CancellationToken cancellationToken);
     Task<int> CountDevicesForHome(Guid homeId, CancellationToken cancellationToken);
     Task<Device?> GetDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken);
+    Task<Device?> GetWholeDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken);
 }

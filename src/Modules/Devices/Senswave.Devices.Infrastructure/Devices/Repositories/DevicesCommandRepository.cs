@@ -17,4 +17,10 @@ public class DevicesCommandRepository(DevicesContext context): IDeviceCommandRep
     {
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task DeleteDevice(Device device, CancellationToken cancellationToken)
+    {
+        context.Devices.Remove(device);
+        await context.SaveChangesAsync(cancellationToken);
+    }
 }

@@ -39,4 +39,15 @@ internal class DevicesQueryRepository(DevicesContext context) : IDevicesQueryRep
         return await context.Devices
             .FirstOrDefaultAsync(x => x.OwnerId == userId && x.Id == deviceId, cancellationToken);
     }
+
+    public async Task<Device?> GetWholeDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken)
+    {
+        return await context.Devices
+            .Where(x => x.OwnerId == userId && x.Id == deviceId)
+            .Include(x => x.StateOperation)
+            .Include(x => x.Operations)
+            .Include(x => x.Dashboards)
+            .FirstOrDefaultAsync(cancellationToken);
+
+    }
 }

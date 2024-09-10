@@ -3,6 +3,7 @@ using Senswave.Devices.Api.Devices.Contracts.GetDevices;
 using Senswave.Devices.Api.Devices.Contracts.PatchDevice;
 using Senswave.Devices.Api.Devices.Contracts.PostDevice;
 using Senswave.Devices.Api.Devices.Extensions;
+using Senswave.Devices.Application.Devices.Features.DeleteDevice;
 using Senswave.Devices.Application.Devices.Features.GetDevice;
 using Senswave.Devices.Application.Devices.Features.GetDevices;
 using Senswave.Shared.Extensions;
@@ -106,6 +107,27 @@ public class DeviceController(IMediator mediator, IRequestContext context)
             return response.ToResultsDetails();
         }
         
+        return Results.NoContent();
+    }
+    
+    [HttpDelete("{deviceId:guid}")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    public async Task<IResult> DeleteWidget([FromRoute] Guid deviceId)
+    {
+        var command = new DeleteDeviceCommand
+        {
+            OwnerId = context.SessionUserId,
+            DeviceId = deviceId
+        };
+
+        var response = await mediator.Send(command);
+
+        if (response.IsFailure)
+            return response.ToResultsDetails();
+
         return Results.NoContent();
     }
 }
