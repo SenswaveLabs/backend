@@ -117,7 +117,7 @@ public class MqttV3ClientsTests : IClassFixture<MosquittoFixture>
         var clientResult = _clientFactory.Create(model);
         var client = clientResult.Data!;
 
-        var startResult = await client.Start(_fixture.MqttUsername, _fixture.MqttPassword, cts.Token)!;
+        var startResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
         var publishResult = await client.Publish(topic, payload, cts.Token)!;
         await Task.Delay(2000);
 
@@ -151,7 +151,7 @@ public class MqttV3ClientsTests : IClassFixture<MosquittoFixture>
             .WithTcpServer(_fixture.Hostname, _fixture.Port)
             .WithKeepAlivePeriod(TimeSpan.FromSeconds(120))
             .WithProtocolVersion(MqttProtocolVersion.V500)
-            .WithCredentials(_fixture.MqttUsername, _fixture.MqttPassword)
+            .WithCredentials(_fixture.Username, _fixture.Password)
             .WithClientId($"TestClient{Guid.NewGuid()}")
             .WithTlsOptions(new MqttClientTlsOptions
             {
@@ -183,8 +183,8 @@ public class MqttV3ClientsTests : IClassFixture<MosquittoFixture>
         UseTls = _fixture.UseTls,
 
         ProtocolVersion = brokerProtocolVersion,
-        Password = _fixture.MqttPassword,
-        Username = _fixture.MqttUsername,
+        Password = _fixture.Password,
+        Username = _fixture.Username,
 
         Subscribtions = [$"testTopicForSend/{Guid.NewGuid()}"]
     };

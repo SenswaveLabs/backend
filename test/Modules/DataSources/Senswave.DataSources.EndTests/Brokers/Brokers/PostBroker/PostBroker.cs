@@ -1,8 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Services;
-using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures.Models;
+using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Net;
 using Xunit;
 

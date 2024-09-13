@@ -1,13 +1,14 @@
-﻿using Testcontainers.RabbitMq;
+﻿using DotNet.Testcontainers.Containers;
+using Testcontainers.RabbitMq;
 
-namespace Senswave.TestInfrastructure.Fixtures.RabbitMq;
+namespace Senswave.TestInfrastructure.Fixtures.MessageBus;
 
-public class RabbitMqContainerFixture : IAsyncLifetime
+public class RabbitMqContainerFixture : IMessageBus
 {
     public RabbitMqContainer Container;
 
-    public static string Username => "testguest";
-    public static string Password => "testguest";
+    private static string Username => "testguest";
+    private static string Password => "testguest";
 
     public RabbitMqContainerFixture()
     {
@@ -18,12 +19,17 @@ public class RabbitMqContainerFixture : IAsyncLifetime
             .WithPassword(Password)
             .WithUsername(Username);
 
-#if DEBUG
-        builder.WithReuse(true);
-#endif
-
         Container = builder.Build();
     }
+
+    public string GetConnectionString()
+        => Container.GetConnectionString();
+
+    public string GetUsername() => Username;
+
+    public string GetPassword() => Password;
+
+    public bool IsWorking() => Container.State == TestcontainersStates.Running;
 
     public async Task InitializeAsync()
     {

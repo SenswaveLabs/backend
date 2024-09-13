@@ -1,5 +1,5 @@
 ﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures.Models;
+using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Net;
 using System.Text.Json;
 using Xunit;

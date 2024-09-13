@@ -1,18 +1,19 @@
-﻿using System.Runtime.InteropServices;
+﻿using DotNet.Testcontainers.Containers;
+using System.Runtime.InteropServices;
 using Testcontainers.PostgreSql;
 
-namespace Senswave.TestInfrastructure.Fixtures.Postgres;
+namespace Senswave.TestInfrastructure.Fixtures.Database;
 
-public class PostgreSqlContainerFixture : IAsyncLifetime
+public class PostgreSqlContainerFixture : IDatabase
 {
     private const string UnixSocketAddr = "unix:/var/run/docker.sock";
 
     public PostgreSqlContainer Container { get; }
 
-    public static string Image => "postgres:16.3";
-    public static string Database => "senswave";
-    public static string Username => "testuser";
-    public static string Password => "testuser";
+    private static string Image => "postgres:16.3";
+    private static string Database => "senswave";
+    private static string Username => "testuser";
+    private static string Password => "testuser";
 
     public string Hostname => Container.Hostname;
 
@@ -26,17 +27,18 @@ public class PostgreSqlContainerFixture : IAsyncLifetime
                     .WithPassword(Password)
                     .WithCleanUp(true);
 
-#if DEBUG
-        builder.WithReuse(true);
-#endif
-
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-        {
             builder.WithDockerEndpoint(UnixSocketAddr);
-        }
 
         Container = builder.Build();
     }
+
+    public int GetPort() => Container.GetMappedPublicPort(5432);
+    public string GetHostname() => Container.Hostname;
+    public string GetUsername() => Username;
+    public string GetPassword() => Password;
+    public string GetDatabase() => Database;
+    public bool IsWorking() => Container.State == TestcontainersStates.Running;
 
     public async Task InitializeAsync()
     {

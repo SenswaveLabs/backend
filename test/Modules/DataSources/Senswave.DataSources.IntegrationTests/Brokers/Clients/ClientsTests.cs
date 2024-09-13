@@ -106,7 +106,7 @@ public class ClientsTests : IClassFixture<MosquittoFixture>
         // Act
         var clientResult = _clientFactory.Create(model);
         var client = clientResult.Data!;
-        var startResult = await client.Start(_fixture.MqttUsername, _fixture.MqttPassword, cts.Token)!;
+        var startResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
 
         // Assert
         Assert.True(clientResult.IsSuccess);
@@ -130,8 +130,8 @@ public class ClientsTests : IClassFixture<MosquittoFixture>
         // Act
         var clientResult = _clientFactory.Create(model);
         var client = clientResult.Data!;
-        var startResult = await client.Start(_fixture.MqttUsername, _fixture.MqttPassword, cts.Token)!;
-        var failedStartResult = await client.Start(_fixture.MqttUsername, _fixture.MqttPassword, cts.Token)!;
+        var startResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
+        var failedStartResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
 
         // Assert
         Assert.True(clientResult.IsSuccess);
@@ -160,7 +160,7 @@ public class ClientsTests : IClassFixture<MosquittoFixture>
         // Act
         var clientResult = _clientFactory.Create(model);
         var client = clientResult.Data!;
-        var startResult = await client.Start(_fixture.MqttUsername, _fixture.MqttPassword, cts.Token)!;
+        var startResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
         var clientWasConnected = client.IsConnected;
         await Task.Delay(100);
         var stopResult = await client.Stop(cts.Token)!;
@@ -215,7 +215,7 @@ public class ClientsTests : IClassFixture<MosquittoFixture>
         // Act
         var clientResult = _clientFactory.Create(model);
         var client = clientResult.Data!;
-        var startResult = await client.Start(_fixture.MqttUsername, _fixture.MqttPassword, cts.Token)!;
+        var startResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
         var clientWasConnected = client.IsConnected;
         await Task.Delay(100);
         var restartResult = await client.Restart(cts.Token)!;
@@ -245,7 +245,7 @@ public class ClientsTests : IClassFixture<MosquittoFixture>
         // Act
         var clientResult = _clientFactory.Create(model);
         var client = clientResult.Data!;
-        var startResult = await client.Start(_fixture.MqttUsername, _fixture.MqttPassword, cts.Token)!;
+        var startResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
         var published = await client.Publish("test", "test", cts.Token)!;
 
         // Assert
@@ -303,7 +303,7 @@ public class ClientsTests : IClassFixture<MosquittoFixture>
         // Act
         var clientResult = _clientFactory.Create(model);
         var client = clientResult.Data!;
-        var startResult = await client.Start(_fixture.MqttUsername, _fixture.MqttPassword, cts.Token)!;
+        var startResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
         var subscribeFirstResult = await client.Subscribe(topic, cts.Token)!;
         var published = await client.Publish(topic, "testData", cts.Token)!;
 
@@ -349,7 +349,7 @@ public class ClientsTests : IClassFixture<MosquittoFixture>
         var client = clientResult.Data!;
 
         var subscribeFirstResult = await client.Subscribe(topic, cts.Token)!;
-        var startResult = await client.Start(_fixture.MqttUsername, _fixture.MqttPassword, cts.Token)!;
+        var startResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
         var published = await client.Publish(topic, "testData", cts.Token)!;
 
         int i = 0;
@@ -393,7 +393,7 @@ public class ClientsTests : IClassFixture<MosquittoFixture>
         var clientResult = _clientFactory.Create(model);
         var client = clientResult.Data!;
 
-        var startResult = await client.Start(_fixture.MqttUsername, _fixture.MqttPassword, cts.Token)!;
+        var startResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
         var subscribeFirstResult = await client.Subscribe(topic, cts.Token)!;
         var published = await client.Publish(topic, "testData", cts.Token)!;
 
@@ -462,7 +462,7 @@ public class ClientsTests : IClassFixture<MosquittoFixture>
         var clientResult = _clientFactory.Create(model);
         var client = clientResult.Data!;
 
-        var startResult = await client.Start(_fixture.MqttUsername, _fixture.MqttPassword, cts.Token)!;
+        var startResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
         var subscribeFirstResult = await client.Subscribe(topic, cts.Token)!;
         var subscribeSecondResult = await client.Subscribe(topic, cts.Token)!;
         var published = await client.Publish(topic, "testData", cts.Token)!;
@@ -507,7 +507,7 @@ public class ClientsTests : IClassFixture<MosquittoFixture>
         var client = clientResult.Data!;
 
         var unsubscribeFirstResult = await client.Unsubscribe(topic, cts.Token)!;
-        var startResult = await client.Start(_fixture.MqttUsername, _fixture.MqttPassword, cts.Token)!;
+        var startResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
         var published = await observer.PublishStringAsync(topic, "testData", cancellationToken:cts.Token)!;
 
         await Task.Delay(1000);
@@ -539,7 +539,7 @@ public class ClientsTests : IClassFixture<MosquittoFixture>
         var clientResult = _clientFactory.Create(model);
         var client = clientResult.Data!;
 
-        var startResult = await client.Start(_fixture.MqttUsername, _fixture.MqttPassword, cts.Token)!;
+        var startResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
         var unsubscribeFirstResult = await client.Unsubscribe(topic, cts.Token)!;
         var published = await observer.PublishStringAsync(topic, "testData", cancellationToken: cts.Token)!;
 
@@ -609,7 +609,7 @@ public class ClientsTests : IClassFixture<MosquittoFixture>
         var clientResult = _clientFactory.Create(model);
         var client = clientResult.Data!;
 
-        var startResult = await client.Start(_fixture.MqttUsername, _fixture.MqttPassword, cts.Token)!;
+        var startResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
         var publishedFirst = await observer.PublishStringAsync(topic, "testData", cancellationToken: cts.Token)!;
         await Task.Delay(MilisecondSpanBetweenMessagesOnSameTopic);
 
@@ -639,7 +639,7 @@ public class ClientsTests : IClassFixture<MosquittoFixture>
         var clientResult = _clientFactory.Create(model);
         var client = clientResult.Data!;
 
-        var startResult = await client.Start(_fixture.MqttUsername, _fixture.MqttPassword, cts.Token)!;
+        var startResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
         var publishedFirst = await observer.PublishStringAsync(topic, "testData", cancellationToken: cts.Token)!;
         var publishedSecond = await observer.PublishStringAsync(topic, "testData", cancellationToken: cts.Token)!;
         await Task.Delay(1000);
@@ -673,7 +673,7 @@ public class ClientsTests : IClassFixture<MosquittoFixture>
         var clientResult = _clientFactory.Create(model);
         var client = clientResult.Data!;
 
-        var startResult = await client.Start(_fixture.MqttUsername, _fixture.MqttPassword, cts.Token)!;
+        var startResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
         var publishedFirst = await observer.PublishStringAsync(topic, payload, cancellationToken: cts.Token)!;
         await Task.Delay(1000);
 
@@ -712,7 +712,7 @@ public class ClientsTests : IClassFixture<MosquittoFixture>
         var clientResult = _clientFactory.Create(model);
         var client = clientResult.Data!;
 
-        var startResult = await client.Start(_fixture.MqttUsername, _fixture.MqttPassword, cts.Token)!;
+        var startResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
         var publishResult = await client.Publish(topic, payload, cts.Token)!;
         await Task.Delay(2000);
 
@@ -753,7 +753,7 @@ public class ClientsTests : IClassFixture<MosquittoFixture>
         var clientResult = _clientFactory.Create(model);
         var client = clientResult.Data!;
 
-        var startResult = await client.Start(_fixture.MqttUsername, _fixture.MqttPassword, cts.Token)!;
+        var startResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
         var publishResult = await client.Publish(topic, payload, cts.Token)!;
         await Task.Delay(200);
 
@@ -789,7 +789,7 @@ public class ClientsTests : IClassFixture<MosquittoFixture>
             .WithTcpServer(_fixture.Hostname, _fixture.Port)
             .WithKeepAlivePeriod(TimeSpan.FromSeconds(120))
             .WithProtocolVersion(MqttProtocolVersion.V500)
-            .WithCredentials(_fixture.MqttUsername, _fixture.MqttPassword)
+            .WithCredentials(_fixture.Username, _fixture.Password)
             .WithClientId($"TestClient{Guid.NewGuid()}")
             .WithTlsOptions(new MqttClientTlsOptions
             {
@@ -821,8 +821,8 @@ public class ClientsTests : IClassFixture<MosquittoFixture>
         UseTls = _fixture.UseTls,
 
         ProtocolVersion = brokerProtocolVersion,
-        Password = _fixture.MqttPassword,
-        Username = _fixture.MqttUsername,
+        Password = _fixture.Password,
+        Username = _fixture.Username,
 
         Subscribtions = [$"testTopicForSend/{Guid.NewGuid()}"]
     };

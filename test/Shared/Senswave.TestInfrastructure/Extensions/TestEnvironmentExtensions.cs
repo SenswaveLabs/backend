@@ -3,41 +3,39 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Senswave.Devices.Domain.Operations.Options;
 using Senswave.Infrastructure.Persistence;
-using Senswave.TestInfrastructure.Fixtures.Postgres;
-using Senswave.TestInfrastructure.Fixtures.RabbitMq;
+using Senswave.TestInfrastructure.Fixtures.Database;
+using Senswave.TestInfrastructure.Fixtures.MessageBus;
 
 namespace Senswave.TestInfrastructure.Extensions;
 
 public static class TestEnvironmentExtensions
 {
-    public static void ReplaceRabbitMqBus(this IServiceCollection services, RabbitMqContainerFixture fixture)
+    public static void ReplaceRabbitMqBus(this IServiceCollection services, IMessageBus messageBus)
     {
-        var connectionString = fixture.Container.GetConnectionString();
-
         services.AddMassTransitTestHarness(bus =>
         {
             bus.SetKebabCaseEndpointNameFormatter();
 
             bus.UsingRabbitMq((context, config) =>
             {
-                config.Host(new Uri(connectionString), host =>
+                config.Host(new Uri(messageBus.GetConnectionString()), host =>
                 {
-                    host.Username(RabbitMqContainerFixture.Username);
-                    host.Password(RabbitMqContainerFixture.Password);
+                    host.Username(messageBus.GetUsername());
+                    host.Password(messageBus.GetPassword());
                 });
                 config.ConfigureEndpoints(context);
             });
         });
     }
-    public static void ReplacePostgreSql(this IServiceCollection services, PostgreSqlContainerFixture fixture)
+    public static void ReplacePostgreSql(this IServiceCollection services, IDatabase database)
     {
         services.Configure<PostgreSqlOptions>(options =>
         {
-            options.Port = fixture.Container.GetMappedPublicPort(5432).ToString();
-            options.Host = fixture.Hostname;
-            options.Username = PostgreSqlContainerFixture.Username;
-            options.Password = PostgreSqlContainerFixture.Password;
-            options.Database = PostgreSqlContainerFixture.Database;
+            options.Port = database.GetPort().ToString();
+            options.Host = database.GetHostname();
+            options.Username = database.GetUsername();
+            options.Password = database.GetPassword();
+            options.Database = database.GetDatabase();
         });
     }
 

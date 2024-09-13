@@ -8,7 +8,6 @@ using Senswave.DataSources.Infrastructure;
 using Senswave.Homes.Infrastructure;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Common;
-using Senswave.TestInfrastructure.TestFixtures.Models;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Net;
 using System.Text.Json;
@@ -33,7 +32,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
     protected MqttTestEnvironment Factory => factory;
 
-    protected IMqttFixture MqttFixture => factory.MqttFixutre;
+    protected IMqttFixture MqttFixture => factory.GetMqttProvider();
 
     protected IServiceProvider Services => Factory.Server.Services;
     protected HttpClient CreateClient() => Factory.CreateClient();
@@ -60,7 +59,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         var name = "TestBroker";
 
         var broker = await dataSourceContext.Brokers
-            .FirstOrDefaultAsync(x => x.Name == name && x.BrokerInfo.Port == Factory.MqttPort);
+            .FirstOrDefaultAsync(x => x.Name == name && x.BrokerInfo.Port == Factory.GetMqttProvider().Port);
 
         if (broker is not null)
             return broker.Id;
@@ -70,10 +69,10 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
             Name = name,
             Description = "Seed Connection",
             ClientName = "Seed Connection",
-            Url = Factory.MqttHostname,
-            Port = Factory.MqttPort,
-            ProtocolVersion = Factory.MqttVersion,
-            UseTls = Factory.MqttTls
+            Url = Factory.GetMqttProvider().Hostname,
+            Port = Factory.GetMqttProvider().Port,
+            ProtocolVersion = Factory.GetMqttProvider().Version,
+            UseTls = Factory.GetMqttProvider().UseTls
         }.Serialize();
 
         //Act
@@ -100,8 +99,8 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
         var request = new StartClientRequest()
         {
-            Password = Factory.MqttPassword,
-            Username = Factory.MqttUsername
+            Password = Factory.GetMqttProvider().Password,
+            Username = Factory.GetMqttProvider().Username
         }.Serialize();
 
         // Act
@@ -190,7 +189,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
             .WithTcpServer(MqttFixture.Hostname, MqttFixture.Port)
             .WithKeepAlivePeriod(TimeSpan.FromSeconds(120))
             .WithProtocolVersion(MqttProtocolVersion.V500)
-            .WithCredentials(MqttFixture.MqttUsername, MqttFixture.MqttPassword)
+            .WithCredentials(MqttFixture.Username, MqttFixture.Password)
             .WithClientId($"TestClient{Guid.NewGuid()}")
             .WithTlsOptions(new MqttClientTlsOptions
             {

@@ -203,8 +203,8 @@ public class ClientServiceTests : IClassFixture<MosquittoFixture>
         UseTls = _fixture.UseTls,
 
         ProtocolVersion = brokerProtocolVersion,
-        Password = _fixture.MqttPassword,
-        Username = _fixture.MqttUsername,
+        Password = _fixture.Password,
+        Username = _fixture.Username,
 
         Subscribtions = [$"testTopicForSend/{Guid.NewGuid()}"]
     };

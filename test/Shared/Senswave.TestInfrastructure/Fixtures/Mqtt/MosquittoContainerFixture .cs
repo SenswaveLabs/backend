@@ -13,10 +13,10 @@ public class MosquittoFixture : IMqttFixture //,IAsyncLifetime
 
     public bool UseTls => false;
 
-    public string MqttUsername => "admin";
-    public string MqttPassword => "admin";
+    public string Username => "admin";
+    public string Password => "admin";
 
-    public string MqttVersion => "MqttV5";
+    public string Version => "MqttV5";
 
     public MosquittoFixture()
     {

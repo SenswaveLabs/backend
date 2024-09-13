@@ -2,11 +2,11 @@
 
 public interface IMqttFixture
 {
-    string Hostname { get; }
     int Port { get; }
     bool UseTls { get; }
+    string Hostname { get; }
+    string Version { get; }
 
-    string MqttPassword { get; }
-    string MqttUsername { get; }
-    string MqttVersion { get; }
+    string Password { get; }
+    string Username { get; }
 }

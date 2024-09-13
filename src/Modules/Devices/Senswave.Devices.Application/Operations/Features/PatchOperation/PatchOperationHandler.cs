@@ -102,6 +102,7 @@ public class PatchOperationHandler(IOperationQueryRepository queryRepository,
         if (!string.IsNullOrEmpty(command.Name))
             operation.Name = command.Name;
 
+        // TODO: IsJsonMatch should be somethin like bool?
         if (command.IsJsonMatch != null)
             operation.IsJsonMatch = (bool) command.IsJsonMatch;
 

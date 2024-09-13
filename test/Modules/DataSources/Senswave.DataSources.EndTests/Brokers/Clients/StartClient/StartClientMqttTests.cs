@@ -20,8 +20,8 @@ public class StartClientMqttTests(MqttTestEnvironment factory) : MqttFeatureTest
         var client = CreateClient();
         var request = new StartClientRequest()
         {
-            Password = Factory.MqttPassword,
-            Username = Factory.MqttUsername
+            Password = Factory.GetMqttProvider().Password,
+            Username = Factory.GetMqttProvider().Username
         }.Serialize();
 
         using var scope = Factory.Server.Services.CreateScope();
@@ -53,8 +53,8 @@ public class StartClientMqttTests(MqttTestEnvironment factory) : MqttFeatureTest
         var client = CreateClient();
         var request = new StartClientRequest()
         {
-            Password = Factory.MqttPassword+Factory.MqttPassword,
-            Username = Factory.MqttUsername
+            Password = Factory.GetMqttProvider().Password + Factory.GetMqttProvider().Password,
+            Username = Factory.GetMqttProvider().Username
         }.Serialize();
 
         using var scope = Factory.Server.Services.CreateScope();

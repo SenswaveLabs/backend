@@ -1,4 +1,4 @@
-﻿using Senswave.TestInfrastructure.Fixtures.RabbitMq;
+﻿using Senswave.TestInfrastructure.Fixtures.MessageBus;
 using Testcontainers.RabbitMq;
 
 namespace Senswave.TestInfrastructure.Fixtures.Mqtt;
@@ -8,10 +8,10 @@ public class RabbitMqMqttContainerFixture : RabbitMqContainerFixture, IAsyncLife
     public string Hostname => "localhost";
     public int Port => 1883;
     public bool UseTls => false;
-    public string MqttVersion => "MqttV310";
+    public string Version => "MqttV310";
 
-    public string MqttPassword => Password;
-    public string MqttUsername => Username;
+    public string Password => Password;
+    public string Username => Username;
 
     public RabbitMqMqttContainerFixture()
     {

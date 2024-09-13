@@ -1,7 +1,7 @@
-﻿using Senswave.Homes.EndTests.HomesTests.GetHome;
+﻿using Senswave.Homes.Api.Homes.Features.PutHomeBroker;
+using Senswave.Homes.EndTests.HomesTests.GetHome;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestFixtures.Models;
 using System.Net;
 using System.Text.Json;
 

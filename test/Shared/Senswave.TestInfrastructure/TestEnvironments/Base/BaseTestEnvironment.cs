@@ -4,43 +4,47 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Senswave.Infrastructure.Persistence;
 using Senswave.Api;
-using DotNet.Testcontainers.Containers;
-using Senswave.TestInfrastructure.Fixtures;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestSetup.Initializers;
-using Senswave.TestInfrastructure.Fixtures.Postgres;
-using Senswave.TestInfrastructure.Fixtures.RabbitMq;
+using Senswave.TestInfrastructure.Fixtures.Database;
+using Senswave.TestInfrastructure.Fixtures.MessageBus;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
 public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
 
-    internal static readonly BaseEnvironmentFixture EnvironmentFixture = new();
-    internal static readonly PostgreSqlContainerFixture PostgresFixture = new();
-    internal static readonly RabbitMqContainerFixture RabbitMqFixture = new();
+#if DEBUG
+    internal static readonly IDatabase Database = new PostgreSqlFixture();
+    internal static readonly IMessageBus MessageBus = new RabbitMqFixture();
+#else
+    internal static readonly IDatabase Database = new PostgreSqlContainerFixture();
+    internal static readonly IMessageBus MessageBus = new RabbitMqContainerFixture();
+#endif
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.ConfigureTestServices(services =>
         {
-            services.ReplaceRabbitMqBus(RabbitMqFixture);
-            services.ReplacePostgreSql(PostgresFixture);
+            services.ReplaceRabbitMqBus(MessageBus);
+            services.ReplacePostgreSql(Database);
         });
     }
 
     public async Task InitializeAsync()
     {
-        await PostgresFixture.InitializeAsync();
-        await RabbitMqFixture.InitializeAsync();
+        await Database.InitializeAsync();
+        await MessageBus.InitializeAsync();
 
-        if (PostgresFixture.Container.State != TestcontainersStates.Running)
+        if (!Database.IsWorking())
         {
+            //If running locally start postgres container or change running to release
             throw new InvalidOperationException("PostgreSQL container is not running.");
         }
 
-        if (RabbitMqFixture.Container.State != TestcontainersStates.Running)
+        if (!MessageBus.IsWorking())
         {
+            //If running locally start rabbitmq container or change running to release
             throw new InvalidOperationException("RqbbitMq container is not running.");
         }
 

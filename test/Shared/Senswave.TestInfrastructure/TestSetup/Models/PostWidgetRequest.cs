@@ -1,4 +1,4 @@
-namespace Senswave.TestInfrastructure.TestFixtures.Models;
+namespace Senswave.TestInfrastructure.TestSetup.Models;
 
 public class PostWidgetRequest
 {

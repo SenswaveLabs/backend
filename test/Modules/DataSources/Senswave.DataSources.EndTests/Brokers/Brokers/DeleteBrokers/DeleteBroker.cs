@@ -1,6 +1,4 @@
 ﻿using System.Net;
-using Microsoft.Extensions.DependencyInjection;
-using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Xunit;
 

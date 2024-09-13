@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.TestInfrastructure.TestFixtures.Models;
+using Senswave.TestInfrastructure.TestSetup.Models;
 using Senswave.Users.Domain.Entity;
 using Senswave.Users.Domain.ValueObjects;
 

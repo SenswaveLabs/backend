@@ -1,9 +1,9 @@
-﻿using Senswave.TestInfrastructure.TestFixtures.Models;
-using System.Net.Http.Headers;
+﻿using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Net;
 using System.Text.Json;
 using Senswave.TestInfrastructure.Extensions;
+using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Common;
 
@@ -11,17 +11,8 @@ internal class Tests
 {
     #region Authorization
 
-    private static string AdminToken = string.Empty;
     public static async Task AuthorizeClientAsAdmin(HttpClient client)
     {
-        // TODO: Session caching should be aware of Factory (Mqtt/Base)
-        //Arrange
-        //if (!string.IsNullOrEmpty(AdminToken))
-        //{
-        //    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", AdminToken);
-        //    return;
-        //}
-
         var loginRequest = new
         {
             Email = "admin@gmail.com",
@@ -40,20 +31,10 @@ internal class Tests
         Assert.NotEmpty(token.AccessToken);
 
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.AccessToken);
-        AdminToken = token.AccessToken;
     }
 
-    private static string UserToken = string.Empty;
     public static async Task AuthorizeClientAsUser(HttpClient client)
     {
-        // TODO: Session caching should be aware of Factory (Mqtt/Base)
-        //Arrange
-        //if (!string.IsNullOrEmpty(UserToken))
-        //{
-        //    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", UserToken);
-        //    return;
-        //}
-
         var loginRequest = new
         {
             Email = "user@gmail.com",
@@ -71,7 +52,6 @@ internal class Tests
         Assert.NotEmpty(token.AccessToken);
 
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.AccessToken);
-        UserToken = token.AccessToken;
     }
 
     #endregion
