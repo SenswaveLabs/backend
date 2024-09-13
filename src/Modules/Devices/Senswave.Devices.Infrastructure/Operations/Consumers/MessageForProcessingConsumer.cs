@@ -1,5 +1,7 @@
 ﻿using MassTransit;
+using Microsoft.Extensions.Options;
 using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Devices.Domain.Operations.Options;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Devices.Domain.Operations.ValueObjects;
@@ -10,8 +12,12 @@ namespace Senswave.Devices.Application.Operations.Consumers;
 
 public class MessageForProcessingConsumer(IConsumersOperationRepository repository, 
     IOperationMessageProcessor processor,
+    IOperationValueCleanupRepository cleanupRepository,
+    IOptions<OperationOptions> options,
     IPublishMessageBus messageBus) : IConsumer<MessageReceivedFromDeviceEvent>
 {
+    private readonly OperationOptions _operationOptions = options.Value;
+
     public async Task Consume(ConsumeContext<MessageReceivedFromDeviceEvent> context)
     {
         var operations = await repository.GetOperationsBySubscribtionWithDevice(context.Message.SubscribtionId, context.CancellationToken);
@@ -49,5 +55,9 @@ public class MessageForProcessingConsumer(IConsumersOperationRepository reposito
         {
             await messageBus.Publish(value, context.CancellationToken);
         }
+
+        await cleanupRepository.RemoveOperationValues(operations.Select(x => x.Id).ToList(), 
+            _operationOptions.OperationValue.MaximalNumberOfValues,
+            context.CancellationToken);
     }
 }

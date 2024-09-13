@@ -1,7 +1,10 @@
 ﻿using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using Senswave.Devices.Domain.Operations.Options;
 using Senswave.Infrastructure.Persistence;
-using Senswave.TestInfrastructure.ContainerFixtures;
+using Senswave.TestInfrastructure.Fixtures.Postgres;
+using Senswave.TestInfrastructure.Fixtures.RabbitMq;
 
 namespace Senswave.TestInfrastructure.Extensions;
 
@@ -36,5 +39,15 @@ public static class TestEnvironmentExtensions
             options.Password = PostgreSqlContainerFixture.Password;
             options.Database = PostgreSqlContainerFixture.Database;
         });
+    }
+
+    public static void ReplaceOperationOptions(this IServiceCollection services, OperationOptions options)
+    {
+        var serviceDescriptor = services.FirstOrDefault(descriptor => descriptor.GetType() == typeof(IOptions<OperationOptions>));
+        
+        if (serviceDescriptor != null)
+            services.Remove(serviceDescriptor);
+
+        services.AddSingleton(Options.Create(options));
     }
 }

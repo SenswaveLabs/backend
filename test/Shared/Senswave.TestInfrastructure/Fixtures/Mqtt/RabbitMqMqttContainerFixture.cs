@@ -1,4 +1,4 @@
-﻿using Senswave.TestInfrastructure.ContainerFixtures;
+﻿using Senswave.TestInfrastructure.Fixtures.RabbitMq;
 using Testcontainers.RabbitMq;
 
 namespace Senswave.TestInfrastructure.Fixtures.Mqtt;

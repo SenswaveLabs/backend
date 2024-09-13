@@ -1,6 +1,6 @@
 ﻿using Testcontainers.RabbitMq;
 
-namespace Senswave.TestInfrastructure.ContainerFixtures;
+namespace Senswave.TestInfrastructure.Fixtures.RabbitMq;
 
 public class RabbitMqContainerFixture : IAsyncLifetime
 {

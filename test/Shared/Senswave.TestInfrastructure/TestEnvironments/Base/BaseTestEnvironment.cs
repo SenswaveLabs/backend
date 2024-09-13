@@ -5,10 +5,11 @@ using Microsoft.AspNetCore.TestHost;
 using Senswave.Infrastructure.Persistence;
 using Senswave.Api;
 using DotNet.Testcontainers.Containers;
-using Senswave.TestInfrastructure.ContainerFixtures;
 using Senswave.TestInfrastructure.Fixtures;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestSetup.Initializers;
+using Senswave.TestInfrastructure.Fixtures.Postgres;
+using Senswave.TestInfrastructure.Fixtures.RabbitMq;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 

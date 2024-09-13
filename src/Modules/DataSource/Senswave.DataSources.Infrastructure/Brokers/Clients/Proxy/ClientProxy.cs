@@ -81,7 +81,7 @@ internal sealed class ClientProxy(
         if (response.Message.IsSuccess)
             return Result.Success();
 
-        return Result.Failure([]);
+        return Result.Failure([response.Message.Error]);
     }
 
     public async Task<IResult> Start(Broker broker, Guid sessionId, string username, string password, CancellationToken cancellationToken)

@@ -16,7 +16,7 @@ public class DevicesModule : ISenswaveModule
     {
         services.AddDevicesInfrastructure()
             .AddDevicesApplication()
-            .AddDevicesDomain();
+            .AddDevicesDomain(configuration);
     }
 
     public void Use(IApplicationBuilder app)

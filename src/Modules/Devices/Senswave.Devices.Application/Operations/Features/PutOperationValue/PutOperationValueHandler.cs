@@ -1,6 +1,8 @@
 ﻿using MassTransit;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Devices.Domain.Operations.Options;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Devices.Domain.Operations.ValueObjects;
@@ -15,9 +17,14 @@ public class PutOperationValueHandler(
     IOperationMessageAssembler interpreter,
     IRequestClient<PublishMessageToDeviceRequest> requestClient,
     IPublishMessageBus bus,
+    IOperationValueCleanupRepository cleanupRepository,
+    IOptions<OperationOptions> options,
     ILogger<PutOperationValueHandler> logger)
     : ICommandHandler<PutOperationValueCommand>
 {
+
+    private readonly OperationOptions _operationOptions = options.Value; 
+
     public async Task<IResult> Handle(PutOperationValueCommand request, CancellationToken cancellationToken)
     {
         var operation = await repository.GetOperationWithDevice(request.UserId, request.OperationId, cancellationToken);
@@ -38,23 +45,28 @@ public class PutOperationValueHandler(
 
         var newOperationValue = new OperationValue
         {
+            Operation = operation,
             ProcessedAtUtc = DateTime.UtcNow,
             Value = request.Value,
         };
-
-        operation.OperationValues.Add(newOperationValue);
 
         var operationProcessed = new PublishMessageToDeviceRequest()
         {
             DataSourceReferenceId = operation.DataSourceReferenceId,
             Payload = preparingResult.Data.ToString()!,
         };
+
         // Send message to device
         var published = await requestClient.GetResponse<PublishMessageToDeviceResponse>(operationProcessed, cancellationToken);
 
         if (published.Message.IsFailure)
             return Result.Failure([PutOperationValueErrors.FailedToPublishMessage, published.Message.Error]);
-        
+
+        await commandRepository.UpdateAndSaveOperation(operation, newOperationValue, cancellationToken);
+        await cleanupRepository.RemoveOperationValues(operation.Id, 
+            _operationOptions.OperationValue.MaximalNumberOfValues, 
+            cancellationToken);
+
         // Update other users values
         await bus.Publish(new MessageOperationProcessedEvent
         {
@@ -63,9 +75,6 @@ public class PutOperationValueHandler(
             OperationType = nameof(operation.OperationType),
             OperationValue = request.Value
         }, cancellationToken);
-
-        // Store new operation value
-        await commandRepository.UpdateAndSaveOperation(operation, cancellationToken);
 
         return Result.Success();
     }

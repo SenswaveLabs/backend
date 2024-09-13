@@ -14,6 +14,7 @@ using Senswave.DataSources.BrokerConnection.Features.Start;
 using Senswave.DataSources.BrokerConnection.Features.Terminate;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.BrokerConnection.Factories;
+using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 
 namespace Senswave.DataSources.IntegrationTests.Brokers.Clients;
 
@@ -117,7 +118,7 @@ public class ClientServiceTests : IClassFixture<MosquittoFixture>
         Assert.True(clientResult.IsSuccess);
 
         //Cleanup
-        await ClientHelpers.Cleanup(clientResult.Data, cts.Token);
+        await MqttHelpers.Cleanup(clientResult.Data, cts.Token);
     }
 
     #endregion
@@ -148,7 +149,7 @@ public class ClientServiceTests : IClassFixture<MosquittoFixture>
         Assert.True(_messages.ContainsKey(nameof(TerminateEvent)));
 
         //Cleanup
-        await ClientHelpers.Cleanup(clientResult.Data, cts.Token);
+        await MqttHelpers.Cleanup(clientResult.Data, cts.Token);
     }
 
     #endregion

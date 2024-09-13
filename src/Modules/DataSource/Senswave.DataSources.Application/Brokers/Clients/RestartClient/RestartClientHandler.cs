@@ -1,5 +1,6 @@
 ﻿using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
+using Senswave.Shared.Extensions;
 
 namespace Senswave.DataSources.Application.Brokers.Clients.RestartClient;
 
@@ -18,7 +19,7 @@ public sealed class RestartClientHandler(
         var response = await clientProxy.Restart(request.BrokerId, cancellationToken);
 
         if (response.IsFailure)
-            return Result.Failure([RestartClientErrors.BrokerNotFound]);
+            return Result.Failure(RestartClientErrors.FailedToRestartClient.ToArray(response.Errors));
 
         return Result.Success();
     }

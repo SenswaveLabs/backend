@@ -192,21 +192,22 @@ internal class Tests
     public static async Task<Guid> PostDevice(HttpClient client, Guid homeId)
     {
         // Arrange
-        var uniquePostfix = Guid.NewGuid().ToString()[..20];
+        var uniqueName = RandomExtensions.RandomString(20);
 
         var request = new PostDeviceRequest
         {
             HomeId = homeId,
             Icon = "default-icon",
-            Name = uniquePostfix,
-        };
+            Name = uniqueName,
+        }.Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(Paths.DevicesPath, request.Serialize());
+        HttpResponseMessage response = await client.PostAsync(Paths.DevicesPath, request);
 
         //Assert
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var content = await response.Content.ReadAsStringAsync();
+        Assert.True(HttpStatusCode.Created == response.StatusCode, $"{content} {client.BaseAddress} {Paths.DevicesPath} {request}");
 
         var responseContent = await response.Content.ReadAsStringAsync();
         var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);

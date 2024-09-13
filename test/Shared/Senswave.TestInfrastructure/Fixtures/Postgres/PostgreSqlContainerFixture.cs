@@ -1,7 +1,7 @@
 ﻿using System.Runtime.InteropServices;
 using Testcontainers.PostgreSql;
 
-namespace Senswave.TestInfrastructure.ContainerFixtures;
+namespace Senswave.TestInfrastructure.Fixtures.Postgres;
 
 public class PostgreSqlContainerFixture : IAsyncLifetime
 {

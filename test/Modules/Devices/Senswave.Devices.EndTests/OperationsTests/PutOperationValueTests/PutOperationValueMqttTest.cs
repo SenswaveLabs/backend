@@ -42,10 +42,12 @@ public class PutOperationValueMqttTest(MqttTestEnvironment factory) : MqttFeatur
 
         // Assert
         Assert.True(connection.IsSuccess);
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var content = await response.Content.ReadAsStringAsync();
+        Assert.True(HttpStatusCode.NoContent==response.StatusCode, $"Failed with response: {content}");
         Assert.True(testHarrness.Consumed.Select<PublishMessageToDeviceRequest>().Any());
         Assert.True(testHarrness.Consumed.Select<PublishMessageRequest>().Any());
 
+        //Cleanup
         await StopBrokerClientInternal(broker);
         await testHarrness.Stop();
     }

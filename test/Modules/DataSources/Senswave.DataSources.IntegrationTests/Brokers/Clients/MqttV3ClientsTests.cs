@@ -10,10 +10,10 @@ using Senswave.DataSources.BrokerConnection.Factories;
 using Senswave.DataSources.BrokerConnection.Features.Start;
 using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
-using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
 using Senswave.Integration.DataSource.BrokerConnection.Events;
 using Senswave.TestInfrastructure.Fixtures.Mqtt;
+using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using System.Text;
 using Xunit;
 
@@ -137,8 +137,7 @@ public class MqttV3ClientsTests : IClassFixture<MosquittoFixture>
         Assert.True(receivedByObserver[1].Item2 == payload);
 
         // Cleanup
-        await Cleanup(client, cts.Token);
-        await Cleanup(observer, cts.Token);
+        await MqttHelpers.Cleanup(observer, client, cts.Token);
     }
 
     #region Privates
@@ -172,12 +171,6 @@ public class MqttV3ClientsTests : IClassFixture<MosquittoFixture>
 
         return mqttClient;
     }
-
-    private static Task Cleanup(IMqttClient client, CancellationToken cancellationToken)
-        => ClientHelpers.Cleanup(client, cancellationToken);
-
-    private static Task Cleanup(IClient client, CancellationToken cancellationToken)
-        => ClientHelpers.Cleanup(client, cancellationToken);
 
     private StartClientModel BaseClientModel(BrokerProtocolVersion brokerProtocolVersion) => new()
     {

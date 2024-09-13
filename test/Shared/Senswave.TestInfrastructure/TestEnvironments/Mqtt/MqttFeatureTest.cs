@@ -1,5 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using MQTTnet.Client;
+using MQTTnet.Formatter;
+using MQTTnet;
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.DataSources.Infrastructure;
 using Senswave.Homes.Infrastructure;
@@ -9,6 +12,7 @@ using Senswave.TestInfrastructure.TestFixtures.Models;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Net;
 using System.Text.Json;
+using Senswave.TestInfrastructure.Fixtures.Mqtt;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 
@@ -28,6 +32,8 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     #endregion
 
     protected MqttTestEnvironment Factory => factory;
+
+    protected IMqttFixture MqttFixture => factory.MqttFixutre;
 
     protected IServiceProvider Services => Factory.Server.Services;
     protected HttpClient CreateClient() => Factory.CreateClient();
@@ -130,7 +136,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         var clientService = Services.GetRequiredService<IClientService>();
         
         // Act
-        var result =  clientService.StopClient(brokerId);
+        clientService.StopClient(brokerId);
         await Task.Delay(2000);
     }
 
@@ -171,5 +177,39 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
     protected async Task<Guid> PostSwitchWidget(Guid operationId, Guid dashboardId, int x = 0)
         => await Tests.PostSwitchWidget(Factory.CreateClient(), operationId, dashboardId, x);
+    #endregion
+
+    #region Mqtt 
+
+    protected async Task<IMqttClient> StartObserverClient(string topic, CancellationToken cancellationToken)
+    {
+        // Arrange
+        var mqttClient = new MqttFactory().CreateMqttClient();
+        var mqttOptionsBuilder = new MqttClientOptionsBuilder()
+            .WithCleanSession(true)
+            .WithTcpServer(MqttFixture.Hostname, MqttFixture.Port)
+            .WithKeepAlivePeriod(TimeSpan.FromSeconds(120))
+            .WithProtocolVersion(MqttProtocolVersion.V500)
+            .WithCredentials(MqttFixture.MqttUsername, MqttFixture.MqttPassword)
+            .WithClientId($"TestClient{Guid.NewGuid()}")
+            .WithTlsOptions(new MqttClientTlsOptions
+            {
+                UseTls = MqttFixture.UseTls
+            });
+
+        var topicBuilder = new MqttTopicFilterBuilder()
+            .WithAtMostOnceQoS()
+            .WithTopic(topic);
+
+        // Act
+        await mqttClient.ConnectAsync(mqttOptionsBuilder.Build(), cancellationToken);
+        await mqttClient.SubscribeAsync(topicBuilder.Build(), cancellationToken);
+
+        // Assert
+        Assert.True(mqttClient.IsConnected);
+
+        return mqttClient;
+    }
+
     #endregion
 }
