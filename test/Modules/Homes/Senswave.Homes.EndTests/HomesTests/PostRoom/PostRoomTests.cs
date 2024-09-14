@@ -64,7 +64,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
     }
 
     [Fact]
-    public async Task HomeNameAlreadyUserd()
+    public async Task HomeNameAlreadyUsed()
     {
         // Arrange
         var client = CreateClient();

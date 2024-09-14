@@ -5,7 +5,7 @@ using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Sessions.Repositories;
 
-internal class SessionRepository(DataSourceContext context) : ISessionRepository
+internal class SessionRepository(DataSourcesContext context) : ISessionRepository
 {
     public async Task<int> AddSessionLog(Guid sessionId, Log log, CancellationToken cancellationToken)
     {

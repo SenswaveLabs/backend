@@ -16,10 +16,13 @@ public class PatchDashboardValidator: AbstractValidator<PatchDashboardCommand>
             .InclusiveBetween(0, 6);
 
         RuleFor(x => x.Name)
-            .Length(0, 300);
+            .Empty()
+            .When(x => string.IsNullOrWhiteSpace(x.Name))
+            .Length(3, 64)
+            .When(x => !string.IsNullOrWhiteSpace(x.Name));
 
         RuleFor(x => x.Icon)
-            .Length(0, 300);
+            .Length(0, 128);
     }
     
 }

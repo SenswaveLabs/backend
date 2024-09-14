@@ -6,7 +6,7 @@ using Senswave.Users.Infrastructure;
 
 namespace Senswave.Users.Api;
 
-public class RoleInitializer(UserContext dbContext,
+public class RoleInitializer(UsersContext dbContext,
     RoleManager<IdentityRole<Guid>> roleManager,
     ILogger<RoleInitializer> logger)
     : IDatabaseInitializer

@@ -99,20 +99,21 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var client = CreateClient();
         var request = new PostBrokerRequest()
         {
-            Name = "Seed Connection",
+            Name = Guid.NewGuid().ToString(),
             Description = "Seed Connection",
-            Url = "da9c85bf397c4910b03ad4656cf8cd67.s1.eu.hivemq.cloud",
-            ClientName = "Seed Connection",
+            Url = Guid.NewGuid().ToString(),
+            ClientName = Guid.NewGuid().ToString(),
             Port = 1883,
             ProtocolVersion = "MqttV5"
         }.Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
-        await client.PostAsync(_basePath, request);
+        var creationResponse = await client.PostAsync(_basePath, request);
         var response = await client.PostAsync(_basePath, request);
 
         // Assert
+        Assert.Equal(HttpStatusCode.Created, creationResponse.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
 
@@ -123,10 +124,10 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var client = CreateClient();
         var request = new PostBrokerRequest()
         {
-            Name = "Seed Connection 2",
+            Name = Guid.NewGuid().ToString(),
             Description = "Seed Connection",
-            Url = "ancd",
-            ClientName = "Seed Connection",
+            Url = Guid.NewGuid().ToString(),
+            ClientName = Guid.NewGuid().ToString(),
             Port = 1883,
             ProtocolVersion = "MqttV5"
         }.Serialize();
@@ -148,10 +149,10 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var client = CreateClient();
         var request = new PostBrokerRequest()
         {
-            Name = "TEST Seed Connection 2",
+            Name = Guid.NewGuid().ToString(),
             Description = "Seed Connection",
-            Url = "testtest",
-            ClientName = "Seed Connection",
+            Url = Guid.NewGuid().ToString(),
+            ClientName = Guid.NewGuid().ToString(),
             Port = 1883,
             ProtocolVersion = "MqttV311"
         }.Serialize();
@@ -171,10 +172,10 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var client = CreateClient();
         var request = new PostBrokerRequest()
         {
-            Name = "Seed Connection 231",
+            Name = Guid.NewGuid().ToString(),
             Description = "Seed Connection 3123",
-            Url = "da9c8.s1.eu.hivemq.cloud",
-            ClientName = Guid.NewGuid().ToString()[..29],
+            Url = Guid.NewGuid().ToString(),
+            ClientName = Guid.NewGuid().ToString(),
             Port = 2137,
             ProtocolVersion = "MqttV310"
         }.Serialize();

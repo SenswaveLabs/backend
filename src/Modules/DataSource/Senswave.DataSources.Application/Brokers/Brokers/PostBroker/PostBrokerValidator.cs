@@ -9,10 +9,10 @@ public class PostBrokerValidator : AbstractValidator<PostBrokerCommand>
     {
         RuleFor(x => x.Name)
             .NotEmpty()
-            .Length(3, 30);
+            .Length(3, 64);
 
         RuleFor(x => x.Description)
-            .Length(0, 300);
+            .Length(0, 512);
 
         RuleFor(x => x.Url)
             .NotEmpty()
@@ -21,10 +21,10 @@ public class PostBrokerValidator : AbstractValidator<PostBrokerCommand>
 
         RuleFor(x => x.ClientName)
             .NotEmpty()
-            .Length(3, 30);
+            .Length(1, 256);
 
         RuleFor(x => x.Port)
-            .GreaterThan(0);
+            .InclusiveBetween(1, 65535);
 
         RuleFor(x => x.ProtocolVersion)
             .NotEqual(BrokerProtocolVersion.Invalid)

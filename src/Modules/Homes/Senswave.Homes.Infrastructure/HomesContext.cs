@@ -6,7 +6,7 @@ using Senswave.Infrastructure.Persistence;
 
 namespace Senswave.Homes.Infrastructure;
 
-public class HomeContext(IOptions<PostgreSqlOptions> options) : DbContext(options.GetPostgresOptions<HomeContext>())
+public class HomesContext(IOptions<PostgreSqlOptions> options) : DbContext(options.GetPostgresOptions<HomesContext>())
 {
     public DbSet<Home> Homes { get; set; }
     public DbSet<Room> Rooms { get; set; }

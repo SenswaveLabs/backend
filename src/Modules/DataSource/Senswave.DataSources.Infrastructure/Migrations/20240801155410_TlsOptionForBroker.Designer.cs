@@ -11,7 +11,7 @@ using Senswave.DataSources.Infrastructure;
 
 namespace Senswave.DataSources.Infrastructure.Migrations
 {
-    [DbContext(typeof(DataSourceContext))]
+    [DbContext(typeof(DataSourcesContext))]
     [Migration("20240801155410_TlsOptionForBroker")]
     partial class TlsOptionForBroker
     {

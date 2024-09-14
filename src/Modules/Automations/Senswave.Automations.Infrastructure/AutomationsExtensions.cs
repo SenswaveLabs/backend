@@ -4,11 +4,11 @@ using Senswave.Automations.Infrastructure.Repositories;
 
 namespace Senswave.Automations.Infrastructure;
 
-public static class AutomationExtensions
+public static class AutomationsExtensions
 {
     public static IServiceCollection AddAutomationsInfrastructure(this IServiceCollection services)
     {
-        services.AddDbContext<AutomationContext>();
+        services.AddDbContext<AutomationsContext>();
 
         services.AddScoped<IQueryAutomationRepository, QueryAutomationRepository>();
         services.AddScoped<ICommandAutomationRepository, CommandAutomationRepository>();

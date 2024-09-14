@@ -11,14 +11,14 @@ using Senswave.Users.Infrastructure.Repositories;
 
 namespace Senswave.Users.Infrastructure;
 
-public static class UserExtensions
+public static class UsersExtensions
 {
     public static void AddUsersInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddDbContext<UserContext>();
+        services.AddDbContext<UsersContext>();
 
         services.AddIdentity<User, IdentityRole<Guid>>()
-            .AddEntityFrameworkStores<UserContext>()
+            .AddEntityFrameworkStores<UsersContext>()
             .AddApiEndpoints()
             .AddDefaultTokenProviders();
 

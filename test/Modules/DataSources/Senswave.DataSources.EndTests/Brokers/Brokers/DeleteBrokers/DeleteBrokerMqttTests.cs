@@ -1,5 +1,9 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.DataSources.Infrastructure;
+using Senswave.Devices.Infrastructure;
+using Senswave.Homes.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using System.Net;
 using Xunit;
@@ -54,7 +58,7 @@ public class DeleteBrokerMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
 
         // Act
         var id = await PostMqttBroker();
-
+        await RemoveHomes(id);
         await StartBrokerClient(id);
 
         await AuthorizeClientAsUser(client);
@@ -69,5 +73,20 @@ public class DeleteBrokerMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         Assert.True(secondConnectionResult.IsSuccess);
 
         await StopBrokerClientInternal(id);
+    }
+
+    private async Task RemoveHomes(Guid brokerId)
+    {
+        var scope = Factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
+        var homes = await context.Homes
+            .Where(x => x.DefaultBrokerId == brokerId)
+            .ToListAsync();
+
+        homes.ForEach(x => x.DefaultBrokerId = Guid.Empty);
+
+        await context.SaveChangesAsync();
+
+        scope.Dispose();
     }
 }

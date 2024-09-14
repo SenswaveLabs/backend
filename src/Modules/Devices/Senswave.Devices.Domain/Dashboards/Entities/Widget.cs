@@ -1,6 +1,8 @@
 ﻿using Senswave.Devices.Domain.Dashboards.ValueObjects;
 using Senswave.Devices.Domain.Enums;
 using Senswave.Devices.Domain.Operations.Entities;
+using Senswave.Shared.Consts;
+using System.ComponentModel.DataAnnotations;
 
 namespace Senswave.Devices.Domain.Dashboards.Entities;
 
@@ -10,6 +12,8 @@ public class Widget : AuditableEntity
 
     public bool WidgetEnabled { get; set; }
     public WidgetType Type { get; set; }
+
+    [MaxLength(EntitiesConst.Configuration.MaxLenght)]
     public string WidgetConfiguration { get; set; }
 
     public WidgetPosition Position { get; set; }

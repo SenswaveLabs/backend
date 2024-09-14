@@ -11,7 +11,7 @@ using Senswave.Homes.Infrastructure;
 
 namespace Senswave.Homes.Infrastructure.Migrations
 {
-    [DbContext(typeof(HomeContext))]
+    [DbContext(typeof(HomesContext))]
     [Migration("20240427143817_Homes")]
     partial class Homes
     {

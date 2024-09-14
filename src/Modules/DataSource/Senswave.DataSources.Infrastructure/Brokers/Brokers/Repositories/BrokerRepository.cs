@@ -4,7 +4,7 @@ using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Brokers.Repositories;
 
-internal class BrokerRepository(DataSourceContext context) : IBrokerRepository
+internal class BrokerRepository(DataSourcesContext context) : IBrokerRepository
 {
     public Task<int> AddBrokerAndSave(Broker broker, CancellationToken cancellationToken)
     {

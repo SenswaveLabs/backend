@@ -33,7 +33,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         
         var request1 = new PostHomeRequest
         {
-            Name = "Testowy Domek",
+            Name = Guid.NewGuid().ToString(),
             Description = "To jest testowy domek",
             Icon = "ikonka",
             Country = "Sri Lanka",
@@ -74,7 +74,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         var client = CreateClient();
         var request = new PostHomeRequest
         {
-            Name = "Testowy Domek",
+            Name = Guid.NewGuid().ToString(),
             Description = "To jest testowy domek",
             Icon = "ikonka",
             Country = "Sri Lanka",
@@ -94,28 +94,30 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     }
     
     [Fact]
-    public async Task HomeNameAlreadyUserd()
+    public async Task HomeNameAlreadyUsed()
     {
         // Arrange
         var client = CreateClient();
         var request = new PostHomeRequest
         {
-            Name = "Testowy Domek",
+            Name = Guid.NewGuid().ToString(),
             Description = "To jest testowy domek",
             Icon = "ikonka",
             Country = "Sri Lanka",
             City = "Sri Dźajawardanapura Kotte",
             Street = "St. Street",
             HouseNumber = "21",
-            Latitude = 76, // Out of range
-            Longitude = 51 // Out of range
+            Latitude = 76, 
+            Longitude = 51 
         }.Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
+        var createdResponse = await client.PostAsync(_baseHomesPath, request);
         var response = await client.PostAsync(_baseHomesPath, request);
-        
+
         // Assert
+        Assert.Equal(HttpStatusCode.Created, createdResponse.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
 

@@ -6,7 +6,7 @@ using Senswave.Infrastructure.Persistence;
 
 namespace Senswave.Automations.Infrastructure;
 
-internal class AutomationContext(IOptions<PostgreSqlOptions> options) : DbContext(options.GetPostgresOptions<AutomationContext>())
+internal class AutomationsContext(IOptions<PostgreSqlOptions> options) : DbContext(options.GetPostgresOptions<AutomationsContext>())
 {
     public DbSet<Automation> Automations { get; set; }
 
@@ -23,5 +23,9 @@ internal class AutomationContext(IOptions<PostgreSqlOptions> options) : DbContex
         modelBuilder
             .Entity<Automation>()
             .OwnsMany(x => x.Conditions);
+
+        modelBuilder
+            .Entity<Automation>()
+            .OwnsOne(x => x.View);
     }
 }

@@ -15,11 +15,11 @@ public class PatchDeviceValidator: AbstractValidator<PatchDeviceCommand>
         RuleFor(x => x.Name)
             .Empty()
             .When(x => string.IsNullOrWhiteSpace(x.Name))
-            .Length(3, 50)
+            .Length(3, 64)
             .When(x => !string.IsNullOrWhiteSpace(x.Name));
 
         RuleFor(x => x.Icon)
-            .Length(0, 50);
+            .Length(0, 128);
 
     }
 }

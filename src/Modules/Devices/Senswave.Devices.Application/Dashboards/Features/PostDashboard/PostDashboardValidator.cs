@@ -13,10 +13,10 @@ public class PostDashboardValidator: AbstractValidator<PostDashboardCommand>
             .NotEmpty();
 
         RuleFor(x => x.Icon)
-            .Length(1, 100);
+            .Length(0, 128);
 
         RuleFor(x => x.Name)
-            .Length(1, 100);
+            .Length(3, 64);
         
         RuleFor(x => x.Columns)
             .InclusiveBetween(1, 6);

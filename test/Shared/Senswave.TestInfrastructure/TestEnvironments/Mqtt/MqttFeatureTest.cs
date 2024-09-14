@@ -55,7 +55,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         //Arrange
         var client = Factory.CreateClient();
         using var scope = Factory.Services.CreateScope();
-        var dataSourceContext = scope.ServiceProvider.GetRequiredService<DataSourceContext>();
+        var dataSourceContext = scope.ServiceProvider.GetRequiredService<DataSourcesContext>();
         var name = "TestBroker";
 
         var broker = await dataSourceContext.Brokers
@@ -146,7 +146,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     protected async Task<Guid> PostAndPutBrokerForHome(Guid brokerId)
     {
         using var scope = Factory.Services.CreateScope();
-        var homeContext = scope.ServiceProvider.GetRequiredService<HomeContext>();
+        var homeContext = scope.ServiceProvider.GetRequiredService<HomesContext>();
 
         var home = await homeContext.Homes.FirstOrDefaultAsync(x => x.DefaultBrokerId == brokerId);
 

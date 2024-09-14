@@ -26,10 +26,13 @@ public class PatchWidgetValidator: AbstractValidator<PatchWidgetCommand>
             .NotEmpty();
 
         RuleFor(x => x.Name)
-            .Length(0, 100);
+            .Empty()
+            .When(x => string.IsNullOrWhiteSpace(x.Name))
+            .Length(3, 64)
+            .When(x => !string.IsNullOrWhiteSpace(x.Name));
 
         RuleFor(x => x.Icon)
-            .Length(0, 100);
+            .Length(0, 128);
 
         RuleFor(x => x.WidgetType)
             .NotEmpty()

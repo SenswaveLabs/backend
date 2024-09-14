@@ -71,7 +71,8 @@ namespace Senswave.Devices.Infrastructure.Migrations
 
                     b.Property<string>("WidgetConfiguration")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(4096)
+                        .HasColumnType("character varying(4096)");
 
                     b.Property<bool>("WidgetEnabled")
                         .HasColumnType("boolean");
@@ -136,10 +137,12 @@ namespace Senswave.Devices.Infrastructure.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.Property<string>("OperationConfiguration")
                         .IsRequired()
+                        .HasMaxLength(4096)
                         .HasColumnType("jsonb");
 
                     b.Property<int>("OperationType")
@@ -170,11 +173,13 @@ namespace Senswave.Devices.Infrastructure.Migrations
 
                             b1.Property<string>("Icon")
                                 .IsRequired()
-                                .HasColumnType("text");
+                                .HasMaxLength(128)
+                                .HasColumnType("character varying(128)");
 
                             b1.Property<string>("Name")
                                 .IsRequired()
-                                .HasColumnType("text");
+                                .HasMaxLength(64)
+                                .HasColumnType("character varying(64)");
 
                             b1.HasKey("DashboardId");
 
@@ -237,11 +242,13 @@ namespace Senswave.Devices.Infrastructure.Migrations
 
                             b1.Property<string>("Icon")
                                 .IsRequired()
-                                .HasColumnType("text");
+                                .HasMaxLength(128)
+                                .HasColumnType("character varying(128)");
 
                             b1.Property<string>("Name")
                                 .IsRequired()
-                                .HasColumnType("text");
+                                .HasMaxLength(64)
+                                .HasColumnType("character varying(64)");
 
                             b1.HasKey("WidgetId");
 
@@ -304,11 +311,13 @@ namespace Senswave.Devices.Infrastructure.Migrations
 
                             b1.Property<string>("Icon")
                                 .IsRequired()
-                                .HasColumnType("text");
+                                .HasMaxLength(128)
+                                .HasColumnType("character varying(128)");
 
                             b1.Property<string>("Name")
                                 .IsRequired()
-                                .HasColumnType("text");
+                                .HasMaxLength(64)
+                                .HasColumnType("character varying(64)");
 
                             b1.HasKey("DeviceId");
 

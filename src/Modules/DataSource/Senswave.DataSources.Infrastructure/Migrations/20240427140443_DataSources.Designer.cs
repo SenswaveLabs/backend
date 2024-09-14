@@ -11,7 +11,7 @@ using Senswave.DataSources.Infrastructure;
 
 namespace Senswave.DataSources.Infrastructure.Migrations
 {
-    [DbContext(typeof(DataSourceContext))]
+    [DbContext(typeof(DataSourcesContext))]
     [Migration("20240427140443_DataSources")]
     partial class DataSources
     {

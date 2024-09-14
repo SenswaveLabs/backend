@@ -8,7 +8,7 @@ using Senswave.Infrastructure.Extensions;
 
 namespace Senswave.Users.Infrastructure;
 
-public class UserContext(IOptions<PostgreSqlOptions> options) : IdentityDbContext<User, IdentityRole<Guid>, Guid>(options.GetPostgresOptions<UserContext>())
+public class UsersContext(IOptions<PostgreSqlOptions> options) : IdentityDbContext<User, IdentityRole<Guid>, Guid>(options.GetPostgresOptions<UsersContext>())
 {
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

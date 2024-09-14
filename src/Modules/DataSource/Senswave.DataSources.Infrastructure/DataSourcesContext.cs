@@ -7,7 +7,7 @@ using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 
 namespace Senswave.DataSources.Infrastructure;
 
-public class DataSourceContext(IOptions<PostgreSqlOptions> options) : DbContext(options.GetPostgresOptions<DataSourceContext>())
+public class DataSourcesContext(IOptions<PostgreSqlOptions> options) : DbContext(options.GetPostgresOptions<DataSourcesContext>())
 {
     public DbSet<Broker> Brokers { get; set; }
     public DbSet<Subscribtion> Subscribtions { get; set; }

@@ -4,7 +4,7 @@ using Senswave.Users.Domain.Repositories;
 
 namespace Senswave.Users.Infrastructure.Repositories;
 
-public class QueryUserRepository(UserContext context) : IQueryUserRepository
+public class QueryUserRepository(UsersContext context) : IQueryUserRepository
 {
     public Task<User?> GetUser(Guid id, CancellationToken cancellation) 
         => context.Users

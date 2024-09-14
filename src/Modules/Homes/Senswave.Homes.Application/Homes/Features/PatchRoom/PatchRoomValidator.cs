@@ -9,7 +9,7 @@ public class PatchRoomValidator : AbstractValidator<PatchRoomCommand>
         RuleFor(x => x.Name)
             .Empty()
             .When(x => string.IsNullOrWhiteSpace(x.Name))
-            .Length(3, 30)
+            .Length(3, 64)
             .When(x => !string.IsNullOrWhiteSpace(x.Name));
 
         RuleFor(x => x.RoomId)

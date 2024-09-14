@@ -147,9 +147,9 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var client = CreateClient();
         var request = new PostBrokerRequest()
         {
-            Name = "Seed 231",
+            Name = Guid.NewGuid().ToString(),
             Description = "Seed 3123",
-            Url = "da9cFGHDF8.s1.eu.hivemq.cloud",
+            Url = Guid.NewGuid().ToString(),
             ClientName = "clientName",
             Port = 31777,
             ProtocolVersion = "MqttV5"

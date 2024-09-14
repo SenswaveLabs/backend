@@ -42,11 +42,11 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var device = await PostDevice(home);
         
         var tooLongNameRequest = ToRequest(home, room);
-        tooLongNameRequest.Name = Guid.NewGuid().ToString() + Guid.NewGuid().ToString();
+        tooLongNameRequest.Name = new string('a', 65);
 
         var tooLongIcon = ToRequest(home, room);
-        tooLongIcon.Icon = Guid.NewGuid().ToString() + Guid.NewGuid().ToString();
-        
+        tooLongIcon.Icon = new string('a', 129);
+
         // Act
         var response1 = await user.PatchAsync($"{_baseDevicesPath}/{device}", tooLongNameRequest.Serialize());
         var response2 = await user.PatchAsync($"{_baseDevicesPath}/{device}", tooLongIcon.Serialize());

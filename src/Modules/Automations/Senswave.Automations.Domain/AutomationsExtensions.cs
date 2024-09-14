@@ -2,7 +2,7 @@
 
 namespace Senswave.Automations.Domain;
 
-public static class AutomationExtensions
+public static class AutomationsExtensions
 {
     public static IServiceCollection AddAutomationsDomain(this IServiceCollection services)
     {

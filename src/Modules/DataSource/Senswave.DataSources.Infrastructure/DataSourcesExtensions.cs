@@ -12,11 +12,11 @@ using Senswave.DataSources.Infrastructure.Brokers.Sessions.Repositories;
 
 namespace Senswave.DataSources.Infrastructure;
 
-public static class DataSourceExtensions
+public static class DataSourcesExtensions
 {
     public static IServiceCollection AddDataSourcesInfrastructure(this IServiceCollection services)
     {
-        services.AddDbContext<DataSourceContext>();
+        services.AddDbContext<DataSourcesContext>();
 
         services.AddScoped<IClientProxy, ClientProxy>();
 

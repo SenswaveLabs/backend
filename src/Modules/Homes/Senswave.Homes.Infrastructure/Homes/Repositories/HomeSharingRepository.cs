@@ -3,7 +3,7 @@ using Senswave.Homes.Domain.Homes.Repositories;
 
 namespace Senswave.Homes.Infrastructure.Homes.Repositories;
 
-internal class HomeSharingRepository(HomeContext context) : IHomeSharingRepository
+internal class HomeSharingRepository(HomesContext context) : IHomeSharingRepository
 {
     public Task<bool> UserCanReadHome(Guid userId, Guid homeId) 
         => context.Homes

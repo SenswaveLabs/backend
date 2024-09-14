@@ -54,13 +54,11 @@ public class MqttV3Client(
                 return Result.Failure([ClientNotConnected]);
             }
 
-            var access = await _restartSemaphore.WaitAsync(PublishTimeout, cancellation);
+            enteredSemaphore = await _restartSemaphore.WaitAsync(PublishTimeout, cancellation);
 
             // If no access return
-            if (!access)
+            if (!enteredSemaphore)
                 return Result.Failure([FailedToSendMessage]);
-
-            enteredSemaphore = true;
 
             await _client.PublishAsync(BuildMessage(topic, payload), cancellation);
 

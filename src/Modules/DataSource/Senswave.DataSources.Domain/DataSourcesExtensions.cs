@@ -4,7 +4,7 @@ using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 
 namespace Senswave.DataSources.Domain;
 
-public static class DataSourceExtensions
+public static class DataSourcesExtensions
 {
     public static IServiceCollection AddDataSourcesDomain(this IServiceCollection services, IConfiguration configuration)
     {

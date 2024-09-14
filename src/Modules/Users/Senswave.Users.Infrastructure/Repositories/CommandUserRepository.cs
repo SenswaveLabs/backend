@@ -4,7 +4,7 @@ using Senswave.Users.Domain.Repositories;
 
 namespace Senswave.Users.Infrastructure.Repositories;
 
-internal sealed class CommandUserRepository(UserContext context) : ICommandUserRepository
+internal sealed class CommandUserRepository(UsersContext context) : ICommandUserRepository
 {
     public Task UpdateAndSaveUser(User user, CancellationToken cancellationToken)
     {

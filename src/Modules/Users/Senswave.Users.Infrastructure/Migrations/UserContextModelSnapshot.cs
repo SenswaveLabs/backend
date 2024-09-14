@@ -10,7 +10,7 @@ using Senswave.Users.Infrastructure;
 
 namespace Senswave.Users.Infrastructure.Migrations
 {
-    [DbContext(typeof(UserContext))]
+    [DbContext(typeof(UsersContext))]
     partial class UserContextModelSnapshot : ModelSnapshot
     {
         protected override void BuildModel(ModelBuilder modelBuilder)

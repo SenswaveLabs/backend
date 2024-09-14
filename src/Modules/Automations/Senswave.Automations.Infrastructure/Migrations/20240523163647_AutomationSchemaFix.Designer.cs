@@ -12,7 +12,7 @@ using Senswave.Automations.Infrastructure;
 
 namespace Senswave.Automations.Infrastructure.Migrations
 {
-    [DbContext(typeof(AutomationContext))]
+    [DbContext(typeof(AutomationsContext))]
     [Migration("20240523163647_AutomationSchemaFix")]
     partial class AutomationSchemaFix
     {

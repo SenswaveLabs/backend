@@ -6,7 +6,7 @@ namespace Senswave.TestInfrastructure.Fixtures.Database;
 public class PostgreSqlFixture : IDatabase
 {
 
-    public string GetDatabase() => "Senswave";
+    public string GetDatabase() => "senswave";
 
     public string GetHostname() => "localhost";
 

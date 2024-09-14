@@ -6,11 +6,11 @@ using Senswave.Homes.Infrastructure.Homes.Repositories;
 
 namespace Senswave.Homes.Infrastructure;
 
-public static class HomeExtensions
+public static class HomesExtensions
 {
     public static IServiceCollection AddHomesInfrastructure(this IServiceCollection services)
     {
-        services.AddDbContext<HomeContext>();
+        services.AddDbContext<HomesContext>();
 
         services.AddScoped<IHomeRepository, HomesRepository>();
         services.AddScoped<IHomeSharingRepository, HomeSharingRepository>();

@@ -12,6 +12,9 @@ namespace Senswave.DataSources.EndTests.Brokers.Clients.RestartClient;
 [Trait("Collection", "MqttEndTest")]
 public class RestartClientMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(factory)
 {
+    // TODO: Unstable Test
+    // Restarting the client is started too fast.
+
     [Fact]
     public async Task OwnerCanRestartConnection()
     {

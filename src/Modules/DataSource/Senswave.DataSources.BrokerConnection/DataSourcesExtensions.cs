@@ -18,11 +18,11 @@ using Senswave.DataSources.Domain.Brokers.Clients.Options;
 
 namespace Senswave.DataSources.BrokerConnection;
 
-public static class DataSourceExtensions
+public static class DataSourcesExtensions
 {
     public static IServiceCollection AddBrokerClientServices(this IServiceCollection services, IConfiguration configuration)
     {
-        var assembly = typeof(DataSourceExtensions).Assembly;
+        var assembly = typeof(DataSourcesExtensions).Assembly;
         services.AddMediatR(config => config.RegisterServicesFromAssembly(assembly));
 
         services.RegisterConsumer<RestartClientConsumer>();

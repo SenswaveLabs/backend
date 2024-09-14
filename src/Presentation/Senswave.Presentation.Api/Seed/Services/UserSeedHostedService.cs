@@ -36,8 +36,8 @@ public class UserSeedHostedService : BackgroundService, IDisposable
     protected readonly IServiceScope _scope;
 
     protected readonly IClientService _clientService;
-    protected readonly DataSourceContext _dataSourceContext;
-    protected readonly HomeContext _homeContext;
+    protected readonly DataSourcesContext _dataSourceContext;
+    protected readonly HomesContext _homeContext;
     protected readonly DevicesContext _deviceContext; 
     protected readonly UserManager<User> _userManager;
 
@@ -56,8 +56,8 @@ public class UserSeedHostedService : BackgroundService, IDisposable
         _scope = scopeFactory.CreateScope();
 
         _clientService = _scope.ServiceProvider.GetRequiredService<IClientService>();
-        _dataSourceContext = _scope.ServiceProvider.GetRequiredService<DataSourceContext>();
-        _homeContext = _scope.ServiceProvider.GetRequiredService<HomeContext>();
+        _dataSourceContext = _scope.ServiceProvider.GetRequiredService<DataSourcesContext>();
+        _homeContext = _scope.ServiceProvider.GetRequiredService<HomesContext>();
         _deviceContext = _scope.ServiceProvider.GetRequiredService<DevicesContext>(); 
         _userManager = _scope.ServiceProvider.GetRequiredService<UserManager<User>>();
     }

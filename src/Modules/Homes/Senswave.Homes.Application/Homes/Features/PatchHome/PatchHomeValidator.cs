@@ -15,41 +15,40 @@ public class PatchHomeValidator: AbstractValidator<PatchHomeCommand>
         RuleFor(h => h.Name)
             .Empty()
             .When(h => string.IsNullOrWhiteSpace(h.Name))
-            .Length(1, 30)
+            .Length(3, 64)
             .When(h => !string.IsNullOrEmpty(h.Name));
 
         RuleFor(h => h.Description)
-            .Length(0, 300);
+            .Length(0, 512);
 
         RuleFor(h => h.Icon)
             .Empty()
             .When(h => string.IsNullOrWhiteSpace(h.Icon))
-            .Must(x => Uri.IsWellFormedUriString(x, UriKind.RelativeOrAbsolute))
-            .MaximumLength(300)
+            .MaximumLength(128)
             .When(h => !string.IsNullOrWhiteSpace(h.Icon));
         
         RuleFor(h => h.Country)
             .Empty()
             .When(h => string.IsNullOrWhiteSpace(h.Country))
-            .Length(1, 50)
+            .Length(0, 256)
             .When(h => !string.IsNullOrEmpty(h.Country));
         
         RuleFor(h => h.City)
             .Empty()
             .When(h => string.IsNullOrWhiteSpace(h.City))
-            .Length(1, 50)
+            .Length(0, 256)
             .When(h => !string.IsNullOrEmpty(h.City));
         
         RuleFor(h => h.Street)
             .Empty()
             .When(h => string.IsNullOrWhiteSpace(h.Street))
-            .Length(1, 50)
+            .Length(0, 256)
             .When(h => !string.IsNullOrEmpty(h.Street));
         
         RuleFor(h => h.HouseNumber)
             .Empty()
             .When(h => string.IsNullOrWhiteSpace(h.HouseNumber))
-            .Length(1, 10)
+            .Length(0, 256)
             .When(h => !string.IsNullOrEmpty(h.HouseNumber));
 
         RuleFor(h => h.Longitude)

@@ -22,10 +22,10 @@ public class PostWidgetValidator: AbstractValidator<PostWidgetCommand>
             .NotEmpty();
 
         RuleFor(x => x.Name)
-            .Length(1, 100);
+            .Length(3, 64);
 
         RuleFor(x => x.Icon)
-            .Length(1, 100);
+            .Length(0, 128);
 
         RuleFor(x => x.WidgetType)
             .NotEmpty()
@@ -53,7 +53,7 @@ public class PostWidgetValidator: AbstractValidator<PostWidgetCommand>
             .NotEmpty();
 
         //TODO: Rethink boundaries system -> must be based on the dashboard columns -> separate Service for validating placing
-
+        //TODO: 298
         RuleFor(x => x.Position.X)
             .InclusiveBetween(0, 5); // System supports columns [0,1,2,3,4,5] 
 

@@ -8,35 +8,33 @@ public class PostHomeValidator: AbstractValidator<PostHomeCommand>
     {
         RuleFor(x => x.Name)
             .NotEmpty()
-            .Length(1, 30);
+            .Length(1, 64);
 
         RuleFor(x => x.Description)
-            .NotEmpty()
-            .Length(0, 300);
+            .Length(0, 512);
 
         RuleFor(x => x.UserId)
             .NotEmpty();
 
         RuleFor(x => x.Icon)
             .NotEmpty()
-            .Must(x => Uri.IsWellFormedUriString(x, UriKind.RelativeOrAbsolute)) // Icon is the uri to picture
-            .MaximumLength(300);
+            .MaximumLength(128);
 
         RuleFor(x => x.Country)
             .NotEmpty()
-            .Length(0, 50);
+            .Length(0, 256);
 
         RuleFor(x => x.City)
             .NotEmpty()
-            .Length(0, 50);
+            .Length(0, 256);
 
         RuleFor(x => x.Street)
             .NotEmpty()
-            .Length(0, 50);
+            .Length(0, 256);
 
         RuleFor(x => x.HouseNumber)
             .NotEmpty()
-            .Length(0, 10);
+            .Length(0, 256);
 
         RuleFor(x => x.Latitude)
             .InclusiveBetween(-90, 90);

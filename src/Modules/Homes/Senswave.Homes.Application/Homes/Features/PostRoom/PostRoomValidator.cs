@@ -14,6 +14,6 @@ public class PostRoomValidator : AbstractValidator<PostRoomCommand>
 
         RuleFor(x => x.Name)
             .NotEmpty()
-            .Length(3, 20);
+            .Length(3, 64);
     }
 }

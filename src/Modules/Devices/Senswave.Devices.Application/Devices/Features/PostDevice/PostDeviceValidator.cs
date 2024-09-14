@@ -14,11 +14,10 @@ public class PostDeviceValidator: AbstractValidator<PostDeviceCommand>
             .NotEmpty();
         
         RuleFor(x => x.Icon)
-            .Length(0, 50);
+            .Length(0, 128);
         
         RuleFor(x => x.Name)
             .NotEmpty()
-            .Length(3, 50);
+            .Length(3, 64);
     }
-    
 }

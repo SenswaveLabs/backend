@@ -4,7 +4,7 @@ using Senswave.Homes.Domain.Homes.Repositories;
 
 namespace Senswave.Homes.Infrastructure.Homes.Repositories;
 
-internal sealed class RoomsRepository(HomeContext context) : IRoomRepository
+internal sealed class RoomsRepository(HomesContext context) : IRoomRepository
 {
     public Task CreateAndSaveRoom(Room room, CancellationToken cancellationToken)
     {

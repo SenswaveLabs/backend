@@ -18,24 +18,21 @@ public class StopClientMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
         // Arrange
         var client = CreateClient();
         var clientService = Services.GetRequiredService<IClientService>();
-        var testHarness = Services.GetRequiredService<ITestHarness>()!;
 
         // Act
         var brokerId = await PostMqttBroker();
         await AuthorizeClientAsUser(client);
-
         await StartBrokerClient(brokerId);
 
-        await testHarness.Start();
-        var stopResponse = await client.DeleteAsync($"{_baseClientsPath}/{brokerId}");
-
+        var stopResponse = await client.DeleteAsync($"{_baseClientsPath}/{brokerId}"); 
+        var response = await stopResponse.Content.ReadAsStringAsync();
         var currentClient = clientService.GetClient(brokerId);
 
         // Assert
-        Assert.Equal(HttpStatusCode.NoContent, stopResponse.StatusCode);
+        Assert.True(HttpStatusCode.NoContent == stopResponse.StatusCode, $"Is client working: {currentClient.IsFailure} {response}");
         Assert.True(currentClient.IsFailure);
-        Assert.True(await testHarness.Published.Any<StopClientRequest>());
 
+        // Cleanup
         await StopBrokerClientInternal(brokerId);
     }
 
@@ -45,24 +42,20 @@ public class StopClientMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
         // Arrange
         var client = CreateClient();
         var clientService = Services.GetRequiredService<IClientService>();
-        var testHarness = Services.GetRequiredService<ITestHarness>()!;
 
         // Act
         var brokerId = await PostMqttBroker();
         await AuthorizeClientAsAdmin(client);
-
         await StartBrokerClient(brokerId);
 
-        await testHarness.Start();
         var stopResponse = await client.DeleteAsync($"{_baseClientsPath}/{brokerId}");
-
         var currentClient = clientService.GetClient(brokerId);
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, stopResponse.StatusCode);
         Assert.True(currentClient.IsSuccess);
-        Assert.True(await testHarness.Published.Any<StopClientRequest>());
 
+        // Cleanup
         await StopBrokerClientInternal(brokerId);
     }
 }

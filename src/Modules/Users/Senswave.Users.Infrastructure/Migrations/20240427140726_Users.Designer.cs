@@ -11,7 +11,7 @@ using Senswave.Users.Infrastructure;
 
 namespace Senswave.Users.Infrastructure.Migrations
 {
-    [DbContext(typeof(UserContext))]
+    [DbContext(typeof(UsersContext))]
     [Migration("20240427140726_Users")]
     partial class Users
     {

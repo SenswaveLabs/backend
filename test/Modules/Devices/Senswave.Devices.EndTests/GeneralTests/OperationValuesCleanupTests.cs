@@ -99,7 +99,7 @@ public class OperationValuesCleanupTests(MqttTestEnvironment factory) : MqttFeat
         using var scope = scopeFactory.CreateScope();
 
         var deviceDontext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
-        var context = scope.ServiceProvider.GetRequiredService<DataSourceContext>();
+        var context = scope.ServiceProvider.GetRequiredService<DataSourcesContext>();
 
         var cancellationToken = new CancellationTokenSource(TimeSpan.FromSeconds(30)).Token;
 

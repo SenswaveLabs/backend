@@ -109,12 +109,10 @@ public abstract class BaseClient : IClient
         var enteredSemaphore = false;
         try
         {
-            var access = await _restartSemaphore.WaitAsync(100, cancellationToken);
+            enteredSemaphore = await _restartSemaphore.WaitAsync(100, cancellationToken);
 
-            if (!access)
+            if (!enteredSemaphore)
                 return Result.Failure([ConnectionIsAlreadyRestarting]);
-
-            enteredSemaphore = true;
 
             await _client.ReconnectAsync(cancellationToken);
             _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Reconnecting client manually.", BrokerId, SessionId);
@@ -430,13 +428,11 @@ public abstract class BaseClient : IClient
         var enteredSemaphore = false;
         try
         {
-            var access = await _restartSemaphore.WaitAsync(100);
+            enteredSemaphore = await _restartSemaphore.WaitAsync(100);
 
             // If no access return
-            if (!access)
+            if (!enteredSemaphore)
                 return;
-
-            enteredSemaphore = true;
 
             //If reconnecting failed return
             if (Remove)

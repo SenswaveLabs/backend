@@ -4,7 +4,7 @@ using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Brokers.Repositories;
 
-internal class SubscribtionRepository(DataSourceContext context) : ISubscribtionRepository
+internal class SubscribtionRepository(DataSourcesContext context) : ISubscribtionRepository
 {
     public Task<Subscribtion?> GetSubscription(Guid subscriptionId, CancellationToken cancellationToken)
         => context.Subscribtions

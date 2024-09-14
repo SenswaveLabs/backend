@@ -14,10 +14,10 @@ public class PostOperationValidator : AbstractValidator<PostOperationCommand>
             .NotEmpty();
 
         RuleFor(x => x.Name)
-            .Length(1, 50);
+            .Length(3, 64);
 
         RuleFor(x => x.Topic)
-            .Length(1, 50);
+            .Length(1, 1024);
 
         RuleFor(x => x.Type)
             .NotEqual(OperationType.Invalid)
@@ -28,6 +28,6 @@ public class PostOperationValidator : AbstractValidator<PostOperationCommand>
 
         RuleFor(x => x.OperationConfiguration)
             .NotEmpty()
-            .MaximumLength(1024);
+            .MaximumLength(4096);
     }
 }

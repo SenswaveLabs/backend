@@ -52,7 +52,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     {
         using var scope = Factory.Server.Services.CreateScope();
 
-        var context = scope.ServiceProvider.GetRequiredService<DataSourceContext>();
+        var context = scope.ServiceProvider.GetRequiredService<DataSourcesContext>();
 
         var broker = await context.Brokers.FindAsync(brokerId);
 
@@ -110,7 +110,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     {
         using var scope = Factory.Server.Services.CreateScope();
 
-        var context = scope.ServiceProvider.GetRequiredService<DataSourceContext>();
+        var context = scope.ServiceProvider.GetRequiredService<DataSourcesContext>();
 
         var session = await context.Sessions.FindAsync(sessionId);
 
