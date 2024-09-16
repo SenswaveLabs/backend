@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Homes.EndTests.HomesTests.GetHome;
 

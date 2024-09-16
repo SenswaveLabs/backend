@@ -21,19 +21,15 @@ public class PostHomeValidator: AbstractValidator<PostHomeCommand>
             .MaximumLength(128);
 
         RuleFor(x => x.Country)
-            .NotEmpty()
             .Length(0, 256);
 
         RuleFor(x => x.City)
-            .NotEmpty()
             .Length(0, 256);
 
         RuleFor(x => x.Street)
-            .NotEmpty()
             .Length(0, 256);
 
         RuleFor(x => x.HouseNumber)
-            .NotEmpty()
             .Length(0, 256);
 
         RuleFor(x => x.Latitude)

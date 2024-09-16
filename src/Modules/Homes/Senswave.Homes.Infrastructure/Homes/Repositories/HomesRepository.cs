@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.Repositories;
+using Senswave.Homes.Domain.Homes.ValueObjects;
 
 namespace Senswave.Homes.Infrastructure.Homes.Repositories;
 
@@ -22,6 +23,9 @@ internal class HomesRepository(HomesContext context) : IHomeRepository
     {
         context.Attach(home);
         context.Entry(home).State = EntityState.Modified;
+        if (home.Location != null)
+            context.Entry(home.Location).State = EntityState.Modified;
+        
         return context.SaveChangesAsync(cancellationToken);
     }
 

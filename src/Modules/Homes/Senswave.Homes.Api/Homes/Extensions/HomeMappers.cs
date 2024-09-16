@@ -7,6 +7,7 @@ using Senswave.Homes.Api.Homes.Features.Shared;
 using Senswave.Homes.Application.Homes.Features.PatchHome;
 using Senswave.Homes.Application.Homes.Features.PostHome;
 using Senswave.Homes.Application.Homes.Features.PutHomeBroker;
+using Senswave.Homes.Application.Homes.Features.PutHomeLocation;
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.ValueObjects;
 
@@ -109,4 +110,19 @@ public static class HomeMappers
         HomeId = homeId,
         BrokerId = putHomeBroker.BrokerId
     };
+
+    public static PutHomeLocationCommand ToPutHomeLocationCommand(this LocationDto locationDto, Guid ownerId,
+        Guid homeId)
+        => new()
+        {
+            HomeId = homeId,
+            OwnerId = ownerId,
+            Country = locationDto.Country,
+            City = locationDto.City,
+            Street = locationDto.Street,
+            HouseNumber = locationDto.HouseNumber,
+            Longitude = locationDto.Longitude,
+            Latitude = locationDto.Latitude
+        };
+
 }

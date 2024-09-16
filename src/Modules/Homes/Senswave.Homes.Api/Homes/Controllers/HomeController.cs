@@ -5,9 +5,11 @@ using Senswave.Homes.Api.Homes.Features.GetHomes;
 using Senswave.Homes.Api.Homes.Features.PatchHome;
 using Senswave.Homes.Api.Homes.Features.PostHome;
 using Senswave.Homes.Api.Homes.Features.PutHomeBroker;
+using Senswave.Homes.Api.Homes.Features.Shared;
 using Senswave.Homes.Application.Homes.Features.DeleteHome;
 using Senswave.Homes.Application.Homes.Features.GetHome;
 using Senswave.Homes.Application.Homes.Features.GetHomes;
+using Senswave.Shared.Resulting;
 
 namespace Senswave.Homes.Api.Homes.Controllers;
 
@@ -156,4 +158,22 @@ public class HomeController(IMediator mediator, IRequestContext context)
 
         return Results.NoContent();
     }
+
+    [HttpPut("homes/{homeId:guid}/location")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    public async Task<IResult> PutHomeLocation([FromRoute] Guid homeId, [FromBody] LocationDto location)
+    {
+        var command = location.ToPutHomeLocationCommand(context.SessionUserId, homeId);
+
+        var result = await mediator.Send(command);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+
+        return Results.NoContent();
+    }
+
 }

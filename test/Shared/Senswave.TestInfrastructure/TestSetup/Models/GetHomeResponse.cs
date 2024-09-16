@@ -1,9 +1,7 @@
-using System;
-using System.Text.Json.Serialization;
 using Senswave.Homes.Api.Homes.Features.GetHome;
 using Senswave.Homes.Api.Homes.Features.Shared;
 
-namespace Senswave.Homes.EndTests.HomesTests.GetHome;
+namespace Senswave.TestInfrastructure.TestSetup.Models;
 
 public class GetHomeResponse
 {
@@ -23,7 +21,7 @@ public class GetHomeResponse
     public string Icon { get; init; }
 
     [JsonPropertyName("location")]
-    public LocationDto Location { get; set; }
+    public LocationTestDto Location { get; set; }
     
     [JsonPropertyName("rooms")]
     public ICollection<RoomItemDto> Rooms { get; set; }
