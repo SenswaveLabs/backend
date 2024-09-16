@@ -1,6 +1,8 @@
-﻿namespace Senswave.Devices.Api.Devices.Contracts.GetDevices;
+﻿using Senswave.Devices.Api.Devices.Features.CommonDto;
+
+namespace Senswave.Devices.Api.Devices.Contracts.GetDevices;
 
 public record DeviceListDto
 {
-    public IEnumerable<ListItemDeviceDto> Items { get; set; } = [];
+    public IEnumerable<DeviceDto> Items { get; set; } = [];
 }

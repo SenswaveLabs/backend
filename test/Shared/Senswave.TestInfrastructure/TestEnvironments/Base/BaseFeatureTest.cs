@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc.Testing;
+﻿using System.Security.Cryptography.X509Certificates;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Api;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
@@ -152,8 +153,8 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     #region Devices
 
-    protected async Task<Guid> PostDevice(Guid homeId)
-        => await Tests.PostDevice(Factory.CreateClient(), homeId);
+    protected async Task<Guid> PostDevice(Guid homeId, Guid roomId=default)
+        => await Tests.PostDevice(Factory.CreateClient(), homeId, roomId);
 
     protected async Task<Guid> PostBooleanOperation(Guid deviceId)
         => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId);

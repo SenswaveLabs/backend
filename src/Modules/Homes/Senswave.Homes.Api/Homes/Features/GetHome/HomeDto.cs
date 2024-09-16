@@ -15,4 +15,6 @@ public class HomeDto
     public string Icon { get; init; }
 
     public LocationDto Location { get; set; }
+    
+    public ICollection<RoomItemDto> Rooms { get; set; }
 }

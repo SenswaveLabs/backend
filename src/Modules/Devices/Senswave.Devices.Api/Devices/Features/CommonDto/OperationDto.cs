@@ -1,6 +1,7 @@
-﻿namespace Senswave.Devices.Api.Devices.Contracts.GetDevices;
+﻿
+namespace Senswave.Devices.Api.Devices.Features.CommonDto;
 
-public class ListItemOperationDto
+public record OperationDTO
 {
     public Guid Id { get; set; }
     public string Type { get; set; }

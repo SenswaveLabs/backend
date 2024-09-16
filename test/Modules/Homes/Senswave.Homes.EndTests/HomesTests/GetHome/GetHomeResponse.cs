@@ -1,5 +1,6 @@
 using System;
 using System.Text.Json.Serialization;
+using Senswave.Homes.Api.Homes.Features.GetHome;
 using Senswave.Homes.Api.Homes.Features.Shared;
 
 namespace Senswave.Homes.EndTests.HomesTests.GetHome;
@@ -23,4 +24,7 @@ public class GetHomeResponse
 
     [JsonPropertyName("location")]
     public LocationDto Location { get; set; }
+    
+    [JsonPropertyName("rooms")]
+    public ICollection<RoomItemDto> Rooms { get; set; }
 }

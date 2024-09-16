@@ -29,13 +29,16 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     {
         // Arrange
         var admin = CreateClient();
-
-        // Act
+        
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
-        var deviceId = await PostDevice(home);
+        var room = await PostRoom(home);
+        var deviceId = await PostDevice(home, room);
+        
         await AuthorizeClientAsUser(admin);
+        
+        // Act
         var response = await admin.GetAsync($"{_baseDevicesPath}/{deviceId}");
         
         // Assert
@@ -47,6 +50,7 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(deviceId, deviceResponse.Id);
+        Assert.Equal(room, deviceResponse.RoomId);
     }
 
     [Fact]

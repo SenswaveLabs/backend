@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 
 namespace Senswave.Homes.EndTests.HomesTests.GetHome;
@@ -49,5 +50,25 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task UserShouldGetListOfRoomsAvailableInHome()
+    {
+        // Arrange
+        var client = CreateClient();
+        var home = await PostHome();
+        var room = await PostRoom(home);
+
+        await AuthorizeClientAsUser(client);
+        
+        var response = await client.GetAsync($"{_baseHomesPath}/{home}");
+        var homeDto = JsonSerializer.Deserialize<GetHomeResponse>(await response.Content.ReadAsStringAsync());
+        
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(homeDto);
+        Assert.NotEmpty(homeDto.Rooms);
+        Assert.NotEqual(room, homeDto.Rooms.First().RoomId);
     }
 }

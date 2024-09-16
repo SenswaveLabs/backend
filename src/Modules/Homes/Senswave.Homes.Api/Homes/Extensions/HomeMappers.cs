@@ -57,7 +57,18 @@ public static class HomeMappers
             homeDto.Location = home.Location.ToListItemDto();
         }
 
+        homeDto.Rooms = home.Rooms.Select(x => x.ToDto()).ToList();
+        
         return homeDto;
+    }
+
+    public static RoomItemDto ToDto(this Room room)
+    {
+        return new RoomItemDto
+        {
+            RoomId = room.Id,
+            RoomName = room.Name
+        };
     }
 
     public static PostHomeCommand ToCommand(this PostHomeDto postHomeDto, Guid userId) => new()

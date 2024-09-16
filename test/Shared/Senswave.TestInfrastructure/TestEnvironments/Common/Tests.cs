@@ -169,7 +169,7 @@ internal class Tests
 
     #region Base Devices
 
-    public static async Task<Guid> PostDevice(HttpClient client, Guid homeId)
+    public static async Task<Guid> PostDevice(HttpClient client, Guid homeId, Guid roomId)
     {
         // Arrange
         var uniqueName = RandomExtensions.RandomString(20);
@@ -179,11 +179,14 @@ internal class Tests
             HomeId = homeId,
             Icon = "default-icon",
             Name = uniqueName,
-        }.Serialize();
+        };
 
+        if (roomId != Guid.Empty)
+            request.RoomId = roomId;
+        
         // Act
         await AuthorizeClientAsUser(client);
-        HttpResponseMessage response = await client.PostAsync(Paths.DevicesPath, request);
+        HttpResponseMessage response = await client.PostAsync(Paths.DevicesPath, request.Serialize());
 
         //Assert
         var content = await response.Content.ReadAsStringAsync();

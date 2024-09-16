@@ -1,6 +1,7 @@
 ﻿using Senswave.Devices.Api.Devices.Contracts.GetDevices;
 using Senswave.Devices.Api.Devices.Contracts.PatchDevice;
 using Senswave.Devices.Api.Devices.Contracts.PostDevice;
+using Senswave.Devices.Api.Devices.Features.CommonDto;
 using Senswave.Devices.Application.Devices.Features.PatchDevice;
 using Senswave.Devices.Application.Devices.Features.PostDevice;
 using Senswave.Devices.Domain.Devices.Entities;
@@ -10,30 +11,7 @@ namespace Senswave.Devices.Api.Devices.Extensions;
 
 internal static class DevicesExtensions
 {
-    public static ListItemDeviceDto ToListItemDto(this Device device)
-    {
-        var lastOperationValue = device?.StateOperation?.OperationValues
-            .OrderBy(x => x.ProcessedAtUtc)
-            .LastOrDefault();
-
-        var operationDto = lastOperationValue != null ? new ListItemOperationDto
-        {
-            Id = device!.StateOperation!.Id,
-            Type = nameof(device.StateOperation.OperationType),
-            Value = lastOperationValue.Value,
-            ProcessedAtUtc = lastOperationValue.ProcessedAtUtc,
-        } : null;
-
-        return new ListItemDeviceDto
-        {
-            Id = device!.Id,
-            Icon = device.View.Icon,
-            Name = device.View.Name,
-            Operation = operationDto,
-        };
-    }
-
-    public static DeviceDTO ToDto(this Device device)
+    public static DeviceDto ToDto(this Device device)
     {
         var lastOperationValue = device?.StateOperation?.OperationValues
             .OrderBy(x => x.ProcessedAtUtc)
@@ -47,12 +25,13 @@ internal static class DevicesExtensions
             ProcessedAtUtc = lastOperationValue.ProcessedAtUtc,
         } : null;
 
-        return new DeviceDTO
+        return new DeviceDto
         {
             Id = device!.Id,
             Icon = device.View.Icon,
             Name = device.View.Name,
             Operation = operationDto,
+            RoomId = device.RoomReferenceId
         };
     }
 

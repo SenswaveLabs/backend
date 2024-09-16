@@ -3,6 +3,7 @@ using Senswave.Devices.Api.Devices.Contracts.GetDevices;
 using Senswave.Devices.Api.Devices.Contracts.PatchDevice;
 using Senswave.Devices.Api.Devices.Contracts.PostDevice;
 using Senswave.Devices.Api.Devices.Extensions;
+using Senswave.Devices.Api.Devices.Features.CommonDto;
 using Senswave.Devices.Application.Devices.Features.DeleteDevice;
 using Senswave.Devices.Application.Devices.Features.GetDevice;
 using Senswave.Devices.Application.Devices.Features.GetDevices;
@@ -38,14 +39,14 @@ public class DeviceController(IMediator mediator, IRequestContext context)
         var response = new DeviceListDto
         {
             Items = result.Data
-            .Select(x => x.ToListItemDto())
+            .Select(x => x.ToDto())
         };
 
         return Results.Ok(response);
     }
 
     [HttpGet("{deviceId:guid}")]
-    [ProducesResponseType(typeof(IEnumerable<DeviceDTO>), 200)]
+    [ProducesResponseType(typeof(IEnumerable<DeviceDto>), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]

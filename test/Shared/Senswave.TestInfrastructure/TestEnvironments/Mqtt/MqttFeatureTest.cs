@@ -165,8 +165,8 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
     #region Devices
 
-    protected async Task<Guid> PostDevice(Guid homeId)
-        => await Tests.PostDevice(Factory.CreateClient(), homeId);
+    protected async Task<Guid> PostDevice(Guid homeId, Guid roomId=default)
+        => await Tests.PostDevice(Factory.CreateClient(), homeId, roomId);
 
     protected async Task<Guid> PostBooleanOperation(Guid deviceId)
         => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId);

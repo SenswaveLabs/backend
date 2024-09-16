@@ -10,4 +10,7 @@ public class PostDeviceRequest
 
     [JsonPropertyName("icon")]
     public string Icon { get; set; } = string.Empty;
+    
+    [JsonPropertyName("roomId")]
+    public Guid? RoomId { get; set; }
 }
