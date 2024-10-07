@@ -12,6 +12,8 @@ public record HomeListItemDto
 
     public string Icon { get; init; }
 
+    public bool IsOwner { get; init; }
+
     public LocationDto Location { get; set; }
 
 }

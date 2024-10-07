@@ -15,7 +15,7 @@ namespace Senswave.Homes.Api.Homes.Extensions;
 
 public static class HomeMappers
 {
-    public static HomeListItemDto ToListItemDto(this Home home)
+    public static HomeListItemDto ToListItemDto(this Home home, Guid userId)
     {
         var homeDto = new HomeListItemDto
         {
@@ -23,6 +23,7 @@ public static class HomeMappers
             Name = home.Name,
             Description = home.Description,
             Icon = home.Icon,
+            IsOwner = home.OwnerId == userId
         };
 
         if (home.Location != null)

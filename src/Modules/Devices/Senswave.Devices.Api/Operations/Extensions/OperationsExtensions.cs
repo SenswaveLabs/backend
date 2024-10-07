@@ -18,7 +18,8 @@ internal static class OperationsExtensions
         => new()
         {
             Id = operation.Id,
-            Name = operation.Name
+            Name = operation.Name,
+            OperationType = operation.OperationType.FromOperationType()
         };
 
     public static OperationDetailsDto ToDetailDto(this ExtendedOperation extendedOperation)

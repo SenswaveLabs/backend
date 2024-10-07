@@ -41,7 +41,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
         var data = new HomeListDto
         {
             Items = result.Data
-            .Select(x => x.ToListItemDto())
+            .Select(x => x.ToListItemDto(context.SessionUserId))
             .ToList()
         };
 

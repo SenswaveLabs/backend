@@ -38,11 +38,11 @@ public class UserSeedHostedService : BackgroundService, IDisposable
     protected readonly IClientService _clientService;
     protected readonly DataSourcesContext _dataSourceContext;
     protected readonly HomesContext _homeContext;
-    protected readonly DevicesContext _deviceContext; 
+    protected readonly DevicesContext _deviceContext;
     protected readonly UserManager<User> _userManager;
 
     public UserSeedHostedService(
-        IOptions<SeedConfiguration> configuration, 
+        IOptions<SeedConfiguration> configuration,
         IBusControl busControl,
         IServiceScopeFactory scopeFactory,
         ILogger<UserSeedHostedService> logger)
@@ -58,7 +58,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
         _clientService = _scope.ServiceProvider.GetRequiredService<IClientService>();
         _dataSourceContext = _scope.ServiceProvider.GetRequiredService<DataSourcesContext>();
         _homeContext = _scope.ServiceProvider.GetRequiredService<HomesContext>();
-        _deviceContext = _scope.ServiceProvider.GetRequiredService<DevicesContext>(); 
+        _deviceContext = _scope.ServiceProvider.GetRequiredService<DevicesContext>();
         _userManager = _scope.ServiceProvider.GetRequiredService<UserManager<User>>();
     }
 
@@ -327,13 +327,13 @@ public class UserSeedHostedService : BackgroundService, IDisposable
 
         return subscribtion;
     }
-    protected async Task<Operation> CreateOperationWithSubscribtion(Device device, Broker broker, string topic, string configuration, OperationType operationType)
+    protected async Task<Operation> CreateOperationWithSubscribtion(string name, Device device, Broker broker, string topic, string configuration, OperationType operationType)
     {
         var subscribtion = await CreateSubscribtion(broker, topic);
 
         var operation = new Operation
         {
-            Name = "state",
+            Name = name,
             DataSourceReferenceId = subscribtion.Id,
             Device = device,
 
@@ -364,7 +364,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
 
         var device = await CreateDevice(user, home, "Pico Lamp", roomId);
         var dashboard = await CreateDashboard(user, device);
-        var stateOperation = await CreateOperationWithSubscribtion(device,
+        var stateOperation = await CreateOperationWithSubscribtion("Stan Lampki", device,
             broker,
             "state",
             "{\"jsonFieldName\": [\"state\"], \"isJson\": true, \"numericTypeCheck\": true, \"minValue\": 0, \"maxValue\": 1}",
@@ -410,6 +410,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
     private async Task AddPicoLampModes(Broker broker, Dashboard dashboard)
     {
         var operation = await CreateOperationWithSubscribtion(
+            "Tryby działania",
             dashboard.Device,
             broker,
             "new_mode",
@@ -484,6 +485,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
     private async Task AddPicoLampBrightnes(Broker broker, Dashboard dashboard)
     {
         var operation = await CreateOperationWithSubscribtion(
+            "Jasność",
            dashboard.Device,
            broker,
            "update_mode",
@@ -589,7 +591,9 @@ public class UserSeedHostedService : BackgroundService, IDisposable
     }
     private async Task AddPlantMonitorInsolation(Broker broker, Dashboard dashboard, Device device)
     {
-        var moistureOperation = await CreateOperationWithSubscribtion(device,
+        var moistureOperation = await CreateOperationWithSubscribtion(
+            "Naświetlenie is 4",
+            device,
             broker,
             "plantMonitor/light/is/4/insolation",
             "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"numericTypeCheck\": true}",
@@ -628,7 +632,8 @@ public class UserSeedHostedService : BackgroundService, IDisposable
     }
     private async Task AddPlantMonitorHumidity(Broker broker, Dashboard dashboard, Device device)
     {
-        var moistureOperation = await CreateOperationWithSubscribtion(device,
+        var moistureOperation = await CreateOperationWithSubscribtion("Nawodnienie",
+            device,
             broker,
             "plantMonitor/soil/gravity_v1/3/moisture",
             "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"numericTypeCheck\": true}",
@@ -667,25 +672,27 @@ public class UserSeedHostedService : BackgroundService, IDisposable
     }
     private async Task AddPlantMonitorDHT(Broker broker, Dashboard dashboard, Device device)
     {
-        var dhtAvabilityOperation = await CreateOperationWithSubscribtion(device,
+        var dhtAvabilityOperation = await CreateOperationWithSubscribtion("Dostępnośc czujnika DHT", device,
             broker,
             "plantMonitor/air/dht11/1/availability",
             "{\"jsonFieldName\": [\"value\"], \"isJson\": true}",
             OperationType.TextValue);
 
-        var dhtHumidityOperation = await CreateOperationWithSubscribtion(device,
+        var dhtHumidityOperation = await CreateOperationWithSubscribtion("DHT Wilgoć", device,
             broker,
             "plantMonitor/air/dht11/1/humidity",
             "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"numericTypeCheck\": true}",
             OperationType.NumberValue);
 
-        var dhtTemperatureOperation = await CreateOperationWithSubscribtion(device,
+        var dhtTemperatureOperation = await CreateOperationWithSubscribtion("DHT Temperatura",
+            device,
             broker,
             "plantMonitor/air/dht11/1/temperature",
             "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"numericTypeCheck\": true}",
             OperationType.NumberValue);
 
-        var dhtTemperatureUnitOperation = await CreateOperationWithSubscribtion(device,
+        var dhtTemperatureUnitOperation = await CreateOperationWithSubscribtion("Jednostka Temperatury DHT",
+            device,
             broker,
             "plantMonitor/air/dht11/1/temperature/unit",
             "{\"jsonFieldName\": [\"unit\"], \"isJson\": true}",

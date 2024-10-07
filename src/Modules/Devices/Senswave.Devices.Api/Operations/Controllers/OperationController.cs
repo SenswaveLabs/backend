@@ -47,7 +47,6 @@ public class OperationController(IMediator mediator, IRequestContext context)
         return Results.Ok(response);
     }
 
-
     [HttpGet("{operationId:guid}")]
     [ProducesResponseType(typeof(OperationDetailsDto), 200)]
     [ProducesResponseType(401)]
@@ -64,10 +63,8 @@ public class OperationController(IMediator mediator, IRequestContext context)
         var result = await mediator.Send(query);
 
         if (result.IsFailure)
-        {
             return result.ToResultsDetails();
-        }
-
+        
         var response = result.Data.ToDetailDto();
 
         return Results.Ok(response);
@@ -81,12 +78,12 @@ public class OperationController(IMediator mediator, IRequestContext context)
     public async Task<IResult> PostOperation([FromBody] PostOperationDto postOperationDto)
     {
         var command = postOperationDto.ToCommand(context.SessionUserId);
-        
+
         var result = await mediator.Send(command);
 
         if (result.IsFailure)
             return result.ToResultsDetails();
-        
+
         var response = new OperationCreatedDto
         {
             Id = result.Data
@@ -132,6 +129,4 @@ public class OperationController(IMediator mediator, IRequestContext context)
 
         return Results.NoContent();
     }
-    
-    
 }
