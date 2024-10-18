@@ -15,15 +15,15 @@ namespace Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 
 public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
-#if DEBUG
-    internal static readonly IDatabase Database = new PostgreSqlFixture();
-    internal static readonly IMessageBus MessageBus = new RabbitMqFixture();
-#else
+// Debug only
+//  internal static readonly IDatabase Database = new PostgreSqlFixture();
+//  internal static readonly IMessageBus MessageBus = new RabbitMqFixture();
+
     internal static readonly IDatabase Database = new PostgreSqlContainerFixture();
     internal static readonly IMessageBus MessageBus = new RabbitMqContainerFixture();
-#endif
 
-    internal static readonly IMqttFixture MqttFixture = new MosquittoFixture();
+
+    internal static readonly IMqttFixture MqttFixture = new MosquittoContainerFixture();
 
 #pragma warning disable CA1822 // Oznaczaj elementy członkowskie jako statyczne
     public IMqttFixture GetMqttProvider() => MqttFixture;
@@ -55,6 +55,7 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
     {
         await Database.InitializeAsync();
         await MessageBus.InitializeAsync();
+        await MqttFixture.InitializeAsync();
 
         if (!Database.IsWorking())
         {
@@ -66,6 +67,12 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
         {
             //If running locally start rabbitmq container or change running to release
             throw new InvalidOperationException("RqbbitMq container is not running.");
+        }
+
+        if (!MqttFixture.IsWorking())
+        {
+            //If running locally start rabbitmq container or change running to release
+            throw new InvalidOperationException("Mqtt container is not running.");
         }
 
         using var scope = Services.CreateScope();

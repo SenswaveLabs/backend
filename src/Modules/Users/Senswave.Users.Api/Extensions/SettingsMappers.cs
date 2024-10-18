@@ -1,5 +1,6 @@
 ﻿using Senswave.Users.Api.Features.PatchSettings;
 using Senswave.Users.Application.Features.PatchSettings;
+using Senswave.Users.Domain.Extensions;
 
 namespace Senswave.Users.Api.Extensions;
 

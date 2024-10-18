@@ -1,4 +1,5 @@
-﻿namespace Senswave.TestInfrastructure.Fixtures.Mqtt;
+﻿
+namespace Senswave.TestInfrastructure.Fixtures.Mqtt;
 
 public class HiveMqCloudContainerFixture : IMqttFixture
 {
@@ -9,4 +10,16 @@ public class HiveMqCloudContainerFixture : IMqttFixture
 
     public string Username => "Seed1";
     public string Password => "Seed123!";
+
+    public Task DisposeAsync()
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task InitializeAsync()
+    {
+        return Task.CompletedTask;
+    }
+
+    public bool IsWorking() => true;
 }

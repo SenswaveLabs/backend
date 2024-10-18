@@ -1,6 +1,6 @@
 ﻿using Senswave.Users.Domain.Enums;
 
-namespace Senswave.Users.Api.Extensions;
+namespace Senswave.Users.Domain.Extensions;
 
 public static class ThemeExtensions
 {

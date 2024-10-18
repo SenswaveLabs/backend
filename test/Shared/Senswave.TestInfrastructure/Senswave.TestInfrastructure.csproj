@@ -27,4 +27,20 @@
 	  <ProjectReference Include="..\..\..\src\Shared\Senswave.Infrastructure\Senswave.Infrastructure.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <Folder Include="Fixtures\Mqtt\Mosquitto\" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <None Update="Fixtures\Mqtt\Mosquitto\Dockerfile">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Fixtures\Mqtt\Mosquitto\mosquitto.conf">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Fixtures\Mqtt\Mosquitto\pwfile">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	</ItemGroup>
+
 </Project>

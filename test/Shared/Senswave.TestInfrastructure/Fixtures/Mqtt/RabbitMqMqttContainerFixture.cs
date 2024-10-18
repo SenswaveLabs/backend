@@ -1,9 +1,10 @@
-﻿using Senswave.TestInfrastructure.Fixtures.MessageBus;
+﻿using DotNet.Testcontainers.Containers;
+using Senswave.TestInfrastructure.Fixtures.MessageBus;
 using Testcontainers.RabbitMq;
 
 namespace Senswave.TestInfrastructure.Fixtures.Mqtt;
 
-public class RabbitMqMqttContainerFixture : RabbitMqContainerFixture, IAsyncLifetime, IMqttFixture
+public class RabbitMqMqttContainerFixture : RabbitMqContainerFixture, IMqttFixture
 {
     public string Hostname => "localhost";
     public int Port => 1883;

@@ -25,8 +25,9 @@ public class RabbitMqFixture : IMessageBus
 
             return true;
         }
-        catch
+        catch (Exception e)
         {
+            Console.WriteLine(e);
             return false;
         }
     }

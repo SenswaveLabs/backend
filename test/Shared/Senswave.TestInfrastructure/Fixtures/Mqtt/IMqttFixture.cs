@@ -1,6 +1,6 @@
 ﻿namespace Senswave.TestInfrastructure.Fixtures.Mqtt;
 
-public interface IMqttFixture
+public interface IMqttFixture : IAsyncLifetime
 {
     int Port { get; }
     bool UseTls { get; }
@@ -9,4 +9,6 @@ public interface IMqttFixture
 
     string Password { get; }
     string Username { get; }
+
+    bool IsWorking();
 }

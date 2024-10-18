@@ -1,5 +1,6 @@
 ﻿using Senswave.Users.Api.Features.GetSettings;
 using Senswave.Users.Domain.Entity;
+using Senswave.Users.Domain.Extensions;
 
 namespace Senswave.Users.Api.Extensions;
 
