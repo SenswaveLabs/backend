@@ -10,4 +10,17 @@ public class QueryUserRepository(UsersContext context) : IQueryUserRepository
         => context.Users
         .AsNoTracking()
         .FirstOrDefaultAsync(u => u.Id == id, cancellation);
+
+    public Task<User?> GetUserByEmail(string email, CancellationToken cancellationToken)
+        => context.Users
+            .Where(x => x.Email == email)
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<IList<User>> GetUsersByIds(IList<Guid> ids, CancellationToken cancellationToken)
+        => await context.Users
+            .Where(x => ids.Contains(x.Id))
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+
+
 }

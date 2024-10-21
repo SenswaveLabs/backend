@@ -1,6 +1,7 @@
 using MassTransit.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Homes.Domain.Homes.Repositories;
+using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Homes.Infrastructure.Homes.Consumers;
 using Senswave.Homes.Infrastructure.Homes.Repositories;
 
@@ -20,6 +21,8 @@ public static class HomesExtensions
         services.RegisterConsumer<DefaultBrokerConsumer>();
         services.RegisterConsumer<RoomAccessConsumer>();
         services.RegisterConsumer<BrokerUsageConsumer>();
+
+        services.AddScoped<IHomeSharingService, HomeSharingService>();
 
         return services;
     }

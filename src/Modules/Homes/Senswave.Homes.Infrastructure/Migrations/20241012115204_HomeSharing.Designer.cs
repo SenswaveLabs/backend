@@ -2,6 +2,7 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using Senswave.Homes.Infrastructure;
@@ -11,9 +12,11 @@ using Senswave.Homes.Infrastructure;
 namespace Senswave.Homes.Infrastructure.Migrations
 {
     [DbContext(typeof(HomesContext))]
-    partial class HomeContextModelSnapshot : ModelSnapshot
+    [Migration("20241012115204_HomeSharing")]
+    partial class HomeSharing
     {
-        protected override void BuildModel(ModelBuilder modelBuilder)
+        /// <inheritdoc />
+        protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -82,6 +85,64 @@ namespace Senswave.Homes.Infrastructure.Migrations
                     b.ToTable("Rooms", "Homes");
                 });
 
+            modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.Sharing.HomeSharing", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("HomeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SharingType")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HomeId");
+
+                    b.ToTable("HomeSharing", "Homes");
+                });
+
+            modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.Sharing.HomeSharingInvitation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FriendId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("HomeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("HomeSharingInvitation", "Homes");
+                });
+
             modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.Home", b =>
                 {
                     b.OwnsOne("Senswave.Homes.Domain.Homes.ValueObjects.Location", "Location", b1 =>
@@ -132,6 +193,17 @@ namespace Senswave.Homes.Infrastructure.Migrations
                 {
                     b.HasOne("Senswave.Homes.Domain.Homes.Entities.Home", "Home")
                         .WithMany("Rooms")
+                        .HasForeignKey("HomeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Home");
+                });
+
+            modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.Sharing.HomeSharing", b =>
+                {
+                    b.HasOne("Senswave.Homes.Domain.Homes.Entities.Home", "Home")
+                        .WithMany()
                         .HasForeignKey("HomeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();

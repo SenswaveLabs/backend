@@ -37,6 +37,11 @@ internal class HomesRepository(HomesContext context) : IHomeRepository
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 
+    public Task<Home?> GetHome(Guid homeId, CancellationToken cancellationToken)
+     => context.Homes
+         .Where(h => h.Id == homeId)
+         .FirstOrDefaultAsync(cancellationToken);
+    
     public Task<Home?> GetTrackedHome(Guid userId, Guid homeId, CancellationToken cancellationToken) => context.Homes
         .Include(h => h.Location)
         .Where(h => h.Id == homeId)

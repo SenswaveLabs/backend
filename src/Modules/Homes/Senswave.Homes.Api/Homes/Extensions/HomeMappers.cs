@@ -2,13 +2,16 @@ using Senswave.Homes.Api.Homes.Features.GetHome;
 using Senswave.Homes.Api.Homes.Features.GetHomes;
 using Senswave.Homes.Api.Homes.Features.PatchHome;
 using Senswave.Homes.Api.Homes.Features.PostHome;
+using Senswave.Homes.Api.Homes.Features.PostHomeInvitation;
 using Senswave.Homes.Api.Homes.Features.PutHomeBroker;
 using Senswave.Homes.Api.Homes.Features.Shared;
 using Senswave.Homes.Application.Homes.Features.PatchHome;
 using Senswave.Homes.Application.Homes.Features.PostHome;
+using Senswave.Homes.Application.Homes.Features.PostHomeInvitation;
 using Senswave.Homes.Application.Homes.Features.PutHomeBroker;
 using Senswave.Homes.Application.Homes.Features.PutHomeLocation;
 using Senswave.Homes.Domain.Homes.Entities;
+using Senswave.Homes.Domain.Homes.Entities.Sharing;
 using Senswave.Homes.Domain.Homes.ValueObjects;
 
 namespace Senswave.Homes.Api.Homes.Extensions;
@@ -125,5 +128,25 @@ public static class HomeMappers
             Longitude = locationDto.Longitude,
             Latitude = locationDto.Latitude
         };
+
+    public static PostHomeInvitationCommand ToCommand(this HomeInvitationDto invitationDto, Guid ownerId, Guid homeId)
+        => new PostHomeInvitationCommand()
+        {
+            OwnerId = ownerId,
+            HomeId = homeId,
+            FriendEmail = invitationDto.FriendEmail,
+            SharingType = invitationDto.SharingType.ToSharingType()
+        };
+    
+    public static HomeSharingType? ToSharingType(this string type) => type switch
+    {
+        "Manage" => HomeSharingType.Manage,
+        "Get" => HomeSharingType.Get,
+        "Invoke" => HomeSharingType.Invoke,
+        _ => null
+    };
+
+
+
 
 }

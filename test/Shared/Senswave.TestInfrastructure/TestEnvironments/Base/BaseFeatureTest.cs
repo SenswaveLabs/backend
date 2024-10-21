@@ -6,6 +6,7 @@ using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 using Senswave.DataSources.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Common;
+using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
@@ -164,5 +165,27 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     protected async Task<Guid> PostSwitchWidget(Guid operationId, Guid dashboardId, int x = 0)
         => await Tests.PostSwitchWidget(Factory.CreateClient(), operationId, dashboardId, x);
+    #endregion
+    
+    #region Sharing
+
+    protected async Task<InviteFriendResponse> InviteFriend(Guid homeId, string friendEmail = "admin@gmail.com",
+        string sharingType = "Manage")
+        => await Tests.InviteFriends(Factory.CreateClient(), homeId, new InviteFriendRequest
+        {
+            FriendEmail = friendEmail,
+            SharingType = sharingType
+        });
+
+    protected async Task AcceptInvitation(HttpClient acceptor, string password)
+        => await Tests.AcceptInvitation(acceptor, password);
+
+    protected async Task PrepareHomeSharing(Guid homeId)
+    {
+        var passwordResponse = await InviteFriend(homeId, "admin@gmail.com");
+        var friend = CreateClient();
+        await AuthorizeClientAsAdmin(friend);
+        await AcceptInvitation(friend, passwordResponse.Password);
+    }
     #endregion
 }
