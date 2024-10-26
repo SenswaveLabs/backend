@@ -69,7 +69,55 @@ public class PutHomeLocationTest(BaseTestEnvironment factory) : BaseFeatureTest(
       // Assert
       Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
    }
+   
+   [Fact]
+   public async Task FriendWithGetPrivilegeCanNotPutHomeLocation()
+   {
+      // Arrange
+      var friend = CreateClient();
+      await AuthorizeClientAsAdmin(friend);
 
+      var home = await PostHome();
+      await PrepareHomeSharing(home, _getPrivilege);
+      var locationRequest = CreateRequest("123");
+      
+      // Act
+      var response = await 
+         friend.PutAsync($"{_baseHomesPath}/{home}/location", locationRequest.Serialize());
+      
+      // Assert
+      Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+   }
+   
+   [Fact]
+   public async Task FriendWithManagePrivilegeCanPutHomeLocation()
+   {
+      await PrivilegeTestBody(_managePrivilege);
+   }
+   
+   private async Task PrivilegeTestBody(string privilege)
+   {
+      // Arrange
+      var friend = CreateClient();
+      await AuthorizeClientAsAdmin(friend);
+
+      var houseNumber = "199";
+      var home = await PostHome();
+      await PrepareHomeSharing(home, privilege);
+      var locationRequest = CreateRequest(houseNumber);
+      
+      // Act
+      var response = await 
+         friend.PutAsync($"{_baseHomesPath}/{home}/location", locationRequest.Serialize());
+      var getHomeResponse = await friend.GetAsync($"{_baseHomesPath}/{home}");
+      var homeData = JsonSerializer.Deserialize<GetHomeResponse>(await getHomeResponse.Content.ReadAsStringAsync());
+      
+      // Assert
+      Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+      Assert.NotNull(homeData);
+      Assert.Equal(houseNumber, homeData.Location.HouseNumber);
+   }
+   
    private PutLocationRequest CreateRequest(string houseNumber)
       => new PutLocationRequest
       {

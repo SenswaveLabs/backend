@@ -24,4 +24,9 @@ public interface IHomeSharingRepository
     Task<HomeSharing?> GetHomeSharing(Guid homeSharingId, CancellationToken cancellationToken);
 
     Task DeleteHomeSharing(HomeSharing homeSharing, CancellationToken cancellationToken);
+
+    Task<List<HomeSharing>> GetAllHomeSharingToUser(Guid userId, HomeSharingType privilege, CancellationToken cancellationToken);
+
+    Task<HomeSharing?> GetHomeSharingByHomeAndUser(Guid homeId, Guid userId, HomeSharingType privilege,
+        CancellationToken cancellationToken);
 }

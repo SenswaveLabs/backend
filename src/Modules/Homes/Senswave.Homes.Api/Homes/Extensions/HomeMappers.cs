@@ -142,7 +142,6 @@ public static class HomeMappers
     {
         "Manage" => HomeSharingType.Manage,
         "Get" => HomeSharingType.Get,
-        "Invoke" => HomeSharingType.Invoke,
         _ => null
     };
 

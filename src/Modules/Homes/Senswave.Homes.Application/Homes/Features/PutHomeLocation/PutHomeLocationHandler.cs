@@ -1,9 +1,13 @@
+using Senswave.Homes.Domain.Homes.Entities.Sharing;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Homes.ValueObjects;
 
 namespace Senswave.Homes.Application.Homes.Features.PutHomeLocation;
 
-public class PutHomeLocationHandler(IHomeRepository repository) : ICommandHandler<PutHomeLocationCommand>
+public class PutHomeLocationHandler(
+    IHomeRepository repository,
+    IHomeSharingRepository homeSharingRepository)
+    : ICommandHandler<PutHomeLocationCommand>
 {
     public async Task<IResult> Handle(PutHomeLocationCommand request, CancellationToken cancellationToken)
     {
@@ -11,7 +15,16 @@ public class PutHomeLocationHandler(IHomeRepository repository) : ICommandHandle
 
         // Can not add location to not existing home
         if (home == null)
-            return Result.Failure([PutHomeLocationErrors.HomeNotFound]);
+        {
+            var homeSharing = await homeSharingRepository.GetHomeSharingByHomeAndUser(request.HomeId, request.OwnerId,
+                HomeSharingType.Manage, cancellationToken);
+            
+            if (homeSharing == null)
+                return Result.Failure([PutHomeLocationErrors.HomeNotFound]);
+
+            home = homeSharing.Home;
+        }
+            
         
         // Create new location and update
         var location = new Location

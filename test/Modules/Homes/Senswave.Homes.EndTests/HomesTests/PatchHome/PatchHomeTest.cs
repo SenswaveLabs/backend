@@ -93,4 +93,53 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         Assert.Equal(HttpStatusCode.BadRequest, response1.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, response2.StatusCode);
     }
+
+    [Fact]
+    public async Task FriendWithGetPrivilegeCanNotPatchHome()
+    {
+        // Arrange
+        var friend = CreateClient();
+        var home = await PostHome();
+        
+        await AuthorizeClientAsAdmin(friend);
+        await PrepareHomeSharing(home, _getPrivilege);
+        
+        var request = new PatchHomeRequest()
+        {
+            Name = "Patch Home"
+        }.Serialize();
+
+        // Act
+        var response = await friend.PatchAsync($"{_baseHomesPath}/{home}", request);
+        
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+    
+    [Fact]
+    public async Task FriendWithManagePrivilegeCanPatchHome()
+    {
+        await PrivilegeTestBody(_managePrivilege);
+    }
+    
+    private async Task PrivilegeTestBody(string privilege)
+    {
+        // Arrange
+        var friend = CreateClient();
+        var home = await PostHome();
+        
+        await AuthorizeClientAsAdmin(friend);
+        await PrepareHomeSharing(home, privilege);
+        
+        var request = new PatchHomeRequest()
+        {
+            Name = "Patch Home"
+        }.Serialize();
+
+        // Act
+        var response = await friend.PatchAsync($"{_baseHomesPath}/{home}", request);
+        
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
 }

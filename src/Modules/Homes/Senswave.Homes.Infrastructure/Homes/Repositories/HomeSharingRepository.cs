@@ -67,4 +67,19 @@ internal class HomeSharingRepository(HomesContext context)
         context.HomeSharings.Remove(homeSharing);
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task<List<HomeSharing>> GetAllHomeSharingToUser(Guid userId, HomeSharingType privilege, CancellationToken cancellationToken)
+        => await context.HomeSharings
+            .Where(x => x.UserId == userId && x.SharingType >= privilege)
+            .Include(x => x.Home)
+            .ToListAsync(cancellationToken);
+
+    public async Task<HomeSharing?> GetHomeSharingByHomeAndUser(Guid homeId, Guid userId, HomeSharingType privilege,
+        CancellationToken cancellationToken)
+        => await context.HomeSharings
+            .Where(x => x.Home.Id == homeId && x.UserId == userId && x.SharingType >= privilege)
+            .Include(x => x.Home)
+            .FirstOrDefaultAsync(cancellationToken);
+
+
 }

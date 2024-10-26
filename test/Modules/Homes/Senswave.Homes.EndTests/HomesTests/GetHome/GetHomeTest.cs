@@ -72,4 +72,34 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         Assert.NotEmpty(homeDto.Rooms);
         Assert.NotEqual(room, homeDto.Rooms.First().RoomId);
     }
+
+    [Fact]
+    public async Task FriendWithGetPrivilegeCanGetHome()
+    {
+        await PrivilegeTestBody(_getPrivilege);
+    }
+    
+    
+    [Fact]
+    public async Task FriendWithManagePrivilegeCanGetHome()
+    {
+        await PrivilegeTestBody(_managePrivilege);
+    }
+    
+    private async Task PrivilegeTestBody(string privilege)
+    {
+        // Arrange
+        var friend = CreateClient();
+        var home = await PostHome();
+
+        await PrepareHomeSharing(home, privilege);
+        await AuthorizeClientAsAdmin(friend);
+        
+        // Act
+        await AuthorizeClientAsUser(friend);
+        var response = await friend.GetAsync($"{_baseHomesPath}/{home}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
 }

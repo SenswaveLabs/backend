@@ -55,4 +55,41 @@ public class GetHomesTest(BaseTestEnvironment factory): BaseFeatureTest(factory)
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task FriendWithGetPrivilegeCanGetHome()
+    {
+        await PrivilegeTestBody(_getPrivilege);
+    }
+    
+    [Fact]
+    public async Task FriendWithManagePrivilegeCanGetHome()
+    {
+        await PrivilegeTestBody(_managePrivilege);
+    }
+
+    private async Task PrivilegeTestBody(string privilege)
+    {
+        // Arrange
+        var home = await PostHome();
+
+        await PrepareHomeSharing(home, "Get");
+        var friend = CreateClient();
+
+        await AuthorizeClientAsAdmin(friend);
+
+        // Act
+        var response = await friend.GetAsync($"{_baseHomesPath}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var dto = JsonSerializer.Deserialize<HomeListDto>(responseContent) ?? new();
+
+        var ids = dto.Homes.Select(x => x.Id);
+        Assert.NotNull(responseContent);
+        Assert.True(dto.Homes.Length > 0);
+        Assert.Contains(home, ids);
+    }
 }

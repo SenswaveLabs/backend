@@ -26,6 +26,11 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     #endregion
 
+    #region Privileges
+
+    protected readonly string _managePrivilege = "Manage";
+    protected readonly string _getPrivilege = "Get";
+    #endregion
     protected WebApplicationFactory<Program> Factory => factory;
 
     protected IServiceProvider Services => Factory.Server.Services;
@@ -180,9 +185,9 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected async Task AcceptInvitation(HttpClient acceptor, string password)
         => await Tests.AcceptInvitation(acceptor, password);
 
-    protected async Task PrepareHomeSharing(Guid homeId)
+    protected async Task PrepareHomeSharing(Guid homeId, string sharingType="Manage")
     {
-        var passwordResponse = await InviteFriend(homeId, "admin@gmail.com");
+        var passwordResponse = await InviteFriend(homeId, "admin@gmail.com", sharingType);
         var friend = CreateClient();
         await AuthorizeClientAsAdmin(friend);
         await AcceptInvitation(friend, passwordResponse.Password);

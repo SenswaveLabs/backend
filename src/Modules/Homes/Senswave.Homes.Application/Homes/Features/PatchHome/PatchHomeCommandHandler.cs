@@ -1,10 +1,14 @@
 using Senswave.Homes.Domain.Homes.Entities;
+using Senswave.Homes.Domain.Homes.Entities.Sharing;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Homes.ValueObjects;
 
 namespace Senswave.Homes.Application.Homes.Features.PatchHome;
 
-public class PatchHomeCommandHandler(IHomeRepository repository) : ICommandHandler<PatchHomeCommand, Home>
+public class PatchHomeCommandHandler(
+    IHomeRepository repository,
+    IHomeSharingRepository homeSharingRepository)
+    : ICommandHandler<PatchHomeCommand, Home>
 {
     public async Task<IResult<Home>> Handle(PatchHomeCommand request, CancellationToken cancellationToken)
     {
@@ -12,7 +16,13 @@ public class PatchHomeCommandHandler(IHomeRepository repository) : ICommandHandl
 
         if (home == null)
         {
-            return Result<Home>.Failure([PatchHomeError.HomeNotFound]);
+            var homeSharing = await homeSharingRepository.GetHomeSharingByHomeAndUser(request.HomeId, request.UserId,
+                HomeSharingType.Manage, cancellationToken);
+            
+            if (homeSharing == null)
+                return Result<Home>.Failure([PatchHomeError.HomeNotFound]);
+
+            home = homeSharing.Home;
         }
 
         if (!string.IsNullOrEmpty(request.Name))
