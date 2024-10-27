@@ -9,6 +9,7 @@ namespace Senswave.Devices.Infrastructure;
 public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(options.GetPostgresOptions<DevicesContext>())
 {
     public DbSet<Device> Devices { get; set; }
+    public DbSet<DeviceTile> DeviceTiles { get; set; }
     public DbSet<Dashboard> Dashboards { get; set; }
     public DbSet<Widget> Widgets { get; set; }
     public DbSet<Operation> Operations { get; set; }
@@ -19,12 +20,36 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
 
         modelBuilder.Entity<Device>()
             .ToTable("Devices")
-            .HasMany(d => d.Operations)
-            .WithOne(o => o.Device);
+            .HasOne(d => d.Tile)
+            .WithOne(t => t.Device)
+            .HasForeignKey<DeviceTile>(t => t.DeviceId)
+            .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<Device>()
-            .OwnsOne(x => x.View)
-            .ToTable("DeviceView");
+            .HasMany(d => d.Operations)
+            .WithOne(o => o.Device)
+            .HasForeignKey(o => o.DeviceId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<DeviceTile>()
+            .ToTable("DeviceTiles")
+            .HasOne(t => t.Operation)
+            .WithMany()
+            .HasForeignKey(t => t.OperationId)
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Device>()
+            .HasMany(d => d.Dashboards)
+            .WithOne(o => o.Device)
+            .HasForeignKey(o => o.DeviceId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Dashboard>()
+            .HasMany(d => d.Widgets)
+            .WithOne(o => o.Dashboard)
+            .HasForeignKey(o => o.DashboardId)
+            .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<Dashboard>()
             .ToTable("Dashboards");

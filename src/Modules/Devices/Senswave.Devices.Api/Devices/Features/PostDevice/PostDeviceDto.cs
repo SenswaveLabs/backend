@@ -1,4 +1,4 @@
-namespace Senswave.Devices.Api.Devices.Contracts.PostDevice;
+namespace Senswave.Devices.Api.Devices.Features.PostDevice;
 
 public class PostDeviceDto
 {

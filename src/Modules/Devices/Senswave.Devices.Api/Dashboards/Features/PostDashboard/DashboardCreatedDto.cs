@@ -1,4 +1,4 @@
-namespace Senswave.Devices.Api.Dashboards.Contracts.PostDashboard;
+namespace Senswave.Devices.Api.Dashboards.Features.PostDashboard;
 
 public class DashboardCreatedDto
 {

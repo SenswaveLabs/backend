@@ -165,6 +165,9 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected async Task<Guid> PostBooleanOperation(Guid deviceId)
         => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId);
 
+    protected async Task AssingSwitchTile(Guid deviceId, Guid operationId)
+        => await Tests.AssingSwitchTile(Factory.CreateClient(), deviceId, operationId);
+
     protected async Task<Guid> PostDashboard(Guid deviceId)
         => await Tests.PostDashboard(Factory.CreateClient(), deviceId);
 

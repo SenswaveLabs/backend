@@ -2,9 +2,6 @@ namespace Senswave.Devices.EndTests.DevicesTests.PatchDevice;
 
 public class PatchDeviceTestDto
 {
-    [JsonPropertyName("homeId")]
-    public Guid HomeId { get; set; } = Guid.Empty;
-    
     [JsonPropertyName("roomId")]
     public Guid? RoomId { get; set; } = Guid.Empty;
     
@@ -13,4 +10,13 @@ public class PatchDeviceTestDto
     
     [JsonPropertyName("icon")]
     public string Icon { get; set; } = string.Empty;
+
+    [JsonPropertyName("operationId")]
+    public Guid OperationId { get; set; } = Guid.Empty;
+
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = string.Empty;
+
+    [JsonPropertyName("configuration")]
+    public string Configuration { get; set; } = string.Empty;
 }

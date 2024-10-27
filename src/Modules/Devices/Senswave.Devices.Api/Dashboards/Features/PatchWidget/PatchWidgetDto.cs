@@ -1,6 +1,6 @@
-using Senswave.Devices.Api.Dashboards.Contracts.Shared;
+using Senswave.Devices.Api.Dashboards.Features.Shared;
 
-namespace Senswave.Devices.Api.Dashboards.Contracts.PatchWidget;
+namespace Senswave.Devices.Api.Dashboards.Features.PatchWidget;
 
 public class PatchWidgetDto
 {
@@ -12,6 +12,6 @@ public class PatchWidgetDto
 
     public string WidgetType { get; set; } = string.Empty;
     public string WidgetConfiguration { get; set; } = "{}";
-    
+
     public PositionDto Position { get; set; }
 }

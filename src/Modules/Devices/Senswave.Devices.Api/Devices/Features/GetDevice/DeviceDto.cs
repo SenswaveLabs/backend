@@ -1,4 +1,4 @@
-﻿namespace Senswave.Devices.Api.Devices.Features.CommonDto;
+﻿namespace Senswave.Devices.Api.Devices.Features.GetDevice;
 
 public record DeviceDto
 {
@@ -6,5 +6,6 @@ public record DeviceDto
     public string Name { get; set; }
     public string Icon { get; set; }
     public Guid? RoomId { get; set; }
-    public OperationDTO? Operation { get; set; }
+
+    public DeviceTileDto Tile { get; set; } = new DeviceTileDto();
 }

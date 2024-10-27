@@ -14,13 +14,13 @@ namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
 
-// #if DEBUG
-//     internal static readonly IDatabase Database = new PostgreSqlFixture();
-//     internal static readonly IMessageBus MessageBus = new RabbitMqFixture();
-// #else
+#if DEBUG
+    internal static readonly IDatabase Database = new PostgreSqlFixture();
+    internal static readonly IMessageBus MessageBus = new RabbitMqFixture();
+#else
     internal static readonly IDatabase Database = new PostgreSqlContainerFixture();
     internal static readonly IMessageBus MessageBus = new RabbitMqContainerFixture();
-// #endif
+#endif
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {

@@ -1,4 +1,4 @@
-namespace Senswave.Devices.Api.Dashboards.Contracts.PostWidget;
+namespace Senswave.Devices.Api.Dashboards.Features.PostWidget;
 
 public class WidgetCreatedDto
 {

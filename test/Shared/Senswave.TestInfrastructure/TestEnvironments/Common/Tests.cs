@@ -228,6 +228,24 @@ internal class Tests
         return postResponse!.Id;
     }
 
+    public static async Task AssingSwitchTile(HttpClient client, Guid deviceId, Guid operationId)
+    {
+        await AuthorizeClientAsUser(client);
+
+        var request = new AssignOperationToDeviceRequest
+        {
+            Type = "Switch",
+            OperationId = operationId.ToString(),
+            Configuration = "{}"
+        };
+
+        // Act
+        var response = await client.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
     public static async Task<Guid> PostDashboard(HttpClient client, Guid deviceId)
     {
         // Arrange

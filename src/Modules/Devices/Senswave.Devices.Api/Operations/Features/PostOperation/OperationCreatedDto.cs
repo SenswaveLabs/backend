@@ -1,4 +1,4 @@
-namespace Senswave.Devices.Api.Operations.Contracts.PostOperation;
+namespace Senswave.Devices.Api.Operations.Features.PostOperation;
 
 public class OperationCreatedDto
 {

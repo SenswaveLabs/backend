@@ -1,7 +1,7 @@
-using Senswave.Devices.Api.Operations.Contracts.Shared;
+using Senswave.Devices.Api.Operations.Features.Shared;
 
-namespace Senswave.Devices.Api.Operations.Contracts.PostOperation;
+namespace Senswave.Devices.Api.Operations.Features.PostOperation;
 
-public class PostOperationDto: OperationDto
+public class PostOperationDto : OperationDto
 {
 }

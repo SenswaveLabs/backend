@@ -1,10 +1,9 @@
 ﻿using Senswave.Abstractions.Contexts;
-using Senswave.Devices.Api.Dashboards.Contracts.GetDashboards;
-using Senswave.Devices.Api.Dashboards.Contracts.PatchDashboard;
-using Senswave.Devices.Api.Dashboards.Contracts.PostDashboard;
-using Senswave.Devices.Api.Dashboards.Contracts.Shared;
 using Senswave.Devices.Api.Dashboards.Extensions;
 using Senswave.Devices.Api.Dashboards.Features.GetDashboards;
+using Senswave.Devices.Api.Dashboards.Features.PatchDashboard;
+using Senswave.Devices.Api.Dashboards.Features.PostDashboard;
+using Senswave.Devices.Api.Dashboards.Features.Shared;
 using Senswave.Devices.Application.Dashboards.Features.DeleteDashboard;
 using Senswave.Devices.Application.Dashboards.Features.GetDashboard;
 using Senswave.Devices.Application.Dashboards.Features.GetDashboards;

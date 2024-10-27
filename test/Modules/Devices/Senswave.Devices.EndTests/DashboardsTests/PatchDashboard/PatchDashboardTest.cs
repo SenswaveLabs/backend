@@ -32,6 +32,8 @@ public class PatchDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     [Fact]
     public async Task UserCanPatchDashboard()
     {
+        // TODO: Fix
+
         // Arrange
         var user = CreateClient();
         await AuthorizeClientAsUser(user);
@@ -54,6 +56,7 @@ public class PatchDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     [Fact]
     public async Task MaliciousUserCanNotPatchDashboard()
     {
+        // Arrange
         var malicious = CreateClient();
         await AuthorizeClientAsAdmin(malicious);
         var home = await PostHome();

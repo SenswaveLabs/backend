@@ -1,8 +1,6 @@
-﻿using Senswave.Devices.Domain.Devices.Entities;
+﻿namespace Senswave.Devices.Application.Devices.Features.GetDevices;
 
-namespace Senswave.Devices.Application.Devices.Features.GetDevices;
-
-public class GetDevicesQuery : IQuery<IList<Device>>
+public class GetDevicesQuery : IQuery<IList<DeviceModel>>
 {
     public Guid UserId { get; set; }
     public Guid HomeId { get; set; }

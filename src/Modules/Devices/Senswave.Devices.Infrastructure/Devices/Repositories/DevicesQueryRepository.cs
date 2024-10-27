@@ -6,48 +6,54 @@ namespace Senswave.Devices.Infrastructure.Devices.Repositories;
 
 internal class DevicesQueryRepository(DevicesContext context) : IDevicesQueryRepository
 {
-    public Task<List<Device>> GetDevicesWithOperations(Guid userId, Guid homeId, int page, int size, CancellationToken cancellation) 
+    public Task<List<Device>> GetDevicesWithOperations(Guid userId, Guid homeId, int page, int size, CancellationToken cancellation)
+#pragma warning disable CS8602 // Wyłuskanie odwołania, które może mieć wartość null.
         => context.Devices
         .Where(x => x.OwnerId == userId)
         .Where(x => x.HomeReferenceId == homeId)
-        .Include(x => x.StateOperation)
-        .ThenInclude(x => x!.OperationValues)
-        .OrderBy(x => x.View.Name)
+        .Include(x => x.Tile)
+        .ThenInclude(x => x!.Operation)
+        .ThenInclude(x => x.OperationValues)
+        .OrderBy(x => x.Name)
         .Skip((page - 1) * size)
         .Take(size)
         .AsNoTracking()
         .ToListAsync(cancellation);
+#pragma warning restore CS8602 // Wyłuskanie odwołania, które może mieć wartość null.
 
-    public Task<Device?> GetDeviceWithOperation(Guid userId, Guid deviceId, CancellationToken cancellationToken) 
+    public Task<Device?> GetDeviceWithOperation(Guid userId, Guid deviceId, CancellationToken cancellationToken)
         => context.Devices
             .Where(d => d.OwnerId == userId && d.Id == deviceId)
-            .Include(d => d.StateOperation)
-            .ThenInclude(s => s!.OperationValues)
+            .Include(d => d.Tile)
+            .ThenInclude(t => t.Operation)
             .AsNoTracking()
             .FirstOrDefaultAsync(cancellationToken);
 
+
     public Task<Device?> GetDeviceByName(Guid userId, Guid homeId, string name, CancellationToken cancellationToken) 
         => context.Devices
-            .FirstOrDefaultAsync(x => x.OwnerId == userId && x.HomeReferenceId == homeId && x.View.Name == name, cancellationToken);
+        .FirstOrDefaultAsync(x => x.OwnerId == userId && x.HomeReferenceId == homeId && x.Name == name, cancellationToken);
 
     public Task<int> CountDevicesForHome(Guid homeId, CancellationToken cancellationToken) 
         => context.Devices
-            .CountAsync(x => x.HomeReferenceId == homeId, cancellationToken);
+        .CountAsync(x => x.HomeReferenceId == homeId, cancellationToken);
 
-    public async Task<Device?> GetDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken)
-    {
-        return await context.Devices
-            .FirstOrDefaultAsync(x => x.OwnerId == userId && x.Id == deviceId, cancellationToken);
-    }
+    public async Task<Device?> GetDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken) 
+        => await context.Devices
+        .FirstOrDefaultAsync(x => x.OwnerId == userId && x.Id == deviceId, cancellationToken);
 
-    public async Task<Device?> GetWholeDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken)
-    {
-        return await context.Devices
-            .Where(x => x.OwnerId == userId && x.Id == deviceId)
-            .Include(x => x.StateOperation)
-            .Include(x => x.Operations)
-            .Include(x => x.Dashboards)
-            .FirstOrDefaultAsync(cancellationToken);
+    public async Task<Device?> GetWholeDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken) 
+        => await context.Devices
+        .Where(x => x.OwnerId == userId && x.Id == deviceId)
+        .Include(x => x.Tile)
+        .ThenInclude(x => x!.Operation)
+        .Include(x => x.Operations)
+        .Include(x => x.Dashboards)
+        .FirstOrDefaultAsync(cancellationToken);
 
-    }
+    public async Task<Device?> GetDeviceWithOperationsAndTile(Guid userId, Guid deviceId, CancellationToken cancellationToken)
+        => await context.Devices
+        .Include(x => x.Tile)
+        .Include(x => x.Operations)
+        .FirstOrDefaultAsync(x => x.OwnerId == userId && x.Id == deviceId, cancellationToken);
 }

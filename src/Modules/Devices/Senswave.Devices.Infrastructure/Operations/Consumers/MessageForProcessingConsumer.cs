@@ -8,9 +8,9 @@ using Senswave.Devices.Domain.Operations.ValueObjects;
 using Senswave.Integration.DataTransfer.MessageOperationProcessed;
 using Senswave.Integration.DataTransfer.MessageReceivedFromDevice;
 
-namespace Senswave.Devices.Application.Operations.Consumers;
+namespace Senswave.Devices.Infrastructure.Operations.Consumers;
 
-public class MessageForProcessingConsumer(IConsumersOperationRepository repository, 
+public class MessageForProcessingConsumer(IConsumersOperationRepository repository,
     IOperationMessageProcessor processor,
     IOperationValueCleanupRepository cleanupRepository,
     IOptions<OperationOptions> options,
@@ -56,7 +56,7 @@ public class MessageForProcessingConsumer(IConsumersOperationRepository reposito
             await messageBus.Publish(value, context.CancellationToken);
         }
 
-        await cleanupRepository.RemoveOperationValues(operations.Select(x => x.Id).ToList(), 
+        await cleanupRepository.RemoveOperationValues(operations.Select(x => x.Id).ToList(),
             _operationOptions.OperationValue.MaximalNumberOfValues,
             context.CancellationToken);
     }

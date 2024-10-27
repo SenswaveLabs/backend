@@ -1,7 +1,7 @@
 using MassTransit;
 using Senswave.Devices.Domain.Devices.Entities;
+using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Repositories;
-using Senswave.Devices.Domain.Devices.ValueObjects;
 using Senswave.Integration.Homes.HomeAccess;
 using Senswave.Integration.Homes.RoomAccess;
 
@@ -10,8 +10,7 @@ namespace Senswave.Devices.Application.Devices.Features.PostDevice;
 public class PostDeviceHandler(IDeviceCommandRepository commandRepository,
     IDevicesQueryRepository queryRepository,
     IRequestClient<HomeAccessRequest> homeAccessClient,
-    IRequestClient<RoomAccessRequest> roomAccessClient)
-    : ICommandHandler<PostDeviceCommand, Device>
+    IRequestClient<RoomAccessRequest> roomAccessClient) : ICommandHandler<PostDeviceCommand, Device>
 {
     public async Task<IResult<Device>> Handle(PostDeviceCommand request, CancellationToken cancellationToken)
     {
@@ -42,10 +41,12 @@ public class PostDeviceHandler(IDeviceCommandRepository commandRepository,
             OwnerId = request.UserId,
             Dashboards = [],
 
-            View = new DeviceView
+            Icon = request.Icon,
+            Name = request.Name,
+
+            Tile = new()
             {
-                Icon = request.Icon,
-                Name = request.Name
+                Type = DeviceTileType.None,
             },
 
             CreatedAtUtc = DateTime.UtcNow,
@@ -73,10 +74,9 @@ public class PostDeviceHandler(IDeviceCommandRepository commandRepository,
         return Result<Device>.Success(device);
     }
 
-    private static HomeAccessRequest PrepareRequest(Guid homeId, Guid ownerId)
-        => new()
-        {
-            HomeId = homeId,
-            UserId = ownerId
-        };
+    private static HomeAccessRequest PrepareRequest(Guid homeId, Guid ownerId) => new()
+    {
+        HomeId = homeId,
+        UserId = ownerId
+    };
 }

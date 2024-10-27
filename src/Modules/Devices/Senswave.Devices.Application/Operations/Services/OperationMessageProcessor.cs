@@ -14,7 +14,7 @@ namespace Senswave.Devices.Application.Operations.Services;
 
 public class OperationMessageProcessor(ILogger<OperationMessageProcessor> logger) : IOperationMessageProcessor
 {
-    private static Error InvalidOperationType = Error.NotFound("OperationTypeNotFound");
+    private static readonly Error InvalidOperationType = Error.NotFound("OperationTypeNotFound");
 
     public IResult<string> ProcessMessage(Operation entity, string payload)
     {

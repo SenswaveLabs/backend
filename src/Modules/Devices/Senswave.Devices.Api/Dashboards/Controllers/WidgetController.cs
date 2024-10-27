@@ -1,8 +1,8 @@
 using Senswave.Abstractions.Contexts;
-using Senswave.Devices.Api.Dashboards.Contracts.GetWidget;
-using Senswave.Devices.Api.Dashboards.Contracts.PatchWidget;
-using Senswave.Devices.Api.Dashboards.Contracts.PostWidget;
 using Senswave.Devices.Api.Dashboards.Extensions;
+using Senswave.Devices.Api.Dashboards.Features.GetWidget;
+using Senswave.Devices.Api.Dashboards.Features.PatchWidget;
+using Senswave.Devices.Api.Dashboards.Features.PostWidget;
 using Senswave.Devices.Application.Dashboards.Features.DeleteWidget;
 using Senswave.Devices.Application.Dashboards.Features.GetWidget;
 using Senswave.Shared.Extensions;

@@ -36,7 +36,6 @@ internal class DashboardsQueryRepository(DevicesContext context) : IDashboardsQu
         return context.Dashboards
             .Include(x => x.Widgets)
             .Include(x => x.Device)
-            .AsNoTracking()
             .FirstOrDefaultAsync(x => x.OwnerId == userId && x.Id == dashboardId, cancellationToken);
     }
 

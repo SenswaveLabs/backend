@@ -3,5 +3,5 @@
 internal class DeviceListDto
 {
     [JsonPropertyName("items")]
-    public IEnumerable<DeviceDto> Items { get; set; } = [];
+    public IEnumerable<DeviceListItemDto> Items { get; set; } = [];
 }

@@ -10,7 +10,6 @@ using System.Text.Json;
 
 namespace Senswave.Devices.Application.Operations.Services;
 
-
 public class OperationValidator(ILogger<OperationValidator> logger) : IOperationValidator
 {
     private static readonly Error InvalidType = Error.Failure("InvalidOperationType");

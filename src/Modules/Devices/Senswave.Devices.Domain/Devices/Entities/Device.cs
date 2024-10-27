@@ -1,6 +1,6 @@
 ﻿using Senswave.Devices.Domain.Dashboards.Entities;
-using Senswave.Devices.Domain.Devices.ValueObjects;
 using Senswave.Devices.Domain.Operations.Entities;
+using Senswave.Shared.Consts;
 using System.ComponentModel.DataAnnotations;
 
 namespace Senswave.Devices.Domain.Devices.Entities;
@@ -11,10 +11,16 @@ public class Device : AuditableEntity
     public Guid HomeReferenceId { get; set; }
     public Guid? RoomReferenceId { get; set; }
 
-    public Operation? StateOperation { get; set; }
+    [MaxLength(EntitiesConst.Icons.NameLength)]
+    public string Icon { get; set; } = string.Empty;
 
     [Required]
-    public DeviceView View { get; set; } = new();
+    [MinLength(EntitiesConst.Names.MinLength)]
+    [MaxLength(EntitiesConst.Names.MaxLength)]
+    public string Name { get; set; } = string.Empty;
+
+    [Required]
+    public DeviceTile Tile { get; set; } = new();
 
     public IList<Dashboard> Dashboards { get; set; } = [];
     public IList<Operation> Operations { get; set; } = [];

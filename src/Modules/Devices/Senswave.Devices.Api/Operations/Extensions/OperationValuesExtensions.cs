@@ -1,4 +1,4 @@
-﻿using Senswave.Devices.Api.Operations.Contracts.OperationAction;
+﻿using Senswave.Devices.Api.Operations.Features.PutOperationValue;
 using Senswave.Devices.Application.Operations.Features.PutOperationValue;
 
 namespace Senswave.Devices.Api.Operations.Extensions;

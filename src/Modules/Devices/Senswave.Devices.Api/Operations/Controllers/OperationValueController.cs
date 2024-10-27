@@ -1,6 +1,6 @@
 ﻿using Senswave.Abstractions.Contexts;
-using Senswave.Devices.Api.Operations.Contracts.OperationAction;
 using Senswave.Devices.Api.Operations.Extensions;
+using Senswave.Devices.Api.Operations.Features.PutOperationValue;
 using Senswave.Shared.Extensions;
 
 namespace Senswave.Devices.Api.Operations.Controllers;

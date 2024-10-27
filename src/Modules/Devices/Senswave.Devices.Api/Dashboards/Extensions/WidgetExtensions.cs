@@ -1,7 +1,7 @@
-using Senswave.Devices.Api.Dashboards.Contracts.GetWidget;
-using Senswave.Devices.Api.Dashboards.Contracts.PatchWidget;
-using Senswave.Devices.Api.Dashboards.Contracts.PostWidget;
-using Senswave.Devices.Api.Dashboards.Contracts.Shared;
+using Senswave.Devices.Api.Dashboards.Features.GetWidget;
+using Senswave.Devices.Api.Dashboards.Features.PatchWidget;
+using Senswave.Devices.Api.Dashboards.Features.PostWidget;
+using Senswave.Devices.Api.Dashboards.Features.Shared;
 using Senswave.Devices.Application.Dashboards.Features.PatchWidget;
 using Senswave.Devices.Application.Dashboards.Features.PostWidget;
 using Senswave.Devices.Domain.Dashboards.Entities;

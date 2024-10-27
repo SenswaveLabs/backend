@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Repositories;
 
@@ -13,8 +14,10 @@ public class DevicesCommandRepository(DevicesContext context): IDeviceCommandRep
         return addedDevice.Entity;
     }
 
-    public async Task UploadChanges(CancellationToken cancellationToken)
+    public async Task UpdateDevice(Device device, CancellationToken cancellationToken)
     {
+        context.Update(device);
+        context.Update(device.Tile);
         await context.SaveChangesAsync(cancellationToken);
     }
 

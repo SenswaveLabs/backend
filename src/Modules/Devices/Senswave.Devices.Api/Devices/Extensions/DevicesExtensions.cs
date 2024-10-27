@@ -1,63 +1,61 @@
-﻿using Senswave.Devices.Api.Devices.Contracts.GetDevices;
-using Senswave.Devices.Api.Devices.Contracts.PatchDevice;
-using Senswave.Devices.Api.Devices.Contracts.PostDevice;
-using Senswave.Devices.Api.Devices.Features.CommonDto;
+﻿using Senswave.Devices.Api.Devices.Features.GetDevice;
+using Senswave.Devices.Api.Devices.Features.GetDevices;
+using Senswave.Devices.Api.Devices.Features.PatchDevice;
+using Senswave.Devices.Api.Devices.Features.PostDevice;
+using Senswave.Devices.Application.Devices.Features.GetDevices;
 using Senswave.Devices.Application.Devices.Features.PatchDevice;
 using Senswave.Devices.Application.Devices.Features.PostDevice;
 using Senswave.Devices.Domain.Devices.Entities;
-
+using Senswave.Devices.Domain.Devices.Extensions;
 
 namespace Senswave.Devices.Api.Devices.Extensions;
 
 internal static class DevicesExtensions
 {
-    public static DeviceDto ToDto(this Device device)
+    public static DeviceDto ToDto(this Device device) => new()
     {
-        var lastOperationValue = device?.StateOperation?.OperationValues
-            .OrderBy(x => x.ProcessedAtUtc)
-            .LastOrDefault();
-
-        var operationDto = lastOperationValue != null ? new OperationDTO
+        Id = device!.Id,
+        Icon = device.Icon,
+        Name = device.Name,
+        Tile = new DeviceTileDto
         {
-            Id = device!.StateOperation!.Id,
-            Type = nameof(device.StateOperation.OperationType),
-            Value = lastOperationValue.Value,
-            ProcessedAtUtc = lastOperationValue.ProcessedAtUtc,
-        } : null;
+            Configuration = device.Tile.Configuration,
+            Type = device.Tile.Type.FromDeviceTileType(),
+            OperationId = device.Tile.OperationId.ToString() ?? string.Empty,
+        },
+        RoomId = device.RoomReferenceId
+    };
 
-        return new DeviceDto
-        {
-            Id = device!.Id,
-            Icon = device.View.Icon,
-            Name = device.View.Name,
-            Operation = operationDto,
-            RoomId = device.RoomReferenceId
-        };
-    }
-
-    public static PostDeviceCommand ToCommand(this PostDeviceDto postDeviceDto, Guid userId)
+    public static DeviceListItemDto ToDto(this DeviceModel device) => new()
     {
-        return new PostDeviceCommand
-        {
-            HomeId = postDeviceDto.HomeId,
-            RoomId = postDeviceDto.RoomId,
-            Icon = postDeviceDto.Icon,
-            Name = postDeviceDto.Name,
-            UserId = userId,
-        };
-    }
+        Id = device.Device.Id,
+        Icon = device.Device.Icon,
+        Name = device.Device.Name,
+        RoomId = device.Device.RoomReferenceId,
+        Type = device.Device.Tile.Type.FromDeviceTileType(),
+        Data = device.Data,
+    };
 
-    public static PatchDeviceCommand ToCommand(this PatchDeviceDto dto, Guid userId, Guid deviceID)
+    public static PostDeviceCommand ToCommand(this PostDeviceDto dto, Guid userId)  => new()
     {
-        return new PatchDeviceCommand
-        {
-            DeviceId = deviceID,
-            OwnerId = userId,
-            HomeId = dto.HomeId,
-            RoomId = dto.RoomId,
+        HomeId = dto.HomeId,
+        RoomId = dto.RoomId,
+        Icon = dto.Icon,
+        Name = dto.Name,
+        UserId = userId,
+    };
 
-            Icon = dto.Icon,
-            Name = dto.Name
-        };
-    }
+    public static PatchDeviceCommand ToCommand(this PatchDeviceDto dto, Guid userId, Guid deviceID) => new()
+    {
+        DeviceId = deviceID,
+        OwnerId = userId,
+        RoomId = dto.RoomId,
+
+        Icon = dto.Icon,
+        Name = dto.Name,
+
+        OperationId = dto.OperationId,
+        Type = dto.Type.ToDeviceTileType(),
+        Configuration = dto.Configuration,
+    };
 }

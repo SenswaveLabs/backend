@@ -1,4 +1,4 @@
-﻿namespace Senswave.Devices.Api.Operations.Contracts.OperationAction;
+﻿namespace Senswave.Devices.Api.Operations.Features.PutOperationValue;
 
 public class PutOperationValueDto
 {

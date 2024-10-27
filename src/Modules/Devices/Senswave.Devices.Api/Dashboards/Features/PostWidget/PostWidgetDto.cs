@@ -1,7 +1,7 @@
-using Senswave.Devices.Api.Dashboards.Contracts.Shared;
+using Senswave.Devices.Api.Dashboards.Features.Shared;
 using Senswave.Devices.Domain.Dashboards.ValueObjects;
 
-namespace Senswave.Devices.Api.Dashboards.Contracts.PostWidget;
+namespace Senswave.Devices.Api.Dashboards.Features.PostWidget;
 
 public class PostWidgetDto
 {
@@ -13,7 +13,7 @@ public class PostWidgetDto
 
     public string WidgetType { get; set; } = string.Empty;
     public string WidgetConfiguration { get; set; } = "{}";
-    
+
     public PositionDto Position { get; set; }
 
 }

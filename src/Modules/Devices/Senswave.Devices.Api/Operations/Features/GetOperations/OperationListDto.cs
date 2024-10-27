@@ -1,4 +1,4 @@
-﻿namespace Senswave.Devices.Api.Operations.Contracts.GetOperations;
+﻿namespace Senswave.Devices.Api.Operations.Features.GetOperations;
 
 public class OperationListDto
 {

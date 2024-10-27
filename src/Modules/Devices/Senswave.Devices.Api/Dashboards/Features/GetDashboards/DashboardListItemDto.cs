@@ -1,4 +1,4 @@
-﻿namespace Senswave.Devices.Api.Dashboards.Contracts.GetDashboards;
+﻿namespace Senswave.Devices.Api.Dashboards.Features.GetDashboards;
 
 public class DashboardListItemDto
 {

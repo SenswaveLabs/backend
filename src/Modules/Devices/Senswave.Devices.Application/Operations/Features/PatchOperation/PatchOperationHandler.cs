@@ -97,14 +97,16 @@ public class PatchOperationHandler(IOperationQueryRepository queryRepository,
         return Result<Guid>.Success(operation.Id);
     } 
 
-    private void OperationParamsToChange(Operation operation, PatchOperationCommand command)
+    private static void OperationParamsToChange(Operation operation, PatchOperationCommand command)
     {
         if (!string.IsNullOrEmpty(command.Name))
             operation.Name = command.Name;
 
         // TODO: IsJsonMatch should be somethin like bool?
+#pragma warning disable CS0472 // Wynik wyra¿enia jest zawsze taki sam, poniewa¿ wartoœæ tego typu nigdy nie jest równa wartoœci „null”
         if (command.IsJsonMatch != null)
             operation.IsJsonMatch = (bool) command.IsJsonMatch;
+#pragma warning restore CS0472 // Wynik wyra¿enia jest zawsze taki sam, poniewa¿ wartoœæ tego typu nigdy nie jest równa wartoœci „null”
 
         if (command.Type != OperationType.Empty)
             operation.OperationType = command.Type;

@@ -1,4 +1,4 @@
-namespace Senswave.Devices.Api.Dashboards.Contracts.PostDashboard;
+namespace Senswave.Devices.Api.Dashboards.Features.PostDashboard;
 
 public class PostDashboardDto
 {
@@ -7,6 +7,6 @@ public class PostDashboardDto
     public string Name { get; set; } = string.Empty;
 
     public string Icon { get; set; } = string.Empty;
-    
+
     public int Columns { get; set; }
 }

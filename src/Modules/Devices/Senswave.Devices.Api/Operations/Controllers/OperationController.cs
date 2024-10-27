@@ -1,13 +1,13 @@
 using Senswave.Abstractions.Contexts;
-using Senswave.Devices.Api.Operations.Contracts.GetOperation;
-using Senswave.Devices.Api.Operations.Contracts.GetOperations;
-using Senswave.Devices.Api.Operations.Contracts.PostOperation;
-using Senswave.Devices.Api.Operations.Contracts.PatchOperation;
 using Senswave.Devices.Api.Operations.Extensions;
 using Senswave.Devices.Application.Operations.Features.DeleteOperation;
 using Senswave.Devices.Application.Operations.Features.GetOperation;
 using Senswave.Devices.Application.Operations.Features.GetOperations;
 using Senswave.Shared.Extensions;
+using Senswave.Devices.Api.Operations.Features.GetOperation;
+using Senswave.Devices.Api.Operations.Features.GetOperations;
+using Senswave.Devices.Api.Operations.Features.PostOperation;
+using Senswave.Devices.Api.Operations.Features.PatchOperation;
 
 namespace Senswave.Devices.Api.Operations.Controllers;
 

@@ -1,72 +1,90 @@
 using MassTransit;
 using Senswave.Devices.Domain.Devices.Entities;
+using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Repositories;
+using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Integration.Homes.HomeAccess;
 using Senswave.Integration.Homes.RoomAccess;
 
 namespace Senswave.Devices.Application.Devices.Features.PatchDevice;
 
 public class PatchDeviceHandler(IRequestClient<HomeAccessRequest> homeAccessClient,
-                                IDevicesQueryRepository queryRepository,
                                 IRequestClient<RoomAccessRequest> roomAccessClient,
-                                IDeviceCommandRepository commandRepository)
-    : ICommandHandler<PatchDeviceCommand>
+                                IDevicesQueryRepository queryRepository,
+                                IDeviceCommandRepository commandRepository,
+                                IDeviceTileValidator deviceTileValidator) : ICommandHandler<PatchDeviceCommand>
 {
     public async Task<IResult> Handle(PatchDeviceCommand request, CancellationToken cancellationToken)
     {
         // Check if the device exists in the database
-        var device = await queryRepository.GetDevice(request.OwnerId, request.DeviceId, cancellationToken);
+        var device = await queryRepository.GetDeviceWithOperationsAndTile(request.OwnerId, request.DeviceId, cancellationToken);
 
         if (device == null)
-        {
             return Result.Failure([PatchDeviceErrors.DeviceNotFound]);
-        }
 
         // Check if the user has access to home
         var isOwner = await homeAccessClient
-            .GetResponse<HomeAccessResponse>(PrepareRequest(request.HomeId, request.OwnerId), cancellationToken);
+            .GetResponse<HomeAccessResponse>(PrepareRequest(device.HomeReferenceId, request.OwnerId), cancellationToken);
 
         if (isOwner.Message.IsFailure)
-        {
             return Result.Failure([PatchDeviceErrors.HomeNotFound]);
-        }
 
         if (!isOwner.Message.HasBroker)
-        {
             return Result.Failure([PatchDeviceErrors.BrokerNotAssigned]);
-        }
-
-        device.HomeReferenceId = request.HomeId;
 
         if (!await NameToChange(device, request, cancellationToken))
             return Result.Failure([PatchDeviceErrors.NameAlreadyUsed]);
 
-
         IconToChange(device, request.Icon);
-
 
         if (!await RoomToChange(device, request, cancellationToken))
         {
             return Result.Failure([PatchDeviceErrors.RoomNotFound]);
         }
 
+        if (request.Type != device.Tile.Type && request.Type != DeviceTileType.Empty)
+        {
+            var validationResult = await deviceTileValidator.Validate(request.Type, request.Configuration);
 
-        // Save all Changes
-        await commandRepository.UploadChanges(cancellationToken);
+            //TODO: Error hadnling after reming IReuslt and IError
+            if (validationResult.IsFailure)
+                return Result.Failure([]);
+
+            if (request.Type == DeviceTileType.None)
+            {
+                device.Tile.Operation = null;
+                device.Tile.OperationId = null;
+                device.Tile.Type = DeviceTileType.None;
+                device.Tile.Configuration = validationResult.Data;
+            }
+            else if (request.Type == DeviceTileType.Switch)
+            {
+                var operation = device.Operations.FirstOrDefault(x => x.Id == request.OperationId);
+
+                if (operation == null)
+                    return Result.Failure([PatchDeviceErrors.OperationNotFound]);
+
+                if (operation.OperationType != Domain.Enums.OperationType.BooleanValue)
+                    return Result.Failure([PatchDeviceErrors.InvalidOperationType]);
+
+                device.Tile.Operation = operation;
+                device.Tile.OperationId = request.OperationId;
+                device.Tile.Type = request.Type;
+                device.Tile.Configuration = validationResult.Data;
+            }
+        }
+
+        await commandRepository.UpdateDevice(device, cancellationToken);
         return Result.Success();
     }
 
-
     private async Task<bool> RoomToChange(Device device, PatchDeviceCommand request, CancellationToken cancellationToken)
     {
-        if (device.HomeReferenceId == request.RoomId)
-            return true;
-
         if (request.RoomId == null || request.RoomId == Guid.Empty)
             return true;
 
         var hasRoomAccess = await roomAccessClient
-            .GetResponse<RoomAccessResponse>(PrepareRequest(request.HomeId,
+            .GetResponse<RoomAccessResponse>(PrepareRequest(device.HomeReferenceId,
                 (Guid)request.RoomId!, request.OwnerId), cancellationToken);
 
         if (hasRoomAccess.Message.IsSuccess)
@@ -80,27 +98,27 @@ public class PatchDeviceHandler(IRequestClient<HomeAccessRequest> homeAccessClie
 
     private async Task<bool> NameToChange(Device device, PatchDeviceCommand request, CancellationToken cancellationToken)
     {
-        if (device.View.Name == request.Name)
+        if (device.Name == request.Name)
             return true;
 
         if (string.IsNullOrEmpty(request.Name))
             return true;
 
         var deviceWithTheSameName = await queryRepository
-            .GetDeviceByName(request.OwnerId, request.HomeId, request.Name, cancellationToken);
+            .GetDeviceByName(request.OwnerId, device.HomeReferenceId, request.Name, cancellationToken);
 
         if (deviceWithTheSameName != null)
             return false;
 
-        device.View.Name = request.Name;
+        device.Name = request.Name;
         return true;
 
     }
 
     private static void IconToChange(Device device, string icon)
     {
-        if (device.View.Icon != icon && !string.IsNullOrEmpty(icon))
-            device.View.Icon = icon;
+        if (device.Icon != icon && !string.IsNullOrEmpty(icon))
+            device.Icon = icon;
     }
 
     private static HomeAccessRequest PrepareRequest(Guid homeId, Guid userId) => new()

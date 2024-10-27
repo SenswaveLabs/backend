@@ -1,4 +1,4 @@
-namespace Senswave.Devices.Api.Operations.Contracts.GetOperations;
+namespace Senswave.Devices.Api.Operations.Features.GetOperations;
 
 public class GetOperationDto
 {
@@ -6,5 +6,5 @@ public class GetOperationDto
 
     public string Name { get; set; } = string.Empty;
 
-    public string OperationType {  get; set; } = string.Empty;
+    public string OperationType { get; set; } = string.Empty;
 }

@@ -1,14 +1,11 @@
-﻿using Senswave.Devices.Api.Dashboards.Contracts.GetDashboards;
-using Senswave.Devices.Api.Dashboards.Contracts.GetWidget;
-using Senswave.Devices.Api.Dashboards.Contracts.PatchDashboard;
-using Senswave.Devices.Api.Dashboards.Contracts.PostDashboard;
-using Senswave.Devices.Api.Dashboards.Contracts.PostWidget;
-using Senswave.Devices.Api.Dashboards.Contracts.Shared;
+﻿using Senswave.Devices.Api.Dashboards.Features.GetDashboards;
+using Senswave.Devices.Api.Dashboards.Features.PatchDashboard;
+using Senswave.Devices.Api.Dashboards.Features.PostDashboard;
+using Senswave.Devices.Api.Dashboards.Features.Shared;
 using Senswave.Devices.Application.Dashboards.Features.PatchDashboard;
 using Senswave.Devices.Application.Dashboards.Features.PostDashboard;
-using Senswave.Devices.Application.Dashboards.Features.PostWidget;
 using Senswave.Devices.Domain.Dashboards.Entities;
-using Senswave.Devices.Domain.Dashboards.ValueObjects;
+
 namespace Senswave.Devices.Api.Dashboards.Extensions;
 
 internal static class DashboardExtensions

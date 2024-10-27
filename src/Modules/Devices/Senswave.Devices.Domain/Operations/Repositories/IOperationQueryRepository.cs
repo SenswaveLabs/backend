@@ -8,5 +8,4 @@ public interface IOperationQueryRepository
     Task<List<Operation>> GetOperations(Guid userId, Guid deviceId, int page, int size, CancellationToken cancellationToken);
     Task<Operation?> GetOperationWithDevice(Guid userId, Guid operationId, CancellationToken cancellationToken);
     Task<Operation?> GetOperationWithDeviceTracked(Guid userId, Guid operationId, CancellationToken cancellationToken);
-
 }

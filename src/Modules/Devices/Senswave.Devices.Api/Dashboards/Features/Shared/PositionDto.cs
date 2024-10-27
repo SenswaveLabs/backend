@@ -1,4 +1,4 @@
-namespace Senswave.Devices.Api.Dashboards.Contracts.Shared;
+namespace Senswave.Devices.Api.Dashboards.Features.Shared;
 
 public class PositionDto
 {

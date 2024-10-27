@@ -1,4 +1,9 @@
-using Senswave.Homes.Domain.Homes.Entities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Senswave.Devices.Domain.Devices.Enums;
+using Senswave.Devices.Domain.Devices.Extensions;
+using Senswave.Devices.Domain.Operations.ValueObjects;
+using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 
 namespace Senswave.Devices.EndTests.DevicesTests.GetDevice;
@@ -33,24 +38,18 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
-        var room = await PostRoom(home);
-        var deviceId = await PostDevice(home, room);
+        var deviceId = await PostDevice(home);
         
         await AuthorizeClientAsUser(admin);
         
         // Act
         var response = await admin.GetAsync($"{_baseDevicesPath}/{deviceId}");
-        
-        // Assert
         var data = await response.Content.ReadAsStringAsync();
-        
-        Assert.NotNull(data);
-        
-        GetDeviceResponse deviceResponse = JsonSerializer.Deserialize<GetDeviceResponse>(data)!;
-        
+        var deviceResponse = JsonSerializer.Deserialize<GetDeviceResponse>(data)!;
+
+        // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(deviceId, deviceResponse.Id);
-        Assert.Equal(room, deviceResponse.RoomId);
     }
 
     [Fact]
@@ -69,5 +68,34 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task UserCanGetDeviceWithSwitchTile()
+    {
+        // Arrange
+        var admin = CreateClient();
+
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        var room = await PostRoom(home);
+        var deviceId = await PostDevice(home, room);
+        var operationId = await PostBooleanOperation(deviceId);
+        await AssingSwitchTile(deviceId, operationId);
+        await AuthorizeClientAsUser(admin);
+
+        // Act
+        var response = await admin.GetAsync($"{_baseDevicesPath}/{deviceId}");
+        var data = await response.Content.ReadAsStringAsync();
+        var deviceResponse = JsonSerializer.Deserialize<GetDeviceResponse>(data)!;
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(data);
+        Assert.Equal(deviceId, deviceResponse.Id);
+        Assert.Equal(room, deviceResponse.RoomId);
+        Assert.Equal(operationId.ToString(), deviceResponse.Tile.OperationId);
+        Assert.Equal(DeviceTileType.Switch, deviceResponse.Tile.Type.ToDeviceTileType());
     }
 }

@@ -1,9 +1,9 @@
 ﻿using Senswave.Abstractions.Contexts;
-using Senswave.Devices.Api.Devices.Contracts.GetDevices;
-using Senswave.Devices.Api.Devices.Contracts.PatchDevice;
-using Senswave.Devices.Api.Devices.Contracts.PostDevice;
 using Senswave.Devices.Api.Devices.Extensions;
-using Senswave.Devices.Api.Devices.Features.CommonDto;
+using Senswave.Devices.Api.Devices.Features.GetDevice;
+using Senswave.Devices.Api.Devices.Features.GetDevices;
+using Senswave.Devices.Api.Devices.Features.PatchDevice;
+using Senswave.Devices.Api.Devices.Features.PostDevice;
 using Senswave.Devices.Application.Devices.Features.DeleteDevice;
 using Senswave.Devices.Application.Devices.Features.GetDevice;
 using Senswave.Devices.Application.Devices.Features.GetDevices;

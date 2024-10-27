@@ -1,7 +1,7 @@
-using Senswave.Devices.Api.Operations.Contracts.Shared;
+using Senswave.Devices.Api.Operations.Features.Shared;
 
-namespace Senswave.Devices.Api.Operations.Contracts.PatchOperation;
+namespace Senswave.Devices.Api.Operations.Features.PatchOperation;
 
-public class PatchOperationDto: OperationDto
+public class PatchOperationDto : OperationDto
 {
 }

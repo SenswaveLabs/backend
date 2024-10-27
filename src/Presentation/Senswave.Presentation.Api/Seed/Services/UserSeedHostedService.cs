@@ -14,7 +14,6 @@ using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Models.RadioButton;
 using Senswave.Devices.Domain.Dashboards.ValueObjects;
 using Senswave.Devices.Domain.Devices.Entities;
-using Senswave.Devices.Domain.Devices.ValueObjects;
 using Senswave.Devices.Domain.Enums;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Infrastructure;
@@ -266,11 +265,8 @@ public class UserSeedHostedService : BackgroundService, IDisposable
             OwnerId = user,
             HomeReferenceId = home,
             RoomReferenceId = roomId ?? null,
-            View = new DeviceView
-            {
-                Name = name,
-                Icon = "bulb-outline"
-            },
+            Name = name,
+            Icon = "bulb-outline",
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
         };
