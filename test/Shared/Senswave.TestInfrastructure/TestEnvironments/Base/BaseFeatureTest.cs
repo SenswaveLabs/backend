@@ -1,5 +1,4 @@
-﻿using System.Security.Cryptography.X509Certificates;
-using Microsoft.AspNetCore.Mvc.Testing;
+﻿using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Api;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
@@ -17,6 +16,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected readonly string _baseClientsPath = Paths.ClientsPath;
     protected readonly string _baseBrokersPath = Paths.BrokersPath;
     protected readonly string _baseHomesPath = Paths.HomesPath;
+    protected static string BaseRoomsPath(Guid homeId) => Paths.RoomsPath(homeId);
     protected readonly string _baseDevicesPath = Paths.DevicesPath;
     protected readonly string _baseOperationsPath = Paths.OperationsPath;
     protected readonly string _baseDashboardsPath = Paths.DashboardsPath;
@@ -28,9 +28,17 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     #region Privileges
 
+    public static IEnumerable<object[]> HomePriviliges => new List<object[]>
+    {
+        new object[] { "Manage" },
+        new object[] { "Get" }
+    };
+
     protected readonly string _managePrivilege = "Manage";
     protected readonly string _getPrivilege = "Get";
+
     #endregion
+
     protected WebApplicationFactory<Program> Factory => factory;
 
     protected IServiceProvider Services => Factory.Server.Services;

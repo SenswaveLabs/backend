@@ -19,6 +19,7 @@ using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Infrastructure;
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.ValueObjects;
+using Senswave.Homes.Domain.Rooms.Entities;
 using Senswave.Homes.Infrastructure;
 using Senswave.Users.Domain.Entity;
 using System.Text.Json;

@@ -13,6 +13,7 @@ using Senswave.Homes.Application.Homes.Features.PutHomeLocation;
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.Entities.Sharing;
 using Senswave.Homes.Domain.Homes.ValueObjects;
+using Senswave.Homes.Domain.Rooms.Entities;
 
 namespace Senswave.Homes.Api.Homes.Extensions;
 

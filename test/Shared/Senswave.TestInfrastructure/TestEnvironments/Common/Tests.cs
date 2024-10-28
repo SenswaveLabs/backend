@@ -147,7 +147,7 @@ internal class Tests
         // Arrange
         var request = new PostRoomRequest
         {
-            Name = "Testowy pokój",
+            Name = "Testowy pokój" + Guid.NewGuid().ToString(),
         }.Serialize();
 
         // Act

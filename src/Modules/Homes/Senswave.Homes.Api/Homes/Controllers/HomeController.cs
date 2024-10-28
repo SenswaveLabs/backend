@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Http.HttpResults;
 using Senswave.Homes.Api.Homes.Extensions;
 using Senswave.Homes.Api.Homes.Features.AcceptHomeSharingInvitation;
 using Senswave.Homes.Api.Homes.Features.DeleteHome;
@@ -16,7 +15,6 @@ using Senswave.Homes.Application.Homes.Features.DeleteHomeSharing;
 using Senswave.Homes.Application.Homes.Features.GetHome;
 using Senswave.Homes.Application.Homes.Features.GetHomes;
 using Senswave.Homes.Application.Homes.Features.GetHomeSharing;
-using Senswave.Shared.Resulting;
 
 namespace Senswave.Homes.Api.Homes.Controllers;
 
