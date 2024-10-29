@@ -14,6 +14,7 @@ using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Models.RadioButton;
 using Senswave.Devices.Domain.Dashboards.ValueObjects;
 using Senswave.Devices.Domain.Devices.Entities;
+using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Enums;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Infrastructure;
@@ -94,18 +95,11 @@ public class UserSeedHostedService : BackgroundService, IDisposable
         var ed1 = await CreateDevice(user.Id, home.Id, "Empty Device 1", livingRoom.Id);
         await CreateDashboard(user.Id, ed1);
 
-        await CreateDevice(user.Id, home.Id, "Empty Device 2", livingRoom.Id);
-
-        var ed3 = await CreateDevice(user.Id, home.Id, "Empty Device 3");
-        await CreateDashboard(user.Id, ed3);
-
-        var ed4 = await CreateDevice(user.Id, home.Id, "Empty Device 4", kitchen.Id);
-        await CreateDashboard(user.Id, ed4);
-
-        await CreateDevice(user.Id, home.Id, "Empty Device 5", kitchen.Id);
+        await CreateDevice(user.Id, home.Id, "Empty Device 2", kitchen.Id);
 
         await CreatePicoLamp(broker, user.Id, home.Id, testsRoom.Id);
         await CreatePlantMonitor(broker, user.Id, home.Id, testsRoom.Id);
+        await CreatePicoController(broker, user.Id, home.Id);
 
         await StartBroker(user.Id);
     }
@@ -309,6 +303,13 @@ public class UserSeedHostedService : BackgroundService, IDisposable
     }
     protected async Task<Subscribtion> CreateSubscribtion(Broker broker, string topic)
     {
+        var exists = await _dataSourceContext
+            .Subscribtions
+            .FirstOrDefaultAsync(x => x.Topic == topic && x.Broker.Id == broker.Id);
+
+        if (exists is not null)
+            return exists;
+
         var subscribtion = new Subscribtion
         {
             Broker = broker,
@@ -797,6 +798,198 @@ public class UserSeedHostedService : BackgroundService, IDisposable
         };
 
         await _deviceContext.Widgets.AddRangeAsync(widgets);
+        await _deviceContext.SaveChangesAsync();
+    }
+
+    #endregion
+
+    #region Pico Controller
+
+    protected async Task CreatePicoController(Broker broker, Guid user, Guid home)
+    {
+        var device = await CreateDevice(user, home, "Pico Controller");
+        var dashboard = await CreateDashboard(user, device);
+
+        await AddPicoControllerStateOperation(broker, device);
+        await AddPicoControllerBrightness(broker, dashboard, device);
+        await AddPicoControllerModes(broker, dashboard, device);
+    }
+
+    private async Task AddPicoControllerModes(Broker broker, Dashboard dashboard, Device device)
+    {
+        var operation = await CreateOperationWithSubscribtion(
+            "Tryby działania",
+            dashboard.Device,
+            broker,
+            "controller",
+            "{\"jsonFieldName\": [\"mode\"], \"isJson\": true}",
+            OperationType.IntegerValue);
+
+        var radioButtonOptions = new RadioButtonWidget
+        {
+            Options =
+            [
+                new RadioButtonOption()
+                {
+                    Icon = "bulb-outline",
+                    OptionName = "White",
+                    Value = "0",
+                },
+                new RadioButtonOption()
+                {
+                    Icon = "bulb-outline",
+                    OptionName = "Color",
+                    Value = "1",
+                },
+                new RadioButtonOption()
+                {
+                    Icon = "bulb-outline",
+                    OptionName = "RGB",
+                    Value = "2",
+                },
+                new RadioButtonOption()
+                {
+                    Icon = "bulb-outline",
+                    OptionName = "Party",
+                    Value = "3",
+                }
+            ]
+        };
+
+        var switchStateWidget = new Widget
+        {
+            Dashboard = dashboard,
+
+            Type = WidgetType.RadioButton,
+            Position = new WidgetPosition
+            {
+                X = 0,
+                Y = 1,
+                Width = 5,
+                Height = 2,
+            },
+            Layout = new WidgetLayout
+            {
+                Icon = "american-football-outline",
+                Name = "Mode",
+            },
+            Operation = operation,
+            WidgetEnabled = true,
+            WidgetConfiguration = JsonSerializer.Serialize(radioButtonOptions),
+
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+        };
+
+        await _deviceContext.Widgets.AddAsync(switchStateWidget);
+        await _deviceContext.SaveChangesAsync();
+    }
+
+    private async Task AddPicoControllerBrightness(Broker broker, Dashboard dashboard, Device device)
+    {
+        var operation = await CreateOperationWithSubscribtion(
+            "Jasność",
+            dashboard.Device,
+            broker,
+           "controller",
+           "{\"jsonFieldName\": [\"brightness\"], \"isJson\": true}",
+           OperationType.NumberValue);
+
+        var widgets = new List<Widget>()
+        {
+            new()
+            {
+               Dashboard = dashboard,
+
+                Type = WidgetType.Button,
+                Position = new WidgetPosition
+                {
+                    X = 0,
+                    Y = 4,
+                    Width = 1,
+                    Height = 1,
+                },
+                Layout = new WidgetLayout
+                {
+                    Icon = "bulb-outline",
+                    Name = "Low Bright",
+                },
+                Operation = operation,
+                WidgetEnabled = true,
+                WidgetConfiguration = "{\"buttonPayload\": \"0.1\"}",
+
+                CreatedAtUtc = DateTime.UtcNow,
+                UpdatedAtUtc = DateTime.UtcNow,
+            },
+            new()
+            {
+               Dashboard = dashboard,
+
+                Type = WidgetType.Button,
+                Position = new WidgetPosition
+                {
+                    X = 2,
+                    Y = 4,
+                    Width = 1,
+                    Height = 1,
+                },
+                Layout = new WidgetLayout
+                {
+                    Icon = "bulb-outline",
+                    Name = "Medium Bright",
+                },
+                Operation = operation,
+                WidgetEnabled = true,
+                WidgetConfiguration = "{\"buttonPayload\": \"0.5\"}",
+
+                CreatedAtUtc = DateTime.UtcNow,
+                UpdatedAtUtc = DateTime.UtcNow,
+            },
+            new()
+            {
+               Dashboard = dashboard,
+
+                Type = WidgetType.Button,
+                Position = new WidgetPosition
+                {
+                    X = 3,
+                    Y = 4,
+                    Width = 1,
+                    Height = 1,
+                },
+                Layout = new WidgetLayout
+                {
+                    Icon = "bulb-outline",
+                    Name = "Big Bright",
+                },
+                Operation = operation,
+                WidgetEnabled = true,
+                WidgetConfiguration = "{\"buttonPayload\": \"1\"}",
+
+                CreatedAtUtc = DateTime.UtcNow,
+                UpdatedAtUtc = DateTime.UtcNow,
+            }
+        };
+
+        await _deviceContext.Widgets.AddRangeAsync(widgets);
+        await _deviceContext.SaveChangesAsync();
+    }
+
+    private async Task AddPicoControllerStateOperation(Broker broker, Device device)
+    {
+        var operation = await CreateOperationWithSubscribtion(
+                   "Włącznik",
+                  device,
+                  broker,
+                  "controller",
+                  "{\"jsonFieldName\": [\"working\"], \"isJson\": true}",
+                  OperationType.BooleanValue);
+
+        device.Tile.OperationId = operation.Id;
+        device.Tile.Operation = operation;
+        device.Tile.Type = DeviceTileType.Switch;
+
+        _deviceContext.Update(device);
         await _deviceContext.SaveChangesAsync();
     }
 

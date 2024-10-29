@@ -15,6 +15,7 @@ public static class BrokerExtensions
     {
         Id = broker.Id,
         Name = broker.Name,
+        Server = $"{broker.BrokerInfo.Url}:{broker.BrokerInfo.Port}",
         Description = broker.Description,
         CreatedAt = broker.CreatedAtUtc,
         UpdatedAt = broker.UpdatedAtUtc
@@ -33,22 +34,17 @@ public static class BrokerExtensions
         UpdatedAt = broker.UpdatedAtUtc
     };
 
-    public static PostBrokerCommand ToCommand(this PostBrokerDto dto, Guid userId)
+    public static PostBrokerCommand ToCommand(this PostBrokerDto dto, Guid userId) => new()
     {
-        var version = dto.ProtocolVersion.ToProtocol();
-
-        return new()
-        {
-            UserId = userId,
-            Name = dto.Name,
-            Description = dto.Description,
-            Url = dto.Url,
-            ClientName = dto.ClientName,
-            Port = dto.Port,
-            ProtocolVersion = version,
-            UseTls = dto.UseTls
-        };
-    }
+        UserId = userId,
+        Name = dto.Name,
+        Description = dto.Description,
+        Url = dto.Url,
+        ClientName = dto.ClientName,
+        Port = dto.Port,
+        ProtocolVersion = dto.ProtocolVersion.ToProtocol(),
+        UseTls = dto.UseTls
+    };
 
     public static PatchBrokerCommand ToCommand(this PatchBrokerDto dto, Guid userId, Guid brokerId) => new()
     {

@@ -10,7 +10,6 @@ namespace Senswave.Homes.Api.Rooms.Controllers;
 [ApiController]
 [Route("api/homes")]
 [Authorize(AuthenticationSchemes = "Identity.Bearer")]
-[ApiExplorerSettings(GroupName = "Rooms")]
 public class RoomController(IMediator mediator, IRequestContext context)
 {
     [HttpPost("homes/{homeId:guid}/rooms")]

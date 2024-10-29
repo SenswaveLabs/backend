@@ -65,7 +65,7 @@ public class NumberOperation : BaseOperation
 
             value = PreprocessValue(value);
 
-            return Result<string>.Success(value.ToString(new CultureInfo("en-US")));
+            return Result<string>.Success(value.ToString(CultureInfo.InvariantCulture));
         }
 
         var data = ReadJsonField(payload);
@@ -75,28 +75,23 @@ public class NumberOperation : BaseOperation
 
         var preprocessedValue = PreprocessValue(data.Value<double>());
 
-        return Result<string>.Success(preprocessedValue.ToString(new CultureInfo("en-US")));
+        return Result<string>.Success(preprocessedValue.ToString(CultureInfo.InvariantCulture));
     }
 
 
     private bool ParseNumber(string data,  out double value)
     {
         value = 0.0;
-        var cultureInfo = CultureInfo.InvariantCulture;
 
-        if (Regex.IsMatch(data, @"^(:?[\d,-]+\.)*\d+$"))
+        data = data.Replace(",", ".");
+
+        if (Regex.IsMatch(data, @"^-?(\d+([.,]\d+)?)$"))
         {
-            cultureInfo = new CultureInfo("en-US");
-        }
-        else if (Regex.IsMatch(data, @"^(:?[\d.-]+,)*\d+$"))
-        {
-            cultureInfo = new CultureInfo("de-DE");
+            return double.TryParse(data, NumberStyles.Number, CultureInfo.InvariantCulture, out value);
         }
         else
         {
             return false;
         }
-
-        return double.TryParse(data, NumberStyles.Number, cultureInfo, out value);
     }
 }

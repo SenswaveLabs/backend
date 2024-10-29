@@ -44,7 +44,7 @@ public class ProcessingTests
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.Equal("{\"State\":\"On\"}", result.Data);
+        Assert.Equal("{\"state\":\"On\"}", result.Data);
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public class ProcessingTests
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.Equal("{\"State\":\"Off\"}", result.Data);
+        Assert.Equal("{\"state\":\"Off\"}", result.Data);
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public class ProcessingTests
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.Equal("{\"State\":\"Unknown\"}", result.Data);
+        Assert.Equal("{\"state\":\"Unknown\"}", result.Data);
     }
 
     [Fact]
@@ -121,6 +121,6 @@ public class ProcessingTests
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.Equal("{\"State\":\"On\"}", result.Data);
+        Assert.Equal("{\"state\":\"On\"}", result.Data);
     }
 }
