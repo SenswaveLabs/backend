@@ -102,4 +102,46 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task UserWithManagePrivilegeCanPostRoom()
+    {
+        // Arrange
+        var client = CreateClient();
+        await AuthorizeClientAsAdmin(client);
+        var homeId = await PostHome();
+        await PrepareHomeSharing(homeId, _managePrivilege);
+        
+        var request = new PostRoomRequest
+        {
+            Name = "Testowy pokój",
+        }.Serialize();
+
+        // Act
+        var response = await client.PostAsync($"{_baseHomesPath}/{homeId}/rooms", request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+    
+    [Fact]
+    public async Task UserWithGetPrivilegeCanNotPostRoom()
+    {
+        // Arrange
+        var client = CreateClient();
+        await AuthorizeClientAsAdmin(client);
+        var homeId = await PostHome();
+        await PrepareHomeSharing(homeId, _getPrivilege);
+        
+        var request = new PostRoomRequest
+        {
+            Name = "Testowy pokój",
+        }.Serialize();
+
+        // Act
+        var response = await client.PostAsync($"{_baseHomesPath}/{homeId}/rooms", request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }

@@ -27,6 +27,13 @@ internal sealed class RoomsRepository(HomesContext context) : IRoomRepository
             .AsNoTracking()
             .FirstOrDefaultAsync(cancellationToken);
 
+    public async Task<Room?> GetRoom(Guid roomId, CancellationToken cancellationToken)
+        => await context.Rooms
+            .Include(x => x.Home)
+            .FirstOrDefaultAsync(x => x.Id == roomId, cancellationToken);
+        
+    
+
     public Task<Room?> GetRoomToHome(Guid roomId, Guid homeId, Guid userId, CancellationToken cancellationToken)
         => context.Rooms
             .Include(r => r.Home) //Important to include the Home entity

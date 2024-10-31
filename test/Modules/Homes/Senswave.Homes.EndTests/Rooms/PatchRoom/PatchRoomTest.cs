@@ -84,4 +84,48 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task UserWithManagePrivilegeCanPatchRoom()
+    {
+        // Arrange
+        var client = CreateClient();
+        await AuthorizeClientAsAdmin(client);
+        var homeId = await PostHome();
+        await PrepareHomeSharing(homeId, _managePrivilege);
+        var roomId = await PostRoom(homeId);
+        
+        var request = new PatchRoomRequest
+        {
+            Name = "TestRoom123",
+        }.Serialize();
+
+        // Act
+        var response = await client.PatchAsync($"{_baseHomesPath}/{homeId}/rooms/{roomId}", request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+    
+    [Fact]
+    public async Task UserWithGetPrivilegeCanNotPatchRoom()
+    {
+        // Arrange
+        var client = CreateClient();
+        await AuthorizeClientAsAdmin(client);
+        var homeId = await PostHome();
+        await PrepareHomeSharing(homeId, _getPrivilege);
+        var roomId = await PostRoom(homeId);
+        
+        var request = new PatchRoomRequest
+        {
+            Name = "TestRoom123",
+        }.Serialize();
+
+        // Act
+        var response = await client.PatchAsync($"{_baseHomesPath}/{homeId}/rooms/{roomId}", request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }
