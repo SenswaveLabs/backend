@@ -203,5 +203,15 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         await AuthorizeClientAsAdmin(friend);
         await AcceptInvitation(friend, passwordResponse.Password);
     }
+
+    protected async Task PrepareDeviceSharing(PostDeviceSharingsRequest request)
+        => await Tests.PrepareDeviceSharings(CreateClient(), request);
+
+
+    protected async Task<IList<Guid>> GetDeviceSharings(HttpClient authorizedClient, Guid device)
+        => await Tests.GetDeviceSharings(authorizedClient, device);
+
+
+
     #endregion
 }

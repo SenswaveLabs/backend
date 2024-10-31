@@ -56,4 +56,13 @@ internal class DevicesQueryRepository(DevicesContext context) : IDevicesQueryRep
         .Include(x => x.Tile)
         .Include(x => x.Operations)
         .FirstOrDefaultAsync(x => x.OwnerId == userId && x.Id == deviceId, cancellationToken);
+
+    public async Task<IList<Device>> GetAllDevicesForIds(List<Guid> ids, Guid userId,
+        CancellationToken cancellationToken)
+        => await context.Devices
+            .Where(x => x.OwnerId == userId)
+            .Where(x => ids.Contains(x.Id))
+            .ToListAsync(cancellationToken);
+
+
 }

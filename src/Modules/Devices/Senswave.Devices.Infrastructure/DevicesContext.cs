@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Options;
 using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Devices.Entities;
+using Senswave.Devices.Domain.Devices.Entities.Sharing;
 using Senswave.Devices.Domain.Operations.Entities;
 
 namespace Senswave.Devices.Infrastructure;
@@ -13,6 +14,7 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
     public DbSet<Dashboard> Dashboards { get; set; }
     public DbSet<Widget> Widgets { get; set; }
     public DbSet<Operation> Operations { get; set; }
+    public DbSet<DeviceSharing> DeviceSharings { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -83,6 +85,13 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
         modelBuilder.Entity<Operation>()
             .OwnsMany(x => x.OperationValues)
             .ToTable("OperationValues");
+        
+        // Sharing
+        modelBuilder.Entity<DeviceSharing>()
+            .ToTable("DeviceSharing");
+
+        modelBuilder.Entity<DeviceSharingInvitation>()
+            .ToTable("DeviceSharingInvitation");
 
         base.OnModelCreating(modelBuilder);
     }

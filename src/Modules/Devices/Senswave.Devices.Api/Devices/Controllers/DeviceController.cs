@@ -1,12 +1,16 @@
-﻿using Senswave.Abstractions.Contexts;
+﻿using Microsoft.AspNetCore.Http.HttpResults;
+using Senswave.Abstractions.Contexts;
 using Senswave.Devices.Api.Devices.Extensions;
 using Senswave.Devices.Api.Devices.Features.GetDevice;
 using Senswave.Devices.Api.Devices.Features.GetDevices;
 using Senswave.Devices.Api.Devices.Features.PatchDevice;
 using Senswave.Devices.Api.Devices.Features.PostDevice;
+using Senswave.Devices.Api.Devices.Features.PostDeviceSharings;
 using Senswave.Devices.Application.Devices.Features.DeleteDevice;
+using Senswave.Devices.Application.Devices.Features.DeleteDeviceSharing;
 using Senswave.Devices.Application.Devices.Features.GetDevice;
 using Senswave.Devices.Application.Devices.Features.GetDevices;
+using Senswave.Devices.Application.Devices.Features.GetDeviceSharings;
 using Senswave.Shared.Extensions;
 
 namespace Senswave.Devices.Api.Devices.Controllers;
@@ -131,4 +135,64 @@ public class DeviceController(IMediator mediator, IRequestContext context)
 
         return Results.NoContent();
     }
+
+    [HttpGet("sharings/{deviceId:guid}")]
+    [ProducesResponseType(typeof(IList<DeviceSharingDto>), 200)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    public async Task<IResult> GetDeviceSharings([FromRoute] Guid deviceId)
+    {
+        var query = new GetDeviceSharingsQuery
+        {
+            DeviceId = deviceId,
+            UserId = context.SessionUserId
+        };
+
+        var result = await mediator.Send(query);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+
+        return Results.Ok(result.Data);
+    }
+
+    [HttpPost("sharings")]
+    [ProducesResponseType(201)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    public async Task<IResult> PostDeviceSharings([FromBody] PostDeviceSharingsDto postDeviceSharingsDto)
+    {
+        var query = postDeviceSharingsDto.ToCommand(context.SessionUserId);
+
+        var result = await mediator.Send(query);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+
+        return Results.Created();
+    }
+
+    [HttpDelete("sharings/{deviceSharing:guid}")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    public async Task<IResult> DeleteDeviceSharing([FromRoute] Guid deviceSharing)
+    {
+        var command = new DeleteDeviceSharingCommand
+        {
+            UserId = context.SessionUserId,
+            DeviceSharingId = deviceSharing
+        };
+
+        var result = await mediator.Send(command);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+
+        return Results.NoContent();
+    }
+    
 }

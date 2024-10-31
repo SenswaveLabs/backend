@@ -158,6 +158,64 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.ToTable("DeviceTiles", "Devices");
                 });
 
+            modelBuilder.Entity("Senswave.Devices.Domain.Devices.Entities.Sharing.DeviceSharing", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("DeviceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SharingType")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeviceId");
+
+                    b.ToTable("DeviceSharing", "Devices");
+                });
+
+            modelBuilder.Entity("Senswave.Devices.Domain.Devices.Entities.Sharing.DeviceSharingInvitation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("DeviceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("FriendId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DeviceSharingInvitation", "Devices");
+                });
+
             modelBuilder.Entity("Senswave.Devices.Domain.Operations.Entities.Operation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -355,6 +413,17 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.Navigation("Device");
 
                     b.Navigation("Operation");
+                });
+
+            modelBuilder.Entity("Senswave.Devices.Domain.Devices.Entities.Sharing.DeviceSharing", b =>
+                {
+                    b.HasOne("Senswave.Devices.Domain.Devices.Entities.Device", "Device")
+                        .WithMany()
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Device");
                 });
 
             modelBuilder.Entity("Senswave.Devices.Domain.Operations.Entities.Operation", b =>

@@ -340,5 +340,34 @@ internal class Tests
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
+
+    public static async Task PrepareDeviceSharings(HttpClient client, PostDeviceSharingsRequest request)
+    {
+        // Arrange
+        await AuthorizeClientAsUser(client);
+        
+        // Act
+        var response = await client.PostAsync($"{Paths.DevicesPath}/sharings", request.Serialize());
+        
+        
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    public static async Task<IList<Guid>> GetDeviceSharings(HttpClient client, Guid device)
+    {
+        // Act
+        var getResponse = await client.GetAsync($"{Paths.DevicesPath}/sharings/{device}");
+        var getResponseDto =
+            JsonSerializer.Deserialize<IList<GetDeviceTestResponse>>(await getResponse.Content.ReadAsStringAsync());
+        
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
+        Assert.NotNull(getResponseDto);
+        
+        return getResponseDto
+            .Select(x => x.SharingId)
+            .ToList();
+    }
     #endregion
 }

@@ -12,4 +12,6 @@ public interface IDevicesQueryRepository
     Task<Device?> GetDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken);
     Task<Device?> GetWholeDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken);
     Task<Device?> GetDeviceWithOperationsAndTile(Guid userId, Guid deviceId, CancellationToken cancellationToken);
+
+    Task<IList<Device>> GetAllDevicesForIds(List<Guid> ids, Guid userId, CancellationToken cancellationToken);
 }

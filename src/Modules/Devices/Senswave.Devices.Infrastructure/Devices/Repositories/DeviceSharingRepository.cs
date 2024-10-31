@@ -1,0 +1,36 @@
+using Microsoft.EntityFrameworkCore;
+using Senswave.Devices.Domain.Devices.Entities.Sharing;
+using Senswave.Devices.Domain.Devices.Repositories;
+
+namespace Senswave.Devices.Infrastructure.Devices.Repositories;
+
+public class DeviceSharingRepository(DevicesContext context) : IDeviceSharingRepository
+{
+    public async Task<DeviceSharing?> GetDeviceSharing(Guid deviceSharing, CancellationToken cancellationToken)
+        => await context.DeviceSharings
+            .Include(x => x.Device)
+            .Where(x => x.Id == deviceSharing)
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task DeleteDeviceSharing(DeviceSharing deviceSharing, CancellationToken cancellationToken)
+    {
+        context.DeviceSharings.Remove(deviceSharing);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<IList<DeviceSharing>> GetAllDeviceSharings(Guid deviceId, CancellationToken cancellationToken)
+        => await context.DeviceSharings
+            .Include(x=> x.Device)
+            .Where(x => x.Device.Id == deviceId)
+            .ToListAsync(cancellationToken);
+
+    public async Task SaveSharings(List<DeviceSharing> deviceSharings, CancellationToken cancellationToken)
+    {
+        foreach (var ds in deviceSharings)
+        {
+            context.DeviceSharings.Add(ds);
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+    }
+}
