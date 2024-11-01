@@ -41,12 +41,12 @@ public class OperationMessageProcessor(ILogger<OperationMessageProcessor> logger
         }
         catch (FormatException ex)
         {
-            logger.LogError("Failed to interprete boolean operation {operation}: {message}", entity, ex.Message);
+            logger.LogError("Failed to interprete operation {operation}: {message}", entity, ex.Message);
             return Result<string>.Failure([]);
         }
         catch (Exception ex)
         {
-            logger.LogError("Failed to interprete boolean operation {operation}: {message}", entity, ex.Message);
+            logger.LogError("Failed to interprete operation {operation}: {message}", entity, ex.Message);
             return Result<string>.Failure([]);
         }
     }

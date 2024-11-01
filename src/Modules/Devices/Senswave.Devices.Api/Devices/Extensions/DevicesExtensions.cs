@@ -3,6 +3,7 @@ using Senswave.Devices.Api.Devices.Features.GetDevices;
 using Senswave.Devices.Api.Devices.Features.PatchDevice;
 using Senswave.Devices.Api.Devices.Features.PostDevice;
 using Senswave.Devices.Api.Devices.Features.PostDeviceSharings;
+using Senswave.Devices.Api.Operations.Extensions;
 using Senswave.Devices.Application.Devices.Features.GetDevices;
 using Senswave.Devices.Application.Devices.Features.PatchDevice;
 using Senswave.Devices.Application.Devices.Features.PostDevice;
@@ -29,17 +30,35 @@ internal static class DevicesExtensions
         RoomId = device.RoomReferenceId
     };
 
-    public static DeviceListItemDto ToDto(this DeviceModel device) => new()
+    public static DeviceListItemDto ToDto(this ListDeviceModel device)
     {
-        Id = device.Device.Id,
-        Icon = device.Device.Icon,
-        Name = device.Device.Name,
-        RoomId = device.Device.RoomReferenceId,
-        Type = device.Device.Tile.Type.FromDeviceTileType(),
-        Data = device.Data,
-    };
+        OperationDto? operationDto = null;
 
-    public static PostDeviceCommand ToCommand(this PostDeviceDto dto, Guid userId)  => new()
+        if (device.Operation != null)
+        {
+            operationDto = new OperationDto
+            {
+                OperationId = device.Operation.Id,
+                Type = device.Operation.OperationType.FromOperationType(),
+                Value = device.OperationValue?.Value ?? string.Empty
+            };
+        }
+
+        return new DeviceListItemDto
+        {
+            Id = device.Device.Id,
+            Icon = device.Device.Icon,
+            Name = device.Device.Name,
+            RoomId = device.Device.RoomReferenceId ?? Guid.Empty,
+            Tile = new DeviceTileListDto
+            {
+                Type = device.Device.Tile.Type.FromDeviceTileType(),
+                Operation = operationDto
+            }
+        };
+    }
+
+    public static PostDeviceCommand ToCommand(this PostDeviceDto dto, Guid userId) => new()
     {
         HomeId = dto.HomeId,
         RoomId = dto.RoomId,
@@ -62,22 +81,20 @@ internal static class DevicesExtensions
         Configuration = dto.Configuration,
     };
 
-    public static PostDeviceSharingsCommand ToCommand(this PostDeviceSharingsDto dto, Guid userId)
-        => new PostDeviceSharingsCommand
-        {
-            UserId = userId,
-            FriendEmail = dto.FriendEmail,
-            DeviceSharings = dto.DeviceSharings
+    public static PostDeviceSharingsCommand ToCommand(this PostDeviceSharingsDto dto, Guid userId) => new()
+    {
+        UserId = userId,
+        FriendEmail = dto.FriendEmail,
+        DeviceSharings = dto.DeviceSharings
                 .Select(x => x.ToCommandItem())
                 .ToList()
-        };
+    };
 
-    public static DeviceSharingItemCommand ToCommandItem(this PostDeviceSharingsItemDto dto)
-        => new DeviceSharingItemCommand
-        {
-            DeviceId = dto.DeviceId,
-            SharingType = dto.SharingType.ToSharingType()
-        };
+    public static DeviceSharingItemCommand ToCommandItem(this PostDeviceSharingsItemDto dto) => new()
+    {
+        DeviceId = dto.DeviceId,
+        SharingType = dto.SharingType.ToSharingType()
+    };
 
     public static DeviceSharingType? ToSharingType(this string type) => type switch
     {

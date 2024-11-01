@@ -1,45 +1,56 @@
 ﻿using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Repositories;
-using Senswave.Devices.Domain.Devices.Services;
 
 namespace Senswave.Devices.Application.Devices.Features.GetDevices;
 
-internal class GetDevicesHandler(
-    IDevicesQueryRepository repository, 
-    IDeviceTileDataAssembler dataAssembler) : IQueryHandler<GetDevicesQuery, IList<DeviceModel>>
+internal class GetDevicesHandler(IDevicesQueryRepository repository) : IQueryHandler<GetDevicesQuery, IList<ListDeviceModel>>
 {
-    public async Task<IResult<IList<DeviceModel>>> Handle(GetDevicesQuery request, CancellationToken cancellationToken)
+    public async Task<IResult<IList<ListDeviceModel>>> Handle(GetDevicesQuery request, CancellationToken cancellationToken)
     {
         var result = await repository
             .GetDevicesWithOperations(request.UserId, request.HomeId, request.Page, request.Size, cancellationToken);
 
         if (result.Count == 0)
-            return Result<IList<DeviceModel>>.Failure([GetDevicesErrors.DevicesNotFound]);
+            return Result<IList<ListDeviceModel>>.Failure([GetDevicesErrors.DevicesNotFound]);
 
         var devices = result
             .Select(CreateDeviceModel)
             .ToList();
 
-        return Result<IList<DeviceModel>>.Success(devices!);
+        return Result<IList<ListDeviceModel>>.Success(devices!);
     }
 
-    private DeviceModel CreateDeviceModel(Device device)
+    private ListDeviceModel CreateDeviceModel(Device device)
     {
-        var assemblyResult = dataAssembler.Assemble(device);
-
-        if (assemblyResult.IsSuccess)
+        if (device.Tile.Operation is null)
         {
             return new()
             {
                 Device = device,
-                Data = assemblyResult.Data,
+                Tile = device.Tile,
+            };
+        }
+
+        var lastOperationValue = device.Tile.Operation.OperationValues
+            .OrderBy(x => x.ProcessedAtUtc)
+            .LastOrDefault();
+
+        if (lastOperationValue is null)
+        {
+            return new()
+            {
+                Device = device,
+                Tile = device.Tile,
+                Operation = device.Tile.Operation
             };
         }
 
         return new()
         {
             Device = device,
-            FaildToCalculateData = true
+            Tile = device.Tile,
+            Operation = device.Tile.Operation,
+            OperationValue = lastOperationValue
         };
     }
 }

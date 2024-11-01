@@ -1,6 +1,6 @@
 ﻿namespace Senswave.Devices.Application.Devices.Features.GetDevices;
 
-public class GetDevicesQuery : IQuery<IList<DeviceModel>>
+public class GetDevicesQuery : IQuery<IList<ListDeviceModel>>
 {
     public Guid UserId { get; set; }
     public Guid HomeId { get; set; }

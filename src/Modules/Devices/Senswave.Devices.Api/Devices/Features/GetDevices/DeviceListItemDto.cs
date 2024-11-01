@@ -7,7 +7,7 @@ public class DeviceListItemDto
     public string Name { get; set; } = string.Empty;
     public string Icon { get; set; } = string.Empty;
 
-    public string Type { get; set; } = string.Empty;
-    public string Data { get; set; } = string.Empty;
+    public DeviceTileListDto Tile { get; set; } = new DeviceTileListDto();
+
     public Guid? RoomId { get; set; }
 }
