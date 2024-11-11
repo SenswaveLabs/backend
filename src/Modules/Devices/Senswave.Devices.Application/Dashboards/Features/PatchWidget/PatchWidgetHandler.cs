@@ -1,28 +1,34 @@
 using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Dashboards.ValueObjects;
+using Senswave.Devices.Domain.Devices.Entities.Sharing;
+using Senswave.Devices.Domain.Devices.Repositories;
+using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Enums;
 using Senswave.Devices.Domain.Operations.Repositories;
 
 namespace Senswave.Devices.Application.Dashboards.Features.PatchWidget;
 
-public class PatchWidgetHandler(IWidgetQueryRepository queryRepository,
-                                IDashboardsQueryRespository dashboardsQueryRespository,
-                                IOperationQueryRepository operationQueryRepository,
-                                IWidgetCommandRepository commandRepository)
+public class PatchWidgetHandler(
+    IWidgetQueryRepository queryRepository,
+    IDashboardsQueryRespository dashboardsQueryRespository,
+    IOperationQueryRepository operationQueryRepository,
+    IWidgetCommandRepository commandRepository,
+    ISharingService sharingService)
     : ICommandHandler<PatchWidgetCommand>
 {
     public async Task<IResult> Handle(PatchWidgetCommand request, CancellationToken cancellationToken)
     {
         // Check if the widget exists
-        var widget = await queryRepository.GetWidgetTracked(request.OwnerId, request.WidgetId, cancellationToken);
+        var widget = await queryRepository.GetWidgetTracked(request.WidgetId, cancellationToken);
         
-        if (widget == null)
+        if (widget == null || ! await sharingService.CheckPrivilege(widget.Dashboard.DeviceId,
+                request.OwnerId, widget.Dashboard.OwnerId, DeviceSharingType.Manage, cancellationToken))
             return Result.Failure([PatchWidgetErrors.WidgetNotFound]);
         
         // Check if the dashboard exists
         var dashboard =
-            await dashboardsQueryRespository.GetDashboardWithWidgetsTracked(request.OwnerId, request.DashboardId,
+            await dashboardsQueryRespository.GetDashboardWithWidgetsTracked(request.DashboardId,
                 cancellationToken);
         
         if (dashboard == null)
@@ -37,7 +43,7 @@ public class PatchWidgetHandler(IWidgetQueryRepository queryRepository,
         
         // Check if operation exists
         var operation =
-            await operationQueryRepository.GetOperationWithDeviceTracked(request.OwnerId, request.OperationId,
+            await operationQueryRepository.GetOperationWithDeviceTracked(request.OperationId,
                 cancellationToken);
         
         if (operation == null)
@@ -62,7 +68,6 @@ public class PatchWidgetHandler(IWidgetQueryRepository queryRepository,
         
         return Result.Success();
     }
-
 
     private static Result PositionToChange(Widget widget, WidgetPosition position, Dashboard dashboard)
     {

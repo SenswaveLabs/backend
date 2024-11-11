@@ -8,10 +8,10 @@ public class DeleteWidgetHandler(IWidgetQueryRepository queryRepository,
 {
     public async Task<IResult> Handle(DeleteWidgetCommand request, CancellationToken cancellationToken)
     {
-        // Check if widget with provided Id exists
-        var widget = await queryRepository.GetWidget(request.OwnerId, request.WidgetId, cancellationToken);
-
-        if (widget == null)
+        // Check if widget with provided Id exists and user has got access to delete it
+        var widget = await queryRepository.GetWidget(request.WidgetId, cancellationToken);
+        
+        if (widget == null || widget.Dashboard.OwnerId != request.OwnerId)
             return Result.Failure([DeleteWidgetErrors.WidgetNotFound]);
         
         /* Deletion of widget does not alter operation and dashboard that does in relation with

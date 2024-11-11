@@ -6,10 +6,9 @@ namespace Senswave.Devices.Infrastructure.Devices.Repositories;
 
 internal class DevicesQueryRepository(DevicesContext context) : IDevicesQueryRepository
 {
-    public Task<List<Device>> GetDevicesWithOperations(Guid userId, Guid homeId, int page, int size, CancellationToken cancellation)
+    public Task<List<Device>> GetDevicesWithOperations(Guid homeId, int page, int size, CancellationToken cancellation)
 #pragma warning disable CS8602 // Wyłuskanie odwołania, które może mieć wartość null.
         => context.Devices
-        .Where(x => x.OwnerId == userId)
         .Where(x => x.HomeReferenceId == homeId)
         .Include(x => x.Tile)
         .ThenInclude(x => x!.Operation)
@@ -42,6 +41,10 @@ internal class DevicesQueryRepository(DevicesContext context) : IDevicesQueryRep
         => await context.Devices
         .FirstOrDefaultAsync(x => x.OwnerId == userId && x.Id == deviceId, cancellationToken);
 
+    public async Task<Device?> GetDevice(Guid deviceId, CancellationToken cancellationToken)
+        => await context.Devices
+            .FirstOrDefaultAsync(x => x.Id == deviceId, cancellationToken);
+    
     public async Task<Device?> GetWholeDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken) 
         => await context.Devices
         .Where(x => x.OwnerId == userId && x.Id == deviceId)

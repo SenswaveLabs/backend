@@ -1,4 +1,5 @@
 ﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.DashboardsTests.GetDashboard;
 
@@ -46,4 +47,31 @@ public class GetDashboardTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(response.Content);
     }
+
+    [Theory]
+    [MemberData(nameof(GetDevicePrivileges))]
+    public async Task UserWithProperPrivilegeCanGetDevice(string privilege)
+    {
+        // Arrange
+        var friend = CreateClient();
+        await AuthorizeClientAsAdmin(friend);
+
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+
+        var device = await PostDevice(home);
+        var dashboard = await PostDashboard(device);
+        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
+            new List<Guid> { device }, new List<string> { privilege }));
+        
+        // Act
+        var response = await friend.GetAsync($"{_baseDashboardsPath}/{dashboard}");
+        await response.Content.ReadAsStringAsync();
+        
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(response.Content);
+    }
+    
 }

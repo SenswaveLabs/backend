@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc.Testing;
+﻿using System.Collections;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Api;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
@@ -33,9 +34,21 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         new object[] { "Manage" },
         new object[] { "Get" }
     };
+    
+    protected static readonly List<object[]> DevicePrivilegeList = new List<object[]>
+    {
+        new object[] { "Get" },
+        new object[] { "Invoke" },
+        new object[] { "Manage" }
+    };
 
-    protected readonly string _managePrivilege = "Manage";
-    protected readonly string _getPrivilege = "Get";
+    public static IEnumerable<object[]> GetDevicePrivileges => DevicePrivilegeList.GetRange(0, 3);
+    public static IEnumerable<object[]> InvokeDevicePrivileges => DevicePrivilegeList.GetRange(1, 2);
+    public static IEnumerable<object[]> ManageDevicePrivileges => DevicePrivilegeList.GetRange(2, 1);
+    
+    protected const  string _managePrivilege = "Manage";
+    protected const string _getPrivilege = "Get";
+    protected const string _invokePrivilege = "Invoke";
 
     #endregion
 

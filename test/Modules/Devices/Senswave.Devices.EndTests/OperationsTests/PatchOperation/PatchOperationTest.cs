@@ -1,5 +1,8 @@
+using System.ComponentModel;
+using System.Runtime.Serialization;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.OperationsTests.PatchOperation;
 
@@ -106,6 +109,49 @@ public class PatchOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         var response = await user.PatchAsync($"{_baseOperationsPath}/{Guid.NewGuid()}", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Theory]
+    [MemberData(nameof(ManageDevicePrivileges))]
+    public async Task UserWithProperPrivilegeCanPatchOperation(string privilege)
+    {
+        // Arrange
+        var friend = CreateClient();
+        await AuthorizeClientAsAdmin(friend);
+
+        var guids = await BaseGuids();
+        var request = CreateRequest(guids["device"]);
+
+        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
+            new List<Guid> { guids["device"] }, new List<string> { privilege }));
+
+        // Act
+        var response = await friend.PatchAsync($"{_baseOperationsPath}/{guids["operation"]}", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData(_getPrivilege)]
+    [InlineData(_invokePrivilege)]
+    public async Task UserWithNonProperPrivilegeCanNotPatchOperation(string privilege)
+    {
+        // Arrange
+        var friend = CreateClient();
+        await AuthorizeClientAsAdmin(friend);
+
+        var guids = await BaseGuids();
+        var request = CreateRequest(guids["device"]);
+
+        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
+            new List<Guid> { guids["device"] }, new List<string> { privilege }));
+
+        // Act
+        var response = await friend.PatchAsync($"{_baseOperationsPath}/{guids["operation"]}", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

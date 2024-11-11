@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Devices.Repositories;
+using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Infrastructure.Dashboards.Repositories;
 using Senswave.Devices.Infrastructure.Devices.Consumers;
@@ -28,7 +29,7 @@ public static class DevicesExtenstions
         services.AddScoped<IOperationQueryRepository, OperationRepository>();
         services.AddScoped<IOperationValueCleanupRepository, OperationValueClenaupRepository>();
         services.AddScoped<IDeviceSharingRepository, DeviceSharingRepository>();
-        
+            
         services.RegisterConsumer<MessageForProcessingConsumer>();
         services.RegisterConsumer<DevicesInHomeConsumer>();
 

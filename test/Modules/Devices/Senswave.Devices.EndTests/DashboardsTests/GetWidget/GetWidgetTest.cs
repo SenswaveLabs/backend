@@ -1,4 +1,5 @@
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.DashboardsTests.GetWidget;
 
@@ -66,5 +67,30 @@ public class GetWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Theory]
+    [MemberData(nameof(GetDevicePrivileges))]
+    public async Task UserWithProperPrivilegeCanGetWidget(string privilege)
+    {
+        // Arrange
+        var friend = CreateClient();
+        await AuthorizeClientAsAdmin(friend);
+        
+        var broker = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(broker, homeId);
+        var deviceId = await PostDevice(homeId);
+        var dashboard = await PostDashboard(deviceId);
+        var operation = await PostBooleanOperation(deviceId);
+        var widget = await PostSwitchWidget(operation, dashboard);
+        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
+            new List<Guid> { deviceId }, new List<string> { privilege }));
+        
+        // Act
+        var response = await friend.GetAsync($"{_baseWidgetsPath}/{widget}");
+        
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 }

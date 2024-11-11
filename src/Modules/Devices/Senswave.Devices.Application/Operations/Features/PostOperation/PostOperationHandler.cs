@@ -1,5 +1,7 @@
 using MassTransit;
+using Senswave.Devices.Domain.Devices.Entities.Sharing;
 using Senswave.Devices.Domain.Devices.Repositories;
+using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
@@ -12,7 +14,8 @@ public class PostOperationHandler(IOperationCommandRepository commandRepository,
     IDevicesQueryRepository deviceRepository,
     IOperationValidator operationValidator,
     IRequestClient<DefaultBrokerRequest> defaultBrokerClient,
-    IRequestClient<CreateSubscriptionRequest> subscriptionClient
+    IRequestClient<CreateSubscriptionRequest> subscriptionClient,
+    ISharingService sharingService
     ): ICommandHandler<PostOperationCommand, Guid>
 {
     
@@ -27,13 +30,12 @@ public class PostOperationHandler(IOperationCommandRepository commandRepository,
 
         request.OperationConfiguration = isOperationValid.Data;
 
-        var device = await deviceRepository.GetDevice(request.OwnerId, request.DeviceId, cancellationToken);
+        var device = await deviceRepository.GetDevice(request.DeviceId, cancellationToken);
 
-        if (device is null)
-        {
+        if (device is null || ! await sharingService.CheckPrivilege(device.Id,
+                request.OwnerId, device.OwnerId, DeviceSharingType.Manage, cancellationToken))
             return Result<Guid>.Failure([PostOperationErrors.DeviceNotFound]);
-        }
-
+        
         var defaultBrokerResponse = await defaultBrokerClient
             .GetResponse<DefaultBrokerResponse>(new DefaultBrokerRequest
             {
@@ -51,7 +53,6 @@ public class PostOperationHandler(IOperationCommandRepository commandRepository,
             .GetResponse<CreateSubscriptionResponse>(new CreateSubscriptionRequest
             {
                 BrokerId = defaultBrokerResponse.Message.DefaultBrokerId,
-                OwnerId = request.OwnerId,
                 Topic = request.Topic
             }, cancellationToken);
         

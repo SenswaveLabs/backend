@@ -12,11 +12,14 @@ public class PostDeviceHandler(IDeviceCommandRepository commandRepository,
     IRequestClient<HomeAccessRequest> homeAccessClient,
     IRequestClient<RoomAccessRequest> roomAccessClient) : ICommandHandler<PostDeviceCommand, Device>
 {
+
+    private static string _manageHomeSharingType = "Manage";
+    
     public async Task<IResult<Device>> Handle(PostDeviceCommand request, CancellationToken cancellationToken)
     {
         // Check if the user have access to home
         var isOwner = await homeAccessClient
-            .GetResponse<HomeAccessResponse>(PrepareRequest(request.HomeId, request.UserId), cancellationToken);
+            .GetResponse<HomeAccessResponse>(PrepareRequest(request.HomeId, request.UserId, _manageHomeSharingType), cancellationToken);
 
         if (isOwner.Message.IsFailure)
         {
@@ -74,9 +77,10 @@ public class PostDeviceHandler(IDeviceCommandRepository commandRepository,
         return Result<Device>.Success(device);
     }
 
-    private static HomeAccessRequest PrepareRequest(Guid homeId, Guid ownerId) => new()
+    private static HomeAccessRequest PrepareRequest(Guid homeId, Guid ownerId, string homeSharingType) => new()
     {
         HomeId = homeId,
-        UserId = ownerId
+        UserId = ownerId,
+        SharingType = homeSharingType
     };
 }

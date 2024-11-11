@@ -5,7 +5,7 @@ using Senswave.Integration.Shared;
 
 namespace Senswave.Homes.Infrastructure.Rooms.Consumers;
 
-internal class RoomAccessConsumer(IRoomRepository roomRepository) : IConsumer<RoomAccessRequest>
+public class RoomAccessConsumer(IRoomRepository roomRepository) : IConsumer<RoomAccessRequest>
 {
     private static RoomAccessResponse NotGranted() => new()
     {
@@ -20,7 +20,7 @@ internal class RoomAccessConsumer(IRoomRepository roomRepository) : IConsumer<Ro
     public async Task Consume(ConsumeContext<RoomAccessRequest> context)
     {
         var room = await roomRepository
-            .GetRoomToHome(context.Message.RoomId, context.Message.HomeId, context.Message.UserId, context.CancellationToken);
+            .GetRoomToHome(context.Message.RoomId, context.Message.HomeId, context.CancellationToken);
 
         var response = NotGranted();
 

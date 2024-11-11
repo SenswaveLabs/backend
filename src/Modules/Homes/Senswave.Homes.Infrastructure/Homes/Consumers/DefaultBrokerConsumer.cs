@@ -1,4 +1,5 @@
 using MassTransit;
+using Senswave.Homes.Domain.Homes.Entities.Sharing;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Integration.Homes.HomeDefaultBroker;
 using Senswave.Integration.Shared;
@@ -6,7 +7,10 @@ using Senswave.Shared.Resulting;
 
 namespace Senswave.Homes.Infrastructure.Homes.Consumers;
 
-internal class DefaultBrokerConsumer(IHomeRepository repository) : IConsumer<DefaultBrokerRequest>
+internal class DefaultBrokerConsumer(
+    IHomeRepository repository,
+    IHomeSharingRepository sharingRepository) 
+    : IConsumer<DefaultBrokerRequest>
 {
     private static DefaultBrokerResponse BrokerNotFound => new()
     {
@@ -26,8 +30,16 @@ internal class DefaultBrokerConsumer(IHomeRepository repository) : IConsumer<Def
 
         if (home is null)
         {
-            await context.RespondAsync(BrokerNotFound);
-            return;
+            var homeSharing = await sharingRepository.GetHomeSharingByHomeAndUser(context.Message.HomeId,
+                context.Message.UserId, HomeSharingType.Get, context.CancellationToken);
+
+            if (homeSharing == null)
+            {
+                await context.RespondAsync(BrokerNotFound);
+                return;
+            }
+
+            home = homeSharing.Home;
         }
 
         await context.RespondAsync(SuccessResponse(home.DefaultBrokerId));

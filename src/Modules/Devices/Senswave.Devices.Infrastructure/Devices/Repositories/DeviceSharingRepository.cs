@@ -12,6 +12,14 @@ public class DeviceSharingRepository(DevicesContext context) : IDeviceSharingRep
             .Where(x => x.Id == deviceSharing)
             .FirstOrDefaultAsync(cancellationToken);
 
+    public async Task<DeviceSharing?> GetDeviceSharing(Guid deviceId, Guid userId, DeviceSharingType lowestSharingType,
+        CancellationToken cancellationToken)
+        => await context.DeviceSharings
+            .Include(x => x.Device)
+            .ThenInclude(x => x.Tile)
+            .Where(x => x.UserId == userId && x.Device.Id == deviceId && x.SharingType >= lowestSharingType)
+            .FirstOrDefaultAsync(cancellationToken);
+    
     public async Task DeleteDeviceSharing(DeviceSharing deviceSharing, CancellationToken cancellationToken)
     {
         context.DeviceSharings.Remove(deviceSharing);

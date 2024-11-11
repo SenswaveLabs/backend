@@ -1,5 +1,6 @@
 using MassTransit;
 using Senswave.Devices.Domain.Devices.Entities;
+using Senswave.Devices.Domain.Devices.Entities.Sharing;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
@@ -12,19 +13,33 @@ public class PatchDeviceHandler(IRequestClient<HomeAccessRequest> homeAccessClie
                                 IRequestClient<RoomAccessRequest> roomAccessClient,
                                 IDevicesQueryRepository queryRepository,
                                 IDeviceCommandRepository commandRepository,
+                                IDeviceSharingRepository deviceSharingRepository,
                                 IDeviceTileValidator deviceTileValidator) : ICommandHandler<PatchDeviceCommand>
 {
+
+    private static string _manageHomeSharingType = "Manage";
+    
     public async Task<IResult> Handle(PatchDeviceCommand request, CancellationToken cancellationToken)
     {
         // Check if the device exists in the database
         var device = await queryRepository.GetDeviceWithOperationsAndTile(request.OwnerId, request.DeviceId, cancellationToken);
 
         if (device == null)
-            return Result.Failure([PatchDeviceErrors.DeviceNotFound]);
+        {
+            // Check if the user has got enough privilege to patch device
+            var deviceSharing = await deviceSharingRepository.GetDeviceSharing(request.DeviceId, request.OwnerId,
+                DeviceSharingType.Manage, cancellationToken);
+            
+            if (deviceSharing == null)
+                return Result.Failure([PatchDeviceErrors.DeviceNotFound]);
+
+            device = deviceSharing.Device;
+        }
 
         // Check if the user has access to home
         var isOwner = await homeAccessClient
-            .GetResponse<HomeAccessResponse>(PrepareRequest(device.HomeReferenceId, request.OwnerId), cancellationToken);
+            .GetResponse<HomeAccessResponse>(
+                PrepareRequest(device.HomeReferenceId, request.OwnerId, _manageHomeSharingType), cancellationToken);
 
         if (isOwner.Message.IsFailure)
             return Result.Failure([PatchDeviceErrors.HomeNotFound]);
@@ -37,7 +52,8 @@ public class PatchDeviceHandler(IRequestClient<HomeAccessRequest> homeAccessClie
 
         IconToChange(device, request.Icon);
 
-        if (!await RoomToChange(device, request, cancellationToken))
+        var roomToChangeSuccess = await RoomToChange(device, request, cancellationToken);
+        if (!roomToChangeSuccess)
         {
             return Result.Failure([PatchDeviceErrors.RoomNotFound]);
         }
@@ -84,7 +100,7 @@ public class PatchDeviceHandler(IRequestClient<HomeAccessRequest> homeAccessClie
             return true;
 
         var hasRoomAccess = await roomAccessClient
-            .GetResponse<RoomAccessResponse>(PrepareRequest(device.HomeReferenceId,
+            .GetResponse<RoomAccessResponse>(PrepareRoomRequest(device.HomeReferenceId,
                 (Guid)request.RoomId!, request.OwnerId), cancellationToken);
 
         if (hasRoomAccess.Message.IsSuccess)
@@ -121,13 +137,14 @@ public class PatchDeviceHandler(IRequestClient<HomeAccessRequest> homeAccessClie
             device.Icon = icon;
     }
 
-    private static HomeAccessRequest PrepareRequest(Guid homeId, Guid userId) => new()
+    private static HomeAccessRequest PrepareRequest(Guid homeId, Guid userId, string sharingType) => new()
     {
         HomeId = homeId,
-        UserId = userId
+        UserId = userId,
+        SharingType = sharingType
     };
 
-    private static RoomAccessRequest PrepareRequest(Guid homeId, Guid roomId, Guid userId) => new()
+    private static RoomAccessRequest PrepareRoomRequest(Guid homeId, Guid roomId, Guid userId) => new()
     {
         HomeId = homeId,
         RoomId = roomId,

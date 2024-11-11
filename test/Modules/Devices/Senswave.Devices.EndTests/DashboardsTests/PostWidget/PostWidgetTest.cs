@@ -177,6 +177,61 @@ public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
 
+    [Theory]
+    [MemberData(nameof(ManageDevicePrivileges))]
+    public async Task UserWithProperPrivilegeCanPostWidget(string privilege)
+    {
+        // Arrange
+        var friend = CreateClient();
+        await AuthorizeClientAsAdmin(friend);
+        
+        var broker = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(broker, homeId);
+        
+        var deviceId = await PostDevice(homeId);
+        var dashboard = await PostDashboard(deviceId);
+        var operation = await PostBooleanOperation(deviceId);
+        var request = CreateRequest(dashboard, operation);
+
+        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
+            new List<Guid> { deviceId }, new List<string> { privilege }));
+
+        // Act
+        var response = await friend.PostAsync(_baseWidgetsPath, request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData(_getPrivilege)]
+    [InlineData(_invokePrivilege)]
+    public async Task UserWithNonProperPrivilegeCanNotPostWidget(string privilege)
+    {
+        // Arrange
+        var friend = CreateClient();
+        await AuthorizeClientAsAdmin(friend);
+        
+        var broker = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(broker, homeId);
+        
+        var deviceId = await PostDevice(homeId);
+        var dashboard = await PostDashboard(deviceId);
+        var operation = await PostBooleanOperation(deviceId);
+        var request = CreateRequest(dashboard, operation);
+
+        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
+            new List<Guid> { deviceId }, new List<string> { privilege }));
+
+        // Act
+        var response = await friend.PostAsync(_baseWidgetsPath, request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
 
     private static PostWidgetRequest CreateRequest(Guid dashboardId, Guid operationId)
         => new()

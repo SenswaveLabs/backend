@@ -5,6 +5,7 @@ using Senswave.Devices.Domain.Devices.Extensions;
 using Senswave.Devices.Domain.Operations.ValueObjects;
 using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.DevicesTests.GetDevice;
 
@@ -97,5 +98,31 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         Assert.Equal(room, deviceResponse.RoomId);
         Assert.Equal(operationId.ToString(), deviceResponse.Tile.OperationId);
         Assert.Equal(DeviceTileType.Switch, deviceResponse.Tile.Type.ToDeviceTileType());
+    }
+
+    [MemberData(nameof(GetDevicePrivileges))]
+    [Theory]
+    public async Task UserWithProperPrivilegeCanGetDevice(string privilege)
+    {
+        // Arrange
+        var friend = CreateClient();
+        
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        var deviceId = await PostDevice(home);
+        
+        await AuthorizeClientAsUser(friend);
+        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
+            new List<Guid> { deviceId }, new List<string> { privilege }));
+        
+        // Act
+        var response = await friend.GetAsync($"{_baseDevicesPath}/{deviceId}");
+        var data = await response.Content.ReadAsStringAsync();
+        var deviceResponse = JsonSerializer.Deserialize<GetDeviceResponse>(data)!;
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(deviceId, deviceResponse.Id);
     }
 }

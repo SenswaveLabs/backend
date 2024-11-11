@@ -1,22 +1,27 @@
 using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Repositories;
+using Senswave.Devices.Domain.Devices.Entities.Sharing;
 using Senswave.Devices.Domain.Devices.Repositories;
+using Senswave.Devices.Domain.Devices.Services;
 
 namespace Senswave.Devices.Application.Dashboards.Features.PatchDashboard;
 
-public class PatchDashboardHandler(IDashboardsQueryRespository queryRespository,
-                                    IDevicesQueryRepository devicesQueryRepository,
-                                    IDashboardsQueryRespository dashboardsQueryRespository,
-                                    IDashboardCommandRepository commandRepository)
+public class PatchDashboardHandler(
+    IDashboardsQueryRespository queryRespository,
+    IDevicesQueryRepository devicesQueryRepository,
+    IDashboardsQueryRespository dashboardsQueryRespository,
+    IDashboardCommandRepository commandRepository,
+    ISharingService sharingService)
     : ICommandHandler<PatchDashboardCommand>
 {
     public async Task<IResult> Handle(PatchDashboardCommand request, CancellationToken cancellationToken)
     {
         // Check if the dashboard exists in the database
         var dashboard =
-            await queryRespository.GetDashboardWithWidgets(request.OwnerId, request.DashboardId, cancellationToken);
+            await queryRespository.GetDashboardWithWidgets(request.DashboardId, cancellationToken);
 
-        if (dashboard == null)
+        if (dashboard == null || ! await sharingService.CheckPrivilege(dashboard.DeviceId,
+                request.OwnerId, dashboard.OwnerId, DeviceSharingType.Manage, cancellationToken))
             return Result.Failure([PatchDashboardErrors.DashboardNotFound]);
         
         /* Check if the user has got privileges to update dashboard on this device
@@ -79,7 +84,7 @@ public class PatchDashboardHandler(IDashboardsQueryRespository queryRespository,
             return Result.Success();
         
         var dashboardExists = await 
-            dashboardsQueryRespository.IsDashboardExists(command.OwnerId, command.DeviceId, command.Name,
+            dashboardsQueryRespository.IsDashboardExists(command.DeviceId, command.Name,
                 cancellationToken);
         
         // Dashboard with provided name has already exists in the system
@@ -102,7 +107,7 @@ public class PatchDashboardHandler(IDashboardsQueryRespository queryRespository,
             return Result.Failure([PatchDashboardErrors.DeviceWidgetConflict]);
         
         var device =
-            await devicesQueryRepository.GetDevice(command.OwnerId, command.DeviceId, cancellationToken);
+            await devicesQueryRepository.GetDevice(command.DeviceId, cancellationToken);
 
         // Provided deviceId is wrong because it is not exists in the system
         if (device == null)

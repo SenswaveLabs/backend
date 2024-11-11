@@ -1,30 +1,33 @@
 using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Dashboards.ValueObjects;
+using Senswave.Devices.Domain.Devices.Entities.Sharing;
 using Senswave.Devices.Domain.Devices.Repositories;
+using Senswave.Devices.Domain.Devices.Services;
 
 namespace Senswave.Devices.Application.Dashboards.Features.PostDashboard;
 
-public class PostDashboardHandler(IDevicesQueryRepository devicesQueryRepository,
-                                IDashboardsQueryRespository dashboardsQueryRespository,
-                                IDashboardCommandRepository dashboardCommandRepository)
-                                : ICommandHandler<PostDashboardCommand, Dashboard>
+public class PostDashboardHandler(
+    IDevicesQueryRepository devicesQueryRepository,
+    IDashboardsQueryRespository dashboardsQueryRespository,
+    IDashboardCommandRepository dashboardCommandRepository,
+    ISharingService sharingService)
+    : ICommandHandler<PostDashboardCommand, Dashboard>
 {
     public async Task<IResult<Dashboard>> Handle(PostDashboardCommand request, CancellationToken cancellationToken)
     {
         // Check if the user has got privileges to create dashboard to this device
         
         var device =
-            await devicesQueryRepository.GetDevice(request.OwnerId, request.DeviceId, cancellationToken);
+            await devicesQueryRepository.GetDevice(request.DeviceId, cancellationToken);
 
-        if (device == null)
-        {
+        if (device == null || ! await sharingService.CheckPrivilege(device.Id,
+                request.OwnerId, device.OwnerId, DeviceSharingType.Manage, cancellationToken))
             return Result<Dashboard>.Failure([PostDashboardErrors.DeviceNotFound]);
-        }
         
         // Check if dashboard with provided device and name is not already created
         var dashboardExists = await 
-            dashboardsQueryRespository.IsDashboardExists(request.OwnerId, request.DeviceId, request.Name,
+            dashboardsQueryRespository.IsDashboardExists(request.DeviceId, request.Name,
                 cancellationToken);
 
         if (dashboardExists)

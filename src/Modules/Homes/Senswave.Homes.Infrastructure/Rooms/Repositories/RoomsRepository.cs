@@ -31,15 +31,12 @@ internal sealed class RoomsRepository(HomesContext context) : IRoomRepository
         => await context.Rooms
             .Include(x => x.Home)
             .FirstOrDefaultAsync(x => x.Id == roomId, cancellationToken);
-        
     
-
-    public Task<Room?> GetRoomToHome(Guid roomId, Guid homeId, Guid userId, CancellationToken cancellationToken)
+    public Task<Room?> GetRoomToHome(Guid roomId, Guid homeId, CancellationToken cancellationToken)
         => context.Rooms
             .Include(r => r.Home) //Important to include the Home entity
             .Where(r => r.Id == roomId)
             .Where(r => r.Home.Id == homeId)
-            .Where(r => r.Home.OwnerId == userId)
             .AsNoTracking()
             .FirstOrDefaultAsync(cancellationToken);
 

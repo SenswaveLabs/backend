@@ -1,4 +1,5 @@
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.OperationsTests.GetOperation;
 
@@ -61,4 +62,28 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Theory]
+    [MemberData(nameof(GetDevicePrivileges))]
+    public async Task UserWithProperPrivilegeCanGetOperation(string privilege)
+    {
+        // Arrange
+        var friend = CreateClient();
+        await AuthorizeClientAsAdmin(friend);
+        var broker = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(broker, homeId);
+        var deviceId = await PostDevice(homeId);
+        var operationId = await PostBooleanOperation(deviceId);
+
+        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
+            new List<Guid> { deviceId }, new List<string> { privilege }));
+
+        // Act
+        var response = await friend.GetAsync($"{_baseOperationsPath}/{operationId}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+    
 }

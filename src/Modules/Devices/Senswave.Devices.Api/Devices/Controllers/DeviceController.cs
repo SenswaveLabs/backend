@@ -101,7 +101,7 @@ public class DeviceController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 409)]
-    public async Task<IResult> PatchBroker([FromRoute] Guid deviceId, [FromBody] PatchDeviceDto request)
+    public async Task<IResult> PatchDevice([FromRoute] Guid deviceId, [FromBody] PatchDeviceDto request)
     {
         var command = request.ToCommand(context.SessionUserId, deviceId);
 
@@ -120,7 +120,7 @@ public class DeviceController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
-    public async Task<IResult> DeleteWidget([FromRoute] Guid deviceId)
+    public async Task<IResult> DeleteDevice([FromRoute] Guid deviceId)
     {
         var command = new DeleteDeviceCommand
         {

@@ -1,6 +1,8 @@
 using MassTransit;
 using Senswave.Devices.Application.Operations.Services;
+using Senswave.Devices.Domain.Devices.Entities.Sharing;
 using Senswave.Devices.Domain.Devices.Repositories;
+using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Enums;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Repositories;
@@ -9,11 +11,13 @@ using Senswave.Integration.DataSource.ChangeTopic;
 
 namespace Senswave.Devices.Application.Operations.Features.PatchOperation;
 
-public class PatchOperationHandler(IOperationQueryRepository queryRepository,
-                                IDevicesQueryRepository deviceRepository,
-                                IOperationValidator operationValidator,
-                                IOperationCommandRepository commandRepository,
-                                IRequestClient<ChangeTopicRequest> changeTopicClient)
+public class PatchOperationHandler(
+    IOperationQueryRepository queryRepository,
+    IDevicesQueryRepository deviceRepository,
+    IOperationValidator operationValidator,
+    IOperationCommandRepository commandRepository,
+    IRequestClient<ChangeTopicRequest> changeTopicClient,
+    ISharingService sharingService)
     : ICommandHandler<PatchOperationCommand, Guid>
 {
     public async Task<IResult<Guid>> Handle(PatchOperationCommand request, CancellationToken cancellationToken)
@@ -29,17 +33,16 @@ public class PatchOperationHandler(IOperationQueryRepository queryRepository,
         request.OperationConfiguration = isOperationValid.Data;
 
         // Get operation from database
-        var operation = await queryRepository.GetOperationWithDeviceTracked(request.OwnerId, request.OperationId, cancellationToken);
+        var operation = await queryRepository.GetOperationWithDeviceTracked(request.OperationId, cancellationToken);
 
         // Do not find operation with provided Guid
-        if (operation == null)
-        {
+        if (operation == null || !await sharingService.CheckPrivilege(operation.DeviceId,
+                request.OwnerId, operation.Device.OwnerId, DeviceSharingType.Manage, cancellationToken))
             return Result<Guid>.Failure([PatchOperationError.OperationNotFound]);
-        }
         
         // Check if provided newDevice exists in the database
         //  and check if the newDevice is in the same home as previous (they has to use the same datasource)
-        var deviceResult = await DeviceToChange(operation, request.DeviceId, request.OwnerId, cancellationToken);
+        var deviceResult = await DeviceToChange(operation, request.DeviceId, cancellationToken);
         
         if (deviceResult.IsFailure)
             return deviceResult;
@@ -59,14 +62,14 @@ public class PatchOperationHandler(IOperationQueryRepository queryRepository,
         return Result<Guid>.Success(operation.Id);
     }
 
-    private async Task<IResult<Guid>> DeviceToChange(Operation operation, Guid newDeviceId, Guid userId, 
+    private async Task<IResult<Guid>> DeviceToChange(Operation operation, Guid newDeviceId, 
         CancellationToken cancellationToken)
     {   
         // Nothing to change 
         if (operation.Device.Id == newDeviceId)
             return Result<Guid>.Success(operation.Id);
 
-        var newDevice = await deviceRepository.GetDevice(userId, newDeviceId, cancellationToken);
+        var newDevice = await deviceRepository.GetDevice(newDeviceId, cancellationToken);
 
         if (newDevice == null)
             return Result<Guid>.Failure([PatchOperationError.DeviceNotFound]);
@@ -103,10 +106,10 @@ public class PatchOperationHandler(IOperationQueryRepository queryRepository,
             operation.Name = command.Name;
 
         // TODO: IsJsonMatch should be somethin like bool?
-#pragma warning disable CS0472 // Wynik wyra¿enia jest zawsze taki sam, poniewa¿ wartoœæ tego typu nigdy nie jest równa wartoœci „null”
+#pragma warning disable CS0472 // Wynik wyraï¿½enia jest zawsze taki sam, poniewaï¿½ wartoï¿½ï¿½ tego typu nigdy nie jest rï¿½wna wartoï¿½ci ï¿½nullï¿½
         if (command.IsJsonMatch != null)
             operation.IsJsonMatch = (bool) command.IsJsonMatch;
-#pragma warning restore CS0472 // Wynik wyra¿enia jest zawsze taki sam, poniewa¿ wartoœæ tego typu nigdy nie jest równa wartoœci „null”
+#pragma warning restore CS0472 // Wynik wyraï¿½enia jest zawsze taki sam, poniewaï¿½ wartoï¿½ï¿½ tego typu nigdy nie jest rï¿½wna wartoï¿½ci ï¿½nullï¿½
 
         if (command.Type != OperationType.Empty)
             operation.OperationType = command.Type;

@@ -1,5 +1,6 @@
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.DashboardsTests.PatchWidget;
 
@@ -111,6 +112,48 @@ public class PatchWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
 
+    [Theory]
+    [MemberData(nameof(ManageDevicePrivileges))]
+    public async Task UserWithProperPrivilegeCanPatchWidget(string privilege)
+    {
+        // Arrange
+        var friend = CreateClient();
+        await AuthorizeClientAsAdmin(friend);
+
+        var entitiesMap = await BaseArrange();
+
+        var request = CreateRequest(entitiesMap["dashboard"], entitiesMap["operation"]);
+        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
+            new List<Guid> { entitiesMap["device"] }, new List<string> { privilege }));
+
+        // Act
+        var response = await friend.PatchAsync($"{_baseWidgetsPath}/{entitiesMap["widget"]}", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
+    [InlineData(_getPrivilege)]
+    [InlineData(_invokePrivilege)]
+    [Theory]
+    public async Task UserWithNonProperPrivilegeCanNotPatchWidget(string privilege)
+    {
+        // Arrange
+        var friend = CreateClient();
+        await AuthorizeClientAsAdmin(friend);
+
+        var entitiesMap = await BaseArrange();
+
+        var request = CreateRequest(entitiesMap["dashboard"], entitiesMap["operation"]);
+        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
+            new List<Guid> { entitiesMap["device"] }, new List<string> { privilege }));
+
+        // Act
+        var response = await friend.PatchAsync($"{_baseWidgetsPath}/{entitiesMap["widget"]}", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 
     private async Task<IDictionary<string, Guid>> BaseArrange(int widgetX = 0)
     {

@@ -1,16 +1,28 @@
+using Senswave.Devices.Domain.Devices.Entities.Sharing;
+using Senswave.Devices.Domain.Devices.Repositories;
+using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Repositories;
 
 namespace Senswave.Devices.Application.Operations.Features.GetOperations;
 
-public class GetOperationsHandler(IOperationQueryRepository repository)
+public class GetOperationsHandler(
+    IOperationQueryRepository repository,
+    IDevicesQueryRepository devicesRepository,
+    ISharingService sharingService)
     : IQueryHandler<GetOperationsQuery, IEnumerable<Operation>>
 {
     public async Task<IResult<IEnumerable<Operation>>> Handle(GetOperationsQuery request, CancellationToken cancellationToken)
     {
-        var operations = await repository.GetOperations(request.UserId, request.DeviceId, request.Page, request.Size, cancellationToken);
+        var device = await devicesRepository.GetDevice(request.DeviceId, cancellationToken);
+            
+        if (device == null)
+            return Result<IEnumerable<Operation>>.Failure([GetOperationsErrors.DeviceNotFound]);
+        
+        var operations = await repository.GetOperations(request.DeviceId, request.Page, request.Size, cancellationToken);
 
-        if (operations.Count == 0)
+        if (operations.Count == 0 || ! await sharingService.CheckPrivilege(device.Id,
+                request.UserId, device.OwnerId, DeviceSharingType.Get, cancellationToken))
         {
             return Result<IEnumerable<Operation>>.Failure([GetOperationsErrors.OperationsNotFound]);
         }

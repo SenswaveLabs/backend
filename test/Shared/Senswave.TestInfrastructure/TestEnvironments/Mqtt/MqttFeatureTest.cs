@@ -17,6 +17,18 @@ namespace Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 
 public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTestEnvironment>
 {
+
+    #region Sharings
+
+    protected const string _getPrivilege = "Get";
+    protected const string _managePrivilege = "Manage";
+    protected const string _invokePrivilege = "Invoke";
+
+    protected async Task PrepareDeviceSharings(PostDeviceSharingsRequest request)
+        => await Tests.PrepareDeviceSharings(CreateClient(), request);
+
+    #endregion
+    
     #region Paths
 
     protected readonly string _baseClientsPath = Paths.ClientsPath;

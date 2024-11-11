@@ -21,7 +21,8 @@ public static class DevicesExtensions
 
         services.AddTransient<IDeviceTileValidator, DeviceTileValidator>();
         services.AddTransient<IDeviceTileDataAssembler, DeviceTileDataAssembler>();
-
+        services.AddTransient<ISharingService, SharingService>();
+        
         return services;
     }
 }

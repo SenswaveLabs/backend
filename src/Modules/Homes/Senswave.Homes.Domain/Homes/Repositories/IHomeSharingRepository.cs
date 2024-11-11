@@ -5,7 +5,7 @@ namespace Senswave.Homes.Domain.Homes.Repositories;
 
 public interface IHomeSharingRepository
 {
-    Task<bool> UserCanReadHome(Guid userId, Guid homeId);
+    Task<bool> UserCanReadHome(Guid userId, Guid homeId, HomeSharingType? lowestHomeSharingType, CancellationToken cancellationToken);
     Task<bool> HomeHasBroker(Guid homeId);
 
     Task AddInvitation(HomeSharingInvitation invitation, CancellationToken cancellationToken);

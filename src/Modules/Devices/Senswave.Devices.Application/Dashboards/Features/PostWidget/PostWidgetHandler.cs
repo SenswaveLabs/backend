@@ -2,25 +2,28 @@ using Senswave.Devices.Domain.Enums;
 using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Dashboards.ValueObjects;
+using Senswave.Devices.Domain.Devices.Entities.Sharing;
+using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Repositories;
 
 namespace Senswave.Devices.Application.Dashboards.Features.PostWidget;
 
 public class PostWidgetHandler(IDashboardsQueryRespository dashboardsQueryRespository,
     IOperationQueryRepository operationQueryRepository, 
-    IWidgetCommandRepository commandRepository)
+    IWidgetCommandRepository commandRepository,
+    ISharingService sharingService)
     : ICommandHandler<PostWidgetCommand, Widget>
 {
     public async Task<IResult<Widget>> Handle(PostWidgetCommand request, CancellationToken cancellationToken)
     {
         // Check if the dashboard exists
         var dashboard = await dashboardsQueryRespository
-            .GetDashboardWithWidgetsTracked(request.OwnerId, request.DashboardId, cancellationToken);
+            .GetDashboardWithWidgetsTracked(request.DashboardId, cancellationToken);
         
-        if (dashboard == null)
-        {
+        if (dashboard == null || ! await sharingService.CheckPrivilege(dashboard.DeviceId,
+                request.OwnerId, dashboard.OwnerId, DeviceSharingType.Manage, cancellationToken))
             return Result<Widget>.Failure([PostWidgetErrors.DashboardNotFound]);
-        }
+        
         
         // Check if the widget may fit to dashboard
         if (!WidgetFitToDashboard(request, dashboard))
@@ -37,7 +40,7 @@ public class PostWidgetHandler(IDashboardsQueryRespository dashboardsQueryRespos
         }
         
         // Get the operation
-        var operation = await operationQueryRepository.GetOperationWithDeviceTracked(request.OwnerId, request.OperationId, cancellationToken);
+        var operation = await operationQueryRepository.GetOperationWithDeviceTracked(request.OperationId, cancellationToken);
 
         if (operation == null)
         {

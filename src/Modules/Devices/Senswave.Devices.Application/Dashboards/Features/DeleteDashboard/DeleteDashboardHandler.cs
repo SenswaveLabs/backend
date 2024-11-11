@@ -11,10 +11,9 @@ public class DeleteDashboardHandler(IDashboardsQueryRespository queryRespository
     public async Task<IResult> Handle(DeleteDashboardCommand request, CancellationToken cancellationToken)
     {
         // Can not delete dashboard if it is not exist
-        var dashboard = await queryRespository.GetFullDashboard(
-            request.OwnerId, request.DashboardId, cancellationToken);
+        var dashboard = await queryRespository.GetFullDashboard(request.DashboardId, cancellationToken);
 
-        if (dashboard == null)
+        if (dashboard == null || dashboard.OwnerId != request.OwnerId)
             return Result.Failure([DeleteDashboardErrors.DashboardNotFound]);
         
         // Delete dashboard and ALL his widget

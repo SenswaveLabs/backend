@@ -238,4 +238,30 @@ public class GetDevicesTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
         Assert.Equal(DeviceTileType.Switch, resultDevice.Tile.Type.ToDeviceTileType());
         Assert.Equal("false", resultDevice.Tile.Operation!.Value);
     }
+
+    [Theory]
+    [MemberData(nameof(HomePriviliges))]
+    public async Task UserWithProperPrivilegeCanGetDevices(string privilege)
+    {
+        // Arrange
+        var friend = CreateClient();
+        
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        await PostDevice(home);
+        
+        await AuthorizeClientAsAdmin(friend);
+        await PrepareHomeSharing(home, privilege);
+
+        // Act
+        var response = await friend.GetAsync($"{_baseDevicesPath}?homeId={home}");
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var items = JsonSerializer.Deserialize<DeviceListDto>(responseContent) ?? new();
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(responseContent);
+        Assert.True(items.Items.Any());
+    }
 }

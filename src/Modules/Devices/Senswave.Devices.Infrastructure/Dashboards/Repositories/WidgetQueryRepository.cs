@@ -6,19 +6,19 @@ namespace Senswave.Devices.Infrastructure.Dashboards.Repositories;
 
 internal class WidgetQueryRepository(DevicesContext context): IWidgetQueryRepository
 {
-    public Task<Widget?> GetWidget(Guid userId, Guid widgetId, CancellationToken cancellationToken)
+    public Task<Widget?> GetWidget(Guid widgetId, CancellationToken cancellationToken)
     {
         return context.Widgets
-            .Where(x => x.Id == widgetId && x.Dashboard.OwnerId == userId)
+            .Where(x => x.Id == widgetId)
             .Include(x => x.Dashboard)
             .Include(x => x.Operation)
             .AsNoTracking()
             .FirstOrDefaultAsync(cancellationToken);
     }
 
-    public Task<Widget?> GetWidgetTracked(Guid userId, Guid widgetId, CancellationToken cancellationToken)
+    public Task<Widget?> GetWidgetTracked(Guid widgetId, CancellationToken cancellationToken)
         => context.Widgets
-            .Where(x => x.Id == widgetId && x.Dashboard.OwnerId == userId)
+            .Where(x => x.Id == widgetId)
             .Include(x => x.Dashboard)
             .Include(x => x.Operation)
             .FirstOrDefaultAsync(cancellationToken);

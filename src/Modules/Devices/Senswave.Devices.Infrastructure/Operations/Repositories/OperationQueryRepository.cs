@@ -13,26 +13,23 @@ internal class OperationRepository(DevicesContext context) : IOperationQueryRepo
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 
-    public Task<List<Operation>> GetOperations(Guid userId, Guid deviceId, int page, int size, CancellationToken cancellationToken)
+    public Task<List<Operation>> GetOperations(Guid deviceId, int page, int size, CancellationToken cancellationToken)
         => context.Operations
-        .Where(x => x.Device.OwnerId == userId)
         .Where(x => x.Device.Id == deviceId)
         .Skip((page-1) * size)
         .Take(size)
         .AsNoTracking()
         .ToListAsync(cancellationToken);
 
-    public Task<Operation?> GetOperationWithDevice(Guid userId, Guid operationId, CancellationToken cancellationToken)
+    public Task<Operation?> GetOperationWithDevice(Guid operationId, CancellationToken cancellationToken)
         => context.Operations
         .Include(o => o.Device)
-        .Where(o => o.Device.OwnerId == userId)
         .Where(o => o.Id == operationId)
         .FirstOrDefaultAsync(cancellationToken);
 
-    public Task<Operation?> GetOperationWithDeviceTracked(Guid userId, Guid operationId, CancellationToken cancellationToken)
+    public Task<Operation?> GetOperationWithDeviceTracked(Guid operationId, CancellationToken cancellationToken)
         => context.Operations
             .Include(o => o.Device)
-            .Where(o => o.Device.OwnerId == userId)
             .Where(o => o.Id == operationId)
             .FirstOrDefaultAsync(cancellationToken);
     

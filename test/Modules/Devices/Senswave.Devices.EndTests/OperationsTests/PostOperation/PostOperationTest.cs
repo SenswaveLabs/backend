@@ -108,6 +108,56 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
 
+    [Theory]
+    [MemberData(nameof(ManageDevicePrivileges))]
+    public async Task UserWithProperPrivilegeCanPostOperation(string privilege)
+    {
+        // Arrange
+        var friend = CreateClient();
+        await AuthorizeClientAsAdmin(friend);
+        
+        var brokerId = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(brokerId, homeId);
+        var deviceId = await PostDevice(homeId);
+        var request = CreateRequest(deviceId);
+
+        await PrepareHomeSharing(homeId);
+        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
+            new List<Guid> { deviceId }, new List<string> { privilege }));
+
+        // Act
+        var response = await friend.PostAsync(_baseOperationsPath, request.Serialize());
+        
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData(_getPrivilege)]
+    [InlineData(_invokePrivilege)]
+    public async Task UserWithNonProperPrivilegeCanNotPostOperation(string privilege)
+    {
+        // Arrange
+        var friend = CreateClient();
+        await AuthorizeClientAsAdmin(friend);
+        
+        var brokerId = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(brokerId, homeId);
+        var deviceId = await PostDevice(homeId);
+        var request = CreateRequest(deviceId);
+
+        await PrepareHomeSharing(homeId);
+        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
+            new List<Guid> { deviceId }, new List<string> { privilege }));
+
+        // Act
+        var response = await friend.PostAsync(_baseOperationsPath, request.Serialize());
+        
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 
     private static PostOperationRequest CreateRequest(Guid deviceId)
     {

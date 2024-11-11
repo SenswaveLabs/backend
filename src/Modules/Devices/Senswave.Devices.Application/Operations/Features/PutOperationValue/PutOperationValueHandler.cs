@@ -2,6 +2,8 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Devices.Domain.Devices.Entities.Sharing;
+using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Options;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
@@ -19,7 +21,8 @@ public class PutOperationValueHandler(
     IPublishMessageBus bus,
     IOperationValueCleanupRepository cleanupRepository,
     IOptions<OperationOptions> options,
-    ILogger<PutOperationValueHandler> logger)
+    ILogger<PutOperationValueHandler> logger,
+    ISharingService sharingService)
     : ICommandHandler<PutOperationValueCommand>
 {
 
@@ -27,12 +30,12 @@ public class PutOperationValueHandler(
 
     public async Task<IResult> Handle(PutOperationValueCommand request, CancellationToken cancellationToken)
     {
-        var operation = await repository.GetOperationWithDevice(request.UserId, request.OperationId, cancellationToken);
+        var operation = await repository.GetOperationWithDevice(request.OperationId, cancellationToken);
 
-        if (operation is null)
-        {
+        if (operation is null || ! await sharingService.CheckPrivilege(operation.DeviceId,
+                request.UserId, operation.Device.OwnerId, DeviceSharingType.Invoke, cancellationToken))
             return Result.Failure([PutOperationValueErrors.OperationNotFound]);
-        }
+        
 
         var preparingResult = interpreter.AssembleMessage(operation, request.Value);
 
