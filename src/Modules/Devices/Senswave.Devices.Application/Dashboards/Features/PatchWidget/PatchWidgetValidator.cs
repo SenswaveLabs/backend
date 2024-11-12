@@ -1,11 +1,10 @@
 using FluentValidation;
-using Senswave.Devices.Application.Dashboards.Features.PostWidget;
 using Senswave.Devices.Application.Dashboards.Validators.Widget.Button;
 using Senswave.Devices.Application.Dashboards.Validators.Widget.Radio;
 using Senswave.Devices.Application.Dashboards.Validators.Widget.Switch;
 using Senswave.Devices.Application.Dashboards.Validators.Widget.Text;
 using Senswave.Devices.Application.Dashboards.Validators.Widget.ValueDisplay;
-using Senswave.Devices.Domain.Enums;
+using Senswave.Devices.Domain.Dashboards.Enums;
 
 namespace Senswave.Devices.Application.Dashboards.Features.PatchWidget;
 
@@ -35,9 +34,8 @@ public class PatchWidgetValidator: AbstractValidator<PatchWidgetCommand>
             .Length(0, 128);
 
         RuleFor(x => x.WidgetType)
-            .NotEmpty()
-            .IsInEnum();
-        
+            .NotEqual(WidgetType.Invalid);
+
         RuleFor(x => x.WidgetConfiguration)
             .Empty()
             .When(x => string.IsNullOrWhiteSpace(x.WidgetConfiguration), ApplyConditionTo.CurrentValidator)

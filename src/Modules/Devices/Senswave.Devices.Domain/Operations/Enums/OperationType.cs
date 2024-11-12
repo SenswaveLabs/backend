@@ -1,4 +1,4 @@
-﻿namespace Senswave.Devices.Domain.Enums;
+﻿namespace Senswave.Devices.Domain.Operations.Enums;
 
 public enum OperationType
 {

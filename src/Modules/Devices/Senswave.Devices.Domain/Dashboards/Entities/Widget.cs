@@ -1,5 +1,5 @@
-﻿using Senswave.Devices.Domain.Dashboards.ValueObjects;
-using Senswave.Devices.Domain.Enums;
+﻿using Senswave.Devices.Domain.Dashboards.Enums;
+using Senswave.Devices.Domain.Dashboards.ValueObjects;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Shared.Consts;
 using System.ComponentModel.DataAnnotations;

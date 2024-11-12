@@ -13,12 +13,17 @@ public class PostHomeCommandHandler(IHomeRepository repository, ILogger<PostHome
 
         if (exists)
             return Result<Home>.Failure([PostHomeError.NameAlreadyUsed]);
-        
-        var location = new Location
+
+        Location? location = null;
+
+        if (request.Longitude != double.MinValue && request.Latitude != double.MinValue)
         {
-            Latitude = request.Latitude,
-            Longitude = request.Longitude,
-        };
+            location = new()
+            {
+                Latitude = request.Latitude,
+                Longitude = request.Longitude
+            };
+        }
 
         var home = new Home
         {

@@ -1,7 +1,7 @@
 
 using Senswave.Abstractions.Commands;
+using Senswave.Devices.Domain.Dashboards.Enums;
 using Senswave.Devices.Domain.Dashboards.ValueObjects;
-using Senswave.Devices.Domain.Enums;
 
 namespace Senswave.Devices.Application.Dashboards.Features.PatchWidget;
 

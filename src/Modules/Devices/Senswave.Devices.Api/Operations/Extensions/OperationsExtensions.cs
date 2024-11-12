@@ -6,8 +6,8 @@ using Senswave.Devices.Api.Operations.Features.PostOperation;
 using Senswave.Devices.Application.Operations.Features.GetOperation;
 using Senswave.Devices.Application.Operations.Features.PatchOperation;
 using Senswave.Devices.Application.Operations.Features.PostOperation;
-using Senswave.Devices.Domain.Enums;
 using Senswave.Devices.Domain.Operations.Entities;
+using Senswave.Devices.Domain.Operations.Enums;
 
 
 namespace Senswave.Devices.Api.Operations.Extensions;
@@ -36,7 +36,7 @@ internal static class OperationsExtensions
             IsJsonMatch = operation.IsJsonMatch,
             Name = operation.Name,
             OperationConfiguration = operation.OperationConfiguration,
-            OperationType = Enum.GetName(typeof(OperationType), operation.OperationType)!,
+            OperationType = extendedOperation.Operation.OperationType.FromOperationType(),
             Topic = topic
         };
 

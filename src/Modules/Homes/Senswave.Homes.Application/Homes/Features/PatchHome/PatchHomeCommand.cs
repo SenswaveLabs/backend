@@ -14,8 +14,9 @@ public class PatchHomeCommand: ICommand<Home>
     public string Description { get; set; } = string.Empty;
     
     public string Icon { get; set; } = string.Empty;
-    
-    // Location Details
+
+    public bool RemoveLocalization { get; set; }
+
     public double Latitude { get; set; } = double.MinValue;
 
     public double Longitude { get; set; } = double.MinValue;

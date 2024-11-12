@@ -184,21 +184,4 @@ public class HomeController(IMediator mediator, IRequestContext context)
 
         return Results.NoContent();
     }
-
-    [HttpPut("homes/{homeId:guid}/location")]
-    [ProducesResponseType(204)]
-    [ProducesResponseType(401)]
-    [ProducesResponseType(typeof(ProblemDetails), 400)]
-    [ProducesResponseType(typeof(ProblemDetails), 404)]
-    public async Task<IResult> PutHomeLocation([FromRoute] Guid homeId, [FromBody] LocationDto location)
-    {
-        var command = location.ToPutHomeLocationCommand(context.SessionUserId, homeId);
-
-        var result = await mediator.Send(command);
-
-        if (result.IsFailure)
-            return result.ToResultsDetails();
-
-        return Results.NoContent();
-    }
 }

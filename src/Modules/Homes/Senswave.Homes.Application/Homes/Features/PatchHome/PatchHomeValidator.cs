@@ -13,8 +13,6 @@ public class PatchHomeValidator: AbstractValidator<PatchHomeCommand>
             .NotEmpty();
 
         RuleFor(h => h.Name)
-            .Empty()
-            .When(h => string.IsNullOrWhiteSpace(h.Name))
             .Length(3, 64)
             .When(h => !string.IsNullOrEmpty(h.Name));
 
@@ -22,15 +20,15 @@ public class PatchHomeValidator: AbstractValidator<PatchHomeCommand>
             .Length(0, 512);
 
         RuleFor(h => h.Icon)
-            .Empty()
-            .When(h => string.IsNullOrWhiteSpace(h.Icon))
             .MaximumLength(128)
             .When(h => !string.IsNullOrWhiteSpace(h.Icon));
 
         RuleFor(h => h.Longitude)
-            .InclusiveBetween(-180, 180);
+            .InclusiveBetween(-180, 180)
+            .When(x => x.Longitude != double.MinValue && !x.RemoveLocalization);
 
         RuleFor(h => h.Latitude)
-            .InclusiveBetween(-90, 90);
+            .InclusiveBetween(-90, 90)
+            .When(x => x.Latitude != double.MinValue && !x.RemoveLocalization);
     }
 }

@@ -20,10 +20,12 @@ public class PostHomeValidator: AbstractValidator<PostHomeCommand>
             .NotEmpty()
             .MaximumLength(128);
 
-        RuleFor(x => x.Latitude)
-            .InclusiveBetween(-90, 90);
+        RuleFor(h => h.Longitude)
+            .InclusiveBetween(-180, 180)
+            .When(x => x.Longitude != double.MinValue && x.Latitude != double.MinValue);
 
-        RuleFor(x => x.Longitude)
-            .InclusiveBetween(-180, 180);
+        RuleFor(h => h.Latitude)
+            .InclusiveBetween(-90, 90)
+            .When(x => x.Longitude != double.MinValue && x.Latitude != double.MinValue);
     }
 }

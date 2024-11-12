@@ -31,36 +31,87 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         // Arrange
         var client = CreateClient();
 
-        var request1 = new PostHomeRequest
+        var request = new PostHomeRequest
         {
             Name = Guid.NewGuid().ToString(),
             Description = "To jest testowy domek",
             Icon = "ikonka",
-            Latitude = 220, // Out of range
-            Longitude = 190 // Out of range
-        }.Serialize();
-
-        var request2 = new PostHomeRequest
-        {
-            Name = "", // Empty name
-            Description = "To jest testowy domek",
-            Icon = "ikonka",
-            Latitude = 220,
+            Latitude = 220, 
             Longitude = 190
         }.Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response1 = await client.PostAsync(_baseHomesPath, request1);
-        var response2 = await client.PostAsync(_baseHomesPath, request2);
+        var response = await client.PostAsync(_baseHomesPath, request);
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response1.StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, response2.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
-    public async Task AuthenticatedUserAddHome()
+    public async Task IsValidationWorkingWithoutLocalization()
+    {
+        // Arrange
+        var client = CreateClient();
+
+        var request = new PostHomeRequest
+        {
+            Name = "",
+            Description = "To jest testowy domek",
+            Icon = "ikonka",
+        }.Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(_baseHomesPath, request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task IgnoringPartialLocation()
+    {
+        // Arrange
+        var client = CreateClient();
+        var request = new PostHomeRequest
+        {
+            Name = Guid.NewGuid().ToString(),
+            Description = "To jest testowy domek",
+            Icon = "ikonka",
+            Latitude = 76,
+        }.Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(_baseHomesPath, request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task UserCanAddHomeWithoutLocalization()
+    {
+        // Arrange
+        var client = CreateClient();
+        var request = new PostHomeRequest
+        {
+            Name = Guid.NewGuid().ToString(),
+            Description = "To jest testowy domek",
+            Icon = "ikonka",
+        }.Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(_baseHomesPath, request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task UserCanAddHomeWithLocalization()
     {
         // Arrange
         var client = CreateClient();

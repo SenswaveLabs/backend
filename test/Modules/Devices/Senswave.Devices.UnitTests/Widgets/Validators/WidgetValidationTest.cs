@@ -1,5 +1,5 @@
 using FluentValidation.TestHelper;
-using Senswave.Devices.Domain.Enums;
+using Senswave.Devices.Domain.Dashboards.Enums;
 
 namespace Senswave.Devices.UnitTests.Widgets.Validators;
 

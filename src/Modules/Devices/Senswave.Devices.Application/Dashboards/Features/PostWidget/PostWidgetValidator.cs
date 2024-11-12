@@ -4,7 +4,7 @@ using Senswave.Devices.Application.Dashboards.Validators.Widget.Radio;
 using Senswave.Devices.Application.Dashboards.Validators.Widget.Switch;
 using Senswave.Devices.Application.Dashboards.Validators.Widget.Text;
 using Senswave.Devices.Application.Dashboards.Validators.Widget.ValueDisplay;
-using Senswave.Devices.Domain.Enums;
+using Senswave.Devices.Domain.Dashboards.Enums;
 
 namespace Senswave.Devices.Application.Dashboards.Features.PostWidget;
 
@@ -28,9 +28,9 @@ public class PostWidgetValidator: AbstractValidator<PostWidgetCommand>
             .Length(0, 128);
 
         RuleFor(x => x.WidgetType)
-            .NotEmpty()
-            .IsInEnum();
-        
+            .NotEqual(WidgetType.Invalid)
+            .NotEqual(WidgetType.Empty);
+
         RuleFor(x => x.WidgetConfiguration)
             .NotEmpty()
             

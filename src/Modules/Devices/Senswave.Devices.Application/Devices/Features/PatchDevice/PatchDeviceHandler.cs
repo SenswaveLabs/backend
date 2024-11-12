@@ -4,6 +4,7 @@ using Senswave.Devices.Domain.Devices.Entities.Sharing;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
+using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Integration.Homes.HomeAccess;
 using Senswave.Integration.Homes.RoomAccess;
 
@@ -80,7 +81,7 @@ public class PatchDeviceHandler(IRequestClient<HomeAccessRequest> homeAccessClie
                 if (operation == null)
                     return Result.Failure([PatchDeviceErrors.OperationNotFound]);
 
-                if (operation.OperationType != Domain.Enums.OperationType.BooleanValue)
+                if (operation.OperationType != OperationType.BooleanValue)
                     return Result.Failure([PatchDeviceErrors.InvalidOperationType]);
 
                 device.Tile.Operation = operation;

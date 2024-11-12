@@ -10,8 +10,7 @@ public class PostHomeDto
 
     public string Icon { get; set; } = string.Empty;
 
-    // Location Details
-    public double Latitude { get; set; } = 0.0;
+    public double? Latitude { get; set; }
 
-    public double Longitude { get; set; } = 0.0;
+    public double? Longitude { get; set; }
 }

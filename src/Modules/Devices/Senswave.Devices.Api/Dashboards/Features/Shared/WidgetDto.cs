@@ -6,6 +6,8 @@ public class WidgetDto
     public string Name { get; set; }
     public string Icon { get; set; }
 
+    public string WidgetType { get; set; }
+
     public bool IsEnabled { get; set; }
 
     public int Width { get; set; }

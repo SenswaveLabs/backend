@@ -1,10 +1,10 @@
 using Senswave.Devices.Domain.Dashboards.Entities;
+using Senswave.Devices.Domain.Dashboards.Enums;
 using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Dashboards.ValueObjects;
 using Senswave.Devices.Domain.Devices.Entities.Sharing;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
-using Senswave.Devices.Domain.Enums;
 using Senswave.Devices.Domain.Operations.Repositories;
 
 namespace Senswave.Devices.Application.Dashboards.Features.PatchWidget;

@@ -1,7 +1,10 @@
-﻿namespace Senswave.Devices.Domain.Enums;
+﻿namespace Senswave.Devices.Domain.Dashboards.Enums;
 
 public enum WidgetType
 {
+    Invalid = -2,
+    Empty = -1,
+
     Button = 0,
     ValueDisplay = 1,
     TextSender = 2,

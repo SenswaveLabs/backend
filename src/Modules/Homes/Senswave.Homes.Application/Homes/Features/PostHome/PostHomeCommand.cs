@@ -12,10 +12,10 @@ public class PostHomeCommand : ICommand<Home>
     public string Description { get; set; } = string.Empty;
 
     public string Icon { get; set; } = string.Empty;
-    
-    // Location Details
-    public double Latitude { get; set; } = 0.0;
 
-    public double Longitude { get; set; } = 0.0;
-    
+
+    public double Latitude { get; set; } = double.MinValue;
+
+    public double Longitude { get; set; } = double.MinValue;
+
 }

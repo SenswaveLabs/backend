@@ -1,5 +1,5 @@
 using Senswave.Abstractions.Commands;
-using Senswave.Devices.Domain.Enums;
+using Senswave.Devices.Domain.Operations.Enums;
 
 namespace Senswave.Devices.Application.Operations.Features.PatchOperation;
 

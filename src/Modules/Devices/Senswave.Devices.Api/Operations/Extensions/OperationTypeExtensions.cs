@@ -1,4 +1,4 @@
-﻿using Senswave.Devices.Domain.Enums;
+﻿using Senswave.Devices.Domain.Operations.Enums;
 
 namespace Senswave.Devices.Api.Operations.Extensions;
 
