@@ -165,7 +165,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         if (home != null)
             return home.Id;
 
-        var homeId = await Tests.PostHome(Factory.CreateClient());
+        var homeId = await Tests.PostHome(Factory.CreateClient(), 75, 32);
         await Tests.PutBrokerForHome(Factory.CreateClient(), brokerId, homeId);
         return homeId;
     }

@@ -1,6 +1,7 @@
-using Senswave.Homes.Domain.Homes.Entities.Sharing;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Homes.ValueObjects;
+using Senswave.Homes.Domain.ShareHomes.Enums;
+using Senswave.Homes.Domain.ShareHomes.Repositories;
 
 namespace Senswave.Homes.Application.Homes.Features.PutHomeLocation;
 
@@ -13,7 +14,6 @@ public class PutHomeLocationHandler(
     {
         var home = await repository.GetHome(request.OwnerId, request.HomeId, cancellationToken);
 
-        // Can not add location to not existing home
         if (home == null)
         {
             var homeSharing = await homeSharingRepository.GetHomeSharingByHomeAndUser(request.HomeId, request.OwnerId,
@@ -25,15 +25,8 @@ public class PutHomeLocationHandler(
             home = homeSharing.Home;
         }
             
-        
-        // Create new location and update
         var location = new Location
         {
-            Country = request.Country,
-            City = request.City,
-            Street = request.Street,
-            HouseNumber = request.HouseNumber,  
-
             Latitude = request.Latitude,
             Longitude = request.Longitude
         };

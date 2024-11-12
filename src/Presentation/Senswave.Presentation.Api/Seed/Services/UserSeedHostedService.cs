@@ -234,10 +234,6 @@ public class UserSeedHostedService : BackgroundService, IDisposable
             Icon = "planet-outline",
             Location = new Location
             {
-                Country = "Poland",
-                City = "Warsaw",
-                Street = "Marszałkowska",
-                HouseNumber = "21a",
                 Latitude = 75.1,
                 Longitude = 89.2,
             },
@@ -811,11 +807,11 @@ public class UserSeedHostedService : BackgroundService, IDisposable
         var dashboard = await CreateDashboard(user, device);
 
         await AddPicoControllerStateOperation(broker, device);
-        await AddPicoControllerBrightness(broker, dashboard, device);
-        await AddPicoControllerModes(broker, dashboard, device);
+        await AddPicoControllerBrightness(broker, dashboard);
+        await AddPicoControllerModes(broker, dashboard);
     }
 
-    private async Task AddPicoControllerModes(Broker broker, Dashboard dashboard, Device device)
+    private async Task AddPicoControllerModes(Broker broker, Dashboard dashboard)
     {
         var operation = await CreateOperationWithSubscribtion(
             "Tryby działania",
@@ -885,7 +881,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
         await _deviceContext.SaveChangesAsync();
     }
 
-    private async Task AddPicoControllerBrightness(Broker broker, Dashboard dashboard, Device device)
+    private async Task AddPicoControllerBrightness(Broker broker, Dashboard dashboard)
     {
         var operation = await CreateOperationWithSubscribtion(
             "Jasność",

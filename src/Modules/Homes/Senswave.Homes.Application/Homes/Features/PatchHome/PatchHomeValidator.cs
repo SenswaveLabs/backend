@@ -26,30 +26,6 @@ public class PatchHomeValidator: AbstractValidator<PatchHomeCommand>
             .When(h => string.IsNullOrWhiteSpace(h.Icon))
             .MaximumLength(128)
             .When(h => !string.IsNullOrWhiteSpace(h.Icon));
-        
-        RuleFor(h => h.Country)
-            .Empty()
-            .When(h => string.IsNullOrWhiteSpace(h.Country))
-            .Length(0, 256)
-            .When(h => !string.IsNullOrEmpty(h.Country));
-        
-        RuleFor(h => h.City)
-            .Empty()
-            .When(h => string.IsNullOrWhiteSpace(h.City))
-            .Length(0, 256)
-            .When(h => !string.IsNullOrEmpty(h.City));
-        
-        RuleFor(h => h.Street)
-            .Empty()
-            .When(h => string.IsNullOrWhiteSpace(h.Street))
-            .Length(0, 256)
-            .When(h => !string.IsNullOrEmpty(h.Street));
-        
-        RuleFor(h => h.HouseNumber)
-            .Empty()
-            .When(h => string.IsNullOrWhiteSpace(h.HouseNumber))
-            .Length(0, 256)
-            .When(h => !string.IsNullOrEmpty(h.HouseNumber));
 
         RuleFor(h => h.Longitude)
             .InclusiveBetween(-180, 180);

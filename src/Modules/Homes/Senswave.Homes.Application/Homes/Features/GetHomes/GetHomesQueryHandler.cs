@@ -1,6 +1,7 @@
 using Senswave.Homes.Domain.Homes.Entities;
-using Senswave.Homes.Domain.Homes.Entities.Sharing;
 using Senswave.Homes.Domain.Homes.Repositories;
+using Senswave.Homes.Domain.ShareHomes.Enums;
+using Senswave.Homes.Domain.ShareHomes.Repositories;
 
 namespace Senswave.Homes.Application.Homes.Features.GetHomes;
 
@@ -13,23 +14,23 @@ public class GetHomesQueryHandler(
     {
         var page = (request.Page - 1) * request.Size;
         
-        // Homes that belongs to user
-        List<Home> homes = await repository.GetHomes(request.UserId, page, request.Size, cancellationToken);
-        
-        // Homes that user has access to
-        List<HomeSharing> homeSharings = 
-            await sharingRepository.GetAllHomeSharingToUser(request.UserId, HomeSharingType.Get, cancellationToken);
+        var homes = await repository
+            .GetHomes(request.UserId, page, request.Size, cancellationToken);
 
-        List<Home> sharedHomes = homeSharings
+        var homeSharings =  await sharingRepository
+            .GetAllHomeSharingToUser(request.UserId, HomeSharingType.Get, cancellationToken);
+
+        var sharedHomes = homeSharings
             .Select(x => x.Home)
             .ToList();
         
         if (homes.Count == 0 && sharedHomes.Count == 0)
             return Result<IEnumerable<Home>>.Failure([GetHomesErrors.HomesNotFound]);
-        
+
         // TODO: Can add some parameter that will tell on the frontend type of the privilige that user has to give hom
-        List<Home> allHomesToReturn = homes
+        var allHomesToReturn = homes
             .Concat(sharedHomes)
+            .DistinctBy(x => x.Id)
             .ToList();
         
         return Result<IEnumerable<Home>>.Success(allHomesToReturn);

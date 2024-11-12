@@ -15,5 +15,4 @@ public record HomeListItemDto
     public bool IsOwner { get; init; }
 
     public LocationDto Location { get; set; }
-
 }

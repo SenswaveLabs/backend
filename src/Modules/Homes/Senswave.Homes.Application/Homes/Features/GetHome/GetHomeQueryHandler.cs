@@ -1,6 +1,7 @@
 using Senswave.Homes.Domain.Homes.Entities;
-using Senswave.Homes.Domain.Homes.Entities.Sharing;
 using Senswave.Homes.Domain.Homes.Repositories;
+using Senswave.Homes.Domain.ShareHomes.Enums;
+using Senswave.Homes.Domain.ShareHomes.Repositories;
 
 namespace Senswave.Homes.Application.Homes.Features.GetHome;
 

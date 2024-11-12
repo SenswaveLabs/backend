@@ -7,18 +7,6 @@ public class Location
 {
     public Home Home { get; set; }
 
-    [MaxLength(256)]
-    public string Country { get; set; }
-
-    [MaxLength(256)]
-    public string City { get; set; }
-
-    [MaxLength(256)]
-    public string Street { get; set; }
-
-    [MaxLength(256)]
-    public string HouseNumber { get; set; }
-
     [Range(-90,90)]
     public double Latitude { get; set; }
 

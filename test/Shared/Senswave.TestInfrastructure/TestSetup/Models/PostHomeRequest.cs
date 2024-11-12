@@ -13,18 +13,6 @@ public class PostHomeRequest
     [JsonPropertyName("icon")]
     public string Icon { get; set; } = string.Empty;
 
-    [JsonPropertyName("country")]
-    public string Country { get; set; } = string.Empty;
-
-    [JsonPropertyName("city")]
-    public string City { get; set; } = string.Empty;
-
-    [JsonPropertyName("street")]
-    public string Street { get; set; } = string.Empty;
-
-    [JsonPropertyName("houseNumber")]
-    public string HouseNumber { get; set; } = string.Empty;
-
     [JsonPropertyName("latitude")]
     public double Latitude { get; set; } = 0.0;
 

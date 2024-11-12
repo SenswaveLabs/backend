@@ -11,18 +11,6 @@ public class PutHomeLocationValidator: AbstractValidator<PutHomeLocationCommand>
 
         RuleFor(x => x.OwnerId)
             .NotEmpty();
-        
-        RuleFor(x => x.Country)
-            .Length(0, 256);
-
-        RuleFor(x => x.City)
-            .Length(0, 256);
-
-        RuleFor(x => x.Street)
-            .Length(0, 256);
-
-        RuleFor(x => x.HouseNumber)
-            .Length(0, 256);
 
         RuleFor(x => x.Latitude)
             .InclusiveBetween(-90, 90);

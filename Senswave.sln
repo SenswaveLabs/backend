@@ -150,6 +150,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "github", "github", "{4725E1
 		.github\workflows\tests.yaml = .github\workflows\tests.yaml
 	EndProjectSection
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Homes.IntegrationTests", "test\Modules\Homes\Senswave.Homes.IntegrationTests\Senswave.Homes.IntegrationTests.csproj", "{FDCB58DC-D4BC-481E-958B-35ADB2219866}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Homes.UnitTests", "test\Modules\Homes\Senswave.Homes.UnitTests\Senswave.Homes.UnitTests.csproj", "{280294F2-65B0-47B4-BD44-BC7F8B128DDC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -324,6 +328,14 @@ Global
 		{80DC5F7B-4419-45E9-9F57-1E74892C1FE5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{80DC5F7B-4419-45E9-9F57-1E74892C1FE5}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{80DC5F7B-4419-45E9-9F57-1E74892C1FE5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FDCB58DC-D4BC-481E-958B-35ADB2219866}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FDCB58DC-D4BC-481E-958B-35ADB2219866}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FDCB58DC-D4BC-481E-958B-35ADB2219866}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FDCB58DC-D4BC-481E-958B-35ADB2219866}.Release|Any CPU.Build.0 = Release|Any CPU
+		{280294F2-65B0-47B4-BD44-BC7F8B128DDC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{280294F2-65B0-47B4-BD44-BC7F8B128DDC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{280294F2-65B0-47B4-BD44-BC7F8B128DDC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{280294F2-65B0-47B4-BD44-BC7F8B128DDC}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -389,6 +401,8 @@ Global
 		{1A79C980-5B50-4AD0-BBCE-BCAD77AD3DD4} = {51AAD020-7A5A-41FA-8FDC-3779F27EEAF4}
 		{80DC5F7B-4419-45E9-9F57-1E74892C1FE5} = {FC032835-C30E-4D7D-9BAD-6F7E7BC0B964}
 		{23CAC5C5-311D-44CF-88F8-0CECD0A77E77} = {ECFF567B-D15F-4EEF-9408-5244BF946435}
+		{FDCB58DC-D4BC-481E-958B-35ADB2219866} = {5F1D6864-E7C5-462F-A832-16B8F0169185}
+		{280294F2-65B0-47B4-BD44-BC7F8B128DDC} = {5F1D6864-E7C5-462F-A832-16B8F0169185}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {C605F8EC-8EEE-4465-89C1-A9170BAC849D}

@@ -1,12 +1,11 @@
-﻿using Senswave.Homes.EndTests.HomesTests.GetHome;
-using Senswave.TestInfrastructure.Extensions;
+﻿using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Net;
 using System.Text.Json;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using PutHomeBrokerRequest = Senswave.Homes.Api.Homes.Features.PutHomeBroker.PutHomeBrokerRequest;
 
-namespace Senswave.Homes.EndTests.HomesTests.PutHomeBroker;
+namespace Senswave.Homes.EndTests.Homes.PutHomeBroker;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]

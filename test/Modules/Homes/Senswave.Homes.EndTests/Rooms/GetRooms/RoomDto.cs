@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace Senswave.Homes.EndTests.Homes.GetHomes;
+namespace Senswave.Homes.EndTests.Rooms.GetRooms;
 
 public class RoomDto
 {

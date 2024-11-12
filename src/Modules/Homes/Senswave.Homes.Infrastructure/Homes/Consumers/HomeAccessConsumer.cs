@@ -1,6 +1,6 @@
 ﻿using MassTransit;
-using Senswave.Homes.Domain.Homes.Entities.Sharing;
-using Senswave.Homes.Domain.Homes.Repositories;
+using Senswave.Homes.Domain.ShareHomes.Enums;
+using Senswave.Homes.Domain.ShareHomes.Repositories;
 using Senswave.Integration.Homes.HomeAccess;
 using Senswave.Integration.Shared;
 

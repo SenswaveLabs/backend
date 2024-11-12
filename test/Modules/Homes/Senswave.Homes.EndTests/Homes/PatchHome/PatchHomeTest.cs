@@ -2,7 +2,7 @@ using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Net;
 
-namespace Senswave.Homes.EndTests.HomesTests.PatchHome;
+namespace Senswave.Homes.EndTests.Homes.PatchHome;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
@@ -39,7 +39,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var id = await PostHome();
         await AuthorizeClientAsUser(client);
         var response = await client.PatchAsync($"{_baseHomesPath}/{id}", request);
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
@@ -62,11 +62,11 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         await AuthorizeClientAsAdmin(fraud);
 
         var response = await fraud.PatchAsync($"{_baseHomesPath}/{id}", request);
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
-    
+
     [Fact]
     public async Task ValidationWorking()
     {
@@ -88,7 +88,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         await AuthorizeClientAsAdmin(client);
         var response1 = await fraud.PatchAsync($"{_baseHomesPath}/{id}", wrongNameRequest);
         var response2 = await fraud.PatchAsync($"{_baseHomesPath}/{id}", wrongLongitudeRequest);
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response1.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, response2.StatusCode);
@@ -100,10 +100,10 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         // Arrange
         var friend = CreateClient();
         var home = await PostHome();
-        
+
         await AuthorizeClientAsAdmin(friend);
         await PrepareHomeSharing(home, _getPrivilege);
-        
+
         var request = new PatchHomeRequest()
         {
             Name = "Patch Home"
@@ -111,26 +111,26 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
 
         // Act
         var response = await friend.PatchAsync($"{_baseHomesPath}/{home}", request);
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
-    
+
     [Fact]
     public async Task FriendWithManagePrivilegeCanPatchHome()
     {
         await PrivilegeTestBody(_managePrivilege);
     }
-    
+
     private async Task PrivilegeTestBody(string privilege)
     {
         // Arrange
         var friend = CreateClient();
         var home = await PostHome();
-        
+
         await AuthorizeClientAsAdmin(friend);
         await PrepareHomeSharing(home, privilege);
-        
+
         var request = new PatchHomeRequest()
         {
             Name = "Patch Home"
@@ -138,7 +138,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
 
         // Act
         var response = await friend.PatchAsync($"{_baseHomesPath}/{home}", request);
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }

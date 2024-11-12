@@ -16,10 +16,6 @@ public class PostHomeCommandHandler(IHomeRepository repository, ILogger<PostHome
         
         var location = new Location
         {
-            Country = request.Country,
-            City = request.City,
-            Street = request.Street,
-            HouseNumber = request.HouseNumber,
             Latitude = request.Latitude,
             Longitude = request.Longitude,
         };

@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Senswave.Homes.Domain.Homes.Entities;
-using Senswave.Homes.Domain.Homes.Entities.Sharing;
 using Senswave.Homes.Domain.Rooms.Entities;
+using Senswave.Homes.Domain.ShareHomes.Entities;
 using Senswave.Infrastructure.Extensions;
 using Senswave.Infrastructure.Persistence;
 

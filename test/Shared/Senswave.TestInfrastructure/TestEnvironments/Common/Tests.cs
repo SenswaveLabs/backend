@@ -93,7 +93,7 @@ internal class Tests
 
     #region Base Homes
 
-    public static async Task<Guid> PostHome(HttpClient client)
+    public static async Task<Guid> PostHome(HttpClient client, int longitude, int latitude)
     {
         // Arrange
         var request = new PostHomeRequest
@@ -101,16 +101,39 @@ internal class Tests
             Name = Guid.NewGuid().ToString()[..27],
             Description = "To jest testowy domek",
             Icon = "ikonka",
-            Country = "Sri Lanka",
-            City = "Sri Dźajawardanapura Kotte",
-            Street = "St. Street",
-            HouseNumber = "21",
-            Latitude = 76,
-            Longitude = 51
+            Latitude = latitude,
+            Longitude = longitude
         }.Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.HomesPath, request);
+
+        //Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
+    }
+
+    public static async Task<Guid> PostAdminHome(HttpClient client, int longitude, int latitude)
+    {
+        // Arrange
+        var request = new PostHomeRequest
+        {
+            Name = Guid.NewGuid().ToString()[..27],
+            Description = "To jest testowy domek",
+            Icon = "ikonka",
+            Latitude = latitude,
+            Longitude = longitude
+        }.Serialize();
+
+        // Act
+        await AuthorizeClientAsAdmin(client);
         var response = await client.PostAsync(Paths.HomesPath, request);
 
         //Assert

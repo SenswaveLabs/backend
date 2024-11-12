@@ -1,5 +1,4 @@
-﻿using Senswave.Homes.EndTests.Homes.GetHomes;
-using Senswave.TestInfrastructure.TestEnvironments.Base;
+﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Net;
 using System.Text.Json;
 

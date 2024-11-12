@@ -1,20 +1,19 @@
 using System.Net;
 using System.Text.Json;
-using Senswave.Homes.EndTests.Homes.GetHomes;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 
-namespace Senswave.Homes.EndTests.HomesTests.GetHomes;
+namespace Senswave.Homes.EndTests.Homes.GetHomes;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
-public class GetHomesTest(BaseTestEnvironment factory): BaseFeatureTest(factory)
+public class GetHomesTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndPoint()
     {
         // Arrange
         var client = CreateClient();
-    
+
         // Act
         var response = await client.GetAsync($"{_baseHomesPath}");
 
@@ -23,7 +22,7 @@ public class GetHomesTest(BaseTestEnvironment factory): BaseFeatureTest(factory)
     }
 
     [Fact]
-    public async Task GetHome()
+    public async Task GetHomes()
     {
         // Arrange
         var client = CreateClient();
@@ -32,7 +31,7 @@ public class GetHomesTest(BaseTestEnvironment factory): BaseFeatureTest(factory)
         await PostHome();
         await AuthorizeClientAsUser(client);
         var response = await client.GetAsync($"{_baseHomesPath}");
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
@@ -44,6 +43,33 @@ public class GetHomesTest(BaseTestEnvironment factory): BaseFeatureTest(factory)
     }
 
     [Fact]
+    public async Task GetHomesWithoutDuplicates()
+    {
+        // Arrange
+        var client = CreateClient();
+
+        var home = await PostHome();
+        await PrepareHomeSharing(home, _getPrivilege);
+        await PrepareHomeSharing(home, _managePrivilege);
+
+        await PostAdminHome();
+
+        // Act
+        await AuthorizeClientAsAdmin(client);
+        var response = await client.GetAsync($"{_baseHomesPath}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var dto = JsonSerializer.Deserialize<HomeListDto>(responseContent) ?? new();
+
+        Assert.NotNull(responseContent);
+        Assert.True(dto.Homes.Length > 0);
+        Assert.Distinct(dto.Homes);
+    }
+
+    [Fact]
     public async Task FailedToGetNextPage()
     {
         // Arrange
@@ -52,7 +78,7 @@ public class GetHomesTest(BaseTestEnvironment factory): BaseFeatureTest(factory)
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.GetAsync($"{_baseHomesPath}?size=3000&page=2");
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -62,7 +88,7 @@ public class GetHomesTest(BaseTestEnvironment factory): BaseFeatureTest(factory)
     {
         await PrivilegeTestBody(_getPrivilege);
     }
-    
+
     [Fact]
     public async Task FriendWithManagePrivilegeCanGetHome()
     {

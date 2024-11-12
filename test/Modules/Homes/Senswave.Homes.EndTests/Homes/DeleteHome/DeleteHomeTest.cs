@@ -1,7 +1,7 @@
 using System.Net;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 
-namespace Senswave.Homes.EndTests.HomesTests.DeleteHome;
+namespace Senswave.Homes.EndTests.Homes.DeleteHome;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
@@ -33,7 +33,7 @@ public class DeleteHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
         await AuthorizeClientAsUser(client);
         var path = $"{_baseHomesPath}/{randomGuid}";
         var response = await client.DeleteAsync(path);
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -68,10 +68,10 @@ public class DeleteHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
         await AuthorizeClientAsUser(client);
         var adminResponse = await admin.DeleteAsync($"{_baseHomesPath}/{id}");
         var clientResponse = await client.DeleteAsync($"{_baseHomesPath}/{id}");
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.OK, clientResponse.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, adminResponse.StatusCode);
-        
+
     }
 }

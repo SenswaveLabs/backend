@@ -167,8 +167,11 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     #region Homes
 
-    protected async Task<Guid> PostHome()
-        => await Tests.PostHome(Factory.CreateClient());
+    protected async Task<Guid> PostHome(int longitude=76, int latitude=51)
+        => await Tests.PostHome(Factory.CreateClient(), longitude, latitude);
+
+    protected async Task<Guid> PostAdminHome(int longitude = 76, int latitude = 51)
+    => await Tests.PostAdminHome(Factory.CreateClient(), longitude, latitude);
 
     protected async Task<Guid> PutBrokerForHome(Guid brokerId, Guid homeId)
         => await Tests.PutBrokerForHome(Factory.CreateClient(), brokerId, homeId);

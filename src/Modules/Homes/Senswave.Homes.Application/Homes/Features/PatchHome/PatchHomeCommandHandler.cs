@@ -1,7 +1,8 @@
 using Senswave.Homes.Domain.Homes.Entities;
-using Senswave.Homes.Domain.Homes.Entities.Sharing;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Homes.ValueObjects;
+using Senswave.Homes.Domain.ShareHomes.Enums;
+using Senswave.Homes.Domain.ShareHomes.Repositories;
 
 namespace Senswave.Homes.Application.Homes.Features.PatchHome;
 
@@ -35,18 +36,6 @@ public class PatchHomeCommandHandler(
             home.Icon = request.Icon;
 
         home.Location ??= new Location();
-
-        if (!string.IsNullOrEmpty(request.Country))
-            home.Location.Country = request.Country;
-
-        if (!string.IsNullOrEmpty(request.City))
-            home.Location.City = request.City;
-
-        if (!string.IsNullOrEmpty(request.Street))
-            home.Location.Street = request.Street;
-
-        if (!string.IsNullOrEmpty(request.HouseNumber))
-            home.Location.HouseNumber = request.HouseNumber;
 
         if (request.Longitude != double.MinValue && request.Longitude != home.Location.Longitude)
             home.Location.Longitude = request.Longitude;
