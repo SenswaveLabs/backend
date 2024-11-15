@@ -13,4 +13,7 @@ public class PostDashboardRequest
 
     [JsonPropertyName("columns")]
     public int Columns { get; set; }
+
+    [JsonPropertyName("rows")]
+    public int Rows { get; set; }
 }

@@ -51,7 +51,7 @@ public class PostDashboardHandler(
             Layout = new DashboardLayout
             {
                 Columns = request.Columns,
-                Rows = 0
+                Rows = request.Rows
             },
 
             Widgets = [],

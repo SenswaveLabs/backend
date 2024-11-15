@@ -15,7 +15,6 @@ public class NumberOperation : BaseOperation
     public const string MaximalValueName = "maxValue";
     public const string RangedFieldName = "numericTypeCheck";
 
-
     [JsonPropertyName(RangedFieldName)]
     public bool IsRanged { get; set; }
 
@@ -42,20 +41,6 @@ public class NumberOperation : BaseOperation
         return Result<object>.Success(payload);
     }
 
-    private double PreprocessValue(double value)
-    {
-        if (!IsRanged)
-            return value;
-
-        if (Maximal!.Value  < value)
-            return Maximal.Value;
-
-        if (Minimal!.Value  > value)
-            return Minimal.Value;
-
-        return value;
-    }
-
     public override IResult<string> ProcessMessage(string payload)
     {
         if (!IsJson)
@@ -78,10 +63,28 @@ public class NumberOperation : BaseOperation
         return Result<string>.Success(preprocessedValue.ToString(CultureInfo.InvariantCulture));
     }
 
+    private double PreprocessValue(double value)
+    {
+        if (!IsRanged)
+            return value;
 
-    private bool ParseNumber(string data,  out double value)
+        if (Maximal!.Value  < value)
+            return Maximal.Value;
+
+        if (Minimal!.Value  > value)
+            return Minimal.Value;
+
+        return value;
+    }
+
+    public static bool ParseNumber(string data, out double value)
     {
         value = 0.0;
+
+        if (data.Contains('.') && data.Contains(','))
+        {
+            return false;
+        }
 
         data = data.Replace(",", ".");
 
@@ -89,9 +92,7 @@ public class NumberOperation : BaseOperation
         {
             return double.TryParse(data, NumberStyles.Number, CultureInfo.InvariantCulture, out value);
         }
-        else
-        {
-            return false;
-        }
+
+        return false;
     }
 }

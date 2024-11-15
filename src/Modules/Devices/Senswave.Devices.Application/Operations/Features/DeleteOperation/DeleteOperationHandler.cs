@@ -1,5 +1,5 @@
-using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Operations.Repositories;
+using Senswave.Devices.Domain.Widgets.Repositories;
 
 namespace Senswave.Devices.Application.Operations.Features.DeleteOperation;
 

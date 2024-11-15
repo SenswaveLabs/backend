@@ -108,7 +108,7 @@ public class PostDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var request = CreateRequest(deviceId, Guid.NewGuid().ToString().Substring(1, 20), 4)
             .Serialize();
         await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { deviceId }, new List<string> { privilege }));
+            [deviceId], [privilege]));
         
         // Act
         var response = await friend.PostAsync(_baseDashboardsPath, request);
@@ -133,7 +133,7 @@ public class PostDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var request = CreateRequest(deviceId, Guid.NewGuid().ToString().Substring(1, 20), 4)
             .Serialize();
         await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { deviceId }, new List<string> { privilege }));
+            [deviceId], [privilege]));
         
         // Act
         var response = await friend.PostAsync(_baseDashboardsPath, request);
@@ -148,6 +148,7 @@ public class PostDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
             DeviceId = deviceId,
             Name = name,
             Columns = columns,
-            Icon = "print-outline"
+            Icon = "print-outline",
+            Rows = 7
         };
 }

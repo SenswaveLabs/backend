@@ -57,6 +57,7 @@ public class PatchWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         tooLongNameRequest.Name = $"{Guid.NewGuid()}{Guid.NewGuid()}{Guid.NewGuid()}{Guid.NewGuid()}";
 
         var wrongSwitchConf = CreateRequest(entitiesMap["dashboard"], entitiesMap["operation"]);
+        wrongSwitchConf.WidgetType = "RadioButton";
         wrongSwitchConf.WidgetConfiguration = "{\"onVale\": \"on\",\"offValue\": \"off\"}";
 
         var nonExistingWidgetType = CreateRequest(entitiesMap["dashboard"], entitiesMap["operation"]);
@@ -176,8 +177,11 @@ public class PatchWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
 
         return new Dictionary<string, Guid>
         {
-            { "home", home }, { "device", device }, { "dashboard", dashboard }, { "widget", widget },
-            {"operation", operation}
+            { "home", home }, 
+            { "device", device }, 
+            { "dashboard", dashboard }, 
+            { "widget", widget },
+            { "operation", operation}
         };
 
     }
@@ -199,7 +203,7 @@ public class PatchWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         Name = "Widget" + Guid.NewGuid(),
 
         WidgetType = "Button",
-        WidgetConfiguration = "{\"value\": \"value\"}",
+        WidgetConfiguration = "{\"value\": \"true\"}",
 
         Position = new PositionTestDto
         {

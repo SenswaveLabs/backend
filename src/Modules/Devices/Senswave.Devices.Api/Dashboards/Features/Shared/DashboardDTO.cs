@@ -1,4 +1,6 @@
-﻿namespace Senswave.Devices.Api.Dashboards.Features.Shared;
+﻿using Senswave.Devices.Api.Widgets.Features.Shared;
+
+namespace Senswave.Devices.Api.Dashboards.Features.Shared;
 
 public class DashboardDTO
 {

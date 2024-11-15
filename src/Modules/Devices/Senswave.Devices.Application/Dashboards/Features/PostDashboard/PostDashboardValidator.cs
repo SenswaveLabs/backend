@@ -20,5 +20,8 @@ public class PostDashboardValidator: AbstractValidator<PostDashboardCommand>
         
         RuleFor(x => x.Columns)
             .InclusiveBetween(1, 6);
+
+        RuleFor(x => x.Rows)
+            .InclusiveBetween(1, 10);
     }
 }

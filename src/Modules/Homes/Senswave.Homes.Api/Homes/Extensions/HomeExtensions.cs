@@ -20,6 +20,7 @@ public static class HomeExtensions
         var homeDto = new HomeListItemDto
         {
             Id = home.Id,
+            DataSourceId = home.DefaultBrokerId,
             Name = home.Name,
             Description = home.Description,
             Icon = home.Icon,

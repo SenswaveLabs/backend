@@ -22,24 +22,13 @@ public class PatchOperationHandler(
 {
     public async Task<IResult<Guid>> Handle(PatchOperationCommand request, CancellationToken cancellationToken)
     {
-        //Assuming whole OperationConfiguration is provided always
-        var isOperationValid = await operationValidator.Validate(request.Type, request.OperationConfiguration);
-
-        if (isOperationValid.IsFailure)
-        {
-            return Result<Guid>.Failure((Error[])isOperationValid.Errors);
-        }
-
-        request.OperationConfiguration = isOperationValid.Data;
-
         // Get operation from database
         var operation = await queryRepository.GetOperationWithDeviceTracked(request.OperationId, cancellationToken);
 
         // Do not find operation with provided Guid
-        if (operation == null || !await sharingService.CheckPrivilege(operation.DeviceId,
-                request.OwnerId, operation.Device.OwnerId, DeviceSharingType.Manage, cancellationToken))
+        if (operation == null || !await sharingService.CheckPrivilege(operation.DeviceId, request.OwnerId, operation.Device.OwnerId, DeviceSharingType.Manage, cancellationToken))
             return Result<Guid>.Failure([PatchOperationError.OperationNotFound]);
-        
+
         // Check if provided newDevice exists in the database
         //  and check if the newDevice is in the same home as previous (they has to use the same datasource)
         var deviceResult = await DeviceToChange(operation, request.DeviceId, cancellationToken);
@@ -53,8 +42,11 @@ public class PatchOperationHandler(
             return topicResult;
         
         // Change another Operation params
-        OperationParamsToChange(operation, request);
+        var configurationResult = await OperationParamsToChange(operation, request);
         
+        if (configurationResult.IsFailure)
+            return configurationResult;
+
         // Save all changes to database
         await commandRepository.UpdateAndSaveOperation(operation, cancellationToken);
 
@@ -62,8 +54,7 @@ public class PatchOperationHandler(
         return Result<Guid>.Success(operation.Id);
     }
 
-    private async Task<IResult<Guid>> DeviceToChange(Operation operation, Guid newDeviceId, 
-        CancellationToken cancellationToken)
+    private async Task<IResult<Guid>> DeviceToChange(Operation operation, Guid newDeviceId, CancellationToken cancellationToken)
     {   
         // Nothing to change 
         if (operation.Device.Id == newDeviceId)
@@ -100,7 +91,7 @@ public class PatchOperationHandler(
         return Result<Guid>.Success(operation.Id);
     } 
 
-    private static void OperationParamsToChange(Operation operation, PatchOperationCommand command)
+    private async Task<Result<Guid>> OperationParamsToChange(Operation operation, PatchOperationCommand command)
     {
         if (!string.IsNullOrEmpty(command.Name))
             operation.Name = command.Name;
@@ -111,11 +102,19 @@ public class PatchOperationHandler(
             operation.IsJsonMatch = (bool) command.IsJsonMatch;
 #pragma warning restore CS0472 // Wynik wyra�enia jest zawsze taki sam, poniewa� warto�� tego typu nigdy nie jest r�wna warto�ci �null�
 
-        if (command.Type != OperationType.Empty)
-            operation.OperationType = command.Type;
-
         if (!string.IsNullOrEmpty(command.OperationConfiguration))
-            operation.OperationConfiguration = command.OperationConfiguration;
+        {
+            //Assuming whole OperationConfiguration is provided always
+            var isOperationValid = await operationValidator.Validate(operation.OperationType, command.OperationConfiguration);
 
+            if (isOperationValid.IsFailure)
+            {
+                return Result<Guid>.Failure((Error[])isOperationValid.Errors);
+            }
+
+            command.OperationConfiguration = isOperationValid.Data;
+        }
+
+        return Result<Guid>.Success(operation.Id);
     }
 }

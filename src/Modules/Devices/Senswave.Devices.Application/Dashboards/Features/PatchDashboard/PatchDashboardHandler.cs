@@ -44,27 +44,9 @@ public class PatchDashboardHandler(
             it is forbidden to shrink the width of the dashboard to columns = 2
             The function also pay attention on width of each tile
          */
-        var columnChangeStatus = ColumnToChange(dashboard, request.Columns);
-        if (columnChangeStatus.IsFailure)
-            return columnChangeStatus;
         
         // Save all changes
         await commandRepository.UploadDashboard(dashboard, cancellationToken);
-        return Result.Success();
-    }
-    
-    private static Result ColumnToChange(Dashboard dashboard, int newColumns)
-    {
-        if (newColumns == 0)
-            return Result.Success();
-        
-        foreach (var widget in dashboard.Widgets)
-        {
-            if (widget.Position.X + widget.Position.Width > newColumns)
-                return Result.Failure([PatchDashboardErrors.DashboardBarError]);
-        }
-
-        dashboard.Layout.Columns = newColumns;
         return Result.Success();
     }
     

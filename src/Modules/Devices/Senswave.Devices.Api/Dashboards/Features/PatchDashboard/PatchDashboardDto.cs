@@ -7,6 +7,4 @@ public class PatchDashboardDto
     public string Name { get; set; } = string.Empty;
 
     public string Icon { get; set; } = string.Empty;
-
-    public int Columns { get; set; }
 }

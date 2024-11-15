@@ -29,18 +29,18 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     #region Privileges
 
-    public static IEnumerable<object[]> HomePriviliges => new List<object[]>
-    {
-        new object[] { "Manage" },
-        new object[] { "Get" }
-    };
+    public static IEnumerable<object[]> HomePriviliges =>
+    [
+        ["Manage"],
+        ["Get"]
+    ];
     
-    protected static readonly List<object[]> DevicePrivilegeList = new List<object[]>
-    {
-        new object[] { "Get" },
-        new object[] { "Invoke" },
-        new object[] { "Manage" }
-    };
+    protected static readonly List<object[]> DevicePrivilegeList =
+    [
+        ["Get"],
+        ["Invoke"],
+        ["Manage"]
+    ];
 
     public static IEnumerable<object[]> GetDevicePrivileges => DevicePrivilegeList.GetRange(0, 3);
     public static IEnumerable<object[]> InvokeDevicePrivileges => DevicePrivilegeList.GetRange(1, 2);
@@ -209,7 +209,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
             SharingType = sharingType
         });
 
-    protected async Task AcceptInvitation(HttpClient acceptor, string password)
+    protected static async Task AcceptInvitation(HttpClient acceptor, string password)
         => await Tests.AcceptInvitation(acceptor, password);
 
     protected async Task PrepareHomeSharing(Guid homeId, string sharingType="Manage")
@@ -224,7 +224,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         => await Tests.PrepareDeviceSharings(CreateClient(), request);
 
 
-    protected async Task<IList<Guid>> GetDeviceSharings(HttpClient authorizedClient, Guid device)
+    protected static async Task<IList<Guid>> GetDeviceSharings(HttpClient authorizedClient, Guid device)
         => await Tests.GetDeviceSharings(authorizedClient, device);
 
 

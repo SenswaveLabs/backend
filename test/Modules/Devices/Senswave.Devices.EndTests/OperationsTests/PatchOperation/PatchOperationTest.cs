@@ -60,18 +60,13 @@ public class PatchOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         incorrectConf.OperationConfiguration =
             "{\"isJson\": true, \"treatAsString\": true}";
 
-        var operationTypeNotExists = CreateRequest(guids["device"]);
-        operationTypeNotExists.OperationType = "Non-existing";
-
         // Act
         var response1 = await user.PatchAsync($"{_baseOperationsPath}/{guids["operation"]}", tooLongName.Serialize());
         var response2 = await user.PatchAsync($"{_baseOperationsPath}/{guids["operation"]}", incorrectConf.Serialize());
-        var response3 = await user.PatchAsync($"{_baseOperationsPath}/{guids["operation"]}", operationTypeNotExists.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response1.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, response2.StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, response3.StatusCode);
     }
 
     [Fact]
@@ -181,7 +176,6 @@ public class PatchOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         Name = "Operation: " + Guid.NewGuid(),
         OperationConfiguration =
                 "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"treatAsString\": true, \"onValue\": \"1\", \"offValue\": \"0\"}",
-        OperationType = "BooleanValue",
         Topic = "topic/" + Guid.NewGuid()
     };
 }

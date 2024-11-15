@@ -4,6 +4,7 @@ using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Repositories;
+using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Infrastructure.Dashboards.Repositories;
 using Senswave.Devices.Infrastructure.Devices.Consumers;
 using Senswave.Devices.Infrastructure.Devices.Repositories;

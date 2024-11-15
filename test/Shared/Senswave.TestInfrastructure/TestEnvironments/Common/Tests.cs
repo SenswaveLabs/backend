@@ -277,6 +277,7 @@ internal class Tests
             DeviceId = deviceId,
             Name = Guid.NewGuid().ToString().Substring(1, 20),
             Columns = 4,
+            Rows = 6,
             Icon = "default-icon"
         }.Serialize();
 

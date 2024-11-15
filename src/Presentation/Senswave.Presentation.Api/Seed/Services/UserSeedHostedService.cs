@@ -11,13 +11,15 @@ using Senswave.DataSources.Domain.Brokers.Brokers.ValueObjects;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Infrastructure;
 using Senswave.Devices.Domain.Dashboards.Entities;
-using Senswave.Devices.Domain.Dashboards.Enums;
-using Senswave.Devices.Domain.Dashboards.Models.RadioButton;
 using Senswave.Devices.Domain.Dashboards.ValueObjects;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
+using Senswave.Devices.Domain.Widgets.Entities;
+using Senswave.Devices.Domain.Widgets.Enums;
+using Senswave.Devices.Domain.Widgets.Types.RadioButton;
+using Senswave.Devices.Domain.Widgets.ValueObjects;
 using Senswave.Devices.Infrastructure;
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.ValueObjects;
@@ -418,32 +420,37 @@ public class UserSeedHostedService : BackgroundService, IDisposable
             [
                 new RadioButtonOption()
                 {
+                    Order = 1,
                     Icon = "bulb-outline",
-                    OptionName = "Normal",
+                    Name = "Normal",
                     Value = "1",
                 },
                 new RadioButtonOption()
                 {
+                    Order = 2,
                     Icon = "bulb-outline",
-                    OptionName = "Party",
+                    Name = "Party",
                     Value = "2",
                 },
                 new RadioButtonOption()
                 {
+                    Order = 3,
                     Icon = "bulb-outline",
-                    OptionName = "Party 2",
+                    Name = "Party 2",
                     Value = "3",
                 },
                 new RadioButtonOption()
                 {
+                    Order = 4,
                     Icon = "bulb-outline",
-                    OptionName = "Loading",
+                    Name = "Loading",
                     Value = "4",
                 },
                 new RadioButtonOption()
                 {
+                    Order = 5,
                     Icon = "bulb-outline",
-                    OptionName = "RGB",
+                    Name = "RGB",
                     Value = "5",
                 },
             ]
@@ -828,26 +835,30 @@ public class UserSeedHostedService : BackgroundService, IDisposable
             [
                 new RadioButtonOption()
                 {
+                    Order = 1,
                     Icon = "bulb-outline",
-                    OptionName = "White",
+                    Name = "White",
                     Value = "0",
                 },
                 new RadioButtonOption()
                 {
+                    Order = 2,
                     Icon = "bulb-outline",
-                    OptionName = "Color",
+                    Name = "Color",
                     Value = "1",
                 },
                 new RadioButtonOption()
                 {
+                    Order = 3,
                     Icon = "bulb-outline",
-                    OptionName = "RGB",
+                    Name = "RGB",
                     Value = "2",
                 },
                 new RadioButtonOption()
                 {
+                    Order = 4,
                     Icon = "bulb-outline",
-                    OptionName = "Party",
+                    Name = "Party",
                     Value = "3",
                 }
             ]

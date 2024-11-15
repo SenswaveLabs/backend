@@ -19,9 +19,6 @@ public class PatchOperationValidator: AbstractValidator<PatchOperationCommand>
         RuleFor(x => x.Topic)
             .Length(1, 1024);
 
-        RuleFor(x => x.Type)
-            .NotEqual(OperationType.Invalid);
-
         RuleFor(x => x.OperationConfiguration)
             .NotEmpty()
             .MaximumLength(4096);

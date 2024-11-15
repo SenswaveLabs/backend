@@ -11,9 +11,6 @@ public class PatchOperationTestDto
     [JsonPropertyName("isJsonMatch")]
     public bool IsJsonMatch { get; set; }
     
-    [JsonPropertyName("operationType")]
-    public string OperationType { get; set; } = string.Empty;
-    
     [JsonPropertyName("operationConfiguration")]
     public string OperationConfiguration { get; set; } = string.Empty;
 

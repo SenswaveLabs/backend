@@ -105,10 +105,12 @@ public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
         var tooLongNameRequest = CreateRequest(dashboard, operation);
         tooLongNameRequest.Name = $"{Guid.NewGuid()}{Guid.NewGuid()}{Guid.NewGuid()}{Guid.NewGuid()}";
 
-        var wrongSwitchConf = CreateRequest(dashboard, operation);
+        var wrongSwitchConf = CreateRequest(dashboard, operation); 
+        wrongSwitchConf.WidgetType = "RadioButton";
         wrongSwitchConf.WidgetConfiguration = "{\"onVale\": \"on\",\"offValue\": \"off\"}";
 
         var emptyConf = CreateRequest(dashboard, operation);
+        wrongSwitchConf.WidgetType = "RadioButton";
         emptyConf.WidgetConfiguration = "";
 
         var nonExistingWidgetType = CreateRequest(dashboard, operation);

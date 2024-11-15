@@ -9,4 +9,5 @@ public class PostDashboardDto
     public string Icon { get; set; } = string.Empty;
 
     public int Columns { get; set; }
+    public int Rows { get; set; }
 }

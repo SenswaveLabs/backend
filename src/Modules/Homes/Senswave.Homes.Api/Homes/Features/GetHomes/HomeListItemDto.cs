@@ -6,6 +6,8 @@ public record HomeListItemDto
 {
     public Guid Id { get; init; }
 
+    public Guid DataSourceId { get; init; }
+
     public string Name { get; init; }
 
     public string Description { get; init; }

@@ -2,6 +2,7 @@
 using Senswave.Devices.Api.Dashboards.Features.PatchDashboard;
 using Senswave.Devices.Api.Dashboards.Features.PostDashboard;
 using Senswave.Devices.Api.Dashboards.Features.Shared;
+using Senswave.Devices.Api.Widgets.Extensions;
 using Senswave.Devices.Application.Dashboards.Features.PatchDashboard;
 using Senswave.Devices.Application.Dashboards.Features.PostDashboard;
 using Senswave.Devices.Domain.Dashboards.Entities;
@@ -42,7 +43,8 @@ internal static class DashboardExtensions
         Name = dto.Name,
         Icon = dto.Icon,
 
-        Columns = dto.Columns
+        Columns = dto.Columns,
+        Rows = dto.Rows
     };
 
     public static PatchDashboardCommand ToCommand(this PatchDashboardDto dto, Guid userId, Guid dashboardId) => new()
@@ -53,7 +55,5 @@ internal static class DashboardExtensions
         DeviceId = dto.DeviceId,
         Name = dto.Name,
         Icon = dto.Icon,
-
-        Columns = dto.Columns
     };
 }

@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using Senswave.Devices.Domain.Dashboards.Entities;
-using Senswave.Devices.Domain.Dashboards.Repositories;
+using Senswave.Devices.Domain.Widgets.Entities;
+using Senswave.Devices.Domain.Widgets.Repositories;
 
 namespace Senswave.Devices.Infrastructure.Dashboards.Repositories;
 

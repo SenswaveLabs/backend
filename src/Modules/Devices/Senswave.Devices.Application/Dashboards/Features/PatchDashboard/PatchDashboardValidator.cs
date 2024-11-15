@@ -12,9 +12,6 @@ public class PatchDashboardValidator: AbstractValidator<PatchDashboardCommand>
         RuleFor(x => x.OwnerId)
             .NotEmpty();
 
-        RuleFor(x => x.Columns)
-            .InclusiveBetween(0, 6);
-
         RuleFor(x => x.Name)
             .Empty()
             .When(x => string.IsNullOrWhiteSpace(x.Name))

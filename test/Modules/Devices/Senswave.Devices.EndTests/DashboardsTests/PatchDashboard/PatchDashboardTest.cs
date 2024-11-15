@@ -33,7 +33,6 @@ public class PatchDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     [Fact]
     public async Task UserCanPatchDashboard()
     {
-        // TODO: Fix
         // Arrange
         var user = CreateClient();
         await AuthorizeClientAsUser(user);
@@ -169,7 +168,7 @@ public class PatchDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
         await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { device }, new List<string> { privilege }));
+            [device], [privilege]));
         
         var request = ToRequest(device);
 
@@ -195,7 +194,7 @@ public class PatchDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
         await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { device }, new List<string> { privilege }));
+            [device], [privilege]));
         
         var request = ToRequest(device);
 
@@ -213,7 +212,5 @@ public class PatchDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         Name = Guid.NewGuid().ToString(),
         Icon = Guid.NewGuid().ToString(),
-
-        Columns = 3
     };
 }

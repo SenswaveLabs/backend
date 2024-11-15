@@ -27,4 +27,9 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Widgets\Types\ValueDisplay\" />
+    <Folder Include="Widgets\Types\TextSender\" />
+  </ItemGroup>
+
 </Project>

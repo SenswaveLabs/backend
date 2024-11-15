@@ -3,6 +3,7 @@ using Senswave.Devices.Api.Operations.Features.GetOperation;
 using Senswave.Devices.Api.Operations.Features.GetOperations;
 using Senswave.Devices.Api.Operations.Features.PatchOperation;
 using Senswave.Devices.Api.Operations.Features.PostOperation;
+using Senswave.Devices.Application.Operations.Extensions;
 using Senswave.Devices.Application.Operations.Features.GetOperation;
 using Senswave.Devices.Application.Operations.Features.PatchOperation;
 using Senswave.Devices.Application.Operations.Features.PostOperation;
@@ -69,7 +70,6 @@ internal static class OperationsExtensions
         IsJsonMatch = dto.IsJsonMatch,
         Name = dto.Name,
         OperationConfiguration = dto.OperationConfiguration,
-        Topic = dto.Topic,
-        Type = dto.OperationType.ToOperationType()
+        Topic = dto.Topic
     };
 }
