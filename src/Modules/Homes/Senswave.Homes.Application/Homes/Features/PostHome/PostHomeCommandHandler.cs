@@ -32,7 +32,7 @@ public class PostHomeCommandHandler(IHomeRepository repository, ILogger<PostHome
             Description = request.Description,
             Icon = request.Icon,
 
-            DefaultBrokerId = Guid.Empty,
+            DataSourceId = Guid.Empty,
             Location = location,
 
             CreatedAtUtc = DateTime.UtcNow,

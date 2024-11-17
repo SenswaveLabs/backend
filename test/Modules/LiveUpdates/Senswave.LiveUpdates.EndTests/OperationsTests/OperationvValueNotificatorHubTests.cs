@@ -1,6 +1,7 @@
 ﻿using MassTransit.Testing;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
+using Senswave.Homes.Domain.ShareHomes.Enums;
 using Senswave.Integration.DataTransfer.MessageOperationProcessed;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 
@@ -101,6 +102,39 @@ public class OperationvValueNotificatorHubTests(BaseTestEnvironment factory) : B
     }
 
     [Fact]
+    public async Task FriendCanObserveSharedHome()
+    {
+        // Arrange
+        var friend = CreateClient();
+        await AuthorizeClientAsAdmin(friend);
+        var header = friend.DefaultRequestHeaders.Authorization;
+        var connection = new HubConnectionBuilder()
+            .WithUrl("http://localhost/operation-values-notifications", options =>
+            {
+                options.HttpMessageHandlerFactory = _ => CreateHandler();
+                options.AccessTokenProvider = () => Task.FromResult(header!.Parameter);
+            })
+            .WithAutomaticReconnect()
+            .Build();
+
+        connection.On<Guid, string>("AccessNotGrantedToHome", (homeId, message) =>
+        {
+            Assert.Fail();
+        });
+
+        var homeId = await PostHome();
+        await PrepareHomeSharing(homeId, "Get");
+
+        // Act
+        await connection.StartAsync();
+        await connection.InvokeAsync("ObserveOperationValueNotificationForHome", homeId.ToString());
+        await Task.Delay(1000);
+
+        // Assert
+        Assert.Equal(HubConnectionState.Connected, connection.State);
+    }
+
+    [Fact]
     public async Task UserCannotAccessRandomHome()
     {
         // Arrange
@@ -170,6 +204,60 @@ public class OperationvValueNotificatorHubTests(BaseTestEnvironment factory) : B
 
         // Act
         var homeId = await PostHome();
+        await connection.StartAsync();
+        await connection.InvokeAsync("ObserveOperationValueNotificationForHome", homeId.ToString());
+        await Task.Delay(500);
+        await testHarness!.Bus.Publish(new MessageOperationProcessedEvent
+        {
+            HomeId = homeId,
+            OperationId = Guid.NewGuid(),
+            OperationValue = message
+        });
+
+        await Task.Delay(500);
+
+        // Assert
+        Assert.Equal(HubConnectionState.Connected, connection.State);
+        Assert.True(receivedInformation);
+        Assert.Equal(message, receivedMessage);
+    }
+
+    [Fact]
+    public async Task FriendReceivesUpdates()
+    {
+        // Arrange
+        var friend = CreateClient();
+        await AuthorizeClientAsAdmin(friend);
+        var header = friend.DefaultRequestHeaders.Authorization;
+        var connection = new HubConnectionBuilder()
+            .WithUrl("http://localhost/operation-values-notifications", options =>
+            {
+                options.HttpMessageHandlerFactory = _ => CreateHandler();
+                options.AccessTokenProvider = () => Task.FromResult(header!.Parameter);
+            })
+            .WithAutomaticReconnect()
+            .Build();
+
+        var testHarness = Services.GetRequiredService<ITestHarness>();
+
+        var receivedInformation = false;
+        var receivedMessage = string.Empty;
+        var message = "testValue";
+        connection.On<Guid, Guid, string>("UpdateOperationValue", (homeId, operationId, message) =>
+        {
+            receivedInformation = true;
+            receivedMessage = message;
+        });
+
+        connection.On<Guid, string>("AccessNotGrantedToHome", (homeId, message) =>
+        {
+            Assert.Fail();
+        });
+
+        // Act
+        var homeId = await PostHome();
+        await PrepareHomeSharing(homeId, "Get");
+
         await connection.StartAsync();
         await connection.InvokeAsync("ObserveOperationValueNotificationForHome", homeId.ToString());
         await Task.Delay(500);

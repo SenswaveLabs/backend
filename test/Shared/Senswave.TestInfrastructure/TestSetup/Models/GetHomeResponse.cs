@@ -1,5 +1,4 @@
 using Senswave.Homes.Api.Homes.Features.GetHome;
-using Senswave.Homes.Api.Homes.Features.Shared;
 
 namespace Senswave.TestInfrastructure.TestSetup.Models;
 
@@ -8,8 +7,8 @@ public class GetHomeResponse
     [JsonPropertyName("id")]
     public Guid Id { get; init; }
     
-    [JsonPropertyName("defaultBrokerId")]
-    public Guid DefaultBrokerId { get; init; }
+    [JsonPropertyName("dataSourceId")]
+    public Guid DataSourceId { get; init; }
     
     [JsonPropertyName("name")]
     public string Name { get; init; }

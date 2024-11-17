@@ -1,5 +1,4 @@
 ﻿using MassTransit;
-using Senswave.Abstractions.Messaging;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Integration.DataSource.BrokerAccess;
 using Senswave.Integration.Devices.DevicesInHome;
@@ -41,7 +40,7 @@ internal class PutHomeBrokerHandler(IHomeRepository repository,
         if (responseDevices.Message.DevicesCount > 0)
             return Result.Failure([PutHomeBrokerErrors.DevicesExist]);
 
-        home.DefaultBrokerId = command.BrokerId;
+        home.DataSourceId = command.BrokerId;
 
         await repository.UpdateAndSaveHome(home, cancellationToken);
 

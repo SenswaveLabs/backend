@@ -6,12 +6,12 @@ namespace Senswave.Devices.UnitTests.Widgets.Types.RadioButton;
 
 public class RadioButtonTests
 {
-    private static new List<OperationType> Types = [
+    private readonly static List<OperationType> Types = [
         OperationType.IntegerValue,
         OperationType.NumberValue,
         OperationType.TextValue];
 
-    public static List<object[]> InvalidTypes = Types.GetOperationsObjectArrayExcept();
+    public readonly static List<object[]> InvalidTypes = Types.GetOperationsObjectArrayExcept();
 
     [Theory]
     [MemberData(nameof(InvalidTypes))]

@@ -42,7 +42,8 @@ public class OperationvValueNotificationHub(IRequestContext requestContext,
         var request = new HomeAccessRequest
         {
             HomeId = homeId,
-            UserId = requestContext.SessionUserId
+            UserId = requestContext.SessionUserId,
+            SharingType = "Get"
         };
 
         var response = await requestClient.GetResponse<HomeAccessResponse>(request);

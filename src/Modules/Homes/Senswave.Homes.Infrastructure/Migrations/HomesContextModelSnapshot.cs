@@ -32,7 +32,7 @@ namespace Senswave.Homes.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("DefaultBrokerId")
+                    b.Property<Guid?>("DataSourceId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Description")
@@ -61,7 +61,28 @@ namespace Senswave.Homes.Infrastructure.Migrations
                     b.ToTable("Homes", "Homes");
                 });
 
-            modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.Sharing.HomeSharing", b =>
+            modelBuilder.Entity("Senswave.Homes.Domain.Rooms.Entities.Room", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("HomeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HomeId");
+
+                    b.ToTable("Rooms", "Homes");
+                });
+
+            modelBuilder.Entity("Senswave.Homes.Domain.ShareHomes.Entities.HomeSharing", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -89,7 +110,7 @@ namespace Senswave.Homes.Infrastructure.Migrations
                     b.ToTable("HomeSharing", "Homes");
                 });
 
-            modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.Sharing.HomeSharingInvitation", b =>
+            modelBuilder.Entity("Senswave.Homes.Domain.ShareHomes.Entities.HomeSharingInvitation", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -119,27 +140,6 @@ namespace Senswave.Homes.Infrastructure.Migrations
                     b.ToTable("HomeSharingInvitation", "Homes");
                 });
 
-            modelBuilder.Entity("Senswave.Homes.Domain.Rooms.Entities.Room", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("HomeId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("HomeId");
-
-                    b.ToTable("Rooms", "Homes");
-                });
-
             modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.Home", b =>
                 {
                     b.OwnsOne("Senswave.Homes.Domain.Homes.ValueObjects.Location", "Location", b1 =>
@@ -166,10 +166,10 @@ namespace Senswave.Homes.Infrastructure.Migrations
                     b.Navigation("Location");
                 });
 
-            modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.Sharing.HomeSharing", b =>
+            modelBuilder.Entity("Senswave.Homes.Domain.Rooms.Entities.Room", b =>
                 {
                     b.HasOne("Senswave.Homes.Domain.Homes.Entities.Home", "Home")
-                        .WithMany()
+                        .WithMany("Rooms")
                         .HasForeignKey("HomeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -177,10 +177,10 @@ namespace Senswave.Homes.Infrastructure.Migrations
                     b.Navigation("Home");
                 });
 
-            modelBuilder.Entity("Senswave.Homes.Domain.Rooms.Entities.Room", b =>
+            modelBuilder.Entity("Senswave.Homes.Domain.ShareHomes.Entities.HomeSharing", b =>
                 {
                     b.HasOne("Senswave.Homes.Domain.Homes.Entities.Home", "Home")
-                        .WithMany("Rooms")
+                        .WithMany()
                         .HasForeignKey("HomeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();

@@ -80,10 +80,10 @@ public class DeleteBrokerMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         var scope = Factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
         var homes = await context.Homes
-            .Where(x => x.DefaultBrokerId == brokerId)
+            .Where(x => x.DataSourceId == brokerId)
             .ToListAsync();
 
-        homes.ForEach(x => x.DefaultBrokerId = Guid.Empty);
+        homes.ForEach(x => x.DataSourceId = Guid.Empty);
 
         await context.SaveChangesAsync();
 

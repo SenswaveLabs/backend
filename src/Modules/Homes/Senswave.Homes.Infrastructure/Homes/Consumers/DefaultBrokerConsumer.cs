@@ -21,7 +21,7 @@ internal class DefaultBrokerConsumer(
 
     private static DefaultBrokerResponse SuccessResponse(Guid brokerId) => new()
     {
-        DefaultBrokerId = brokerId,
+        DataSourceId = brokerId,
         StatusCode = InternalRequestStatus.Success
     };
 
@@ -43,6 +43,6 @@ internal class DefaultBrokerConsumer(
             home = homeSharing.Home;
         }
 
-        await context.RespondAsync(SuccessResponse(home.DefaultBrokerId));
+        await context.RespondAsync(SuccessResponse(home.DataSourceId ?? Guid.Empty));
     }
 }

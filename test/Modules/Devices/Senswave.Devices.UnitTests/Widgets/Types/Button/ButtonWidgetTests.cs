@@ -7,13 +7,13 @@ namespace Senswave.Devices.UnitTests.Widgets.Types.Button;
 [Trait("Collection", "UnitTests")]
 public class ButtonWidgetTests
 {
-    private static new List<OperationType> Types = [
+    private readonly static List<OperationType> Types = [
         OperationType.IntegerValue,
         OperationType.NumberValue, 
         OperationType.TextValue, 
         OperationType.BooleanValue];
 
-    public static List<object[]> InvalidTypes = Types.GetOperationsObjectArrayExcept();
+    public readonly static List<object[]> InvalidTypes = Types.GetOperationsObjectArrayExcept();
 
     [Theory]
     [MemberData(nameof(InvalidTypes))]

@@ -6,7 +6,7 @@ public class HomeDto
 {
     public Guid Id { get; init; }
     
-    public Guid DefaultBrokerId { get; init; }
+    public Guid? DataSourceId { get; init; }
     
     public string Name { get; init; }
     

@@ -52,7 +52,7 @@ public class PostOperationHandler(IOperationCommandRepository commandRepository,
         var subscriptionResponse = await subscriptionClient
             .GetResponse<CreateSubscriptionResponse>(new CreateSubscriptionRequest
             {
-                BrokerId = defaultBrokerResponse.Message.DefaultBrokerId,
+                BrokerId = defaultBrokerResponse.Message.DataSourceId,
                 Topic = request.Topic
             }, cancellationToken);
         

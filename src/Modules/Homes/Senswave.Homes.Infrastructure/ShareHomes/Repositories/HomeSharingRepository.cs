@@ -8,7 +8,7 @@ namespace Senswave.Homes.Infrastructure.ShareHomes.Repositories;
 internal class HomeSharingRepository(HomesContext context)
     : IHomeSharingRepository
 {
-    public async Task<bool> UserCanReadHome(Guid userId, Guid homeId, HomeSharingType? lowestHomeSharingType, CancellationToken cancellationToken)
+    public async Task<bool> UserCanReadHome(Guid userId, Guid homeId, HomeSharingType lowestHomeSharingType, CancellationToken cancellationToken)
     {
         var isOwner = await context.Homes
             .Where(x => x.Id == homeId)
@@ -18,9 +18,6 @@ internal class HomeSharingRepository(HomesContext context)
 
         if (isOwner)
             return true;
-
-        if (lowestHomeSharingType == null)
-            return false;
 
         var hasGotPrivileges = await context.HomeSharings
             .Include(x => x.Home)
@@ -34,7 +31,7 @@ internal class HomeSharingRepository(HomesContext context)
     public Task<bool> HomeHasBroker(Guid homeId)
         => context.Homes
         .Where(x => x.Id == homeId)
-        .Where(x => x.DefaultBrokerId != Guid.Empty)
+        .Where(x => x.DataSourceId != Guid.Empty)
         .AsNoTracking()
         .AnyAsync();
 

@@ -10,7 +10,7 @@ public class Home : AuditableEntity
 {
     public Guid OwnerId { get; set; }
     
-    public Guid DefaultBrokerId { get; set; }
+    public Guid? DataSourceId { get; set; }
 
     [Required]
     [MinLength(EntitiesConst.Names.MinLength)]

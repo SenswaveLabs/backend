@@ -2,6 +2,8 @@ namespace Senswave.Homes.Domain.ShareHomes.Enums;
 
 public enum HomeSharingType
 {
+    Invalid = -2,
+    Empty = -1,
     /* User can use endpoints:
         - GET HOME
         - GET HOMES

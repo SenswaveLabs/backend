@@ -232,7 +232,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
         var home = new Home
         {
             OwnerId = user,
-            DefaultBrokerId = broker,
+            DataSourceId = broker,
             Name = "Seed Home",
             Icon = "planet-outline",
             Location = new Location

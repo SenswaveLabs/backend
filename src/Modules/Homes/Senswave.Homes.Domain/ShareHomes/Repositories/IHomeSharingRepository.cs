@@ -1,12 +1,11 @@
-﻿using Senswave.Homes.Domain.Homes.Entities;
-using Senswave.Homes.Domain.ShareHomes.Entities;
+﻿using Senswave.Homes.Domain.ShareHomes.Entities;
 using Senswave.Homes.Domain.ShareHomes.Enums;
 
 namespace Senswave.Homes.Domain.ShareHomes.Repositories;
 
 public interface IHomeSharingRepository
 {
-    Task<bool> UserCanReadHome(Guid userId, Guid homeId, HomeSharingType? lowestHomeSharingType, CancellationToken cancellationToken);
+    Task<bool> UserCanReadHome(Guid userId, Guid homeId, HomeSharingType lowestHomeSharingType, CancellationToken cancellationToken);
     Task<bool> HomeHasBroker(Guid homeId);
 
     Task AddInvitation(HomeSharingInvitation invitation, CancellationToken cancellationToken);

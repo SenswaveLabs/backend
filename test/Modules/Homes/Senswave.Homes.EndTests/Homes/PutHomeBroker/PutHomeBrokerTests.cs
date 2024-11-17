@@ -73,6 +73,27 @@ public class PutHomeBrokerTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var home = JsonSerializer.Deserialize<GetHomeResponse>(content);
 
         Assert.NotNull(home);
-        Assert.Equal(brokerId, home!.DefaultBrokerId);
+        Assert.Equal(brokerId, home!.DataSourceId);
+    }
+
+    [Fact]
+    public async Task FriendCannotPutBrokerForHome()
+    {
+        // Arrange
+        var client = CreateClient();
+        var brokerId = await PostBroker();
+        var request = new PutHomeBrokerRequest()
+        {
+            BrokerId = brokerId
+        }.Serialize();
+
+        // Act
+        var homeId = await PostHome();
+        await PrepareHomeSharing(homeId, "Manage");
+        await AuthorizeClientAsAdmin(client);
+        var response = await client.PutAsync($"{_baseHomesPath}/{homeId}/broker", request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }

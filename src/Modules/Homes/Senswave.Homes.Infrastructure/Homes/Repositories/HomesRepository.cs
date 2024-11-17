@@ -70,6 +70,6 @@ internal class HomesRepository(HomesContext context) : IHomeRepository
 
     public Task<int> GetHomesUsingBroker(Guid brokerId, CancellationToken cancellationToken) 
         => context.Homes
-            .Where(home => home.DefaultBrokerId == brokerId)
+            .Where(home => home.DataSourceId == brokerId)
             .CountAsync(cancellationToken);
 }

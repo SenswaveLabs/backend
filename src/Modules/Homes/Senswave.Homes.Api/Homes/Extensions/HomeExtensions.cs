@@ -1,3 +1,4 @@
+using Senswave.Homes.Api.Homes.Features.GetCurrentHome;
 using Senswave.Homes.Api.Homes.Features.GetHome;
 using Senswave.Homes.Api.Homes.Features.GetHomes;
 using Senswave.Homes.Api.Homes.Features.PatchHome;
@@ -20,7 +21,7 @@ public static class HomeExtensions
         var homeDto = new HomeListItemDto
         {
             Id = home.Id,
-            DataSourceId = home.DefaultBrokerId,
+            DataSourceId = home.DataSourceId,
             Name = home.Name,
             Description = home.Description,
             Icon = home.Icon,
@@ -47,7 +48,7 @@ public static class HomeExtensions
         {
             Id = home.Id,
             Name = home.Name,
-            DefaultBrokerId = home.DefaultBrokerId,
+            DataSourceId = home.DataSourceId,
             Description = home.Description,
             Icon = home.Icon
         };
@@ -118,7 +119,7 @@ public static class HomeExtensions
     public static CurrentHomeDto ToCurrentHomeDto(this Home home) => new()
     {
         Id = home.Id,
-        DefaultBrokerId = home.DefaultBrokerId,
+        DataSourceId = home.DataSourceId,
         Icon = home.Icon,
         Name = home.Name
     };

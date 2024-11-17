@@ -160,7 +160,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         using var scope = Factory.Services.CreateScope();
         var homeContext = scope.ServiceProvider.GetRequiredService<HomesContext>();
 
-        var home = await homeContext.Homes.FirstOrDefaultAsync(x => x.DefaultBrokerId == brokerId);
+        var home = await homeContext.Homes.FirstOrDefaultAsync(x => x.DataSourceId == brokerId);
 
         if (home != null)
             return home.Id;
