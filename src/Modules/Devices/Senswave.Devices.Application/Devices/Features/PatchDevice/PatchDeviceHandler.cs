@@ -20,7 +20,7 @@ public class PatchDeviceHandler(IRequestClient<HomeAccessRequest> homeAccessClie
 
     private static string _manageHomeSharingType = "Manage";
     
-    public async Task<IResult> Handle(PatchDeviceCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(PatchDeviceCommand request, CancellationToken cancellationToken)
     {
         // Check if the device exists in the database
         var device = await queryRepository.GetDeviceWithOperationsAndTile(request.OwnerId, request.DeviceId, cancellationToken);
@@ -63,7 +63,7 @@ public class PatchDeviceHandler(IRequestClient<HomeAccessRequest> homeAccessClie
         {
             var validationResult = await deviceTileValidator.Validate(request.Type, request.Configuration);
 
-            //TODO: Error hadnling after reming IReuslt and IError
+            //TODO: Error hadnling after reming IReuslt and Error
             if (validationResult.IsFailure)
                 return Result.Failure([]);
 

@@ -11,12 +11,12 @@ public interface IClientProxy
     /// </summary>
     /// <param name="brokerId"></param>
     /// <returns></returns>
-    Task<IResult> ClientExists(Guid brokerId, CancellationToken cancellationToken);
+    Task<Result> ClientExists(Guid brokerId, CancellationToken cancellationToken);
 
-    Task<IResult<ClientState>> ClientState(Guid brokerId, CancellationToken cancellationToken);
+    Task<Result<ClientState>> ClientState(Guid brokerId, CancellationToken cancellationToken);
 
-    Task<IResult> Restart(Guid brokerId, CancellationToken cancellationToken);
-    Task<IResult<Guid>> Stop(Guid brokerId, CancellationToken cancellationToken);
-    Task<IResult> Start(Broker broker, Guid sessionId, string username, string password, CancellationToken cancellationToken);
-    Task<IResult> PublishMessage(Guid brokerId, string payload, string topic, CancellationToken cancellationToken);
+    Task<Result> Restart(Guid brokerId, CancellationToken cancellationToken);
+    Task<Result<Guid>> Stop(Guid brokerId, CancellationToken cancellationToken);
+    Task<Result> Start(Broker broker, Guid sessionId, string username, string password, CancellationToken cancellationToken);
+    Task<Result> PublishMessage(Guid brokerId, string payload, string topic, CancellationToken cancellationToken);
 }

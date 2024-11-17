@@ -15,7 +15,7 @@ public class PostDeviceHandler(IDeviceCommandRepository commandRepository,
 
     private static string _manageHomeSharingType = "Manage";
     
-    public async Task<IResult<Device>> Handle(PostDeviceCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Device>> Handle(PostDeviceCommand request, CancellationToken cancellationToken)
     {
         // Check if the user have access to home
         var isOwner = await homeAccessClient

@@ -21,7 +21,7 @@ public class PatchWidgetHandler(
     ISharingService sharingService)
     : ICommandHandler<PatchWidgetCommand>
 {
-    public async Task<IResult> Handle(PatchWidgetCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(PatchWidgetCommand request, CancellationToken cancellationToken)
     {
         // Check if the widget exists
         var widget = await queryRepository.GetWidgetTracked(request.WidgetId, cancellationToken);
@@ -102,7 +102,7 @@ public class PatchWidgetHandler(
         return Result.Success();
     }
 
-    private static IResult NameToChange(Widget widget, PatchWidgetCommand command, IList<Widget> widgets)
+    private static Result NameToChange(Widget widget, PatchWidgetCommand command, IList<Widget> widgets)
     {
         if (string.IsNullOrEmpty(command.Name))
             return Result.Success();

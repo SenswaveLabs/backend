@@ -12,7 +12,7 @@ public class GetHomeSharingHandler(
     IRequestClient<EmailRequest> userClient)
     : IQueryHandler<GetHomeSharingQuery, IList<HomeSharingDto>>
 {
-    public async Task<IResult<IList<HomeSharingDto>>> Handle(GetHomeSharingQuery request, CancellationToken cancellationToken)
+    public async Task<Result<IList<HomeSharingDto>>> Handle(GetHomeSharingQuery request, CancellationToken cancellationToken)
     {
         // Does user has access to home
         var home = await homeRepository.GetHome(request.UserId, request.HomeId, cancellationToken);

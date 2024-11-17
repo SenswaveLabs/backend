@@ -10,7 +10,7 @@ internal sealed class ClientStateHandler(
     IClientProxy clientProxy)
     : IQueryHandler<ClientStateQuery, ClientStateModel>
 {
-    public async Task<IResult<ClientStateModel>> Handle(ClientStateQuery request, CancellationToken cancellationToken)
+    public async Task<Result<ClientStateModel>> Handle(ClientStateQuery request, CancellationToken cancellationToken)
     {
         var broker = await brokerRepository.GetBroker(request.BrokerId, request.UserId, cancellationToken);
 

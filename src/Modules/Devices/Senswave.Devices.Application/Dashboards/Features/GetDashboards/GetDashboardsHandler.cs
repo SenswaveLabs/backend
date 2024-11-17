@@ -12,7 +12,7 @@ internal class GetDashboardsHandler(
     ISharingService sharingService)
     : IQueryHandler<GetDashboardsQuery, IList<Dashboard>>
 {
-    public async Task<IResult<IList<Dashboard>>> Handle(GetDashboardsQuery request, CancellationToken cancellationToken)
+    public async Task<Result<IList<Dashboard>>> Handle(GetDashboardsQuery request, CancellationToken cancellationToken)
     {
 
         var device = await devicesQueryRepository.GetDevice(request.DeviceId, cancellationToken);

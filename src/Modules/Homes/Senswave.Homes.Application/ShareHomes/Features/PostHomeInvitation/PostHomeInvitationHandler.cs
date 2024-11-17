@@ -1,5 +1,4 @@
 using MassTransit;
-using Senswave.Homes.Application.Homes.Services;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.ShareHomes.Entities;
 using Senswave.Homes.Domain.ShareHomes.Repositories;
@@ -16,7 +15,7 @@ public class PostHomeInvitationHandler(
     : ICommandHandler<PostHomeInvitationCommand, HomeSharingInvitation>
 {
 
-    public async Task<IResult<HomeSharingInvitation>> Handle(PostHomeInvitationCommand request, CancellationToken cancellationToken)
+    public async Task<Result<HomeSharingInvitation>> Handle(PostHomeInvitationCommand request, CancellationToken cancellationToken)
     {
         // Check if the User with provided email exist in the database
         var response = await userClient.GetResponse<UserByEmailResponse>(new UserByEmailRequest

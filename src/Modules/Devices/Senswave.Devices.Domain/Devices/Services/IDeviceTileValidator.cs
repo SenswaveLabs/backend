@@ -1,5 +1,5 @@
-﻿using Senswave.Devices.Domain.Devices.Enums;
-using Senswave.Shared.Resulting;
+﻿using Senswave.Abstractions.Resulting;
+using Senswave.Devices.Domain.Devices.Enums;
 
 namespace Senswave.Devices.Domain.Devices.Services;
 

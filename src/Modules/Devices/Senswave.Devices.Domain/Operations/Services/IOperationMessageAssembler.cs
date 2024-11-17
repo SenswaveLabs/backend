@@ -5,5 +5,5 @@ namespace Senswave.Devices.Domain.Operations.Services;
 
 public interface IOperationMessageAssembler
 {
-    IResult<object> AssembleMessage(Operation operation, string value);
+    Result<object> AssembleMessage(Operation operation, string value);
 }

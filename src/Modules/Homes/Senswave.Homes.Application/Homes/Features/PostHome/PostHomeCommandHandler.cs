@@ -7,7 +7,7 @@ namespace Senswave.Homes.Application.Homes.Features.PostHome;
 public class PostHomeCommandHandler(IHomeRepository repository, ILogger<PostHomeCommandHandler> logger)
     : ICommandHandler<PostHomeCommand, Home>
 {
-    public async Task<IResult<Home>> Handle(PostHomeCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Home>> Handle(PostHomeCommand request, CancellationToken cancellationToken)
     {
         var exists = await repository.HomeExists(request.UserId, request.Name, cancellationToken);
 

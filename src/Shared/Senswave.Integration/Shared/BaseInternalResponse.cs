@@ -1,4 +1,4 @@
-using Senswave.Shared.Resulting;
+using Senswave.Abstractions.Resulting;
 
 namespace Senswave.Integration.Shared;
 

@@ -28,7 +28,7 @@ public class PutOperationValueHandler(
 
     private readonly OperationOptions _operationOptions = options.Value; 
 
-    public async Task<IResult> Handle(PutOperationValueCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(PutOperationValueCommand request, CancellationToken cancellationToken)
     {
         var operation = await repository.GetOperationWithDevice(request.OperationId, cancellationToken);
 

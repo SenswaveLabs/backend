@@ -1,6 +1,4 @@
-﻿using Senswave.Shared.Resulting;
-
-namespace Senswave.DataSources.Application.Brokers.Brokers.GetBrokers;
+﻿namespace Senswave.DataSources.Application.Brokers.Brokers.GetBrokers;
 
 public static class GetBrokersErrors
 {

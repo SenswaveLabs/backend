@@ -13,7 +13,7 @@ internal class GetDevicesHandler(
 {
 
     private static string _homeAccessType = "Get";
-    public async Task<IResult<IList<ListDeviceModel>>> Handle(GetDevicesQuery request, CancellationToken cancellationToken)
+    public async Task<Result<IList<ListDeviceModel>>> Handle(GetDevicesQuery request, CancellationToken cancellationToken)
     {
         var userHasAccess = await UserHasAccess(request.UserId, request.HomeId, cancellationToken);
         if (!userHasAccess)

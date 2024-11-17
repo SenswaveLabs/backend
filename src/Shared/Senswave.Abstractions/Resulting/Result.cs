@@ -1,10 +1,8 @@
-﻿using Senswave.Abstractions.Resulting;
+﻿namespace Senswave.Abstractions.Resulting;
 
-namespace Senswave.Shared.Resulting;
-
-public class Result : IResult
+public class Result
 {
-    public IError[] Errors { get; }
+    public Error[] Errors { get; }
     public bool IsSuccess { get; }
     public bool IsFailure => !IsSuccess;
 
@@ -24,9 +22,13 @@ public class Result : IResult
 
     public static Result Success() => new(true, [Error.None]);
     public static Result Failure(Error[] errors) => new(false, errors);
+    public static Result Failure(Error error, Error[] secondaryErrors) => new(false, [error, ..secondaryErrors]);
+
+    public static bool operator true(Result result) => result.IsSuccess;
+    public static bool operator false(Result result) => result.IsFailure;
 }
 
-public class Result<T> : Result, IResult<T>
+public class Result<T> : Result
 {
     public T Data { get; }
 
@@ -37,5 +39,9 @@ public class Result<T> : Result, IResult<T>
 
     public static Result<T> Success(T value) => new(true, [Error.None], value);
     public new static Result<T> Failure(Error[] errors) => new(false, errors);
+    public new static Result<T> Failure(Error error, Error[] secondaryErrors) => new(false, [error, .. secondaryErrors]);
+
+    public static bool operator true(Result<T> result) => result.IsSuccess;
+    public static bool operator false(Result<T> result) => result.IsFailure;
 }
 

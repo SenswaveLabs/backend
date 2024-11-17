@@ -5,7 +5,7 @@ namespace Senswave.DataSources.Application.Brokers.Brokers.GetBrokers;
 
 public class GetBrokersHandler(IBrokerRepository repository) : IQueryHandler<GetBrokersQuery, IEnumerable<Broker>>
 {
-    public async Task<IResult<IEnumerable<Broker>>> Handle(GetBrokersQuery request, CancellationToken cancellationToken)
+    public async Task<Result<IEnumerable<Broker>>> Handle(GetBrokersQuery request, CancellationToken cancellationToken)
     {
         var skip = (request.Page - 1) * request.Size;
 

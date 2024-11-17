@@ -14,7 +14,7 @@ internal sealed class StartClientHandler(
     ISessionRepository sessionRepository)
     : ICommandHandler<StartClientCommand>
 {
-    public async Task<IResult> Handle(StartClientCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(StartClientCommand request, CancellationToken cancellationToken)
     {
         var broker = await brokerRepository.GetBrokerWithSubscribtions(request.BrokerId, request.UserId, cancellationToken);
 

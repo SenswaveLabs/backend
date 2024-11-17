@@ -12,7 +12,7 @@ public class GetOperationsHandler(
     ISharingService sharingService)
     : IQueryHandler<GetOperationsQuery, IEnumerable<Operation>>
 {
-    public async Task<IResult<IEnumerable<Operation>>> Handle(GetOperationsQuery request, CancellationToken cancellationToken)
+    public async Task<Result<IEnumerable<Operation>>> Handle(GetOperationsQuery request, CancellationToken cancellationToken)
     {
         var device = await devicesRepository.GetDevice(request.DeviceId, cancellationToken);
             

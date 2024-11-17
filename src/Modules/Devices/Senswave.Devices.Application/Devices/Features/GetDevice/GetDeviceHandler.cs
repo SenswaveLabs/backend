@@ -9,7 +9,7 @@ public class GetDeviceHandler(
     IDeviceSharingRepository sharingRepository)
     : IQueryHandler<GetDeviceQuery, Device>
 {
-    public async Task<IResult<Device>> Handle(GetDeviceQuery request, CancellationToken cancellationToken)
+    public async Task<Result<Device>> Handle(GetDeviceQuery request, CancellationToken cancellationToken)
     {
         var device = await repository.GetDeviceWithOperation(request.UserId, request.DeviceId, cancellationToken);
 

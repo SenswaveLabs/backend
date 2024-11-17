@@ -3,7 +3,6 @@ using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
 using Senswave.Integration.Shared;
-using Senswave.Shared.Resulting;
 
 namespace Senswave.DataSources.BrokerConnection.Features.PublishMessage;
 
@@ -20,7 +19,7 @@ public class PublishMessageConsumer(IClientService clientService) : IConsumer<Pu
 
     #region Messages
 
-    public static PublishMessageResponse Failure(IError[] errors) => new()
+    public static PublishMessageResponse Failure(Error[] errors) => new()
     {
         StatusCode = InternalRequestStatus.Failure,
         Error = errors.Length > 0 ? (Error)errors[0] : Error.None

@@ -11,7 +11,7 @@ public sealed class PostRoomCommandHandler(IRoomRepository repository,
     IHomeSharingRepository sharingRepository,
     ILogger<PostRoomCommandHandler> logger) : ICommandHandler<PostRoomCommand, Room>
 {
-    public async Task<IResult<Room>> Handle(PostRoomCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Room>> Handle(PostRoomCommand request, CancellationToken cancellationToken)
     {
         var home = await homeRepository.GetHome(request.HomeId, cancellationToken);
 

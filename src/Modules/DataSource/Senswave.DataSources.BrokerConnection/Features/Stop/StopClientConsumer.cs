@@ -1,5 +1,4 @@
 ﻿using MassTransit;
-using Senswave.Shared.Resulting;
 using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.Integration.DataSource.BrokerConnection.Stop;
@@ -29,7 +28,7 @@ public class StopClientConsumer(IClientService clientService) : IConsumer<StopCl
 
     #region Messages
 
-    public static StopClientResponse Failure(IError[] errors) => new()
+    public static StopClientResponse Failure(Error[] errors) => new()
     {
         StatusCode = InternalRequestStatus.Failure,
         Error = errors.Length > 0 ? (Error)errors[0] : FailedToStart

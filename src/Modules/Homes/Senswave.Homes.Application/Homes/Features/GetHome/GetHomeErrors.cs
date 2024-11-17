@@ -1,5 +1,3 @@
-using Senswave.Shared.Resulting;
-
 namespace Senswave.Homes.Application.Homes.Features.GetHome;
 
 public class GetHomeErrors

@@ -14,7 +14,7 @@ public class PatchDashboardHandler(
     ISharingService sharingService)
     : ICommandHandler<PatchDashboardCommand>
 {
-    public async Task<IResult> Handle(PatchDashboardCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(PatchDashboardCommand request, CancellationToken cancellationToken)
     {
         // Check if the dashboard exists in the database
         var dashboard =
@@ -56,7 +56,7 @@ public class PatchDashboardHandler(
             dashboard.Bar.Icon = newIcon;
     }
     
-    private async Task<IResult> NameToChange(Dashboard dashboard, PatchDashboardCommand command,
+    private async Task<Result> NameToChange(Dashboard dashboard, PatchDashboardCommand command,
         CancellationToken cancellationToken)
     {
         if (string.IsNullOrEmpty(command.Name))
@@ -77,7 +77,7 @@ public class PatchDashboardHandler(
         return Result.Success();
     }
     
-    private async Task<IResult> DeviceToChange(Dashboard dashboard, PatchDashboardCommand command, CancellationToken cancellationToken)
+    private async Task<Result> DeviceToChange(Dashboard dashboard, PatchDashboardCommand command, CancellationToken cancellationToken)
     {
         if (dashboard.Device.Id == command.DeviceId)
             return Result.Success();

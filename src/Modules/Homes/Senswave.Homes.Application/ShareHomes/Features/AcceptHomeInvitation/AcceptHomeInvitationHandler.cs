@@ -9,7 +9,7 @@ public class AcceptHomeInvitationHandler(
     IHomeRepository homeRepository
     ) : ICommandHandler<AcceptHomeInvitationCommand>
 {
-    public async Task<IResult> Handle(AcceptHomeInvitationCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(AcceptHomeInvitationCommand request, CancellationToken cancellationToken)
     {
         var invitation = await sharingRepository.GetInvitationByPassword(request.UserId, request.Password, cancellationToken);
 

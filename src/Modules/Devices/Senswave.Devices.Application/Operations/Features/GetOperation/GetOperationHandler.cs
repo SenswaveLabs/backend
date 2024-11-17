@@ -11,7 +11,7 @@ public class GetOperationHandler(IOperationQueryRepository repository,
     ISharingService sharingService)
     : IQueryHandler<GetOperationQuery, ExtendedOperation>
 {
-    public async Task<IResult<ExtendedOperation>> Handle(GetOperationQuery request, CancellationToken cancellationToken)
+    public async Task<Result<ExtendedOperation>> Handle(GetOperationQuery request, CancellationToken cancellationToken)
     {
         var operation = await repository.GetOperationWithDevice(request.OperationId, cancellationToken);
 

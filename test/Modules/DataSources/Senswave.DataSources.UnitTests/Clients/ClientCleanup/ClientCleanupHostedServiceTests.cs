@@ -5,7 +5,6 @@ using Microsoft.Extensions.Options;
 using Senswave.DataSources.BrokerConnection.Features.Cleanup;
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
-using Senswave.Shared.Resulting;
 using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 using Senswave.Abstractions.Resulting;
 
@@ -71,7 +70,7 @@ public class ClientCleanupHostedServiceTests
         };
 
         _clientServiceMock.Setup(x => x.GetClientIds())
-            .Returns(Result<List<Guid>>.Success(clientList) as IResult<List<Guid>>);
+            .Returns(Result<List<Guid>>.Success(clientList) as Result<List<Guid>>);
 
         mockClient.Setup(x => x.IsConnected)
             .Returns(true);
@@ -81,14 +80,14 @@ public class ClientCleanupHostedServiceTests
             .Returns(() =>
             {
                 requestedConnectionExistance = true;
-                return Result<IClient>.Success(mockClient.Object)  as IResult<IClient>;
+                return Result<IClient>.Success(mockClient.Object)  as Result<IClient>;
             });
 
         _clientServiceMock.Setup(x => x.StopClient(guid))
             .Returns(() =>
             {
                 isRemoved = true;
-                return Result<Guid>.Success(guid) as IResult<Guid>;
+                return Result<Guid>.Success(guid) as Result<Guid>;
             });
 
         var cancellationToken = new CancellationTokenSource(TimeSpan.FromSeconds(1)).Token;
@@ -115,7 +114,7 @@ public class ClientCleanupHostedServiceTests
         };
 
         _clientServiceMock.Setup(x => x.GetClientIds())
-            .Returns(Result<List<Guid>>.Success(clientList) as IResult<List<Guid>>);
+            .Returns(Result<List<Guid>>.Success(clientList) as Result<List<Guid>>);
 
         mockClient.Setup(x => x.Remove)
             .Returns(true);
@@ -125,14 +124,14 @@ public class ClientCleanupHostedServiceTests
             .Returns(() =>
             {
                 requestedConnectionExistance = true;
-                return Result<IClient>.Success(mockClient.Object)  as IResult<IClient>;
+                return Result<IClient>.Success(mockClient.Object)  as Result<IClient>;
             });
 
         _clientServiceMock.Setup(x => x.StopClient(guid))
             .Returns(() =>
             {
                 isRemoved = true;
-                return Result<Guid>.Success(guid)  as IResult<Guid>;
+                return Result<Guid>.Success(guid)  as Result<Guid>;
             });
 
         var cancellationToken = new CancellationTokenSource(TimeSpan.FromSeconds(1)).Token;
@@ -162,7 +161,7 @@ public class ClientCleanupHostedServiceTests
         };
 
         _clientServiceMock.Setup(x => x.GetClientIds())
-            .Returns(Result<List<Guid>>.Success(clientList) as IResult<List<Guid>>);
+            .Returns(Result<List<Guid>>.Success(clientList) as Result<List<Guid>>);
 
         mockClient.Setup(x => x.Remove)
             .Returns(() =>
@@ -183,14 +182,14 @@ public class ClientCleanupHostedServiceTests
             .Returns(() =>
             {
                 requestedConnectionExistance = true;
-                return Result<IClient>.Success(mockClient.Object) as IResult<IClient>;
+                return Result<IClient>.Success(mockClient.Object) as Result<IClient>;
             });
 
         _clientServiceMock.Setup(x => x.StopClient(guid))
             .Returns(() =>
             {
                 removed = true;
-                return Result<Guid>.Success(guid)  as IResult<Guid>;
+                return Result<Guid>.Success(guid)  as Result<Guid>;
             });
 
         var delay = 4;

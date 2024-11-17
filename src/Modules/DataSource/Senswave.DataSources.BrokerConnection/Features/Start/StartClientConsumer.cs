@@ -3,7 +3,6 @@ using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.Integration.DataSource.BrokerConnection.Start;
 using Senswave.Integration.Shared;
-using Senswave.Shared.Resulting;
 
 namespace Senswave.DataSources.BrokerConnection.Features.Start;
 
@@ -28,7 +27,7 @@ public class StartClientConsumer(IClientService clientService) : IConsumer<Start
 
     #region Messages
 
-    public static StartClientResponse Failure(IError[] errors) => new()
+    public static StartClientResponse Failure(Error[] errors) => new()
     {
         StatusCode = InternalRequestStatus.Failure,
         Error = errors.Length > 0 ? (Error) errors[0] : FailedToStart,

@@ -18,7 +18,7 @@ public class PostWidgetHandler(
     ISharingService sharingService)
     : ICommandHandler<PostWidgetCommand, Widget>
 {
-    public async Task<IResult<Widget>> Handle(PostWidgetCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Widget>> Handle(PostWidgetCommand request, CancellationToken cancellationToken)
     {
         // Check if the dashboard exists
         var dashboard = await dashboardsQueryRespository

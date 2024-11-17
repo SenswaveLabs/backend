@@ -11,7 +11,7 @@ public class GetWidgetHandler(
     ISharingService sharingService)
     : IQueryHandler<GetWidgetQuery, Widget>
 {
-    public async Task<IResult<Widget>> Handle(GetWidgetQuery request, CancellationToken cancellationToken)
+    public async Task<Result<Widget>> Handle(GetWidgetQuery request, CancellationToken cancellationToken)
     {
         var widget = await repository.GetWidget(request.WidgetId, cancellationToken);
 

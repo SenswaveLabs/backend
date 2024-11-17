@@ -1,5 +1,4 @@
-﻿
-namespace Senswave.Devices.Application.Devices.Features.GetDevices;
+﻿namespace Senswave.Devices.Application.Devices.Features.GetDevices;
 
 public class GetDevicesErrors
 {

@@ -6,5 +6,5 @@ namespace Senswave.Devices.Domain.Widgets.Services;
 
 public interface IWidgetConfigurationValidator
 {
-    Task<IResult<string>> Validate(WidgetType widgetType, string configuration, OperationType operationType);
+    Task<Result<string>> Validate(WidgetType widgetType, string configuration, OperationType operationType);
 }

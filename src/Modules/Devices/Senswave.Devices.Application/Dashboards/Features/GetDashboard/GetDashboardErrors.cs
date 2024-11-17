@@ -1,6 +1,4 @@
-﻿
-
-namespace Senswave.Devices.Application.Dashboards.Features.GetDashboard;
+﻿namespace Senswave.Devices.Application.Dashboards.Features.GetDashboard;
 
 internal class GetDashboardErrors
 {

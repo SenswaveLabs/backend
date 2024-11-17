@@ -5,7 +5,7 @@ namespace Senswave.DataSources.Application.Brokers.Sessions.GetSessions;
 
 public class GetSessionsHandler(ISessionRepository sessionRepository) : IQueryHandler<GetSessionsQuery, IEnumerable<Session>>
 {
-    public async Task<IResult<IEnumerable<Session>>> Handle(GetSessionsQuery request, CancellationToken cancellationToken)
+    public async Task<Result<IEnumerable<Session>>> Handle(GetSessionsQuery request, CancellationToken cancellationToken)
     {
         var skip = (request.Page - 1) * request.Size;
 

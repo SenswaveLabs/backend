@@ -5,7 +5,7 @@ namespace Senswave.Users.Application.Features.GetSettings;
 
 internal sealed class GetUserQueryHandler(IQueryUserRepository repository) : IQueryHandler<GetUserQuery, User>
 {
-    public async Task<IResult<User>> Handle(GetUserQuery request, CancellationToken cancellationToken)
+    public async Task<Result<User>> Handle(GetUserQuery request, CancellationToken cancellationToken)
     {
         var user = await repository.GetUser(request.UserId, cancellationToken);
 

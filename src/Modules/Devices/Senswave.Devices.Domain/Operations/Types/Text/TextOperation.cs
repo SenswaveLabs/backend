@@ -1,6 +1,5 @@
 ﻿using Newtonsoft.Json.Linq;
 using Senswave.Abstractions.Resulting;
-using Senswave.Shared.Resulting;
 
 namespace Senswave.Devices.Domain.Operations.Types.Text;
 
@@ -10,7 +9,7 @@ public class TextOperation : BaseOperation
 
     private const int MaxPayloadLength = 2048;
 
-    public override IResult<object> AssembleMessage(string value)
+    public override Result<object> AssembleMessage(string value)
     {
         if (!IsJson)
             return Result<object>.Success(value);
@@ -20,7 +19,7 @@ public class TextOperation : BaseOperation
         return Result<object>.Success(payload);
     }
 
-    public override IResult<string> ProcessMessage(string payload)
+    public override Result<string> ProcessMessage(string payload)
     {
         if (payload.Length > MaxPayloadLength)
             return Result<string>.Failure([InvalidPayload]);

@@ -344,8 +344,9 @@ internal class Tests
         var response = await client.PostAsync($"{Paths.HomesPath}/{homeId}/invitation", request.Serialize());
 
         var responseDto = JsonSerializer.Deserialize<InviteFriendResponse>(await response.Content.ReadAsStringAsync());
-        
+
         // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.NotNull(responseDto);
         Assert.NotNull(responseDto.Password);
         Assert.False(responseDto.InvitationId == Guid.Empty);

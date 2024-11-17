@@ -16,7 +16,7 @@ public class OperationMessageProcessor(ILogger<OperationMessageProcessor> logger
 {
     private static readonly Error InvalidOperationType = Error.NotFound("OperationTypeNotFound");
 
-    public IResult<string> ProcessMessage(Operation entity, string payload)
+    public Result<string> ProcessMessage(Operation entity, string payload)
     {
         try
         {
@@ -51,7 +51,7 @@ public class OperationMessageProcessor(ILogger<OperationMessageProcessor> logger
         }
     }
 
-    private static IResult<string> ProcessMessage<T>(Operation entity, string payload) where T : IOperation
+    private static Result<string> ProcessMessage<T>(Operation entity, string payload) where T : IOperation
     {
         var operation = JsonSerializer.Deserialize<T>(entity.OperationConfiguration);
         return operation!.ProcessMessage(payload);

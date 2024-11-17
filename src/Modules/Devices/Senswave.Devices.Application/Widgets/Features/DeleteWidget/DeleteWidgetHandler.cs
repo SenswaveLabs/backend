@@ -6,7 +6,7 @@ public class DeleteWidgetHandler(IWidgetQueryRepository queryRepository,
                                  IWidgetCommandRepository commandRepository)
                                  : ICommandHandler<DeleteWidgetCommand>
 {
-    public async Task<IResult> Handle(DeleteWidgetCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(DeleteWidgetCommand request, CancellationToken cancellationToken)
     {
         // Check if widget with provided Id exists and user has got access to delete it
         var widget = await queryRepository.GetWidget(request.WidgetId, cancellationToken);

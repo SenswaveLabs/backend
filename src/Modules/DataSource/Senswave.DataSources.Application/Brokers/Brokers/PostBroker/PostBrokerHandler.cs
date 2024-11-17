@@ -8,7 +8,7 @@ public class PostBrokerConnectionHandler(IBrokerRepository repository,
     ILogger<PostBrokerConnectionHandler> logger)
     : ICommandHandler<PostBrokerCommand, Broker>
 {
-    public async Task<IResult<Broker>> Handle(PostBrokerCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Broker>> Handle(PostBrokerCommand request, CancellationToken cancellationToken)
     {
         var nameExists = await repository.BrokerNameUsedByUser(request.Name, request.UserId, cancellationToken);
 

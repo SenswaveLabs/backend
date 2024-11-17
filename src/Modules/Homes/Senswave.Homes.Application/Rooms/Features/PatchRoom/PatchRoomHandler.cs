@@ -9,7 +9,7 @@ public class PatchRoomHandler(
     IHomeSharingRepository sharingRepository) 
     : ICommandHandler<PatchRoomCommand>
 {
-    public async Task<IResult> Handle(PatchRoomCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(PatchRoomCommand request, CancellationToken cancellationToken)
     {
         var room = await repository.GetRoom(request.RoomId, cancellationToken);
 

@@ -24,7 +24,7 @@ public class ClientStateConsumer(IClientService clientService, ILogger<ClientSta
 
     #region Privates
 
-    private ClientStateResponse GetResponseMessage(IResult<IClient> clientResult)
+    private ClientStateResponse GetResponseMessage(Result<IClient> clientResult)
     {
         if (clientResult.IsFailure)
             return new ClientStateResponse { ClientState = (int)ClientState.NotStarted, StatusCode = InternalRequestStatus.Success };

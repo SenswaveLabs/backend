@@ -8,7 +8,7 @@ internal sealed class PatchSettingsCommandHandler(
     ICommandUserRepository commandRepository) 
     : ICommandHandler<PatchSettingsCommand>
 {
-    public async Task<IResult> Handle(PatchSettingsCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(PatchSettingsCommand request, CancellationToken cancellationToken)
     {
         var user = await queryRepository.GetUser(request.UserId, cancellationToken);
 

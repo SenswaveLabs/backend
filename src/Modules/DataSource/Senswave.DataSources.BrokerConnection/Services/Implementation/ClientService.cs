@@ -5,7 +5,6 @@ using Senswave.DataSources.BrokerConnection.Factories;
 using Senswave.DataSources.BrokerConnection.Features.Start;
 using Senswave.DataSources.BrokerConnection.Features.Terminate;
 using Senswave.DataSources.Domain.Brokers.Clients.Entities;
-using Senswave.Shared.Resulting;
 using System.Collections.Concurrent;
 
 namespace Senswave.DataSources.BrokerConnection.Services.Implementation;
@@ -26,7 +25,7 @@ public class ClientService(ILogger<ClientService> logger,
 
     private readonly ConcurrentDictionary<Guid, IClient> _clients = new();
 
-    public async Task<IResult> StartClient(StartClientModel model, CancellationToken cancellationToken)
+    public async Task<Result> StartClient(StartClientModel model, CancellationToken cancellationToken)
     {
         if (_clients.ContainsKey(model.BrokerId))
         {
@@ -67,7 +66,7 @@ public class ClientService(ILogger<ClientService> logger,
         return Result.Failure([FailedToStartConnection]);
     }
 
-    public IResult<Guid> StopClient(Guid brokerId)
+    public Result<Guid> StopClient(Guid brokerId)
     {
         //TODO: Possible problematic situation with Client cleanup
         // - client disconnected
@@ -88,7 +87,7 @@ public class ClientService(ILogger<ClientService> logger,
         return Result<Guid>.Success(client.SessionId);
     }
 
-    public async Task<IResult> RestartClient(Guid brokerId, CancellationToken cancellationToken)
+    public async Task<Result> RestartClient(Guid brokerId, CancellationToken cancellationToken)
     {
         if (!_clients.TryGetValue(brokerId, out var client))
         {
@@ -101,7 +100,7 @@ public class ClientService(ILogger<ClientService> logger,
         return restart;
     }
 
-    public async Task<IResult> PublishToClient(Guid brokerId, string topic, string payload, CancellationToken cancellationToken)
+    public async Task<Result> PublishToClient(Guid brokerId, string topic, string payload, CancellationToken cancellationToken)
     {
         if (!_clients.TryGetValue(brokerId, out var client))
         {
@@ -112,7 +111,7 @@ public class ClientService(ILogger<ClientService> logger,
         return await client.Publish(topic, payload, cancellationToken);
     }
 
-    public async Task<IResult> SubscribeTopicForClient(Guid brokerId, string topic, CancellationToken cancellationToken)
+    public async Task<Result> SubscribeTopicForClient(Guid brokerId, string topic, CancellationToken cancellationToken)
     {
         if (!_clients.TryGetValue(brokerId, out var client))
         {
@@ -123,7 +122,7 @@ public class ClientService(ILogger<ClientService> logger,
         return await client.Subscribe(topic, cancellationToken);
     }
 
-    public async Task<IResult> UnsubscribeTopicFromClient(Guid brokerId, string topic, CancellationToken cancellationToken)
+    public async Task<Result> UnsubscribeTopicFromClient(Guid brokerId, string topic, CancellationToken cancellationToken)
     {
         if (!_clients.TryGetValue(brokerId, out var client))
         {
@@ -134,7 +133,7 @@ public class ClientService(ILogger<ClientService> logger,
         return await client.Unsubscribe(topic, cancellationToken);
     }
 
-    public IResult<IClient> GetClient(Guid brokerId)
+    public Result<IClient> GetClient(Guid brokerId)
     {
         if (!_clients.TryGetValue(brokerId, out var client))
         {
@@ -145,7 +144,7 @@ public class ClientService(ILogger<ClientService> logger,
         return Result<IClient>.Success(client);
     }
 
-    public IResult<List<Guid>> GetClientIds()
+    public Result<List<Guid>> GetClientIds()
     {
         var clients = _clients.Keys.ToList();
 

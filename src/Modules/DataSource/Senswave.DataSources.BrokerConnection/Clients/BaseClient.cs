@@ -3,7 +3,6 @@ using MQTTnet.Client;
 using System.Text;
 using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Resulting;
-using Senswave.Shared.Resulting;
 using Senswave.Integration.DataSource.BrokerConnection.Logging;
 using Senswave.Integration.DataSource.BrokerConnection.Events;
 using System.Collections.Concurrent;
@@ -98,7 +97,7 @@ public abstract class BaseClient : IClient
         Remove = false;
     }
 
-    public async virtual Task<IResult> Restart(CancellationToken cancellationToken = default)
+    public async virtual Task<Result> Restart(CancellationToken cancellationToken = default)
     {
         if (_client.IsConnected)
         {
@@ -144,7 +143,7 @@ public abstract class BaseClient : IClient
     /// <param name="password"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    public async virtual Task<IResult> Start(string username, string password, CancellationToken cancellationToken = default)
+    public async virtual Task<Result> Start(string username, string password, CancellationToken cancellationToken = default)
     {
         try
         {
@@ -182,7 +181,7 @@ public abstract class BaseClient : IClient
     /// </summary>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    public async virtual Task<IResult> Stop(CancellationToken cancellationToken = default)
+    public async virtual Task<Result> Stop(CancellationToken cancellationToken = default)
     {
         try
         {
@@ -210,7 +209,7 @@ public abstract class BaseClient : IClient
         }
     }
 
-    public async virtual Task<IResult> Publish(string topic, string payload, CancellationToken cancellation = default)
+    public async virtual Task<Result> Publish(string topic, string payload, CancellationToken cancellation = default)
     {
         try
         {
@@ -233,7 +232,7 @@ public abstract class BaseClient : IClient
         }
     }
 
-    public async virtual Task<IResult> Subscribe(string topic, CancellationToken cancellationToken = default)
+    public async virtual Task<Result> Subscribe(string topic, CancellationToken cancellationToken = default)
     {
         try
         {
@@ -269,7 +268,7 @@ public abstract class BaseClient : IClient
         }
     }
 
-    public async virtual Task<IResult> Unsubscribe(string topic, CancellationToken cancellationToken = default)
+    public async virtual Task<Result> Unsubscribe(string topic, CancellationToken cancellationToken = default)
     {
         try
         {

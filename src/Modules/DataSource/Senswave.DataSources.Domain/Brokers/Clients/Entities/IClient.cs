@@ -12,11 +12,11 @@ public interface IClient : IDisposable
     bool Remove { get; }
     DateTime DisconnectedAtUtc { get; }
 
-    Task<IResult> Start(string username, string password, CancellationToken cancellation = default);
-    Task<IResult> Stop(CancellationToken cancellation = default);
-    Task<IResult> Restart(CancellationToken cancellation = default);
+    Task<Result> Start(string username, string password, CancellationToken cancellation = default);
+    Task<Result> Stop(CancellationToken cancellation = default);
+    Task<Result> Restart(CancellationToken cancellation = default);
 
-    Task<IResult> Unsubscribe(string topic, CancellationToken cancellation = default);
-    Task<IResult> Subscribe(string topic, CancellationToken cancellation = default);
-    Task<IResult> Publish(string topic, string payload, CancellationToken cancellation = default);
+    Task<Result> Unsubscribe(string topic, CancellationToken cancellation = default);
+    Task<Result> Subscribe(string topic, CancellationToken cancellation = default);
+    Task<Result> Publish(string topic, string payload, CancellationToken cancellation = default);
 }

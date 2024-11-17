@@ -5,7 +5,7 @@ namespace Senswave.Homes.Application.Rooms.Features.GetRooms;
 
 internal sealed class GetRoomsQueryHandler(IGetRoomsRepository roomsRepository) : IQueryHandler<GetRoomsQuery, List<Room>>
 {
-    public async Task<IResult<List<Room>>> Handle(GetRoomsQuery request, CancellationToken cancellationToken)
+    public async Task<Result<List<Room>>> Handle(GetRoomsQuery request, CancellationToken cancellationToken)
     {
         var userHasAccess = await roomsRepository.UserHasAccessToHome(request.HomeId, request.UserId);
 

@@ -4,5 +4,5 @@ using Senswave.Abstractions.Resulting;
 
 namespace Senswave.Abstractions.Handlers;
 
-public interface IQueryHandler<TRequest, TResponse> : IRequestHandler<TRequest, IResult<TResponse>>
+public interface IQueryHandler<TRequest, TResponse> : IRequestHandler<TRequest, Result<TResponse>>
     where TRequest : IQuery<TResponse>;

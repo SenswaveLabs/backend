@@ -5,7 +5,7 @@ namespace Senswave.DataSources.Application.Brokers.Brokers.GetBroker;
 
 public class GetBrokerQueryHandler(IBrokerRepository repository) : IQueryHandler<GetBrokerQuery, Broker>
 {
-    public async Task<IResult<Broker>> Handle(GetBrokerQuery request, CancellationToken cancellationToken)
+    public async Task<Result<Broker>> Handle(GetBrokerQuery request, CancellationToken cancellationToken)
     {
         var broker = await repository.GetBroker(request.BrokerId, request.UserId, cancellationToken);
 

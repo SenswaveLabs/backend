@@ -1,7 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 using Newtonsoft.Json.Linq;
 using Senswave.Abstractions.Resulting;
-using Senswave.Shared.Resulting;
 
 namespace Senswave.Devices.Domain.Operations.Types.Integer;
 
@@ -22,7 +21,7 @@ public class IntegerOperation : BaseOperation
     [JsonPropertyName(MaximalValueName)]
     public int? Maximal { get; set; }
 
-    public override IResult<object> AssembleMessage(string data)
+    public override Result<object> AssembleMessage(string data)
     {
         var success = int.TryParse(data, out var parsedData);
 
@@ -53,7 +52,7 @@ public class IntegerOperation : BaseOperation
         return value;
     }
 
-    public override IResult<string> ProcessMessage(string payload)
+    public override Result<string> ProcessMessage(string payload)
     {
         if (!IsJson)
         {

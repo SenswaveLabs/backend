@@ -9,7 +9,7 @@ public sealed class RestartClientHandler(
     IClientProxy clientProxy) 
     : ICommandHandler<RestartClientCommand>
 {
-    public async Task<IResult> Handle(RestartClientCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(RestartClientCommand request, CancellationToken cancellationToken)
     {
         var access = await brokerRepository.GetBroker(request.BrokerId, request.UserId, cancellationToken);
 
@@ -19,7 +19,7 @@ public sealed class RestartClientHandler(
         var response = await clientProxy.Restart(request.BrokerId, cancellationToken);
 
         if (response.IsFailure)
-            return Result.Failure(RestartClientErrors.FailedToRestartClient.ToArray(response.Errors));
+            return Result.Failure(RestartClientErrors.FailedToRestartClient, response.Errors);
 
         return Result.Success();
     }

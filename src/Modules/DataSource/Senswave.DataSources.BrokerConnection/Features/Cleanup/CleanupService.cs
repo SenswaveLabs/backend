@@ -4,7 +4,6 @@ using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
-using Senswave.Shared.Resulting;
 
 namespace Senswave.DataSources.BrokerConnection.Features.Cleanup;
 
@@ -23,7 +22,7 @@ public class CleanupService(IClientService clientService,
 
     #endregion
 
-    public IResult RemoveUnusedClients(CancellationToken cancellationToken)
+    public Result RemoveUnusedClients(CancellationToken cancellationToken)
     {
         var clientsResult = clientService.GetClientIds();
 

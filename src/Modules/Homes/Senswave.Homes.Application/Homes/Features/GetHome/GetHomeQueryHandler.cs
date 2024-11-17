@@ -10,7 +10,7 @@ public class GetHomeQueryHandler(
     IHomeSharingRepository homeSharingRepository) 
     : IQueryHandler<GetHomeQuery, Home>
 {
-    public async Task<IResult<Home>> Handle(GetHomeQuery request, CancellationToken cancellationToken)
+    public async Task<Result<Home>> Handle(GetHomeQuery request, CancellationToken cancellationToken)
     {
         var home = await repository.GetHome(request.UserId, request.HomeId, cancellationToken);
 

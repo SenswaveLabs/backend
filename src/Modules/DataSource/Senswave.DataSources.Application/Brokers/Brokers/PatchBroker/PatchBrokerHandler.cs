@@ -8,7 +8,7 @@ namespace Senswave.DataSources.Application.Brokers.Brokers.PatchBroker;
 public class PatchBrokerHandler(IClientProxy clienProxy,
     IBrokerRepository repository) : ICommandHandler<PatchBrokerCommand>
 {
-    public async Task<IResult> Handle(PatchBrokerCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(PatchBrokerCommand request, CancellationToken cancellationToken)
     {
         var broker = await repository.GetBroker(request.BrokerId, request.UserId, cancellationToken);
 

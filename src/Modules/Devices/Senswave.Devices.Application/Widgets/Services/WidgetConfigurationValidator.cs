@@ -17,17 +17,17 @@ public class WidgetConfigurationValidator(ILogger<WidgetConfigurationValidator> 
     private static readonly Error ValidationError = Error.Failure("WidgetValidationError");
     private static readonly Error FailedToFindValidator = Error.ServerError("FailedToFindValidator");
 
-    public Task<IResult<string>> Validate(WidgetType widgetType, string configuration, OperationType operationType) => widgetType switch
+    public Task<Result<string>> Validate(WidgetType widgetType, string configuration, OperationType operationType) => widgetType switch
     {
         WidgetType.Button => Validate<ButtonWidget>(configuration, operationType),
         //WidgetType.ValueDisplay => Validate<ValueDisplayWidget>(configuration, operationType),
         //WidgetType.TextSender => Validate<TextSenderWidget>(configuration, operationType),
         WidgetType.RadioButton => Validate<RadioButtonWidget>(configuration, operationType),
         WidgetType.Switch => Validate<SwitchWidget>(configuration, operationType),
-        _ => Task.FromResult(Result<string>.Failure([InvalidType]) as IResult<string>),
+        _ => Task.FromResult(Result<string>.Failure([InvalidType]) as Result<string>),
     };
 
-    private async Task<IResult<string>> Validate<T>(string configuration, OperationType operationType)
+    private async Task<Result<string>> Validate<T>(string configuration, OperationType operationType)
     {
         try
         {

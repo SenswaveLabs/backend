@@ -19,7 +19,7 @@ public class PostOperationHandler(IOperationCommandRepository commandRepository,
     ): ICommandHandler<PostOperationCommand, Guid>
 {
     
-    public async Task<IResult<Guid>> Handle(PostOperationCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Guid>> Handle(PostOperationCommand request, CancellationToken cancellationToken)
     {
         var isOperationValid = await operationValidator.Validate(request.Type, request.OperationConfiguration);
 

@@ -3,7 +3,6 @@ using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
 using Senswave.Abstractions.Resulting;
-using Senswave.Shared.Resulting;
 using System.Collections.Concurrent;
 using System.Text;
 
@@ -42,7 +41,7 @@ public class MqttV3Client(
 
     #endregion
 
-    public override async Task<IResult> Publish(string topic, string payload, CancellationToken cancellation = default)
+    public override async Task<Result> Publish(string topic, string payload, CancellationToken cancellation = default)
     {
         var enteredSemaphore = false;
 

@@ -1,7 +1,6 @@
 ﻿using FluentValidation;
 using MediatR;
 using Senswave.Abstractions.Resulting;
-using Senswave.Shared.Resulting;
 
 namespace Senswave.Infrastructure.Behaviors;
 
@@ -10,7 +9,7 @@ internal sealed class ValidationBehaviour<TRequest, TResponse>(
     ILogger<IPipelineBehavior<TRequest, TResponse>> logger)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
-    where TResponse : class, IResult
+    where TResponse : Result
 {
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
@@ -33,14 +32,21 @@ internal sealed class ValidationBehaviour<TRequest, TResponse>(
         {
             logger.LogError("Request: {@RequestPath}. Request Id: {RequestId}. Validation failed: {@errors}.", errors);
 
-            if (typeof(TResponse) == typeof(Result) || typeof(TResponse) == typeof(IResult))
+            if (typeof(TResponse) == typeof(Result) || typeof(TResponse) == typeof(Result))
                 return (Result.Failure(errors) as TResponse)!;
 
-            var result = typeof(Result<>)!
+            var methods = typeof(Result<>)!
                 .GetGenericTypeDefinition()!
-                .MakeGenericType(typeof(TResponse).GenericTypeArguments[0])!
-                .GetMethod(nameof(Result.Failure))!
-                .Invoke(null, [errors])!;
+                .MakeGenericType(typeof(TResponse)
+                .GenericTypeArguments[0])!
+                .GetMethods();
+
+            var method = methods.FirstOrDefault(
+                m => m.Name == nameof(Result.Failure) &&
+                m.GetParameters().Length == 1 && 
+                m.GetParameters()[0].ParameterType == typeof(Error[]))!;
+                 
+            var result = method.Invoke(null, [errors])!;
 
             return (TResponse)result;
         }

@@ -1,5 +1,4 @@
 ﻿using MassTransit;
-using Senswave.Shared.Resulting;
 using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Brokers.Extensions;
@@ -22,7 +21,7 @@ internal sealed class ClientProxy(
     IRequestClient<PublishMessageRequest> publishMessageRequestClient) 
     : IClientProxy
 {
-    public async Task<IResult> PublishMessage(Guid brokerId,string payload, string topic, CancellationToken cancellationToken)
+    public async Task<Result> PublishMessage(Guid brokerId,string payload, string topic, CancellationToken cancellationToken)
     {
         var request = new PublishMessageRequest
         {
@@ -39,7 +38,7 @@ internal sealed class ClientProxy(
         return Result.Failure([]);
     }
 
-    public async Task<IResult<ClientState>> ClientState(Guid brokerId, CancellationToken cancellationToken)
+    public async Task<Result<ClientState>> ClientState(Guid brokerId, CancellationToken cancellationToken)
     {
         var request = new ClientStateRequest
         {
@@ -54,7 +53,7 @@ internal sealed class ClientProxy(
         return Result<ClientState>.Failure([]);
     }
 
-    public async Task<IResult> ClientExists(Guid brokerId, CancellationToken cancellationToken)
+    public async Task<Result> ClientExists(Guid brokerId, CancellationToken cancellationToken)
     {
         var request = new ClientExistsRequest
         {
@@ -69,7 +68,7 @@ internal sealed class ClientProxy(
         return Result.Failure([]);
     }
 
-    public async Task<IResult> Restart(Guid brokerId, CancellationToken cancellationToken)
+    public async Task<Result> Restart(Guid brokerId, CancellationToken cancellationToken)
     {
         var request = new RestartClientRequest 
         { 
@@ -84,7 +83,7 @@ internal sealed class ClientProxy(
         return Result.Failure([response.Message.Error]);
     }
 
-    public async Task<IResult> Start(Broker broker, Guid sessionId, string username, string password, CancellationToken cancellationToken)
+    public async Task<Result> Start(Broker broker, Guid sessionId, string username, string password, CancellationToken cancellationToken)
     {
         var request = new StartClientRequest()
         {
@@ -111,7 +110,7 @@ internal sealed class ClientProxy(
         return Result.Failure([]);
     }
 
-    public async Task<IResult<Guid>> Stop(Guid brokerId, CancellationToken cancellationToken)
+    public async Task<Result<Guid>> Stop(Guid brokerId, CancellationToken cancellationToken)
     {
         var request = new StopClientRequest()
         {

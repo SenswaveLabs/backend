@@ -12,7 +12,7 @@ public class PatchHomeCommandHandler(
     ILogger<PatchHomeCommandHandler> logger)
     : ICommandHandler<PatchHomeCommand, Home>
 {
-    public async Task<IResult<Home>> Handle(PatchHomeCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Home>> Handle(PatchHomeCommand request, CancellationToken cancellationToken)
     {
         var home = await repository.GetHome(request.UserId, request.HomeId, cancellationToken);
 

@@ -10,7 +10,7 @@ public class GetHomesQueryHandler(
     IHomeSharingRepository sharingRepository)
     : IQueryHandler<GetHomesQuery, IEnumerable<Home>>
 {
-    public async Task<IResult<IEnumerable<Home>>> Handle(GetHomesQuery request, CancellationToken cancellationToken)
+    public async Task<Result<IEnumerable<Home>>> Handle(GetHomesQuery request, CancellationToken cancellationToken)
     {
         var page = (request.Page - 1) * request.Size;
         

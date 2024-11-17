@@ -15,7 +15,7 @@ public class DeleteBrokerConnectionHandler(
     : ICommandHandler<DeleteBrokerCommand>
 {
 
-    public async Task<IResult> Handle(DeleteBrokerCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(DeleteBrokerCommand request, CancellationToken cancellationToken)
     {
         var broker = await repository.GetBroker(request.BrokerId, request.UserId, cancellationToken);
 

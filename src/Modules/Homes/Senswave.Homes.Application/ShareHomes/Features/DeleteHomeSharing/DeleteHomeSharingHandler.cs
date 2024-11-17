@@ -8,7 +8,7 @@ public class DeleteHomeSharingHandler(
     IHomeSharingRepository sharingRepository)
     : ICommandHandler<DeleteHomeSharingCommand, Guid>
 {
-    public async Task<IResult<Guid>> Handle(DeleteHomeSharingCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Guid>> Handle(DeleteHomeSharingCommand request, CancellationToken cancellationToken)
     {
         var homeSharing = await sharingRepository.GetHomeSharing(request.HomeSharingId, cancellationToken);
 

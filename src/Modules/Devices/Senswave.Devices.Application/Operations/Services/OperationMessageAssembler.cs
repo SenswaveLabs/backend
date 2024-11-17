@@ -19,7 +19,7 @@ public class OperationMessageAssembler(ILogger<OperationMessageAssembler> logger
     private static Error FailedToProcess = Error.Failure("FailedToProcessConfiguration");
     private static Error Fail = Error.NotFound("UnexpectedFailPreparingMessage");
 
-    public IResult<object> AssembleMessage(Operation entity, string value)
+    public Result<object> AssembleMessage(Operation entity, string value)
     {
         try
         {
@@ -44,7 +44,7 @@ public class OperationMessageAssembler(ILogger<OperationMessageAssembler> logger
         }
     }
 
-    private static IResult<object> AssembleMessage<T>(Operation entity, string value) where T : IOperation
+    private static Result<object> AssembleMessage<T>(Operation entity, string value) where T : IOperation
     {
         var operation = JsonSerializer.Deserialize<T>(entity.OperationConfiguration);
         return operation!.AssembleMessage(value);

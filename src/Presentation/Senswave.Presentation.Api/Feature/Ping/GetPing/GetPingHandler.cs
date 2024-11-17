@@ -1,12 +1,11 @@
 ﻿using Senswave.Abstractions.Handlers;
 using Senswave.Abstractions.Resulting;
-using Senswave.Shared.Resulting;
 
 namespace Senswave.Api.Feature.Ping.GetPing;
 
 public class GetPingHandler(ILogger<GetPingHandler> logger) : IQueryHandler<GetPingQuery, GetPingResponse>
 {
-    public async Task<IResult<GetPingResponse>> Handle(GetPingQuery request, CancellationToken cancellationToken)
+    public async Task<Result<GetPingResponse>> Handle(GetPingQuery request, CancellationToken cancellationToken)
     {
         var response = new GetPingResponse
         {

@@ -20,7 +20,7 @@ public class PatchOperationHandler(
     ISharingService sharingService)
     : ICommandHandler<PatchOperationCommand, Guid>
 {
-    public async Task<IResult<Guid>> Handle(PatchOperationCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Guid>> Handle(PatchOperationCommand request, CancellationToken cancellationToken)
     {
         // Get operation from database
         var operation = await queryRepository.GetOperationWithDeviceTracked(request.OperationId, cancellationToken);
@@ -54,7 +54,7 @@ public class PatchOperationHandler(
         return Result<Guid>.Success(operation.Id);
     }
 
-    private async Task<IResult<Guid>> DeviceToChange(Operation operation, Guid newDeviceId, CancellationToken cancellationToken)
+    private async Task<Result<Guid>> DeviceToChange(Operation operation, Guid newDeviceId, CancellationToken cancellationToken)
     {   
         // Nothing to change 
         if (operation.Device.Id == newDeviceId)
@@ -72,7 +72,7 @@ public class PatchOperationHandler(
         return Result<Guid>.Success(operation.Id);
     }
 
-    private async Task<IResult<Guid>> TopicToChange(Operation operation, string newTopic)
+    private async Task<Result<Guid>> TopicToChange(Operation operation, string newTopic)
     {
         if (string.IsNullOrEmpty(newTopic))
             return Result<Guid>.Success(operation.Id);

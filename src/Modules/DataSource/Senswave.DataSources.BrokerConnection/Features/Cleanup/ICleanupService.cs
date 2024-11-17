@@ -4,5 +4,5 @@ namespace Senswave.DataSources.BrokerConnection.Features.Cleanup;
 
 public interface ICleanupService
 {
-    IResult RemoveUnusedClients(CancellationToken cancellationToken);
+    Result RemoveUnusedClients(CancellationToken cancellationToken);
 }

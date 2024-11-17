@@ -12,7 +12,6 @@ using Senswave.DataSources.Domain.Brokers.Brokers.Extensions;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
-using Senswave.Shared.Resulting;
 
 namespace Senswave.DataSources.BrokerConnection.Factories;
 
@@ -30,7 +29,7 @@ public class ClientFactory(
 
     #endregion
 
-    public IResult<IClient> Create(StartClientModel data)
+    public Result<IClient> Create(StartClientModel data)
     {
         if (!data.ProtocolVersion.IsValidForNetClient())
         {

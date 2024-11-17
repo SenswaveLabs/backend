@@ -1,11 +1,11 @@
 ﻿using Microsoft.AspNetCore.Http;
-using Senswave.Shared.Resulting;
+using Senswave.Abstractions.Resulting;
 
 namespace Senswave.Shared.Extensions;
 
 public static class ResultExtensions
 {
-    public static IResult ToResultsDetails(this Abstractions.Resulting.IResult result)
+    public static IResult ToResultsDetails(this Result result)
     {
         if (result.IsSuccess)
             throw new InvalidOperationException("Operation is success but was treated as error.");

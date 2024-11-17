@@ -1,8 +1,8 @@
 ﻿using MassTransit;
+using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.Integration.DataSource.BrokerConnection.Restart;
 using Senswave.Integration.Shared;
-using Senswave.Shared.Resulting;
 
 namespace Senswave.DataSources.BrokerConnection.Features.Restart;
 

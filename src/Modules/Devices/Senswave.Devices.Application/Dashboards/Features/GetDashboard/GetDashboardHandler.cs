@@ -11,7 +11,7 @@ internal class GetDashboardHandler(
     ISharingService sharingService) 
     : IQueryHandler<GetDashboardQuery, Dashboard>
 {
-    public async Task<IResult<Dashboard>> Handle(GetDashboardQuery request, CancellationToken cancellationToken)
+    public async Task<Result<Dashboard>> Handle(GetDashboardQuery request, CancellationToken cancellationToken)
     {
         var dashboard = await repository.GetFullDashboard(request.DashboardId, cancellationToken);
 

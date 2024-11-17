@@ -14,7 +14,7 @@ public class PostDashboardHandler(
     ISharingService sharingService)
     : ICommandHandler<PostDashboardCommand, Dashboard>
 {
-    public async Task<IResult<Dashboard>> Handle(PostDashboardCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Dashboard>> Handle(PostDashboardCommand request, CancellationToken cancellationToken)
     {
         // Check if the user has got privileges to create dashboard to this device
         

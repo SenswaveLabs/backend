@@ -16,17 +16,17 @@ public class OperationValidator(ILogger<OperationValidator> logger) : IOperation
     private static readonly Error ParsingFail = Error.Failure("ParsingFail");
     private static readonly Error ValidationError = Error.Failure("OperationValidationError");
 
-    public Task<IResult<string>> Validate(OperationType operationType, string configuration)
+    public Task<Result<string>> Validate(OperationType operationType, string configuration)
         => operationType switch
         {
             OperationType.TextValue => Validate(configuration, new TextValidator()),
             OperationType.BooleanValue => Validate(configuration, new BooleanValidator()),
             OperationType.NumberValue => Validate(configuration, new NumberValidator()),
             OperationType.IntegerValue => Validate(configuration, new IntegerValidator()),
-            _ => Task.FromResult(Result<string>.Failure([InvalidType]) as IResult<string>),
+            _ => Task.FromResult(Result<string>.Failure([InvalidType]) as Result<string>),
         };
 
-    private async Task<IResult<string>> Validate<T>(string configuration, IValidator<T> validator)
+    private async Task<Result<string>> Validate<T>(string configuration, IValidator<T> validator)
     {
         try
         {

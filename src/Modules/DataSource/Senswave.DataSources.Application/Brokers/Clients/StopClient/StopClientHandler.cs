@@ -12,7 +12,7 @@ internal class StopClientHandler(
     IBrokerRepository brokerRepository)
     : ICommandHandler<StopClientCommand>
 {
-    public async Task<IResult> Handle(StopClientCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(StopClientCommand request, CancellationToken cancellationToken)
     {
         var broker = await brokerRepository.GetBroker(request.BrokerId, request.UserId, cancellationToken);
 

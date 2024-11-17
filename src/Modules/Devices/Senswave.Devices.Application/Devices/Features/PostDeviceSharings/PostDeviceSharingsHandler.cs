@@ -12,7 +12,7 @@ public class PostDeviceSharingsHandler(
     IDeviceSharingRepository sharingRepository) 
     : ICommandHandler<PostDeviceSharingsCommand>
 {
-    public async Task<IResult> Handle(PostDeviceSharingsCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(PostDeviceSharingsCommand request, CancellationToken cancellationToken)
     {
         // Check if the User with provided email exist in the database
         var response = await userClient.GetResponse<UserByEmailResponse>(new UserByEmailRequest

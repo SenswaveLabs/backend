@@ -1,8 +1,6 @@
-﻿using Senswave.Abstractions.Resulting;
+﻿namespace Senswave.Abstractions.Resulting;
 
-namespace Senswave.Shared.Resulting;
-
-public record Error : IError
+public record Error
 {
     public static Error None => new("None", ErrorType.None);
 

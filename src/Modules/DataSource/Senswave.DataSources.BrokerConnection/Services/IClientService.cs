@@ -6,13 +6,13 @@ namespace Senswave.DataSources.BrokerConnection.Services;
 
 public interface IClientService
 {
-    IResult<Guid> StopClient(Guid brokerId);
-    Task<IResult> StartClient(StartClientModel model, CancellationToken cancellation);
-    IResult<IClient> GetClient(Guid brokerId);
-    IResult<List<Guid>> GetClientIds();
+    Result<Guid> StopClient(Guid brokerId);
+    Task<Result> StartClient(StartClientModel model, CancellationToken cancellation);
+    Result<IClient> GetClient(Guid brokerId);
+    Result<List<Guid>> GetClientIds();
 
-    Task<IResult> PublishToClient(Guid brokerId, string topic, string payload, CancellationToken cancellationToken);
-    Task<IResult> SubscribeTopicForClient(Guid brokerId, string topic, CancellationToken cancellationToken);
-    Task<IResult> UnsubscribeTopicFromClient(Guid brokerId, string topic, CancellationToken cancellationToken);
-    Task<IResult> RestartClient(Guid brokerId, CancellationToken cancellationToken);
+    Task<Result> PublishToClient(Guid brokerId, string topic, string payload, CancellationToken cancellationToken);
+    Task<Result> SubscribeTopicForClient(Guid brokerId, string topic, CancellationToken cancellationToken);
+    Task<Result> UnsubscribeTopicFromClient(Guid brokerId, string topic, CancellationToken cancellationToken);
+    Task<Result> RestartClient(Guid brokerId, CancellationToken cancellationToken);
 }

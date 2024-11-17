@@ -1,11 +1,11 @@
 using MassTransit;
 using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.Integration.DataSource.BrokerConnection.Notifications;
 using Senswave.Integration.DataSource.CreateSubscription;
 using Senswave.Integration.Shared;
-using Senswave.Shared.Resulting;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Brokers.Features;
 

@@ -3,7 +3,6 @@ using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
 using Senswave.Abstractions.Resulting;
-using Senswave.Shared.Resulting;
 
 namespace Senswave.Devices.Domain.Operations.Types.Number;
 
@@ -24,7 +23,7 @@ public class NumberOperation : BaseOperation
     [JsonPropertyName(MaximalValueName)]
     public double? Maximal { get; set; }
 
-    public override IResult<object> AssembleMessage(string data)
+    public override Result<object> AssembleMessage(string data)
     {
         var success = ParseNumber(data, out var parsedData);
 
@@ -41,7 +40,7 @@ public class NumberOperation : BaseOperation
         return Result<object>.Success(payload);
     }
 
-    public override IResult<string> ProcessMessage(string payload)
+    public override Result<string> ProcessMessage(string payload)
     {
         if (!IsJson)
         {

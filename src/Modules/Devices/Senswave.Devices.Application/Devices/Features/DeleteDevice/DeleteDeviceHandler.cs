@@ -8,7 +8,7 @@ public class DeleteDeviceHandler(
     IDevicesQueryRepository queryRepository,
     IDeviceCommandRepository commandRepository) : ICommandHandler<DeleteDeviceCommand>
 {
-    public async Task<IResult> Handle(DeleteDeviceCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(DeleteDeviceCommand request, CancellationToken cancellationToken)
     {
         var device = await queryRepository.GetWholeDevice(request.OwnerId, request.DeviceId, cancellationToken);
         

@@ -11,7 +11,7 @@ internal class PutHomeBrokerHandler(IHomeRepository repository,
     IRequestClient<DevicesInHomeRequest> devicesRequestClient) 
     : ICommandHandler<PutHomeBrokerCommand>
 {
-    public async Task<IResult> Handle(PutHomeBrokerCommand command, CancellationToken cancellationToken)
+    public async Task<Result> Handle(PutHomeBrokerCommand command, CancellationToken cancellationToken)
     {
         var home = await repository.GetHome(command.UserId, command.HomeId, cancellationToken);
 

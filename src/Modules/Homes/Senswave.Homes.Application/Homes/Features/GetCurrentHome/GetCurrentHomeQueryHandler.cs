@@ -9,7 +9,7 @@ public class GetCurrentHomeQueryHandler(
     ILogger<GetCurrentHomeQueryHandler> logger)
     : IQueryHandler<GetCurrentHomeQuery, Home>
 {
-    public async Task<IResult<Home>> Handle(GetCurrentHomeQuery request, CancellationToken cancellationToken)
+    public async Task<Result<Home>> Handle(GetCurrentHomeQuery request, CancellationToken cancellationToken)
     {
         var homes = await repository.GetHomes(request.UserId, cancellationToken);
 

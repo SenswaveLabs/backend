@@ -1,7 +1,7 @@
 ﻿using MassTransit;
+using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.Integration.DataSource.BrokerAccess;
-using Senswave.Shared.Resulting;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Brokers.Features;
 

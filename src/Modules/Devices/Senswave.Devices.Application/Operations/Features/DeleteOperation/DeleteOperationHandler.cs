@@ -8,7 +8,7 @@ public class DeleteOperationHandler(IOperationQueryRepository queryRepository,
                                     IWidgetQueryRepository widgetQueryRepository)
     : ICommandHandler<DeleteOperationCommand>
 {
-    public async Task<IResult> Handle(DeleteOperationCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(DeleteOperationCommand request, CancellationToken cancellationToken)
     {
         // Can not delete operation if it is not exists
         var operation = await queryRepository.GetOperation(request.OwnerId, request.OperationId, cancellationToken);

@@ -1,8 +1,6 @@
 using MassTransit;
-using Senswave.Devices.Domain.Devices.Entities.Sharing;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Integration.User;
-using IResult = Microsoft.AspNetCore.Http.IResult;
 
 namespace Senswave.Devices.Application.Devices.Features.GetDeviceSharings;
 
@@ -12,7 +10,7 @@ public class GetDeviceSharingsHandler(
     IRequestClient<EmailRequest> userClient) 
     : IQueryHandler<GetDeviceSharingsQuery, IList<DeviceSharingDto>>
 {
-    public async Task<IResult<IList<DeviceSharingDto>>> Handle(GetDeviceSharingsQuery request, CancellationToken cancellationToken)
+    public async Task<Result<IList<DeviceSharingDto>>> Handle(GetDeviceSharingsQuery request, CancellationToken cancellationToken)
     {
         // Check if device exists in the system and user is the owner of the entity
         var device = 

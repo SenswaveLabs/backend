@@ -6,7 +6,7 @@ public class DeleteHomeCommandHandler(
     IHomeRepository repository,
     ILogger<DeleteHomeCommandHandler> logger) : ICommandHandler<DeleteHomeCommand>
 {
-    public async Task<IResult> Handle(DeleteHomeCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(DeleteHomeCommand request, CancellationToken cancellationToken)
     {
         var home = await repository.GetHome(request.UserId, request.HomeId, cancellationToken);
             

@@ -8,7 +8,7 @@ public class GetSessionHandler(
     ILogger<GetSessionHandler> logger) 
     : IQueryHandler<GetSessionQuery, Session>
 {
-    public async Task<IResult<Session>> Handle(GetSessionQuery request, CancellationToken cancellationToken)
+    public async Task<Result<Session>> Handle(GetSessionQuery request, CancellationToken cancellationToken)
     {
         var session = await repository.GetBrokerSessionWithLogs(
             request.BrokerId, 

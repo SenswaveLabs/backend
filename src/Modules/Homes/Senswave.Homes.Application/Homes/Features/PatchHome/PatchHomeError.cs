@@ -1,5 +1,3 @@
-using Senswave.Shared.Resulting;
-
 namespace Senswave.Homes.Application.Homes.Features.PatchHome;
 
 public static class PatchHomeError
