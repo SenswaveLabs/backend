@@ -4,7 +4,7 @@ using Senswave.Users.Domain.Repositories;
 
 namespace Senswave.Users.Infrastructure.Consumers;
 
-public class UserByEmailConsumer(IQueryUserRepository queryUserRepository): IConsumer<UserByEmailRequest>
+public class UserByEmailConsumer(IQueryUserRepository queryUserRepository) : IConsumer<UserByEmailRequest>
 {
     public async Task Consume(ConsumeContext<UserByEmailRequest> context)
     {
@@ -15,7 +15,7 @@ public class UserByEmailConsumer(IQueryUserRepository queryUserRepository): ICon
         if (user != null)
             response = user.Id;
         
-        await context.RespondAsync<UserByEmailResponse>(new UserByEmailResponse
+        await context.RespondAsync(new UserByEmailResponse
         {
             UserId = response
         });

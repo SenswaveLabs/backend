@@ -1,3 +1,6 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Senswave.Homes.Infrastructure;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Net;
@@ -32,7 +35,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var client = CreateClient();
         var request = new PatchHomeRequest()
         {
-            Name = "Patch Home"
+            Name = Guid.NewGuid().ToString()
         }.Serialize();
 
         // Act
@@ -45,6 +48,39 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     }
 
     [Fact]
+    public async Task UserMayUpdateLocalization()
+    {
+        // Arrange
+        var client = CreateClient();
+        var request = new PatchHomeRequest()
+        {
+            Name = Guid.NewGuid().ToString(),
+            Longitude = 1,
+            Latitude = 1
+        };
+        var serializedRequest = request.Serialize();
+
+        var serviceProvider = Factory.Server.Services.GetRequiredService<IServiceProvider>();
+        using var scope = serviceProvider.CreateScope();
+
+        // Act
+        var id = await PostHome();
+        await AuthorizeClientAsUser(client);
+        var response = await client.PatchAsync($"{_baseHomesPath}/{id}", serializedRequest);
+
+        var homeWithLocation = await scope.ServiceProvider
+            .GetRequiredService<HomesContext>()
+            .Homes
+            .Include(x => x.Location)
+            .FirstOrDefaultAsync(x => x.Id == id);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(homeWithLocation.Location!.Longitude, request.Longitude);
+        Assert.Equal(homeWithLocation.Location!.Latitude, request.Latitude);
+    }
+
+    [Fact]
     public async Task UserCanNotUpdateNotHisHome()
     {
         // Arrange
@@ -52,7 +88,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var fraud = CreateClient();
         var request = new PatchHomeRequest()
         {
-            Name = "Patch Home"
+            Name = Guid.NewGuid().ToString()
         }.Serialize();
 
         // Act
@@ -106,7 +142,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
 
         var request = new PatchHomeRequest()
         {
-            Name = "Patch Home"
+            Name = Guid.NewGuid().ToString()
         }.Serialize();
 
         // Act
@@ -133,7 +169,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
 
         var request = new PatchHomeRequest()
         {
-            Name = "Patch Home"
+            Name = Guid.NewGuid().ToString()
         }.Serialize();
 
         // Act

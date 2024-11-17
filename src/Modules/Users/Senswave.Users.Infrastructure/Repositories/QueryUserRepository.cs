@@ -6,21 +6,19 @@ namespace Senswave.Users.Infrastructure.Repositories;
 
 public class QueryUserRepository(UsersContext context) : IQueryUserRepository
 {
-    public Task<User?> GetUser(Guid id, CancellationToken cancellation) 
-        => context.Users
+    public Task<User?> GetUser(Guid id, CancellationToken cancellation) => context.Users
         .AsNoTracking()
         .FirstOrDefaultAsync(u => u.Id == id, cancellation);
 
-    public Task<User?> GetUserByEmail(string email, CancellationToken cancellationToken)
-        => context.Users
-            .Where(x => x.Email == email)
-            .FirstOrDefaultAsync(cancellationToken);
+    public Task<User?> GetUserByEmail(string email, CancellationToken cancellationToken) => context.Users
+        .Where(x => x.Email == email || x.NormalizedEmail == email.ToUpperInvariant())
+        .AsNoTracking()
+        .FirstOrDefaultAsync(cancellationToken);
 
-    public async Task<IList<User>> GetUsersByIds(IList<Guid> ids, CancellationToken cancellationToken)
-        => await context.Users
-            .Where(x => ids.Contains(x.Id))
-            .AsNoTracking()
-            .ToListAsync(cancellationToken);
-
-
+    public async Task<IList<User>> GetUsersByIds(
+        IList<Guid> ids, 
+        CancellationToken cancellationToken) => await context.Users
+        .Where(x => ids.Contains(x.Id))
+        .AsNoTracking()
+        .ToListAsync(cancellationToken);
 }

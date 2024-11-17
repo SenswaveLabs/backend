@@ -203,10 +203,11 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     protected async Task<InviteFriendResponse> InviteFriend(Guid homeId, string friendEmail = "admin@gmail.com",
         string sharingType = "Manage")
-        => await Tests.InviteFriends(Factory.CreateClient(), homeId, new InviteFriendRequest
+        => await Tests.InviteFriends(Factory.CreateClient(), new InviteFriendRequest
         {
             FriendEmail = friendEmail,
-            SharingType = sharingType
+            SharingType = sharingType,
+            HomeId = homeId
         });
 
     protected static async Task AcceptInvitation(HttpClient acceptor, string password)

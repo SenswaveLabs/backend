@@ -6,10 +6,10 @@ namespace Senswave.Homes.Api.ShareHomes.Extensions;
 
 public static class ShareHomeExtensions
 {
-    public static PostHomeInvitationCommand ToCommand(this HomeInvitationDto invitationDto, Guid ownerId, Guid homeId) => new()
+    public static PostHomeInvitationCommand ToCommand(this HomeInvitationDto invitationDto, Guid ownerId) => new()
     {
         OwnerId = ownerId,
-        HomeId = homeId,
+        HomeId = invitationDto.HomeId,
         FriendEmail = invitationDto.FriendEmail,
         SharingType = invitationDto.SharingType.ToSharingType()
     };

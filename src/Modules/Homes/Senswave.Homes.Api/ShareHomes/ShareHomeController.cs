@@ -9,19 +9,18 @@ using Senswave.Homes.Application.ShareHomes.Features.GetHomeSharing;
 namespace Senswave.Homes.Api.ShareHomes;
 
 [ApiController]
-[Route("api/homes")]
+[Route("api/homes/homes/sharings")]
 [Authorize(AuthenticationSchemes = "Identity.Bearer")]
-public class ShareHomeControllers(IMediator mediator, IRequestContext context)
+public class ShareHomeController(IMediator mediator, IRequestContext context)
 {
-    [HttpPost("homes/{homeId:guid}/invitation")]
+    [HttpPost]
     [ProducesResponseType(typeof(PasswordDto), 201)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 409)]
-    public async Task<IResult> PostHomeInvitation([FromRoute] Guid homeId,
-        [FromBody] HomeInvitationDto homeInvitationDto)
+    public async Task<IResult> PostHomeInvitation([FromBody] HomeInvitationDto homeInvitationDto)
     {
-        var command = homeInvitationDto.ToCommand(context.SessionUserId, homeId);
+        var command = homeInvitationDto.ToCommand(context.SessionUserId);
 
         var result = await mediator.Send(command);
 
@@ -38,7 +37,7 @@ public class ShareHomeControllers(IMediator mediator, IRequestContext context)
         return Results.Created($"/{result.Data}", response);
     }
 
-    [HttpGet("homes/sharings/{homeId:guid}")]
+    [HttpGet("{homeId:guid}")]
     [ProducesResponseType(typeof(IList<HomeSharingDto>), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
@@ -59,7 +58,7 @@ public class ShareHomeControllers(IMediator mediator, IRequestContext context)
         return Results.Ok(results.Data);
     }
 
-    [HttpPut("homes/sharings/accept")]
+    [HttpPut]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -80,7 +79,7 @@ public class ShareHomeControllers(IMediator mediator, IRequestContext context)
         return Results.NoContent();
     }
 
-    [HttpDelete("homes/sharings/{homeSharingId:guid}")]
+    [HttpDelete("{homeSharingId:guid}")]
     [ProducesResponseType(typeof(HomeSharingDeletedDto), 200)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     public async Task<IResult> DeleteHomeSharing([FromRoute] Guid homeSharingId)

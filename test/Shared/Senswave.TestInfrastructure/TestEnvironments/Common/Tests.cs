@@ -337,11 +337,11 @@ internal class Tests
 
     #region Sharing
 
-    public static async Task<InviteFriendResponse> InviteFriends(HttpClient client, Guid homeId, InviteFriendRequest request)
+    public static async Task<InviteFriendResponse> InviteFriends(HttpClient client, InviteFriendRequest request)
     {
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync($"{Paths.HomesPath}/{homeId}/invitation", request.Serialize());
+        var response = await client.PostAsync($"{Paths.HomesPath}/sharings", request.Serialize());
 
         var responseDto = JsonSerializer.Deserialize<InviteFriendResponse>(await response.Content.ReadAsStringAsync());
 
@@ -356,11 +356,11 @@ internal class Tests
 
     public static async Task AcceptInvitation(HttpClient acceptor, string password)
     {
-        // Act
+        // Arrange
         var request = new AcceptInvitationRequest { Password = password };
 
-        var response = await 
-            acceptor.PutAsync($"{Paths.HomesPath}/sharings/accept", request.Serialize());
+        // Act
+        var response = await acceptor.PutAsync($"{Paths.HomesPath}/sharings", request.Serialize());
         
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);

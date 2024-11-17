@@ -19,22 +19,14 @@ internal class HomesRepository(HomesContext context) : IHomeRepository
         return context.SaveChangesAsync(cancellationToken);
     }
 
-    public Task UpdateAndSaveHome(Home home, CancellationToken cancellationToken)
-    {
-        context.Attach(home);
-        context.Entry(home).State = EntityState.Modified;
-        if (home.Location != null)
-            context.Entry(home.Location).State = EntityState.Modified;
-        
-        return context.SaveChangesAsync(cancellationToken);
-    }
+    public Task UpdateAndSaveHome(Home home, CancellationToken cancellationToken) 
+        => context.SaveChangesAsync(cancellationToken);
 
     public Task<Home?> GetHome(Guid userId, Guid homeId, CancellationToken cancellationToken) => context.Homes
         .Include(h => h.Location)
         .Include(h => h.Rooms)
         .Where(h => h.Id == homeId)
         .Where(h => h.OwnerId == userId)
-        .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 
     public Task<Home?> GetHome(Guid homeId, CancellationToken cancellationToken)

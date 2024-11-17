@@ -46,6 +46,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{93FB904F-94DF-4F6E-9C24-6A2E28E1F2D8}"
 	ProjectSection(SolutionItems) = preProject
 		.editorconfig = .editorconfig
+		global.json = global.json
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DataSource", "DataSource", "{FC032835-C30E-4D7D-9BAD-6F7E7BC0B964}"
@@ -152,7 +153,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "github", "github", "{4725E1
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Homes.IntegrationTests", "test\Modules\Homes\Senswave.Homes.IntegrationTests\Senswave.Homes.IntegrationTests.csproj", "{FDCB58DC-D4BC-481E-958B-35ADB2219866}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Homes.UnitTests", "test\Modules\Homes\Senswave.Homes.UnitTests\Senswave.Homes.UnitTests.csproj", "{280294F2-65B0-47B4-BD44-BC7F8B128DDC}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Homes.UnitTests", "test\Modules\Homes\Senswave.Homes.UnitTests\Senswave.Homes.UnitTests.csproj", "{280294F2-65B0-47B4-BD44-BC7F8B128DDC}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
