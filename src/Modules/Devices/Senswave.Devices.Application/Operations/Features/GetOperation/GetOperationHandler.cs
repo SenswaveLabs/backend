@@ -1,7 +1,7 @@
 using MassTransit;
-using Senswave.Devices.Domain.Devices.Entities.Sharing;
-using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Repositories;
+using Senswave.Devices.Domain.ShareDevices.Entites;
+using Senswave.Devices.Domain.ShareDevices.Services;
 using Senswave.Integration.DataSource.SubscribtionTopic;
 
 namespace Senswave.Devices.Application.Operations.Features.GetOperation;

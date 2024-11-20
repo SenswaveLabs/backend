@@ -6,6 +6,13 @@ namespace Senswave.Devices.Infrastructure.Operations.Repositories;
 
 internal class OperationRepository(DevicesContext context) : IOperationQueryRepository
 {
+    public Task<Operation?> GetOperation(Guid operationId, CancellationToken cancellationToken)
+        => context.Operations
+        .Where(o => o.Id == operationId)
+        .Include(x => x.Device)
+        .AsNoTracking()
+        .FirstOrDefaultAsync(cancellationToken);
+
     public Task<Operation?> GetOperation(Guid userId, Guid operationId, CancellationToken cancellationToken)
         => context.Operations
         .Where(o => o.Device.OwnerId == userId)

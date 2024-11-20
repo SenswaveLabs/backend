@@ -1,12 +1,12 @@
 using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Repositories;
-using Senswave.Devices.Domain.Devices.Entities.Sharing;
-using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.ValueObjects;
 using Senswave.Devices.Domain.Widgets.Services;
+using Senswave.Devices.Domain.ShareDevices.Entites;
+using Senswave.Devices.Domain.ShareDevices.Services;
 
 namespace Senswave.Devices.Application.Widgets.Features.PostWidget;
 

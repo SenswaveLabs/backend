@@ -1,9 +1,9 @@
 using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Repositories;
-using Senswave.Devices.Domain.Devices.Entities.Sharing;
-using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Repositories;
+using Senswave.Devices.Domain.ShareDevices.Entites;
+using Senswave.Devices.Domain.ShareDevices.Services;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Enums;
 using Senswave.Devices.Domain.Widgets.Repositories;

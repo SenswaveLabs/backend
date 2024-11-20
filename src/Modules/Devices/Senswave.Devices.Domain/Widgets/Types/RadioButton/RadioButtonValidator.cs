@@ -25,7 +25,7 @@ public class RadioButtonValidator : BaseWidgetValidator<RadioButtonWidget>
 
                 y.RuleFor(z => z.Name)
                     .MinimumLength(1)
-                    .MaximumLength(256);
+                    .MaximumLength(16);
 
                 y.RuleFor(z => z.Value)
                     .SetValidator(new TextValuePropertyValidator<RadioButtonOption>(type))

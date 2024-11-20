@@ -83,7 +83,7 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var room = await PostRoom(home);
         var deviceId = await PostDevice(home, room);
         var operationId = await PostBooleanOperation(deviceId);
-        await AssingSwitchTile(deviceId, operationId);
+        await PatchDeviceWithSwitchTile(deviceId, operationId);
         await AuthorizeClientAsUser(admin);
 
         // Act

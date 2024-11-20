@@ -8,8 +8,8 @@ public class BooleanOperation : BaseOperation
 {
     private static readonly Error InvalidValue = Error.Failure("InvalidInputValue");
     private static readonly Error InvalidPayload = Error.Failure("InvalidPayload");
-    private static readonly string On = "true";
-    private static readonly string Off = "false";
+    public static readonly string On = "true";
+    public static readonly string Off = "false";
 
     public const string TreatAsStringName = "treatAsString";
 

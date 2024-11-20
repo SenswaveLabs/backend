@@ -1,12 +1,12 @@
 using MassTransit;
 using Senswave.Devices.Application.Operations.Services;
-using Senswave.Devices.Domain.Devices.Entities.Sharing;
 using Senswave.Devices.Domain.Devices.Repositories;
-using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
+using Senswave.Devices.Domain.ShareDevices.Entites;
+using Senswave.Devices.Domain.ShareDevices.Services;
 using Senswave.Integration.DataSource.ChangeTopic;
 
 namespace Senswave.Devices.Application.Operations.Features.PatchOperation;
@@ -14,7 +14,7 @@ namespace Senswave.Devices.Application.Operations.Features.PatchOperation;
 public class PatchOperationHandler(
     IOperationQueryRepository queryRepository,
     IDevicesQueryRepository deviceRepository,
-    IOperationValidator operationValidator,
+    IOperationConfigurationValidator operationValidator,
     IOperationCommandRepository commandRepository,
     IRequestClient<ChangeTopicRequest> changeTopicClient,
     ISharingService sharingService)

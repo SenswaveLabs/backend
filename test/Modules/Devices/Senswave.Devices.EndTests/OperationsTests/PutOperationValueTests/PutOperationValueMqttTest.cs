@@ -5,7 +5,6 @@ using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
 using Senswave.Integration.DataTransfer.PublishMessage;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
-using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.OperationsTests.PutOperationValueTests;
 

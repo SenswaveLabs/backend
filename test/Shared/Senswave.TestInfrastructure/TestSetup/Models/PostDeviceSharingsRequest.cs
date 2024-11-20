@@ -10,9 +10,7 @@ public class PostDeviceSharingsRequest
     
     
     
-    public static PostDeviceSharingsRequest PrepareRequest(IList<Guid> devices, IList<string> sharingType,
-        string friendEmail = "admin@gmail.com")
-        => new PostDeviceSharingsRequest
+    public static PostDeviceSharingsRequest PrepareRequest(IList<Guid> devices, IList<string> sharingType, string friendEmail = "admin@gmail.com") => new()
         {
             DeviceSharings = PrepareListOfSharingDetails(devices, sharingType),
             FriendEmail = friendEmail

@@ -198,7 +198,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     }
 
     [Fact]
-    public async Task CanRvokeDeviceTile()
+    public async Task CanRevokeDeviceTile()
     {
         var user = CreateClient();
         await AuthorizeClientAsUser(user);

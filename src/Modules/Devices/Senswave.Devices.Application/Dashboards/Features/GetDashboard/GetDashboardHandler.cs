@@ -1,8 +1,7 @@
 ﻿using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Repositories;
-using Senswave.Devices.Domain.Devices.Entities.Sharing;
-using Senswave.Devices.Domain.Devices.Repositories;
-using Senswave.Devices.Domain.Devices.Services;
+using Senswave.Devices.Domain.ShareDevices.Entites;
+using Senswave.Devices.Domain.ShareDevices.Services;
 
 namespace Senswave.Devices.Application.Dashboards.Features.GetDashboard;
 
@@ -18,6 +17,8 @@ internal class GetDashboardHandler(
         if (dashboard == null || !await sharingService.CheckPrivilege(dashboard.DeviceId, 
                 request.UserId, dashboard.OwnerId, DeviceSharingType.Get, cancellationToken))
             return Result<Dashboard>.Failure([GetDashboardErrors.DashboardNotFound]);
+
+        //TODO: Process widgets to return properconfiguration
             
         return Result<Dashboard>.Success(dashboard);
     }

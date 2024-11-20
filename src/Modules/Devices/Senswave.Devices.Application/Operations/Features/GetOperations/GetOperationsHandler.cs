@@ -1,8 +1,8 @@
-using Senswave.Devices.Domain.Devices.Entities.Sharing;
 using Senswave.Devices.Domain.Devices.Repositories;
-using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Repositories;
+using Senswave.Devices.Domain.ShareDevices.Entites;
+using Senswave.Devices.Domain.ShareDevices.Services;
 
 namespace Senswave.Devices.Application.Operations.Features.GetOperations;
 

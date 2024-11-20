@@ -11,8 +11,8 @@ public class ValidationTests
     public async Task ValidateTextOperation()
     {
         // Arange
-        var mockLogger = Mock.Of<ILogger<OperationValidator>>()!;
-        var validator = new OperationValidator(mockLogger);
+        var mockLogger = Mock.Of<ILogger<OperationConfigurationValidator>>()!;
+        var validator = new OperationConfigurationValidator(mockLogger);
 
         var validOperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"isJson\": true}";
         var validNotJsonOperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"isJson\": false}";

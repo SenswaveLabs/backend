@@ -2,8 +2,8 @@
 using Microsoft.Extensions.Options;
 using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Devices.Entities;
-using Senswave.Devices.Domain.Devices.Entities.Sharing;
 using Senswave.Devices.Domain.Operations.Entities;
+using Senswave.Devices.Domain.ShareDevices.Entites;
 using Senswave.Devices.Domain.Widgets.Entities;
 
 namespace Senswave.Devices.Infrastructure;

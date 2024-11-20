@@ -1,9 +1,11 @@
 using Senswave.Devices.Api.Dashboards.Features.Shared;
+using Senswave.Devices.Api.Widgets.Features.Action;
 using Senswave.Devices.Api.Widgets.Features.GetWidget;
 using Senswave.Devices.Api.Widgets.Features.PatchWidget;
 using Senswave.Devices.Api.Widgets.Features.PostWidget;
 using Senswave.Devices.Api.Widgets.Features.Shared;
 using Senswave.Devices.Application.Operations.Extensions;
+using Senswave.Devices.Application.Widgets.Features.Action;
 using Senswave.Devices.Application.Widgets.Features.PatchWidget;
 using Senswave.Devices.Application.Widgets.Features.PostWidget;
 using Senswave.Devices.Domain.Operations.Entities;
@@ -15,6 +17,13 @@ namespace Senswave.Devices.Api.Widgets.Extensions;
 
 internal static class WidgetExtensions
 {
+    public static WidgetActionCommand ToCommand(this WidgetActionDto dto, Guid userId, Guid deviceId) => new()
+    {
+        WidgetId = deviceId,
+        UserId = userId,
+        Value = dto.Value
+    };
+
     public static WidgetDto ToDto(this Widget widget) => new()
     {
         Id = widget.Id,
@@ -44,7 +53,7 @@ internal static class WidgetExtensions
         };
     }
 
-    public static FullWidgetDto ToResponse(this Widget widget) => new FullWidgetDto
+    public static FullWidgetDto ToResponse(this Widget widget) => new()
     {
         Id = widget.Id,
         DashboardId = widget.Dashboard.Id,

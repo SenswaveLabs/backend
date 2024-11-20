@@ -34,8 +34,8 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         ["Manage"],
         ["Get"]
     ];
-    
-    protected static readonly List<object[]> DevicePrivilegeList =
+
+    public static readonly List<object[]> DevicePrivilegeList =
     [
         ["Get"],
         ["Invoke"],
@@ -189,7 +189,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected async Task<Guid> PostBooleanOperation(Guid deviceId)
         => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId);
 
-    protected async Task AssingSwitchTile(Guid deviceId, Guid operationId)
+    protected async Task PatchDeviceWithSwitchTile(Guid deviceId, Guid operationId)
         => await Tests.AssingSwitchTile(Factory.CreateClient(), deviceId, operationId);
 
     protected async Task<Guid> PostDashboard(Guid deviceId)
@@ -227,8 +227,6 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     protected static async Task<IList<Guid>> GetDeviceSharings(HttpClient authorizedClient, Guid device)
         => await Tests.GetDeviceSharings(authorizedClient, device);
-
-
 
     #endregion
 }

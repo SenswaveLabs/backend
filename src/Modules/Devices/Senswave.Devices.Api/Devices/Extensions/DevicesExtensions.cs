@@ -2,20 +2,27 @@
 using Senswave.Devices.Api.Devices.Features.GetDevices;
 using Senswave.Devices.Api.Devices.Features.PatchDevice;
 using Senswave.Devices.Api.Devices.Features.PostDevice;
-using Senswave.Devices.Api.Devices.Features.PostDeviceSharings;
+using Senswave.Devices.Api.Devices.Features.TileAction;
 using Senswave.Devices.Application.Devices.Features.GetDevices;
 using Senswave.Devices.Application.Devices.Features.PatchDevice;
 using Senswave.Devices.Application.Devices.Features.PostDevice;
-using Senswave.Devices.Application.Devices.Features.PostDeviceSharings;
+using Senswave.Devices.Application.Devices.Features.TileAction;
 using Senswave.Devices.Application.Operations.Extensions;
 using Senswave.Devices.Domain.Devices.Entities;
-using Senswave.Devices.Domain.Devices.Entities.Sharing;
 using Senswave.Devices.Domain.Devices.Extensions;
 
 namespace Senswave.Devices.Api.Devices.Extensions;
 
+
 internal static class DevicesExtensions
 {
+    public static DeviceTileActionCommand ToCommand(this DeviceTileActionDto dto, Guid userId, Guid deviceId) => new()
+    {
+        DeviceId = deviceId,
+        UserId = userId,
+        Value = dto.Value
+    };
+
     public static DeviceDto ToDto(this Device device) => new()
     {
         Id = device!.Id,
@@ -38,7 +45,6 @@ internal static class DevicesExtensions
         {
             operationDto = new OperationDto
             {
-                OperationId = device.Operation.Id,
                 Type = device.Operation.OperationType.FromOperationType(),
                 Value = device.OperationValue?.Value ?? string.Empty
             };
@@ -79,28 +85,5 @@ internal static class DevicesExtensions
         OperationId = dto.OperationId,
         Type = dto.Type.ToDeviceTileType(),
         Configuration = dto.Configuration,
-    };
-
-    public static PostDeviceSharingsCommand ToCommand(this PostDeviceSharingsDto dto, Guid userId) => new()
-    {
-        UserId = userId,
-        FriendEmail = dto.FriendEmail,
-        DeviceSharings = dto.DeviceSharings
-                .Select(x => x.ToCommandItem())
-                .ToList()
-    };
-
-    public static DeviceSharingItemCommand ToCommandItem(this PostDeviceSharingsItemDto dto) => new()
-    {
-        DeviceId = dto.DeviceId,
-        SharingType = dto.SharingType.ToSharingType()
-    };
-
-    public static DeviceSharingType? ToSharingType(this string type) => type switch
-    {
-        "Invoke" => DeviceSharingType.Invoke,
-        "Manage" => DeviceSharingType.Manage,
-        "Get" => DeviceSharingType.Get,
-        _ => null
     };
 }

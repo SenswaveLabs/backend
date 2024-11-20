@@ -1,6 +1,7 @@
 using Senswave.Abstractions.Contexts;
 using Senswave.Devices.Api.Dashboards.Extensions;
 using Senswave.Devices.Api.Widgets.Extensions;
+using Senswave.Devices.Api.Widgets.Features.Action;
 using Senswave.Devices.Api.Widgets.Features.GetWidget;
 using Senswave.Devices.Api.Widgets.Features.PatchWidget;
 using Senswave.Devices.Api.Widgets.Features.PostWidget;
@@ -15,6 +16,22 @@ namespace Senswave.Devices.Api.Widgets;
 [Authorize(AuthenticationSchemes = "Identity.Bearer")]
 public class WidgetController(IMediator mediator, IRequestContext context)
 {
+    [HttpPost("{widgetId:guid}/action")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    public async Task<IResult> Action([FromBody] WidgetActionDto dto, [FromRoute] Guid widgetId)
+    {
+        var command = dto.ToCommand(context.SessionUserId, widgetId);
+
+        var result = await mediator.Send(command);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+
+        return Results.NoContent();
+    }
 
     [HttpGet("{widgetId:guid}")]
     [ProducesResponseType(typeof(FullWidgetDto), 200)]

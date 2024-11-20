@@ -2,12 +2,12 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.Devices.Domain.Devices.Entities.Sharing;
-using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Options;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Devices.Domain.Operations.ValueObjects;
+using Senswave.Devices.Domain.ShareDevices.Entites;
+using Senswave.Devices.Domain.ShareDevices.Services;
 using Senswave.Integration.DataTransfer.MessageOperationProcessed;
 using Senswave.Integration.DataTransfer.PublishMessage;
 
@@ -19,7 +19,7 @@ public class PutOperationValueHandler(
     IOperationMessageAssembler interpreter,
     IRequestClient<PublishMessageToDeviceRequest> requestClient,
     IPublishMessageBus bus,
-    IOperationValueCleanupRepository cleanupRepository,
+    IOperationCleanupRepository cleanupRepository,
     IOptions<OperationOptions> options,
     ILogger<PutOperationValueHandler> logger,
     ISharingService sharingService)
@@ -76,7 +76,7 @@ public class PutOperationValueHandler(
             OperationId = operation.Id,
             HomeId = operation.Device.HomeReferenceId,
             OperationType = nameof(operation.OperationType),
-            OperationValue = request.Value
+            Value = request.Value
         }, cancellationToken);
 
         return Result.Success();

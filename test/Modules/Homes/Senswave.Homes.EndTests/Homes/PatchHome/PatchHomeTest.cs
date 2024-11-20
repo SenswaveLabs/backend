@@ -76,7 +76,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Equal(homeWithLocation.Location!.Longitude, request.Longitude);
+        Assert.Equal(homeWithLocation!.Location!.Longitude, request.Longitude);
         Assert.Equal(homeWithLocation.Location!.Latitude, request.Latitude);
     }
 

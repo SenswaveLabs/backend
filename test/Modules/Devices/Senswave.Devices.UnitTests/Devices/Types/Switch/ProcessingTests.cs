@@ -36,8 +36,8 @@ public class ProcessingTests
         };
         var device = CreateDevice(DeviceTileType.Switch, data);
 
-        var logger = Mock.Of<ILogger<DeviceTileDataAssembler>>()!;
-        var assembler = new DeviceTileDataAssembler(logger);
+        var logger = Mock.Of<ILogger<DeviceTileAssembler>>()!;
+        var assembler = new DeviceTileAssembler(logger);
 
         // Act
         var result = assembler.Assemble(device);
@@ -61,8 +61,8 @@ public class ProcessingTests
         };
         var device = CreateDevice(DeviceTileType.Switch, data);
 
-        var logger = Mock.Of<ILogger<DeviceTileDataAssembler>>()!;
-        var assembler = new DeviceTileDataAssembler(logger);
+        var logger = Mock.Of<ILogger<DeviceTileAssembler>>()!;
+        var assembler = new DeviceTileAssembler(logger);
 
         // Act
         var result = assembler.Assemble(device);
@@ -78,8 +78,8 @@ public class ProcessingTests
         // Arrange
         var device = CreateDevice(DeviceTileType.Switch, []);
 
-        var logger = Mock.Of<ILogger<DeviceTileDataAssembler>>()!;
-        var assembler = new DeviceTileDataAssembler(logger);
+        var logger = Mock.Of<ILogger<DeviceTileAssembler>>()!;
+        var assembler = new DeviceTileAssembler(logger);
 
         // Act
         var result = assembler.Assemble(device);
@@ -113,8 +113,8 @@ public class ProcessingTests
         };
         var device = CreateDevice(DeviceTileType.Switch, data);
 
-        var logger = Mock.Of<ILogger<DeviceTileDataAssembler>>()!;
-        var assembler = new DeviceTileDataAssembler(logger);
+        var logger = Mock.Of<ILogger<DeviceTileAssembler>>()!;
+        var assembler = new DeviceTileAssembler(logger);
 
         // Act
         var result = assembler.Assemble(device);

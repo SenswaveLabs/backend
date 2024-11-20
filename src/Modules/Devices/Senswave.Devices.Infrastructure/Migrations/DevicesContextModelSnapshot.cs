@@ -265,7 +265,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.OwnsOne("Senswave.Devices.Domain.Dashboards.ValueObjects.DashboardBar", "Bar", b1 =>
+                    b.OwnsOne("Senswave.Devices.Domain.Dashboards.Entities.Dashboard.Bar#Senswave.Devices.Domain.Dashboards.ValueObjects.DashboardBar", "Bar", b1 =>
                         {
                             b1.Property<Guid>("DashboardId")
                                 .HasColumnType("uuid");
@@ -290,7 +290,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                             b1.Navigation("Dashboard");
                         });
 
-                    b.OwnsOne("Senswave.Devices.Domain.Dashboards.ValueObjects.DashboardLayout", "Layout", b1 =>
+                    b.OwnsOne("Senswave.Devices.Domain.Dashboards.Entities.Dashboard.Layout#Senswave.Devices.Domain.Dashboards.ValueObjects.DashboardLayout", "Layout", b1 =>
                         {
                             b1.Property<Guid>("DashboardId")
                                 .HasColumnType("uuid");
@@ -334,7 +334,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.OwnsOne("Senswave.Devices.Domain.Dashboards.ValueObjects.WidgetLayout", "Layout", b1 =>
+                    b.OwnsOne("Senswave.Devices.Domain.Dashboards.Entities.Widget.Layout#Senswave.Devices.Domain.Dashboards.ValueObjects.WidgetLayout", "Layout", b1 =>
                         {
                             b1.Property<Guid>("WidgetId")
                                 .HasColumnType("uuid");
@@ -359,7 +359,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                             b1.Navigation("Widget");
                         });
 
-                    b.OwnsOne("Senswave.Devices.Domain.Dashboards.ValueObjects.WidgetPosition", "Position", b1 =>
+                    b.OwnsOne("Senswave.Devices.Domain.Dashboards.Entities.Widget.Position#Senswave.Devices.Domain.Dashboards.ValueObjects.WidgetPosition", "Position", b1 =>
                         {
                             b1.Property<Guid>("WidgetId")
                                 .HasColumnType("uuid");
@@ -434,7 +434,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.OwnsMany("Senswave.Devices.Domain.Operations.ValueObjects.OperationValue", "OperationValues", b1 =>
+                    b.OwnsMany("Senswave.Devices.Domain.Operations.Entities.Operation.OperationValues#Senswave.Devices.Domain.Operations.ValueObjects.OperationValue", "OperationValues", b1 =>
                         {
                             b1.Property<Guid>("OperationId")
                                 .HasColumnType("uuid");

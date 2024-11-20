@@ -1,10 +1,10 @@
 using MassTransit;
-using Senswave.Devices.Domain.Devices.Entities.Sharing;
 using Senswave.Devices.Domain.Devices.Repositories;
-using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
+using Senswave.Devices.Domain.ShareDevices.Entites;
+using Senswave.Devices.Domain.ShareDevices.Services;
 using Senswave.Integration.DataSource.CreateSubscription;
 using Senswave.Integration.Homes.HomeDefaultBroker;
 
@@ -12,7 +12,7 @@ namespace Senswave.Devices.Application.Operations.Features.PostOperation;
 
 public class PostOperationHandler(IOperationCommandRepository commandRepository,
     IDevicesQueryRepository deviceRepository,
-    IOperationValidator operationValidator,
+    IOperationConfigurationValidator operationValidator,
     IRequestClient<DefaultBrokerRequest> defaultBrokerClient,
     IRequestClient<CreateSubscriptionRequest> subscriptionClient,
     ISharingService sharingService

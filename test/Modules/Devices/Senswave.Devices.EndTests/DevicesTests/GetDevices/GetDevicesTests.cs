@@ -108,7 +108,7 @@ public class GetDevicesTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var room = await PostRoom(home);
         var deviceId = await PostDevice(home, room);
         var operationId = await PostBooleanOperation(deviceId);
-        await AssingSwitchTile(deviceId, operationId);
+        await PatchDeviceWithSwitchTile(deviceId, operationId);
         await AuthorizeClientAsUser(admin);
 
         var scope = Factory.Services.CreateScope();
@@ -162,7 +162,7 @@ public class GetDevicesTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var room = await PostRoom(home);
         var deviceId = await PostDevice(home, room);
         var operationId = await PostBooleanOperation(deviceId);
-        await AssingSwitchTile(deviceId, operationId);
+        await PatchDeviceWithSwitchTile(deviceId, operationId);
         await AuthorizeClientAsUser(admin);
 
         // Act
@@ -191,7 +191,7 @@ public class GetDevicesTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var room = await PostRoom(home);
         var deviceId = await PostDevice(home, room);
         var operationId = await PostBooleanOperation(deviceId);
-        await AssingSwitchTile(deviceId, operationId);
+        await PatchDeviceWithSwitchTile(deviceId, operationId);
         await AuthorizeClientAsUser(admin);
 
         var scope = Factory.Services.CreateScope();

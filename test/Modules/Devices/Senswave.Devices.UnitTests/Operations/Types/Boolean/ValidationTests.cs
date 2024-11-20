@@ -13,8 +13,8 @@ public class ValidationTests
     public async Task ValidateBooleanOperation()
     {
         // Arange
-        var mockLogger = Mock.Of<ILogger<OperationValidator>>()!;
-        var validator = new OperationValidator(mockLogger);
+        var mockLogger = Mock.Of<ILogger<OperationConfigurationValidator>>()!;
+        var validator = new OperationConfigurationValidator(mockLogger);
 
         var validOperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"treatAsString\": false}";
         var validNotJsonOperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"isJson\": false, \"treatAsString\": true}";

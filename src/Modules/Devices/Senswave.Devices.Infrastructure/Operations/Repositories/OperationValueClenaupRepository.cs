@@ -6,9 +6,11 @@ namespace Senswave.Devices.Infrastructure.Operations.Repositories;
 
 public class OperationValueClenaupRepository(DevicesContext context,
     ILogger<OperationValueClenaupRepository> logger)
-    : IOperationValueCleanupRepository
+    : IOperationCleanupRepository
 {
-    public Task<int> RemoveOperationValues(Guid operationId, int skip = 100, CancellationToken cancellationToken = default)
+    public const int DefaultNumberOfOperationValuesToKeep = 100;
+
+    public Task<int> RemoveOperationValues(Guid operationId, int skip = DefaultNumberOfOperationValuesToKeep, CancellationToken cancellationToken = default)
     {
         try
         {
@@ -27,7 +29,7 @@ public class OperationValueClenaupRepository(DevicesContext context,
         }
     }
 
-    public async Task<int> RemoveOperationValues(List<Guid> operations, int skip = 100, CancellationToken cancellationToken = default)
+    public async Task<int> RemoveOperationValues(List<Guid> operations, int skip = DefaultNumberOfOperationValuesToKeep, CancellationToken cancellationToken = default)
     {
         int counter = 0;
         foreach (var operationId in operations)

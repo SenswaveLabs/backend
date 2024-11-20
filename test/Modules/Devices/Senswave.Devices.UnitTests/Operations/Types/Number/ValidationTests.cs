@@ -12,8 +12,8 @@ public class ValidationTests
     public async Task ValidateNumberOperation()
     {
         // Arange
-        var mockLogger = Mock.Of<ILogger<OperationValidator>>()!;
-        var validator = new OperationValidator(mockLogger);
+        var mockLogger = Mock.Of<ILogger<OperationConfigurationValidator>>()!;
+        var validator = new OperationConfigurationValidator(mockLogger);
 
         var validOperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"numericTypeCheck\": false}";
         var validRangedOperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"numericTypeCheck\": true, \"minValue\": 0.0, \"maxValue\": 123.0}";

@@ -211,7 +211,7 @@ public class OperationvValueNotificatorHubTests(BaseTestEnvironment factory) : B
         {
             HomeId = homeId,
             OperationId = Guid.NewGuid(),
-            OperationValue = message
+            Value = message
         });
 
         await Task.Delay(500);
@@ -265,7 +265,7 @@ public class OperationvValueNotificatorHubTests(BaseTestEnvironment factory) : B
         {
             HomeId = homeId,
             OperationId = Guid.NewGuid(),
-            OperationValue = message
+            Value = message
         });
 
         await Task.Delay(500);

@@ -1,5 +1,6 @@
 ﻿using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Operations.Entities;
+using Senswave.Devices.Domain.ShareDevices.Entites;
 using Senswave.Shared.Consts;
 using System.ComponentModel.DataAnnotations;
 
@@ -22,6 +23,7 @@ public class Device : AuditableEntity
     [Required]
     public DeviceTile Tile { get; set; } = new();
 
+    public IList<DeviceSharing> DeviceSharings { get; set; } = [];
     public IList<Dashboard> Dashboards { get; set; } = [];
     public IList<Operation> Operations { get; set; } = [];
 }

@@ -2,9 +2,11 @@
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Application.Devices.Services;
 using Senswave.Devices.Application.Operations.Services;
+using Senswave.Devices.Application.ShareDevices.Services;
 using Senswave.Devices.Application.Widgets.Services;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Services;
+using Senswave.Devices.Domain.ShareDevices.Services;
 using Senswave.Devices.Domain.Widgets.Services;
 
 namespace Senswave.Devices.Application;
@@ -17,15 +19,21 @@ public static class DevicesExtensions
         services.AddMediatR(config => config.RegisterServicesFromAssembly(assembly));
         services.AddValidatorsFromAssembly(assembly);
 
-        services.AddTransient<IOperationMessageAssembler, OperationMessageAssembler>();
-        services.AddTransient<IOperationMessageProcessor, OperationMessageProcessor>();
-        services.AddTransient<IOperationValidator, OperationValidator>();
+        services.AddScoped<IOperationService, OperationService>();
 
-        services.AddTransient<IDeviceTileValidator, DeviceTileValidator>();
-        services.AddTransient<IDeviceTileDataAssembler, DeviceTileDataAssembler>();
-        services.AddTransient<ISharingService, SharingService>();
+        services.AddScoped<IOperationMessageAssembler, OperationMessageAssembler>();
+        services.AddScoped<IOperationMessageProcessor, OperationMessageProcessor>();
+        services.AddScoped<IOperationConfigurationValidator, OperationConfigurationValidator>();
 
-        services.AddTransient<IWidgetConfigurationValidator, WidgetConfigurationValidator>();
+        services.AddScoped<IDeviceTileValidator, DeviceTileValidator>();
+        services.AddScoped<IDeviceTileAssembler, DeviceTileAssembler>();
+        services.AddScoped<IDeviceTileService, DeviceTileService>();
+
+        services.AddScoped<ISharingService, SharingService>();
+
+        services.AddScoped<IWidgetConfigurationValidator, WidgetConfigurationValidator>();
+        services.AddScoped<IWidgetService, WidgetService>();
+        services.AddScoped<IWidgetValueAssembler, WidgetValueAssembler>();
 
         return services;
     }

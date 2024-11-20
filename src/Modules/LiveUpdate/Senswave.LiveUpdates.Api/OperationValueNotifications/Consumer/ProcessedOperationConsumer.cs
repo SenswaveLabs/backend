@@ -22,7 +22,7 @@ public class ProcessedOperationConsumer(IHubContext<OperationvValueNotificationH
 
             await hubContext.Clients
                 .Group(homeId.ToString())
-                .UpdateOperationValue(homeId, operationId, context.Message.OperationValue);
+                .UpdateOperationValue(homeId, operationId, context.Message.Value);
         }
         catch (Exception ex)
         {
