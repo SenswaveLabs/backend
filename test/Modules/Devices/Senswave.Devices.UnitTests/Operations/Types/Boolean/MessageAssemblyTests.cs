@@ -36,9 +36,9 @@ public class MessageAssemblyTests
 
         //Assert
         Assert.True(value1.IsSuccess);
-        Assert.Equal(false, value1.Data);
+        Assert.Equal(false, value1.Data.Payload);
         Assert.True(value2.IsSuccess);
-        Assert.Equal(true, value2.Data);
+        Assert.Equal(true, value2.Data.Payload);
         Assert.False(value3.IsSuccess);
     }
 
@@ -68,9 +68,9 @@ public class MessageAssemblyTests
 
         //Assert
         Assert.True(value1.IsSuccess);
-        Assert.Equal("false", value1.Data);
+        Assert.Equal("false", value1.Data.Payload);
         Assert.True(value2.IsSuccess);
-        Assert.Equal("true", value2.Data);
+        Assert.Equal("true", value2.Data.Payload);
         Assert.False(value3.IsSuccess);
     }
 
@@ -103,9 +103,9 @@ public class MessageAssemblyTests
 
         // Assert
         Assert.True(value1.IsSuccess);
-        Assert.Equal(expectedFalse, value1.Data.ToString()!.NormalizeJson());
+        Assert.Equal(expectedFalse, value1.Data.Payload.ToString()!.NormalizeJson());
         Assert.True(value2.IsSuccess);
-        Assert.Equal(expectedTrue, value2.Data.ToString()!.NormalizeJson());
+        Assert.Equal(expectedTrue, value2.Data.Payload.ToString()!.NormalizeJson());
         Assert.False(value3.IsSuccess);
     }
 
@@ -138,9 +138,9 @@ public class MessageAssemblyTests
 
         // Assert
         Assert.True(value1.IsSuccess);
-        Assert.Equal(expectedFalse, value1.Data.ToString()!.NormalizeJson());
+        Assert.Equal(expectedFalse, value1.Data.Payload.ToString()!.NormalizeJson());
         Assert.True(value2.IsSuccess);
-        Assert.Equal(expectedTrue, value2.Data.ToString()!.NormalizeJson());
+        Assert.Equal(expectedTrue, value2.Data.Payload.ToString()!.NormalizeJson());
         Assert.False(value3.IsSuccess);
     }
 

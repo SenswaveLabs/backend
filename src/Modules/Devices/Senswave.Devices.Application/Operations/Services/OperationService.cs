@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Devices.Application.Operations.Extensions;
+using Senswave.Devices.Domain.Operations.Models;
 using Senswave.Devices.Domain.Operations.Options;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
@@ -88,7 +89,7 @@ public class OperationService(
         return Result.Success();
     }
 
-    public async Task<Result<string>> AssembleMessageAndSendToDevice(Guid operationId, string value, CancellationToken cancellationToken)
+    public async Task<Result<OperationAssembledModel>> AssembleMessageAndSendToDevice(Guid operationId, string value, CancellationToken cancellationToken)
     {
         try
         {
@@ -97,7 +98,7 @@ public class OperationService(
             if (operation is null)
             {
                 logger.LogWarning("[Operation: {operationId}] Failed to load operation.", operationId);
-                return Result<string>.Failure(FailedToFindOperation);
+                return Result<OperationAssembledModel>.Failure(FailedToFindOperation);
             }
 
             // Value is validated here
@@ -106,35 +107,35 @@ public class OperationService(
             if (!assemblingResult)
             {
                 logger.LogError("[Operation: {operationId}] Failed to assemble message.", operationId);
-                return Result<string>.Failure(AssemblingError);
+                return Result<OperationAssembledModel>.Failure(AssemblingError);
             }
 
             var publishMessageEvent = new PublishMessageToDeviceRequest()
             {
                 DataSourceReferenceId = operation.DataSourceReferenceId,
-                Payload = assemblingResult.Data.ToString()!,
+                Payload = assemblingResult.Data.Payload.ToString()!,
             };
 
             var published = await requestClient.GetResponse<PublishMessageToDeviceResponse>(publishMessageEvent, cancellationToken);
 
             if (published.Message.IsFailure)
-                return Result<string>.Failure([FailedToPublishMessage, published.Message.Error]);
+                return Result<OperationAssembledModel>.Failure([FailedToPublishMessage, published.Message.Error]);
 
             await repository.UpdateOperationWithValue(operation, value, cancellationToken);
 
             await cleanupRepository
                 .RemoveOperationValues(operation.Id, _maxOperationValues, cancellationToken);
 
-            return Result<string>.Success(publishMessageEvent.Payload);
+            return Result<OperationAssembledModel>.Success(assemblingResult.Data);
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "[Operation: {operationId}] Failed to assemble and send message.", operationId);
-            return Result<string>.Failure(FailedToPublishMessage);
+            return Result<OperationAssembledModel>.Failure(FailedToPublishMessage);
         }
     }
 
-    public async Task<Result<string>> AssembleMessageAndSendToDeviceWithProcessedEvent(Guid operationId, string value,  CancellationToken cancellationToken)
+    public async Task<Result<OperationAssembledModel>> AssembleMessageAndSendToDeviceWithProcessedEvent(Guid operationId, string value,  CancellationToken cancellationToken)
     {
         var sendingResult = await AssembleMessageAndSendToDevice(operationId, value, cancellationToken);
 
@@ -148,7 +149,7 @@ public class OperationService(
             if (operation is null)
             {
                 logger.LogError("[Operation: {operationId}] Failed to send updates however operation was send to device.");
-                return Result<string>.Success(sendingResult.Data);
+                return Result<OperationAssembledModel>.Success(sendingResult.Data);
             }
 
             var processedEvent = new MessageOperationProcessedEvent
@@ -161,12 +162,12 @@ public class OperationService(
 
             await bus.Publish(processedEvent, cancellationToken);
 
-            return Result<string>.Success(sendingResult.Data);
+            return Result<OperationAssembledModel>.Success(sendingResult.Data);
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "[Operation: {operationId}] Failed to send updates however operation was send to device.");
-            return Result<string>.Success(sendingResult.Data);
+            return Result<OperationAssembledModel>.Success(sendingResult.Data);
         }
     }
 }

@@ -21,7 +21,8 @@ public sealed class DeviceTileService(
         {
             var message = new DeviceTileActionEvent()
             {
-                DeviceId = deviceId
+                DeviceId = deviceId,
+                Value = result.Data.Value
             };
 
             await bus.Publish(message, cancellationToken);

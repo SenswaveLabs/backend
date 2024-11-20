@@ -35,9 +35,9 @@ public class MessageAssemblyTests
 
         //Assert
         Assert.True(value1.IsSuccess);
-        Assert.Equal("THIS IS SPARTA", value1.Data);
+        Assert.Equal("THIS IS SPARTA", value1.Data.Payload);
         Assert.True(value2.IsSuccess);
-        Assert.Equal("THIS IS NOT SPARTA", value2.Data);
+        Assert.Equal("THIS IS NOT SPARTA", value2.Data.Payload);
     }
 
     [Fact]
@@ -66,8 +66,8 @@ public class MessageAssemblyTests
 
         //Assert
         Assert.True(value1.IsSuccess);
-        Assert.Equal(expectedSparta, value1.Data.ToString()!.NormalizeJson());
+        Assert.Equal(expectedSparta, value1.Data.Payload.ToString()!.NormalizeJson());
         Assert.True(value2.IsSuccess);
-        Assert.Equal(expectedNotSparta, value2.Data.ToString()!.NormalizeJson());
+        Assert.Equal(expectedNotSparta, value2.Data.Payload.ToString()!.NormalizeJson());
     }
 }

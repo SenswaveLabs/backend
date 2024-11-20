@@ -1,6 +1,7 @@
 ﻿using Newtonsoft.Json.Linq;
 using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Operations.Exceptions;
+using Senswave.Devices.Domain.Operations.Models;
 using System.Text.Json.Serialization;
 
 namespace Senswave.Devices.Domain.Operations.Types;
@@ -18,7 +19,7 @@ public abstract class BaseOperation : IOperation
     [JsonPropertyName(JsonNamesArrayName)]
     public string[] JsonNames { get; set; } = [];
 
-    public abstract Result<object> AssembleMessage(string value);
+    public abstract Result<OperationAssembledModel> AssembleMessage(string value);
     public abstract Result<string> ProcessMessage(string payload);
 
     protected string PrepareJsonPayload(object endValue)

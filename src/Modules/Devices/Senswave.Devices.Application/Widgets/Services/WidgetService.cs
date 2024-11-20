@@ -32,7 +32,8 @@ public class WidgetService(
             var message = new WidgetActionEvent()
             {
                 DeviceId = deviceId,
-                WidgetId = widgetId
+                WidgetId = widgetId,
+                Value = result.Data.Value
             };
 
             await bus.Publish(message, cancellationToken);

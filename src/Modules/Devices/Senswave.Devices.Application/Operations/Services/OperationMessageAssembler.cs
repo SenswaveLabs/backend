@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
+using Senswave.Devices.Domain.Operations.Models;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Operations.Types.Boolean;
@@ -17,7 +18,7 @@ public class OperationMessageAssembler(ILogger<OperationMessageAssembler> logger
     private static Error FailedToProcess = Error.Failure("FailedToProcessConfiguration");
     private static Error Fail = Error.NotFound("UnexpectedFailPreparingMessage");
 
-    public Result<object> AssembleMessage(Operation entity, string value)
+    public Result<OperationAssembledModel> AssembleMessage(Operation entity, string value)
     {
         try
         {
@@ -27,22 +28,22 @@ public class OperationMessageAssembler(ILogger<OperationMessageAssembler> logger
                 OperationType.BooleanValue => AssembleMessage<BooleanOperation>(entity, value),
                 OperationType.NumberValue => AssembleMessage<NumberOperation>(entity, value),
                 OperationType.IntegerValue => AssembleMessage<IntegerOperation>(entity, value),
-                _ => Result<object>.Failure([InvalidOperationType]),
+                _ => Result<OperationAssembledModel>.Failure([InvalidOperationType]),
             };
         }
         catch (JsonException)
         {
             logger.LogError("Failed to parse configuration");
-            return Result<object>.Failure([FailedToProcess]);
+            return Result<OperationAssembledModel>.Failure([FailedToProcess]);
         }
         catch (Exception ex)
         {
             logger.LogError("Failed to prepare message for operation {operation}: {message}", entity, ex.Message);
-            return Result<object>.Failure([Fail]);
+            return Result<OperationAssembledModel>.Failure([Fail]);
         }
     }
 
-    private static Result<object> AssembleMessage<T>(Operation entity, string value) where T : IOperation
+    private static Result<OperationAssembledModel> AssembleMessage<T>(Operation entity, string value) where T : IOperation
     {
         var operation = JsonSerializer.Deserialize<T>(entity.OperationConfiguration);
         return operation!.AssembleMessage(value);

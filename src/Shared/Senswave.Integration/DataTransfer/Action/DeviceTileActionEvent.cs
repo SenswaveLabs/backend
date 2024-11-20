@@ -3,4 +3,5 @@
 public class DeviceTileActionEvent
 {
     public Guid DeviceId { get; set; }
+    public string Value { get; set; }
 }
