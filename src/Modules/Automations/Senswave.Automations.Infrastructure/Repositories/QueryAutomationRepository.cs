@@ -1,8 +1,19 @@
-﻿using Senswave.Automations.Domain.Repositories;
+﻿using Microsoft.EntityFrameworkCore;
+using Senswave.Automations.Domain.Entities;
+using Senswave.Automations.Domain.Repositories;
 
 namespace Senswave.Automations.Infrastructure.Repositories;
 
-internal sealed class QueryAutomationRepository : IQueryAutomationRepository
+internal sealed class QueryAutomationRepository(
+    AutomationsContext context) 
+    : IQueryAutomationRepository
 {
+    public async Task<IEnumerable<Automation>> GetAutomationsByHomeIdAndCondition(Guid homeId, Guid operationId,
+        CancellationToken cancellationToken)
+        => await context.Automations
+            .Where(a => a.HomesReferenceId == homeId)
+            .Where(a => a.Conditions.Select(x => x.OperationId).Contains(operationId))
+            .ToListAsync(cancellationToken);
+
 
 }

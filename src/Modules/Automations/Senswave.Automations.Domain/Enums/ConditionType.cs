@@ -2,6 +2,8 @@
 
 public enum ConditionType
 {
-    DeviceTextOperation,
-    DeviceNumericOperation,
+    Boolean,
+    Numeric,
+    Text,
+    None
 }

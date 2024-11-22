@@ -1,5 +1,11 @@
-﻿namespace Senswave.Automations.Domain.Repositories;
+﻿using Senswave.Automations.Domain.Entities;
+
+namespace Senswave.Automations.Domain.Repositories;
 
 public interface IQueryAutomationRepository
 {
+
+    public Task<IEnumerable<Automation>> GetAutomationsByHomeIdAndCondition(Guid homeId, Guid operationId,
+        CancellationToken cancellationToken);
+
 }

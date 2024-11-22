@@ -1,0 +1,60 @@
+using Senswave.Automations.Domain.Models.Condition;
+using Senswave.Automations.Domain.Types.Condition;
+using Xunit;
+
+namespace Senswave.Automations.UnitTests.Automations.Interpreter;
+
+[Trait("Collection", "UnitTests")]
+public class Boolean
+{
+
+    [Fact]
+    public async Task OperationShouldBeOn()
+    {
+        // Arrange    
+        BaseCondition condition = new BooleanCondition
+        {
+            IsOn = true
+        };
+
+        var on = "true";
+        var off = "false";
+        var random = "XD";
+        
+        // Act
+        var interpret1 = condition.Interpret(on);
+        var interpret2 = condition.Interpret(off);
+        var interpret3 = condition.Interpret(random);
+        
+        // Assert
+        Assert.True(interpret1);
+        Assert.False(interpret2);
+        Assert.False(interpret3);
+    }
+    
+    [Fact]
+    public async Task OperationShouldBeOff()
+    {
+        // Arrange    
+        BaseCondition condition = new BooleanCondition
+        {
+            IsOn = false
+        };
+
+        var on = "true";
+        var off = "false";
+        var random = "XD";
+        
+        // Act
+        var interpret1 = condition.Interpret(on);
+        var interpret2 = condition.Interpret(off);
+        var interpret3 = condition.Interpret(random);
+        
+        // Assert
+        Assert.False(interpret1);
+        Assert.True(interpret2);
+        Assert.False(interpret3);
+    }
+    
+    
+}

@@ -2,5 +2,7 @@
 
 public enum ResultType
 {
-    DeviceOperation
+    Boolean,
+    Numeric,
+    Text
 }

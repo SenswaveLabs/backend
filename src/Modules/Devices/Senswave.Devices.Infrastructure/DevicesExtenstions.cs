@@ -32,7 +32,8 @@ public static class DevicesExtenstions
         services.AddScoped<IOperationQueryRepository, OperationRepository>();
         services.AddScoped<IOperationCleanupRepository, OperationValueClenaupRepository>();
         services.AddScoped<IDeviceSharingRepository, DeviceSharingRepository>();
-            
+
+        services.RegisterConsumer<LastOperationValueConsumer>();
         services.RegisterConsumer<MessageForProcessingConsumer>();
         services.RegisterConsumer<DevicesInHomeConsumer>();
 

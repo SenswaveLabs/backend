@@ -1,0 +1,79 @@
+using System.Net.Mime;
+using System.Text.Json;
+using MassTransit;
+using Senswave.Automations.Domain.Entities;
+using Senswave.Automations.Domain.Enums;
+using Senswave.Automations.Domain.Models;
+using Senswave.Automations.Domain.Models.Condition;
+using Senswave.Automations.Domain.Services;
+using Senswave.Automations.Domain.Types.Condition;
+using Senswave.Automations.Domain.ValueObjects;
+using Senswave.Integration.Devices.LastOperationValue;
+
+namespace Senswave.Automations.Application.Services;
+
+public class AutomationInterpreter(
+    IRequestClient<LastOperationValueRequest> operationValueProvider)
+    : IAutomationInterpreter
+{
+    public async Task<bool> Interpret(Automation automation)
+    {
+        foreach (var condition in automation.Conditions)
+        {
+            var lastValueMessage =
+                await operationValueProvider.GetResponse<LastOperationValueResponse>(
+                    LastValueRequest(condition.OperationId));
+
+            if (lastValueMessage.Message.IsFailure)
+                return false;
+
+            var conditionEvaluation = InterpretCondition(condition, lastValueMessage.Message.LastValue);
+            
+            // ConditionConnector is Or => Only on true operation is enough to make whole condition true
+            if (conditionEvaluation && automation.ConditionsConnector == ConditionConnector.Or)
+                return true;
+            
+            // ConditionConnector is And => Only one false operation is enough to make whole condition false
+            if (!conditionEvaluation && automation.ConditionsConnector == ConditionConnector.And)
+                return false;
+        }
+        
+        // ConditionConnector is Or and all conditionEvaluation are false
+        if (automation.ConditionsConnector == ConditionConnector.Or)
+            return false;
+        
+        // ConditionConnector is And and all conditionEvaluation are true
+        return true;
+    }
+
+    private bool InterpretCondition(AutomationCondition automationCondition, string operationPayload)
+    {
+        BaseCondition condition = ToCondition(automationCondition);
+
+        return condition.Interpret(operationPayload);
+    }
+
+    private BaseCondition ToCondition(AutomationCondition automationCondition)
+        => automationCondition.ConditionType switch
+        {
+            // In this situation we know that one of these config maps to ConditionType
+            ConditionType.Boolean =>
+                JsonSerializer.Deserialize<BooleanCondition>(automationCondition.ConditionConfiguration),
+
+            ConditionType.Numeric =>
+                JsonSerializer.Deserialize<NumericCondition>(automationCondition.ConditionConfiguration),
+
+            ConditionType.Text => JsonSerializer.Deserialize<TextCondition>(automationCondition.ConditionConfiguration)
+        };
+
+
+    private LastOperationValueRequest LastValueRequest(Guid operationId)
+        => new LastOperationValueRequest
+        {
+            OperationId = operationId
+        };
+
+
+
+
+}

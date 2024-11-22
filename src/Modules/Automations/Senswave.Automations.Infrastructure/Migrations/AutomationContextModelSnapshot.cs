@@ -70,6 +70,9 @@ namespace Senswave.Automations.Infrastructure.Migrations
                             b1.Property<int>("ConditionType")
                                 .HasColumnType("integer");
 
+                            b1.Property<Guid>("OperationId")
+                                .HasColumnType("uuid");
+
                             b1.HasKey("AutomationId", "Id");
 
                             b1.ToTable("AutomationCondition", "Automations");
@@ -89,12 +92,16 @@ namespace Senswave.Automations.Infrastructure.Migrations
 
                             NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
 
-                            b1.Property<JsonDocument>("ResultConfiguration")
-                                .IsRequired()
-                                .HasColumnType("jsonb");
+                            b1.Property<Guid>("OperationId")
+                                .HasColumnType("uuid");
 
                             b1.Property<int>("ResultType")
                                 .HasColumnType("integer");
+
+                            b1.Property<string>("ValueToSend")
+                                .IsRequired()
+                                .HasMaxLength(2048)
+                                .HasColumnType("character varying(2048)");
 
                             b1.HasKey("AutomationId", "Id");
 

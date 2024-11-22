@@ -17,4 +17,9 @@
 	  <Folder Include="Features\" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <ProjectReference Include="..\..\..\Shared\Senswave.Integration\Senswave.Integration.csproj" />
+	  <ProjectReference Include="..\Senswave.Automations.Domain\Senswave.Automations.Domain.csproj" />
+	</ItemGroup>
+
 </Project>

@@ -155,6 +155,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Homes.IntegrationT
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Homes.UnitTests", "test\Modules\Homes\Senswave.Homes.UnitTests\Senswave.Homes.UnitTests.csproj", "{280294F2-65B0-47B4-BD44-BC7F8B128DDC}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Automations.UnitTests", "test\Modules\Automations\Senswave.Automations.UnitTests\Senswave.Automations.UnitTests.csproj", "{35EABE5A-E9C6-478E-BE5E-AB46C5A8EC91}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -337,6 +339,10 @@ Global
 		{280294F2-65B0-47B4-BD44-BC7F8B128DDC}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{280294F2-65B0-47B4-BD44-BC7F8B128DDC}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{280294F2-65B0-47B4-BD44-BC7F8B128DDC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{35EABE5A-E9C6-478E-BE5E-AB46C5A8EC91}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{35EABE5A-E9C6-478E-BE5E-AB46C5A8EC91}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{35EABE5A-E9C6-478E-BE5E-AB46C5A8EC91}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{35EABE5A-E9C6-478E-BE5E-AB46C5A8EC91}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -404,6 +410,7 @@ Global
 		{23CAC5C5-311D-44CF-88F8-0CECD0A77E77} = {ECFF567B-D15F-4EEF-9408-5244BF946435}
 		{FDCB58DC-D4BC-481E-958B-35ADB2219866} = {5F1D6864-E7C5-462F-A832-16B8F0169185}
 		{280294F2-65B0-47B4-BD44-BC7F8B128DDC} = {5F1D6864-E7C5-462F-A832-16B8F0169185}
+		{35EABE5A-E9C6-478E-BE5E-AB46C5A8EC91} = {D9FD10F1-2AEE-40BF-A8B7-C05F40B6D7CB}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {C605F8EC-8EEE-4465-89C1-A9170BAC849D}
