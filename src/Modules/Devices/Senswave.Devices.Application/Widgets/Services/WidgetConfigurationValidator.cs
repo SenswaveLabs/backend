@@ -20,8 +20,6 @@ public class WidgetConfigurationValidator(ILogger<WidgetConfigurationValidator> 
     public Task<Result<string>> Validate(WidgetType widgetType, string configuration, OperationType operationType) => widgetType switch
     {
         WidgetType.Button => Validate<ButtonWidget>(configuration, operationType),
-        //WidgetType.ValueDisplay => Validate<ValueDisplayWidget>(configuration, operationType),
-        //WidgetType.TextSender => Validate<TextSenderWidget>(configuration, operationType),
         WidgetType.RadioButton => Validate<RadioButtonWidget>(configuration, operationType),
         WidgetType.Switch => Validate<SwitchWidget>(configuration, operationType),
         _ => Task.FromResult(Result<string>.Failure([InvalidType]) as Result<string>),

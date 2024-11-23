@@ -2,8 +2,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
-using Senswave.Integration.DataTransfer.Action;
-using Senswave.Integration.DataTransfer.MessageOperationProcessed;
 using Senswave.Integration.DataTransfer.PublishMessage;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;

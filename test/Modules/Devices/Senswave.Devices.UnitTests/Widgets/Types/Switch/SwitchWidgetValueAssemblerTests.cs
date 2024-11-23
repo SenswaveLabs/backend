@@ -12,13 +12,13 @@ using System.Text.Json;
 namespace Senswave.Devices.UnitTests.Widgets.Types.Switch;
 
 [Trait("Collection", "UnitTests")]
-public class SwitchWidgetValueAssembler
+public class SwitchWidgetValueAssemblerTests
 {
     private readonly Mock<IWidgetQueryRepository> _mockRepository;
     private readonly Mock<ILogger<WidgetValueAssembler>> _mockLogger;
     private readonly WidgetValueAssembler _assembler;
 
-    public SwitchWidgetValueAssembler()
+    public SwitchWidgetValueAssemblerTests()
     {
         _mockRepository = new Mock<IWidgetQueryRepository>();
         _mockLogger = new Mock<ILogger<WidgetValueAssembler>>();

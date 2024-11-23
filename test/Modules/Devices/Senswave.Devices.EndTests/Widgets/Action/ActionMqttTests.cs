@@ -1,10 +1,8 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Services;
-using Senswave.Devices.EndTests.DevicesTests.TileAction;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using Senswave.TestInfrastructure.TestSetup.Models;
-using System;
 
 namespace Senswave.Devices.EndTests.Widgets.Action;
 

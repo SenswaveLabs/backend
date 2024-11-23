@@ -10,13 +10,13 @@ using System.Text.Json;
 namespace Senswave.Devices.UnitTests.Widgets.Types.RadioButton;
 
 [Trait("Collection", "UnitTests")]
-public class RadioButtonValueAssembler
+public class RadioButtonValueAssemblerTests
 {
     private readonly Mock<IWidgetQueryRepository> _mockRepository;
     private readonly Mock<ILogger<WidgetValueAssembler>> _mockLogger;
     private readonly WidgetValueAssembler _assembler;
 
-    public RadioButtonValueAssembler()
+    public RadioButtonValueAssemblerTests()
     {
         _mockRepository = new Mock<IWidgetQueryRepository>();
         _mockLogger = new Mock<ILogger<WidgetValueAssembler>>();

@@ -17,7 +17,7 @@ public class WidgetService(
     {
         var assemblingResult = await assembler.AssembleValue(widgetId, value, cancellationToken);
 
-        if (!assemblingResult)
+        if (assemblingResult.IsFailure)
         {
             logger.LogError("[Widget: {widgetId}] Failed to assemble widget value.", widgetId);
             return Result.Failure(assemblingResult.Errors);

@@ -11,7 +11,8 @@ public class RadioButtonValidator : BaseWidgetValidator<RadioButtonWidget>
         RuleFor(x => x.Options)
             .NotNull()
             .NotEmpty()
-            .Must(x => x.Count > 1);
+            .Must(x => x.Count > 1)
+            .Must(x => x.Count < 6);
 
         RuleForEach(x => x.Options)
             .NotNull()

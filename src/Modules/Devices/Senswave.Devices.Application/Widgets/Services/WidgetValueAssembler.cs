@@ -8,7 +8,6 @@ using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Types;
 using Senswave.Devices.Domain.Widgets.Types.Switch;
 using Senswave.Devices.Domain.Widgets.Types.RadioButton;
-using Senswave.Abstractions.Entities;
 
 namespace Senswave.Devices.Application.Widgets.Services;
 
@@ -16,10 +15,9 @@ public class WidgetValueAssembler(
     IWidgetQueryRepository repository,
     ILogger<WidgetValueAssembler> logger) : IWidgetValueAssembler
 {
-    private static Error WidgetWasRemovedInProcessingTime = Error.NotFound("WidgetWasRemovedInProcessingTime");
-    private static Error InvalidWidgetType = Error.Failure("InvalidWidgetType");
-    private static Error FailedToProcess = Error.Failure("FailedToProcess");
-    private static Error FailedToCalculateValue = Error.Failure("FailedToCalculateValue");
+    private static readonly Error WidgetWasRemovedInProcessingTime = Error.NotFound("WidgetWasRemovedInProcessingTime");
+    private static readonly Error InvalidWidgetType = Error.Failure("InvalidWidgetType");
+    private static readonly Error FailedToCalculateValue = Error.Failure("FailedToCalculateValue");
 
     public async Task<Result<string>> AssembleValue(Guid widgetId, string value, CancellationToken cancellationToken)
     {

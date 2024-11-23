@@ -176,6 +176,13 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected async Task<Guid> PutBrokerForHome(Guid brokerId, Guid homeId)
         => await Tests.PutBrokerForHome(Factory.CreateClient(), brokerId, homeId);
 
+
+    protected async Task<Guid> PutBrokerForHome(Guid homeId)
+    {
+        var brokerId = await PostBroker();
+        return await Tests.PutBrokerForHome(Factory.CreateClient(), brokerId, homeId);
+    }
+
     protected async Task<Guid> PostRoom(Guid homeId)
         => await Tests.PostRoom(Factory.CreateClient(), homeId);
 
@@ -224,6 +231,11 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected async Task PrepareDeviceSharing(PostDeviceSharingsRequest request)
         => await Tests.PrepareDeviceSharings(CreateClient(), request);
 
+    protected async Task PrepareDeviceSharing(Guid deviceId, string privilige)
+    {
+        var request = PostDeviceSharingsRequest.PrepareRequest([deviceId], [privilige]);
+        await Tests.PrepareDeviceSharings(CreateClient(), request);
+    }
 
     protected static async Task<IList<Guid>> GetDeviceSharings(HttpClient authorizedClient, Guid device)
         => await Tests.GetDeviceSharings(authorizedClient, device);

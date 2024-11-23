@@ -2,11 +2,13 @@ using Senswave.Abstractions.Contexts;
 using Senswave.Devices.Api.Dashboards.Extensions;
 using Senswave.Devices.Api.Widgets.Extensions;
 using Senswave.Devices.Api.Widgets.Features.Action;
+using Senswave.Devices.Api.Widgets.Features.DisplayWidgets;
 using Senswave.Devices.Api.Widgets.Features.GetWidget;
 using Senswave.Devices.Api.Widgets.Features.PatchWidget;
 using Senswave.Devices.Api.Widgets.Features.PostWidget;
 using Senswave.Devices.Application.Widgets.Features.DeleteWidget;
 using Senswave.Devices.Application.Widgets.Features.GetWidget;
+using Senswave.Devices.Application.Widgets.Features.GetWidgets;
 using Senswave.Shared.Extensions;
 
 namespace Senswave.Devices.Api.Widgets;
@@ -16,6 +18,29 @@ namespace Senswave.Devices.Api.Widgets;
 [Authorize(AuthenticationSchemes = "Identity.Bearer")]
 public class WidgetController(IMediator mediator, IRequestContext context)
 {
+    [HttpGet("display")]
+    [ProducesResponseType(typeof(DisplayWidgetListDto), 200)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    public async Task<IResult> DisplayWidgets([FromQuery] Guid dashboardId)
+    {
+        var query = new DisplayWidgetsQuery
+        {
+            UserId = context.SessionUserId,
+            DashboardId = dashboardId
+        };
+
+        var result = await mediator.Send(query);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+        
+        var response = result.Data.ToResponse();
+
+        return Results.Ok(response);
+    }
+
     [HttpPost("{widgetId:guid}/action")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]

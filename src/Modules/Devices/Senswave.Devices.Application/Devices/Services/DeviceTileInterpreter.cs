@@ -3,6 +3,7 @@ using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Types.Switch;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Application.Devices.Services;
 
@@ -14,12 +15,12 @@ internal class DeviceTileInterpreter(ILogger<DeviceTileInterpreter> logger)
 
     #endregion
 
-    public Result<string> Interper(Device device)
+    public Result<JsonObject> Interper(Device device)
     {
         try
         {
             if (device.Tile.Type == DeviceTileType.None)
-                return Result<string>.Success("{}");
+                return Result<JsonObject>.Success(new());
 
             if (device.Tile.Type == DeviceTileType.Switch)
             {
@@ -31,18 +32,15 @@ internal class DeviceTileInterpreter(ILogger<DeviceTileInterpreter> logger)
                 var state = lastValue switch
                 {
                     "true" => SwitchTileState.On,
-                    "false" => SwitchTileState.Off,
-                    _ => SwitchTileState.Unknown
+                    _ => SwitchTileState.Off
                 };
 
-                var data = new SwitchTileData()
+                var data = new JsonObject()
                 {
-                    State = state.FromSwitchTileState()
+                    ["State"] = state.FromSwitchTileState()
                 };
 
-                var stringData = JsonSerializer.Serialize(data);
-
-                return Result<string>.Success(stringData);
+                return Result<JsonObject>.Success(data);
             }
         }
         catch (Exception ex)
@@ -50,6 +48,6 @@ internal class DeviceTileInterpreter(ILogger<DeviceTileInterpreter> logger)
             logger.LogError(ex, "Error while assembling device tile data.");
         }
 
-        return Result<string>.Failure([UnsupportedDeviceTileType]);
+        return Result<JsonObject>.Failure([UnsupportedDeviceTileType]);
     }
 }

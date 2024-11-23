@@ -20,7 +20,9 @@ public class OperationAssembleConsumer(
         response.StatusCode = operationSuccessfullySend.IsFailure 
             ? InternalRequestStatus.Failure 
             : InternalRequestStatus.Success;
-        
+
+        //TODO: If success send Widget event and device tile update event if applicable
+
         await context.RespondAsync(response);
     }
 }

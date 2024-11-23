@@ -14,9 +14,9 @@ namespace Senswave.Devices.Application.Operations.Services;
 
 public class OperationMessageAssembler(ILogger<OperationMessageAssembler> logger) : IOperationMessageAssembler
 {
-    private static Error InvalidOperationType = Error.NotFound("OperationTypeNotFound");
-    private static Error FailedToProcess = Error.Failure("FailedToProcessConfiguration");
-    private static Error Fail = Error.NotFound("UnexpectedFailPreparingMessage");
+    private static readonly Error InvalidOperationType = Error.NotFound("OperationTypeNotFound");
+    private static readonly Error FailedToProcess = Error.Failure("FailedToProcessConfiguration");
+    private static readonly Error Fail = Error.NotFound("UnexpectedFailPreparingMessage");
 
     public Result<OperationAssembledModel> AssembleMessage(Operation entity, string value)
     {

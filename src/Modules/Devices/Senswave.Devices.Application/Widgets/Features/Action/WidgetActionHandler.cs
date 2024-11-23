@@ -1,9 +1,8 @@
 ﻿using Microsoft.Extensions.Logging;
-using Senswave.Devices.Application.Widgets.Features.Action;
 using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
 
-namespace Senswave.Devices.Application.Devices.Features.TileAction;
+namespace Senswave.Devices.Application.Widgets.Features.Action;
 
 public sealed class WidgetActionHandler(
     IWidgetCommandRepository repository,

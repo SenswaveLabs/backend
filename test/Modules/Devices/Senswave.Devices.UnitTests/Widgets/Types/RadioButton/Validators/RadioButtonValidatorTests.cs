@@ -1,7 +1,7 @@
 ﻿using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Widgets.Types.RadioButton;
 
-namespace Senswave.Devices.UnitTests.Widgets.Types.RadioButton;
+namespace Senswave.Devices.UnitTests.Widgets.Types.RadioButton.Validators;
 
 [Trait("Collection", "UnitTests")]
 public class RadioButtonValidatorTests

@@ -1,4 +1,4 @@
-﻿namespace Senswave.Devices.Application.Devices.Features.TileAction;
+﻿namespace Senswave.Devices.Application.Widgets.Features.Action;
 
 internal class WidgetActionErrors
 {

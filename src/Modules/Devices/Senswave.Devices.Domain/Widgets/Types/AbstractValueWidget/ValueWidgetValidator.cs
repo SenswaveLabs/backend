@@ -1,7 +1,7 @@
 ﻿using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Widgets.Types.Validators.ValueProperty;
 
-namespace Senswave.Devices.Domain.Widgets.Types;
+namespace Senswave.Devices.Domain.Widgets.Types.AbstractValueWidget;
 
 public class ValueWidgetValidator : BaseWidgetValidator<ValueWidget>
 {

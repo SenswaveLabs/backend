@@ -1,7 +1,7 @@
 ﻿using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Widgets.Types.RadioButton;
 
-namespace Senswave.Devices.UnitTests.Widgets.Types.RadioButton.Operations;
+namespace Senswave.Devices.UnitTests.Widgets.Types.RadioButton.Validators;
 
 [Trait("Collection", "UnitTests")]
 public class IntegerOperationValidatorTests
@@ -15,7 +15,7 @@ public class IntegerOperationValidatorTests
             Options =
             [
                 RadioButtonValidatorTests.ValidOptionForAll,
-                new RadioButtonOption { Order =1 , Icon = "ASD", Name = "asd", Value = "" }
+                new RadioButtonOption { Order = 1, Icon = "ASD", Name = "asd", Value = "" }
             ]
         };
         var validator = new RadioButtonValidator(OperationType.IntegerValue);
@@ -36,7 +36,7 @@ public class IntegerOperationValidatorTests
             Options =
             [
                 RadioButtonValidatorTests.ValidOptionForAll,
-                new RadioButtonOption { Order =1 , Icon = "ASD", Name = "asd", Value = "sdfg123534" }
+                new RadioButtonOption { Order = 1, Icon = "ASD", Name = "asd", Value = "sdfg123534" }
             ]
         };
         var validator = new RadioButtonValidator(OperationType.IntegerValue);
@@ -57,7 +57,7 @@ public class IntegerOperationValidatorTests
             Options =
             [
                 RadioButtonValidatorTests.ValidOptionForAll,
-                new RadioButtonOption { Order =1 , Icon = "ASD", Name = "asd", Value = "123534" }
+                new RadioButtonOption { Order = 1, Icon = "ASD", Name = "asd", Value = "123534" }
             ]
         };
         var validator = new RadioButtonValidator(OperationType.IntegerValue);
@@ -78,7 +78,7 @@ public class IntegerOperationValidatorTests
             Options =
             [
                 RadioButtonValidatorTests.ValidOptionForAll,
-                new RadioButtonOption { Order =1 , Icon = "ASD", Name = "asd", Value = "-1234" }
+                new RadioButtonOption { Order = 1, Icon = "ASD", Name = "asd", Value = "-1234" }
             ]
         };
         var validator = new RadioButtonValidator(OperationType.IntegerValue);
@@ -99,7 +99,7 @@ public class IntegerOperationValidatorTests
             Options =
             [
                 RadioButtonValidatorTests.ValidOptionForAll,
-                new RadioButtonOption { Order =1 , Icon = "ASD", Name = "asd", Value = $"{long.MaxValue}1" }
+                new RadioButtonOption { Order = 1, Icon = "ASD", Name = "asd", Value = $"{long.MaxValue}1" }
             ]
         };
         var validator = new RadioButtonValidator(OperationType.IntegerValue);
@@ -120,7 +120,7 @@ public class IntegerOperationValidatorTests
             Options =
             [
                 RadioButtonValidatorTests.ValidOptionForAll,
-                new RadioButtonOption { Order =1 , Icon = "ASD", Name = "asd", Value = $"{long.MinValue}1" }
+                new RadioButtonOption { Order = 1, Icon = "ASD", Name = "asd", Value = $"{long.MinValue}1" }
             ]
         };
         var validator = new RadioButtonValidator(OperationType.IntegerValue);

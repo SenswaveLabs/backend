@@ -1,5 +1,6 @@
 using Senswave.Devices.Api.Dashboards.Features.Shared;
 using Senswave.Devices.Api.Widgets.Features.Action;
+using Senswave.Devices.Api.Widgets.Features.DisplayWidgets;
 using Senswave.Devices.Api.Widgets.Features.GetWidget;
 using Senswave.Devices.Api.Widgets.Features.PatchWidget;
 using Senswave.Devices.Api.Widgets.Features.PostWidget;
@@ -11,12 +12,18 @@ using Senswave.Devices.Application.Widgets.Features.PostWidget;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Extensions;
+using Senswave.Devices.Domain.Widgets.Models;
 using Senswave.Devices.Domain.Widgets.ValueObjects;
 
 namespace Senswave.Devices.Api.Widgets.Extensions;
 
 internal static class WidgetExtensions
 {
+    public static DisplayWidgetListDto ToResponse(this List<WidgetDisplayModel> widgets) => new()
+    {
+        Items = widgets
+    };
+
     public static WidgetActionCommand ToCommand(this WidgetActionDto dto, Guid userId, Guid deviceId) => new()
     {
         WidgetId = deviceId,
