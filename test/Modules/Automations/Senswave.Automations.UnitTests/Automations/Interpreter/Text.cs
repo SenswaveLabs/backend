@@ -1,5 +1,5 @@
-using Senswave.Automations.Domain.Models;
 using Senswave.Automations.Domain.Types.Condition;
+using Senswave.Automations.Domain.Types.Condition.TextCondition;
 using Xunit;
 
 namespace Senswave.Automations.UnitTests.Automations.Interpreter;

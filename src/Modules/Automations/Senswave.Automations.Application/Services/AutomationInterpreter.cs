@@ -3,10 +3,11 @@ using System.Text.Json;
 using MassTransit;
 using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Enums;
-using Senswave.Automations.Domain.Models;
-using Senswave.Automations.Domain.Models.Condition;
 using Senswave.Automations.Domain.Services;
 using Senswave.Automations.Domain.Types.Condition;
+using Senswave.Automations.Domain.Types.Condition.BooleanCondition;
+using Senswave.Automations.Domain.Types.Condition.NumericCondition;
+using Senswave.Automations.Domain.Types.Condition.TextCondition;
 using Senswave.Automations.Domain.ValueObjects;
 using Senswave.Integration.Devices.LastOperationValue;
 
