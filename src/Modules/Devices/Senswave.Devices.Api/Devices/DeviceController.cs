@@ -1,5 +1,6 @@
 ﻿using Senswave.Abstractions.Contexts;
 using Senswave.Devices.Api.Devices.Extensions;
+using Senswave.Devices.Api.Devices.Features.DisplayDtos;
 using Senswave.Devices.Api.Devices.Features.GetDevice;
 using Senswave.Devices.Api.Devices.Features.GetDevices;
 using Senswave.Devices.Api.Devices.Features.PatchDevice;
@@ -7,11 +8,13 @@ using Senswave.Devices.Api.Devices.Features.PostDevice;
 using Senswave.Devices.Api.Devices.Features.TileAction;
 using Senswave.Devices.Api.ShareDevices.Extensions;
 using Senswave.Devices.Application.Devices.Features.DeleteDevice;
+using Senswave.Devices.Application.Devices.Features.DisplayDevice;
+using Senswave.Devices.Application.Devices.Features.DisplayDevices;
 using Senswave.Devices.Application.Devices.Features.GetDevice;
 using Senswave.Devices.Application.Devices.Features.GetDevices;
 using Senswave.Shared.Extensions;
 
-namespace Senswave.Devices.Api.Devices.Controllers;
+namespace Senswave.Devices.Api.Devices;
 
 [ApiController]
 [Route("api/devices")]
@@ -31,8 +34,60 @@ public class DeviceController(IMediator mediator, IRequestContext context)
 
         if (result.IsFailure)
             return result.ToResultsDetails();
-        
+
         return Results.NoContent();
+    }
+
+    [HttpGet("display")]
+    [ProducesResponseType(typeof(DisplayDeviceListDto), 200)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    public async Task<IResult> DisplayDevices([FromQuery] Guid homeId, [FromQuery] int? page, [FromQuery] int? size)
+    {
+        var query = new DisplayDevicesQuery
+        {
+            UserId = context.SessionUserId,
+            HomeReferenceId = homeId
+        };
+
+        if (page.HasValue) 
+            query.Page = page.Value;
+
+        if (size.HasValue) 
+            query.Size = size.Value;
+
+        var result = await mediator.Send(query);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+
+        var response = result.Data.ToResponse();
+
+        return Results.Ok(response);
+    }
+
+    [HttpGet("{deviceId:guid}/display")]
+    [ProducesResponseType(typeof(DisplayDeviceDto), 200)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    public async Task<IResult> DisplayDevice([FromRoute] Guid deviceId)
+    {
+        var query = new DisplayDeviceQuery
+        {
+            UserId = context.SessionUserId,
+            DeviceId = deviceId
+        };
+
+        var result = await mediator.Send(query);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+
+        var response = result.Data.ToDto();
+
+        return Results.Ok(response);
     }
 
     [HttpGet]
@@ -125,10 +180,10 @@ public class DeviceController(IMediator mediator, IRequestContext context)
         {
             return response.ToResultsDetails();
         }
-        
+
         return Results.NoContent();
     }
-    
+
     [HttpDelete("{deviceId:guid}")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]

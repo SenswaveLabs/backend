@@ -10,7 +10,7 @@ using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 
-namespace Senswave.Devices.EndTests.GeneralTests;
+namespace Senswave.Devices.EndTests.OperationValuesTests.Cleanup;
 
 [Collection("Mqtt E2E Tests Collection")]
 [Trait("Collection", "MqttEndTest")]
@@ -55,7 +55,7 @@ public class OperationValuesCleanupTests(MqttTestEnvironment factory) : MqttFeat
 
     //        if (messagesSend == messagesToSend)
     //            break;
-            
+
     //        await Task.Delay(500);
     //    }
 
@@ -93,7 +93,7 @@ public class OperationValuesCleanupTests(MqttTestEnvironment factory) : MqttFeat
 
         var clients = Services.GetRequiredService<IClientService>();
         var options = Services.GetService<IOptions<OperationOptions>>()!.Value;
-        var messagesToSend = options.OperationValue.MaximalNumberOfValues+2;
+        var messagesToSend = options.OperationValue.MaximalNumberOfValues + 2;
 
         var scopeFactory = Factory.Server.Services.GetRequiredService<IServiceScopeFactory>();
         using var scope = scopeFactory.CreateScope();

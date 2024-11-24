@@ -29,7 +29,7 @@ public class WidgetValueAssemblerTests
         // Arrange
         Guid widgetId = Guid.NewGuid();
         _mockRepository.Setup(r => r.GetWidget(widgetId, It.IsAny<CancellationToken>()))
-                       .ReturnsAsync((Widget)null);
+                       .ReturnsAsync(null as Widget);
 
         // Act
         var result = await _assembler.AssembleValue(widgetId, "someValue", CancellationToken.None);

@@ -19,22 +19,22 @@ public static class DevicesExtensions
         services.AddMediatR(config => config.RegisterServicesFromAssembly(assembly));
         services.AddValidatorsFromAssembly(assembly);
 
-        services.AddScoped<IOperationService, OperationService>();
-
         services.AddScoped<IOperationMessageAssembler, OperationMessageAssembler>();
         services.AddScoped<IOperationMessageProcessor, OperationMessageProcessor>();
         services.AddScoped<IOperationConfigurationValidator, OperationConfigurationValidator>();
+        services.AddScoped<IOperationService, OperationService>();
 
         services.AddScoped<IDeviceTileValidator, DeviceTileValidator>();
-        services.AddScoped<IDeviceTileAssembler, DeviceTileAssembler>();
+        services.AddScoped<IDeviceTileValueAssembler, DeviceTileValueAssembler>();
+        services.AddScoped<IDeviceTileInterpreter, DeviceTileInterpreter>();
         services.AddScoped<IDeviceTileService, DeviceTileService>();
-
-        services.AddScoped<ISharingService, SharingService>();
 
         services.AddScoped<IWidgetConfigurationValidator, WidgetConfigurationValidator>();
         services.AddScoped<IWidgetService, WidgetService>();
         services.AddScoped<IWidgetValueAssembler, WidgetValueAssembler>();
         services.AddScoped<IWidgetInterpreter, WidgetInterpreter>();
+
+        services.AddScoped<ISharingService, SharingService>();
 
         return services;
     }

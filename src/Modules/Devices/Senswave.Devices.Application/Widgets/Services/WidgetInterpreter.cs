@@ -22,28 +22,24 @@ public class WidgetInterpreter(ILogger<WidgetInterpreter> logger) : IWidgetInter
     /// </summary>
     /// <param name="widget"></param>
     /// <returns></returns>
-    public Task<Result<WidgetDisplayModel>> Interpret(Widget widget) => widget.Type switch
+    public Task<Result<DisplayWidgetModel>> Interpret(Widget widget) => widget.Type switch
     {
         WidgetType.Button => Task.FromResult(Interpret<ButtonWidget>(widget)),
         WidgetType.RadioButton => Task.FromResult(Interpret<RadioButtonWidget>(widget)),
         WidgetType.Switch => Task.FromResult(Interpret<SwitchWidget>(widget)),
-        _ => Task.FromResult(Result<WidgetDisplayModel>.Failure([InvalidType])),
+        _ => Task.FromResult(Result<DisplayWidgetModel>.Failure([InvalidType])),
     };
 
-    private Result<WidgetDisplayModel> Interpret<T>(Widget widget) where T : BaseWidget
+    private Result<DisplayWidgetModel> Interpret<T>(Widget widget) where T : BaseWidget
     {
         try
         {
             var widgetConfiguration = JsonSerializer.Deserialize<T>(widget.WidgetConfiguration);
 
             if (widgetConfiguration == null)
-                return Result<WidgetDisplayModel>.Failure([ParsingFail]);
+                return Result<DisplayWidgetModel>.Failure([ParsingFail]);
 
             var data = widgetConfiguration.ToDisplay(widget.Operation);
-
-            // TODO: GetWidgetsEndpoint basing on DashboardId
-            // TODO: Endpint tests
-            // TODO: Basic Live Update Implementation for device
 
             var positionModel = new JsonObject()
             {
@@ -53,9 +49,11 @@ public class WidgetInterpreter(ILogger<WidgetInterpreter> logger) : IWidgetInter
                 ["Height"] = JsonValue.Create<int>(widget.Position.Height)
             };
 
-            var model = new WidgetDisplayModel
+            var model = new DisplayWidgetModel
             {
+                Id = widget.Id,
                 Name = widget.Layout.Name,
+                Icon = widget.Layout.Icon,  
                 Type = widget.Type,
                 Enabled = widget.WidgetEnabled,
                 Display = data,
@@ -64,17 +62,17 @@ public class WidgetInterpreter(ILogger<WidgetInterpreter> logger) : IWidgetInter
                 UpdatedAtUtc = widget.UpdatedAtUtc
             };
 
-            return Result<WidgetDisplayModel>.Success(model);
+            return Result<DisplayWidgetModel>.Success(model);
         }
         catch (JsonException ex)
         {
             logger.LogCritical("Failed to parse widget configuration: {ex}", ex);
-            return Result<WidgetDisplayModel>.Failure([ParsingFail]);
+            return Result<DisplayWidgetModel>.Failure([ParsingFail]);
         }
         catch (Exception ex)
         {
             logger.LogError("Failed to parse widget configuration: {ex}", ex);
-            return Result<WidgetDisplayModel>.Failure([ParsingFail]);
+            return Result<DisplayWidgetModel>.Failure([ParsingFail]);
         }
     }
 }

@@ -11,8 +11,8 @@ internal class GetDevicesHandler(
     IRequestClient<HomeAccessRequest> homeAccessClient)
     : IQueryHandler<GetDevicesQuery, IList<ListDeviceModel>>
 {
-
     private static string _homeAccessType = "Get";
+
     public async Task<Result<IList<ListDeviceModel>>> Handle(GetDevicesQuery request, CancellationToken cancellationToken)
     {
         var userHasAccess = await UserHasAccess(request.UserId, request.HomeId, cancellationToken);

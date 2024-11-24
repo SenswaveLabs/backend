@@ -33,6 +33,9 @@ jobs:
 
       - name: Unit Tests
         run: dotnet test ./Senswave.sln --no-build --configuration Release --filter "Collection=UnitTests"
+      
+      - name: Integration Tests
+        run: dotnet test ./Senswave.sln --no-build --configuration Release --filter "Collection=IntegrationTests"
 
       - name: End Tests
         run: dotnet test ./Senswave.sln --no-build --configuration Release --filter "Collection=EndTest"

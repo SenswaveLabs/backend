@@ -1,6 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using MassTransit.Initializers;
+using Microsoft.EntityFrameworkCore;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Repositories;
+using Senswave.Devices.Domain.ShareDevices.Entites;
 
 namespace Senswave.Devices.Infrastructure.Devices.Repositories;
 
@@ -29,23 +31,23 @@ internal class DevicesQueryRepository(DevicesContext context) : IDevicesQueryRep
             .FirstOrDefaultAsync(cancellationToken);
 
 
-    public Task<Device?> GetDeviceByName(Guid userId, Guid homeId, string name, CancellationToken cancellationToken) 
+    public Task<Device?> GetDeviceByName(Guid userId, Guid homeId, string name, CancellationToken cancellationToken)
         => context.Devices
         .FirstOrDefaultAsync(x => x.OwnerId == userId && x.HomeReferenceId == homeId && x.Name == name, cancellationToken);
 
-    public Task<int> CountDevicesForHome(Guid homeId, CancellationToken cancellationToken) 
+    public Task<int> CountDevicesForHome(Guid homeId, CancellationToken cancellationToken)
         => context.Devices
         .CountAsync(x => x.HomeReferenceId == homeId, cancellationToken);
 
-    public async Task<Device?> GetDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken) 
+    public async Task<Device?> GetDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken)
         => await context.Devices
         .FirstOrDefaultAsync(x => x.OwnerId == userId && x.Id == deviceId, cancellationToken);
 
     public async Task<Device?> GetDevice(Guid deviceId, CancellationToken cancellationToken)
         => await context.Devices
             .FirstOrDefaultAsync(x => x.Id == deviceId, cancellationToken);
-    
-    public async Task<Device?> GetWholeDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken) 
+
+    public async Task<Device?> GetWholeDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken)
         => await context.Devices
         .Where(x => x.OwnerId == userId && x.Id == deviceId)
         .Include(x => x.Tile)
@@ -67,5 +69,51 @@ internal class DevicesQueryRepository(DevicesContext context) : IDevicesQueryRep
             .Where(x => ids.Contains(x.Id))
             .ToListAsync(cancellationToken);
 
+    public Task<Device?> GetDeviceWithTile(Guid deviceId, CancellationToken cancellationToken) => context.Devices
+            .Where(x => x.Id == deviceId)
+            .Include(x => x.Tile)
+                .ThenInclude(x => x.Operation)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(cancellationToken);
 
+    public async Task<Device?> GetDeviceWithTile(Guid userId, Guid deviceId, CancellationToken cancellationToken)
+    {
+        var device = await context.Devices
+            .Where(x => x.Id == deviceId && x.OwnerId == userId)
+            .Include(x => x.Tile)
+                .ThenInclude(x => x.Operation)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (device is not null)
+            return device;
+
+        var sharing = await context.DeviceSharings
+            .Where(x => x.UserId == userId && x.Device.Id == deviceId && x.SharingType >= DeviceSharingType.Get)
+            .Include(x => x.Device)
+                .ThenInclude(x => x.Tile)
+                .ThenInclude(x => x.Operation)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return sharing?.Device;
+    }
+
+    public Task<List<Device>> GetDevicesWithTiles(Guid homeId, int page, int size, CancellationToken cancellationToken) => context.Devices
+                .Where(x => x.HomeReferenceId == homeId)
+                .OrderBy(x => x.Name)
+                .Skip((page - 1) * size)
+                .Take(size)
+                .Include(x => x.Tile)
+                    .ThenInclude(x => x.Operation)
+                .AsNoTracking()
+                .ToListAsync(cancellationToken);
+
+    public Task<List<Device>> GetDevicesWithTiles(Guid homeId, CancellationToken cancellationToken) => context.Devices
+            .Where(x => x.HomeReferenceId == homeId)
+            .OrderBy(x => x.Name)
+            .Include(x => x.Tile)
+                .ThenInclude(x => x.Operation)
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
 }

@@ -4,5 +4,5 @@ namespace Senswave.Devices.Api.Widgets.Features.DisplayWidgets;
 
 public class DisplayWidgetListDto
 {
-    public List<WidgetDisplayModel> Items { get; set; } = [];
+    public List<DisplayWidgetDto> Items { get; set; } = [];
 }

@@ -7,18 +7,23 @@ using Senswave.Integration.DataTransfer.Action;
 namespace Senswave.Devices.Application.Devices.Services;
 
 public sealed class DeviceTileService(
+    IDeviceTileValueAssembler assembler,
     IOperationService operationService,
     IPublishMessageBus bus,
     ILogger<DeviceTileService> logger) : IDeviceTileService
 {
     public async Task<Result> Action(Guid deviceId, Guid operationId, string value, CancellationToken cancellationToken)
     {
-        // TODO: If more operation extend service here
+        var assembingResult = await assembler.Assemble(deviceId, value, cancellationToken);
 
-        var result = await operationService.AssembleMessageAndSendToDeviceWithProcessedEvent(operationId, value, cancellationToken);
+        if (!assembingResult)
+            return Result.Failure(assembingResult.Errors);
+
+        var result = await operationService.AssembleMessageAndSendToDeviceWithProcessedEvent(operationId, assembingResult.Data, cancellationToken);
 
         if (result)
         {
+            //TODO: more events
             var message = new DeviceTileActionEvent()
             {
                 DeviceId = deviceId,

@@ -19,7 +19,7 @@ public class DisplayWidgetsTests(BaseTestEnvironment factory) : BaseFeatureTest(
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
         var operation = await PostBooleanOperation(device);
-        var widget = await PostSwitchWidget(operation, dashboard);
+        await PostSwitchWidget(operation, dashboard);
 
         // Act
         var response = await client.GetAsync($"{_baseWidgetsPath}/display?dashboardId={dashboard}");
@@ -38,13 +38,13 @@ public class DisplayWidgetsTests(BaseTestEnvironment factory) : BaseFeatureTest(
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
         var operation = await PostBooleanOperation(device);
-        var widget = await PostSwitchWidget(operation, dashboard);
+        await PostSwitchWidget(operation, dashboard);
 
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.GetAsync($"{_baseWidgetsPath}/display?dashboardId={dashboard}");
         var stringResponse = await response.Content.ReadAsStringAsync();
-        var json = JsonNode.Parse(stringResponse);
+        var json = JsonNode.Parse(stringResponse)!;
         var widgets = json["items"]!.AsArray();
 
         // Assert
@@ -62,17 +62,17 @@ public class DisplayWidgetsTests(BaseTestEnvironment factory) : BaseFeatureTest(
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
         var operation = await PostBooleanOperation(device);
-        var widget = await PostSwitchWidget(operation, dashboard);
+        await PostSwitchWidget(operation, dashboard);
 
         var dashboard2 = await PostDashboard(device);
         var operation2 = await PostBooleanOperation(device);
-        var widget2 = await PostSwitchWidget(operation2, dashboard2);
+        await PostSwitchWidget(operation2, dashboard2);
 
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.GetAsync($"{_baseWidgetsPath}/display?dashboardId={dashboard2}");
         var stringResponse = await response.Content.ReadAsStringAsync();
-        var json = JsonNode.Parse(stringResponse);
+        var json = JsonNode.Parse(stringResponse)!;
         var widgets = json["items"]!.AsArray();
 
         // Assert
@@ -109,7 +109,7 @@ public class DisplayWidgetsTests(BaseTestEnvironment factory) : BaseFeatureTest(
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
         var operation = await PostBooleanOperation(device);
-        var widget = await PostSwitchWidget(operation, dashboard);
+        await PostSwitchWidget(operation, dashboard);
 
         await PrepareHomeSharing(home, "Get");
         await PrepareDeviceSharing(device, privilige);
@@ -118,7 +118,7 @@ public class DisplayWidgetsTests(BaseTestEnvironment factory) : BaseFeatureTest(
         await AuthorizeClientAsAdmin(client);
         var response = await client.GetAsync($"{_baseWidgetsPath}/display?dashboardId={dashboard}");
         var stringResponse = await response.Content.ReadAsStringAsync();
-        var json = JsonNode.Parse(stringResponse);
+        var json = JsonNode.Parse(stringResponse)!;
         var widgets = json["items"]!.AsArray();
 
         // Assert

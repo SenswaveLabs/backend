@@ -28,6 +28,36 @@ internal class WidgetQueryRepository(DevicesContext context) : IWidgetQueryRepos
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<Widget?> GetWidget(Guid userId, Guid widgetId, CancellationToken cancellationToken)
+    {
+        var widget = await context.Widgets
+            .Where(x => x.Id == widgetId)
+            .Include(x => x.Operation)
+                .ThenInclude(x => x.OperationValues)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (widget is null)
+            return null;
+
+        var isOwner = await context.Widgets
+            .Where(x => x.Dashboard.Device.OwnerId == userId)
+            .AnyAsync(cancellationToken);
+
+        if (isOwner)
+            return widget;
+
+        var hasAccess = await context.DeviceSharings
+            .Where(x => x.UserId == userId)
+            .Where(x => x.SharingType >= DeviceSharingType.Get)
+            .AnyAsync(cancellationToken);
+
+        if (hasAccess)
+            return widget;
+
+        return null;
+    }
+
     public Task<Widget?> GetWidget(Guid widgetId, CancellationToken cancellationToken) => context.Widgets
         .Where(x => x.Id == widgetId)
         .Include(x => x.Dashboard)

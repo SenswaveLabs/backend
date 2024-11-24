@@ -4,6 +4,12 @@ namespace Senswave.Devices.Domain.Devices.Repositories;
 
 public interface IDevicesQueryRepository
 {
+    Task<List<Device>> GetDevicesWithTiles(Guid homeId, int page, int size, CancellationToken cancellationToken);
+    Task<List<Device>> GetDevicesWithTiles(Guid homeId, CancellationToken cancellationToken);
+
+    Task<Device?> GetDeviceWithTile(Guid userId, Guid deviceId, CancellationToken cancellationToken);
+    Task<Device?> GetDeviceWithTile(Guid deviceId, CancellationToken cancellationToken);
+
     Task<List<Device>> GetDevicesWithOperations(Guid homeId, int page, int size, CancellationToken cancellation);
     Task<Device?> GetDeviceWithOperation(Guid userId, Guid deviceId, CancellationToken cancellationToken);
 

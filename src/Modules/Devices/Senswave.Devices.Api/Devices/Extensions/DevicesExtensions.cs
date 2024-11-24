@@ -1,4 +1,5 @@
-﻿using Senswave.Devices.Api.Devices.Features.GetDevice;
+﻿using Senswave.Devices.Api.Devices.Features.DisplayDtos;
+using Senswave.Devices.Api.Devices.Features.GetDevice;
 using Senswave.Devices.Api.Devices.Features.GetDevices;
 using Senswave.Devices.Api.Devices.Features.PatchDevice;
 using Senswave.Devices.Api.Devices.Features.PostDevice;
@@ -10,12 +11,30 @@ using Senswave.Devices.Application.Devices.Features.TileAction;
 using Senswave.Devices.Application.Operations.Extensions;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Extensions;
+using Senswave.Devices.Domain.Devices.Models;
 
 namespace Senswave.Devices.Api.Devices.Extensions;
 
 
 internal static class DevicesExtensions
 {
+    public static DisplayDeviceListDto ToResponse(this List<DisplayDeviceModel> models) => new()
+    {
+        Items = models.Select(x => x.ToDto()).ToList()
+    };
+
+    public static DisplayDeviceDto ToDto(this DisplayDeviceModel model) => new()
+    {
+        Id = model.Id,
+        RoomId = model.RoomId,
+        Icon = model.Icon,
+        Name = model.Name,
+        Display = model.Display,
+        Type = model.Type.FromDeviceTileType(),
+        CreatedAtUtc = model.CreatedAtUtc,
+        UpdatedAtUtc = model.UpdatedAtUtc,
+    };
+
     public static DeviceTileActionCommand ToCommand(this DeviceTileActionDto dto, Guid userId, Guid deviceId) => new()
     {
         DeviceId = deviceId,

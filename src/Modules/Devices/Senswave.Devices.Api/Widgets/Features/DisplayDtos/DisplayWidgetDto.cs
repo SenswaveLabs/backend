@@ -1,13 +1,14 @@
-﻿using Senswave.Devices.Domain.Widgets.Enums;
-using System.Text.Json.Nodes;
+﻿using System.Text.Json.Nodes;
 
-namespace Senswave.Devices.Domain.Widgets.Models;
+namespace Senswave.Devices.Api.Widgets.Features.DisplayWidgets;
 
-public class WidgetDisplayModel
+public class DisplayWidgetDto
 {
+    public Guid Id { get; set; }
     public string Name { get; set; } = string.Empty;
+    public string Icon { get; set; } = string.Empty;
 
-    public WidgetType Type { get; set; }
+    public string Type { get; set; }
 
     public bool Enabled { get; set; }
 

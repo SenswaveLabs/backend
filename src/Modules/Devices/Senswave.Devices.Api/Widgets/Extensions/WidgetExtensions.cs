@@ -19,9 +19,22 @@ namespace Senswave.Devices.Api.Widgets.Extensions;
 
 internal static class WidgetExtensions
 {
-    public static DisplayWidgetListDto ToResponse(this List<WidgetDisplayModel> widgets) => new()
+    public static DisplayWidgetListDto ToResponse(this List<DisplayWidgetModel> widgets) => new()
     {
-        Items = widgets
+        Items = widgets.Select(x => x.ToDto()).ToList()
+    };
+
+    public static DisplayWidgetDto ToDto(this DisplayWidgetModel model) => new()
+    {
+        Id = model.Id,
+        Name = model.Name,
+        Icon = model.Icon,
+        Type = model.Type.FromWidgetType(),
+        Position = model.Position,
+        Display = model.Display,
+        Enabled = model.Enabled,
+        CreatedAtUtc = model.CreatedAtUtc,
+        UpdatedAtUtc = model.UpdatedAtUtc
     };
 
     public static WidgetActionCommand ToCommand(this WidgetActionDto dto, Guid userId, Guid deviceId) => new()

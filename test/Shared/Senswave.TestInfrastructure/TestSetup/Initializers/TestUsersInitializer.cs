@@ -11,21 +11,28 @@ public class TestUsersInitializer(IServiceScope scope)
 {
     private readonly UserManager<User> userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
 
-    private static TestUser[] TestUsers =
-        [
-            new TestUser
-            {
-                Email = "admin@gmail.com",
-                Password = "Admin123!",
-                Role = RoleTypes.Admin
-            },
-            new TestUser
-            {
-                Email = "user@gmail.com",
-                Password = "User123!",
-                Role = RoleTypes.Admin
-            }
-        ];
+    private static TestUser[] TestUsers = 
+    [
+        new TestUser
+        {
+            Email = "admin@gmail.com",
+            Password = "Admin123!",
+            Role = RoleTypes.Admin
+        },
+        new TestUser
+        {
+            Email = "user@gmail.com",
+            Password = "User123!",
+            Role = RoleTypes.User
+        },
+        new TestUser
+        {
+
+            Email = "intruder@gmail.com",
+            Password = "Intruder123!",
+            Role = RoleTypes.User
+        }
+    ];
 
     public async Task InitializeUsers(TestUser[]? additionalUsers = null)
     {
@@ -44,8 +51,11 @@ public class TestUsersInitializer(IServiceScope scope)
     {
         var userExists = await userManager.Users.AnyAsync(x => x.UserName == email);
 
+        if (userExists)
+            return;
+
         var user = new User
-        {
+        { 
             UserName = email,
             Email = email,
             EmailConfirmed = true,

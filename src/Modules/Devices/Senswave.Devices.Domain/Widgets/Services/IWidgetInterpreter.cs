@@ -6,5 +6,5 @@ namespace Senswave.Devices.Domain.Widgets.Services;
 
 public interface IWidgetInterpreter
 {
-    Task<Result<WidgetDisplayModel>> Interpret(Widget widget);
+    Task<Result<DisplayWidgetModel>> Interpret(Widget widget);
 }

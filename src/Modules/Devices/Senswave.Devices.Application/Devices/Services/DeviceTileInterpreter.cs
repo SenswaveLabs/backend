@@ -1,13 +1,13 @@
 ﻿using Microsoft.Extensions.Logging;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
-using Senswave.Devices.Domain.Devices.Types.Switch;
-using System.Text.Json;
+using Senswave.Devices.Domain.Devices.Models;
+using Senswave.Devices.Domain.Devices.Services;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Application.Devices.Services;
 
-internal class DeviceTileInterpreter(ILogger<DeviceTileInterpreter> logger)
+public sealed class DeviceTileInterpreter(ILogger<DeviceTileInterpreter> logger) : IDeviceTileInterpreter
 {
     #region Errors
 
@@ -15,12 +15,25 @@ internal class DeviceTileInterpreter(ILogger<DeviceTileInterpreter> logger)
 
     #endregion
 
-    public Result<JsonObject> Interper(Device device)
+    //TODO: Split to sperate caless when more tiles
+    public Task<Result<DisplayDeviceModel>> Interprete(Device device)
     {
         try
         {
+            var model = new DisplayDeviceModel
+            {
+                Id = device.Id,
+                RoomId = device.RoomReferenceId,
+                Name = device.Name,
+                Icon = device.Icon,
+                Type = device.Tile.Type,
+                Display = [],
+                CreatedAtUtc = device.CreatedAtUtc,
+                UpdatedAtUtc = device.UpdatedAtUtc
+            };
+
             if (device.Tile.Type == DeviceTileType.None)
-                return Result<JsonObject>.Success(new());
+                return Task.FromResult(Result<DisplayDeviceModel>.Success(model));
 
             if (device.Tile.Type == DeviceTileType.Switch)
             {
@@ -29,18 +42,14 @@ internal class DeviceTileInterpreter(ILogger<DeviceTileInterpreter> logger)
                     .OrderByDescending(x => x.ProcessedAtUtc)
                     .FirstOrDefault()?.Value ?? string.Empty;
 
-                var state = lastValue switch
+                var state = lastValue == "true" ? "true" : "false";
+
+                model.Display = new JsonObject()
                 {
-                    "true" => SwitchTileState.On,
-                    _ => SwitchTileState.Off
+                    ["current"] = state
                 };
 
-                var data = new JsonObject()
-                {
-                    ["State"] = state.FromSwitchTileState()
-                };
-
-                return Result<JsonObject>.Success(data);
+                return Task.FromResult(Result<DisplayDeviceModel>.Success(model));
             }
         }
         catch (Exception ex)
@@ -48,6 +57,6 @@ internal class DeviceTileInterpreter(ILogger<DeviceTileInterpreter> logger)
             logger.LogError(ex, "Error while assembling device tile data.");
         }
 
-        return Result<JsonObject>.Failure([UnsupportedDeviceTileType]);
+        return Task.FromResult(Result<DisplayDeviceModel>.Failure([UnsupportedDeviceTileType]));
     }
 }

@@ -29,7 +29,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     #region Privileges
 
-    public static IEnumerable<object[]> HomePriviliges =>
+    public static readonly List<object[]> HomePriviliges =
     [
         ["Manage"],
         ["Get"]
@@ -63,6 +63,9 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected static async Task AuthorizeClientAsAdmin(HttpClient client)
         => await Tests.AuthorizeClientAsAdmin(client);
 
+    protected static async Task AuthorizeClientAsIntruder(HttpClient client)
+        => await Tests.AuthorizeClientAsIntruder(client);
+    
     protected static async Task AuthorizeClientAsUser(HttpClient client)
         => await Tests.AuthorizeClientAsUser(client);
 

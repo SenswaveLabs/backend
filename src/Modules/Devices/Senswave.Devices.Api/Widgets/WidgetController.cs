@@ -7,6 +7,7 @@ using Senswave.Devices.Api.Widgets.Features.GetWidget;
 using Senswave.Devices.Api.Widgets.Features.PatchWidget;
 using Senswave.Devices.Api.Widgets.Features.PostWidget;
 using Senswave.Devices.Application.Widgets.Features.DeleteWidget;
+using Senswave.Devices.Application.Widgets.Features.DisplayWidget;
 using Senswave.Devices.Application.Widgets.Features.GetWidget;
 using Senswave.Devices.Application.Widgets.Features.GetWidgets;
 using Senswave.Shared.Extensions;
@@ -37,6 +38,29 @@ public class WidgetController(IMediator mediator, IRequestContext context)
             return result.ToResultsDetails();
         
         var response = result.Data.ToResponse();
+
+        return Results.Ok(response);
+    }
+
+    [HttpGet("{widgetId:guid}/display")]
+    [ProducesResponseType(typeof(DisplayWidgetDto), 200)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    public async Task<IResult> DisplayWidget([FromRoute] Guid widgetId)
+    {
+        var query = new DisplayWidgetQuery
+        {
+            UserId = context.SessionUserId,
+            WidgetId = widgetId
+        };
+
+        var result = await mediator.Send(query);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+
+        var response = result.Data.ToDto();
 
         return Results.Ok(response);
     }
