@@ -1,7 +1,10 @@
 ﻿using Microsoft.Extensions.Logging;
+using Senswave.Devices.Domain.Devices.Entities;
+using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Enums;
 using Senswave.Devices.Domain.Widgets.Models;
+using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
 using Senswave.Devices.Domain.Widgets.Types;
 using Senswave.Devices.Domain.Widgets.Types.Button;
@@ -12,10 +15,27 @@ using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Application.Widgets.Services;
 
-public class WidgetInterpreter(ILogger<WidgetInterpreter> logger) : IWidgetInterpreter
+public class WidgetInterpreter(
+    IWidgetQueryRepository repository,
+    ILogger<WidgetInterpreter> logger) : IWidgetInterpreter
 {
+    #region Error
+
     private static readonly Error InvalidType = Error.Failure("InvalidWidgetType");
     private static readonly Error ParsingFail = Error.Failure("ParsingFail");
+    private static readonly Error FailedToFindWidget = Error.Failure("FailedToFindWidget");
+
+    #endregion
+
+    public async Task<Result<DisplayWidgetModel>> Interpret(Guid widgetId, CancellationToken cancellationToken)
+    {
+        var device = await repository.GetWidget(widgetId, cancellationToken);
+
+        if (device is null)
+            return Result<DisplayWidgetModel>.Failure(FailedToFindWidget);
+
+        return await Interpret(device);
+    }
 
     /// <summary>
     /// Requires Widget entity with Operation.

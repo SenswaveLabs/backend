@@ -19,12 +19,14 @@ public class DisplayDevicesTests
     private readonly IDeviceTileInterpreter _interpreter;
     private readonly Mock<ILogger<DisplayDevicesHandler>> _loggerMock;
     private readonly Mock<IRequestClient<HomeAccessRequest>> _rquestClientMoqck;
+    private readonly Mock<IDevicesQueryRepository> _repositoryMock;
     private readonly DisplayDevicesHandler _handler;
 
     public DisplayDevicesTests()
     {
         var interperterLoggerMock = new Mock<ILogger<DeviceTileInterpreter>>();
-        _interpreter = new DeviceTileInterpreter(interperterLoggerMock.Object);
+        _repositoryMock = new();
+        _interpreter = new DeviceTileInterpreter(_repositoryMock.Object, interperterLoggerMock.Object);
 
         _devicesQueryRepositoryMock = new Mock<IDevicesQueryRepository>();
         _loggerMock = new Mock<ILogger<DisplayDevicesHandler>>();

@@ -3,6 +3,7 @@ using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using Senswave.TestInfrastructure.TestSetup.Models;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.EndTests.DevicesTests.TileAction;
 
@@ -42,7 +43,44 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
 
         // Assert
         Assert.True(connection.IsSuccess);
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        //Cleanup
+        await StopBrokerClientInternal(broker);
+    }
+
+    [Fact]
+    public async Task InterpretationResultReturnedOnSuccess()
+    {
+        // Arrange
+        var client = CreateClient();
+        var broker = await PostMqttBroker();
+        var home = await PostAndPutBrokerForHome(broker);
+        var deviceId = await PostDevice(home);
+        var operationId = await PostBooleanOperation(deviceId);
+        await PatchDeviceWithSwitchTile(deviceId, operationId);
+
+        var clients = Services.GetRequiredService<IClientService>();
+
+        var tileAction = new TileActionRequest
+        {
+            Value = "true"
+        }.Serialize();
+
+
+        await StartBrokerClient(broker);
+        var connection = clients.GetClient(broker);
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync($"{_baseDevicesPath}/{deviceId}/tile/action", tileAction);
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var device = JsonNode.Parse(responseContent)!.AsObject();
+
+        // Assert
+        Assert.True(connection.IsSuccess);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(deviceId.ToString(), device["id"]!.ToString());
 
         //Cleanup
         await StopBrokerClientInternal(broker);
@@ -85,7 +123,7 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
 
         // Assert
         Assert.True(connection.IsSuccess);
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         //Cleanup
         await StopBrokerClientInternal(broker);

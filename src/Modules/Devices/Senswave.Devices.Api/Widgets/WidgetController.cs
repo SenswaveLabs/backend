@@ -19,6 +19,25 @@ namespace Senswave.Devices.Api.Widgets;
 [Authorize(AuthenticationSchemes = "Identity.Bearer")]
 public class WidgetController(IMediator mediator, IRequestContext context)
 {
+    [HttpPost("{widgetId:guid}/action")]
+    [ProducesResponseType(typeof(DisplayWidgetDto), 200)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    public async Task<IResult> Action([FromBody] WidgetActionDto dto, [FromRoute] Guid widgetId)
+    {
+        var command = dto.ToCommand(context.SessionUserId, widgetId);
+
+        var result = await mediator.Send(command);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+
+        var response = result.Data.ToDto();
+
+        return Results.Ok(response);
+    }
+
     [HttpGet("display")]
     [ProducesResponseType(typeof(DisplayWidgetListDto), 200)]
     [ProducesResponseType(401)]
@@ -63,23 +82,6 @@ public class WidgetController(IMediator mediator, IRequestContext context)
         var response = result.Data.ToDto();
 
         return Results.Ok(response);
-    }
-
-    [HttpPost("{widgetId:guid}/action")]
-    [ProducesResponseType(204)]
-    [ProducesResponseType(401)]
-    [ProducesResponseType(typeof(ProblemDetails), 404)]
-    [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> Action([FromBody] WidgetActionDto dto, [FromRoute] Guid widgetId)
-    {
-        var command = dto.ToCommand(context.SessionUserId, widgetId);
-
-        var result = await mediator.Send(command);
-
-        if (result.IsFailure)
-            return result.ToResultsDetails();
-
-        return Results.NoContent();
     }
 
     [HttpGet("{widgetId:guid}")]

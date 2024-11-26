@@ -43,7 +43,7 @@ public class ActionEventTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
 
         // Assert
         Assert.True(connection.IsSuccess);
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.True(testHarrness.Consumed.Select<PublishMessageToDeviceRequest>().Any());
         Assert.True(testHarrness.Consumed.Select<PublishMessageRequest>().Any());
         //TODO: Investigate

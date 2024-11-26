@@ -22,7 +22,7 @@ namespace Senswave.Devices.Api.Devices;
 public class DeviceController(IMediator mediator, IRequestContext context)
 {
     [HttpPost("{deviceId:guid}/tile/action")]
-    [ProducesResponseType(204)]
+    [ProducesResponseType(typeof(DisplayDeviceDto), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -35,7 +35,9 @@ public class DeviceController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        return Results.NoContent();
+        var response = result.Data.ToDto();
+
+        return Results.Ok(response);
     }
 
     [HttpGet("display")]

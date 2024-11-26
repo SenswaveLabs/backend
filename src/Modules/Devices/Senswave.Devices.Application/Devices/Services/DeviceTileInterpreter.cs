@@ -2,21 +2,34 @@
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Models;
+using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Application.Devices.Services;
 
-public sealed class DeviceTileInterpreter(ILogger<DeviceTileInterpreter> logger) : IDeviceTileInterpreter
+public sealed class DeviceTileInterpreter(
+    IDevicesQueryRepository repository,
+    ILogger<DeviceTileInterpreter> logger) : IDeviceTileInterpreter
 {
     #region Errors
 
     public Error UnsupportedDeviceTileType = Error.Failure("UnsupportedDeviceTileType");
+    public Error FailedToFindDevice = Error.Failure("FailedToFindDevice");
 
     #endregion
 
-    //TODO: Split to sperate caless when more tiles
-    public Task<Result<DisplayDeviceModel>> Interprete(Device device)
+    public async Task<Result<DisplayDeviceModel>> Interpret(Guid deviceId, CancellationToken cancellationToken)
+    {
+        var device = await repository.GetDeviceWithTile(deviceId, cancellationToken);
+
+        if (device is null)
+            return Result<DisplayDeviceModel>.Failure(FailedToFindDevice);
+
+        return await Interpret(device);
+    }
+
+    public Task<Result<DisplayDeviceModel>> Interpret(Device device)
     {
         try
         {

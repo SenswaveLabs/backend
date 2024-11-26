@@ -1,6 +1,7 @@
 ﻿using Senswave.Devices.Application.Devices.Services;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
+using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
 
 namespace Senswave.Devices.UnitTests.Devices.Types.None;
@@ -10,11 +11,13 @@ public class InterpreterTests
 {
     private readonly Mock<ILogger<DeviceTileInterpreter>> _mockLogger;
     private readonly IDeviceTileInterpreter _interpreter;
+    private readonly Mock<IDevicesQueryRepository> _repositoryMock;
 
     public InterpreterTests()
     {
         _mockLogger = new Mock<ILogger<DeviceTileInterpreter>>();
-        _interpreter = new DeviceTileInterpreter(_mockLogger.Object);
+        _repositoryMock = new();
+        _interpreter = new DeviceTileInterpreter(_repositoryMock.Object, _mockLogger.Object);
     }
 
     [Fact]
@@ -38,7 +41,7 @@ public class InterpreterTests
         };
 
         // Act
-        var result = await _interpreter.Interprete(device);
+        var result = await _interpreter.Interpret(device);
 
         // Assert
         Assert.True(result.IsSuccess);

@@ -57,7 +57,7 @@ public sealed class DisplayDevicesHandler(
 
         foreach (var device in devices)
         {
-            var result = await interpreter.Interprete(device);
+            var result = await interpreter.Interpret(device);
             interpreted.Add(result.Data);
         }
 

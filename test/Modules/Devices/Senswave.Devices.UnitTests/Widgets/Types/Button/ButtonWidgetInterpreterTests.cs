@@ -4,6 +4,7 @@ using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.ValueObjects;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Enums;
+using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
 using Senswave.Devices.Domain.Widgets.Types.Button;
 
@@ -12,7 +13,8 @@ namespace Senswave.Devices.UnitTests.Widgets.Types.Button;
 [Trait("Collection", "UnitTests")]
 public class ButtonWidgetInterpreterTests
 {
-    public Mock<ILogger<WidgetInterpreter>> logger = new();
+    private readonly Mock<ILogger<WidgetInterpreter>> _logger = new();
+    private readonly Mock<IWidgetQueryRepository> _repository = new();
 
 #pragma warning disable CA1859 // Używaj konkretnych typów, aby zwiększyć wydajność – gdy jest to możliwe
     private readonly IWidgetInterpreter _widgetInterpreter;
@@ -20,7 +22,7 @@ public class ButtonWidgetInterpreterTests
 
     public ButtonWidgetInterpreterTests()
     {
-        _widgetInterpreter = new WidgetInterpreter(logger.Object);
+        _widgetInterpreter = new WidgetInterpreter(_repository.Object, _logger.Object);
     }
 
     [Fact]

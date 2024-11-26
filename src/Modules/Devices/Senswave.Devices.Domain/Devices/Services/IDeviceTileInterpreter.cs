@@ -6,5 +6,6 @@ namespace Senswave.Devices.Domain.Devices.Services;
 
 public interface IDeviceTileInterpreter
 {
-    Task<Result<DisplayDeviceModel>> Interprete(Device device);
+    Task<Result<DisplayDeviceModel>> Interpret(Guid deviceId, CancellationToken cancellationToken);
+    Task<Result<DisplayDeviceModel>> Interpret(Device device);
 }

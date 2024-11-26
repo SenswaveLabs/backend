@@ -9,7 +9,7 @@ using Senswave.Devices.Application.Dashboards.Features.GetDashboard;
 using Senswave.Devices.Application.Dashboards.Features.GetDashboards;
 using Senswave.Shared.Extensions;
 
-namespace Senswave.Devices.Api.Dashboards.Controllers;
+namespace Senswave.Devices.Api.Dashboards;
 
 [ApiController]
 [Route("api/devices/dashboards")]
@@ -89,7 +89,7 @@ public class DashboardController(IMediator mediator, IRequestContext context)
 
         return Results.Created($"/{result.Data.Id}", response);
     }
-    
+
     [HttpPatch("{dashboardId:guid}")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
@@ -104,10 +104,10 @@ public class DashboardController(IMediator mediator, IRequestContext context)
 
         if (response.IsFailure)
             return response.ToResultsDetails();
-        
+
         return Results.NoContent();
     }
-    
+
     [HttpDelete("{dashboardId:guid}")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]

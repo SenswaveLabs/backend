@@ -34,6 +34,7 @@ public class DevicesCommandRepository(DevicesContext context) : IDeviceCommandRe
             .Where(x => x.Id == deviceId && x.OwnerId == userId)
             .Include(x => x.Tile)
                 .ThenInclude(x => x.Operation)
+                .ThenInclude(x => x.OperationValues)
             .FirstOrDefaultAsync(cancellationToken);
 
         if (device is not null)
@@ -44,6 +45,7 @@ public class DevicesCommandRepository(DevicesContext context) : IDeviceCommandRe
             .Include(x => x.Device)
                 .ThenInclude(x => x.Tile)
                 .ThenInclude(x => x.Operation)
+                .ThenInclude(x => x.OperationValues)
             .FirstOrDefaultAsync(cancellationToken);
 
         return sharing?.Device;
