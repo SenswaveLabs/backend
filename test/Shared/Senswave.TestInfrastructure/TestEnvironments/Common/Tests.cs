@@ -2,6 +2,7 @@
 using System.Net.Http.Json;
 using System.Net;
 using System.Text.Json;
+using Senswave.Automations.Application.Features.PostAutomation;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
@@ -416,5 +417,37 @@ public class Tests
             .Select(x => x.SharingId)
             .ToList();
     }
+    #endregion
+
+    #region Automations
+
+    public static async Task<Guid> PostAutomation(HttpClient client, Guid homeId, IList<PostConditionItemRequest> conditions,
+        IList<PostResultItemRequest> results)
+    {
+        await AuthorizeClientAsUser(client);
+
+        var request = new PostAutomationRequest
+        {
+            HomeId = homeId,
+            Name = "Automation-Test",
+            Description = "This is test automation",
+            Icon = "gear",
+            ConditionConnector = "And",
+            Conditions = conditions,
+            Results = results
+        };
+
+        // Act
+        var response = await client.PostAsync(Paths.AutomationPath, request.Serialize());
+        var responseDto = JsonSerializer.Deserialize<IdResponse>(await response.Content.ReadAsStringAsync());
+        
+        
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.NotNull(responseDto);
+
+        return responseDto.Id;
+    }
+
     #endregion
 }

@@ -8,4 +8,6 @@ public interface IQueryAutomationRepository
     public Task<IEnumerable<Automation>> GetAutomationsByHomeIdAndCondition(Guid homeId, Guid operationId,
         CancellationToken cancellationToken);
 
+    public Task<Automation?> GetAutomationByName(Guid homeId, string name, CancellationToken cancellationToken);
+
 }

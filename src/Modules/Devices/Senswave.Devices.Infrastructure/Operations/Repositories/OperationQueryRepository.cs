@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Repositories;
 
@@ -39,5 +40,11 @@ internal class OperationRepository(DevicesContext context) : IOperationQueryRepo
             .Include(o => o.Device)
             .Where(o => o.Id == operationId)
             .FirstOrDefaultAsync(cancellationToken);
-    
+
+    public async Task<IList<Device>> GetOperationsDevices(ISet<Guid> operationIds, CancellationToken cancellationToken)
+        => await context.Operations
+            .Where(x => operationIds.Contains(x.Id))
+            .Include(x => x.Device)
+            .Select(x => x.Device)
+            .ToListAsync(cancellationToken);
 }

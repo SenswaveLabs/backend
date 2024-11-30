@@ -23,6 +23,9 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected readonly string _baseDashboardsPath = Paths.DashboardsPath;
     protected readonly string _baseWidgetsPath = Paths.WidgetsPath;
     protected readonly string _baseUsersPath = Paths.UsersPath;
+    protected readonly string _baseAutomationsPath = Paths.AutomationPath;
+
+    
     protected static string BaseSessionsPath(Guid brokerId) => Paths.SessionsPath(brokerId);
 
     #endregion
@@ -242,6 +245,15 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     protected static async Task<IList<Guid>> GetDeviceSharings(HttpClient authorizedClient, Guid device)
         => await Tests.GetDeviceSharings(authorizedClient, device);
+
+    #endregion
+
+    #region Automations
+
+    protected async Task<Guid> PostAutomation(Guid homeId, IList<PostConditionItemRequest> conditions,
+        IList<PostResultItemRequest> results)
+        => await Tests.PostAutomation(Factory.CreateClient(), homeId, conditions, results);
+
 
     #endregion
 }

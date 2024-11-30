@@ -13,4 +13,6 @@ public interface IDeviceSharingRepository
 
     public Task SaveSharings(List<DeviceSharing> deviceSharings, CancellationToken cancellationToken);
 
+    public Task<bool> CheckPrivilegeForFewDevices(IList<Guid> deviceIds, Guid userId, DeviceSharingType sharingType);
+
 }

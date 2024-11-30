@@ -13,8 +13,4 @@
     <ProjectReference Include="..\Senswave.Automations.Infrastructure\Senswave.Automations.Infrastructure.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Features\" />
-  </ItemGroup>
-
 </Project>

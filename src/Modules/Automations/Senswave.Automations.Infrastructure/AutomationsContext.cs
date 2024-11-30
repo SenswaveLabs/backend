@@ -6,7 +6,7 @@ using Senswave.Infrastructure.Persistence;
 
 namespace Senswave.Automations.Infrastructure;
 
-internal class AutomationsContext(IOptions<PostgreSqlOptions> options) : DbContext(options.GetPostgresOptions<AutomationsContext>())
+public class AutomationsContext(IOptions<PostgreSqlOptions> options) : DbContext(options.GetPostgresOptions<AutomationsContext>())
 {
     public DbSet<Automation> Automations { get; set; }
 

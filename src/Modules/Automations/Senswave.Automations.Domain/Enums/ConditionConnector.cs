@@ -3,5 +3,6 @@
 public enum ConditionConnector
 {
     And,
-    Or
+    Or,
+    Null
 }

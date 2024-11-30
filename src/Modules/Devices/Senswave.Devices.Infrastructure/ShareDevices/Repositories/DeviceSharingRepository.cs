@@ -41,4 +41,23 @@ public class DeviceSharingRepository(DevicesContext context) : IDeviceSharingRep
 
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task<bool> CheckPrivilegeForFewDevices(IList<Guid> deviceIds, Guid userId, DeviceSharingType sharingType)
+    {
+        var privileges = context.DeviceSharings
+            .Include(x => x.Device)
+            .Where(x => x.UserId == userId)
+            .Where(x => deviceIds.Contains(x.Device.Id))
+            .Where(x => x.SharingType >= sharingType)
+            .Select(x=> x.Device.Id)
+            .ToHashSet();
+
+        foreach (var deviceId in deviceIds)
+        {
+            if (!privileges.Contains(deviceId))
+                return false;
+        }
+
+        return true;
+    }
 }
