@@ -1,0 +1,54 @@
+﻿using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Logging;
+using Senswave.LiveUpdates.Api.Extensions;
+using Senswave.LiveUpdates.Api.Hubs;
+using System.Text.Json.Nodes;
+
+namespace Senswave.LiveUpdates.Api.Services.Implementations;
+
+public sealed class DevicesUpdateService(
+    IHubContext<LiveUpdatesHub, ILiveUpdatesHub> context,
+    ILogger<DevicesUpdateService> logger) : IDevicesUpdateService
+{
+    public async Task UpdateDeviceTile(Guid deviceId)
+    {
+        var groupName = deviceId.ToDevicesGroupName();
+
+        var message = new JsonObject()
+        {
+            ["deviceId"] = deviceId
+        };
+
+        await context.Clients
+            .Group(groupName)
+            .Update("deviceTileActionUpdate", message);
+    }
+
+    public async Task UpdateWidgets(Guid deviceId, List<Guid> widgets)
+    {
+        if (widgets.Count == 0)
+        {
+            logger.LogWarning("[Device: {deviceId}] No widgets to update.", deviceId);
+            return;
+        }
+
+        var groupName = deviceId.ToDevicesGroupName();
+
+        var items = new JsonArray();
+
+        foreach (var widget in widgets)
+        {
+            items.Add(widget.ToString());
+        }
+
+        var message = new JsonObject
+        {
+            ["deviceId"] = deviceId,
+            ["items"] = items
+        };
+
+        await context.Clients
+            .Group(groupName)
+            .Update("widgetsActionUpdate", message);
+    }
+}

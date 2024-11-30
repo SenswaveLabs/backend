@@ -12,4 +12,6 @@ public interface IWidgetQueryRepository
     Task<Widget?> GetWidgetTracked(Guid widgetId, CancellationToken cancellationToken);
 
     Task<bool> ExistsWidgetWithOperation(Guid userId, Guid operationId, CancellationToken cancellationToken);
+
+    Task<List<Guid>> GetWidgetsByOperationId(Guid operationId, CancellationToken cancellationToken);
 }

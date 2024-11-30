@@ -5,7 +5,7 @@ namespace Senswave.Devices.Domain.Operations.Services;
 
 public interface IOperationService
 {
-    Task<Result> ProcessMessageWithProcessedEvent(Guid dataSourceReferenceId, string payload, CancellationToken cancellationToken);
+    Task<Result> ProcessOperationWithProcessedEvent(Guid dataSourceReferenceId, string payload, CancellationToken cancellationToken);
     Task<Result<OperationAssembledModel>> AssembleMessageAndSendToDevice(Guid operationId, string value, CancellationToken cancellationToken);
     Task<Result<OperationAssembledModel>> AssembleMessageAndSendToDeviceWithProcessedEvent(Guid operationId, string value, CancellationToken cancellationToken);
 }

@@ -24,20 +24,21 @@ public class AutomationAssembler(
             if (await AssembleResult(result.OperationId, result.ValueToSend))
                 operationChangedSuccessfully.Add(result);
         }
-        
+
+        //This event is triggered by the OperationAssembleConsumer
         // Trigger another events but only for those operations which was delivered
-        foreach (var result in operationChangedSuccessfully)
-        {
-            await bus.Publish(new MessageOperationProcessedEvent
-            {
-                OperationId = result.OperationId,
-                HomeId = automation.HomesReferenceId,
-                Value = result.ValueToSend
-            });
-        }
+        //foreach (var result in operationChangedSuccessfully)
+        //{
+        //    await bus.Publish(new MessageOperationProcessedEvent
+        //    {
+        //        OperationId = result.OperationId,
+        //        HomeId = automation.HomesReferenceId,
+        //        Value = result.ValueToSend
+        //    });
+        //}
     }
-    
-    
+
+
     private async Task<bool> AssembleResult(Guid operationId, string valueToSend)
     {
         var response =

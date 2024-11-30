@@ -20,6 +20,7 @@ public static class HomesExtensions
     {
         services.AddDbContext<HomesContext>();
 
+        services.AddScoped<IHomesQueryRepository, HomesQueryRepository>();
         services.AddScoped<IHomeRepository, HomesRepository>();
         services.AddScoped<IHomeSharingRepository, HomeSharingRepository>();
         services.AddScoped<IRoomRepository, RoomsRepository>();
@@ -27,6 +28,7 @@ public static class HomesExtensions
 
         services.AddScoped<IGetCurrentHomeRepository, GetCurrentHomeRepository>();
 
+        services.RegisterConsumer<HomeConsumer>();
         services.RegisterConsumer<HomeAccessConsumer>();
         services.RegisterConsumer<DefaultBrokerConsumer>();
         services.RegisterConsumer<RoomAccessConsumer>();

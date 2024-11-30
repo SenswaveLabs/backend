@@ -1,0 +1,132 @@
+﻿using Microsoft.AspNetCore.SignalR.Client;
+using Senswave.LiveUpdates.EndTests.Extensions;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
+
+namespace Senswave.LiveUpdates.EndTests;
+
+
+[Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
+public class LiveUpdatesHubTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+{
+    public static List<object[]> ValidHomeSharingTypes => HomePriviliges;
+
+    [Fact]
+    public async Task ShouldBeSecuredEndpoint()
+    {
+        // Arrange
+        Exception? ex = null;
+        var client = CreateClient();
+        var connection = await client.ToSignalR(CreateHandler(), useAuthorization: false);
+
+        // Act
+        try
+        {
+            await connection.StartAsync();
+        }
+        catch (Exception e)
+        {
+            ex = e;
+        }
+
+        // Assert
+        Assert.NotNull(ex);
+        Assert.Contains("401", ex.Message);
+        Assert.Equal(HubConnectionState.Disconnected, connection.State);
+    }
+
+    [Fact]
+    public async Task AutorizedUserCanConnect()
+    {
+        // Arrange
+        var client = CreateClient();
+        var connection = await client.ToSignalR(CreateHandler());
+
+        // Act
+        await connection.StartAsync();
+
+        // Assert
+        Assert.Equal(HubConnectionState.Connected, connection.State);
+    }
+
+    [Fact]
+    public async Task UserCanInitializeUpdatesByHomeReferenceId()
+    {
+        // Arrange
+        var initialized = false;
+        var homeId = await PostHome();
+
+        var client = CreateClient();
+        var connection = await client.ToSignalR(CreateHandler());
+        connection.On("Initialized", () =>
+        {
+            initialized = true;
+        });
+
+        // Act
+        await connection.StartAsync();
+        await connection.InvokeAsync("Initialize", homeId.ToString());
+        await Task.Delay(1000);
+
+        // Assert
+        Assert.Equal(HubConnectionState.Connected, connection.State);
+        Assert.True(initialized);
+    }
+
+    [Fact]
+    public async Task IntruderCanNotInitializeByHomeReferenceId()
+    {
+        // Arrange
+        var noAccessToHome = false;
+        var homeId = await PostHome();
+
+        var client = CreateClient();
+        await AuthorizeClientAsAdmin(client);
+        var connection = await client.ToSignalR(CreateHandler(), useAdmin:true);
+
+        connection.On("Initialized", () =>
+        {
+            Assert.Fail("Initialized live update for intrueder.");
+        });
+
+        connection.On<string>("FailedToInitialize", (message) =>
+        {
+            noAccessToHome = true;
+        });
+
+        // Act
+        await connection.StartAsync();
+        await connection.InvokeAsync("Initialize", homeId.ToString());
+        await Task.Delay(1000);
+
+        // Assert
+        Assert.Equal(HubConnectionState.Connected, connection.State);
+        Assert.True(noAccessToHome);
+    }
+
+    [Theory]
+    [MemberData(nameof(ValidHomeSharingTypes))]
+    public async Task FriendCanInitializeHomeLiveUpdate(string sharingType)
+    {
+        // Arrange
+        var initialized = false;
+        var homeId = await PostHome();
+        await PrepareHomeSharing(homeId, sharingType);
+
+        var client = CreateClient();
+        var connection = await client.ToSignalR(CreateHandler(), useAdmin:true);
+        connection.On("Initialized", () =>
+        {
+            initialized = true;
+        });
+
+        // Act
+        await connection.StartAsync();
+        await connection.InvokeAsync("Initialize", homeId.ToString());
+        await Task.Delay(1000);
+
+        // Assert
+        Assert.Equal(HubConnectionState.Connected, connection.State);
+        Assert.True(initialized);
+    }
+}

@@ -1,6 +1,7 @@
 using Senswave.Abstractions.Entities;
 using Senswave.Homes.Domain.Homes.ValueObjects;
 using Senswave.Homes.Domain.Rooms.Entities;
+using Senswave.Homes.Domain.ShareHomes.Entities;
 using Senswave.Shared.Consts;
 using System.ComponentModel.DataAnnotations;
 
@@ -26,4 +27,6 @@ public class Home : AuditableEntity
     public Location? Location { get; set; }
 
     public ICollection<Room> Rooms { get; set; } = [];
+
+    public ICollection<HomeSharing> HomeSharing { get; set; } = [];
 }

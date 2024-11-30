@@ -8,9 +8,11 @@ public class MessageForProcessingConsumer(IOperationService operationService) : 
 {
     public async Task Consume(ConsumeContext<MessageReceivedFromDeviceEvent> context)
     {
-        await operationService.ProcessMessageWithProcessedEvent(
+        await operationService.ProcessOperationWithProcessedEvent(
             context.Message.SubscribtionId,
             context.Message.Payload,
             context.CancellationToken);
+
+        //TODO: Widgets updates, device tile updates
     }
 }

@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Integration.DataTransfer.Action;
@@ -23,11 +24,9 @@ public sealed class DeviceTileService(
 
         if (result)
         {
-            //TODO: more events
             var message = new DeviceTileActionEvent()
             {
-                DeviceId = deviceId,
-                Value = result.Data.Value
+                DeviceId = deviceId
             };
 
             await bus.Publish(message, cancellationToken);

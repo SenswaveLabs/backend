@@ -2,12 +2,14 @@
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Devices.Application.Devices.Services;
 using Senswave.Devices.Domain.Operations.Services;
+using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
 using Senswave.Integration.DataTransfer.Action;
 
 namespace Senswave.Devices.Application.Widgets.Services;
 
 public class WidgetService(
+    IWidgetQueryRepository repository,
     IWidgetValueAssembler assembler,
     IOperationService operationService,
     IPublishMessageBus bus,
@@ -27,16 +29,16 @@ public class WidgetService(
 
         if (result)
         {
-            // TODO: verify if deviceId is not null
-            // TODO: Interpret current widget parameters? 
+            var widgetsIds = await repository.GetWidgetsByOperationId(operationId, cancellationToken);
+
             var message = new WidgetActionEvent()
             {
                 DeviceId = deviceId,
-                WidgetId = widgetId,
-                Value = result.Data.Value
+                WidgetIds = widgetsIds
             };
 
             await bus.Publish(message, cancellationToken);
+
             return Result.Success();
         }
 

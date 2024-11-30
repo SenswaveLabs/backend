@@ -7,7 +7,7 @@ using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Common;
 
-internal class Tests
+public class Tests
 {
     #region Authorization
 

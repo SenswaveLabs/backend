@@ -36,6 +36,7 @@ public static class DevicesExtenstions
         services.RegisterConsumer<LastOperationValueConsumer>();
         services.RegisterConsumer<MessageForProcessingConsumer>();
         services.RegisterConsumer<DevicesInHomeConsumer>();
+        services.RegisterConsumer<DevicesConsumer>();
 
         return services;
     }

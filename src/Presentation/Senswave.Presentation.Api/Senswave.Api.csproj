@@ -49,9 +49,6 @@
     <ProjectReference Include="..\..\Modules\Homes\Senswave.Homes.Domain\Senswave.Homes.Domain.csproj" />
     <ProjectReference Include="..\..\Modules\Homes\Senswave.Homes.Infrastructure\Senswave.Homes.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\LiveUpdate\Senswave.LiveUpdates.Api\Senswave.LiveUpdates.Api.csproj" />
-    <ProjectReference Include="..\..\Modules\LiveUpdate\Senswave.LiveUpdates.Application\Senswave.LiveUpdates.Application.csproj" />
-    <ProjectReference Include="..\..\Modules\LiveUpdate\Senswave.LiveUpdates.Domain\Senswave.LiveUpdates.Domain.csproj" />
-    <ProjectReference Include="..\..\Modules\LiveUpdate\Senswave.LiveUpdates.Infrastructure\Senswave.LiveUpdates.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\Users\Senswave.Users.Api\Senswave.Users.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Users\Senswave.Users.Domain\Senswave.Users.Domain.csproj" />
     <ProjectReference Include="..\..\Modules\Users\Senswave.Users.Infrastructure\Senswave.Users.Infrastructure.csproj" />

@@ -1,5 +1,4 @@
-﻿using MassTransit.Initializers;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.ShareDevices.Entites;
@@ -116,4 +115,10 @@ internal class DevicesQueryRepository(DevicesContext context) : IDevicesQueryRep
                 .ThenInclude(x => x.Operation)
             .AsNoTracking()
             .ToListAsync(cancellationToken);
+
+    public Task<List<Guid>> GetDevicesByHome(Guid homeId, CancellationToken cancellationToken) => context.Devices
+        .Where(x => x.HomeReferenceId == homeId)
+        .AsNoTracking()
+        .Select(x => x.Id)
+        .ToListAsync(cancellationToken);
 }

@@ -35,7 +35,7 @@ public class OperationService(
 
     private readonly int _maxOperationValues = options?.Value?.OperationValue?.MaximalNumberOfValues ?? 100;
 
-    public async Task<Result> ProcessMessageWithProcessedEvent(Guid dataSourceReferenceId, string payload, CancellationToken cancellationToken)
+    public async Task<Result> ProcessOperationWithProcessedEvent(Guid dataSourceReferenceId, string payload, CancellationToken cancellationToken)
     {
         var operations = await repository.GetOperationsByReference(dataSourceReferenceId, cancellationToken);
 
