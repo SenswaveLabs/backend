@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 using Senswave.Abstractions.Contexts;
 using Senswave.Automations.Api.Extensions;
 using Senswave.Automations.Api.Features.PostAutomation;
+using Senswave.Automations.Application.Features.GetAutomations;
+using Senswave.Automations.Application.Features.GetAutomations.AutomationDto;
 using Senswave.Shared.Extensions;
 
 namespace Senswave.Automations.Api.Controllers;
@@ -37,4 +39,26 @@ public class AutomationController(IMediator mediator, IRequestContext context)
 
         return Results.Created($"/{result.Data}", response);
     }
+
+    [HttpGet("{homeId:guid}")]
+    [ProducesResponseType(typeof(IList<AutomationDto>), 200)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    public async Task<IResult> GetAutomations([FromRoute] Guid homeId)
+    {
+        var query = new GetAutomationsQuery
+        {
+            HomeId = homeId,
+            UserId = context.SessionUserId
+        };
+
+        var result = await mediator.Send(query);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+
+        return Results.Ok(result.Data);
+    }
+    
 }

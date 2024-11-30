@@ -12,4 +12,6 @@ public interface IOperationQueryRepository
     Task<Operation?> GetOperationWithDeviceTracked(Guid operationId, CancellationToken cancellationToken);
 
     Task<IList<Device>> GetOperationsDevices(ISet<Guid> operationIds, CancellationToken cancellationToken);
+
+    Task<IList<Operation>> GetOperationsByIds(ISet<Guid> operationIds, CancellationToken cancellationToken);
 }

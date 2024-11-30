@@ -47,4 +47,11 @@ internal class OperationRepository(DevicesContext context) : IOperationQueryRepo
             .Include(x => x.Device)
             .Select(x => x.Device)
             .ToListAsync(cancellationToken);
+
+    public async Task<IList<Operation>> GetOperationsByIds(ISet<Guid> operationIds, CancellationToken cancellationToken)
+        => await context.Operations
+            .Where(x => operationIds.Contains(x.Id))
+            .ToListAsync(cancellationToken);
+
+
 }

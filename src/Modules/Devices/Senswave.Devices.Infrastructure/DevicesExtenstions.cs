@@ -38,6 +38,7 @@ public static class DevicesExtenstions
         services.RegisterConsumer<DevicesInHomeConsumer>();
         services.RegisterConsumer<OperationAccessConsumer>();
         services.RegisterConsumer<DevicesConsumer>();
+        services.RegisterConsumer<OperationNameByIdConsumer>();
 
         return services;
     }
