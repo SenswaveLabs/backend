@@ -121,4 +121,14 @@ internal class DevicesQueryRepository(DevicesContext context) : IDevicesQueryRep
         .AsNoTracking()
         .Select(x => x.Id)
         .ToListAsync(cancellationToken);
+
+    public Task<Device?> GetDeviceByOperationsIfTileOperationAction(List<Guid> operationIds, CancellationToken cancellationToken)
+    {
+        return context.Devices
+            .Where(x => x.Tile != null)
+            .Where(x => x.Tile!.Operation != null)
+            .Where(x => operationIds.Any(y => y == x.Tile!.Operation!.Id))
+            .AsNoTracking()
+            .FirstOrDefaultAsync(cancellationToken);
+    }
 }

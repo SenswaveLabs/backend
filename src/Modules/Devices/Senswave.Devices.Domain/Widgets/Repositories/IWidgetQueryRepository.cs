@@ -14,4 +14,6 @@ public interface IWidgetQueryRepository
     Task<bool> ExistsWidgetWithOperation(Guid userId, Guid operationId, CancellationToken cancellationToken);
 
     Task<List<Guid>> GetWidgetsByOperationId(Guid operationId, CancellationToken cancellationToken);
+    Task<Guid> GetDeviceIdByOperations(List<Guid> operationIds, CancellationToken cancellationToken);
+    Task<List<Guid>> GetWidgetsByOperationIds(List<Guid> operationIds, CancellationToken cancellationToken);
 }

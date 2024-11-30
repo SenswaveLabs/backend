@@ -23,4 +23,5 @@ public interface IDevicesQueryRepository
     Task<IList<Device>> GetAllDevicesForIds(List<Guid> ids, Guid userId, CancellationToken cancellationToken);
 
     Task<List<Guid>> GetDevicesByHome(Guid homeId, CancellationToken cancellationToken);
+    Task<Device?> GetDeviceByOperationsIfTileOperationAction(List<Guid> operationIds, CancellationToken cancellationToken);
 }

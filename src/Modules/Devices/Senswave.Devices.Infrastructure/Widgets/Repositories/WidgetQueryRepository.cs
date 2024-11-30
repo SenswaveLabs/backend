@@ -80,4 +80,15 @@ internal class WidgetQueryRepository(DevicesContext context) : IWidgetQueryRepos
         .Where(x => x.Operation.Id == operationId)
         .Select(x => x.Id)
         .ToListAsync(cancellationToken);
+
+    public Task<Guid> GetDeviceIdByOperations(List<Guid> operationIds, CancellationToken cancellationToken) => context.Operations
+        .Where(x => operationIds.Contains(x.Id))
+        .AsNoTracking()
+        .Select(x => x.Device.Id)
+        .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<List<Guid>> GetWidgetsByOperationIds(List<Guid> operationIds, CancellationToken cancellationToken) => context.Widgets
+        .Where(x => operationIds.Contains(x.Operation.Id))
+        .Select(x => x.Id)
+        .ToListAsync(cancellationToken);
 }

@@ -13,7 +13,7 @@ public class WidgetService(
     IWidgetValueAssembler assembler,
     IOperationService operationService,
     IPublishMessageBus bus,
-    ILogger<DeviceTileService> logger) : IWidgetService
+    ILogger<DeviceService> logger) : IWidgetService
 {
     public async Task<Result> Action(Guid deviceId, Guid widgetId, Guid operationId, string value, CancellationToken cancellationToken)
     {
@@ -44,5 +44,26 @@ public class WidgetService(
 
         logger.LogError("[Widget: {widgetId}] Failed to send message with widget.", widgetId);
         return Result.Failure(result.Errors);
+    }
+
+    public async Task OperationAction(List<Guid> operationIds, CancellationToken cancellationToken)
+    {
+        if (operationIds.Count == 0)
+            return;
+
+        var deviceId = await repository.GetDeviceIdByOperations(operationIds, cancellationToken);
+
+        if (deviceId == Guid.Empty)
+            return;
+
+        var widgetIds = await repository.GetWidgetsByOperationIds(operationIds, cancellationToken);
+
+        var message = new WidgetActionEvent()
+        {
+            DeviceId = deviceId,
+            WidgetIds = widgetIds
+        };
+
+        await bus.Publish(message, cancellationToken);
     }
 }

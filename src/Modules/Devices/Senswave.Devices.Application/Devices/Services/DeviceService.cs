@@ -7,13 +7,14 @@ using Senswave.Integration.DataTransfer.Action;
 
 namespace Senswave.Devices.Application.Devices.Services;
 
-public sealed class DeviceTileService(
+public sealed class DeviceService(
+    IDevicesQueryRepository repository,
     IDeviceTileValueAssembler assembler,
     IOperationService operationService,
     IPublishMessageBus bus,
-    ILogger<DeviceTileService> logger) : IDeviceTileService
+    ILogger<DeviceService> logger) : IDeviceService
 {
-    public async Task<Result> Action(Guid deviceId, Guid operationId, string value, CancellationToken cancellationToken)
+    public async Task<Result> TileAction(Guid deviceId, Guid operationId, string value, CancellationToken cancellationToken)
     {
         var assembingResult = await assembler.Assemble(deviceId, value, cancellationToken);
 
@@ -37,5 +38,23 @@ public sealed class DeviceTileService(
         logger.LogError("Failed to send message");
 
         return Result.Failure(result.Errors);
+    }
+
+    public async Task OperationAction(List<Guid> operationIds, CancellationToken cancellationToken)
+    {
+        if (operationIds.Count == 0)
+            return;
+
+        var device = await repository.GetDeviceByOperationsIfTileOperationAction(operationIds, cancellationToken);
+
+        if (device is null)
+            return;
+
+        var message = new DeviceTileActionEvent()
+        {
+            DeviceId = device.Id
+        };
+
+        await bus.Publish(message, cancellationToken);
     }
 }

@@ -7,7 +7,7 @@ namespace Senswave.Devices.Application.Devices.Features.TileAction;
 
 public sealed class DeviceTileActionHandler(
     IDeviceCommandRepository repository,
-    IDeviceTileService service,
+    IDeviceService service,
     IDeviceTileInterpreter interpreter,
     ILogger<DeviceTileActionHandler> logger) : ICommandHandler<DeviceTileActionCommand, DisplayDeviceModel>
 {
@@ -24,7 +24,7 @@ public sealed class DeviceTileActionHandler(
             return Result<DisplayDeviceModel>.Failure(DeviceTileActionErrors.DeviceHasNoTile);
         }
 
-        var sendingResult = await service.Action(device.Id, device.Tile.OperationId!.Value, request.Value, cancellationToken);
+        var sendingResult = await service.TileAction(device.Id, device.Tile.OperationId!.Value, request.Value, cancellationToken);
 
         if (!sendingResult)
         {

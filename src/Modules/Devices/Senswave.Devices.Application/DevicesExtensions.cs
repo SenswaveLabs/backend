@@ -27,7 +27,7 @@ public static class DevicesExtensions
         services.AddScoped<IDeviceTileValidator, DeviceTileValidator>();
         services.AddScoped<IDeviceTileValueAssembler, DeviceTileValueAssembler>();
         services.AddScoped<IDeviceTileInterpreter, DeviceTileInterpreter>();
-        services.AddScoped<IDeviceTileService, DeviceTileService>();
+        services.AddScoped<IDeviceService, DeviceService>();
 
         services.AddScoped<IWidgetConfigurationValidator, WidgetConfigurationValidator>();
         services.AddScoped<IWidgetService, WidgetService>();

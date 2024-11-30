@@ -35,9 +35,9 @@ public class OperationService(
 
     private readonly int _maxOperationValues = options?.Value?.OperationValue?.MaximalNumberOfValues ?? 100;
 
-    public async Task<Result> ProcessOperationWithProcessedEvent(Guid dataSourceReferenceId, string payload, CancellationToken cancellationToken)
+    public async Task<Result<List<Guid>>> ProcessOperationWithProcessedEvent(Guid dataSourceSubscribtionReferenceId, string payload, CancellationToken cancellationToken)
     {
-        var operations = await repository.GetOperationsByReference(dataSourceReferenceId, cancellationToken);
+        var operations = await repository.GetOperationsByReference(dataSourceSubscribtionReferenceId, cancellationToken);
 
         var processedOperations = new List<MessageOperationProcessedEvent>();
 
@@ -70,8 +70,8 @@ public class OperationService(
 
         if (!updateSaved) 
         {
-            logger.LogError("[DataSourceReferenceId {dataSourceReferenceId}] Failed to process message.", dataSourceReferenceId);
-            return Result.Failure(FailedToProcessMessage);
+            logger.LogError("[DataSourceReferenceId {dataSourceReferenceId}] Failed to process message.", dataSourceSubscribtionReferenceId);
+            return Result<List<Guid>>.Failure(FailedToProcessMessage);
         }
 
         foreach (var value in processedOperations)
@@ -86,7 +86,7 @@ public class OperationService(
         await cleanupRepository
             .RemoveOperationValues(operationIds, _maxOperationValues, cancellationToken);
 
-        return Result.Success();
+        return Result<List<Guid>>.Success(operationIds);
     }
 
     public async Task<Result<OperationAssembledModel>> AssembleMessageAndSendToDevice(Guid operationId, string value, CancellationToken cancellationToken)
