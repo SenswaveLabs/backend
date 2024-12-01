@@ -8,7 +8,7 @@ namespace Senswave.LiveUpdates.EndTests;
 
 public class BaseSignalRFeatureTest(WebApplicationFactory<Program> factory) : BaseFeatureTest(factory)
 {
-    public async Task<(HttpClient, HubConnection, Guid, Guid)> InitializeSignalR(bool useAdmin = false)
+    public async Task<(HttpClient, HubConnection, Guid, Guid, Guid)> InitializeSignalR(bool useAdmin = false)
     {
         // Arrange
         var initialized = false;
@@ -33,6 +33,6 @@ public class BaseSignalRFeatureTest(WebApplicationFactory<Program> factory) : Ba
         Assert.Equal(HubConnectionState.Connected, connection.State);
         Assert.True(initialized);
 
-        return (client, connection, homeId, deviceId);
+        return (client, connection, brokerId, homeId, deviceId);
     }
 }

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.SignalR.Client;
+﻿using MassTransit;
+using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Integration.DataTransfer.Action;
@@ -18,7 +19,7 @@ public class DeviceUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
     {
         // Arrange
         var receivedDeviceId = Guid.Empty;
-        var (_, connection, homeId, deviceId) = await InitializeSignalR();
+        var (_, connection, brokerId, homeId, deviceId) = await InitializeSignalR();
         connection.On<string, JsonObject>("Update", (actionName, data) =>
         {
             receivedDeviceId = Guid.Parse(data["deviceId"]!.ToString());
@@ -34,7 +35,7 @@ public class DeviceUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
 
         // Act
         await service.Publish(message);
-        await Task.Delay(5000);
+        await Task.Delay(2000);
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
@@ -47,7 +48,7 @@ public class DeviceUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
     {
         // Arrange
         var receivedDeviceId = Guid.Empty;
-        var (_, connection, homeId, deviceId) = await InitializeSignalR();
+        var (_, connection, brokerId, homeId, deviceId) = await InitializeSignalR();
         await PrepareHomeSharing(homeId, sharingType);
         connection.On<string, JsonObject>("Update", (actionName, data) =>
         {
@@ -64,7 +65,7 @@ public class DeviceUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
 
         // Act
         await service.Publish(message);
-        await Task.Delay(5000);
+        await Task.Delay(2000);
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);

@@ -1,14 +1,18 @@
 ﻿using MassTransit;
 using Microsoft.Extensions.Logging;
+using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.DataSources.Domain.Brokers.Clients.Enums;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
 using Senswave.Integration.DataSource.BrokerConnection.Logging;
+using Senswave.Integration.DataTransfer.DataSourceState;
 using System.Text.Json.Nodes;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Clients.Features.ClientLogging;
 
 public class ClientDisconnectedLogHandler(
+    IPublishMessageBus bus,
     ISessionRepository repository,
     ILogger<ClientDisconnectedLogHandler> logger)
     : IConsumer<DisconnectedLog>
@@ -18,6 +22,13 @@ public class ClientDisconnectedLogHandler(
         await repository.AddSessionLog(context.Message.SessionId, CreateLog(context.Message.Reason), context.CancellationToken);
 
         logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client disconnection stored.", context.Message.BrokerId, context.Message.SessionId);
+
+        var internalEvent = new DataSourceStateEvent
+        {
+            State = ClientState.Stopped.ToString()
+        };
+
+        await bus.Publish(internalEvent, context.CancellationToken);
     }
 
     #region Privates

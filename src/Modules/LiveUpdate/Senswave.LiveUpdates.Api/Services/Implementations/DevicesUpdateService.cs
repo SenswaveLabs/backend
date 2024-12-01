@@ -10,7 +10,7 @@ public sealed class DevicesUpdateService(
     IHubContext<LiveUpdatesHub, ILiveUpdatesHub> context,
     ILogger<DevicesUpdateService> logger) : IDevicesUpdateService
 {
-    public async Task UpdateDeviceTile(Guid deviceId)
+    public Task UpdateDeviceTile(Guid deviceId)
     {
         var groupName = deviceId.ToDevicesGroupName();
 
@@ -19,17 +19,17 @@ public sealed class DevicesUpdateService(
             ["deviceId"] = deviceId
         };
 
-        await context.Clients
+        return context.Clients
             .Group(groupName)
             .Update("deviceTileActionUpdate", message);
     }
 
-    public async Task UpdateWidgets(Guid deviceId, List<Guid> widgets)
+    public Task UpdateWidgets(Guid deviceId, List<Guid> widgets)
     {
         if (widgets.Count == 0)
         {
             logger.LogWarning("[Device: {deviceId}] No widgets to update.", deviceId);
-            return;
+            return Task.CompletedTask;
         }
 
         var groupName = deviceId.ToDevicesGroupName();
@@ -47,7 +47,7 @@ public sealed class DevicesUpdateService(
             ["items"] = items
         };
 
-        await context.Clients
+        return context.Clients
             .Group(groupName)
             .Update("widgetsActionUpdate", message);
     }

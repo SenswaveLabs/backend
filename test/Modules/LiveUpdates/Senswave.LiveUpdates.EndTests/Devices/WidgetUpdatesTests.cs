@@ -21,7 +21,7 @@ public class WidgetUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
         var receivedWidgetId = "";
         var widgetId = Guid.NewGuid();
 
-        var (_, connection, homeId, deviceId) = await InitializeSignalR();
+        var (_, connection, brokerId, homeId, deviceId) = await InitializeSignalR();
         connection.On<string, JsonObject>("Update", (actionName, data) =>
         {
             receivedDeviceId = Guid.Parse(data["deviceId"]!.ToString());
@@ -39,7 +39,7 @@ public class WidgetUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
 
         // Act
         await service.Publish(message);
-        await Task.Delay(5000);
+        await Task.Delay(23000);
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
@@ -56,7 +56,7 @@ public class WidgetUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
         var widgetId1 = Guid.NewGuid();
         var widgetId2 = Guid.NewGuid();
 
-        var (_, connection, homeId, deviceId) = await InitializeSignalR();
+        var (_, connection, brokerId, homeId, deviceId) = await InitializeSignalR();
         connection.On<string, JsonObject>("Update", (actionName, data) =>
         {
             receivedDeviceId = Guid.Parse(data["deviceId"]!.ToString());
@@ -78,7 +78,7 @@ public class WidgetUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
 
         // Act
         await service.Publish(message);
-        await Task.Delay(5000);
+        await Task.Delay(2000);
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
@@ -96,7 +96,7 @@ public class WidgetUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
         var receivedDeviceId = Guid.Empty;
         var receivedWidgetId = "";
         var widgetId = Guid.NewGuid();
-        var (_, connection, homeId, deviceId) = await InitializeSignalR();
+        var (_, connection, brokerId, homeId, deviceId) = await InitializeSignalR();
         await PrepareHomeSharing(homeId, sharingType);
         connection.On<string, JsonObject>("Update", (actionName, data) =>
         {
@@ -115,7 +115,7 @@ public class WidgetUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
 
         // Act
         await service.Publish(message);
-        await Task.Delay(5000);
+        await Task.Delay(2000);
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);

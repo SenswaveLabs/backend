@@ -6,12 +6,13 @@ using Senswave.Homes.Api.Homes.Features.GetHomes;
 using Senswave.Homes.Api.Homes.Features.PatchHome;
 using Senswave.Homes.Api.Homes.Features.PostHome;
 using Senswave.Homes.Api.Homes.Features.PutHomeBroker;
-using Senswave.Homes.Api.Homes.Features.Shared;
 using Senswave.Homes.Application.Homes.Features.DeleteHome;
 using Senswave.Homes.Application.Homes.Features.DeleteHomeDataSource;
+using Senswave.Homes.Application.Homes.Features.Display;
 using Senswave.Homes.Application.Homes.Features.GetCurrentHome;
 using Senswave.Homes.Application.Homes.Features.GetHome;
 using Senswave.Homes.Application.Homes.Features.GetHomes;
+using Senswave.Homes.Application.Homes.Models;
 
 namespace Senswave.Homes.Api.Homes;
 
@@ -95,6 +96,29 @@ public class HomeController(IMediator mediator, IRequestContext context)
             return result.ToResultsDetails();
 
         var response = result.Data.ToDto();
+
+        return Results.Ok(response);
+    }
+
+    [HttpGet("homes/{homeId:guid}/display")]
+    [ProducesResponseType(typeof(DisplayHome), 200)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    public async Task<IResult> Display([FromRoute] Guid homeId)
+    {
+        var query = new DisplayHomeQuery
+        {
+            UserId = context.SessionUserId,
+            HomeId = homeId
+        };
+
+        var result = await mediator.Send(query);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+
+        var response = result.Data;
 
         return Results.Ok(response);
     }

@@ -9,6 +9,7 @@ using Senswave.DataSources.Infrastructure.Brokers.Clients.Features.ClientLogging
 using Senswave.DataSources.Infrastructure.Brokers.Clients.Proxy;
 using Senswave.DataSources.Infrastructure.Brokers.Features;
 using Senswave.DataSources.Infrastructure.Brokers.Sessions.Repositories;
+using Senswave.DataSources.Infrastructure.Consumers;
 
 namespace Senswave.DataSources.Infrastructure;
 
@@ -21,6 +22,7 @@ public static class DataSourcesExtensions
         services.AddScoped<IClientProxy, ClientProxy>();
 
         services.AddScoped<IBrokerRepository, BrokerRepository>();
+        services.AddScoped<IBrokerQueryRepository, BrokerQueryRepository>();
         services.AddScoped<ISubscribtionRepository, SubscribtionRepository>();
         services.AddScoped<ISessionRepository, SessionRepository>();
 
@@ -35,6 +37,8 @@ public static class DataSourcesExtensions
         services.RegisterConsumer<ClientDisconnectedLogHandler>();
         services.RegisterConsumer<ClientReconnectingLogHandler>();
         services.RegisterConsumer<MessageIgnoredLogHandler>();
+
+        services.RegisterConsumer<DataSourcesStateConsumer>();
 
         return services;
     }

@@ -1,0 +1,26 @@
+﻿using MassTransit;
+using Microsoft.Extensions.Logging;
+using Senswave.Integration.DataTransfer.DataSourceState;
+using Senswave.LiveUpdates.Api.Services;
+
+namespace Senswave.LiveUpdates.Api.Consumers;
+
+internal sealed class DataSourceStateConsumer(
+    IDataSourcesUpdateService service,
+    ILogger<DataSourceStateConsumer> logger) : IConsumer<DataSourceStateEvent>
+{
+    public async Task Consume(ConsumeContext<DataSourceStateEvent> context)
+    {
+        try
+        {
+            var dataSourceId = context.Message.DataSourceId;
+            var state = context.Message.State;
+
+            await service.UpdateDataSourceState(dataSourceId, state, context.CancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "[DataSource: {deviceID}] Failed to send device update", context.Message.DataSourceId);
+        }
+    }
+}

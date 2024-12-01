@@ -8,7 +8,8 @@ using System.Text.Json.Nodes;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Clients.Features.ClientLogging;
 
-public class MessageIgnoredLogHandler(ISessionRepository repository,
+public class MessageIgnoredLogHandler(
+    ISessionRepository repository,
     ILogger<MessageIgnoredLogHandler> logger)
     : IConsumer<MessageIgnoredLog>
 {

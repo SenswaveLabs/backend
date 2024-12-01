@@ -19,8 +19,10 @@ public class LiveUpdatesModule : ISenswaveModule
 
         services.RegisterConsumer<DeviceTileActionEventConsumer>();
         services.RegisterConsumer<WidgetActionEventConsumer>();
+        services.RegisterConsumer<DataSourceStateConsumer>();
 
         services.AddScoped<IDevicesUpdateService, DevicesUpdateService>();
+        services.AddScoped<IDataSourcesUpdateService, DataSourcesUpdateService>();  
     }
 
     public void Use(IApplicationBuilder app)
