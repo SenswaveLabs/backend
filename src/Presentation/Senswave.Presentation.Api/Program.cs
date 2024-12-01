@@ -9,6 +9,31 @@ public class Program
 {
     public static async Task Main(string[] args)
     {
+        var app = BuildHost(args);
+
+        using var scope = app.Services.CreateScope();
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+
+        try
+        {
+            logger.LogInformation("Initializing application...");
+
+            ListAvailableEndpoints(scope, logger);
+
+            var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
+            await databaseContextInitializer.Initialize(CancellationToken.None);
+
+            logger.LogInformation("Starting application...");
+            await app.RunAsync();
+        }
+        catch (Exception ex)
+        {
+            logger.LogCritical(ex, "Application failed to start.");
+        }
+    }
+
+    private static IHost BuildHost(string[] args)
+    {
         var builder = Host.CreateDefaultBuilder(args)
             .ConfigureWebHostDefaults(webBuilder => webBuilder.UseStartup<Startup>())
             .ConfigureLogging(logging =>
@@ -17,19 +42,7 @@ public class Program
             })
             .UseSerilog((context, configuration) => configuration.ReadFrom.Configuration(context.Configuration));
 
-        var app = builder.Build();
-
-        using var scope = app.Services.CreateScope();
-        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
-        logger.LogInformation("Initializing application...");
-
-        ListAvailableEndpoints(scope, logger);
-
-        var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
-        await databaseContextInitializer.Initialize(CancellationToken.None);
-
-        logger.LogInformation("Starting application...");
-        await app.RunAsync();
+        return builder.Build();
     }
 
     private static void ListAvailableEndpoints(IServiceScope scope, ILogger<Program> logger)

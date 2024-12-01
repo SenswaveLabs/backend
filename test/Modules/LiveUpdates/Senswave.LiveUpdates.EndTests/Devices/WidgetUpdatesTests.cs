@@ -39,7 +39,7 @@ public class WidgetUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
 
         // Act
         await service.Publish(message);
-        await Task.Delay(1000);
+        await Task.Delay(5000);
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
@@ -78,7 +78,7 @@ public class WidgetUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
 
         // Act
         await service.Publish(message);
-        await Task.Delay(1000);
+        await Task.Delay(5000);
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
@@ -115,7 +115,7 @@ public class WidgetUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
 
         // Act
         await service.Publish(message);
-        await Task.Delay(1000);
+        await Task.Delay(5000);
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);

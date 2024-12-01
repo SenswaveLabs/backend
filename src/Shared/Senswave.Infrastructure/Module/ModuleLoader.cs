@@ -1,5 +1,4 @@
-﻿using Microsoft.Extensions.Configuration;
-using Senswave.Abstractions.Modules;
+﻿using Senswave.Abstractions.Modules;
 using System.Reflection;
 
 namespace Senswave.Infrastructure.Module;
@@ -10,10 +9,23 @@ public static class ModuleLoader
     {
         var assemblies = new List<Assembly>();
 
-        var files = Directory.GetFiles(AppDomain.CurrentDomain.BaseDirectory, "*Senswave*.dll")
+        var files = Directory
+            .GetFiles(AppDomain.CurrentDomain.BaseDirectory, "*Senswave*.dll")
             .ToList();
 
-        files.ForEach(x => assemblies.Add(AppDomain.CurrentDomain.Load(AssemblyName.GetAssemblyName(x))));
+        files.ForEach(x =>
+        {
+            try
+            {
+                var assemblyName = AssemblyName.GetAssemblyName(x);
+                assemblies.Add(AppDomain.CurrentDomain.Load(assemblyName));
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Failed to load assembly from file {x}: {ex.Message}");
+                // Safety when having dll in bin folder that are not used currently in app
+            }
+        });
 
         return assemblies;
     }

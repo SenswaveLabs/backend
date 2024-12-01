@@ -69,10 +69,7 @@ public class UsersModule : ISenswaveModule
     {
         app.UseAuthentication();
         app.UseAuthorization();
-        app.UseEndpoints(endpoints =>
-        {
-            endpoints.MapGroup("api/auth")
-                .MapIdentityApi<User>();
-        });
+
+        // Use UseAuthEndpoints
     }
 }

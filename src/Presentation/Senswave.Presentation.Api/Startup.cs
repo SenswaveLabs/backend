@@ -4,6 +4,8 @@ using System.Reflection;
 using Senswave.Infrastructure.Module;
 using Senswave.Infrastructure;
 using Senswave.Api.Seed;
+using Senswave.Users.Api;
+using Senswave.LiveUpdates.Api;
 
 namespace Senswave.Api;
 
@@ -55,6 +57,8 @@ public class Startup
         app.UseEndpoints(endpoints =>
         {
             endpoints.MapControllers();
+            endpoints.UseAuthEndpoints();
+            endpoints.UseLiveUpdates();
         });
     }
 }

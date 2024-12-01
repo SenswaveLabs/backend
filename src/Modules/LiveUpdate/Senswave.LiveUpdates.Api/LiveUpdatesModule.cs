@@ -9,13 +9,14 @@ using Senswave.LiveUpdates.Api.Services.Implementations;
 
 namespace Senswave.LiveUpdates.Api;
 
-public class LiveUpdateModule : ISenswaveModule
+public class LiveUpdatesModule : ISenswaveModule
 {
     public string Name => "Live Update";
 
     public void Register(IServiceCollection services, IConfiguration configuration)
     {
         services.AddSignalR();
+
         services.RegisterConsumer<DeviceTileActionEventConsumer>();
         services.RegisterConsumer<WidgetActionEventConsumer>();
 
@@ -24,9 +25,6 @@ public class LiveUpdateModule : ISenswaveModule
 
     public void Use(IApplicationBuilder app)
     {
-        app.UseEndpoints(endpoints =>
-        {
-            endpoints.MapHub<LiveUpdatesHub>("signalr/liveupdates/live");
-        });
+        // Use UseLiveUpdates
     }
 }

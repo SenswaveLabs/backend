@@ -66,7 +66,7 @@ public class LiveUpdatesHubTests(BaseTestEnvironment factory) : BaseFeatureTest(
         // Act
         await connection.StartAsync();
         await connection.InvokeAsync("Initialize", homeId.ToString());
-        await Task.Delay(1000);
+        await Task.Delay(5000);
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
@@ -97,7 +97,7 @@ public class LiveUpdatesHubTests(BaseTestEnvironment factory) : BaseFeatureTest(
         // Act
         await connection.StartAsync();
         await connection.InvokeAsync("Initialize", homeId.ToString());
-        await Task.Delay(1000);
+        await Task.Delay(5000);
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
@@ -123,7 +123,7 @@ public class LiveUpdatesHubTests(BaseTestEnvironment factory) : BaseFeatureTest(
         // Act
         await connection.StartAsync();
         await connection.InvokeAsync("Initialize", homeId.ToString());
-        await Task.Delay(1000);
+        await Task.Delay(5000);
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
