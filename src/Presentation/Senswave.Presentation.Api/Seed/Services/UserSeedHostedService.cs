@@ -1,4 +1,5 @@
-﻿using MassTransit;
+﻿using System.Collections;
+using MassTransit;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -27,6 +28,12 @@ using Senswave.Homes.Domain.Rooms.Entities;
 using Senswave.Homes.Infrastructure;
 using Senswave.Users.Domain.Entity;
 using System.Text.Json;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Senswave.Automations.Domain.Entities;
+using Senswave.Automations.Domain.Enums;
+using Senswave.Automations.Domain.ValueObjects;
+using Senswave.Automations.Infrastructure;
+using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace Senswave.Api.Seed.Services;
 
@@ -43,6 +50,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
     protected readonly DataSourcesContext _dataSourceContext;
     protected readonly HomesContext _homeContext;
     protected readonly DevicesContext _deviceContext;
+    protected readonly AutomationsContext _automationsContext;
     protected readonly UserManager<User> _userManager;
 
     public UserSeedHostedService(
@@ -63,6 +71,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
         _dataSourceContext = _scope.ServiceProvider.GetRequiredService<DataSourcesContext>();
         _homeContext = _scope.ServiceProvider.GetRequiredService<HomesContext>();
         _deviceContext = _scope.ServiceProvider.GetRequiredService<DevicesContext>();
+        _automationsContext = _scope.ServiceProvider.GetRequiredService<AutomationsContext>();
         _userManager = _scope.ServiceProvider.GetRequiredService<UserManager<User>>();
     }
 
@@ -100,10 +109,14 @@ public class UserSeedHostedService : BackgroundService, IDisposable
 
         await CreateDevice(user.Id, home.Id, "Empty Device 2", kitchen.Id);
 
-        await CreatePicoLamp(broker, user.Id, home.Id, testsRoom.Id);
-        await CreatePlantMonitor(broker, user.Id, home.Id, testsRoom.Id);
-        await CreatePicoController(broker, user.Id, home.Id);
+        var picoLamp = await CreatePicoLamp(broker, user.Id, home.Id, testsRoom.Id);
+        var plantMonitor = await CreatePlantMonitor(broker, user.Id, home.Id, testsRoom.Id);
+        var picoController = await CreatePicoController(broker, user.Id, home.Id);
+        var moveDetector = await CreateMoveDetector(broker, user.Id, home.Id, testsRoom.Id);
 
+        await CreateTurnOnLamp(picoLamp["state"], picoController["brightness"], picoLamp["mode"], home.Id);
+        await CreateTurnOnLampOnMovement(picoLamp["state"], moveDetector["movement"], picoLamp["mode"],
+            picoController["brightness"], home.Id);
         await StartBroker(user.Id);
     }
 
@@ -162,6 +175,17 @@ public class UserSeedHostedService : BackgroundService, IDisposable
 
         _logger.LogInformation("Connection started for user {user}.", seedUser.Email);
     }
+
+    protected async Task<Automation> CreateAutomation(Automation automation)
+    {
+        await _automationsContext.Automations.AddAsync(automation);
+        await _automationsContext.SaveChangesAsync();
+        
+        _logger.LogInformation("Automation {automation} created for home {home}", automation.View.Name, automation.HomesReferenceId);
+
+        return automation;
+    }
+    
     protected async Task<Room> CreateRoom(Home home, string name)
     {
         var room = new Room
@@ -352,9 +376,71 @@ public class UserSeedHostedService : BackgroundService, IDisposable
 
     #endregion
 
+    #region MoveDetector
+
+    public async Task<IDictionary<string, Guid>> CreateMoveDetector(Broker broker, Guid user, Guid home, Guid room)
+    {
+        var device = await CreateDevice(user, home, "MoveDetector", room);
+        var dashboard = await CreateDashboard(user, device);
+        
+        await _deviceContext.SaveChangesAsync();
+        var moveOperation = await AddMoveDetector(broker, dashboard);
+        
+        _logger.LogInformation("Device: MoveDetector created for user {user}.", seedUser.Email);
+        
+        return new Dictionary<string, Guid>
+        {
+            {"movement", moveOperation}
+        };
+    }
+
+    public async Task<Guid> AddMoveDetector(Broker broker, Dashboard dashboard)
+    {
+        var operation = await CreateOperationWithSubscribtion(
+            "DetectMovement",
+            dashboard.Device,
+            broker,
+            "movement",
+            "{\"jsonFieldName\": [\"detected\"], \"isJson\": true}",
+            OperationType.TextValue // Send "detected" when detect movement
+        );
+
+        var widget = new Widget()
+        {
+            Dashboard = dashboard,
+            Operation = operation,
+            Layout = new WidgetLayout
+            {
+                Name = "Movement",
+                Icon = "move"
+            },
+            Position = new WidgetPosition
+            {
+                X = 1,
+                Y = 1,
+                Height = 1,
+                Width = 1
+            },
+            Type = WidgetType.ValueDisplay,
+            WidgetConfiguration = "{\"defaultDisplay\": \"No people in room\"}",
+            WidgetEnabled = true,
+
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow
+        };
+        
+        
+        await _deviceContext.Widgets.AddAsync(widget);
+        await _deviceContext.SaveChangesAsync();
+
+        return operation.Id;
+    }
+    
+    #endregion
+    
     #region Pico Lamp
 
-    protected async Task CreatePicoLamp(Broker broker, Guid user, Guid home, Guid roomId)
+    protected async Task<IDictionary<string,Guid>> CreatePicoLamp(Broker broker, Guid user, Guid home, Guid roomId)
     {
         //TODO: Switch configuration does not reuire anything it just sends on /off information
         //TODO: boolean operation understands ints as well ??
@@ -399,12 +485,17 @@ public class UserSeedHostedService : BackgroundService, IDisposable
         await _deviceContext.Widgets.AddAsync(switchStateWidget);
         await _deviceContext.SaveChangesAsync();
 
-        await AddPicoLampModes(broker, dashboard);
-        await AddPicoLampBrightnes(broker, dashboard);
+        var modeOperation = await AddPicoLampModes(broker, dashboard);
+        var brightness = await AddPicoLampBrightnes(broker, dashboard);
 
         _logger.LogInformation("Device: Pico Lamp created for user {user}.", seedUser.Email);
+
+        return new Dictionary<string, Guid>
+        {
+            { "state", stateOperation.Id }, { "mode", modeOperation }, { "brightness", brightness }
+        };
     }
-    private async Task AddPicoLampModes(Broker broker, Dashboard dashboard)
+    private async Task<Guid> AddPicoLampModes(Broker broker, Dashboard dashboard)
     {
         var operation = await CreateOperationWithSubscribtion(
             "Tryby działania",
@@ -483,8 +574,10 @@ public class UserSeedHostedService : BackgroundService, IDisposable
 
         await _deviceContext.Widgets.AddAsync(switchStateWidget);
         await _deviceContext.SaveChangesAsync();
+
+        return operation.Id;
     }
-    private async Task AddPicoLampBrightnes(Broker broker, Dashboard dashboard)
+    private async Task<Guid> AddPicoLampBrightnes(Broker broker, Dashboard dashboard)
     {
         var operation = await CreateOperationWithSubscribtion(
             "Jasność",
@@ -572,26 +665,33 @@ public class UserSeedHostedService : BackgroundService, IDisposable
 
         await _deviceContext.Widgets.AddRangeAsync(widgets);
         await _deviceContext.SaveChangesAsync();
+
+        return operation.Id;
     }
 
     #endregion
 
     #region Plant Monitor
 
-    protected async Task CreatePlantMonitor(Broker broker, Guid user, Guid home, Guid roomId)
+    protected async Task<IDictionary<string, Guid>> CreatePlantMonitor(Broker broker, Guid user, Guid home, Guid roomId)
     {
         var device = await CreateDevice(user, home, "Plant Monitor", roomId);
         var dashboard = await CreateDashboard(user, device);
 
-        await AddPlantMonitorDHT(broker, dashboard, device);
-        await AddPlantMonitorHumidity(broker, dashboard, device);
-        await AddPlantMonitorInsolation(broker, dashboard, device);
-
+        var dhtMap = await AddPlantMonitorDHT(broker, dashboard, device);
+        var humidity = await AddPlantMonitorHumidity(broker, dashboard, device);
+        var isolation = await AddPlantMonitorInsolation(broker, dashboard, device);
+        
+        dhtMap.Add("humidity", humidity);
+        dhtMap.Add("isolation", isolation);
+        
         await _deviceContext.SaveChangesAsync();
 
         _logger.LogInformation("Device: Pico Lamp created for user {user}.", seedUser.Email);
+
+        return dhtMap;
     }
-    private async Task AddPlantMonitorInsolation(Broker broker, Dashboard dashboard, Device device)
+    private async Task<Guid> AddPlantMonitorInsolation(Broker broker, Dashboard dashboard, Device device)
     {
         var moistureOperation = await CreateOperationWithSubscribtion(
             "Naświetlenie is 4",
@@ -631,8 +731,9 @@ public class UserSeedHostedService : BackgroundService, IDisposable
 
         await _deviceContext.Widgets.AddRangeAsync(widgets);
         await _deviceContext.SaveChangesAsync();
+        return moistureOperation.Id;
     }
-    private async Task AddPlantMonitorHumidity(Broker broker, Dashboard dashboard, Device device)
+    private async Task<Guid> AddPlantMonitorHumidity(Broker broker, Dashboard dashboard, Device device)
     {
         var moistureOperation = await CreateOperationWithSubscribtion("Nawodnienie",
             device,
@@ -671,8 +772,10 @@ public class UserSeedHostedService : BackgroundService, IDisposable
 
         await _deviceContext.Widgets.AddRangeAsync(widgets);
         await _deviceContext.SaveChangesAsync();
+
+        return moistureOperation.Id;
     }
-    private async Task AddPlantMonitorDHT(Broker broker, Dashboard dashboard, Device device)
+    private async Task<IDictionary<string, Guid>> AddPlantMonitorDHT(Broker broker, Dashboard dashboard, Device device)
     {
         var dhtAvabilityOperation = await CreateOperationWithSubscribtion("Dostępnośc czujnika DHT", device,
             broker,
@@ -803,23 +906,35 @@ public class UserSeedHostedService : BackgroundService, IDisposable
 
         await _deviceContext.Widgets.AddRangeAsync(widgets);
         await _deviceContext.SaveChangesAsync();
+
+        return new Dictionary<string, Guid>
+        {
+            { "dhtAvailability", dhtAvabilityOperation.Id }, { "dhtHumidity", dhtHumidityOperation.Id },
+            { "dhtTemperature", dhtTemperatureOperation.Id }, { "dhtTemperatureUnit", dhtTemperatureUnitOperation.Id }
+        };
+
     }
 
     #endregion
 
     #region Pico Controller
 
-    protected async Task CreatePicoController(Broker broker, Guid user, Guid home)
+    protected async Task<IDictionary<string, Guid>> CreatePicoController(Broker broker, Guid user, Guid home)
     {
         var device = await CreateDevice(user, home, "Pico Controller");
         var dashboard = await CreateDashboard(user, device);
 
-        await AddPicoControllerStateOperation(broker, device);
-        await AddPicoControllerBrightness(broker, dashboard);
-        await AddPicoControllerModes(broker, dashboard);
+        var stateOperation = await AddPicoControllerStateOperation(broker, device);
+        var picoBrightness = await AddPicoControllerBrightness(broker, dashboard);
+        var picoModes = await AddPicoControllerModes(broker, dashboard);
+
+        return new Dictionary<string, Guid>
+        {
+            { "state", stateOperation }, { "brightness", picoBrightness }, { "modes", picoModes }
+        };
     }
 
-    private async Task AddPicoControllerModes(Broker broker, Dashboard dashboard)
+    private async Task<Guid> AddPicoControllerModes(Broker broker, Dashboard dashboard)
     {
         var operation = await CreateOperationWithSubscribtion(
             "Tryby działania",
@@ -891,9 +1006,11 @@ public class UserSeedHostedService : BackgroundService, IDisposable
 
         await _deviceContext.Widgets.AddAsync(switchStateWidget);
         await _deviceContext.SaveChangesAsync();
+
+        return operation.Id;
     }
 
-    private async Task AddPicoControllerBrightness(Broker broker, Dashboard dashboard)
+    private async Task<Guid> AddPicoControllerBrightness(Broker broker, Dashboard dashboard)
     {
         var operation = await CreateOperationWithSubscribtion(
             "Jasność",
@@ -981,9 +1098,11 @@ public class UserSeedHostedService : BackgroundService, IDisposable
 
         await _deviceContext.Widgets.AddRangeAsync(widgets);
         await _deviceContext.SaveChangesAsync();
+
+        return operation.Id;
     }
 
-    private async Task AddPicoControllerStateOperation(Broker broker, Device device)
+    private async Task<Guid> AddPicoControllerStateOperation(Broker broker, Device device)
     {
         var operation = await CreateOperationWithSubscribtion(
                    "Włącznik",
@@ -999,7 +1118,134 @@ public class UserSeedHostedService : BackgroundService, IDisposable
 
         _deviceContext.Update(device);
         await _deviceContext.SaveChangesAsync();
+
+        return operation.Id;
     }
+
+    #endregion
+
+    #region Automations
+
+    protected async Task<Automation> CreateTurnOnLamp(Guid lampStateOperation, Guid brightnessOperation,
+        Guid lampModeOperation, Guid homeId)
+    {
+
+        var conditions = new List<AutomationCondition>
+        {
+            new()
+            {
+                OperationId = lampStateOperation,
+                ConditionType = ConditionType.Numeric,
+                ConditionConfiguration = JsonDocument.Parse("{\"minValue\":  1, \"maxValue\":  1}")
+            },
+            
+            new()
+            {
+                OperationId = brightnessOperation,
+                ConditionType = ConditionType.Numeric,
+                ConditionConfiguration = JsonDocument.Parse("{\"maxValue\":  60}")
+            }
+        };
+
+        var results = new List<AutomationResult>
+        {
+            new()
+            {
+                OperationId = lampStateOperation,
+                ValueToSend = "0"
+            },
+            
+            new()
+            {
+                OperationId = lampModeOperation,
+                ValueToSend = "1"
+            }
+        };
+
+        var automation = new Automation
+        {
+            HomesReferenceId = homeId,
+            View = new AutomationView
+            {
+                Name = "Make Light",
+                Description = "Automation to make light in the room",
+                Icon = "light-bulb"
+            },
+            ConditionsConnector = ConditionConnector.And,
+            IsEnabled = true,
+            Conditions = conditions,
+            Results = results
+        };
+
+        await CreateAutomation(automation);
+
+        return automation;
+    }
+    
+    protected async Task<Automation> CreateTurnOnLampOnMovement(Guid lampStateOperation, Guid movement,
+        Guid lampModeOperation, Guid brightnessOperation, Guid homeId)
+    {
+
+        var conditions = new List<AutomationCondition>
+        {
+            new()
+            {
+                OperationId = lampStateOperation,
+                ConditionType = ConditionType.Numeric,
+                ConditionConfiguration = JsonDocument.Parse("{\"minValue\":  1, \"maxValue\":  1}")
+            },
+            
+            new()
+            {
+                OperationId = movement,
+                ConditionType = ConditionType.Text,
+                ConditionConfiguration = JsonDocument.Parse("{\"requiredValue\":  \"detected\"}")
+            },
+            
+            new()
+            {
+                OperationId = brightnessOperation,
+                ConditionType = ConditionType.Numeric,
+                ConditionConfiguration = JsonDocument.Parse("{\"maxValue\":  10}")
+            }
+        };
+
+        var results = new List<AutomationResult>
+        {
+            new()
+            {
+                OperationId = lampStateOperation,
+                ValueToSend = "0"
+            },
+            
+            new()
+            {
+                OperationId = lampModeOperation,
+                ValueToSend = "3"
+            }
+        };
+
+        var automation = new Automation
+        {
+            HomesReferenceId = homeId,
+            View = new AutomationView
+            {
+                Name = "Make Light when guest came",
+                Description = "Automation to make light in the room",
+                Icon = "light-bulb2"
+            },
+            ConditionsConnector = ConditionConnector.Or,
+            IsEnabled = true,
+            Conditions = conditions,
+            Results = results
+        };
+
+        await CreateAutomation(automation);
+
+        return automation;
+    }
+    
+    
 
     #endregion
 
