@@ -1017,7 +1017,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
             dashboard.Device,
             broker,
            "controller",
-           "{\"jsonFieldName\": [\"brightness\"], \"isJson\": true}",
+           "{\"jsonFieldName\": [\"brightness\"], \"isJson\": true, \"numericTypeCheck\": true, \"minValue\": 0, \"maxValue\": 1}",
            OperationType.NumberValue);
 
         var widgets = new List<Widget>()

@@ -5,6 +5,7 @@ using Senswave.Devices.Domain.Widgets.Enums;
 using Senswave.Devices.Domain.Widgets.Services;
 using Senswave.Devices.Domain.Widgets.Types.Button;
 using Senswave.Devices.Domain.Widgets.Types.RadioButton;
+using Senswave.Devices.Domain.Widgets.Types.Slider;
 using Senswave.Devices.Domain.Widgets.Types.Switch;
 using System.Text.Json;
 
@@ -21,7 +22,8 @@ public class WidgetConfigurationValidator(ILogger<WidgetConfigurationValidator> 
     {
         WidgetType.Button => Validate<ButtonWidget>(configuration, operationType),
         WidgetType.RadioButton => Validate<RadioButtonWidget>(configuration, operationType),
-        WidgetType.Switch => Validate<SwitchWidget>(configuration, operationType),
+        WidgetType.Switch => Validate<SwitchWidget>(configuration, operationType), 
+        WidgetType.Slider => Validate<SliderWidget>(configuration, operationType),
         _ => Task.FromResult(Result<string>.Failure([InvalidType]) as Result<string>),
     };
 

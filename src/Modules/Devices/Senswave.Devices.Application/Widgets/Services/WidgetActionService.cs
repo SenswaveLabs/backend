@@ -8,12 +8,13 @@ using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Types;
 using Senswave.Devices.Domain.Widgets.Types.Switch;
 using Senswave.Devices.Domain.Widgets.Types.RadioButton;
+using Senswave.Devices.Domain.Widgets.Types.Slider;
 
 namespace Senswave.Devices.Application.Widgets.Services;
 
-public class WidgetValueAssembler(
+public class WidgetActionService(
     IWidgetQueryRepository repository,
-    ILogger<WidgetValueAssembler> logger) : IWidgetValueAssembler
+    ILogger<WidgetActionService> logger) : IWidgetActionService
 {
     private static readonly Error WidgetWasRemovedInProcessingTime = Error.NotFound("WidgetWasRemovedInProcessingTime");
     private static readonly Error InvalidWidgetType = Error.Failure("InvalidWidgetType");
@@ -42,6 +43,7 @@ public class WidgetValueAssembler(
                 WidgetType.Button => AssembleValue<ButtonWidget>(widget, value, currentValue),
                 WidgetType.RadioButton => AssembleValue<RadioButtonWidget>(widget, value, currentValue),
                 WidgetType.Switch => AssembleValue<SwitchWidget>(widget, value, currentValue),
+                WidgetType.Slider => AssembleValue<SliderWidget>(widget, value, currentValue),
                 _ => Result<string>.Failure([InvalidWidgetType]),
             };
         }

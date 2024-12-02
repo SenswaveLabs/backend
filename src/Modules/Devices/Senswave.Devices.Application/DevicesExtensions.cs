@@ -31,7 +31,7 @@ public static class DevicesExtensions
 
         services.AddScoped<IWidgetConfigurationValidator, WidgetConfigurationValidator>();
         services.AddScoped<IWidgetService, WidgetService>();
-        services.AddScoped<IWidgetValueAssembler, WidgetValueAssembler>();
+        services.AddScoped<IWidgetActionService, WidgetActionService>();
         services.AddScoped<IWidgetInterpreter, WidgetInterpreter>();
 
         services.AddScoped<ISharingService, SharingService>();

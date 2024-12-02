@@ -13,14 +13,14 @@ namespace Senswave.Devices.UnitTests.Widgets.Services;
 public class WidgetValueAssemblerTests
 {
     private readonly Mock<IWidgetQueryRepository> _mockRepository;
-    private readonly Mock<ILogger<WidgetValueAssembler>> _mockLogger;
-    private readonly WidgetValueAssembler _assembler;
+    private readonly Mock<ILogger<WidgetActionService>> _mockLogger;
+    private readonly WidgetActionService _assembler;
 
     public WidgetValueAssemblerTests()
     {
         _mockRepository = new Mock<IWidgetQueryRepository>();
-        _mockLogger = new Mock<ILogger<WidgetValueAssembler>>();
-        _assembler = new WidgetValueAssembler(_mockRepository.Object, _mockLogger.Object);
+        _mockLogger = new Mock<ILogger<WidgetActionService>>();
+        _assembler = new WidgetActionService(_mockRepository.Object, _mockLogger.Object);
     }
 
     [Fact]

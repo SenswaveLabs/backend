@@ -10,7 +10,7 @@ namespace Senswave.Devices.Application.Widgets.Services;
 
 public class WidgetService(
     IWidgetQueryRepository repository,
-    IWidgetValueAssembler assembler,
+    IWidgetActionService assembler,
     IOperationService operationService,
     IPublishMessageBus bus,
     ILogger<DeviceService> logger) : IWidgetService

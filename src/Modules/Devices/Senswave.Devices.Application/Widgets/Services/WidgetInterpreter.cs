@@ -9,6 +9,7 @@ using Senswave.Devices.Domain.Widgets.Services;
 using Senswave.Devices.Domain.Widgets.Types;
 using Senswave.Devices.Domain.Widgets.Types.Button;
 using Senswave.Devices.Domain.Widgets.Types.RadioButton;
+using Senswave.Devices.Domain.Widgets.Types.Slider;
 using Senswave.Devices.Domain.Widgets.Types.Switch;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -47,6 +48,7 @@ public class WidgetInterpreter(
         WidgetType.Button => Task.FromResult(Interpret<ButtonWidget>(widget)),
         WidgetType.RadioButton => Task.FromResult(Interpret<RadioButtonWidget>(widget)),
         WidgetType.Switch => Task.FromResult(Interpret<SwitchWidget>(widget)),
+        WidgetType.Slider => Task.FromResult(Interpret<SliderWidget>(widget)),
         _ => Task.FromResult(Result<DisplayWidgetModel>.Failure([InvalidType])),
     };
 
