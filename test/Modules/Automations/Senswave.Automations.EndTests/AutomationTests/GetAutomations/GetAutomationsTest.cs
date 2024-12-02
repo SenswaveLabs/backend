@@ -32,9 +32,9 @@ public class GetAutomationsTest(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         var response = await client.GetAsync($"{_baseAutomationsPath}/{guids["home"]}");
-        var idResponses = JsonSerializer.Deserialize<IList<IdResponse>>(await response.Content.ReadAsStringAsync());
+        var idResponses = JsonSerializer.Deserialize<GetAutomationsResponse>(await response.Content.ReadAsStringAsync());
         Assert.NotNull(idResponses);
-        var automationIds = idResponses.Select(x => x.Id);
+        var automationIds = idResponses.Items.Select(x => x.Id);
         
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -52,9 +52,9 @@ public class GetAutomationsTest(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         var response = await friend.GetAsync($"{_baseAutomationsPath}/{guids["home"]}");
-        var idResponses = JsonSerializer.Deserialize<IList<IdResponse>>(await response.Content.ReadAsStringAsync());
+        var idResponses = JsonSerializer.Deserialize<GetAutomationsResponse>(await response.Content.ReadAsStringAsync());
         Assert.NotNull(idResponses);
-        var automationIds = idResponses.Select(x => x.Id);
+        var automationIds = idResponses.Items.Select(x => x.Id);
         
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Senswave.Abstractions.Contexts;
 using Senswave.Automations.Api.Extensions;
+using Senswave.Automations.Api.Features.GetAutomations;
 using Senswave.Automations.Api.Features.PostAutomation;
 using Senswave.Automations.Application.Features.GetAutomations;
 using Senswave.Automations.Application.Features.GetAutomations.AutomationDto;
@@ -41,7 +42,7 @@ public class AutomationController(IMediator mediator, IRequestContext context)
     }
 
     [HttpGet("{homeId:guid}")]
-    [ProducesResponseType(typeof(IList<AutomationDto>), 200)]
+    [ProducesResponseType(typeof(GetAutomationsDto), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -58,7 +59,12 @@ public class AutomationController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        return Results.Ok(result.Data);
+        var response = new GetAutomationsDto
+        {
+            Items = result.Data
+        };
+        
+        return Results.Ok(response);
     }
     
 }
