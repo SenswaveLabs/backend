@@ -13,7 +13,7 @@ using Senswave.Devices.Domain.Widgets.ValueObjects;
 namespace Senswave.Devices.Application.Widgets.Features.PatchWidget;
 
 public class PatchWidgetHandler(
-    IWidgetQueryRepository queryRepository,
+    IWidgetCommandRepository repository,
     IDashboardsQueryRespository dashboardsQueryRespository,
     IOperationQueryRepository operationQueryRepository,
     IWidgetCommandRepository commandRepository,
@@ -24,7 +24,7 @@ public class PatchWidgetHandler(
     public async Task<Result> Handle(PatchWidgetCommand request, CancellationToken cancellationToken)
     {
         // Check if the widget exists
-        var widget = await queryRepository.GetWidgetTracked(request.WidgetId, cancellationToken);
+        var widget = await repository.GetWidget(request.WidgetId, cancellationToken);
 
         if (widget == null || !await sharingService.CheckPrivilege(widget.Dashboard.DeviceId,
                 request.OwnerId, widget.Dashboard.OwnerId, DeviceSharingType.Manage, cancellationToken))

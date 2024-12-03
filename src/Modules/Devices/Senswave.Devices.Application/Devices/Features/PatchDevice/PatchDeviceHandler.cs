@@ -64,9 +64,8 @@ public class PatchDeviceHandler(IRequestClient<HomeAccessRequest> homeAccessClie
         {
             var validationResult = await deviceTileValidator.Validate(request.Type, request.Configuration);
 
-            //TODO: Error hadnling after reming IReuslt and Error
             if (validationResult.IsFailure)
-                return Result.Failure([]);
+                return Result.Failure(validationResult.Errors);
 
             if (request.Type == DeviceTileType.None)
             {

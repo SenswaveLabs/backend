@@ -18,8 +18,6 @@ public class GetCurrentHomeQueryHandler(
 
         var currentHome = GetCurrentHome(homes, request.UserId, request.Longitude, request.Latitude);
 
-        // TODO: Send event user in home / in location
-
         return Result<Home>.Success(currentHome);
     }
 

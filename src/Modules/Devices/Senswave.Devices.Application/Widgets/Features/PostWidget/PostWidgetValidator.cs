@@ -29,8 +29,6 @@ public class PostWidgetValidator : AbstractValidator<PostWidgetCommand>
         RuleFor(x => x.Position)
             .NotEmpty();
 
-        //TODO: Rethink boundaries system -> must be based on the dashboard columns -> separate Service for validating placing
-        //TODO: 298
         RuleFor(x => x.Position.X)
             .InclusiveBetween(0, 5); // System supports columns [0,1,2,3,4,5] 
 

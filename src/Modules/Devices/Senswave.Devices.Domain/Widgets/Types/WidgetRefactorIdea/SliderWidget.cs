@@ -44,7 +44,6 @@
 //        if (widget.Operation is null)
 //            throw new ArgumentNullException(nameof(widget.Operation));
 
-// TODO: it should verify if the operation is correct for this type of widget
 
 //        return new SliderWidget(widget, repository);
 //    }

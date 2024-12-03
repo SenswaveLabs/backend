@@ -64,7 +64,6 @@ public sealed class DisplayDevicesHandler(
         return Result<List<DisplayDeviceModel>>.Success(interpreted);
     }
 
-    //TODO: Common Component for Home Access
     private async Task<bool> UserHasAccess(Guid userId, Guid homeId, CancellationToken cancellationToken)
     {
         var privilegeMessage = await homeAccessClient.GetResponse<HomeAccessResponse>(

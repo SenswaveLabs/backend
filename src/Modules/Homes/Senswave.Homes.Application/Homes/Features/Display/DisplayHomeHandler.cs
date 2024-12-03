@@ -12,8 +12,6 @@ public sealed class DisplayHomeHandler(
 {
     public async Task<Result<DisplayHome>> Handle(DisplayHomeQuery request, CancellationToken cancellationToken)
     {
-        //TODO: Add weather for home
-
         var home = await repository.GetHome(request.UserId, request.HomeId, cancellationToken);
 
         if (home is null)

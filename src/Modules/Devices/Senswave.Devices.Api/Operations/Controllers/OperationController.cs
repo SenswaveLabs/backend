@@ -7,7 +7,6 @@ using Senswave.Shared.Extensions;
 using Senswave.Devices.Api.Operations.Features.GetOperation;
 using Senswave.Devices.Api.Operations.Features.GetOperations;
 using Senswave.Devices.Api.Operations.Features.PostOperation;
-using Senswave.Devices.Api.Operations.Features.PatchOperation;
 
 namespace Senswave.Devices.Api.Operations.Controllers;
 
@@ -90,23 +89,6 @@ public class OperationController(IMediator mediator, IRequestContext context)
         };
 
         return Results.Created($"/{result.Data}", response);
-    }
-
-    [HttpPatch("{operationId:guid}")]
-    [ProducesResponseType(204)]
-    [ProducesResponseType(401)]
-    [ProducesResponseType(typeof(ProblemDetails), 404)]
-    [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> PatchOperation([FromRoute] Guid operationId, [FromBody] PatchOperationDto request)
-    {
-        var command = request.ToCommand(operationId, context.SessionUserId);
-
-        var result = await mediator.Send(command);
-
-        if (result.IsFailure)
-            return result.ToResultsDetails();
-
-        return Results.NoContent();
     }
 
     [HttpDelete("{operationId:guid}")]

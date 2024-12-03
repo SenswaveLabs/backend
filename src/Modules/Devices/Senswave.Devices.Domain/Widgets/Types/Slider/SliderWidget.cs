@@ -10,9 +10,6 @@ namespace Senswave.Devices.Domain.Widgets.Types.Slider;
 
 public class SliderWidget : BaseWidget
 {
-    public bool IsOperationTypeSupported(OperationType operationType)
-        => AllowedOperationTypes().Contains(operationType);
-
     protected override List<OperationType> AllowedOperationTypes() => [
         OperationType.IntegerValue,
         OperationType.NumberValue
@@ -33,7 +30,7 @@ public class SliderWidget : BaseWidget
         {
             var internalConfig = JsonSerializer.Deserialize<NumberOperation>(operation.OperationConfiguration);
 
-            var internalCurrent = internalConfig.Minimal ?? 0;
+            var internalCurrent = internalConfig?.Minimal ?? 0;
 
             if (lastValue?.Value is not null)
             {
@@ -46,8 +43,8 @@ public class SliderWidget : BaseWidget
             return new()
             {
                 ["current"] = internalCurrent,
-                ["min"] = internalConfig.Minimal,
-                ["max"] = internalConfig.Maximal
+                ["min"] = internalConfig?.Minimal,
+                ["max"] = internalConfig?.Maximal
             };
         }
 

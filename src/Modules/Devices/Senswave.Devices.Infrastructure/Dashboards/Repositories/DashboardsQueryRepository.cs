@@ -6,15 +6,14 @@ namespace Senswave.Devices.Infrastructure.Dashboards.Repositories;
 
 internal class DashboardsQueryRepository(DevicesContext context) : IDashboardsQueryRespository
 {
-    public Task<List<Dashboard>> GetDashboards(Guid deviceId, CancellationToken cancellation)
-        => context.Dashboards
+    public Task<List<Dashboard>> GetDashboards(Guid deviceId, CancellationToken cancellation) => context.Dashboards
         .Where(x => x.Device.Id == deviceId)
         .AsNoTracking()
         .ToListAsync(cancellation);
 
-    public Task<Dashboard?> GetFullDashboard(Guid dashboardId, CancellationToken cancellation)
-        => context.Dashboards
+    public Task<Dashboard?> GetFullDashboard(Guid dashboardId, CancellationToken cancellation)  => context.Dashboards
         .Where(x => x.Id == dashboardId)
+        .Include(x => x.Device)
         .Include(x => x.Widgets)
         .ThenInclude(x => x.Operation)
         .ThenInclude(x => x.OperationValues)
@@ -29,18 +28,17 @@ internal class DashboardsQueryRepository(DevicesContext context) : IDashboardsQu
         return dashboard != null;
     }
 
-    public Task<Dashboard?> GetDashboardWithWidgets(Guid dashboardId, CancellationToken cancellationToken)
-    {
-        return context.Dashboards
+    public Task<Dashboard?> GetDashboardWithWidgets(Guid dashboardId, CancellationToken cancellationToken) => context.Dashboards
             .Include(x => x.Widgets)
             .Include(x => x.Device)
             .FirstOrDefaultAsync(x => x.Id == dashboardId, cancellationToken);
-    }
 
-    public Task<Dashboard?> GetDashboardWithWidgetsTracked(Guid dashboardId, CancellationToken cancellationToken)
-        => context.Dashboards
+    public Task<Dashboard?> GetDashboardWithWidgetsTracked(Guid dashboardId, CancellationToken cancellationToken) => context.Dashboards
             .Include(x => x.Widgets)
             .Include(x => x.Device)
             .FirstOrDefaultAsync(x => x.Id == dashboardId, cancellationToken);
-    
+
+    public Task<bool> UserHasAccessToDashboard(Guid userId, Guid dashboardId, CancellationToken cancellationToken) => context.Dashboards
+        .Where(x => x.Device.OwnerId == userId)
+        .AnyAsync(x => x.Id == dashboardId, cancellationToken);
 }

@@ -39,7 +39,6 @@ public class ClientFactory(
 
         var mqttOptionsBuilder = new MqttClientOptionsBuilder();
 
-        //TODO: Websockets support
         mqttOptionsBuilder.WithCleanSession(true)
             .WithClientId(data.ClientName)
             .WithTcpServer(data.Server, data.Port)

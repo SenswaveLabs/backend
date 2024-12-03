@@ -12,7 +12,6 @@ using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 
 namespace Senswave.DataSources.BrokerConnection.Clients;
 
-// TODO: Bus logs return type
 public abstract class BaseClient : IClient
 {
     protected static CancellationToken DefaultCanncellation => new CancellationTokenSource(TimeSpan.FromSeconds(5)).Token;

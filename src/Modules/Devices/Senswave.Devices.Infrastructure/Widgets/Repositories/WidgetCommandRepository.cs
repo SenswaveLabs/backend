@@ -7,6 +7,12 @@ namespace Senswave.Devices.Infrastructure.Widgets.Repositories;
 
 public class WidgetCommandRepository(DevicesContext context) : IWidgetCommandRepository
 {
+    public Task<Widget?> GetWidget(Guid widgetId, CancellationToken cancellationToken) => context.Widgets
+        .Where(x => x.Id == widgetId)
+        .Include(x => x.Dashboard)
+        .Include(x => x.Operation)
+        .FirstOrDefaultAsync(cancellationToken);
+
     public async Task<Widget?> GetWidget(Guid userId, Guid widgetId, CancellationToken cancellationToken)
     {
         var widget = await context.Widgets

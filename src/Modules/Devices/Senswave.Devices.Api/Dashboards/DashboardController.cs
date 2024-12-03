@@ -117,7 +117,7 @@ public class DashboardController(IMediator mediator, IRequestContext context)
     {
         var command = new DeleteDashboardCommand
         {
-            OwnerId = context.SessionUserId,
+            UserId = context.SessionUserId,
             DashboardId = dashboardId
         };
 

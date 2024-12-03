@@ -27,7 +27,6 @@ public class GetHomesQueryHandler(
         if (homes.Count == 0 && sharedHomes.Count == 0)
             return Result<IEnumerable<Home>>.Failure([GetHomesErrors.HomesNotFound]);
 
-        // TODO: Can add some parameter that will tell on the frontend type of the privilige that user has to give hom
         var allHomesToReturn = homes
             .Concat(sharedHomes)
             .DistinctBy(x => x.Id)

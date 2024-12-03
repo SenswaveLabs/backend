@@ -15,7 +15,7 @@ public class UsersEmailsConsumer(IQueryUserRepository queryUserRepository) : ICo
 
         foreach (var user in users)
         {
-            idToEmail.Add(user.Id, user.Email);
+            idToEmail.Add(user.Id, user.Email ?? string.Empty);
         }
             
         await context.RespondAsync<EmailResponse>(new EmailResponse { UserEmails = idToEmail });

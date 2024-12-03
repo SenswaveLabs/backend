@@ -25,7 +25,7 @@ public class DisplayHomeMqttTest(MqttTestEnvironment factory) : MqttFeatureTest(
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("Working", parsingResult["dataSource"]["state"].ToString());
+        Assert.Equal("Working", parsingResult["dataSource"]!["state"]!.ToString());
 
         // Cleanup
         await StopBrokerClientInternal(broker);

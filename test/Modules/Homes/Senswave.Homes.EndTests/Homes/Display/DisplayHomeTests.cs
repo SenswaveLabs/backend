@@ -43,7 +43,7 @@ public class DisplayHomeTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("NotStarted", parsingResult["dataSource"]["state"].ToString());
+        Assert.Equal("NotStarted", parsingResult["dataSource"]!["state"]!.ToString());
     }
 
     [Fact]
@@ -82,6 +82,6 @@ public class DisplayHomeTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("NotStarted", parsingResult["dataSource"]["state"].ToString());
+        Assert.Equal("NotStarted", parsingResult["dataSource"]!["state"]!.ToString());
     }
 }

@@ -66,13 +66,6 @@ internal class WidgetQueryRepository(DevicesContext context) : IWidgetQueryRepos
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 
-    //TODO: Transfer to command repository
-    public Task<Widget?> GetWidgetTracked(Guid widgetId, CancellationToken cancellationToken) => context.Widgets
-        .Where(x => x.Id == widgetId)
-        .Include(x => x.Dashboard)
-        .Include(x => x.Operation)
-        .FirstOrDefaultAsync(cancellationToken);
-
     public Task<bool> ExistsWidgetWithOperation(Guid userId, Guid operationId, CancellationToken cancellationToken) => context.Widgets
         .AnyAsync(w => w.Operation.Id == operationId && w.Operation.Device.OwnerId == userId, cancellationToken);
 

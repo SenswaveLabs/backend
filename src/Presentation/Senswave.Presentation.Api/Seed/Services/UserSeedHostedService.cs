@@ -442,18 +442,14 @@ public class UserSeedHostedService : BackgroundService, IDisposable
 
     protected async Task<IDictionary<string,Guid>> CreatePicoLamp(Broker broker, Guid user, Guid home, Guid roomId)
     {
-        //TODO: Switch configuration does not reuire anything it just sends on /off information
-        //TODO: boolean operation understands ints as well ??
-
         var device = await CreateDevice(user, home, "Pico Lamp", roomId);
         var dashboard = await CreateDashboard(user, device);
-        var stateOperation = await CreateOperationWithSubscribtion("Stan Lampki", device,
+        var operation = await CreateOperationWithSubscribtion("Stan Lampki", device,
             broker,
             "state",
             "{\"jsonFieldName\": [\"state\"], \"isJson\": true, \"numericTypeCheck\": true, \"minValue\": 0, \"maxValue\": 1}",
             OperationType.IntegerValue);
 
-        //device.StateOperation = stateOperation;
         _deviceContext.Devices.Update(device);
         await _deviceContext.SaveChangesAsync();
 
@@ -474,9 +470,9 @@ public class UserSeedHostedService : BackgroundService, IDisposable
                 Icon = "american-football-outline",
                 Name = "Status",
             },
-            Operation = stateOperation,
+            Operation = operation,
             WidgetEnabled = true,
-            WidgetConfiguration = "{\"onValue\": \"1\", \"offValue\": \"0\"}",
+            WidgetConfiguration = "{}",
 
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
@@ -492,7 +488,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
 
         return new Dictionary<string, Guid>
         {
-            { "state", stateOperation.Id }, { "mode", modeOperation }, { "brightness", brightness }
+            { "state", operation.Id }, { "mode", modeOperation }, { "brightness", brightness }
         };
     }
     private async Task<Guid> AddPicoLampModes(Broker broker, Dashboard dashboard)

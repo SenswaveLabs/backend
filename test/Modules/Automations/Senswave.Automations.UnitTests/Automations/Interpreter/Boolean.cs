@@ -9,7 +9,7 @@ public class Boolean
 {
 
     [Fact]
-    public async Task OperationShouldBeOn()
+    public void OperationShouldBeOn()
     {
         // Arrange    
         BaseCondition condition = new BooleanCondition
@@ -33,7 +33,7 @@ public class Boolean
     }
     
     [Fact]
-    public async Task OperationShouldBeOff()
+    public void OperationShouldBeOff()
     {
         // Arrange    
         BaseCondition condition = new BooleanCondition

@@ -63,7 +63,7 @@ public class WidgetUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
             widgets = data["items"]!
                 .AsArray()
                 .ToList()
-                .Select(x => x.ToString())
+                .Select(x => x!.ToString())
                 .ToList();
         });
 

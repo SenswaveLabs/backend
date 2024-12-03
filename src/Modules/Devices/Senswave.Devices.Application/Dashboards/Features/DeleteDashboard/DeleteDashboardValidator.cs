@@ -6,7 +6,7 @@ public class DeleteDashboardValidator: AbstractValidator<DeleteDashboardCommand>
 {
     public DeleteDashboardValidator()
     {
-        RuleFor(x => x.OwnerId)
+        RuleFor(x => x.UserId)
             .NotEmpty();
         RuleFor(x => x.DashboardId)
             .NotEmpty();

@@ -68,7 +68,7 @@ public class ClientService(ILogger<ClientService> logger,
 
     public Result<Guid> StopClient(Guid brokerId)
     {
-        //TODO: Possible problematic situation with Client cleanup
+        //Possible problematic situation with Client cleanup
         // - client disconnected
         // - user clicks restart (start)
         // - in mentime client is being removed by clenaup

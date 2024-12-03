@@ -11,7 +11,7 @@ public class DeviceSharingInvitation : AuditableEntity
     public Guid FriendId { get; set; }
 
     [Required]
-    public string Password { get; set; } // TODO: Make this encrypted
+    public string Password { get; set; }
 
     public DeviceSharingType Type { get; set; }
 }

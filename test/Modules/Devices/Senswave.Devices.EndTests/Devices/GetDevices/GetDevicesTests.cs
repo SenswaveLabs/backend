@@ -2,10 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Extensions;
-using Senswave.Devices.Domain.Devices.Types.Switch;
 using Senswave.Devices.Domain.Operations.ValueObjects;
-using Senswave.Devices.EndTests.DevicesTests.GetDevice;
-using Senswave.Devices.EndTests.DevicesTests.Shared;
 using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 

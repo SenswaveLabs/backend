@@ -10,4 +10,5 @@ public interface IDashboardsQueryRespository
     Task<Dashboard?> GetDashboardWithWidgets(Guid dashboardId, CancellationToken cancellationToken);
     
     Task<Dashboard?> GetDashboardWithWidgetsTracked(Guid dashboardId, CancellationToken cancellationToken);
+    Task<bool> UserHasAccessToDashboard(Guid userId, Guid dashboardId, CancellationToken cancellationToken);
 }

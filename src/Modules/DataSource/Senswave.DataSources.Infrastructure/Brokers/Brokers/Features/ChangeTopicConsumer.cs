@@ -6,7 +6,6 @@ using Senswave.Integration.Shared;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Brokers.Features;
 
-//TODO: Fix
 public class ChangeTopicConsumer(ISubscribtionRepository repository) : IConsumer<ChangeTopicRequest>
 {
     public async Task Consume(ConsumeContext<ChangeTopicRequest> context)

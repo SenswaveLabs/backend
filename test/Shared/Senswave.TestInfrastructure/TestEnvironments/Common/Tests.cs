@@ -2,7 +2,6 @@
 using System.Net.Http.Json;
 using System.Net;
 using System.Text.Json;
-using Senswave.Automations.Application.Features.PostAutomation;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestSetup.Models;
 

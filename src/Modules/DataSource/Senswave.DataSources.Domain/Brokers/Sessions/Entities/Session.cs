@@ -9,6 +9,5 @@ public class Session : AuditableEntity
 
     public IList<Log> Logs { get; set; } = [];
 
-    // TODO: Think this is obsolete ? 
     public bool Finished { get; set; }
 }

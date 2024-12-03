@@ -158,7 +158,6 @@ public class ClientServiceTests : IClassFixture<MosquittoContainerFixture>
 
     #region Restart
 
-    //TODO: Very unstable test
     //[Theory]
     //[MemberData(nameof(BrokerData))]
     //public async Task ClientIsRestartedWithoutPassword(BrokerProtocolVersion brokerProtocolVersion)

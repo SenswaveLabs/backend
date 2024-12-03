@@ -8,7 +8,7 @@ namespace Senswave.Automations.UnitTests.Automations.Interpreter;
 public class Text
 {
     [Fact]
-    public async Task ShouldMatchWithExpectedValue()
+    public void ShouldMatchWithExpectedValue()
     {
         // Arrange
         var testValue = "Test-value";

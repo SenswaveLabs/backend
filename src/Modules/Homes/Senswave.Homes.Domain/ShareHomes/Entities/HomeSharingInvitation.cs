@@ -13,7 +13,7 @@ public class HomeSharingInvitation : AuditableEntity
     public Guid FriendId { get; set; }
 
     [Required]
-    public string Password { get; set; } // TODO: Make this encrypted
+    public string Password { get; set; }
 
     public HomeSharingType Type { get; set; }
 

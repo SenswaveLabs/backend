@@ -62,8 +62,7 @@ public class PostWidgetHandler(
 
         if (!configurationValidation.IsSuccess)
         {
-            //TODO: Remove iresult
-            return Result<Widget>.Failure([configurationValidation.Errors.First() as Error]);
+            return Result<Widget>.Failure(configurationValidation.Errors);
         }
 
         var widget = new Widget

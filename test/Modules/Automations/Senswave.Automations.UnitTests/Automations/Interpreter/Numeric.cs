@@ -8,7 +8,7 @@ namespace Senswave.Automations.UnitTests.Automations.Interpreter;
 public class Numeric
 {
     [Fact]
-    public async Task ShouldBeInDefinedRange()
+    public void ShouldBeInDefinedRange()
     {
         // Arrange
         BaseCondition condition = new NumericCondition

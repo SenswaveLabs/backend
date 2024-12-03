@@ -67,7 +67,7 @@ public class LiveUpdatesHub(
             if (homeResponse.Message.IsFailure)
             {
                 logger.LogWarning("[User: {userId}][Home: {homeId}] User has no access to home.",
-                    requestContext.UserId,
+                    requestContext.SessionUserId,
                     homeId);
 
                 await Clients.Caller.FailedToInitialize("No access to home.");
@@ -85,7 +85,7 @@ public class LiveUpdatesHub(
             if (devicesResponse.Message.IsSuccess)
             {
                 logger.LogInformation("[User: {userId}][Home: {homeId}] Adding user to devices groups.",
-                    requestContext.UserId,
+                    requestContext.SessionUserId,
                     homeId);
 
                 foreach (var device in devicesResponse.Message.Devices)
@@ -98,7 +98,7 @@ public class LiveUpdatesHub(
             if (homeResponse.Message.DataSourceId.HasValue)
             {
                 logger.LogInformation("[User: {userId}][Home: {homeId}] Adding user to data sources groups.",
-                    requestContext.UserId,
+                    requestContext.SessionUserId,
                     homeId);
 
                 var dataSourceGroupName = homeResponse.Message.DataSourceId.Value.ToDataSourcesGroupName();
@@ -108,13 +108,13 @@ public class LiveUpdatesHub(
             await Clients.Caller.Initialized();
 
             logger.LogInformation("[User: {userId}][Home: {homeId}] Initialized live update.",
-                requestContext.UserId,
+                requestContext.SessionUserId,
                 homeId);
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "[User: {userId}][Home: {homeId}] Failed to initialize live update.",
-                requestContext.UserId,
+                requestContext.SessionUserId,
                 homeId);
         }
     }

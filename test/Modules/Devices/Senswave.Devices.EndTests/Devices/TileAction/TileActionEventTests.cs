@@ -46,7 +46,7 @@ public class TileActionEventTests(MqttTestEnvironment factory) : MqttFeatureTest
         Assert.Equal(HttpStatusCode.OK, response.StatusCode); 
         Assert.True(testHarrness.Consumed.Select<PublishMessageToDeviceRequest>().Any());
         Assert.True(testHarrness.Consumed.Select<PublishMessageRequest>().Any());
-        //TODO: Investigate
+
         //Assert.True(testHarrness.IsMessageInSystem<DeviceTileActionEvent>(), "Tile action event was not published.");
         //Assert.True(testHarrness.IsMessageInSystem<MessageOperationProcessedEvent>(), "Operation processed event was not published.");
 

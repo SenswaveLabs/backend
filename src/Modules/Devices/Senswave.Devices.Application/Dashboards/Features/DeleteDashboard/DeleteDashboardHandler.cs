@@ -4,21 +4,17 @@ using Result = Senswave.Abstractions.Resulting.Result;
 
 namespace Senswave.Devices.Application.Dashboards.Features.DeleteDashboard;
 
-public class DeleteDashboardHandler(IDashboardsQueryRespository queryRespository,
-                                    IDashboardCommandRepository commandRepository)
-                                    : ICommandHandler<DeleteDashboardCommand>
+public class DeleteDashboardHandler(
+    IDashboardsQueryRespository queryRespository,
+    IDashboardCommandRepository commandRepository) : ICommandHandler<DeleteDashboardCommand>
 {
     public async Task<Result> Handle(DeleteDashboardCommand request, CancellationToken cancellationToken)
     {
-        // Can not delete dashboard if it is not exist
-        var dashboard = await queryRespository.GetFullDashboard(request.DashboardId, cancellationToken);
+        var hasAccess = await queryRespository.UserHasAccessToDashboard(request.UserId, request.DashboardId, cancellationToken);
 
-        if (dashboard == null || dashboard.OwnerId != request.OwnerId)
+        if (!hasAccess)
             return Result.Failure([DeleteDashboardErrors.DashboardNotFound]);
         
-        // Delete dashboard and ALL his widget
-        await commandRepository.DeleteDashboardWithWidgets(dashboard, cancellationToken);
-
-        return Result.Success();
+        return await commandRepository.DeleteDashboardWithWidgets(request.DashboardId, cancellationToken);
     }
 }
