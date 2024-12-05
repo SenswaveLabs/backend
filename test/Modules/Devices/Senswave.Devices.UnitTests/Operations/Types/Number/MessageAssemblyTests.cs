@@ -1,6 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
-using Moq;
-using Senswave.Devices.Application.Operations.Services;
+﻿using Senswave.Devices.Application.Operations.Services;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.UnitTests.Extensions;
@@ -20,7 +18,6 @@ public class MessageAssemblyTests
             Id = Guid.NewGuid(),
             OperationConfiguration = "{\"jsonFieldName\": [\"value\", \"value2\"], \"isJson\": true, \"numericTypeCheck\": true , \"minValue\": -1.0, \"maxValue\": 100.0}",
             OperationType = OperationType.NumberValue,
-            IsJsonMatch = true,
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
         };
@@ -60,7 +57,6 @@ public class MessageAssemblyTests
             Id = Guid.NewGuid(),
             OperationConfiguration = "{\"numericType\": true, \"isJson\": false, \"numericTypeCheck\": true , \"minValue\": 0.0, \"maxValue\": 100.0}",
             OperationType = OperationType.NumberValue,
-            IsJsonMatch = false,
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
         };

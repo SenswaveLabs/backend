@@ -29,6 +29,8 @@ internal sealed class DisplayDeviceHandler(
             return Result<DisplayDeviceModel>.Failure(DisplayDeviceErrors.NotFound);
         }
 
-        return await interpreter.Interpret(device);
+        var interpreted = await interpreter.Interpret(device);
+
+        return Result<DisplayDeviceModel>.Success(interpreted);
     }
 }

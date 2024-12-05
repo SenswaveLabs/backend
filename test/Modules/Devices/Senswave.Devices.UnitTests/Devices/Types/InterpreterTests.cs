@@ -2,7 +2,6 @@
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Repositories;
-using Senswave.Devices.Domain.Devices.Services;
 
 namespace Senswave.Devices.UnitTests.Devices.Types;
 
@@ -10,7 +9,7 @@ namespace Senswave.Devices.UnitTests.Devices.Types;
 public class InterpreterTests
 {
     private readonly Mock<ILogger<DeviceTileInterpreter>> _mockLogger;
-    private readonly IDeviceTileInterpreter _interpreter;
+    private readonly DeviceTileInterpreter _interpreter;
     private readonly Mock<IDeviceQueryRepository> _repositoryMock;
 
     public InterpreterTests()
@@ -21,7 +20,7 @@ public class InterpreterTests
     }
 
     [Fact]
-    public async Task ShouldReturnFailureForUnsupportedTileType()
+    public async Task ReturnsInvalidTypeWhenFailedToInterprete()
     {
         // Arrange
         var deviceId = Guid.NewGuid();
@@ -44,6 +43,6 @@ public class InterpreterTests
         var result = await _interpreter.Interpret(device);
 
         // Assert
-        Assert.False(result.IsSuccess);
+        Assert.Equal(DeviceTileType.Invalid, result.Type);
     }
 }

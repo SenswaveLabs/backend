@@ -5,7 +5,6 @@ using Senswave.Devices.Domain.Operations.ValueObjects;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Enums;
 using Senswave.Devices.Domain.Widgets.Repositories;
-using Senswave.Devices.Domain.Widgets.Services;
 using Senswave.Devices.Domain.Widgets.Types.Button;
 
 namespace Senswave.Devices.UnitTests.Widgets.Types.Button;
@@ -15,10 +14,7 @@ public class ButtonWidgetInterpreterTests
 {
     private readonly Mock<ILogger<WidgetInterpreter>> _logger = new();
     private readonly Mock<IWidgetQueryRepository> _repository = new();
-
-#pragma warning disable CA1859 // Używaj konkretnych typów, aby zwiększyć wydajność – gdy jest to możliwe
-    private readonly IWidgetInterpreter _widgetInterpreter;
-#pragma warning restore CA1859 // Używaj konkretnych typów, aby zwiększyć wydajność – gdy jest to możliwe
+    private readonly WidgetInterpreter _widgetInterpreter;
 
     public ButtonWidgetInterpreterTests()
     {
@@ -35,7 +31,7 @@ public class ButtonWidgetInterpreterTests
         var result = await _widgetInterpreter.Interpret(widget);
 
         // Assert
-        Assert.True(result.IsSuccess);
+        Assert.Equal(WidgetType.Button, result.Type);
     }
 
     private static Widget GetNumericButton()

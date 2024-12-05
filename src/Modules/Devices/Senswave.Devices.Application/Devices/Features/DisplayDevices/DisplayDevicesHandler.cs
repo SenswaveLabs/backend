@@ -53,18 +53,7 @@ public sealed class DisplayDevicesHandler(
         foreach (var device in devices)
         {
             var result = await interpreter.Interpret(device);
-
-            if (result.IsSuccess)
-            {
-                interpreted.Add(result.Data);
-            }
-            else
-            {
-                logger.LogCritical("[User: {UserId}][Home: {homeId}][Device: {DeviceId}] Device interpretation failed.",
-                    request.UserId,
-                    request.HomeReferenceId,
-                    device.Id);
-            }
+            interpreted.Add(result);
         }
 
         return Result<List<DisplayDeviceModel>>.Success(interpreted);

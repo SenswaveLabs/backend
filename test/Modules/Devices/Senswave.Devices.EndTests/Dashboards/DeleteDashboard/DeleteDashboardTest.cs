@@ -81,6 +81,48 @@ public class DeleteDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var getDashboardResponse = await client.GetAsync($"{_baseDashboardsPath}/{guids["dashboard"]}");
 
         // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, getDashboardResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, getWidgetResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, getOperationResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task FriendCanRemoveDashboard()
+    {
+        // Arrange
+        var client = CreateClient();
+        await AuthorizeClientAsUser(client);
+        var guids = await Arrange();
+        await PrepareHomeSharing(guids["home"]);
+
+        // Act
+        var response = await client.DeleteAsync($"{_baseDashboardsPath}/{guids["dashboard"]}");
+        var getDashboardResponse = await client.GetAsync($"{_baseDashboardsPath}/{guids["dashboard"]}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, getDashboardResponse.StatusCode);
+    }
+
+    [Theory]
+    [MemberData(nameof(NotManageDevicePrivileges))]
+    public async Task FriendCanNotRemoveDashbaords(string privilege)
+    {
+        // Arrange
+        var client = CreateClient();
+        await AuthorizeClientAsUser(client);
+        var guids = await Arrange();
+        await PrepareHomeSharing(guids["home"], _displayPrivilege);
+        await PrepareDeviceSharing(privilege, guids["device"]);
+
+        // Act
+        var response = await client.DeleteAsync($"{_baseDashboardsPath}/{Guid.NewGuid()}");
+        var getWidgetResponse = await client.GetAsync($"{_baseWidgetsPath}/{guids["widget"]}");
+        var getOperationResponse = await client.GetAsync($"{_baseOperationsPath}/{guids["operation"]}");
+        var getDashboardResponse = await client.GetAsync($"{_baseDashboardsPath}/{guids["dashboard"]}");
+
+        // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, getDashboardResponse.StatusCode);
         Assert.Equal(HttpStatusCode.OK, getWidgetResponse.StatusCode);
@@ -99,7 +141,7 @@ public class DeleteDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
 
         return new Dictionary<string, Guid>
         {
-            {"dashboard", dashboard}, {"operation", operation}, {"widget", widget}
+            {"dashboard", dashboard}, {"operation", operation}, {"widget", widget}, {"device", device}, {"home", home}
         };
     }
 }

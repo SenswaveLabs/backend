@@ -26,27 +26,29 @@ public sealed class DeviceTileInterpreter(
         if (device is null)
             return Result<DisplayDeviceModel>.Failure(FailedToFindDevice);
 
-        return await Interpret(device);
+        var interpreted = await Interpret(device);
+
+        return Result<DisplayDeviceModel>.Success(interpreted);
     }
 
-    public Task<Result<DisplayDeviceModel>> Interpret(Device device)
+    public Task<DisplayDeviceModel> Interpret(Device device)
     {
+        var model = new DisplayDeviceModel
+        {
+            Id = device.Id,
+            RoomId = device.RoomReferenceId,
+            Name = device.Name,
+            Icon = device.Icon,
+            Type = device.Tile.Type,
+            Display = [],
+            CreatedAtUtc = device.CreatedAtUtc,
+            UpdatedAtUtc = device.UpdatedAtUtc
+        };
+
         try
         {
-            var model = new DisplayDeviceModel
-            {
-                Id = device.Id,
-                RoomId = device.RoomReferenceId,
-                Name = device.Name,
-                Icon = device.Icon,
-                Type = device.Tile.Type,
-                Display = [],
-                CreatedAtUtc = device.CreatedAtUtc,
-                UpdatedAtUtc = device.UpdatedAtUtc
-            };
-
             if (device.Tile.Type == DeviceTileType.None)
-                return Task.FromResult(Result<DisplayDeviceModel>.Success(model));
+                return Task.FromResult(model);
 
             if (device.Tile.Type == DeviceTileType.Switch)
             {
@@ -62,14 +64,17 @@ public sealed class DeviceTileInterpreter(
                     ["current"] = state
                 };
 
-                return Task.FromResult(Result<DisplayDeviceModel>.Success(model));
+                return Task.FromResult(model);
             }
+
+            model.Type = DeviceTileType.Invalid;
+            return Task.FromResult(model);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Error while assembling device tile data.");
+            logger.LogCritical(ex, "[Device: {deviceId}]Error while assembling device tile data.", device.Id); 
+            model.Type = DeviceTileType.Invalid;
+            return Task.FromResult(model);
         }
-
-        return Task.FromResult(Result<DisplayDeviceModel>.Failure([UnsupportedDeviceTileType]));
     }
 }

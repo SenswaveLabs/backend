@@ -1,6 +1,4 @@
 ﻿using Microsoft.Extensions.Logging;
-using Senswave.Devices.Application.Devices.Features.GetDevice;
-using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;

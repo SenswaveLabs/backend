@@ -18,7 +18,6 @@ public class Operation : AuditableEntity
     [MaxLength(EntitiesConst.Names.MaxLength)]
     public string Name { get; set; } = string.Empty;
 
-    public bool IsJsonMatch { get; set; } 
     public OperationType OperationType { get; set; }
 
     [MaxLength(EntitiesConst.Configuration.MaxLenght)]

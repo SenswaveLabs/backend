@@ -1,5 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
-using Senswave.Devices.Domain.Widgets.Models;
+﻿using Senswave.Devices.Domain.Widgets.Models;
 using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
 
@@ -8,8 +7,7 @@ namespace Senswave.Devices.Application.Widgets.Features.DisplayWidgets;
 internal sealed class DisplayWidgetsHandler(
     IWidgetAccessService accessService,
     IWidgetInterpreter interpreter,
-    IWidgetQueryRepository repository,
-    ILogger<DisplayWidgetsHandler> logger) : IQueryHandler<DisplayWidgetsQuery, List<DisplayWidgetModel>>
+    IWidgetQueryRepository repository) : IQueryHandler<DisplayWidgetsQuery, List<DisplayWidgetModel>>
 {
     public async Task<Result<List<DisplayWidgetModel>>> Handle(DisplayWidgetsQuery request, CancellationToken cancellationToken)
     {
@@ -28,14 +26,7 @@ internal sealed class DisplayWidgetsHandler(
         foreach (var widget in widgets)
         {
             var result = await interpreter.Interpret(widget);
-
-            if (result)
-                widgetDisplayModels.Add(result.Data);
-            else
-            {
-                logger.LogCritical("[Widget: {widgetId}] Failed to interpret widget.", widget.Id);
-                return Result<List<DisplayWidgetModel>>.Failure(result.Errors);
-            }
+            widgetDisplayModels.Add(result);
         }
 
         return Result<List<DisplayWidgetModel>>.Success(widgetDisplayModels);

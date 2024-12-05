@@ -87,13 +87,13 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     }
 
     [Fact]
-    public async Task NotAuthorizedCannotRemoveOperation()
+    public async Task MaliciousCanNotDeleteOperation()
     {
         // Arrange
         var client = CreateClient();
         await AuthorizeClientAsUser(client);
         var malicious = CreateClient();
-        await AuthorizeClientAsAdmin(malicious);
+        await AuthorizeClientAsIntruder(malicious);
 
         // Act
         var homeId = await PostHome();
@@ -103,6 +103,58 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var operationId = await PostBooleanOperation(deviceId);
 
         var response = await malicious.DeleteAsync($"{_baseOperationsPath}/{operationId}");
+        var checkExistenceResponse = await client.GetAsync($"{_baseOperationsPath}/{operationId}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, checkExistenceResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task FriendWithManagePrivilegesCanRemoveOperation()
+    {
+        // Arrange
+        var client = CreateClient();
+        await AuthorizeClientAsUser(client);
+        var friend = CreateClient();
+        await AuthorizeClientAsAdmin(friend);
+
+        // Act
+        var homeId = await PostHome();
+        var brokerId = await PostBroker();
+        await PutBrokerForHome(brokerId, homeId);
+        var deviceId = await PostDevice(homeId);
+        var operationId = await PostBooleanOperation(deviceId);
+        await PrepareHomeSharing(homeId);
+
+        var response = await friend.DeleteAsync($"{_baseOperationsPath}/{operationId}");
+        var checkExistenceResponse = await client.GetAsync($"{_baseOperationsPath}/{operationId}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, checkExistenceResponse.StatusCode);
+    }
+
+    [Theory]
+    [MemberData(nameof(NotManageDevicePrivileges))]
+    public async Task FriendWithoutManagePrivilegesCanNotRemoveOperation(string privilege)
+    {
+        // Arrange
+        var client = CreateClient();
+        await AuthorizeClientAsUser(client);
+        var friend = CreateClient();
+        await AuthorizeClientAsAdmin(friend);
+
+        // Act
+        var homeId = await PostHome();
+        var brokerId = await PostBroker();
+        await PutBrokerForHome(brokerId, homeId);
+        var deviceId = await PostDevice(homeId);
+        var operationId = await PostBooleanOperation(deviceId);
+        await PrepareHomeSharing(homeId);
+        await PrepareDeviceSharing(privilege, deviceId);
+
+        var response = await friend.DeleteAsync($"{_baseOperationsPath}/{operationId}");
         var checkExistenceResponse = await client.GetAsync($"{_baseOperationsPath}/{operationId}");
 
         // Assert

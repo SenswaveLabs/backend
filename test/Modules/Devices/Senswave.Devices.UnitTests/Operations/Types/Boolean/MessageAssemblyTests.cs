@@ -20,7 +20,6 @@ public class MessageAssemblyTests
             Id = Guid.NewGuid(),
             OperationConfiguration = "{\"treatAsString\": false, \"isJson\": false}",
             OperationType = OperationType.BooleanValue,
-            IsJsonMatch = false,
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
         };
@@ -52,7 +51,6 @@ public class MessageAssemblyTests
             Id = Guid.NewGuid(),
             OperationConfiguration = "{\"treatAsString\": true, \"isJson\": false}",
             OperationType = OperationType.BooleanValue,
-            IsJsonMatch = false,
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
         };
@@ -83,7 +81,6 @@ public class MessageAssemblyTests
             Id = Guid.NewGuid(),
             OperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"treatAsString\": false}",
             OperationType = OperationType.BooleanValue,
-            IsJsonMatch = true,
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
         };
@@ -118,7 +115,6 @@ public class MessageAssemblyTests
             Id = Guid.NewGuid(),
             OperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"treatAsString\": true}",
             OperationType = OperationType.BooleanValue,
-            IsJsonMatch = true,
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
         };

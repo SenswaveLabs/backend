@@ -23,9 +23,6 @@ public class PostOperationValidator : AbstractValidator<PostOperationCommand>
             .NotEqual(OperationType.Invalid)
             .NotEqual(OperationType.Empty);
 
-        RuleFor(x => x.IsJsonMatch)
-            .NotEmpty();
-
         RuleFor(x => x.OperationConfiguration)
             .NotEmpty()
             .MaximumLength(4096);

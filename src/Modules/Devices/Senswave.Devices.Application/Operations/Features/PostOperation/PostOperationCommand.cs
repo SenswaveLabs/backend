@@ -13,5 +13,4 @@ public class PostOperationCommand : ICommand<Guid>
 
     public string OperationConfiguration { get; set; } = "{}";
     public OperationType Type { get; set; }
-    public bool IsJsonMatch { get; set; }
 }

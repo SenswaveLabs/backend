@@ -105,12 +105,12 @@ public class UserSeedHostedService : BackgroundService, IDisposable
         var testsRoom = await CreateRoom(home, "Tests Room");
 
         var ed1 = await CreateDevice(user.Id, home.Id, "Empty Device 1", livingRoom.Id);
-        await CreateDashboard(user.Id, ed1);
+        await CreateDashboard(ed1);
 
         await CreateDevice(user.Id, home.Id, "Empty Device 2", kitchen.Id);
 
         var picoLamp = await CreatePicoLamp(broker, user.Id, home.Id, testsRoom.Id);
-        var plantMonitor = await CreatePlantMonitor(broker, user.Id, home.Id, testsRoom.Id);
+        await CreatePlantMonitor(broker, user.Id, home.Id, testsRoom.Id);
         var picoController = await CreatePicoController(broker, user.Id, home.Id);
         var moveDetector = await CreateMoveDetector(broker, user.Id, home.Id, testsRoom.Id);
 
@@ -296,11 +296,10 @@ public class UserSeedHostedService : BackgroundService, IDisposable
 
         return device;
     }
-    protected async Task<Dashboard> CreateDashboard(Guid user, Device device)
+    protected async Task<Dashboard> CreateDashboard(Device device)
     {
         var dashboard = new Dashboard
         {
-            OwnerId = user,
             Widgets = [],
             Device = device,
             Bar = new DashboardBar
@@ -357,8 +356,6 @@ public class UserSeedHostedService : BackgroundService, IDisposable
             Name = name,
             DataSourceReferenceId = subscribtion.Id,
             Device = device,
-
-            IsJsonMatch = true,
             OperationType = operationType,
             OperationConfiguration = configuration,
 
@@ -381,7 +378,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
     public async Task<IDictionary<string, Guid>> CreateMoveDetector(Broker broker, Guid user, Guid home, Guid room)
     {
         var device = await CreateDevice(user, home, "MoveDetector", room);
-        var dashboard = await CreateDashboard(user, device);
+        var dashboard = await CreateDashboard(device);
         
         await _deviceContext.SaveChangesAsync();
         var moveOperation = await AddMoveDetector(broker, dashboard);
@@ -443,7 +440,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
     protected async Task<IDictionary<string,Guid>> CreatePicoLamp(Broker broker, Guid user, Guid home, Guid roomId)
     {
         var device = await CreateDevice(user, home, "Pico Lamp", roomId);
-        var dashboard = await CreateDashboard(user, device);
+        var dashboard = await CreateDashboard(device);
         var operation = await CreateOperationWithSubscribtion("Stan Lampki", device,
             broker,
             "state",
@@ -672,7 +669,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
     protected async Task<IDictionary<string, Guid>> CreatePlantMonitor(Broker broker, Guid user, Guid home, Guid roomId)
     {
         var device = await CreateDevice(user, home, "Plant Monitor", roomId);
-        var dashboard = await CreateDashboard(user, device);
+        var dashboard = await CreateDashboard(device);
 
         var dhtMap = await AddPlantMonitorDHT(broker, dashboard, device);
         var humidity = await AddPlantMonitorHumidity(broker, dashboard, device);
@@ -918,7 +915,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
     protected async Task<IDictionary<string, Guid>> CreatePicoController(Broker broker, Guid user, Guid home)
     {
         var device = await CreateDevice(user, home, "Pico Controller");
-        var dashboard = await CreateDashboard(user, device);
+        var dashboard = await CreateDashboard(device);
 
         var stateOperation = await AddPicoControllerStateOperation(broker, device);
         var picoBrightness = await AddPicoControllerBrightness(broker, dashboard);

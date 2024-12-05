@@ -20,7 +20,6 @@ public class MessageAssemblyTests
             Id = Guid.NewGuid(),
             OperationConfiguration = "{\"jsonFieldName\": [\"value\", \"value2\"], \"isJson\": true, \"numericTypeCheck\": true , \"minValue\": -1, \"maxValue\": 100}",
             OperationType = OperationType.IntegerValue,
-            IsJsonMatch = true,
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
         };
@@ -60,7 +59,6 @@ public class MessageAssemblyTests
             Id = Guid.NewGuid(),
             OperationConfiguration = "{\"numericType\": true, \"isJson\": false, \"numericTypeCheck\": true , \"minValue\": 0, \"maxValue\": 100}",
             OperationType = OperationType.IntegerValue,
-            IsJsonMatch = false,
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
         };

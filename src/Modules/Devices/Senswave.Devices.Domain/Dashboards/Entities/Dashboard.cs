@@ -6,8 +6,6 @@ namespace Senswave.Devices.Domain.Dashboards.Entities;
 
 public class Dashboard : AuditableEntity
 {
-    public Guid OwnerId { get; set; }
-
     public Guid DeviceId { get; set; }
     public Device Device { get; set; }
 

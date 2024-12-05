@@ -251,7 +251,6 @@ public class Tests
         var request = new PostOperationRequest
         {
             DeviceId = deviceId,
-            IsJsonMatch = true,
             Name = Guid.NewGuid().ToString().Substring(1, 20),
             OperationType = "BooleanValue",
             OperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"treatAsString\": true}",

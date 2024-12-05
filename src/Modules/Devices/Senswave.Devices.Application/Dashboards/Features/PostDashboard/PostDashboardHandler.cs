@@ -24,7 +24,6 @@ public class PostDashboardHandler(
         
         var dashboard = new Dashboard
         {
-            OwnerId = request.UserId,
             DeviceId = request.DeviceId,
             Bar = new DashboardBar
             {

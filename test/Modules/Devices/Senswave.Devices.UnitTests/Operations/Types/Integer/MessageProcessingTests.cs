@@ -18,7 +18,6 @@ public class MessageProcessingTests
             Id = Guid.NewGuid(),
             OperationConfiguration = "{\"jsonFieldName\": [\"value\", \"value\"], \"isJson\": true,  \"numericType\": true, \"numericTypeCheck\": true , \"minValue\": -2, \"maxValue\": 100}",
             OperationType = OperationType.IntegerValue,
-            IsJsonMatch = true,
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
         };
@@ -55,7 +54,6 @@ public class MessageProcessingTests
             Id = Guid.NewGuid(),
             OperationConfiguration = "{\"numericType\": true, \"isJson\": false, \"numericTypeCheck\": true , \"minValue\": -1, \"maxValue\": 100}",
             OperationType = OperationType.IntegerValue,
-            IsJsonMatch = false,
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
         };

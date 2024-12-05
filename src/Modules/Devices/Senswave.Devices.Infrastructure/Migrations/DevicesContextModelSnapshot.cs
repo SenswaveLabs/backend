@@ -35,9 +35,6 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.Property<Guid>("DeviceId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("OwnerId")
-                        .HasColumnType("uuid");
-
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -134,9 +131,6 @@ namespace Senswave.Devices.Infrastructure.Migrations
 
                     b.Property<Guid>("DeviceId")
                         .HasColumnType("uuid");
-
-                    b.Property<bool>("IsJsonMatch")
-                        .HasColumnType("boolean");
 
                     b.Property<string>("Name")
                         .IsRequired()

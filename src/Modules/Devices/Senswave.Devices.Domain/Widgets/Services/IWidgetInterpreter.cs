@@ -7,5 +7,5 @@ namespace Senswave.Devices.Domain.Widgets.Services;
 public interface IWidgetInterpreter
 {
     Task<Result<DisplayWidgetModel>> Interpret(Guid widgetId, CancellationToken cancellationToken);
-    Task<Result<DisplayWidgetModel>> Interpret(Widget widget);
+    Task<DisplayWidgetModel> Interpret(Widget widget);
 }

@@ -35,7 +35,7 @@ public class SwitchWidgetInterpreterTests
         var result = await _widgetInterpreter.Interpret(widget);
 
         // Assert
-        Assert.True(result.IsSuccess);
+        Assert.Equal(WidgetType.Switch, result.Type);
     }
 
     [Fact]
@@ -48,8 +48,7 @@ public class SwitchWidgetInterpreterTests
         var result = await _widgetInterpreter.Interpret(widget);
 
         // Assert
-        Assert.True(result.IsSuccess);
-        Assert.Equal("true", result.Data.Display["current"]!.ToString());
+        Assert.Equal("true", result.Display["current"]!.ToString());
     }
 
     private static Widget GetSwitch()

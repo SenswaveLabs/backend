@@ -1,6 +1,4 @@
 ﻿using Microsoft.Extensions.Logging;
-using Senswave.Devices.Domain.Devices.Entities;
-using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Enums;
 using Senswave.Devices.Domain.Widgets.Models;
@@ -22,8 +20,6 @@ public class WidgetInterpreter(
 {
     #region Error
 
-    private static readonly Error InvalidType = Error.Failure("InvalidWidgetType");
-    private static readonly Error ParsingFail = Error.Failure("ParsingFail");
     private static readonly Error FailedToFindWidget = Error.Failure("FailedToFindWidget");
 
     #endregion
@@ -35,7 +31,9 @@ public class WidgetInterpreter(
         if (device is null)
             return Result<DisplayWidgetModel>.Failure(FailedToFindWidget);
 
-        return await Interpret(device);
+        var interpreted = await Interpret(device);
+
+        return Result<DisplayWidgetModel>.Success(interpreted);
     }
 
     /// <summary>
@@ -43,26 +41,45 @@ public class WidgetInterpreter(
     /// </summary>
     /// <param name="widget"></param>
     /// <returns></returns>
-    public Task<Result<DisplayWidgetModel>> Interpret(Widget widget) => widget.Type switch
+    public Task<DisplayWidgetModel> Interpret(Widget widget) => widget.Type switch
     {
         WidgetType.Button => Task.FromResult(Interpret<ButtonWidget>(widget)),
         WidgetType.RadioButton => Task.FromResult(Interpret<RadioButtonWidget>(widget)),
         WidgetType.Switch => Task.FromResult(Interpret<SwitchWidget>(widget)),
         WidgetType.Slider => Task.FromResult(Interpret<SliderWidget>(widget)),
-        _ => Task.FromResult(Result<DisplayWidgetModel>.Failure([InvalidType])),
+        _ => Task.FromResult(InvalidWidget(widget)),
     };
 
-    private Result<DisplayWidgetModel> Interpret<T>(Widget widget) where T : BaseWidget
+    private static DisplayWidgetModel InvalidWidget(Widget widget)
     {
+        var model = new DisplayWidgetModel
+        {
+            Id = widget.Id,
+            Name = widget.Layout.Name,
+            Icon = widget.Layout.Icon,
+            Type = WidgetType.Invalid,
+            Enabled = widget.WidgetEnabled,
+            CreatedAtUtc = widget.CreatedAtUtc,
+            UpdatedAtUtc = widget.UpdatedAtUtc
+        };
+
+        return model;
+    }
+
+    private DisplayWidgetModel Interpret<T>(Widget widget) where T : BaseWidget
+    {
+        var model = new DisplayWidgetModel
+        {
+            Id = widget.Id,
+            Name = widget.Layout.Name,
+            Icon = widget.Layout.Icon,
+            Enabled = widget.WidgetEnabled,
+            CreatedAtUtc = widget.CreatedAtUtc,
+            UpdatedAtUtc = widget.UpdatedAtUtc
+        };
+
         try
         {
-            var widgetConfiguration = JsonSerializer.Deserialize<T>(widget.WidgetConfiguration);
-
-            if (widgetConfiguration == null)
-                return Result<DisplayWidgetModel>.Failure([ParsingFail]);
-
-            var data = widgetConfiguration.ToDisplay(widget.Operation);
-
             var positionModel = new JsonObject()
             {
                 ["X"] = JsonValue.Create<int>(widget.Position.X),
@@ -71,30 +88,34 @@ public class WidgetInterpreter(
                 ["Height"] = JsonValue.Create<int>(widget.Position.Height)
             };
 
-            var model = new DisplayWidgetModel
-            {
-                Id = widget.Id,
-                Name = widget.Layout.Name,
-                Icon = widget.Layout.Icon,  
-                Type = widget.Type,
-                Enabled = widget.WidgetEnabled,
-                Display = data,
-                Position = positionModel,
-                CreatedAtUtc = widget.CreatedAtUtc,
-                UpdatedAtUtc = widget.UpdatedAtUtc
-            };
+            model.Position = positionModel;
 
-            return Result<DisplayWidgetModel>.Success(model);
+            var widgetConfiguration = JsonSerializer.Deserialize<T>(widget.WidgetConfiguration);
+
+            if (widgetConfiguration == null)
+            {
+                model.Type = WidgetType.Invalid;
+                return model;
+            }
+
+            var data = widgetConfiguration.ToDisplay(widget.Operation);
+
+            model.Display = data;
+            model.Type = widget.Type;
+
+            return model;
         }
         catch (JsonException ex)
         {
             logger.LogCritical("Failed to parse widget configuration: {ex}", ex);
-            return Result<DisplayWidgetModel>.Failure([ParsingFail]);
+            model.Type = WidgetType.Invalid;
+            return model;
         }
         catch (Exception ex)
         {
-            logger.LogError("Failed to parse widget configuration: {ex}", ex);
-            return Result<DisplayWidgetModel>.Failure([ParsingFail]);
+            logger.LogCritical("Failed to parse widget configuration: {ex}", ex);
+            model.Type = WidgetType.Invalid;
+            return model;
         }
     }
 }

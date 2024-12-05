@@ -64,7 +64,6 @@ public class PostOperationHandler(
         {
             Device = device,
             DataSourceReferenceId = subscriptionId,
-            IsJsonMatch = request.IsJsonMatch,
             Name = request.Name,
             OperationConfiguration = opertationConfigurationValidation.Data,
             OperationType = request.Type,

@@ -28,7 +28,6 @@ internal static class OperationsExtensions
         var operationDetails = new OperationDetailsDto()
         {
             Id = operation.Id,
-            IsJsonMatch = operation.IsJsonMatch,
             Name = operation.Name,
             OperationConfiguration = operation.OperationConfiguration,
             OperationType = extendedOperation.Operation.OperationType.FromOperationType(),
@@ -47,7 +46,6 @@ internal static class OperationsExtensions
     public static PostOperationCommand ToCommand(this PostOperationDto dto, Guid ownerId) => new()
     {
         DeviceId = dto.DeviceId,
-        IsJsonMatch = dto.IsJsonMatch,
         Name = dto.Name,
         OperationConfiguration = dto.OperationConfiguration,
         OwnerId = ownerId,

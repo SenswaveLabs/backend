@@ -26,6 +26,9 @@ public class PatchDeviceHandler(
 
         var device = await commandRepository.GetDeviceWithTile(request.DeviceId, cancellationToken);
 
+        if (device is null)
+            return Result.Failure(PatchDeviceErrors.DeviceNotFound);
+
         if (!await NameToChange(device, request, cancellationToken))
             return Result.Failure([PatchDeviceErrors.NameAlreadyUsed]);
 

@@ -30,7 +30,8 @@ internal class DashboardsQueryRepository(DevicesContext context) : IDashboardsQu
 
     public Task<Guid> GetDeviceIdByDashboardId(Guid dashboardId, CancellationToken cancellationToken) => context.Dashboards
         .Where(x => x.Id == dashboardId)
+        .Include(x => x.Device)
         .AsNoTracking()
-        .Select(x => x.Device.Id)
+        .Select(x => x.DeviceId)
         .FirstOrDefaultAsync(cancellationToken);
 }

@@ -36,8 +36,7 @@ public class RadioButtonWidgetInterpreterTests
         var result = await _widgetInterpreter.Interpret(widget);
 
         // Assert
-        Assert.True(result.IsSuccess);
-        Assert.Null(result.Data.Display["current"]);
+        Assert.Null(result.Display["current"]);
     }
 
     [Fact]
@@ -50,7 +49,8 @@ public class RadioButtonWidgetInterpreterTests
         var result = await _widgetInterpreter.Interpret(widget);
 
         // Assert
-        Assert.True(result.IsSuccess);
+        Assert.Equal(WidgetType.RadioButton, result.Type);
+        Assert.NotNull(result.Display["current"]);
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public class RadioButtonWidgetInterpreterTests
         var result = await _widgetInterpreter.Interpret(widget);
 
         // Assert
-        Assert.Equal("label1", result.Data.Display["current"]!["name"]!.ToString());
+        Assert.Equal("label1", result.Display["current"]!["name"]!.ToString());
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public class RadioButtonWidgetInterpreterTests
         var result = await _widgetInterpreter.Interpret(widget);
 
         // Assert
-        Assert.Equal("label1", result.Data.Display["current"]!["name"]!.ToString());
+        Assert.Equal("label1", result.Display["current"]!["name"]!.ToString());
     }
 
     private static Widget GetTextRadioButton()

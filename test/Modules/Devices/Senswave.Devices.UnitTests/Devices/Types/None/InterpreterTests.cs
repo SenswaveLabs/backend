@@ -2,7 +2,6 @@
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Repositories;
-using Senswave.Devices.Domain.Devices.Services;
 
 namespace Senswave.Devices.UnitTests.Devices.Types.None;
 
@@ -10,7 +9,7 @@ namespace Senswave.Devices.UnitTests.Devices.Types.None;
 public class InterpreterTests
 {
     private readonly Mock<ILogger<DeviceTileInterpreter>> _mockLogger;
-    private readonly IDeviceTileInterpreter _interpreter;
+    private readonly DeviceTileInterpreter _interpreter;
     private readonly Mock<IDeviceQueryRepository> _repositoryMock;
 
     public InterpreterTests()
@@ -41,11 +40,9 @@ public class InterpreterTests
         };
 
         // Act
-        var result = await _interpreter.Interpret(device);
+        var model = await _interpreter.Interpret(device);
 
         // Assert
-        Assert.True(result.IsSuccess);
-        var model = result.Data;
         Assert.Equal(deviceId, model.Id);
         Assert.Equal(roomId, model.RoomId);
         Assert.Equal("Device1", model.Name);

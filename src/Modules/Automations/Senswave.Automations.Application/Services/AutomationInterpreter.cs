@@ -68,13 +68,8 @@ public class AutomationInterpreter(
         };
 
 
-    private LastOperationValueRequest LastValueRequest(Guid operationId)
-        => new LastOperationValueRequest
-        {
-            OperationId = operationId
-        };
-
-
-
-
+    private static LastOperationValueRequest LastValueRequest(Guid operationId) => new()
+    {
+        OperationId = operationId
+    };
 }

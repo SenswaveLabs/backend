@@ -156,17 +156,12 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
-    private static PostOperationRequest CreateRequest(Guid deviceId)
+    private static PostOperationRequest CreateRequest(Guid deviceId) => new()
     {
-        return new PostOperationRequest
-        {
-            DeviceId = deviceId,
-            IsJsonMatch = true,
-            Name = Guid.NewGuid().ToString().Substring(1, 20),
-            OperationType = "BooleanValue",
-            OperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"treatAsString\": true}",
-            Topic = "home/example-topic"
-        };
-    }
-
+        DeviceId = deviceId,
+        Name = Guid.NewGuid().ToString().Substring(1, 20),
+        OperationType = "BooleanValue",
+        OperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"treatAsString\": true}",
+        Topic = "home/example-topic"
+    };
 }

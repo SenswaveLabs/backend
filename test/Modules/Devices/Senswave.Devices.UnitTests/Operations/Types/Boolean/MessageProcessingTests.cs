@@ -19,7 +19,6 @@ public class MessageProcessingTests
             Id = Guid.NewGuid(),
             OperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"treatAsString\": true}",
             OperationType = OperationType.BooleanValue,
-            IsJsonMatch = true,
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
         };
@@ -51,7 +50,6 @@ public class MessageProcessingTests
             Id = Guid.NewGuid(),
             OperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"treatAsString\": false}",
             OperationType = OperationType.BooleanValue,
-            IsJsonMatch = true,
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
         };
@@ -84,7 +82,6 @@ public class MessageProcessingTests
             Id = Guid.NewGuid(),
             OperationConfiguration = "{\"treatAsString\": false}",
             OperationType = OperationType.BooleanValue,
-            IsJsonMatch = false,
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
         };
