@@ -1,23 +1,24 @@
 using Senswave.Devices.Domain.Widgets.Repositories;
+using Senswave.Devices.Domain.Widgets.Services;
 
 namespace Senswave.Devices.Application.Widgets.Features.DeleteWidget;
 
-public class DeleteWidgetHandler(IWidgetQueryRepository queryRepository,
-                                 IWidgetCommandRepository commandRepository)
-                                 : ICommandHandler<DeleteWidgetCommand>
+public class DeleteWidgetHandler(
+    IWidgetAccessService accessService,
+    IWidgetCommandRepository commandRepository) : ICommandHandler<DeleteWidgetCommand>
 {
     public async Task<Result> Handle(DeleteWidgetCommand request, CancellationToken cancellationToken)
     {
-        // Check if widget with provided Id exists and user has got access to delete it
-        var widget = await queryRepository.GetWidget(request.WidgetId, cancellationToken);
+        var isOwner = await accessService.CanManage(request.OwnerId, request.WidgetId, cancellationToken);
 
-        if (widget == null || widget.Dashboard.OwnerId != request.OwnerId)
-            return Result.Failure([DeleteWidgetErrors.WidgetNotFound]);
+        if (!isOwner)
+            return Result.Failure(DeleteWidgetErrors.NoAccess);
 
-        /* Deletion of widget does not alter operation and dashboard that does in relation with
-           Operation can be shared among few widgets
-           Dashboard may contains several widgets */
-        await commandRepository.DeleteWidget(widget, cancellationToken);
+        var result = await commandRepository.DeleteWidget(request.WidgetId, cancellationToken);
+
+        if (!result)
+            return Result.Failure(DeleteWidgetErrors.FailedToRemoveWidget, result.Errors);
+
         return Result.Success();
     }
 }

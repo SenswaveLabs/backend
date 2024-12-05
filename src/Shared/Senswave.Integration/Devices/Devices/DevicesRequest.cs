@@ -1,4 +1,4 @@
-﻿namespace Senswave.Integration.Devices.HomeAccessDevices;
+﻿namespace Senswave.Integration.Devices.Devices;
 
 public record DevicesRequest
 {

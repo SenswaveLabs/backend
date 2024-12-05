@@ -81,6 +81,6 @@ public class ActionTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var response = await client.PostAsync($"{_baseWidgetsPath}/{widgetId}/action", action);
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }

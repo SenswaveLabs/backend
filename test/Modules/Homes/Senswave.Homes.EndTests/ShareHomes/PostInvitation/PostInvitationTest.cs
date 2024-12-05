@@ -41,7 +41,7 @@ public class PostInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var invitation = new InviteFriendRequest
         {
             FriendEmail = "admin@gmail.com",
-            SharingType = "Get",
+            SharingType = "Display",
             HomeId = home
         }.Serialize();
 
@@ -72,7 +72,7 @@ public class PostInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var invitation = new InviteFriendRequest
         {
             FriendEmail = "Admin@gmail.com",
-            SharingType = "Get",
+            SharingType = "Display",
             HomeId = home
         }.Serialize();
 

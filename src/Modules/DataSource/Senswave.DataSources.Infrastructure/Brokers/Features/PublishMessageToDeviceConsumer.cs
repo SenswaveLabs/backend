@@ -1,7 +1,6 @@
 ﻿using MassTransit;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging;
-using Senswave.Integration.DataTransfer.PublishMessage;
 using Senswave.Integration.Shared;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
@@ -9,6 +8,7 @@ using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
 using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
 using Senswave.Abstractions.Resulting;
+using Senswave.Integration.DataTransfer.PublishMessageToDevice;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Features;
 

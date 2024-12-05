@@ -1,4 +1,4 @@
-﻿namespace Senswave.Devices.EndTests.DashboardsTests.GetDashboard;
+﻿namespace Senswave.Devices.EndTests.Dashboards.GetDashboard;
 
 internal class WidgetDto
 {

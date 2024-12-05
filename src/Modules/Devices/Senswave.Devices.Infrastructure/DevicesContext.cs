@@ -10,12 +10,12 @@ namespace Senswave.Devices.Infrastructure;
 
 public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(options.GetPostgresOptions<DevicesContext>())
 {
+    public DbSet<DeviceSharing> DeviceSharings { get; set; }
     public DbSet<Device> Devices { get; set; }
     public DbSet<DeviceTile> DeviceTiles { get; set; }
     public DbSet<Dashboard> Dashboards { get; set; }
     public DbSet<Widget> Widgets { get; set; }
     public DbSet<Operation> Operations { get; set; }
-    public DbSet<DeviceSharing> DeviceSharings { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -86,13 +86,11 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
         modelBuilder.Entity<Operation>()
             .OwnsMany(x => x.OperationValues)
             .ToTable("OperationValues");
-        
-        // Sharing
-        modelBuilder.Entity<DeviceSharing>()
-            .ToTable("DeviceSharing");
 
-        modelBuilder.Entity<DeviceSharingInvitation>()
-            .ToTable("DeviceSharingInvitation");
+        modelBuilder.Entity<DeviceSharing>()
+            .ToTable("DeviceSharing")
+            .HasIndex(ds => new { ds.UserId, ds.DeviceId })
+            .IsUnique();
 
         base.OnModelCreating(modelBuilder);
     }

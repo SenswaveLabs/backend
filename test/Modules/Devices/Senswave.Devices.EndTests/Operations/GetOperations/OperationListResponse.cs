@@ -1,4 +1,4 @@
-﻿namespace Senswave.Devices.EndTests.OperationsTests.GetOperations;
+﻿namespace Senswave.Devices.EndTests.Operations.GetOperations;
 
 internal class OperationListResponse
 {

@@ -1,4 +1,5 @@
 using FluentValidation;
+using Senswave.Devices.Domain.ShareDevices.Enums;
 
 namespace Senswave.Devices.Application.ShareDevices.Features.PostDeviceSharings;
 
@@ -12,15 +13,8 @@ public class PostDeviceSharingsValidator : AbstractValidator<PostDeviceSharingsC
         RuleFor(x => x.UserId)
             .NotEmpty();
 
-        RuleForEach(x => x.DeviceSharings)
-            .NotEmpty()
-            .ChildRules(deviceSharing =>
-            {
-                deviceSharing.RuleFor(x => x.DeviceId)
-                    .NotEmpty();
-                deviceSharing.RuleFor(x => x.SharingType)
-                    .NotEmpty();
-            });
-
+        RuleFor(x => x.SharingType)
+            .NotEqual(DeviceSharingType.Invalid)
+            .NotEqual(DeviceSharingType.Empty);
     }
 }

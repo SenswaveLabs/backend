@@ -1,3 +1,4 @@
+using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
@@ -66,7 +67,7 @@ public class GetWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var response = await stealer.GetAsync($"{_baseWidgetsPath}/{widget}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Theory]
@@ -78,14 +79,14 @@ public class GetWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         await AuthorizeClientAsAdmin(friend);
 
         var broker = await PostBroker();
-        var homeId = await PostHome();
-        await PutBrokerForHome(broker, homeId);
-        var deviceId = await PostDevice(homeId);
+        var home = await PostHome();
+        await PutBrokerForHome(broker, home);
+        var deviceId = await PostDevice(home);
         var dashboard = await PostDashboard(deviceId);
         var operation = await PostBooleanOperation(deviceId);
         var widget = await PostSwitchWidget(operation, dashboard);
-        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { deviceId }, new List<string> { privilege }));
+        await PrepareHomeSharing(home);
+        await PrepareDeviceSharing(privilege, deviceId);
 
         // Act
         var response = await friend.GetAsync($"{_baseWidgetsPath}/{widget}");

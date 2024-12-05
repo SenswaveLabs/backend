@@ -11,34 +11,26 @@ internal class DashboardsQueryRepository(DevicesContext context) : IDashboardsQu
         .AsNoTracking()
         .ToListAsync(cancellation);
 
-    public Task<Dashboard?> GetFullDashboard(Guid dashboardId, CancellationToken cancellation)  => context.Dashboards
+    public Task<Dashboard?> GetDashboard(Guid dashboardId, CancellationToken cancellation) => context.Dashboards
         .Where(x => x.Id == dashboardId)
-        .Include(x => x.Device)
-        .Include(x => x.Widgets)
-        .ThenInclude(x => x.Operation)
-        .ThenInclude(x => x.OperationValues)
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellation);
 
-    public async Task<bool> IsDashboardExists(Guid deviceId, string dashboardName, CancellationToken cancellationToken)
-    {
-        var dashboard = await context.Dashboards
-            .FirstOrDefaultAsync(x => x.Device.Id == deviceId && x.Bar.Name == dashboardName,
-                                                              cancellationToken);
-        return dashboard != null;
-    }
-
-    public Task<Dashboard?> GetDashboardWithWidgets(Guid dashboardId, CancellationToken cancellationToken) => context.Dashboards
-            .Include(x => x.Widgets)
-            .Include(x => x.Device)
-            .FirstOrDefaultAsync(x => x.Id == dashboardId, cancellationToken);
+    public async Task<bool> NameIsUsed(Guid deviceId, string dashboardName, CancellationToken cancellationToken) => await context.Dashboards
+        .Where(x => x.Device.Id == deviceId)
+        .Where(x => x.Bar.Name == dashboardName)
+        .AsNoTracking()
+        .AnyAsync(cancellationToken);
 
     public Task<Dashboard?> GetDashboardWithWidgetsTracked(Guid dashboardId, CancellationToken cancellationToken) => context.Dashboards
-            .Include(x => x.Widgets)
-            .Include(x => x.Device)
-            .FirstOrDefaultAsync(x => x.Id == dashboardId, cancellationToken);
+        .Include(x => x.Widgets)
+        .Include(x => x.Device)
+        .AsNoTracking()
+        .FirstOrDefaultAsync(x => x.Id == dashboardId, cancellationToken);
 
-    public Task<bool> UserHasAccessToDashboard(Guid userId, Guid dashboardId, CancellationToken cancellationToken) => context.Dashboards
-        .Where(x => x.Device.OwnerId == userId)
-        .AnyAsync(x => x.Id == dashboardId, cancellationToken);
+    public Task<Guid> GetDeviceIdByDashboardId(Guid dashboardId, CancellationToken cancellationToken) => context.Dashboards
+        .Where(x => x.Id == dashboardId)
+        .AsNoTracking()
+        .Select(x => x.Device.Id)
+        .FirstOrDefaultAsync(cancellationToken);
 }

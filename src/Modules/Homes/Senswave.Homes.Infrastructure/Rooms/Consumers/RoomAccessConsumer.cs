@@ -7,26 +7,12 @@ namespace Senswave.Homes.Infrastructure.Rooms.Consumers;
 
 public class RoomAccessConsumer(IRoomRepository roomRepository) : IConsumer<RoomAccessRequest>
 {
-    private static RoomAccessResponse NotGranted() => new()
-    {
-        StatusCode = InternalRequestStatus.Failure
-    };
-
-    private static RoomAccessResponse Granted() => new()
-    {
-        StatusCode = InternalRequestStatus.Success
-    };
-
     public async Task Consume(ConsumeContext<RoomAccessRequest> context)
     {
-        var room = await roomRepository
-            .GetRoomToHome(context.Message.RoomId, context.Message.HomeId, context.CancellationToken);
+        var exists = await roomRepository.RoomExistsInHome(context.Message.RoomId, context.Message.HomeId, context.CancellationToken);
 
-        var response = NotGranted();
+        var response = exists ? BaseInternalResponse.Success() : BaseInternalResponse.Failure();
 
-        if (room is not null)
-            response = Granted();
-
-        await context.RespondAsync(response);
+        await context.RespondAsync<RoomAccessResponse>(response);
     }
 }

@@ -12,7 +12,7 @@ namespace Senswave.Devices.EndTests.Widgets.Action;
 public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(factory)
 {
     public static List<object[]> CanActPriviliges => DevicePrivilegeList
-            .Where(privilege => !privilege.Contains(_getPrivilege))
+            .Where(privilege => !privilege.Contains(_displayPrivilege))
             .ToList();
 
     [Fact]
@@ -100,14 +100,8 @@ public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
         var operationId = await PostBooleanOperation(deviceId);
         var dashboard = await PostDashboard(deviceId);
         var widgetId = await PostSwitchWidget(operationId, dashboard);
-
         await PrepareHomeSharing(home);
-
-        var request = PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { deviceId },
-            new List<string> { privilege });
-
-        await PrepareDeviceSharing(request);
+        await PrepareDeviceSharing(privilege, deviceId);
 
         var clients = Services.GetRequiredService<IClientService>();
 
@@ -136,7 +130,7 @@ public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
     public async Task FriendCanNotInvokeAction()
     {
         // Arrange
-        var privilege = "Get";
+        var privilege = "Display";
         var client = CreateClient();
         var broker = await PostMqttBroker();
         var home = await PostAndPutBrokerForHome(broker);
@@ -146,12 +140,7 @@ public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
         var widgetId = await PostSwitchWidget(operationId, dashboard);
 
         await PrepareHomeSharing(home);
-
-        var request = PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { deviceId },
-            new List<string> { privilege });
-
-        await PrepareDeviceSharing(request);
+        await PrepareDeviceSharing(privilege, deviceId);
 
         var clients = Services.GetRequiredService<IClientService>();
 
@@ -170,7 +159,7 @@ public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
 
         // Assert
         Assert.True(connection.IsSuccess);
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 
         //Cleanup
         await StopBrokerClientInternal(broker);

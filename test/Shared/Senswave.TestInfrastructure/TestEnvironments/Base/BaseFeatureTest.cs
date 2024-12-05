@@ -35,23 +35,29 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     public static readonly List<object[]> HomePriviliges =
     [
         ["Manage"],
-        ["Get"]
+        ["Display"]
     ];
 
-    public static readonly List<object[]> DevicePrivilegeList =
+    public static readonly List<object[]> DevicePrivileges =
     [
-        ["Get"],
-        ["Invoke"],
+        ["Display"],
+        ["Action"],
         ["Manage"]
     ];
 
-    public static IEnumerable<object[]> GetDevicePrivileges => DevicePrivilegeList.GetRange(0, 3);
-    public static IEnumerable<object[]> InvokeDevicePrivileges => DevicePrivilegeList.GetRange(1, 2);
-    public static IEnumerable<object[]> ManageDevicePrivileges => DevicePrivilegeList.GetRange(2, 1);
+    public static IEnumerable<object[]> NotManageDevicePrivileges =>
+    [
+        [_displayPrivilege],
+        [_invokePrivilege],
+    ];
+
+    public static IEnumerable<object[]> GetDevicePrivileges => DevicePrivileges.GetRange(0, 3);
+    public static IEnumerable<object[]> InvokeDevicePrivileges => DevicePrivileges.GetRange(1, 2);
+    public static IEnumerable<object[]> ManageDevicePrivileges => DevicePrivileges.GetRange(2, 1);
     
-    protected const  string _managePrivilege = "Manage";
-    protected const string _getPrivilege = "Get";
-    protected const string _invokePrivilege = "Invoke";
+    protected const string _managePrivilege = "Manage";
+    protected const string _displayPrivilege = "Display";
+    protected const string _invokePrivilege = "Action";
 
     #endregion
 
@@ -234,14 +240,8 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         await AcceptInvitation(friend, passwordResponse.Password);
     }
 
-    protected async Task PrepareDeviceSharing(PostDeviceSharingsRequest request)
-        => await Tests.PrepareDeviceSharings(CreateClient(), request);
-
-    protected async Task PrepareDeviceSharing(Guid deviceId, string privilige)
-    {
-        var request = PostDeviceSharingsRequest.PrepareRequest([deviceId], [privilige]);
-        await Tests.PrepareDeviceSharings(CreateClient(), request);
-    }
+    protected async Task PrepareDeviceSharing(string shraingType, Guid deviceId)
+        => await Tests.PrepareDeviceSharings(CreateClient(), "admin@gmail.com", shraingType, deviceId);
 
     protected static async Task<IList<Guid>> GetDeviceSharings(HttpClient authorizedClient, Guid device)
         => await Tests.GetDeviceSharings(authorizedClient, device);

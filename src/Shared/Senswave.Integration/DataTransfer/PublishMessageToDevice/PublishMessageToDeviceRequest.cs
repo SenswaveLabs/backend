@@ -1,4 +1,4 @@
-﻿namespace Senswave.Integration.DataTransfer.PublishMessage;
+﻿namespace Senswave.Integration.DataTransfer.PublishMessageToDevice;
 
 public record PublishMessageToDeviceRequest
 {

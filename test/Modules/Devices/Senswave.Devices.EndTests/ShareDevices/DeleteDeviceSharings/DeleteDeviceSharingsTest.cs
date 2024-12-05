@@ -1,5 +1,4 @@
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.ShareDevices.DeleteDeviceSharings;
 
@@ -10,18 +9,20 @@ public class DeleteDeviceSharingsTest(BaseTestEnvironment factory) : BaseFeature
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
+        // Arrange
         var client = CreateClient();
         var authorizedClient = CreateClient();
-        await AuthorizeClientAsUser(authorizedClient);
 
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
         await PrepareHomeSharing(home);
         var device = await PostDevice(home);
-        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { device }, new List<string> { "Manage" }));
+        await PrepareHomeSharing(home);
+        await PrepareDeviceSharing(_managePrivilege, device);
 
+        // Act
+        await AuthorizeClientAsUser(authorizedClient);
         var sharingIds = await GetDeviceSharings(authorizedClient, device);
 
         var deleteResponse = await client.DeleteAsync($"{_baseDevicesPath}/sharings/{sharingIds[0]}");
@@ -31,23 +32,23 @@ public class DeleteDeviceSharingsTest(BaseTestEnvironment factory) : BaseFeature
     }
 
     [Fact]
-    public async Task UserCanDeleteDeviceSharing()
+    public async Task OwnerCanDeleteDeviceSharing()
     {
+        // Arrange
         var client = CreateClient();
-        await AuthorizeClientAsUser(client);
-
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
-        await PrepareHomeSharing(home);
+
         var device = await PostDevice(home);
-        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { device }, new List<string> { "Manage" }));
+        await PrepareHomeSharing(home);
+        await PrepareDeviceSharing(_managePrivilege, device);
 
         var sharingIds = await GetDeviceSharings(client, device);
 
+        // Act
+        await AuthorizeClientAsUser(client);
         var deleteResponse = await client.DeleteAsync($"{_baseDevicesPath}/sharings/{sharingIds[0]}");
-
         var sharingIdsAfterDelete = await GetDeviceSharings(client, device);
 
         // Assert
@@ -55,6 +56,4 @@ public class DeleteDeviceSharingsTest(BaseTestEnvironment factory) : BaseFeature
         Assert.DoesNotContain(sharingIds[0], sharingIdsAfterDelete);
         Assert.True(sharingIds.Count - sharingIdsAfterDelete.Count == 1);
     }
-
-
 }

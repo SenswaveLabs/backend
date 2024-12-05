@@ -1,4 +1,4 @@
-﻿namespace Senswave.Devices.Application.Widgets.Features.GetWidgets;
+﻿namespace Senswave.Devices.Application.Widgets.Features.DisplayWidgets;
 
 public class DisplayWidgetsErrors
 {

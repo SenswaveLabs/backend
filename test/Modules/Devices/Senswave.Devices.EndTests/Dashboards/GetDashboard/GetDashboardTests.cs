@@ -1,7 +1,8 @@
-﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
+﻿using Senswave.Devices.Domain.Devices.Entities;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
-namespace Senswave.Devices.EndTests.DashboardsTests.GetDashboard;
+namespace Senswave.Devices.EndTests.Dashboards.GetDashboard;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
@@ -62,16 +63,16 @@ public class GetDashboardTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
 
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
-        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { device }, new List<string> { privilege }));
-        
+        await PrepareHomeSharing(home);
+        await PrepareDeviceSharing(privilege, device);
+
         // Act
         var response = await friend.GetAsync($"{_baseDashboardsPath}/{dashboard}");
         await response.Content.ReadAsStringAsync();
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(response.Content);
     }
-    
+
 }

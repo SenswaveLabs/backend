@@ -1,19 +1,16 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Domain.Devices.Enums;
-using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestSetup.Models;
 
-namespace Senswave.Devices.EndTests.DevicesTests.PatchDevice;
+namespace Senswave.Devices.EndTests.Devices.PatchDevice;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
-
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
@@ -151,7 +148,6 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
 
         // Act
         var response = await user.PatchAsync($"{_baseDevicesPath}/{deviceId}", request.Serialize());
-        response = await user.PatchAsync($"{_baseDevicesPath}/{deviceId}", request.Serialize());
         var device = await devicesContext.Devices
             .Include(x => x.Tile)
             .FirstAsync(x => x.Id == deviceId);
@@ -238,6 +234,28 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         Assert.Null(device.Tile.OperationId);
     }
 
+    [Fact]
+    public async Task UserWithProperHomePrivilegeCanPatchDevice()
+    {
+        var friend = CreateClient();
+        await AuthorizeClientAsAdmin(friend);
+
+        var userHome = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, userHome);
+        var userRoom = await PostRoom(userHome);
+        var userDevice = await PostDevice(userHome);
+
+        var request = ToRequest(userHome, userRoom);
+        await PrepareHomeSharing(userHome);
+
+        // Act
+        var response = await friend.PatchAsync($"{_baseDevicesPath}/{userDevice}", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
     [Theory]
     [MemberData(nameof(ManageDevicePrivileges))]
     public async Task UserWithProperPrivilegeCanPatchDevice(string privilege)
@@ -253,8 +271,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
 
         var request = ToRequest(userHome, userRoom);
         await PrepareHomeSharing(userHome);
-        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { userDevice }, new List<string> { privilege }));
+        await PrepareDeviceSharing(privilege, userDevice);
 
         // Act
         var response = await friend.PatchAsync($"{_baseDevicesPath}/{userDevice}", request.Serialize());
@@ -264,22 +281,22 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     }
 
     [Theory]
-    [InlineData(_getPrivilege)]
+    [InlineData(_displayPrivilege)]
     [InlineData(_invokePrivilege)]
     public async Task UserWithNonProperPrivilegeCanNotPatchDevice(string privilege)
     {
         var friend = CreateClient();
         await AuthorizeClientAsAdmin(friend);
 
-        var userHome = await PostHome();
+        var home = await PostHome();
         var broker = await PostBroker();
-        await PutBrokerForHome(broker, userHome);
-        var userRoom = await PostRoom(userHome);
-        var userDevice = await PostDevice(userHome);
+        await PutBrokerForHome(broker, home);
+        var userRoom = await PostRoom(home);
+        var userDevice = await PostDevice(home);
 
-        var request = ToRequest(userHome, userRoom);
-        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { userDevice }, new List<string> { privilege }));
+        var request = ToRequest(home, userRoom);
+        await PrepareHomeSharing(home);
+        await PrepareDeviceSharing(privilege, userDevice);
 
         // Act
         var response = await friend.PatchAsync($"{_baseDevicesPath}/{userDevice}", request.Serialize());
@@ -287,7 +304,29 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
-    
+
+    [Fact]
+    public async Task UserWithNonProperHomePrivilegeCanNotPatchDevice()
+    {
+        var friend = CreateClient();
+        await AuthorizeClientAsAdmin(friend);
+
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        var userRoom = await PostRoom(home);
+        var userDevice = await PostDevice(home);
+
+        var request = ToRequest(home, userRoom);
+        await PrepareHomeSharing(home, _displayPrivilege);
+
+        // Act
+        var response = await friend.PatchAsync($"{_baseDevicesPath}/{userDevice}", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
     private static PatchDeviceTestDto ToRequest(Guid homeId, Guid roomId) => new()
     {
         RoomId = roomId,

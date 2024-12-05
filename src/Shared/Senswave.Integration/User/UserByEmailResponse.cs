@@ -1,6 +1,8 @@
+using Senswave.Integration.Shared;
+
 namespace Senswave.Integration.User;
 
-public class UserByEmailResponse
+public record UserByEmailResponse : BaseInternalResponse
 {
-    public Guid? UserId { get; set; } = Guid.Empty;
+    public Guid UserId { get; set; } = Guid.Empty;
 }

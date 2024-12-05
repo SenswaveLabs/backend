@@ -1,4 +1,4 @@
-﻿namespace Senswave.Integration.DataSource.BrokerConnection.ClientExists;
+﻿namespace Senswave.Integration.DataSource.BrokerConnection.ClientState;
 
 public record ClientStateRequest
 {

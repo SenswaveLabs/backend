@@ -9,7 +9,7 @@ using System.Text.Json.Nodes;
 namespace Senswave.Devices.Application.Devices.Services;
 
 public sealed class DeviceTileInterpreter(
-    IDevicesQueryRepository repository,
+    IDeviceQueryRepository repository,
     ILogger<DeviceTileInterpreter> logger) : IDeviceTileInterpreter
 {
     #region Errors

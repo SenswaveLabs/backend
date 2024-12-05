@@ -2,7 +2,6 @@
 using Senswave.Devices.Api.Devices.Extensions;
 using Senswave.Devices.Api.Devices.Features.DisplayDtos;
 using Senswave.Devices.Api.Devices.Features.GetDevice;
-using Senswave.Devices.Api.Devices.Features.GetDevices;
 using Senswave.Devices.Api.Devices.Features.PatchDevice;
 using Senswave.Devices.Api.Devices.Features.PostDevice;
 using Senswave.Devices.Api.Devices.Features.TileAction;
@@ -11,7 +10,6 @@ using Senswave.Devices.Application.Devices.Features.DeleteDevice;
 using Senswave.Devices.Application.Devices.Features.DisplayDevice;
 using Senswave.Devices.Application.Devices.Features.DisplayDevices;
 using Senswave.Devices.Application.Devices.Features.GetDevice;
-using Senswave.Devices.Application.Devices.Features.GetDevices;
 using Senswave.Shared.Extensions;
 
 namespace Senswave.Devices.Api.Devices;
@@ -88,35 +86,6 @@ public class DeviceController(IMediator mediator, IRequestContext context)
             return result.ToResultsDetails();
 
         var response = result.Data.ToDto();
-
-        return Results.Ok(response);
-    }
-
-    [HttpGet]
-    [ProducesResponseType(typeof(DeviceListDto), 200)]
-    [ProducesResponseType(401)]
-    [ProducesResponseType(typeof(ProblemDetails), 404)]
-    [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> GetDevices([FromQuery] Guid homeId, [FromQuery] int page = 1, [FromQuery] int size = 10)
-    {
-        var query = new GetDevicesQuery
-        {
-            UserId = context.SessionUserId,
-            HomeId = homeId,
-            Page = page,
-            Size = size,
-        };
-
-        var result = await mediator.Send(query);
-
-        if (result.IsFailure)
-            return result.ToResultsDetails();
-
-        var response = new DeviceListDto
-        {
-            Items = result.Data
-            .Select(x => x.ToDto())
-        };
 
         return Results.Ok(response);
     }

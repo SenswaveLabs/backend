@@ -388,14 +388,19 @@ public class Tests
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 
-    public static async Task PrepareDeviceSharings(HttpClient client, PostDeviceSharingsRequest request)
+    public static async Task PrepareDeviceSharings(HttpClient client, string email, string shraingType, Guid deviceId)
     {
         // Arrange
-        await AuthorizeClientAsUser(client);
-        
+        var request = new PostDeviceSharingsRequest
+        {
+            FriendEmail = email,
+            SharingType = shraingType,
+            DeviceId = deviceId
+        };
+
         // Act
+        await AuthorizeClientAsUser(client);
         var response = await client.PostAsync($"{Paths.DevicesPath}/sharings", request.Serialize());
-        
         
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -404,15 +409,16 @@ public class Tests
     public static async Task<IList<Guid>> GetDeviceSharings(HttpClient client, Guid device)
     {
         // Act
-        var getResponse = await client.GetAsync($"{Paths.DevicesPath}/sharings/{device}");
-        var getResponseDto =
-            JsonSerializer.Deserialize<IList<GetDeviceTestResponse>>(await getResponse.Content.ReadAsStringAsync());
+        await AuthorizeClientAsUser(client);
+        var getResponse = await client.GetAsync($"{Paths.DevicesPath}/sharings?deviceId={device}");
+        var content = await getResponse.Content.ReadAsStringAsync();
+        var getResponseDto = JsonSerializer.Deserialize<GetDeviceTestResponse>(content);
         
         // Assert
         Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
         Assert.NotNull(getResponseDto);
         
-        return getResponseDto
+        return getResponseDto.Items
             .Select(x => x.SharingId)
             .ToList();
     }

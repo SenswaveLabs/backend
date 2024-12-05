@@ -1,7 +1,6 @@
 ﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestSetup.Models;
 
-namespace Senswave.Devices.EndTests.DashboardsTests.GetDashboards;
+namespace Senswave.Devices.EndTests.Dashboards.GetDashboards;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
@@ -58,16 +57,16 @@ public class GetDashboardsTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         // Arrange
         var friend = CreateClient();
         await AuthorizeClientAsAdmin(friend);
-        
+
         var broker = await PostBroker();
-        var homeId = await PostHome();
-        await PutBrokerForHome(broker, homeId);
-        var deviceId = await PostDevice(homeId);
+        var home = await PostHome();
+        await PutBrokerForHome(broker, home);
+        var deviceId = await PostDevice(home);
         await PostDashboard(deviceId);
         await PostDashboard(deviceId);
-        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { deviceId }, new List<string> { privilege }));
-        
+        await PrepareHomeSharing(home);
+        await PrepareDeviceSharing(privilege, deviceId);
+
         // Act
         var response = await friend.GetAsync($"{_baseDashboardsPath}?deviceId={deviceId}");
         var responseContent = await response.Content.ReadAsStringAsync();
@@ -79,5 +78,5 @@ public class GetDashboardsTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var items = JsonSerializer.Deserialize<DashboardListDto>(responseContent) ?? new();
         Assert.True(items.Dashboards.Count() == 2);
     }
-    
+
 }

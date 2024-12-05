@@ -138,7 +138,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var home = await PostHome();
 
         await AuthorizeClientAsAdmin(friend);
-        await PrepareHomeSharing(home, _getPrivilege);
+        await PrepareHomeSharing(home, _displayPrivilege);
 
         var request = new PatchHomeRequest()
         {

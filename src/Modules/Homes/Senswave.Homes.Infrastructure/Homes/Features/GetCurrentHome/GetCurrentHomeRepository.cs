@@ -25,7 +25,7 @@ internal sealed class GetCurrentHomeRepository(HomesContext context) : IGetCurre
 
     private Task<List<Home>> SharedHomes(Guid userId, CancellationToken cancellationToken)
         => context.HomeSharings
-        .Where(x => x.UserId == userId && x.SharingType >= ShareHomes.Enums.HomeSharingType.Get)
+        .Where(x => x.UserId == userId && x.SharingType >= ShareHomes.Enums.HomeSharingType.Display)
         .Include(x => x.Home)
         .Include(x => x.Home.Location)
         .Select(x => x.Home)

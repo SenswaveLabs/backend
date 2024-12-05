@@ -29,8 +29,12 @@ public static class HomesExtensions
         services.AddScoped<IGetCurrentHomeRepository, GetCurrentHomeRepository>();
 
         services.RegisterConsumer<HomeConsumer>();
+        services.RegisterConsumer<HomeSharedConsumer>();
         services.RegisterConsumer<HomeAccessConsumer>();
-        services.RegisterConsumer<DefaultBrokerConsumer>();
+        services.RegisterConsumer<HomeDataSourceConsumer>();
+        services.RegisterConsumer<CanDisplayHomeConsumer>();
+        services.RegisterConsumer<CanManageHomeConsumer>();
+
         services.RegisterConsumer<RoomAccessConsumer>();
         services.RegisterConsumer<BrokerUsageConsumer>();
 

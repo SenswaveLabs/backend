@@ -2,17 +2,16 @@
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
-using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Text.Json.Nodes;
 
-namespace Senswave.Devices.EndTests.DevicesTests.TileAction;
+namespace Senswave.Devices.EndTests.Devices.TileAction;
 
 [Collection("Mqtt E2E Tests Collection")]
 [Trait("Collection", "MqttEndTest")]
 public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(factory)
 {
     public static List<object[]> CanActPriviliges => DevicePrivilegeList
-            .Where(privilege => !privilege.Contains(_getPrivilege))
+            .Where(privilege => !privilege.Contains(_displayPrivilege))
             .ToList();
 
     [Fact]
@@ -99,12 +98,7 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
 
         await PatchDeviceWithSwitchTile(deviceId, operationId);
         await PrepareHomeSharing(home);
-
-        var request = PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { deviceId },
-            new List<string> { privilege });
-
-        await PrepareDeviceSharing(request);
+        await PrepareDeviceSharing(privilege, deviceId);
 
         var clients = Services.GetRequiredService<IClientService>();
 
@@ -130,10 +124,9 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
     }
 
     [Fact]
-    public async Task FriendCanNotInvokeAction()
+    public async Task FriendWithManageHomePrivilegeCanAct()
     {
         // Arrange
-        var privilege = "Get";
         var client = CreateClient();
         var broker = await PostMqttBroker();
         var home = await PostAndPutBrokerForHome(broker);
@@ -143,11 +136,78 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
         await PatchDeviceWithSwitchTile(deviceId, operationId);
         await PrepareHomeSharing(home);
 
-        var request = PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { deviceId },
-            new List<string> { privilege });
+        var clients = Services.GetRequiredService<IClientService>();
 
-        await PrepareDeviceSharing(request);
+        var tileAction = new TileActionRequest
+        {
+            Value = "true"
+        }.Serialize();
+
+
+        await StartBrokerClient(broker);
+        var connection = clients.GetClient(broker);
+
+        // Act
+        await AuthorizeClientAsAdmin(client);
+        var response = await client.PostAsync($"{_baseDevicesPath}/{deviceId}/tile/action", tileAction);
+
+        // Assert
+        Assert.True(connection.IsSuccess);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        //Cleanup
+        await StopBrokerClientInternal(broker);
+    }
+
+    [Fact]
+    public async Task FriendCanActWithHomeDisplayPrivilege()
+    {
+        // Arrange
+        var client = CreateClient();
+        var broker = await PostMqttBroker();
+        var home = await PostAndPutBrokerForHome(broker);
+        var deviceId = await PostDevice(home);
+        var operationId = await PostBooleanOperation(deviceId);
+
+        await PatchDeviceWithSwitchTile(deviceId, operationId);
+        await PrepareHomeSharing(home, _displayPrivilege);
+
+        var clients = Services.GetRequiredService<IClientService>();
+
+        var tileAction = new TileActionRequest
+        {
+            Value = "true"
+        }.Serialize();
+
+
+        await StartBrokerClient(broker);
+        var connection = clients.GetClient(broker);
+
+        // Act
+        await AuthorizeClientAsAdmin(client);
+        var response = await client.PostAsync($"{_baseDevicesPath}/{deviceId}/tile/action", tileAction);
+
+        // Assert
+        Assert.True(connection.IsSuccess);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        //Cleanup
+        await StopBrokerClientInternal(broker);
+    }
+
+    [Fact]
+    public async Task FriendCannotActWithDeviceDisplayPrivilege()
+    {
+        // Arrange
+        var client = CreateClient();
+        var broker = await PostMqttBroker();
+        var home = await PostAndPutBrokerForHome(broker);
+        var deviceId = await PostDevice(home);
+        var operationId = await PostBooleanOperation(deviceId);
+
+        await PatchDeviceWithSwitchTile(deviceId, operationId);
+        await PrepareHomeSharing(home);
+        await PrepareDeviceSharing(_displayPrivilege, deviceId);
 
         var clients = Services.GetRequiredService<IClientService>();
 

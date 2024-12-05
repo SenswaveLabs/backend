@@ -1,25 +1,23 @@
-﻿using MassTransit;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using Moq;
+using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Application.Devices.Features.DisplayDevices;
 using Senswave.Devices.Application.Devices.Services;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.IntegrationTests.Utils;
-using Senswave.Integration.Homes.HomeAccess;
-using Senswave.Integration.Shared;
 
 namespace Senswave.Devices.UnitTests.Devices.Features.DisplayDevices;
 
 [Trait("Collection", "IntegrationTests")]
 public class DisplayDevicesTests
 {  
-    private readonly Mock<IDevicesQueryRepository> _devicesQueryRepositoryMock;
+    private readonly Mock<IDeviceQueryRepository> _devicesQueryRepositoryMock;
     private readonly IDeviceTileInterpreter _interpreter;
     private readonly Mock<ILogger<DisplayDevicesHandler>> _loggerMock;
-    private readonly Mock<IRequestClient<HomeAccessRequest>> _rquestClientMoqck;
-    private readonly Mock<IDevicesQueryRepository> _repositoryMock;
+    private readonly Mock<IDeviceAccessService> _accessService;
+    private readonly Mock<IDeviceQueryRepository> _repositoryMock;
     private readonly DisplayDevicesHandler _handler;
 
     public DisplayDevicesTests()
@@ -28,21 +26,17 @@ public class DisplayDevicesTests
         _repositoryMock = new();
         _interpreter = new DeviceTileInterpreter(_repositoryMock.Object, interperterLoggerMock.Object);
 
-        _devicesQueryRepositoryMock = new Mock<IDevicesQueryRepository>();
+        _devicesQueryRepositoryMock = new Mock<IDeviceQueryRepository>();
         _loggerMock = new Mock<ILogger<DisplayDevicesHandler>>();
-        _rquestClientMoqck = new();
+        _accessService = new();
 
-        var response = new HomeAccessResponse { StatusCode = InternalRequestStatus.Success };
-        var responseMock = new Mock<Response<HomeAccessResponse>>();
-        responseMock.Setup(r => r.Message).Returns(response);
-
-        _rquestClientMoqck.Setup(x => x.GetResponse<HomeAccessResponse>(It.IsAny<HomeAccessRequest>(), It.IsAny<CancellationToken>(), default))
-            .Returns(Task.FromResult(responseMock.Object));
+        _accessService.Setup(x => x.CanDisplayHome(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result.Success());
 
         _handler = new DisplayDevicesHandler(
+            _accessService.Object,
             _devicesQueryRepositoryMock.Object,
             _interpreter,
-            _rquestClientMoqck.Object,
             _loggerMock.Object);
     }
 

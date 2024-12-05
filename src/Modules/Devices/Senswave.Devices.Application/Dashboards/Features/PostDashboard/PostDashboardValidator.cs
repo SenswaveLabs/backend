@@ -6,7 +6,7 @@ public class PostDashboardValidator: AbstractValidator<PostDashboardCommand>
 {
     public PostDashboardValidator()
     {
-        RuleFor(x => x.OwnerId)
+        RuleFor(x => x.UserId)
             .NotEmpty();
 
         RuleFor(x => x.DeviceId)

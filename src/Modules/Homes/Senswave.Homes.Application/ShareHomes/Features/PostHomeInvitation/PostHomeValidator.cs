@@ -1,4 +1,5 @@
 using FluentValidation;
+using Senswave.Homes.Domain.ShareHomes.Enums;
 
 namespace Senswave.Homes.Application.ShareHomes.Features.PostHomeInvitation;
 
@@ -16,6 +17,7 @@ public class PostHomeValidator : AbstractValidator<PostHomeInvitationCommand>
             .NotEmpty();
 
         RuleFor(x => x.SharingType)
-            .NotNull();
+            .NotEqual(HomeSharingType.Invalid)
+            .NotEqual(HomeSharingType.Empty);
     }
 }

@@ -13,7 +13,7 @@ public class InterpreterTests
 {
     private readonly Mock<ILogger<DeviceTileInterpreter>> _mockLogger;
     private readonly IDeviceTileInterpreter _interpreter;
-    private readonly Mock<IDevicesQueryRepository> _repositoryMock;
+    private readonly Mock<IDeviceQueryRepository> _repositoryMock;
 
     public InterpreterTests()
     {

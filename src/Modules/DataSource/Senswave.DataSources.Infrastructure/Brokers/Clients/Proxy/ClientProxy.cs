@@ -9,6 +9,7 @@ using Senswave.Integration.DataSource.BrokerConnection.Start;
 using Senswave.Integration.DataSource.BrokerConnection.Stop;
 using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
 using Senswave.DataSources.Domain.Brokers.Clients.Enums;
+using Senswave.Integration.DataSource.BrokerConnection.ClientState;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Clients.Proxy;
 

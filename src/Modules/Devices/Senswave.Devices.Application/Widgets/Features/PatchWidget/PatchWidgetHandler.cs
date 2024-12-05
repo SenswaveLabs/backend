@@ -1,11 +1,5 @@
 using Senswave.Devices.Domain.Dashboards.Entities;
-using Senswave.Devices.Domain.Dashboards.Repositories;
-using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Devices.Domain.Operations.Repositories;
-using Senswave.Devices.Domain.ShareDevices.Entites;
-using Senswave.Devices.Domain.ShareDevices.Services;
 using Senswave.Devices.Domain.Widgets.Entities;
-using Senswave.Devices.Domain.Widgets.Enums;
 using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
 using Senswave.Devices.Domain.Widgets.ValueObjects;
@@ -13,65 +7,61 @@ using Senswave.Devices.Domain.Widgets.ValueObjects;
 namespace Senswave.Devices.Application.Widgets.Features.PatchWidget;
 
 public class PatchWidgetHandler(
+    IWidgetAccessService widgetAccessService,
     IWidgetCommandRepository repository,
-    IDashboardsQueryRespository dashboardsQueryRespository,
-    IOperationQueryRepository operationQueryRepository,
-    IWidgetCommandRepository commandRepository,
-    IWidgetConfigurationValidator widgetConfigurationValidator,
-    ISharingService sharingService)
-    : ICommandHandler<PatchWidgetCommand>
+    IWidgetConfigurationValidator widgetConfigurationValidator) : ICommandHandler<PatchWidgetCommand>
 {
     public async Task<Result> Handle(PatchWidgetCommand request, CancellationToken cancellationToken)
     {
-        // Check if the widget exists
+        var canManage = await widgetAccessService.CanManage(request.OwnerId, request.WidgetId, cancellationToken);
+
+        if (!canManage)
+            return Result<Widget>.Failure(canManage.Errors);
+
         var widget = await repository.GetWidget(request.WidgetId, cancellationToken);
 
-        if (widget == null || !await sharingService.CheckPrivilege(widget.Dashboard.DeviceId,
-                request.OwnerId, widget.Dashboard.OwnerId, DeviceSharingType.Manage, cancellationToken))
+        if (widget is null)
             return Result.Failure([PatchWidgetErrors.WidgetNotFound]);
 
-        // Check if the dashboard exists
-        var dashboard =
-            await dashboardsQueryRespository.GetDashboardWithWidgetsTracked(request.DashboardId,
-                cancellationToken);
+        var dashboard = await repository.GetDashboard(widget.DashboardId, cancellationToken);
 
-        if (dashboard == null)
-            return Result.Failure([PatchWidgetErrors.DashboardNotFound]);
+        if (dashboard is null)
+            return Result.Failure(PatchWidgetErrors.DashboardNotFound);
 
-        widget.Dashboard = dashboard;
+        var nameChangeResult = NameToChange(widget, dashboard, request, cancellationToken);
 
-        // Check if provided name is free to use (no widget is using it)
-        var nameChangeResult = NameToChange(widget, request, dashboard.Widgets);
         if (nameChangeResult.IsFailure)
             return nameChangeResult;
 
-        // Check if operation exists
-        var operation =
-            await operationQueryRepository.GetOperationWithDeviceTracked(request.OperationId,
-                cancellationToken);
+        if (request.OperationId != default && widget.Operation.Id != request.OperationId)
+        {
+            var operation = await repository.GetOperationWithDevice(request.OperationId, cancellationToken);
 
-        if (operation == null)
-            return Result.Failure([PatchWidgetErrors.OperationNotFound]);
+            if (operation == null)
+                return Result.Failure([PatchWidgetErrors.OperationNotFound]);
 
-        widget.Operation = operation;
+            if (operation.OperationType != widget.Operation.OperationType)
+                return Result.Failure(PatchWidgetErrors.OperationTypeConflict);
 
-        // Check if operation and dashboard has got the same device
-        if (operation.Device.Id != dashboard.Device.Id)
-            return Result.Failure([PatchWidgetErrors.OperationDashboardConflict]);
+            if (operation.Device.Id != widget.Dashboard.DeviceId)
+                return Result.Failure([PatchWidgetErrors.OperationDashboardConflict]);
 
-        // Check if new widget position can fit to dashboard and will not collide with different widgets
+            widget.Operation = operation;
+        }
+
         var positionChangeResult = PositionToChange(widget, request.Position, dashboard);
         if (positionChangeResult.IsFailure)
             return positionChangeResult;
 
-        // Change other attributes
-        var result = await WidgetAttrToChange(widget, request, request, operation.OperationType);
+        var result = await WidgetAttrToChange(widget, request, request);
 
         if (result.IsFailure)
             return result;
 
-        // Save changes
-        await commandRepository.UploadWidget(widget, cancellationToken);
+        var saveResult = await repository.UpdateWidget(widget, cancellationToken);
+
+        if (saveResult.IsFailure)
+            return Result.Failure(result.Errors);
 
         return Result.Success();
     }
@@ -97,12 +87,11 @@ public class PatchWidgetHandler(
                 return Result.Failure([PatchWidgetErrors.WidgetNotFitDashboard]);
         }
 
-        // Everything ok. Change the value of widget
         widget.Position = position;
         return Result.Success();
     }
 
-    private static Result NameToChange(Widget widget, PatchWidgetCommand command, IList<Widget> widgets)
+    private Result NameToChange(Widget widget, Dashboard dashboard, PatchWidgetCommand command, CancellationToken cancellationToken)
     {
         if (string.IsNullOrEmpty(command.Name))
             return Result.Success();
@@ -110,7 +99,7 @@ public class PatchWidgetHandler(
         if (widget.Layout.Name == command.Name)
             return Result.Success();
 
-        var widgetExists = widgets.FirstOrDefault(x => x.Layout.Name == command.Name);
+        var widgetExists = dashboard.Widgets.FirstOrDefault(x => x.Layout.Name == command.Name);
 
         if (widgetExists != null)
             return Result<Widget>.Failure([PatchWidgetErrors.NameAlreadyUsed]);
@@ -119,23 +108,18 @@ public class PatchWidgetHandler(
         return Result.Success();
     }
 
-    private async Task<Result<Widget>> WidgetAttrToChange(Widget widget, PatchWidgetCommand command, PatchWidgetCommand request, OperationType type)
+    private async Task<Result<Widget>> WidgetAttrToChange(Widget widget, PatchWidgetCommand command, PatchWidgetCommand request)
     {
         if (!string.IsNullOrEmpty(command.Icon))
             widget.Layout.Icon = command.Icon;
 
-        if (command.WidgetType != WidgetType.Empty && command.WidgetType != WidgetType.Invalid)
-            widget.Type = command.WidgetType;
-
         if (!string.IsNullOrEmpty(command.WidgetConfiguration))
         {
-            var configurationValidation = await widgetConfigurationValidator.Validate(widget.Type, request.WidgetConfiguration, type);
+            var configurationValidation = await widgetConfigurationValidator.Validate(widget.Type, request.WidgetConfiguration, widget.Operation.OperationType);
 
             if (!configurationValidation.IsSuccess)
-            {
-                return Result<Widget>.Failure([configurationValidation.Errors.First() as Error]);
-            }
-
+                return Result<Widget>.Failure(configurationValidation.Errors);
+            
             widget.WidgetConfiguration = command.WidgetConfiguration;
         }
 

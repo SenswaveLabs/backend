@@ -1,29 +1,29 @@
 using Senswave.Devices.Domain.Operations.Repositories;
-using Senswave.Devices.Domain.Widgets.Repositories;
+using Senswave.Devices.Domain.Operations.Services;
 
 namespace Senswave.Devices.Application.Operations.Features.DeleteOperation;
 
-public class DeleteOperationHandler(IOperationQueryRepository queryRepository,
-                                    IOperationCommandRepository commandRepository,
-                                    IWidgetQueryRepository widgetQueryRepository)
-    : ICommandHandler<DeleteOperationCommand>
+public class DeleteOperationHandler(
+    IOperationAccessService accessService,
+    IOperationQueryRepository queryRepository,
+    IOperationCommandRepository commandRepository) : ICommandHandler<DeleteOperationCommand>
 {
     public async Task<Result> Handle(DeleteOperationCommand request, CancellationToken cancellationToken)
     {
-        // Can not delete operation if it is not exists
-        var operation = await queryRepository.GetOperation(request.OwnerId, request.OperationId, cancellationToken);
+        var canManage = await accessService.CanManage(request.OwnerId, request.OperationId, cancellationToken);
 
-        if (operation == null)
-            return Result.Failure([DeleteOperationErrors.OperationNotFound]);
+        if (canManage.IsFailure)
+            return Result.Failure(canManage.Errors);
         
-        // Operation may be deleted only if is not connected with widget.
-        var widgetExists = await widgetQueryRepository.ExistsWidgetWithOperation(
-            request.OwnerId, request.OperationId, cancellationToken);
+        var hasWidget = await queryRepository.OperationHasWidget(request.OperationId, cancellationToken);
         
-        if (widgetExists)
+        if (hasWidget)
             return Result.Failure([DeleteOperationErrors.WidgetConflict]);
 
-        await commandRepository.RemoveOperation(operation, cancellationToken);
+        var result = await commandRepository.DeleteOperation(request.OperationId, cancellationToken);
+
+        if (result.IsFailure)
+            return Result.Failure(result.Errors);
 
         return Result.Success();
     }

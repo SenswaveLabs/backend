@@ -1,6 +1,6 @@
 using Senswave.Devices.Api.Dashboards.Features.Shared;
 using Senswave.Devices.Api.Widgets.Features.Action;
-using Senswave.Devices.Api.Widgets.Features.DisplayWidgets;
+using Senswave.Devices.Api.Widgets.Features.DisplayDtos;
 using Senswave.Devices.Api.Widgets.Features.GetWidget;
 using Senswave.Devices.Api.Widgets.Features.PatchWidget;
 using Senswave.Devices.Api.Widgets.Features.PostWidget;
@@ -115,8 +115,6 @@ internal static class WidgetExtensions
     {
         WidgetId = widgetId,
         OwnerId = userId,
-
-        DashboardId = dto.DashboardId,
         OperationId = dto.OperationId,
 
         Name = dto.Name,
@@ -124,7 +122,5 @@ internal static class WidgetExtensions
 
         Position = dto.Position.ToWidgetPosition(),
         WidgetConfiguration = dto.WidgetConfiguration,
-
-        WidgetType = dto.WidgetType.ToWidgetType()
     };
 }

@@ -1,4 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
+using Senswave.Devices.Application.Devices.Features.GetDevice;
+using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
@@ -6,14 +8,23 @@ using Senswave.Devices.Domain.Devices.Services;
 namespace Senswave.Devices.Application.Devices.Features.TileAction;
 
 public sealed class DeviceTileActionHandler(
-    IDeviceCommandRepository repository,
+    IDeviceAccessService accessService,
+    IDeviceQueryRepository repository,
     IDeviceService service,
     IDeviceTileInterpreter interpreter,
     ILogger<DeviceTileActionHandler> logger) : ICommandHandler<DeviceTileActionCommand, DisplayDeviceModel>
 {
     public async Task<Result<DisplayDeviceModel>> Handle(DeviceTileActionCommand request, CancellationToken cancellationToken)
     {
-        var device = await repository.GetDevice(request.UserId, request.DeviceId, cancellationToken);
+        var canAct = await accessService.CanAct(request.UserId, request.DeviceId, cancellationToken);
+
+        if (!canAct)
+        {
+            logger.LogWarning("[UserId: {UserId}][DeviceId: {DeviceId}] User has no access to device.", request.UserId, request.DeviceId);
+            return Result<DisplayDeviceModel>.Failure(DeviceTileActionErrors.NoAccess, canAct.Errors);
+        }
+
+        var device = await repository.GetDeviceWithTile(request.DeviceId, cancellationToken);
 
         if (device is null)
             return Result<DisplayDeviceModel>.Failure([DeviceTileActionErrors.DeviceNotFound]);

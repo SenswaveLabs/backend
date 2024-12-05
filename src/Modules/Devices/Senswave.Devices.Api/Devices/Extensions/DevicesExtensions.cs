@@ -1,14 +1,11 @@
 ﻿using Senswave.Devices.Api.Devices.Features.DisplayDtos;
 using Senswave.Devices.Api.Devices.Features.GetDevice;
-using Senswave.Devices.Api.Devices.Features.GetDevices;
 using Senswave.Devices.Api.Devices.Features.PatchDevice;
 using Senswave.Devices.Api.Devices.Features.PostDevice;
 using Senswave.Devices.Api.Devices.Features.TileAction;
-using Senswave.Devices.Application.Devices.Features.GetDevices;
 using Senswave.Devices.Application.Devices.Features.PatchDevice;
 using Senswave.Devices.Application.Devices.Features.PostDevice;
 using Senswave.Devices.Application.Devices.Features.TileAction;
-using Senswave.Devices.Application.Operations.Extensions;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Extensions;
 using Senswave.Devices.Domain.Devices.Models;
@@ -55,33 +52,6 @@ internal static class DevicesExtensions
         },
         RoomId = device.RoomReferenceId
     };
-
-    public static DeviceListItemDto ToDto(this ListDeviceModel device)
-    {
-        OperationDto? operationDto = null;
-
-        if (device.Operation != null)
-        {
-            operationDto = new OperationDto
-            {
-                Type = device.Operation.OperationType.FromOperationType(),
-                Value = device.OperationValue?.Value ?? string.Empty
-            };
-        }
-
-        return new DeviceListItemDto
-        {
-            Id = device.Device.Id,
-            Icon = device.Device.Icon,
-            Name = device.Device.Name,
-            RoomId = device.Device.RoomReferenceId ?? Guid.Empty,
-            Tile = new DeviceTileListDto
-            {
-                Type = device.Device.Tile.Type.FromDeviceTileType(),
-                Operation = operationDto
-            }
-        };
-    }
 
     public static PostDeviceCommand ToCommand(this PostDeviceDto dto, Guid userId) => new()
     {

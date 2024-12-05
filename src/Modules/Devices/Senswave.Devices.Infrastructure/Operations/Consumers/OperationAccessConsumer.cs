@@ -1,35 +1,35 @@
 using MassTransit;
-using Senswave.Devices.Domain.Devices.Entities;
-using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Operations.Repositories;
-using Senswave.Devices.Domain.ShareDevices.Entites;
+using Senswave.Devices.Domain.ShareDevices.Enums;
+using Senswave.Devices.Domain.ShareDevices.Extensions;
 using Senswave.Devices.Domain.ShareDevices.Repositories;
-using Senswave.Integration.Devices.OperationPrivilege;
+using Senswave.Integration.Devices.OperationAccess;
 using Senswave.Integration.Shared;
 
 namespace Senswave.Devices.Infrastructure.Operations.Consumers;
 
 public class OperationAccessConsumer(
     IOperationQueryRepository queryRepository,
-    IDeviceSharingRepository sharingRepository)
+    IDeviceSharingCommandRepository sharingRepository)
     : IConsumer<OperationAccessRequest>
 {
 
     public async Task Consume(ConsumeContext<OperationAccessRequest> context)
     {
+        //TODO: Privileges service
         var ids = context.Message.OperationIds.ToHashSet();
 
         var devices = await 
             queryRepository.GetOperationsDevices(ids, context.CancellationToken);
 
-        var deviceSharing = ToDeviceSharingType(context.Message.PrivilegeType);
-        if (deviceSharing is null)
+        var deviceSharing = context.Message.PrivilegeType.ToDeviceSharingType();
+
+        if (deviceSharing == DeviceSharingType.Empty || deviceSharing == DeviceSharingType.Invalid)
         {
-            await context.RespondAsync<OperationAccessResponse>(Fail());
+            await context.RespondAsync<OperationAccessResponse>(BaseInternalResponse.Failure());
             return;
         }
         
-        // Filter only devices that are not the property of requesting User
         var foreignDevicesId = new List<Guid>();
         foreach (var device in devices)
         {
@@ -40,33 +40,12 @@ public class OperationAccessConsumer(
         var hasGotPrivilege = await sharingRepository.CheckPrivilegeForFewDevices(
             foreignDevicesId,
             context.Message.UserId,
-            deviceSharing.Value);
+            deviceSharing);
         
         if (hasGotPrivilege)
-            await context.RespondAsync<OperationAccessResponse>(Success());
+            await context.RespondAsync<OperationAccessResponse>(BaseInternalResponse.Success());
         
         else
-            await context.RespondAsync<OperationAccessResponse>(Fail());
+            await context.RespondAsync<OperationAccessResponse>(BaseInternalResponse.Failure());
     }
-
-
-    private OperationAccessResponse Fail() => new OperationAccessResponse
-    {
-        StatusCode = InternalRequestStatus.Failure
-    };
-    
-    private OperationAccessResponse Success() => new OperationAccessResponse
-    {
-        StatusCode = InternalRequestStatus.Success
-    };
-    
-    private DeviceSharingType? ToDeviceSharingType(string deviceSharing)
-        => deviceSharing switch
-        {
-            "Get" => DeviceSharingType.Get,
-            "Invoke" => DeviceSharingType.Invoke,
-            "Manage" => DeviceSharingType.Manage,
-            _ => null
-        };
-
 }

@@ -5,4 +5,8 @@ public class PostOperationErrors
     public static Error DeviceNotFound => Error.NotFound("DeviceNotFound", "Device not found");
 
     public static Error BrokerNotFound => Error.NotFound("BrokerNotFound", "Home does not have default broker");
+
+    public static Error OperationCreationFailed => Error.ServerError("OperationCreationFailed", "Operation creation failed");
+
+    public static Error NoAccess => Error.Failure("NoAccess", "No access to device");
 }

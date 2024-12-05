@@ -1,32 +1,32 @@
 using MassTransit;
+using Senswave.Devices.Application.ShareDevices.Features.PostDeviceSharings;
 using Senswave.Devices.Domain.Devices.Repositories;
+using Senswave.Devices.Domain.Devices.Services;
+using Senswave.Devices.Domain.ShareDevices.Entites;
 using Senswave.Devices.Domain.ShareDevices.Repositories;
 using Senswave.Integration.User;
 
 namespace Senswave.Devices.Application.ShareDevices.Features.GetDeviceSharings;
 
 public class GetDeviceSharingsHandler(
-    IDevicesQueryRepository devicesQueryRepository,
-    IDeviceSharingRepository sharingRepository,
+    IDeviceAccessService accessService,
+    IDeviceSharingQueryRepository queryRepository,
     IRequestClient<EmailRequest> userClient)
-    : IQueryHandler<GetDeviceSharingsQuery, IList<DeviceSharingDto>>
+    : IQueryHandler<GetDeviceSharingsQuery, List<DeviceSharingDto>>
 {
-    public async Task<Result<IList<DeviceSharingDto>>> Handle(GetDeviceSharingsQuery request, CancellationToken cancellationToken)
+    public async Task<Result<List<DeviceSharingDto>>> Handle(GetDeviceSharingsQuery request, CancellationToken cancellationToken)
     {
-        // Check if device exists in the system and user is the owner of the entity
-        var device =
-            await devicesQueryRepository.GetDevice(request.UserId, request.DeviceId, cancellationToken);
+        var isOwner = await accessService.IsOwner(request.UserId, request.DeviceId, cancellationToken);
 
-        if (device == null)
-            return Result<IList<DeviceSharingDto>>.Failure([GetDeviceSharingsErrors.DeviceNotFound]);
+        if (!isOwner)
+            return Result<List<DeviceSharingDto>>.Failure(PostDeviceSharingsErrors.NoAccess);
 
-        var allDeviceSharings = await sharingRepository.GetAllDeviceSharings(device.Id, cancellationToken);
+        var allDeviceSharings = await queryRepository.GetSharingsByDeviceId(request.DeviceId, cancellationToken);
 
         var friendIds = allDeviceSharings
             .Select(x => x.UserId)
             .ToList();
 
-        // Get User Emails to make HomeSharings more readable for humans
         var response = await userClient.GetResponse<EmailResponse>(new EmailRequest
         {
             UserIds = friendIds
@@ -36,7 +36,6 @@ public class GetDeviceSharingsHandler(
 
         var deviceSharingDtos = new List<DeviceSharingDto>();
 
-        // Format data
         foreach (var deviceSharing in allDeviceSharings)
         {
             deviceSharingDtos.Add(new DeviceSharingDto
@@ -46,6 +45,7 @@ public class GetDeviceSharingsHandler(
                 FriendEmail = idToEmails[deviceSharing.UserId]
             });
         }
-        return Result<IList<DeviceSharingDto>>.Success(deviceSharingDtos);
+
+        return Result<List<DeviceSharingDto>>.Success(deviceSharingDtos);
     }
 }

@@ -11,6 +11,9 @@ public class HomeSharing : AuditableEntity
     public Guid UserId { get; set; }
 
     [Required]
+    public Guid HomeId { get; set; }
+
+    [Required]
     public Home Home { get; set; }
 
     [Required]

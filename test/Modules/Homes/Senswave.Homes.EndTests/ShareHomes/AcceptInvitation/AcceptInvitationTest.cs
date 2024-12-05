@@ -23,7 +23,7 @@ public class AcceptInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest
         var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
         context.RemoveRange(context.HomeSharings.ToList());
 
-        var passwordResponse = await InviteFriend(home, "admin@gmail.com", "Get");
+        var passwordResponse = await InviteFriend(home, "admin@gmail.com", "Display");
 
         var invitation = new AcceptInvitationRequest
         {
@@ -48,7 +48,7 @@ public class AcceptInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest
         var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
         context.RemoveRange(context.HomeSharings.ToList());
 
-        var passwordResponse = await InviteFriend(home, "admin@gmail.com", "Get");
+        var passwordResponse = await InviteFriend(home, "admin@gmail.com", "Display");
 
         var invitation = new AcceptInvitationRequest
         {
@@ -74,7 +74,7 @@ public class AcceptInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest
         var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
         context.RemoveRange(context.HomeSharings.ToList());
 
-        await InviteFriend(home, "admin@gmail.com", "Get");
+        await InviteFriend(home, "admin@gmail.com", "Display");
 
         var invitation = new AcceptInvitationRequest
         {

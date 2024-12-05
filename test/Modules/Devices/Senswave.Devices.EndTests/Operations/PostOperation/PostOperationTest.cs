@@ -2,7 +2,7 @@ using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
-namespace Senswave.Devices.EndTests.OperationsTests.PostOperation;
+namespace Senswave.Devices.EndTests.Operations.PostOperation;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
@@ -14,10 +14,10 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         // Arrange
         var client = CreateClient();
         var request = new PostOperationRequest().Serialize();
-        
+
         // Act
         var response = await client.PostAsync(_baseOperationsPath, request);
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -83,9 +83,9 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         // Act
         await AuthorizeClientAsAdmin(client);
         var response = await client.PostAsync(_baseOperationsPath, request.Serialize());
-        
+
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.PostAsync(_baseOperationsPath, request.Serialize());
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
@@ -115,7 +115,7 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         // Arrange
         var friend = CreateClient();
         await AuthorizeClientAsAdmin(friend);
-        
+
         var brokerId = await PostBroker();
         var homeId = await PostHome();
         await PutBrokerForHome(brokerId, homeId);
@@ -123,25 +123,23 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var request = CreateRequest(deviceId);
 
         await PrepareHomeSharing(homeId);
-        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { deviceId }, new List<string> { privilege }));
+        await PrepareDeviceSharing(privilege, deviceId);
 
         // Act
         var response = await friend.PostAsync(_baseOperationsPath, request.Serialize());
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
 
     [Theory]
-    [InlineData(_getPrivilege)]
-    [InlineData(_invokePrivilege)]
+    [MemberData(nameof(NotManageDevicePrivileges))]
     public async Task UserWithNonProperPrivilegeCanNotPostOperation(string privilege)
     {
         // Arrange
         var friend = CreateClient();
         await AuthorizeClientAsAdmin(friend);
-        
+
         var brokerId = await PostBroker();
         var homeId = await PostHome();
         await PutBrokerForHome(brokerId, homeId);
@@ -149,14 +147,13 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var request = CreateRequest(deviceId);
 
         await PrepareHomeSharing(homeId);
-        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { deviceId }, new List<string> { privilege }));
+        await PrepareDeviceSharing(privilege, deviceId);
 
         // Act
         var response = await friend.PostAsync(_baseOperationsPath, request.Serialize());
-        
+
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     private static PostOperationRequest CreateRequest(Guid deviceId)
@@ -171,5 +168,5 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
             Topic = "home/example-topic"
         };
     }
-    
+
 }

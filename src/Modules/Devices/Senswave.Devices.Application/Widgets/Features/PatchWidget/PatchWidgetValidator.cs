@@ -1,5 +1,4 @@
 using FluentValidation;
-using Senswave.Devices.Domain.Widgets.Enums;
 
 namespace Senswave.Devices.Application.Widgets.Features.PatchWidget;
 
@@ -13,9 +12,6 @@ public class PatchWidgetValidator : AbstractValidator<PatchWidgetCommand>
         RuleFor(x => x.OwnerId)
             .NotEmpty();
 
-        RuleFor(x => x.DashboardId)
-            .NotEmpty();
-
         RuleFor(x => x.OperationId)
             .NotEmpty();
 
@@ -27,9 +23,6 @@ public class PatchWidgetValidator : AbstractValidator<PatchWidgetCommand>
 
         RuleFor(x => x.Icon)
             .Length(0, 128);
-
-        RuleFor(x => x.WidgetType)
-            .NotEqual(WidgetType.Invalid);
 
         RuleFor(x => x.Position.X)
             .InclusiveBetween(-1, 5); // -1 means that it should not be changed

@@ -17,4 +17,6 @@ public static class PatchWidgetErrors
 
     public static Error WidgetNotFitDashboard => Error.Conflict("WidgetNotFitDashboard",
         "Widget position collide with other widgets or is out of dashboard range");
+
+    public static Error OperationTypeConflict => Error.Conflict("OperationTypeConflict");
 }

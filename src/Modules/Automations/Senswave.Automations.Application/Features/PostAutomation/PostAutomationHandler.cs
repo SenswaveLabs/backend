@@ -5,7 +5,7 @@ using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Repositories;
 using Senswave.Automations.Domain.Services;
 using Senswave.Automations.Domain.ValueObjects;
-using Senswave.Integration.Devices.OperationPrivilege;
+using Senswave.Integration.Devices.OperationAccess;
 using Senswave.Integration.Homes.HomeAccess;
 
 namespace Senswave.Automations.Application.Features.PostAutomation;
@@ -20,7 +20,7 @@ public class PostAutomationHandler(
 {
 
     private static string RequiredHomeAccess = "Manage";
-    private static string RequiredOperationAccess = "Invoke";
+    private static string RequiredOperationAccess = "Action";
 
     
     public async Task<Result<Guid>> Handle(PostAutomationCommand request, CancellationToken cancellationToken)

@@ -80,7 +80,7 @@ public class DeleteWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var getResults = await client.GetAsync($"{_baseWidgetsPath}/{arrangedGuids["widget"]}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, result.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
         Assert.Equal(HttpStatusCode.OK, getResults.StatusCode);
     }
 
@@ -98,10 +98,9 @@ public class DeleteWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var getResults = await client.GetAsync($"{_baseWidgetsPath}/{arrangedGuids["widget"]}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, result.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
         Assert.Equal(HttpStatusCode.OK, getResults.StatusCode);
     }
-
 
     private async Task<Dictionary<string, Guid>> Arrange()
     {

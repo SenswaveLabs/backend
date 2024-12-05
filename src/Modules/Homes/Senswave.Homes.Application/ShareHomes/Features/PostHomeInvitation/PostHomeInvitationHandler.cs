@@ -23,10 +23,10 @@ public class PostHomeInvitationHandler(
             Email = request.FriendEmail
         }, cancellationToken);
 
-        var friend = response.Message.UserId;
-
-        if (friend == null)
+        if (response.Message.IsFailure || response.Message.UserId == default)
             return Result<HomeSharingInvitation>.Failure([PostHomeInvitationErrors.UserNotFound]);
+
+        var friend = response.Message.UserId;
 
         // Check if home with provided Id exists in the database
         var home = await homeRepository.GetHome(request.OwnerId, request.HomeId, cancellationToken);
@@ -35,14 +35,14 @@ public class PostHomeInvitationHandler(
 
         // If invitation already exists in the database returns its password
         var invitationAlreadyExists =
-            await homeSharingRepository.GetInvitation(friend.Value, request.HomeId, request.SharingType!.Value, cancellationToken);
+            await homeSharingRepository.GetInvitation(friend, request.HomeId, request.SharingType!.Value, cancellationToken);
 
         if (sharingService.IsInvitationValid(invitationAlreadyExists))
             return Result<HomeSharingInvitation>.Success(invitationAlreadyExists!);
 
         var invitation = new HomeSharingInvitation
         {
-            FriendId = friend.Value,
+            FriendId = friend,
             HomeId = home.Id,
             Password = sharingService.GeneratePassword(),
             Type = request.SharingType.Value,

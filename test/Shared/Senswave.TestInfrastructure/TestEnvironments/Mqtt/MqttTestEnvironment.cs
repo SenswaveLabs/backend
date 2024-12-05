@@ -15,10 +15,6 @@ namespace Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 
 public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
-// Debug only
-//  internal static readonly IDatabase Database = new PostgreSqlFixture();
-//  internal static readonly IMessageBus MessageBus = new RabbitMqFixture();
-
     internal static readonly IDatabase Database = new PostgreSqlContainerFixture();
     internal static readonly IMessageBus MessageBus = new RabbitMqContainerFixture();
 

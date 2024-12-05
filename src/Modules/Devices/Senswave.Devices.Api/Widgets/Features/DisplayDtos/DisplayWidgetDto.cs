@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Nodes;
 
-namespace Senswave.Devices.Api.Widgets.Features.DisplayWidgets;
+namespace Senswave.Devices.Api.Widgets.Features.DisplayDtos;
 
 public class DisplayWidgetDto
 {

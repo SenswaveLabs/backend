@@ -3,58 +3,50 @@ using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
-using Senswave.Devices.Domain.ShareDevices.Entites;
-using Senswave.Devices.Domain.ShareDevices.Services;
 using Senswave.Integration.DataSource.CreateSubscription;
-using Senswave.Integration.Homes.HomeDefaultBroker;
+using Senswave.Integration.Homes.HomeDataSource;
 
 namespace Senswave.Devices.Application.Operations.Features.PostOperation;
 
-public class PostOperationHandler(IOperationCommandRepository commandRepository,
-    IDevicesQueryRepository deviceRepository,
+public class PostOperationHandler(
+    IOperationAccessService accessService,
+    IOperationCommandRepository commandRepository,
     IOperationConfigurationValidator operationValidator,
-    IRequestClient<DefaultBrokerRequest> defaultBrokerClient,
-    IRequestClient<CreateSubscriptionRequest> subscriptionClient,
-    ISharingService sharingService
-    ): ICommandHandler<PostOperationCommand, Guid>
+    IRequestClient<HomeDataSourceRequest> defaultBrokerClient,
+    IRequestClient<CreateSubscriptionRequest> subscriptionClient): ICommandHandler<PostOperationCommand, Guid>
 {
     
     public async Task<Result<Guid>> Handle(PostOperationCommand request, CancellationToken cancellationToken)
     {
-        var isOperationValid = await operationValidator.Validate(request.Type, request.OperationConfiguration);
+        var canManage = await accessService.CanManageDevice(request.OwnerId, request.DeviceId, cancellationToken);
 
-        if (isOperationValid.IsFailure)
-        {
-            return Result<Guid>.Failure((Error[])isOperationValid.Errors);
-        }
+        if (!canManage)
+            return Result<Guid>.Failure(PostOperationErrors.NoAccess);
 
-        request.OperationConfiguration = isOperationValid.Data;
+        var device = await commandRepository.GetDevice(request.DeviceId, cancellationToken);
 
-        var device = await deviceRepository.GetDevice(request.DeviceId, cancellationToken);
-
-        if (device is null || ! await sharingService.CheckPrivilege(device.Id,
-                request.OwnerId, device.OwnerId, DeviceSharingType.Manage, cancellationToken))
+        if (device is null)
             return Result<Guid>.Failure([PostOperationErrors.DeviceNotFound]);
-        
-        var defaultBrokerResponse = await defaultBrokerClient
-            .GetResponse<DefaultBrokerResponse>(new DefaultBrokerRequest
-            {
-                UserId = request.OwnerId,
-                HomeId = device.HomeReferenceId
-            }, cancellationToken);
+
+        var dataSourceRequest = new HomeDataSourceRequest
+        {
+            HomeId = device.HomeReferenceId
+        };
+
+        var defaultBrokerResponse = await defaultBrokerClient.GetResponse<HomeDataSourceResponse>(dataSourceRequest, cancellationToken);
 
         if (defaultBrokerResponse.Message.IsFailure)
         {
             return Result<Guid>.Failure([PostOperationErrors.BrokerNotFound]);
         }
 
-        // Get SubscriptionId from DataSource
-        var subscriptionResponse = await subscriptionClient
-            .GetResponse<CreateSubscriptionResponse>(new CreateSubscriptionRequest
-            {
-                BrokerId = defaultBrokerResponse.Message.DataSourceId,
-                Topic = request.Topic
-            }, cancellationToken);
+        var topicRequest = new CreateSubscriptionRequest
+        {
+            BrokerId = defaultBrokerResponse.Message.DataSourceId,
+            Topic = request.Topic
+        };
+
+        var subscriptionResponse = await subscriptionClient.GetResponse<CreateSubscriptionResponse>(topicRequest, cancellationToken);
         
         if (subscriptionResponse.Message.IsFailure)
         {
@@ -63,13 +55,18 @@ public class PostOperationHandler(IOperationCommandRepository commandRepository,
 
         var subscriptionId = subscriptionResponse.Message.SubscriptionId;
 
+        var opertationConfigurationValidation = await operationValidator.Validate(request.Type, request.OperationConfiguration);
+
+        if (opertationConfigurationValidation.IsFailure)
+            return Result<Guid>.Failure(opertationConfigurationValidation.Errors);
+
         var operation = new Operation
         {
             Device = device,
             DataSourceReferenceId = subscriptionId,
             IsJsonMatch = request.IsJsonMatch,
             Name = request.Name,
-            OperationConfiguration = request.OperationConfiguration,
+            OperationConfiguration = opertationConfigurationValidation.Data,
             OperationType = request.Type,
             OperationValues = [],
 
@@ -77,9 +74,11 @@ public class PostOperationHandler(IOperationCommandRepository commandRepository,
             UpdatedAtUtc = DateTime.UtcNow
         };
 
-        // Save the operation to database
-        await commandRepository.CreateAndSaveOperation(operation, cancellationToken);
+        var createResult = await commandRepository.CreateOperation(operation, cancellationToken);
 
+        if (!createResult)
+            return Result<Guid>.Failure(PostOperationErrors.OperationCreationFailed, createResult.Errors);
+       
         return Result<Guid>.Success(operation.Id);
     }
 }

@@ -114,7 +114,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var client = CreateClient();
         await AuthorizeClientAsAdmin(client);
         var homeId = await PostHome();
-        await PrepareHomeSharing(homeId, _getPrivilege);
+        await PrepareHomeSharing(homeId, _displayPrivilege);
         var roomId = await PostRoom(homeId);
         
         var request = new PatchRoomRequest

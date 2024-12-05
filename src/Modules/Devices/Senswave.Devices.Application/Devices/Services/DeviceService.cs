@@ -8,7 +8,7 @@ using Senswave.Integration.DataTransfer.Action;
 namespace Senswave.Devices.Application.Devices.Services;
 
 public sealed class DeviceService(
-    IDevicesQueryRepository repository,
+    IDeviceQueryRepository repository,
     IDeviceTileValueAssembler assembler,
     IOperationService operationService,
     IPublishMessageBus bus,

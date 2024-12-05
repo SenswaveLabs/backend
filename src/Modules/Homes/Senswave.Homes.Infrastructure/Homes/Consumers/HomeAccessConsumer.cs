@@ -7,7 +7,7 @@ using Senswave.Integration.Shared;
 
 namespace Senswave.Homes.Infrastructure.Homes.Consumers;
 
-public class HomeAccessConsumer(IHomeSharingRepository repository, ILogger<HomeAccessConsumer> logger) : IConsumer<HomeAccessRequest>
+internal sealed class HomeAccessConsumer(IHomeSharingRepository repository, ILogger<HomeAccessConsumer> logger) : IConsumer<HomeAccessRequest>
 {
     public async Task Consume(ConsumeContext<HomeAccessRequest> context)
     {
@@ -36,7 +36,7 @@ public class HomeAccessConsumer(IHomeSharingRepository repository, ILogger<HomeA
 
     private static HomeSharingType ToHomeSharingType(string type) => type switch
     {
-        "Get" => HomeSharingType.Get,
+        "Display" => HomeSharingType.Display,
         "Manage" => HomeSharingType.Manage,
         _ => HomeSharingType.Invalid,
     };

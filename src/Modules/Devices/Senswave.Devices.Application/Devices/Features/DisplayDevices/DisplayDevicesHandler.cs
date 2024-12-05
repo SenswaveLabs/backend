@@ -1,36 +1,31 @@
-﻿using MassTransit;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
-using Senswave.Integration.Homes.HomeAccess;
-using Senswave.Integration.Shared;
 
 namespace Senswave.Devices.Application.Devices.Features.DisplayDevices;
 
 public sealed class DisplayDevicesHandler(
-    IDevicesQueryRepository devicesQueryRepository,
+    IDeviceAccessService accessService,
+    IDeviceQueryRepository devicesQueryRepository,
     IDeviceTileInterpreter interpreter,
-    IRequestClient<HomeAccessRequest> homeAccessClient,
     ILogger<DisplayDevicesHandler> logger) : IQueryHandler<DisplayDevicesQuery, List<DisplayDeviceModel>>
 {
-    private static string _homeAccessType = "Get";
-
     public async Task<Result<List<DisplayDeviceModel>>> Handle(DisplayDevicesQuery request, CancellationToken cancellationToken)
     {
-        List<Device> devices = [];
+        var canDisplay = await accessService.CanDisplayHome(request.UserId, request.HomeReferenceId, cancellationToken);
 
-        var userHasAccess = await UserHasAccess(request.UserId, request.HomeReferenceId, cancellationToken);
-
-        if (!userHasAccess)
+        if (!canDisplay)
         {
-            logger.LogWarning("[User: {userId}][HomeReferenceId: {HomeReferenceId}] User has no access to home.",
+            logger.LogWarning("[User: {userId}][HomeReferenceId: {HomeReferenceId}] User can not get devices for home.",
                 request.UserId,
                 request.HomeReferenceId);
 
-            return Result<List<DisplayDeviceModel>>.Failure(DisplayDevicesErrors.NoAccess);
+            return Result<List<DisplayDeviceModel>>.Failure(DisplayDevicesErrors.NoAccess, canDisplay.Errors);
         }
+
+        List<Device> devices = [];
 
         if (request.Page != int.MaxValue && request.Size != int.MaxValue && request.Page > 0 && request.Page > 0)
         {
@@ -58,22 +53,20 @@ public sealed class DisplayDevicesHandler(
         foreach (var device in devices)
         {
             var result = await interpreter.Interpret(device);
-            interpreted.Add(result.Data);
+
+            if (result.IsSuccess)
+            {
+                interpreted.Add(result.Data);
+            }
+            else
+            {
+                logger.LogCritical("[User: {UserId}][Home: {homeId}][Device: {DeviceId}] Device interpretation failed.",
+                    request.UserId,
+                    request.HomeReferenceId,
+                    device.Id);
+            }
         }
 
         return Result<List<DisplayDeviceModel>>.Success(interpreted);
-    }
-
-    private async Task<bool> UserHasAccess(Guid userId, Guid homeId, CancellationToken cancellationToken)
-    {
-        var privilegeMessage = await homeAccessClient.GetResponse<HomeAccessResponse>(
-            new HomeAccessRequest
-            {
-                HomeId = homeId,
-                UserId = userId,
-                SharingType = _homeAccessType
-            }, cancellationToken);
-
-        return privilegeMessage.Message.StatusCode == InternalRequestStatus.Success;
     }
 }

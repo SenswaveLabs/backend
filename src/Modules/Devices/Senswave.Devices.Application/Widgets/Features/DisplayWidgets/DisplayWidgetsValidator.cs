@@ -1,6 +1,6 @@
 ﻿using FluentValidation;
 
-namespace Senswave.Devices.Application.Widgets.Features.GetWidgets;
+namespace Senswave.Devices.Application.Widgets.Features.DisplayWidgets;
 
 public class DisplayWidgetsValidator : AbstractValidator<DisplayWidgetsQuery>
 {

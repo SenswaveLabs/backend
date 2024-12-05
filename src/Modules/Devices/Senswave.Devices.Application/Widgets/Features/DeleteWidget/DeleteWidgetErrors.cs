@@ -2,6 +2,6 @@ namespace Senswave.Devices.Application.Widgets.Features.DeleteWidget;
 
 public static class DeleteWidgetErrors
 {
-    public static Error WidgetNotFound =>
-        Error.NotFound("WidgetNotFound", "Widget with provided id does not exists in the database");
+    public static Error NoAccess => Error.Failure("NoAccess", "User does not have access to delete widget");
+    public static Error FailedToRemoveWidget => Error.NotFound("FailedToRemoveWidget");
 }

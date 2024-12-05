@@ -1,4 +1,4 @@
-﻿namespace Senswave.Devices.EndTests.DevicesTests.GetDevice;
+﻿namespace Senswave.Devices.EndTests.Devices.GetDevice;
 
 public class DeviceTileResponse
 {

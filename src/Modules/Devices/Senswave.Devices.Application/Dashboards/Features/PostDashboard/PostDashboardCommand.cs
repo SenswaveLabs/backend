@@ -5,7 +5,7 @@ namespace Senswave.Devices.Application.Dashboards.Features.PostDashboard;
 
 public class PostDashboardCommand: ICommand<Dashboard>
 {
-    public Guid OwnerId { get; set; } = Guid.Empty;
+    public Guid UserId { get; set; } = Guid.Empty;
     
     public Guid DeviceId { get; set; } = Guid.Empty;
 

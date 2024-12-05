@@ -1,4 +1,4 @@
-namespace Senswave.Devices.EndTests.DashboardsTests.PatchDashboard;
+namespace Senswave.Devices.EndTests.Dashboards.PatchDashboard;
 
 public class PatchDashboardTestDto
 {

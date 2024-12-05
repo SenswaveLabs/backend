@@ -1,7 +1,8 @@
+using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
-namespace Senswave.Devices.EndTests.OperationsTests.GetOperations;
+namespace Senswave.Devices.EndTests.Operations.GetOperations;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
@@ -12,11 +13,11 @@ public class GetOperationsTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
     {
         // Arrange
         var client = CreateClient();
-        
+
         // Act
         var path = $"{_baseOperationsPath}";
         var response = await client.GetAsync(path);
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -59,7 +60,7 @@ public class GetOperationsTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var deviceId = await PostDevice(homeId);
         await AuthorizeClientAsUser(client);
         var response = await client.GetAsync($"{_baseOperationsPath}?deviceId={deviceId}&page=2&size=3000");
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -71,15 +72,15 @@ public class GetOperationsTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         // Arrange
         var friend = CreateClient();
         await AuthorizeClientAsAdmin(friend);
-        
+
         var broker = await PostBroker();
         var homeId = await PostHome();
         await PutBrokerForHome(broker, homeId);
         var deviceId = await PostDevice(homeId);
         await PostBooleanOperation(deviceId);
-        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { deviceId }, new List<string> { privilege }));
-        
+        await PrepareHomeSharing(homeId);
+        await PrepareDeviceSharing(privilege, deviceId);
+
         // Act
         var path = $"{_baseOperationsPath}?deviceId={deviceId}";
         var response = await friend.GetAsync(path);

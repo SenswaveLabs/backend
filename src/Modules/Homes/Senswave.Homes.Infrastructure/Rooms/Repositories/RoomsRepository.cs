@@ -19,29 +19,24 @@ internal sealed class RoomsRepository(HomesContext context) : IRoomRepository
         return context.SaveChangesAsync(cancellationToken);
     }
 
-    public Task<Room?> GetRoom(Guid roomId, Guid userId, CancellationToken cancellationToken)
-        => context.Rooms
+    public Task<Room?> GetRoom(Guid roomId, Guid userId, CancellationToken cancellationToken) => context.Rooms
             .Include(r => r.Home) //Important to include the Home entity
             .Where(r => r.Id == roomId)
             .Where(r => r.Home.OwnerId == userId)
             .AsNoTracking()
             .FirstOrDefaultAsync(cancellationToken);
 
-    public async Task<Room?> GetRoom(Guid roomId, CancellationToken cancellationToken)
-        => await context.Rooms
+    public Task<Room?> GetRoom(Guid roomId, CancellationToken cancellationToken) => context.Rooms
             .Include(x => x.Home)
             .FirstOrDefaultAsync(x => x.Id == roomId, cancellationToken);
     
-    public Task<Room?> GetRoomToHome(Guid roomId, Guid homeId, CancellationToken cancellationToken)
-        => context.Rooms
-            .Include(r => r.Home) //Important to include the Home entity
-            .Where(r => r.Id == roomId)
-            .Where(r => r.Home.Id == homeId)
-            .AsNoTracking()
-            .FirstOrDefaultAsync(cancellationToken);
+    public Task<bool> RoomExistsInHome(Guid roomId, Guid homeId, CancellationToken cancellationToken)=> context.Rooms
+        .Where(r => r.Id == roomId)
+        .Where(r => r.Home.Id == homeId)
+        .AsNoTracking()
+        .AnyAsync(cancellationToken);
 
-    public Task<bool> RoomExists(Guid homeId, string name, CancellationToken cancellationToken)
-        => context.Rooms
+    public Task<bool> RoomExists(Guid homeId, string name, CancellationToken cancellationToken) => context.Rooms
         .AsNoTracking()
         .AnyAsync(r => r.Home.Id == homeId && r.Name == name, cancellationToken);
 }

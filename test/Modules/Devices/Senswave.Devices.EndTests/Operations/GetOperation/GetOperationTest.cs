@@ -1,7 +1,8 @@
+using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
-namespace Senswave.Devices.EndTests.OperationsTests.GetOperation;
+namespace Senswave.Devices.EndTests.Operations.GetOperation;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
@@ -20,7 +21,7 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var deviceId = await PostDevice(homeId);
         var operationId = await PostBooleanOperation(deviceId);
         var response = await client.GetAsync($"{_baseOperationsPath}/{operationId}");
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -60,7 +61,7 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var response = await stealer.GetAsync($"{_baseOperationsPath}/{operationId}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Theory]
@@ -71,13 +72,12 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var friend = CreateClient();
         await AuthorizeClientAsAdmin(friend);
         var broker = await PostBroker();
-        var homeId = await PostHome();
-        await PutBrokerForHome(broker, homeId);
-        var deviceId = await PostDevice(homeId);
+        var home = await PostHome();
+        await PutBrokerForHome(broker, home);
+        var deviceId = await PostDevice(home);
         var operationId = await PostBooleanOperation(deviceId);
-
-        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { deviceId }, new List<string> { privilege }));
+        await PrepareHomeSharing(home);
+        await PrepareDeviceSharing(privilege, deviceId);
 
         // Act
         var response = await friend.GetAsync($"{_baseOperationsPath}/{operationId}");
@@ -85,5 +85,5 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
-    
+
 }

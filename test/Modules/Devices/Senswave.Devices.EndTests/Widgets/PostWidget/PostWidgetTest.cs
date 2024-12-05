@@ -42,7 +42,7 @@ public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
         var response = await malicious.PostAsync(_baseWidgetsPath, request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -64,7 +64,7 @@ public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
         var response = await malicious.PostAsync(_baseWidgetsPath, request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -195,9 +195,8 @@ public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
         var dashboard = await PostDashboard(deviceId);
         var operation = await PostBooleanOperation(deviceId);
         var request = CreateRequest(dashboard, operation);
-
-        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { deviceId }, new List<string> { privilege }));
+        await PrepareHomeSharing(homeId);
+        await PrepareDeviceSharing(privilege, deviceId);
 
         // Act
         var response = await friend.PostAsync(_baseWidgetsPath, request.Serialize());
@@ -207,8 +206,7 @@ public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
     }
 
     [Theory]
-    [InlineData(_getPrivilege)]
-    [InlineData(_invokePrivilege)]
+    [MemberData(nameof(NotManageDevicePrivileges))]
     public async Task UserWithNonProperPrivilegeCanNotPostWidget(string privilege)
     {
         // Arrange
@@ -224,14 +222,14 @@ public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
         var operation = await PostBooleanOperation(deviceId);
         var request = CreateRequest(dashboard, operation);
 
-        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { deviceId }, new List<string> { privilege }));
+        await PrepareHomeSharing(homeId);
+        await PrepareDeviceSharing(privilege, deviceId);
 
         // Act
         var response = await friend.PostAsync(_baseWidgetsPath, request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
 

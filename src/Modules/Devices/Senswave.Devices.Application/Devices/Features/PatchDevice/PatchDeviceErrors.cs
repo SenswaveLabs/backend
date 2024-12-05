@@ -2,6 +2,8 @@ namespace Senswave.Devices.Application.Devices.Features.PatchDevice;
 
 public class PatchDeviceErrors
 {
+    public static Error FailedToUpdate => Error.Failure("FailedToUpdate");
+
     public static Error HomeNotFound =>
         Error.NotFound("HomeNotFound", "Home with provided id not found in the database.");
 

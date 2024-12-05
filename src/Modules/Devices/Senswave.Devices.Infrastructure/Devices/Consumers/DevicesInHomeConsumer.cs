@@ -4,7 +4,7 @@ using Senswave.Integration.Devices.DevicesInHome;
 
 namespace Senswave.Devices.Infrastructure.Devices.Consumers;
 
-internal class DevicesInHomeConsumer(IDevicesQueryRepository repository) : IConsumer<DevicesInHomeRequest>
+internal class DevicesInHomeConsumer(IDeviceQueryRepository repository) : IConsumer<DevicesInHomeRequest>
 {
     public async Task Consume(ConsumeContext<DevicesInHomeRequest> context)
     {

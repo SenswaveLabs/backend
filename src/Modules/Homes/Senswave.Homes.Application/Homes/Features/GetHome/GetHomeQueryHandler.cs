@@ -17,7 +17,7 @@ public class GetHomeQueryHandler(
         if (home == null)
         {
             var sharedHome = await homeSharingRepository.GetHomeSharingByHomeAndUser(request.HomeId, request.UserId,
-                HomeSharingType.Get, cancellationToken);
+                HomeSharingType.Display, cancellationToken);
             
             if (sharedHome == null)
                 return Result<Home>.Failure([GetHomeErrors.HomeNotFound]);

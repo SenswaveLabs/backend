@@ -1,7 +1,7 @@
 ﻿using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 
-namespace Senswave.Devices.EndTests.DevicesTests.TileAction;
+namespace Senswave.Devices.EndTests.Devices.TileAction;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]

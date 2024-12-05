@@ -49,7 +49,7 @@ public class GetHomesTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         var client = CreateClient();
 
         var home = await PostHome();
-        await PrepareHomeSharing(home, _getPrivilege);
+        await PrepareHomeSharing(home, _displayPrivilege);
         await PrepareHomeSharing(home, _managePrivilege);
 
         await PostAdminHome();
@@ -86,7 +86,7 @@ public class GetHomesTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     [Fact]
     public async Task FriendWithGetPrivilegeCanGetHome()
     {
-        await PrivilegeTestBody(_getPrivilege);
+        await PrivilegeTestBody(_displayPrivilege);
     }
 
     [Fact]

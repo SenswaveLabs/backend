@@ -23,15 +23,20 @@ public static class DevicesExtenstions
         services.AddDbContext<DevicesContext>();
 
         services.AddScoped<IDashboardsQueryRespository, DashboardsQueryRepository>();
-        services.AddScoped<IWidgetQueryRepository, WidgetQueryRepository>();
-        services.AddScoped<IDevicesQueryRepository, DevicesQueryRepository>();
-        services.AddScoped<IDeviceCommandRepository, DevicesCommandRepository>();
-        services.AddScoped<IOperationCommandRepository, OperationCommandRepository>();
         services.AddScoped<IDashboardCommandRepository, DashboardCommandRepository>();
+
+        services.AddScoped<IDeviceQueryRepository, DevicesQueryRepository>();
+        services.AddScoped<IDeviceCommandRepository, DevicesCommandRepository>();
+
         services.AddScoped<IWidgetCommandRepository, WidgetCommandRepository>();
+        services.AddScoped<IWidgetQueryRepository, WidgetQueryRepository>();
+
+        services.AddScoped<IOperationCommandRepository, OperationCommandRepository>();
         services.AddScoped<IOperationQueryRepository, OperationRepository>();
         services.AddScoped<IOperationCleanupRepository, OperationValueClenaupRepository>();
-        services.AddScoped<IDeviceSharingRepository, DeviceSharingRepository>();
+
+        services.AddScoped<IDeviceSharingCommandRepository, DeviceSharingCommandRepository>();
+        services.AddScoped<IDeviceSharingQueryRepository, DeviceSharingQueryRepository>();
 
         services.RegisterConsumer<LastOperationValueConsumer>();
         services.RegisterConsumer<MessageForProcessingConsumer>();

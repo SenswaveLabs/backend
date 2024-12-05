@@ -9,7 +9,7 @@ using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Devices.Domain.Operations.ValueObjects;
 using Senswave.Integration.DataTransfer.MessageOperationProcessed;
-using Senswave.Integration.DataTransfer.PublishMessage;
+using Senswave.Integration.DataTransfer.PublishMessageToDevice;
 
 namespace Senswave.Devices.Application.Operations.Services;
 

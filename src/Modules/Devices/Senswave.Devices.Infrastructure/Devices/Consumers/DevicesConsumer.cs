@@ -1,12 +1,12 @@
 ﻿using MassTransit;
 using Microsoft.Extensions.Logging;
 using Senswave.Devices.Domain.Devices.Repositories;
-using Senswave.Integration.Devices.HomeAccessDevices;
+using Senswave.Integration.Devices.Devices;
 
 namespace Senswave.Devices.Infrastructure.Devices.Consumers;
 
 public class DevicesConsumer(
-    IDevicesQueryRepository repository,
+    IDeviceQueryRepository repository,
     ILogger<DevicesConsumer> logger) : IConsumer<DevicesRequest>
 {
     public async Task Consume(ConsumeContext<DevicesRequest> context)

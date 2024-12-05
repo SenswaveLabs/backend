@@ -48,44 +48,6 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.ToTable("Dashboards", "Devices");
                 });
 
-            modelBuilder.Entity("Senswave.Devices.Domain.Dashboards.Entities.Widget", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("DashboardId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("OperationId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Type")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("WidgetConfiguration")
-                        .IsRequired()
-                        .HasMaxLength(4096)
-                        .HasColumnType("character varying(4096)");
-
-                    b.Property<bool>("WidgetEnabled")
-                        .HasColumnType("boolean");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("DashboardId");
-
-                    b.HasIndex("OperationId");
-
-                    b.ToTable("Widgets", "Devices");
-                });
-
             modelBuilder.Entity("Senswave.Devices.Domain.Devices.Entities.Device", b =>
                 {
                     b.Property<Guid>("Id")
@@ -158,64 +120,6 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.ToTable("DeviceTiles", "Devices");
                 });
 
-            modelBuilder.Entity("Senswave.Devices.Domain.Devices.Entities.Sharing.DeviceSharing", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("DeviceId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("SharingType")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("DeviceId");
-
-                    b.ToTable("DeviceSharing", "Devices");
-                });
-
-            modelBuilder.Entity("Senswave.Devices.Domain.Devices.Entities.Sharing.DeviceSharingInvitation", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("DeviceId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("FriendId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Password")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<int>("Type")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("DeviceSharingInvitation", "Devices");
-                });
-
             modelBuilder.Entity("Senswave.Devices.Domain.Operations.Entities.Operation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -257,6 +161,75 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.ToTable("Operations", "Devices");
                 });
 
+            modelBuilder.Entity("Senswave.Devices.Domain.ShareDevices.Entites.DeviceSharing", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("DeviceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SharingType")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeviceId");
+
+                    b.HasIndex("UserId", "DeviceId")
+                        .IsUnique();
+
+                    b.ToTable("DeviceSharing", "Devices");
+                });
+
+            modelBuilder.Entity("Senswave.Devices.Domain.Widgets.Entities.Widget", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("DashboardId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OperationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("WidgetConfiguration")
+                        .IsRequired()
+                        .HasMaxLength(4096)
+                        .HasColumnType("character varying(4096)");
+
+                    b.Property<bool>("WidgetEnabled")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DashboardId");
+
+                    b.HasIndex("OperationId");
+
+                    b.ToTable("Widgets", "Devices");
+                });
+
             modelBuilder.Entity("Senswave.Devices.Domain.Dashboards.Entities.Dashboard", b =>
                 {
                     b.HasOne("Senswave.Devices.Domain.Devices.Entities.Device", "Device")
@@ -265,7 +238,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.OwnsOne("Senswave.Devices.Domain.Dashboards.Entities.Dashboard.Bar#Senswave.Devices.Domain.Dashboards.ValueObjects.DashboardBar", "Bar", b1 =>
+                    b.OwnsOne("Senswave.Devices.Domain.Dashboards.ValueObjects.DashboardBar", "Bar", b1 =>
                         {
                             b1.Property<Guid>("DashboardId")
                                 .HasColumnType("uuid");
@@ -290,7 +263,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                             b1.Navigation("Dashboard");
                         });
 
-                    b.OwnsOne("Senswave.Devices.Domain.Dashboards.Entities.Dashboard.Layout#Senswave.Devices.Domain.Dashboards.ValueObjects.DashboardLayout", "Layout", b1 =>
+                    b.OwnsOne("Senswave.Devices.Domain.Dashboards.ValueObjects.DashboardLayout", "Layout", b1 =>
                         {
                             b1.Property<Guid>("DashboardId")
                                 .HasColumnType("uuid");
@@ -320,7 +293,77 @@ namespace Senswave.Devices.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Senswave.Devices.Domain.Dashboards.Entities.Widget", b =>
+            modelBuilder.Entity("Senswave.Devices.Domain.Devices.Entities.DeviceTile", b =>
+                {
+                    b.HasOne("Senswave.Devices.Domain.Devices.Entities.Device", "Device")
+                        .WithOne("Tile")
+                        .HasForeignKey("Senswave.Devices.Domain.Devices.Entities.DeviceTile", "DeviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Senswave.Devices.Domain.Operations.Entities.Operation", "Operation")
+                        .WithMany()
+                        .HasForeignKey("OperationId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Device");
+
+                    b.Navigation("Operation");
+                });
+
+            modelBuilder.Entity("Senswave.Devices.Domain.Operations.Entities.Operation", b =>
+                {
+                    b.HasOne("Senswave.Devices.Domain.Devices.Entities.Device", "Device")
+                        .WithMany("Operations")
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsMany("Senswave.Devices.Domain.Operations.ValueObjects.OperationValue", "OperationValues", b1 =>
+                        {
+                            b1.Property<Guid>("OperationId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
+
+                            b1.Property<DateTime>("ProcessedAtUtc")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.HasKey("OperationId", "Id");
+
+                            b1.ToTable("OperationValues", "Devices");
+
+                            b1.WithOwner("Operation")
+                                .HasForeignKey("OperationId");
+
+                            b1.Navigation("Operation");
+                        });
+
+                    b.Navigation("Device");
+
+                    b.Navigation("OperationValues");
+                });
+
+            modelBuilder.Entity("Senswave.Devices.Domain.ShareDevices.Entites.DeviceSharing", b =>
+                {
+                    b.HasOne("Senswave.Devices.Domain.Devices.Entities.Device", "Device")
+                        .WithMany("DeviceSharings")
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Device");
+                });
+
+            modelBuilder.Entity("Senswave.Devices.Domain.Widgets.Entities.Widget", b =>
                 {
                     b.HasOne("Senswave.Devices.Domain.Dashboards.Entities.Dashboard", "Dashboard")
                         .WithMany("Widgets")
@@ -334,7 +377,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.OwnsOne("Senswave.Devices.Domain.Dashboards.Entities.Widget.Layout#Senswave.Devices.Domain.Dashboards.ValueObjects.WidgetLayout", "Layout", b1 =>
+                    b.OwnsOne("Senswave.Devices.Domain.Widgets.ValueObjects.WidgetLayout", "Layout", b1 =>
                         {
                             b1.Property<Guid>("WidgetId")
                                 .HasColumnType("uuid");
@@ -359,7 +402,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                             b1.Navigation("Widget");
                         });
 
-                    b.OwnsOne("Senswave.Devices.Domain.Dashboards.Entities.Widget.Position#Senswave.Devices.Domain.Dashboards.ValueObjects.WidgetPosition", "Position", b1 =>
+                    b.OwnsOne("Senswave.Devices.Domain.Widgets.ValueObjects.WidgetPosition", "Position", b1 =>
                         {
                             b1.Property<Guid>("WidgetId")
                                 .HasColumnType("uuid");
@@ -397,76 +440,6 @@ namespace Senswave.Devices.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Senswave.Devices.Domain.Devices.Entities.DeviceTile", b =>
-                {
-                    b.HasOne("Senswave.Devices.Domain.Devices.Entities.Device", "Device")
-                        .WithOne("Tile")
-                        .HasForeignKey("Senswave.Devices.Domain.Devices.Entities.DeviceTile", "DeviceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Senswave.Devices.Domain.Operations.Entities.Operation", "Operation")
-                        .WithMany()
-                        .HasForeignKey("OperationId")
-                        .OnDelete(DeleteBehavior.Cascade);
-
-                    b.Navigation("Device");
-
-                    b.Navigation("Operation");
-                });
-
-            modelBuilder.Entity("Senswave.Devices.Domain.Devices.Entities.Sharing.DeviceSharing", b =>
-                {
-                    b.HasOne("Senswave.Devices.Domain.Devices.Entities.Device", "Device")
-                        .WithMany()
-                        .HasForeignKey("DeviceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Device");
-                });
-
-            modelBuilder.Entity("Senswave.Devices.Domain.Operations.Entities.Operation", b =>
-                {
-                    b.HasOne("Senswave.Devices.Domain.Devices.Entities.Device", "Device")
-                        .WithMany("Operations")
-                        .HasForeignKey("DeviceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.OwnsMany("Senswave.Devices.Domain.Operations.Entities.Operation.OperationValues#Senswave.Devices.Domain.Operations.ValueObjects.OperationValue", "OperationValues", b1 =>
-                        {
-                            b1.Property<Guid>("OperationId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<int>("Id")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("integer");
-
-                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
-
-                            b1.Property<DateTime>("ProcessedAtUtc")
-                                .HasColumnType("timestamp with time zone");
-
-                            b1.Property<string>("Value")
-                                .IsRequired()
-                                .HasColumnType("text");
-
-                            b1.HasKey("OperationId", "Id");
-
-                            b1.ToTable("OperationValues", "Devices");
-
-                            b1.WithOwner("Operation")
-                                .HasForeignKey("OperationId");
-
-                            b1.Navigation("Operation");
-                        });
-
-                    b.Navigation("Device");
-
-                    b.Navigation("OperationValues");
-                });
-
             modelBuilder.Entity("Senswave.Devices.Domain.Dashboards.Entities.Dashboard", b =>
                 {
                     b.Navigation("Widgets");
@@ -475,6 +448,8 @@ namespace Senswave.Devices.Infrastructure.Migrations
             modelBuilder.Entity("Senswave.Devices.Domain.Devices.Entities.Device", b =>
                 {
                     b.Navigation("Dashboards");
+
+                    b.Navigation("DeviceSharings");
 
                     b.Navigation("Operations");
 

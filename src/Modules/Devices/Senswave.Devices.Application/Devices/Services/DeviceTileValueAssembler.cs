@@ -7,7 +7,7 @@ using Senswave.Devices.Domain.Operations.Types.Boolean;
 namespace Senswave.Devices.Application.Devices.Services;
 
 public class DeviceTileValueAssembler(
-    IDevicesQueryRepository devicesQueryRepository,
+    IDeviceQueryRepository devicesQueryRepository,
     ILogger<DeviceTileValueAssembler> logger) : IDeviceTileValueAssembler
 {
     #region Errors

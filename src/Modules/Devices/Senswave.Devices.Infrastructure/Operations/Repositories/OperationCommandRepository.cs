@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Senswave.Abstractions.Resulting;
+using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.ValueObjects;
@@ -63,30 +65,49 @@ internal class OperationCommandRepository(
         }
     }
 
-    public Task CreateAndSaveOperation(Operation operation, CancellationToken cancellationToken)
+    public async Task<Result> CreateOperation(Operation operation, CancellationToken cancellationToken)
     {
-        context.Operations.Add(operation);
-        return context.SaveChangesAsync(cancellationToken);
+        var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            await context.Operations.AddAsync(operation);
+            await context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return Result.Success();
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            logger.LogError(ex, "[Operation: {operationId}] Failed to commit changes.");
+            return Result.Failure(Error.ServerError("TransactionError"));
+        }
     }
 
-    public Task UpdateAndSaveOperation(Operation operation, CancellationToken cancellationToken)
+    public async Task<Result> DeleteOperation(Guid operationId, CancellationToken cancellationToken)
     {
-        context.Attach(operation);
-        context.Entry(operation).State = EntityState.Modified;
-        return context.SaveChangesAsync(cancellationToken);
+        var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            var operation = await context.Operations
+                .FirstOrDefaultAsync(x => x.Id == operationId, cancellationToken);
+
+            if (operation is null)
+                return Result.Success();
+
+            context.Operations.Remove(operation);
+            await context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return Result.Success();
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            logger.LogError(ex, "[Operation: {operationId}] Failed to commit changes.");
+            return Result.Failure(Error.ServerError("TransactionError"));
+        }
     }
 
-    public Task UpdateAndSaveOperation(Operation operation, OperationValue operationValue, CancellationToken cancellationToken)
-    {
-        context.Attach(operation);
-        operation.OperationValues.Add(operationValue);
-        context.Operations.Update(operation);
-        return context.SaveChangesAsync(cancellationToken);
-    }
-
-    public Task RemoveOperation(Operation operation, CancellationToken cancellationToken)
-    {
-        context.Operations.Remove(operation);
-        return context.SaveChangesAsync(cancellationToken);
-    }
+    public async Task<Device?> GetDevice(Guid deviceId, CancellationToken cancellationToken) => await context.Devices
+        .Where(x => x.Id == deviceId)
+        .FirstOrDefaultAsync(cancellationToken);
 }

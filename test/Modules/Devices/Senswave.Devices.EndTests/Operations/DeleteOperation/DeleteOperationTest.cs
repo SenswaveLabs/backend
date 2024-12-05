@@ -1,6 +1,6 @@
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 
-namespace Senswave.Devices.EndTests.OperationsTests.DeleteOperation;
+namespace Senswave.Devices.EndTests.Operations.DeleteOperation;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
@@ -18,13 +18,13 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         await PutBrokerForHome(brokerId, homeId);
         var deviceId = await PostDevice(homeId);
         var operationId = await PostBooleanOperation(deviceId);
-        
+
         var response = await client.DeleteAsync($"{_baseOperationsPath}/{operationId}");
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
-    
+
     [Fact]
     public async Task UserShouldDeleteOperation()
     {
@@ -38,10 +38,10 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         await PutBrokerForHome(brokerId, homeId);
         var deviceId = await PostDevice(homeId);
         var operationId = await PostBooleanOperation(deviceId);
-        
+
         var response = await client.DeleteAsync($"{_baseOperationsPath}/{operationId}");
         var checkExistenceResponse = await client.GetAsync($"{_baseOperationsPath}/{operationId}");
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, checkExistenceResponse.StatusCode);
@@ -62,11 +62,11 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var operationId = await PostBooleanOperation(deviceId);
         var dashboardId = await PostDashboard(deviceId);
         await PostSwitchWidget(operationId, dashboardId);
-        
+
         var response = await client.DeleteAsync($"{_baseOperationsPath}/{operationId}");
         var checkExistenceResponse = await client.GetAsync($"{_baseOperationsPath}/{operationId}");
 
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, checkExistenceResponse.StatusCode);
@@ -78,16 +78,16 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         // Arrange
         var client = CreateClient();
         await AuthorizeClientAsUser(client);
-        
+
         // Act
         var response = await client.DeleteAsync($"{_baseOperationsPath}/{Guid.NewGuid()}");
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Fact]
-    public async Task OnlyOwnerCanDeleteOperation()
+    public async Task NotAuthorizedCannotRemoveOperation()
     {
         // Arrange
         var client = CreateClient();
@@ -101,12 +101,12 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         await PutBrokerForHome(brokerId, homeId);
         var deviceId = await PostDevice(homeId);
         var operationId = await PostBooleanOperation(deviceId);
-        
+
         var response = await malicious.DeleteAsync($"{_baseOperationsPath}/{operationId}");
         var checkExistenceResponse = await client.GetAsync($"{_baseOperationsPath}/{operationId}");
-        
+
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, checkExistenceResponse.StatusCode);
     }
 }

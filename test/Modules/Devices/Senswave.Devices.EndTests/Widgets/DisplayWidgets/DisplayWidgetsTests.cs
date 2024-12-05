@@ -1,13 +1,13 @@
 ﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Text.Json.Nodes;
 
-namespace Senswave.Devices.EndTests.Widgets.Display;
+namespace Senswave.Devices.EndTests.Widgets.DisplayWidgets;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class DisplayWidgetsTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
-    public static List<object[]> CanDisplayPriviliges => DevicePrivilegeList;
+    public static List<object[]> CanDisplayPriviliges => DevicePrivileges;
 
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
@@ -111,8 +111,8 @@ public class DisplayWidgetsTests(BaseTestEnvironment factory) : BaseFeatureTest(
         var operation = await PostBooleanOperation(device);
         await PostSwitchWidget(operation, dashboard);
 
-        await PrepareHomeSharing(home, "Get");
-        await PrepareDeviceSharing(device, privilige);
+        await PrepareHomeSharing(home, "Display");
+        await PrepareDeviceSharing(privilige, device);
 
         // Act
         await AuthorizeClientAsAdmin(client);

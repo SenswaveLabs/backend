@@ -7,7 +7,7 @@ using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
-namespace Senswave.Devices.EndTests.DevicesTests.GetDevice;
+namespace Senswave.Devices.EndTests.Devices.GetDevice;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
@@ -18,14 +18,14 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     {
         // Arrange
         var client = CreateClient();
-        
+
         // Act
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
         var deviceId = await PostDevice(home);
         var response = await client.GetAsync($"{_baseDevicesPath}/{deviceId}");
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -35,14 +35,14 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     {
         // Arrange
         var admin = CreateClient();
-        
+
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
         var deviceId = await PostDevice(home);
-        
+
         await AuthorizeClientAsUser(admin);
-        
+
         // Act
         var response = await admin.GetAsync($"{_baseDevicesPath}/{deviceId}");
         var data = await response.Content.ReadAsStringAsync();
@@ -66,7 +66,7 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var deviceId = await PostDevice(home);
         await AuthorizeClientAsAdmin(admin);
         var response = await admin.GetAsync($"{_baseDevicesPath}/{deviceId}");
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -106,16 +106,16 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     {
         // Arrange
         var friend = CreateClient();
-        
+
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
         var deviceId = await PostDevice(home);
-        
+
         await AuthorizeClientAsUser(friend);
-        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { deviceId }, new List<string> { privilege }));
-        
+        await PrepareHomeSharing(home);
+        await PrepareDeviceSharing(privilege, deviceId);
+
         // Act
         var response = await friend.GetAsync($"{_baseDevicesPath}/{deviceId}");
         var data = await response.Content.ReadAsStringAsync();

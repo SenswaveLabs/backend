@@ -2,12 +2,11 @@
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
-using Senswave.Integration.DataTransfer.PublishMessage;
+using Senswave.Integration.DataTransfer.PublishMessageToDevice;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
-using Xunit.Abstractions;
 
-namespace Senswave.Devices.EndTests.DevicesTests.TileAction;
+namespace Senswave.Devices.EndTests.Devices.TileAction;
 
 [Collection("Mqtt E2E Tests Collection")]
 [Trait("Collection", "MqttEndTest")]
@@ -43,7 +42,7 @@ public class TileActionEventTests(MqttTestEnvironment factory) : MqttFeatureTest
 
         // Assert
         Assert.True(connection.IsSuccess);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode); 
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.True(testHarrness.Consumed.Select<PublishMessageToDeviceRequest>().Any());
         Assert.True(testHarrness.Consumed.Select<PublishMessageRequest>().Any());
 

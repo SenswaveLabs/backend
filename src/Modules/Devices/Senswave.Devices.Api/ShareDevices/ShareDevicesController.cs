@@ -5,6 +5,7 @@ using Senswave.Devices.Api.ShareDevices.Features.PostDeviceSharings;
 using Senswave.Devices.Application.ShareDevices.Features.GetDeviceSharings;
 using Senswave.Devices.Api.ShareDevices.Extensions;
 using Senswave.Devices.Application.ShareDevices.Features.DeleteDeviceSharing;
+using Senswave.Devices.Api.ShareDevices.Features.GetDeviceSharings;
 
 namespace Senswave.Devices.Api.ShareDevices;
 
@@ -13,12 +14,12 @@ namespace Senswave.Devices.Api.ShareDevices;
 [Authorize(AuthenticationSchemes = "Identity.Bearer")]
 public class ShareDeviceController(IMediator mediator, IRequestContext context)
 {
-    [HttpGet("{deviceId:guid}")]
-    [ProducesResponseType(typeof(IList<DeviceSharingDto>), 200)]
+    [HttpGet]
+    [ProducesResponseType(typeof(DeviceSharingsDto), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> GetDeviceSharings([FromRoute] Guid deviceId)
+    public async Task<IResult> GetDeviceSharings([FromQuery] Guid deviceId)
     {
         var query = new GetDeviceSharingsQuery
         {
@@ -31,7 +32,12 @@ public class ShareDeviceController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        return Results.Ok(result.Data);
+        var response = new DeviceSharingsDto
+        {
+            Items = result.Data
+        };
+
+        return Results.Ok(response);
     }
 
     [HttpPost]

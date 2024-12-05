@@ -1,6 +1,6 @@
 ﻿using Senswave.Integration.Shared;
 
-namespace Senswave.Integration.Devices.HomeAccessDevices;
+namespace Senswave.Integration.Devices.Devices;
 
 public record DevicesResponse : BaseInternalResponse
 {

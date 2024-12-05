@@ -1,3 +1,5 @@
+using Docker.DotNet.Models;
+using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
@@ -19,18 +21,18 @@ public class GetDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTe
         await PutBrokerForHome(broker, home);
         await PrepareHomeSharing(home);
         var device = await PostDevice(home);
-        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { device }, new List<string> { "Manage" }));
+        await PrepareHomeSharing(home);
+        await PrepareDeviceSharing(_managePrivilege, device);
 
         // Act
-        var response = await client.GetAsync($"{_baseDevicesPath}/sharings/{device}");
+        var response = await client.GetAsync($"{_baseDevicesPath}/sharings?deviceId={device}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
-    public async Task UserCanGetDeviceSharings()
+    public async Task OwnerCanGetDeviceSharings()
     {
         // Arrange
         var client = CreateClient();
@@ -41,22 +43,15 @@ public class GetDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTe
         await PutBrokerForHome(broker, home);
         await PrepareHomeSharing(home);
         var device = await PostDevice(home);
-        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { device }, new List<string> { "Manage" }));
+        await PrepareDeviceSharing(_managePrivilege, device);
 
         // Act
-        var response = await client.GetAsync($"{_baseDevicesPath}/sharings/{device}");
-        var responseDto =
-            JsonSerializer.Deserialize<IList<GetDeviceTestResponse>>(await response.Content.ReadAsStringAsync());
+        var response = await client.GetAsync($"{_baseDevicesPath}/sharings?deviceId={device}");
+        var responseDto = JsonSerializer.Deserialize<GetDeviceTestResponse>(await response.Content.ReadAsStringAsync());
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(responseDto);
-        Assert.NotEmpty(responseDto);
+        Assert.NotEmpty(responseDto.Items);
     }
-
-
-
-
-
 }

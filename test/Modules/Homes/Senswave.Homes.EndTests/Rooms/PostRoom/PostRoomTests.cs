@@ -131,7 +131,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var client = CreateClient();
         await AuthorizeClientAsAdmin(client);
         var homeId = await PostHome();
-        await PrepareHomeSharing(homeId, _getPrivilege);
+        await PrepareHomeSharing(homeId, _displayPrivilege);
         
         var request = new PostRoomRequest
         {

@@ -10,13 +10,13 @@ namespace Senswave.Devices.UnitTests.Devices.Types.Switch;
 [Trait("Collection", "UnitTests")]
 public class AssemblerTests
 {
-    private readonly Mock<IDevicesQueryRepository> _devicesQueryRepositoryMock;
+    private readonly Mock<IDeviceQueryRepository> _devicesQueryRepositoryMock;
     private readonly Mock<ILogger<DeviceTileValueAssembler>> _loggerMock;
     private readonly DeviceTileValueAssembler assembler;
 
     public AssemblerTests()
     {
-        _devicesQueryRepositoryMock = new Mock<IDevicesQueryRepository>();
+        _devicesQueryRepositoryMock = new Mock<IDeviceQueryRepository>();
         _loggerMock = new Mock<ILogger<DeviceTileValueAssembler>>();
         assembler = new DeviceTileValueAssembler(_devicesQueryRepositoryMock.Object, _loggerMock.Object);
     }

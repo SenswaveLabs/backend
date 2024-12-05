@@ -1,41 +1,48 @@
 using MassTransit;
+using Microsoft.Extensions.Logging;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Repositories;
-using Senswave.Integration.Homes.HomeAccess;
+using Senswave.Devices.Domain.Devices.Services;
+using Senswave.Integration.Homes.HomeDataSource;
 using Senswave.Integration.Homes.RoomAccess;
 
 namespace Senswave.Devices.Application.Devices.Features.PostDevice;
 
-public class PostDeviceHandler(IDeviceCommandRepository commandRepository,
-    IDevicesQueryRepository queryRepository,
-    IRequestClient<HomeAccessRequest> homeAccessClient,
-    IRequestClient<RoomAccessRequest> roomAccessClient) : ICommandHandler<PostDeviceCommand, Device>
+public class PostDeviceHandler(
+    IDeviceAccessService accessService,
+    IDeviceCommandRepository commandRepository,
+    IDeviceQueryRepository queryRepository,
+    IRequestClient<RoomAccessRequest> roomClient,
+    IRequestClient<HomeDataSourceRequest> dataSourceRequestClient,
+    ILogger<PostDeviceHandler> logger) : ICommandHandler<PostDeviceCommand, Device>
 {
-
-    private static string _manageHomeSharingType = "Manage";
-    
     public async Task<Result<Device>> Handle(PostDeviceCommand request, CancellationToken cancellationToken)
     {
-        // Check if the user have access to home
-        var isOwner = await homeAccessClient
-            .GetResponse<HomeAccessResponse>(PrepareRequest(request.HomeId, request.UserId, _manageHomeSharingType), cancellationToken);
+        var canManage = await accessService.CanManageHome(request.UserId, request.HomeId, cancellationToken);
 
-        if (isOwner.Message.IsFailure)
+        if (!canManage)
         {
-            return Result<Device>.Failure([PostDeviceError.HomeNotFound]);
+            logger.LogInformation("[User: {userId}][Home: {homeId}] User has no access to manage home.", request.UserId, request.HomeId);
+            return Result<Device>.Failure(PostDeviceError.NoAccess, canManage.Errors);
         }
 
-        if (!isOwner.Message.HasBroker)
+        var dataSourceRequest = new HomeDataSourceRequest
         {
-            return Result<Device>.Failure([PostDeviceError.BrokerNotAssigned]);
+            HomeId = request.HomeId
+        };
+
+        var dataSourceResponse = await dataSourceRequestClient.GetResponse<HomeDataSourceResponse>(dataSourceRequest, cancellationToken);
+
+        if (dataSourceResponse.Message.IsFailure)
+        {
+            logger.LogInformation("[Home: {homeId}] Home data source not found.", request.HomeId);
+            return Result<Device>.Failure(dataSourceResponse.Message.Error);
         }
 
-        // Check if the device with provided name exists in the database
-        var deviceWithTheSameName = await queryRepository
-            .GetDeviceByName(request.UserId, request.HomeId, request.Name, cancellationToken);
+        var deviceWithTheSameNameExists = await queryRepository.DeviceNameUsedInHome(request.HomeId, request.Name, cancellationToken);
 
-        if (deviceWithTheSameName != null)
+        if (deviceWithTheSameNameExists)
             return Result<Device>.Failure([PostDeviceError.NameAlreadyUsed]);
 
         var device = new Device()
@@ -56,31 +63,28 @@ public class PostDeviceHandler(IDeviceCommandRepository commandRepository,
             UpdatedAtUtc = DateTime.UtcNow
         };
 
-        if (request.RoomId != null && request.RoomId != Guid.Empty)
+        if (request.RoomId.HasValue)
         {
-            // Check if the user have access to room
-            var hasRoomAccess = await roomAccessClient
-                .GetResponse<RoomAccessResponse>(new()
-                {
-                    HomeId = request.HomeId,
-                    RoomId = request.RoomId.Value,
-                    UserId = request.UserId
-                }, cancellationToken);
+            var roomRequest = new RoomAccessRequest
+            {
+                HomeId = request.HomeId,
+                RoomId = request.RoomId.Value,
+            };
+
+            var hasRoomAccess = await roomClient.GetResponse<RoomAccessResponse>(roomRequest, cancellationToken);
 
             if (hasRoomAccess.Message.IsSuccess)
                 device.RoomReferenceId = request.RoomId;
         }
 
-        // Saving data
-        await commandRepository.SaveDevice(device, cancellationToken);
+        var result = await commandRepository.CreateDevice(device, cancellationToken);
+
+        if (!result)
+        {
+            logger.LogError("[User: {userId}][Home: {homeId}] Failed to create device.", request.UserId, request.HomeId);
+            return Result<Device>.Failure(PostDeviceError.FailedToCreate, result.Errors);
+        }
 
         return Result<Device>.Success(device);
     }
-
-    private static HomeAccessRequest PrepareRequest(Guid homeId, Guid ownerId, string homeSharingType) => new()
-    {
-        HomeId = homeId,
-        UserId = ownerId,
-        SharingType = homeSharingType
-    };
 }

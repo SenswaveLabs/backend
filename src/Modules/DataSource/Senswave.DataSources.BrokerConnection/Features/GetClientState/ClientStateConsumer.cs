@@ -4,7 +4,7 @@ using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 using Senswave.DataSources.Domain.Brokers.Clients.Enums;
-using Senswave.Integration.DataSource.BrokerConnection.ClientExists;
+using Senswave.Integration.DataSource.BrokerConnection.ClientState;
 using Senswave.Integration.Shared;
 
 namespace Senswave.DataSources.BrokerConnection.Features.GetClientState;

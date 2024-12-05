@@ -106,14 +106,14 @@ public class PostAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     [Theory]
     [InlineData(_managePrivilege, _invokePrivilege)]
     [InlineData(_managePrivilege, _managePrivilege)]
-    public async Task FriendWithProperPrivilegeCanPostAutomation(string homePrivilege, string deviceSharing)
+    public async Task FriendWithProperPrivilegeCanPostAutomation(string homePrivilege, string privilege)
     {
         var friend = CreateClient();
         await AuthorizeClientAsAdmin(friend);
         
         var guids = await BaseGuids();
         await PrepareHomeSharing(guids["home"], homePrivilege);
-        await PrepareDeviceSharing(guids["device"], deviceSharing);
+        await PrepareDeviceSharing(privilege, guids["device"]);
         
         var request = CreateRequest(guids["home"], guids["conditionOperation"],
             guids["resultOperation"]);
@@ -128,10 +128,10 @@ public class PostAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     
     
     [Theory]
-    [InlineData(_getPrivilege, _getPrivilege)]
-    [InlineData(_getPrivilege, _invokePrivilege)]
-    [InlineData(_getPrivilege, _managePrivilege)]
-    [InlineData(_managePrivilege, _getPrivilege)]
+    [InlineData(_displayPrivilege, _displayPrivilege)]
+    [InlineData(_displayPrivilege, _invokePrivilege)]
+    [InlineData(_displayPrivilege, _managePrivilege)]
+    [InlineData(_managePrivilege, _displayPrivilege)]
     public async Task FriendWithNonProperPrivilegeCanNotPostAutomation(string homePrivilege, string devicePrivilege)
     {
         var friend = CreateClient();
@@ -139,7 +139,7 @@ public class PostAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         
         var guids = await BaseGuids();
         await PrepareHomeSharing(guids["home"], homePrivilege);
-        await PrepareDeviceSharing(guids["device"], devicePrivilege);
+        await PrepareDeviceSharing(devicePrivilege, guids["device"]);
         
         var request = CreateRequest(guids["home"], guids["conditionOperation"],
             guids["resultOperation"]);

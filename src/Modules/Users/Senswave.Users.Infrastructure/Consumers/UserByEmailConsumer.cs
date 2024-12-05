@@ -1,4 +1,5 @@
 using MassTransit;
+using Senswave.Integration.Shared;
 using Senswave.Integration.User;
 using Senswave.Users.Domain.Repositories;
 
@@ -10,14 +11,18 @@ public class UserByEmailConsumer(IQueryUserRepository queryUserRepository) : ICo
     {
         var user = await queryUserRepository.GetUserByEmail(context.Message.Email, context.CancellationToken);
 
-        Guid? response = null;
-
-        if (user != null)
-            response = user.Id;
-        
-        await context.RespondAsync(new UserByEmailResponse
+        if (user is null)
         {
-            UserId = response
-        });
+            await context.RespondAsync<UserByEmailResponse>(BaseInternalResponse.Failure());
+            return;
+        }
+
+        var success = new UserByEmailResponse
+        {
+            UserId = user.Id,
+            StatusCode = InternalRequestStatus.Success
+        };
+
+        await context.RespondAsync(success);
     }
 }

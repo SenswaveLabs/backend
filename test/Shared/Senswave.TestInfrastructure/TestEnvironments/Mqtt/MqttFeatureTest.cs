@@ -22,17 +22,14 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     #region Sharings
 
     public static IEnumerable<object[]> HomePriviliges => BaseFeatureTest.HomePriviliges;
-    public static List<object[]> DevicePrivilegeList => BaseFeatureTest.DevicePrivilegeList;
+    public static List<object[]> DevicePrivilegeList => BaseFeatureTest.DevicePrivileges;
 
-    protected const string _getPrivilege = "Get";
+    protected const string _displayPrivilege = "Display";
     protected const string _managePrivilege = "Manage";
-    protected const string _invokePrivilege = "Invoke";
-
-    protected async Task PrepareDeviceSharings(PostDeviceSharingsRequest request)
-        => await Tests.PrepareDeviceSharings(CreateClient(), request);
+    protected const string _invokePrivilege = "Action";
 
     #endregion
-    
+
     #region Paths
 
     protected readonly string _baseClientsPath = Paths.ClientsPath;
@@ -149,7 +146,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     {
         // Arrange
         var clientService = Services.GetRequiredService<IClientService>();
-        
+
         // Act
         clientService.StopClient(brokerId);
         await Task.Delay(2000);
@@ -177,12 +174,35 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     protected async Task<Guid> PostRoom(Guid homeId)
         => await Tests.PostRoom(Factory.CreateClient(), homeId);
 
+    protected async Task<InviteFriendResponse> InviteFriend(Guid homeId, string friendEmail = "admin@gmail.com", string sharingType = "Manage")
+    => await Tests.InviteFriends(Factory.CreateClient(), new InviteFriendRequest
+    {
+        FriendEmail = friendEmail,
+        SharingType = sharingType,
+        HomeId = homeId
+    });
+
+    protected static async Task AcceptInvitation(HttpClient acceptor, string password)
+        => await Tests.AcceptInvitation(acceptor, password);
+
+    protected async Task PrepareHomeSharing(Guid homeId, string sharingType = "Manage")
+    {
+        var passwordResponse = await InviteFriend(homeId, "admin@gmail.com", sharingType);
+        var friend = CreateClient();
+        await AuthorizeClientAsAdmin(friend);
+        await AcceptInvitation(friend, passwordResponse.Password);
+    }
+
     #endregion
 
     #region Devices
 
-    protected async Task<Guid> PostDevice(Guid homeId, Guid roomId=default)
+    protected async Task PrepareDeviceSharing(string shraingType, Guid deviceId)
+        => await Tests.PrepareDeviceSharings(CreateClient(), "admin@gmail.com", shraingType, deviceId);
+
+    protected async Task<Guid> PostDevice(Guid homeId, Guid roomId = default)
         => await Tests.PostDevice(Factory.CreateClient(), homeId, roomId);
+
     protected async Task PatchDeviceWithSwitchTile(Guid deviceId, Guid operationId)
         => await Tests.AssingSwitchTile(Factory.CreateClient(), deviceId, operationId);
 
@@ -194,6 +214,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
     protected async Task<Guid> PostSwitchWidget(Guid operationId, Guid dashboardId, int x = 0)
         => await Tests.PostSwitchWidget(Factory.CreateClient(), operationId, dashboardId, x);
+
     #endregion
 
     #region Mqtt 
@@ -227,33 +248,6 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
         return mqttClient;
     }
-
-    #endregion
-
-    #region Sharing 
-
-    protected async Task<InviteFriendResponse> InviteFriend(Guid homeId, string friendEmail = "admin@gmail.com",
-    string sharingType = "Manage")
-    => await Tests.InviteFriends(Factory.CreateClient(), new InviteFriendRequest
-    {
-        FriendEmail = friendEmail,
-        SharingType = sharingType,
-        HomeId = homeId
-    });
-
-    protected static async Task AcceptInvitation(HttpClient acceptor, string password)
-        => await Tests.AcceptInvitation(acceptor, password);
-
-    protected async Task PrepareHomeSharing(Guid homeId, string sharingType = "Manage")
-    {
-        var passwordResponse = await InviteFriend(homeId, "admin@gmail.com", sharingType);
-        var friend = CreateClient();
-        await AuthorizeClientAsAdmin(friend);
-        await AcceptInvitation(friend, passwordResponse.Password);
-    }
-
-    protected async Task PrepareDeviceSharing(PostDeviceSharingsRequest request)
-        => await Tests.PrepareDeviceSharings(CreateClient(), request);
 
     #endregion
 }

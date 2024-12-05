@@ -51,8 +51,8 @@ public class DisplayWidgetTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         // Arrange
         var client = CreateClient();
         var (homeId, deviceId, widgetId) = await Arrange();
-        await PrepareHomeSharing(homeId, "Get");
-        await PrepareDeviceSharing(deviceId, privilege);
+        await PrepareHomeSharing(homeId, "Display");
+        await PrepareDeviceSharing(privilege, deviceId);
 
         // Act
         await AuthorizeClientAsAdmin(client);
@@ -78,7 +78,7 @@ public class DisplayWidgetTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var response = await client.GetAsync($"{_baseDevicesPath}/widgets/{widgetId}/display");
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     private async Task<(Guid, Guid, Guid)> Arrange()

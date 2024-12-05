@@ -1,7 +1,7 @@
 ﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Text.Json.Nodes;
 
-namespace Senswave.Devices.EndTests.DevicesTests.DisplayDevices;
+namespace Senswave.Devices.EndTests.Devices.DisplayDevices;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]

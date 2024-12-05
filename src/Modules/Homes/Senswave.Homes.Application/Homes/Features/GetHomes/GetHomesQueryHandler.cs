@@ -18,7 +18,7 @@ public class GetHomesQueryHandler(
             .GetHomes(request.UserId, page, request.Size, cancellationToken);
 
         var homeSharings =  await sharingRepository
-            .GetAllHomeSharingToUser(request.UserId, HomeSharingType.Get, cancellationToken);
+            .GetAllHomeSharingToUser(request.UserId, HomeSharingType.Display, cancellationToken);
 
         var sharedHomes = homeSharings
             .Select(x => x.Home)

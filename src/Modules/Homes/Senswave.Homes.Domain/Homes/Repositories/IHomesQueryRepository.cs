@@ -5,5 +5,11 @@ namespace Senswave.Homes.Domain.Homes.Repositories;
 
 public interface IHomesQueryRepository
 {
+    Task<bool> CanDisplayHome(Guid userId, Guid homeId, CancellationToken cancellationToken);
+    Task<bool> CanManageHome(Guid userId, Guid homeId, CancellationToken cancellationToken);
+    Task<bool> IsHomeOwner(Guid userId, Guid homeId, CancellationToken cancellationToken);
+
     Task<Home?> GetHome(Guid userId, Guid homeId, CancellationToken cancellationToken);
+    Task<Home?> GetHome(Guid homeId, CancellationToken cancellationToken);
+    Task<bool> IsHomeShared(Guid userId, Guid homeId);
 }

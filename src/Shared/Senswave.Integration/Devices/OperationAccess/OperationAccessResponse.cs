@@ -1,8 +1,8 @@
 using Senswave.Integration.Shared;
 
-namespace Senswave.Integration.Devices.OperationPrivilege;
+namespace Senswave.Integration.Devices.OperationAccess;
 
-public record OperationAccessResponse: BaseInternalResponse
+public record OperationAccessResponse : BaseInternalResponse
 {
-    
+
 }

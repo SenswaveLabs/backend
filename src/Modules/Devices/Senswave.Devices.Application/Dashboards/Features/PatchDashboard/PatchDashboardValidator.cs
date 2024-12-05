@@ -9,7 +9,7 @@ public class PatchDashboardValidator: AbstractValidator<PatchDashboardCommand>
         RuleFor(x => x.DashboardId)
             .NotEmpty();
 
-        RuleFor(x => x.OwnerId)
+        RuleFor(x => x.UserId)
             .NotEmpty();
 
         RuleFor(x => x.Name)

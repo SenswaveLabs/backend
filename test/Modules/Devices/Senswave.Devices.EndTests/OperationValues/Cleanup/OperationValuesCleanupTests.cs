@@ -9,7 +9,7 @@ using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 
-namespace Senswave.Devices.EndTests.OperationValuesTests.Cleanup;
+namespace Senswave.Devices.EndTests.OperationValues.Cleanup;
 
 [Collection("Mqtt E2E Tests Collection")]
 [Trait("Collection", "MqttEndTest")]

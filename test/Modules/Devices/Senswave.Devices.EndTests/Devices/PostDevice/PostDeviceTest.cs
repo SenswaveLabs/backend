@@ -2,7 +2,7 @@ using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
-namespace Senswave.Devices.EndTests.DevicesTests.PostDevice;
+namespace Senswave.Devices.EndTests.Devices.PostDevice;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
@@ -37,7 +37,7 @@ public class PostDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
         var response = await malicious.PostAsync(_baseDevicesPath, request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -95,7 +95,7 @@ public class PostDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
-    
+
     [Fact]
     public async Task UserWithGetPrivilegeCanNotPostDevice()
     {
@@ -105,14 +105,14 @@ public class PostDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
-        await PrepareHomeSharing(home, _getPrivilege);
+        await PrepareHomeSharing(home, _displayPrivilege);
         var request = CreateExampleRequest(home, "Freezer" + Guid.NewGuid().ToString()[..10]);
 
         // Act
         var response = await friend.PostAsync(_baseDevicesPath, request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     private static PostDeviceRequest CreateExampleRequest(Guid homeId, string name)

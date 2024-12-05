@@ -1,7 +1,7 @@
 ﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Text.Json.Nodes;
 
-namespace Senswave.Devices.EndTests.DevicesTests.DisplayDevice;
+namespace Senswave.Devices.EndTests.Devices.DisplayDevice;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
@@ -45,6 +45,33 @@ public class DisplayDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     [Theory]
     [MemberData(nameof(CanDisplayPriviliges))]
     public async Task FriendsCanDisplayDevices(string privilege)
+    {
+        // Arrange
+        var client = CreateClient();
+
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        await PostDevice(home);
+        var deviceId = await PostDevice(home);
+        await PrepareHomeSharing(home);
+        await PrepareDeviceSharing(privilege, deviceId);
+
+        // Act
+        await AuthorizeClientAsAdmin(client);
+        var response = await client.GetAsync($"{_baseDevicesPath}/{deviceId}/display");
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var device = JsonNode.Parse(responseContent)!.AsObject();
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(responseContent);
+        Assert.Equal(deviceId.ToString(), device["id"]!.ToString());
+    }
+
+    [Theory]
+    [MemberData(nameof(HomePriviliges))]
+    public async Task PriviligeIsDeduced(string privilege)
     {
         // Arrange
         var client = CreateClient();

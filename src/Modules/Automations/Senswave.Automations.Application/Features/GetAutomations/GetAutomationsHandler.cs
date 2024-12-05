@@ -16,7 +16,7 @@ public class GetAutomationsHandler(
     IQueryAutomationRepository queryAutomationRepository)
     : IQueryHandler<GetAutomationsQuery, IList<AutomationDto.AutomationDto>>
 {
-    private static readonly string RequiredHomeAccess = "Get";
+    private static readonly string RequiredHomeAccess = "Display";
     
     public async Task<Result<IList<AutomationDto.AutomationDto>>> Handle(GetAutomationsQuery request, CancellationToken cancellationToken)
     {

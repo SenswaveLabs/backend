@@ -5,7 +5,8 @@ namespace Senswave.Devices.Domain.Dashboards.Repositories;
 
 public interface IDashboardCommandRepository
 {
-    Task SaveDashboard(Dashboard dashboard, CancellationToken cancellationToken);
-    Task UploadDashboard(Dashboard dashboard, CancellationToken cancellationToken);
+    Task<Result> CreateDashboard(Dashboard dashboard, CancellationToken cancellationToken);
+    Task<Result> UpdateDashboard(Dashboard dashboard, CancellationToken cancellationToken);
     Task<Result> DeleteDashboardWithWidgets(Guid dashboardId, CancellationToken cancellationToken);
+    Task<Dashboard?> GetDashboard(Guid dashboardId, CancellationToken cancellationToken);
 }

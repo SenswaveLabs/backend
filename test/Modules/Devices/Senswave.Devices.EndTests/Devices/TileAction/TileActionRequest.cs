@@ -1,4 +1,4 @@
-﻿namespace Senswave.Devices.EndTests.DevicesTests.TileAction;
+﻿namespace Senswave.Devices.EndTests.Devices.TileAction;
 
 public class TileActionRequest
 {

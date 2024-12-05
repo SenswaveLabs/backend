@@ -1,6 +1,6 @@
 namespace Senswave.Devices.Application.ShareDevices.Features.GetDeviceSharings;
 
-public class GetDeviceSharingsQuery : IQuery<IList<DeviceSharingDto>>
+public class GetDeviceSharingsQuery : IQuery<List<DeviceSharingDto>>
 {
     public Guid UserId { get; set; } = Guid.Empty;
 

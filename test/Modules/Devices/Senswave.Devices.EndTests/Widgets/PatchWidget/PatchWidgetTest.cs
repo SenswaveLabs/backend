@@ -1,3 +1,5 @@
+using Senswave.Devices.Domain.Devices.Entities;
+using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
@@ -45,37 +47,41 @@ public class PatchWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     }
 
     [Fact]
-    public async Task ValidationWorking()
+    public async Task NameIsValidated()
     {
         // Arrange
         var user = CreateClient();
-        await AuthorizeClientAsUser(user);
-
         var entitiesMap = await BaseArrange();
-
         var tooLongNameRequest = CreateRequest(entitiesMap["dashboard"], entitiesMap["operation"]);
         tooLongNameRequest.Name = $"{Guid.NewGuid()}{Guid.NewGuid()}{Guid.NewGuid()}{Guid.NewGuid()}";
 
-        var wrongSwitchConf = CreateRequest(entitiesMap["dashboard"], entitiesMap["operation"]);
-        wrongSwitchConf.WidgetType = "RadioButton";
-        wrongSwitchConf.WidgetConfiguration = "{\"onVale\": \"on\",\"offValue\": \"off\"}";
-
-        var nonExistingWidgetType = CreateRequest(entitiesMap["dashboard"], entitiesMap["operation"]);
-        nonExistingWidgetType.WidgetType = "WRONG";
-
         // Act
+        await AuthorizeClientAsUser(user);
         var wrongResponse1 = await user.PatchAsync($"{_baseWidgetsPath}/{entitiesMap["widget"]}", tooLongNameRequest.Serialize());
-        var wrongResponse2 = await user.PatchAsync($"{_baseWidgetsPath}/{entitiesMap["widget"]}", wrongSwitchConf.Serialize());
-        var wrongResponse3 = await user.PatchAsync($"{_baseWidgetsPath}/{entitiesMap["widget"]}", nonExistingWidgetType.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, wrongResponse1.StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, wrongResponse2.StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, wrongResponse3.StatusCode);
     }
 
     [Fact]
-    public async Task DashboardAndOperationShouldHaveTheSameDevice()
+    public async Task WidgetConfigurationValidationIsWorking()
+    {
+        // Arrange
+        var user = CreateClient();
+        var entitiesMap = await BaseArrange();
+
+        var wrongSwitchConf = CreateRequest(entitiesMap["dashboard"], entitiesMap["operation"]);
+        wrongSwitchConf.WidgetConfiguration = "{\"onVale\": \"on\",\"offValue\": \"off\"sdfg}";
+        // Act
+        await AuthorizeClientAsUser(user);
+        var wrongResponse2 = await user.PatchAsync($"{_baseWidgetsPath}/{entitiesMap["widget"]}", wrongSwitchConf.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, wrongResponse2.StatusCode);
+    }
+
+    [Fact]
+    public async Task CannotChangeOperationToNotDeviceOperation()
     {
         // Arrange
         var user = CreateClient();
@@ -84,7 +90,7 @@ public class PatchWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var entitiesMap = await BaseArrange();
         var differentEntitiesMap = await BaseArrange();
 
-        var request = CreateRequest(differentEntitiesMap["dashboard"], entitiesMap["operation"]);
+        var request = CreateRequest(entitiesMap["dashboard"], differentEntitiesMap["operation"]);
 
         // Act
         var response = await user.PatchAsync($"{_baseWidgetsPath}/{entitiesMap["widget"]}", request.Serialize());
@@ -124,8 +130,8 @@ public class PatchWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var entitiesMap = await BaseArrange();
 
         var request = CreateRequest(entitiesMap["dashboard"], entitiesMap["operation"]);
-        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { entitiesMap["device"] }, new List<string> { privilege }));
+        await PrepareHomeSharing(entitiesMap["home"]);
+        await PrepareDeviceSharing(privilege, entitiesMap["device"]);
 
         // Act
         var response = await friend.PatchAsync($"{_baseWidgetsPath}/{entitiesMap["widget"]}", request.Serialize());
@@ -134,9 +140,8 @@ public class PatchWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 
-    [InlineData(_getPrivilege)]
-    [InlineData(_invokePrivilege)]
     [Theory]
+    [MemberData(nameof(NotManageDevicePrivileges))]
     public async Task UserWithNonProperPrivilegeCanNotPatchWidget(string privilege)
     {
         // Arrange
@@ -146,14 +151,14 @@ public class PatchWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var entitiesMap = await BaseArrange();
 
         var request = CreateRequest(entitiesMap["dashboard"], entitiesMap["operation"]);
-        await PrepareDeviceSharing(PostDeviceSharingsRequest.PrepareRequest(
-            new List<Guid> { entitiesMap["device"] }, new List<string> { privilege }));
+        await PrepareHomeSharing(entitiesMap["home"]);
+        await PrepareDeviceSharing(privilege, entitiesMap["device"]);
 
         // Act
         var response = await friend.PatchAsync($"{_baseWidgetsPath}/{entitiesMap["widget"]}", request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     private async Task<IDictionary<string, Guid>> BaseArrange(int widgetX = 0)

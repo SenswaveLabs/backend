@@ -17,5 +17,5 @@ public class PostWidgetErrors
     public static Error DashboardOperationConflict => Error.Conflict("DashboardOperationConflict",
         "Wrong Operation. The operation should run on the same device as the dashboard");
 
-
+    public static Error FailedToSaveWidget => Error.Conflict("FailedToSaveWidget");
 }

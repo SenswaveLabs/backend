@@ -1,6 +1,6 @@
 ﻿using Senswave.Integration.Shared;
 
-namespace Senswave.Integration.DataSource.BrokerConnection.ClientExists;
+namespace Senswave.Integration.DataSource.BrokerConnection.ClientState;
 
 public record ClientStateResponse : BaseInternalResponse
 {

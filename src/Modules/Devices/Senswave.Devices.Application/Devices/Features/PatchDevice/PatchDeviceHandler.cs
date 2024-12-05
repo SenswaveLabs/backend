@@ -1,53 +1,30 @@
 using MassTransit;
+using Microsoft.Extensions.Logging;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Devices.Domain.ShareDevices.Entites;
-using Senswave.Devices.Domain.ShareDevices.Repositories;
-using Senswave.Integration.Homes.HomeAccess;
 using Senswave.Integration.Homes.RoomAccess;
 
 namespace Senswave.Devices.Application.Devices.Features.PatchDevice;
 
-public class PatchDeviceHandler(IRequestClient<HomeAccessRequest> homeAccessClient,
-                                IRequestClient<RoomAccessRequest> roomAccessClient,
-                                IDevicesQueryRepository queryRepository,
-                                IDeviceCommandRepository commandRepository,
-                                IDeviceSharingRepository deviceSharingRepository,
-                                IDeviceTileValidator deviceTileValidator) : ICommandHandler<PatchDeviceCommand>
+public class PatchDeviceHandler(
+    IDeviceAccessService deviceAccessService,
+    IRequestClient<RoomAccessRequest> roomAccessClient,
+    IDeviceQueryRepository queryRepository,
+    IDeviceCommandRepository commandRepository,
+    IDeviceTileValidator deviceTileValidator,
+    ILogger<PatchDeviceHandler> logger) : ICommandHandler<PatchDeviceCommand>
 {
-
-    private static string _manageHomeSharingType = "Manage";
-    
     public async Task<Result> Handle(PatchDeviceCommand request, CancellationToken cancellationToken)
     {
-        // Check if the device exists in the database
-        var device = await queryRepository.GetDeviceWithOperationsAndTile(request.OwnerId, request.DeviceId, cancellationToken);
+        var canManage = await deviceAccessService.CanManage(request.OwnerId, request.DeviceId, cancellationToken);
 
-        if (device == null)
-        {
-            // Check if the user has got enough privilege to patch device
-            var deviceSharing = await deviceSharingRepository.GetDeviceSharing(request.DeviceId, request.OwnerId,
-                DeviceSharingType.Manage, cancellationToken);
-            
-            if (deviceSharing == null)
-                return Result.Failure([PatchDeviceErrors.DeviceNotFound]);
+        if (!canManage)
+            return Result.Failure(PatchDeviceErrors.DeviceNotFound, canManage.Errors);
 
-            device = deviceSharing.Device;
-        }
-
-        // Check if the user has access to home
-        var isOwner = await homeAccessClient
-            .GetResponse<HomeAccessResponse>(
-                PrepareRequest(device.HomeReferenceId, request.OwnerId, _manageHomeSharingType), cancellationToken);
-
-        if (isOwner.Message.IsFailure)
-            return Result.Failure([PatchDeviceErrors.HomeNotFound]);
-
-        if (!isOwner.Message.HasBroker)
-            return Result.Failure([PatchDeviceErrors.BrokerNotAssigned]);
+        var device = await commandRepository.GetDeviceWithTile(request.DeviceId, cancellationToken);
 
         if (!await NameToChange(device, request, cancellationToken))
             return Result.Failure([PatchDeviceErrors.NameAlreadyUsed]);
@@ -91,18 +68,29 @@ public class PatchDeviceHandler(IRequestClient<HomeAccessRequest> homeAccessClie
             }
         }
 
-        await commandRepository.UpdateDevice(device, cancellationToken);
+        var result = await commandRepository.UpdateDevice(device, cancellationToken);
+
+        if (!result)
+        {
+            logger.LogError("[Device: {deviceId}] Failed to update device.", request.DeviceId);
+            return Result.Failure(PatchDeviceErrors.FailedToUpdate, result.Errors);
+        }
+
         return Result.Success();
     }
 
     private async Task<bool> RoomToChange(Device device, PatchDeviceCommand request, CancellationToken cancellationToken)
     {
-        if (request.RoomId == null || request.RoomId == Guid.Empty)
+        if (!request.RoomId.HasValue || request.RoomId == Guid.Empty)
             return true;
 
-        var hasRoomAccess = await roomAccessClient
-            .GetResponse<RoomAccessResponse>(PrepareRoomRequest(device.HomeReferenceId,
-                (Guid)request.RoomId!, request.OwnerId), cancellationToken);
+        var roomRequest = new RoomAccessRequest()
+        {
+            HomeId = device.HomeReferenceId,
+            RoomId = request.RoomId.Value
+        };
+
+        var hasRoomAccess = await roomAccessClient.GetResponse<RoomAccessResponse>(roomRequest, cancellationToken);
 
         if (hasRoomAccess.Message.IsSuccess)
         {
@@ -137,18 +125,4 @@ public class PatchDeviceHandler(IRequestClient<HomeAccessRequest> homeAccessClie
         if (device.Icon != icon && !string.IsNullOrEmpty(icon))
             device.Icon = icon;
     }
-
-    private static HomeAccessRequest PrepareRequest(Guid homeId, Guid userId, string sharingType) => new()
-    {
-        HomeId = homeId,
-        UserId = userId,
-        SharingType = sharingType
-    };
-
-    private static RoomAccessRequest PrepareRoomRequest(Guid homeId, Guid roomId, Guid userId) => new()
-    {
-        HomeId = homeId,
-        RoomId = roomId,
-        UserId = userId
-    };
 }
