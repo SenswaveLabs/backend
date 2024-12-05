@@ -5,17 +5,17 @@ public enum WidgetType
     Invalid = -2,
     Empty = -1,
 
-    Button = 0,
-    ValueDisplay = 1,
-    TextSender = 2,
-    RadioButton = 3,
-    Switch = 4,
+    Button = 1,
+    ValueDisplay = 2,
+    TextSender = 3,
+    RadioButton = 4,
+    Switch = 5,
 
     // GOLDEN
-    Slider = 5,
-    ColorPicker = 6,
-    Chart = 7,
-    Condition = 8,
-    State = 9,
-    NumberSender = 10,
+    Slider = 6,
+    ColorPicker = 7,
+    Chart = 8,
+    Condition = 9,
+    State = 10,
+    NumberSender = 11,
 }

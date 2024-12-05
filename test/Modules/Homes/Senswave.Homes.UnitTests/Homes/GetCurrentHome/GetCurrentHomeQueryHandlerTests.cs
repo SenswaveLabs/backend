@@ -53,7 +53,7 @@ public class GetCurrentHomeQueryHandlerTests
 
 
     [Fact]
-    public async Task CurrentHomeReturnsClosestHomeWhenCoordinatesProvided()
+    public async Task CurrentHomeReturnsHomeThatIamInWhenCoordinatesProvidedAndDistanceValid()
     {
         // Arrange
         var userId = Guid.NewGuid();
@@ -111,6 +111,96 @@ public class GetCurrentHomeQueryHandlerTests
             .ReturnsAsync(homes);
 
         var query = new GetCurrentHomeQuery { UserId = userId };
+
+        // Act
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        Assert.Equal(homes[2], result.Data);
+    }
+
+    [Fact]
+    public async Task CurrentHomeReturnsOldestWhenFarAwayFromHome()
+    {
+        // Arrange
+        var userId = Guid.NewGuid();
+        var homes = new List<Home>
+        {
+            new() { Id = Guid.Parse("b2d8d472-3004-455a-acb5-3905e8e30d26"), Location = new Location { Latitude = 0, Longitude = 0 }, CreatedAtUtc = DateTime.UtcNow },
+            new() { Id = Guid.Parse("a2d8d472-3004-455a-acb5-3905e8e30d26"), Location = new Location { Latitude = 3, Longitude = 1 }, CreatedAtUtc = DateTime.UtcNow.AddDays(-1) },
+            new() { Id = Guid.Parse("c2d8d472-3004-455a-acb5-3905e8e30d26"), Location = new Location { Latitude = 3, Longitude = -6 }, CreatedAtUtc = DateTime.UtcNow.AddDays(-2) }
+        };
+
+        _homeRepositoryMock.Setup(repo => repo.GetHomes(userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(homes);
+
+        var query = new GetCurrentHomeQuery 
+        { 
+            UserId = userId, 
+            Latitude = 1, 
+            Longitude = 2 
+        };
+
+        // Act
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        Assert.Equal(homes[2], result.Data);
+    }
+
+    [Fact]
+    public async Task ReturnsCurrentHomeIfInRangeOf100Meters()
+    {
+        // Arrange
+        var userId = Guid.NewGuid();
+        var homes = new List<Home>
+        {
+            new() { Id = Guid.Parse("b2d8d472-3004-455a-acb5-3905e8e30d26"), Location = new Location { Latitude = 45, Longitude = 45 }, CreatedAtUtc = DateTime.UtcNow },
+            new() { Id = Guid.Parse("a2d8d472-3004-455a-acb5-3905e8e30d26"), Location = new Location { Latitude = 3, Longitude = 1 }, CreatedAtUtc = DateTime.UtcNow.AddDays(-1) },
+            new() { Id = Guid.Parse("c2d8d472-3004-455a-acb5-3905e8e30d26"), Location = new Location { Latitude = 3, Longitude = -6 }, CreatedAtUtc = DateTime.UtcNow.AddDays(-2) }
+        };
+
+        _homeRepositoryMock.Setup(repo => repo.GetHomes(userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(homes);
+
+        var query = new GetCurrentHomeQuery
+        {
+            UserId = userId,
+            Latitude = 44.9995,
+            Longitude = 45.001
+        };
+
+        // Act
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        Assert.Equal(homes[0], result.Data);
+    }
+
+    [Fact]
+    public async Task ReturnsOldestHomeIfNotInRangeOf100Meters()
+    {
+        // Arrange
+        var userId = Guid.NewGuid();
+        var homes = new List<Home>
+        {
+            new() { Id = Guid.Parse("b2d8d472-3004-455a-acb5-3905e8e30d26"), Location = new Location { Latitude = 45, Longitude = 45 }, CreatedAtUtc = DateTime.UtcNow },
+            new() { Id = Guid.Parse("a2d8d472-3004-455a-acb5-3905e8e30d26"), Location = new Location { Latitude = 3, Longitude = 1 }, CreatedAtUtc = DateTime.UtcNow.AddDays(-1) },
+            new() { Id = Guid.Parse("c2d8d472-3004-455a-acb5-3905e8e30d26"), Location = new Location { Latitude = 3, Longitude = -6 }, CreatedAtUtc = DateTime.UtcNow.AddDays(-2) }
+        };
+
+        _homeRepositoryMock.Setup(repo => repo.GetHomes(userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(homes);
+
+        var query = new GetCurrentHomeQuery
+        {
+            UserId = userId,
+            Latitude = 44.9992,
+            Longitude = 45.0012
+        };
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);

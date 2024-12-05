@@ -3,7 +3,6 @@ using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Net;
 using System.Text.Json;
 using Senswave.TestInfrastructure.TestSetup.Models;
-using PutHomeBrokerRequest = Senswave.Homes.Api.Homes.Features.PutHomeBroker.PutHomeBrokerRequest;
 
 namespace Senswave.Homes.EndTests.Homes.PutHomeBroker;
 
@@ -95,5 +94,28 @@ public class PutHomeBrokerTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task UserCanNotChangeDataSourceForHomeIfDevicesAvailable()
+    {
+        // Arrange
+        var client = CreateClient();
+
+        var homeId = await PostHome();
+        await PutBrokerForHome(homeId);
+        await PostDevice(homeId);
+        var brokerId = await PostBroker();
+        var request = new PutHomeBrokerRequest()
+        {
+            BrokerId = brokerId
+        }.Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PutAsync($"{_baseHomesPath}/{homeId}/broker", request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
 }

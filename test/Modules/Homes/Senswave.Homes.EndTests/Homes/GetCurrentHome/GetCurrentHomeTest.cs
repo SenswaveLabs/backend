@@ -112,8 +112,9 @@ public class GetCurrentHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         Assert.Equal(home, dto?.Id);
     }
 
-    [Fact]
-    public async Task CurrentHomeIsSharedHome()
+    [Theory]
+    [MemberData(nameof(HomePriviliges))]
+    public async Task CurrentHomeIsSharedHome(string privileges)
     {
         // Arrange
         using var scope = Factory.Server.Services.CreateScope();
@@ -134,7 +135,7 @@ public class GetCurrentHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var latitude = random.Next(-90, 50);
         var longitude = random.Next(-180, 70);
         var home = await PostHome(longitude, latitude);
-        await PrepareHomeSharing(home);
+        await PrepareHomeSharing(home, privileges);
 
         // Act
         await AuthorizeClientAsAdmin(client);
