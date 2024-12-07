@@ -1,18 +1,28 @@
 ﻿using MassTransit;
 using Senswave.Homes.Application.Homes.Models;
 using Senswave.Homes.Domain.Homes.Repositories;
+using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Integration.DataSource.State;
 
 namespace Senswave.Homes.Application.Homes.Features.Display;
 
 public sealed class DisplayHomeHandler(
+    IHomeAccessService accessService,
     IRequestClient<DataSourceStateRequest> client,
-    IHomesQueryRepository repository,
+    IHomeQueryRepository repository,
     ILogger<DisplayHomeHandler> logger) : IQueryHandler<DisplayHomeQuery, DisplayHome>
 {
     public async Task<Result<DisplayHome>> Handle(DisplayHomeQuery request, CancellationToken cancellationToken)
     {
-        var home = await repository.GetHome(request.UserId, request.HomeId, cancellationToken);
+        var canDisplay = await accessService.CanDisplay(request.UserId, request.HomeId, cancellationToken);
+
+        if (!canDisplay)
+        {
+            logger.LogInformation("[UserId: {userId}][HomeId: {homeId}] User does not have access to display home.", request.UserId, request.HomeId);
+            return Result<DisplayHome>.Failure(canDisplay.Errors);
+        }
+
+        var home = await repository.GetHome(request.HomeId, cancellationToken);
 
         if (home is null)
         {

@@ -82,6 +82,6 @@ public class DeleteHomeBrokerTests(BaseTestEnvironment factory) : BaseFeatureTes
         var response = await client.DeleteAsync($"{_baseHomesPath}/{homeId}/broker");
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }

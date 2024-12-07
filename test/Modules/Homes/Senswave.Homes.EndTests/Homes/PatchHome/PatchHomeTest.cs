@@ -100,7 +100,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var response = await fraud.PatchAsync($"{_baseHomesPath}/{id}", request);
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -149,7 +149,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var response = await friend.PatchAsync($"{_baseHomesPath}/{home}", request);
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]

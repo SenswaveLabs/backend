@@ -5,7 +5,7 @@ using Senswave.Homes.Domain.ShareHomes.Enums;
 
 namespace Senswave.Homes.Infrastructure.Homes.Repositories;
 
-internal sealed class HomesQueryRepository(HomesContext context) : IHomesQueryRepository
+internal sealed class HomeQueryRepository(HomesContext context) : IHomeQueryRepository
 {
     public Task<bool> CanDisplayHome(Guid userId, Guid homeId, CancellationToken cancellationToken) => context.HomeSharings
         .Where(x => x.HomeId == homeId)
@@ -28,15 +28,35 @@ internal sealed class HomesQueryRepository(HomesContext context) : IHomesQueryRe
     public Task<Home?> GetHome(Guid userId, Guid homeId, CancellationToken cancellationToken) => context.Homes
         .Where(x => x.Id == homeId)
         .Where(x => x.OwnerId == userId || x.HomeSharing.Any(x => x.UserId == userId && x.SharingType >= HomeSharingType.Display))
+        .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 
     public Task<Home?> GetHome(Guid homeId, CancellationToken cancellationToken) => context.Homes
         .Where(x => x.Id == homeId)
+        .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 
-    public Task<bool> IsHomeShared(Guid userId, Guid homeId) => context.HomeSharings
+    public Task<Home?> GetHomeWithRooms(Guid homeId, CancellationToken cancellationToken) => context.Homes
+        .Where(x => x.Id == homeId)
+        .Include(x => x.Rooms)
+        .AsNoTracking()
+        .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<bool> IsHomeShared(Guid userId, Guid homeId, CancellationToken cancellationToken) => context.HomeSharings
         .Where(x => x.HomeId == homeId)
         .Where(x => x.UserId == userId)
         .AsNoTracking()
-        .AnyAsync();
+        .AnyAsync(cancellationToken);
+
+    public Task<bool> HasManageAccessToHome(Guid userId, Guid deviceId, CancellationToken cancellationToken) => context.HomeSharings
+        .Where(x => x.HomeId == deviceId)
+        .Where(x => x.UserId == userId && x.SharingType >= HomeSharingType.Manage)
+        .AsNoTracking()
+        .AnyAsync(cancellationToken);
+
+    public Task<bool> HasDisplayAccessToHome(Guid userId, Guid deviceId, CancellationToken cancellationToken) => context.HomeSharings
+        .Where(x => x.HomeId == deviceId)
+        .Where(x => x.UserId == userId && x.SharingType >= HomeSharingType.Display)
+        .AsNoTracking()
+        .AnyAsync(cancellationToken);
 }

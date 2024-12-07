@@ -11,6 +11,7 @@ using Senswave.Devices.Infrastructure.Devices.Consumers;
 using Senswave.Devices.Infrastructure.Devices.Repositories;
 using Senswave.Devices.Infrastructure.Operations.Consumers;
 using Senswave.Devices.Infrastructure.Operations.Repositories;
+using Senswave.Devices.Infrastructure.ShareDevices.Consumers;
 using Senswave.Devices.Infrastructure.ShareDevices.Repositories;
 using Senswave.Devices.Infrastructure.Widgets.Repositories;
 
@@ -44,6 +45,8 @@ public static class DevicesExtenstions
         services.RegisterConsumer<OperationAccessConsumer>();
         services.RegisterConsumer<DevicesConsumer>();
         services.RegisterConsumer<OperationNameByIdConsumer>();
+
+        services.RegisterConsumer<RemoveDeviceSharingConsumer>();
 
         return services;
     }

@@ -1,32 +1,27 @@
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.Repositories;
+using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Homes.Domain.Homes.ValueObjects;
-using Senswave.Homes.Domain.ShareHomes.Enums;
-using Senswave.Homes.Domain.ShareHomes.Repositories;
 
 namespace Senswave.Homes.Application.Homes.Features.PatchHome;
 
 public class PatchHomeCommandHandler(
-    IHomeRepository repository,
-    IHomeSharingRepository homeSharingRepository,
-    ILogger<PatchHomeCommandHandler> logger)
-    : ICommandHandler<PatchHomeCommand, Home>
+    IHomeAccessService accessService,
+    IHomeCommandRepository repository,
+    ILogger<PatchHomeCommandHandler> logger) : ICommandHandler<PatchHomeCommand, Home>
 {
     public async Task<Result<Home>> Handle(PatchHomeCommand request, CancellationToken cancellationToken)
     {
-        var home = await repository.GetHome(request.UserId, request.HomeId, cancellationToken);
+        var canManage = await accessService.CanManage(request.UserId, request.HomeId, cancellationToken);
+
+        if (!canManage)
+            return Result<Home>.Failure(canManage.Errors);
+
+        var home = await repository.GetHome(request.HomeId, cancellationToken);
 
         if (home == null)
-        {
-            var homeSharing = await homeSharingRepository.GetHomeSharingByHomeAndUser(request.HomeId, request.UserId,
-                HomeSharingType.Manage, cancellationToken);
-
-            if (homeSharing == null)
-                return Result<Home>.Failure([PatchHomeError.HomeNotFound]);
-
-            home = homeSharing.Home;
-        }
-
+            return Result<Home>.Failure([PatchHomeError.HomeNotFound]);
+        
         if (!string.IsNullOrEmpty(request.Name))
         {
             var homeWithNameExists = await repository.HomeExists(request.UserId, request.Name, cancellationToken);
@@ -45,9 +40,10 @@ public class PatchHomeCommandHandler(
 
         UpdateLocation(home, request);
 
-        home.UpdatedAtUtc = DateTime.UtcNow;
+        var result = await repository.UpdateHome(home, cancellationToken);
 
-        await repository.UpdateAndSaveHome(home, cancellationToken);
+        if (result.IsFailure)
+            return Result<Home>.Failure(result.Errors);
 
         return Result<Home>.Success(home);
     }

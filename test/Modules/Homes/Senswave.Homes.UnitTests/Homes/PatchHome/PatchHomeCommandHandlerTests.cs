@@ -3,21 +3,24 @@ using Senswave.Homes.Application.Homes.Features.PatchHome;
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Homes.ValueObjects;
-using Senswave.Homes.Domain.ShareHomes.Enums;
-using Senswave.Homes.Domain.ShareHomes.Repositories;
 using Microsoft.Extensions.Logging;
 using Senswave.Homes.Domain.ShareHomes.Entities;
+using Senswave.Homes.Domain.Homes.Services;
+using Senswave.Abstractions.Resulting;
 
 public class PatchHomeCommandHandlerTests
 {
-    private readonly Mock<IHomeRepository> _homeRepositoryMock = new();
-    private readonly Mock<IHomeSharingRepository> _homeSharingRepositoryMock = new();
+    private readonly Mock<IHomeAccessService> _homeAccesService = new();
+    private readonly Mock<IHomeCommandRepository> _commandRepository = new();
     private readonly Mock<ILogger<PatchHomeCommandHandler>> _loggerMock = new();
     private readonly PatchHomeCommandHandler _handler;
 
     public PatchHomeCommandHandlerTests()
     {
-        _handler = new PatchHomeCommandHandler(_homeRepositoryMock.Object, _homeSharingRepositoryMock.Object, _loggerMock.Object);
+        _commandRepository.Setup(x => x.UpdateHome(It.IsAny<Home>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result.Success());
+
+        _handler = new PatchHomeCommandHandler(_homeAccesService.Object, _commandRepository.Object, _loggerMock.Object);
     }
 
     [Fact]
@@ -28,11 +31,11 @@ public class PatchHomeCommandHandlerTests
         var homeId = Guid.NewGuid();
         var command = new PatchHomeCommand { UserId = userId, HomeId = homeId };
         Home? home = null;
-        HomeSharing? homeSharing = null;
-        _homeRepositoryMock.Setup(r => r.GetHome(command.UserId, command.HomeId, It.IsAny<CancellationToken>()))
+        _homeAccesService.Setup(x => x.CanManage(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result.Success());
+
+        _commandRepository.Setup(r => r.GetHome(command.HomeId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(home);
-        _homeSharingRepositoryMock.Setup(r => r.GetHomeSharingByHomeAndUser(command.HomeId, command.UserId, HomeSharingType.Manage, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(homeSharing);
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);
@@ -51,15 +54,14 @@ public class PatchHomeCommandHandlerTests
         var command = new PatchHomeCommand { UserId = userId, HomeId = homeId, Name="Name123" };
         var sharedHome = new Home { Id = homeId };
         var homeSharing = new HomeSharing { Home = sharedHome };
-        Home? home = null;
 
-        _homeRepositoryMock.Setup(r => r.GetHome(command.UserId, command.HomeId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(home);
+        _homeAccesService.Setup(x => x.CanManage(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result.Success());
 
-        _homeSharingRepositoryMock.Setup(r => r.GetHomeSharingByHomeAndUser(command.HomeId, command.UserId, HomeSharingType.Manage, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(homeSharing);
+        _commandRepository.Setup(r => r.GetHome(command.HomeId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(sharedHome);
 
-        _homeRepositoryMock.Setup(r => r.HomeExists(command.UserId, It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        _commandRepository.Setup(r => r.HomeExists(command.UserId, It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
 
         // Act
@@ -81,13 +83,13 @@ public class PatchHomeCommandHandlerTests
         var homeSharing = new HomeSharing { Home = sharedHome };
         Home? home = null;
 
-        _homeRepositoryMock.Setup(r => r.GetHome(command.UserId, command.HomeId, It.IsAny<CancellationToken>()))
+        _homeAccesService.Setup(x => x.CanManage(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result.Success());
+
+        _commandRepository.Setup(r => r.GetHome(command.HomeId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(home);
 
-        _homeSharingRepositoryMock.Setup(r => r.GetHomeSharingByHomeAndUser(command.HomeId, command.UserId, HomeSharingType.Manage, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(homeSharing);
-
-        _homeRepositoryMock.Setup(r => r.HomeExists(command.UserId, It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        _commandRepository.Setup(r => r.HomeExists(command.UserId, It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
         // Act
@@ -105,9 +107,12 @@ public class PatchHomeCommandHandlerTests
         var homeId = Guid.NewGuid();
         var command = new PatchHomeCommand { UserId = userId, HomeId = homeId, Name = "newName" };
         var home = new Home { Id = homeId, Name = "currentName" };
-        _homeRepositoryMock.Setup(r => r.GetHome(command.UserId, command.HomeId, It.IsAny<CancellationToken>()))
+        _homeAccesService.Setup(x => x.CanManage(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result.Success());
+
+        _commandRepository.Setup(r => r.GetHome(command.HomeId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(home);
-        _homeRepositoryMock.Setup(r => r.HomeExists(command.UserId, command.Name, It.IsAny<CancellationToken>()))
+        _commandRepository.Setup(r => r.HomeExists(command.UserId, command.Name, It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
         // Act
@@ -125,9 +130,13 @@ public class PatchHomeCommandHandlerTests
         var homeId = Guid.NewGuid();
         var command = new PatchHomeCommand { UserId = userId, HomeId = homeId, Name = "newName" };
         var home = new Home { Id = homeId, Name = "currentName" };
-        _homeRepositoryMock.Setup(r => r.GetHome(command.UserId, command.HomeId, It.IsAny<CancellationToken>()))
+
+        _homeAccesService.Setup(x => x.CanManage(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result.Success());
+
+        _commandRepository.Setup(r => r.GetHome(command.HomeId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(home);
-        _homeRepositoryMock.Setup(r => r.HomeExists(command.UserId, command.Name, It.IsAny<CancellationToken>()))
+        _commandRepository.Setup(r => r.HomeExists(command.UserId, command.Name, It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
 
         // Act
@@ -146,8 +155,11 @@ public class PatchHomeCommandHandlerTests
         var homeId = Guid.NewGuid();
         var command = new PatchHomeCommand { UserId = userId, HomeId = homeId, Description = "New description", Icon = "newIcon" };
         var home = new Home { Id = homeId };
-        _homeRepositoryMock.Setup(r => r.GetHome(command.UserId, command.HomeId, It.IsAny<CancellationToken>()))
+        _commandRepository.Setup(r => r.GetHome(command.HomeId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(home);
+
+        _homeAccesService.Setup(x => x.CanManage(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result.Success());
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);
@@ -166,8 +178,11 @@ public class PatchHomeCommandHandlerTests
         var homeId = Guid.NewGuid();
         var command = new PatchHomeCommand { UserId = userId, HomeId = homeId, RemoveLocalization = true };
         var home = new Home { Id = homeId, Location = new Location { Latitude = 10, Longitude = 20 } };
-        _homeRepositoryMock.Setup(r => r.GetHome(command.UserId, command.HomeId, It.IsAny<CancellationToken>()))
+        _commandRepository.Setup(r => r.GetHome(command.HomeId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(home);
+
+        _homeAccesService.Setup(x => x.CanManage(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result.Success());
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);
@@ -185,8 +200,11 @@ public class PatchHomeCommandHandlerTests
         var homeId = Guid.NewGuid();
         var command = new PatchHomeCommand { UserId = userId, HomeId = homeId, Latitude = 12.34, Longitude = 56.78 };
         var home = new Home { Id = homeId, Location = new Location { Latitude = 10, Longitude = 20 } };
-        _homeRepositoryMock.Setup(r => r.GetHome(command.UserId, command.HomeId, It.IsAny<CancellationToken>()))
+        _commandRepository.Setup(r => r.GetHome(command.HomeId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(home);
+
+        _homeAccesService.Setup(x => x.CanManage(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result.Success());
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);
@@ -205,8 +223,11 @@ public class PatchHomeCommandHandlerTests
         var homeId = Guid.NewGuid();
         var command = new PatchHomeCommand { UserId = userId, HomeId = homeId, Longitude = 56.78 };
         var home = new Home { Id = homeId, Location = new Location { Latitude = 10, Longitude = 20 } };
-        _homeRepositoryMock.Setup(r => r.GetHome(command.UserId, command.HomeId, It.IsAny<CancellationToken>()))
+        _commandRepository.Setup(r => r.GetHome(command.HomeId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(home);
+
+        _homeAccesService.Setup(x => x.CanManage(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result.Success());
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);

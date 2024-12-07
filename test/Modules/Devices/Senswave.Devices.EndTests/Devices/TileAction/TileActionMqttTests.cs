@@ -32,7 +32,6 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
             Value = "true"
         }.Serialize();
 
-
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);
 
@@ -121,6 +120,7 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
 
         //Cleanup
         await StopBrokerClientInternal(broker);
+        await RemoveSharings(home);
     }
 
     [Fact]
@@ -157,6 +157,7 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
 
         //Cleanup
         await StopBrokerClientInternal(broker);
+        await RemoveSharings(home);
     }
 
     [Fact]
@@ -230,5 +231,6 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
 
         //Cleanup
         await StopBrokerClientInternal(broker);
+        await RemoveSharings(home);
     }
 }

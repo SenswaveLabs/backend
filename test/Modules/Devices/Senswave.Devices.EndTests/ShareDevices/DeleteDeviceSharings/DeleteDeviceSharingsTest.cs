@@ -18,7 +18,6 @@ public class DeleteDeviceSharingsTest(BaseTestEnvironment factory) : BaseFeature
         await PutBrokerForHome(broker, home);
         await PrepareHomeSharing(home);
         var device = await PostDevice(home);
-        await PrepareHomeSharing(home);
         await PrepareDeviceSharing(_managePrivilege, device);
 
         // Act

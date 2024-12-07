@@ -8,7 +8,7 @@ public class GetHomeResponse
     public Guid Id { get; init; }
     
     [JsonPropertyName("dataSourceId")]
-    public Guid DataSourceId { get; init; }
+    public Guid? DataSourceId { get; init; }
     
     [JsonPropertyName("name")]
     public string Name { get; init; }

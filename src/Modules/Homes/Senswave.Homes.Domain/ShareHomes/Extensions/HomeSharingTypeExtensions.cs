@@ -11,4 +11,12 @@ public static class HomeSharingTypeExtensions
         "" => HomeSharingType.Empty,
         _ => HomeSharingType.Invalid
     };
+
+    public static string FromHomeSharingType(this HomeSharingType type) => type switch
+    {
+        HomeSharingType.Manage => "Manage",
+        HomeSharingType.Display => "Display",
+        HomeSharingType.Invalid => "Invalid",
+        _ => string.Empty
+    };
 }

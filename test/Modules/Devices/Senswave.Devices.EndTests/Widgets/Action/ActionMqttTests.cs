@@ -2,7 +2,6 @@
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
-using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.EndTests.Widgets.Action;
@@ -124,6 +123,7 @@ public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
 
         //Cleanup
         await StopBrokerClientInternal(broker);
+        await RemoveSharings(home);
     }
 
     [Fact]

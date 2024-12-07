@@ -12,5 +12,5 @@ public class PostHomeInvitationCommand : ICommand<HomeSharingInvitation>
 
     public Guid HomeId { get; set; } = Guid.Empty;
 
-    public HomeSharingType? SharingType = null;
+    public HomeSharingType SharingType { get; set; }
 }

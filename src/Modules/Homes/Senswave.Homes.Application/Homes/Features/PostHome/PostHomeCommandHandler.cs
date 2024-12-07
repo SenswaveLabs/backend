@@ -4,8 +4,8 @@ using Senswave.Homes.Domain.Homes.ValueObjects;
 
 namespace Senswave.Homes.Application.Homes.Features.PostHome;
 
-public class PostHomeCommandHandler(IHomeRepository repository, ILogger<PostHomeCommandHandler> logger)
-    : ICommandHandler<PostHomeCommand, Home>
+public class PostHomeCommandHandler(
+    IHomeCommandRepository repository) : ICommandHandler<PostHomeCommand, Home>
 {
     public async Task<Result<Home>> Handle(PostHomeCommand request, CancellationToken cancellationToken)
     {
@@ -32,15 +32,16 @@ public class PostHomeCommandHandler(IHomeRepository repository, ILogger<PostHome
             Description = request.Description,
             Icon = request.Icon,
 
-            DataSourceId = Guid.Empty,
             Location = location,
 
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow
         };
 
-        await repository.CreateAndSaveHome(home, cancellationToken);
-        logger.LogInformation("Home {homeName} successfully added", home.Name);
+        var result = await repository.CreateHome(home, cancellationToken);
+
+        if (result.IsFailure)
+            return Result<Home>.Failure(result.Errors);
 
         return Result<Home>.Success(home);
     }

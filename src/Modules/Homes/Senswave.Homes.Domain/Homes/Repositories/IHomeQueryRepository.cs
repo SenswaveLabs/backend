@@ -3,7 +3,7 @@ using Senswave.Homes.Domain.Homes.Entities;
 
 namespace Senswave.Homes.Domain.Homes.Repositories;
 
-public interface IHomesQueryRepository
+public interface IHomeQueryRepository
 {
     Task<bool> CanDisplayHome(Guid userId, Guid homeId, CancellationToken cancellationToken);
     Task<bool> CanManageHome(Guid userId, Guid homeId, CancellationToken cancellationToken);
@@ -11,5 +11,8 @@ public interface IHomesQueryRepository
 
     Task<Home?> GetHome(Guid userId, Guid homeId, CancellationToken cancellationToken);
     Task<Home?> GetHome(Guid homeId, CancellationToken cancellationToken);
-    Task<bool> IsHomeShared(Guid userId, Guid homeId);
+    Task<Home?> GetHomeWithRooms(Guid homeId, CancellationToken cancellationToken);
+    Task<bool> IsHomeShared(Guid userId, Guid homeId, CancellationToken cancellationToken);
+    Task<bool> HasManageAccessToHome(Guid userId, Guid deviceId, CancellationToken cancellationToken);
+    Task<bool> HasDisplayAccessToHome(Guid userId, Guid deviceId, CancellationToken cancellationToken);
 }

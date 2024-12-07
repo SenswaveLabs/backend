@@ -60,7 +60,7 @@ public class DisplayHomeTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var response = await client.GetAsync($"{_baseHomesPath}/{home}/display");
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Theory]

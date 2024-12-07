@@ -45,7 +45,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
     }
 
     [Fact]
-    public async Task AuthenticatedUserAddsRoom()
+    public async Task UserCanAddRoom()
     {
         // Arrange
         var client = CreateClient();
@@ -100,7 +100,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var response = await client.PostAsync($"{_baseHomesPath}/{Guid.NewGuid()}/rooms", request);
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -142,6 +142,6 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var response = await client.PostAsync($"{_baseHomesPath}/{homeId}/rooms", request);
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }

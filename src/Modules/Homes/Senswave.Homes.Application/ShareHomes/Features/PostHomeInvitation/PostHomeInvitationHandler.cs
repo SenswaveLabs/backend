@@ -1,5 +1,5 @@
 using MassTransit;
-using Senswave.Homes.Domain.Homes.Repositories;
+using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Homes.Domain.ShareHomes.Entities;
 using Senswave.Homes.Domain.ShareHomes.Repositories;
 using Senswave.Homes.Domain.ShareHomes.Services;
@@ -8,53 +8,67 @@ using Senswave.Integration.User;
 namespace Senswave.Homes.Application.ShareHomes.Features.PostHomeInvitation;
 
 public class PostHomeInvitationHandler(
+    IHomeAccessService accessService,
     IRequestClient<UserByEmailRequest> userClient,
-    IHomeRepository homeRepository,
-    IHomeSharingRepository homeSharingRepository,
-    IPasswordGeneratorService sharingService)
-    : ICommandHandler<PostHomeInvitationCommand, HomeSharingInvitation>
+    IHomeSharingQueryRepository queryRepository,
+    IHomeSharingCommandRepository commandRepository,
+    IPasswordGeneratorService sharingService) : ICommandHandler<PostHomeInvitationCommand, HomeSharingInvitation>
 {
-
     public async Task<Result<HomeSharingInvitation>> Handle(PostHomeInvitationCommand request, CancellationToken cancellationToken)
     {
-        // Check if the User with provided email exist in the database
-        var response = await userClient.GetResponse<UserByEmailResponse>(new UserByEmailRequest
+        var isOwner = await accessService.IsOwner(request.OwnerId, request.HomeId, cancellationToken);
+
+        if (!isOwner)
+            return Result<HomeSharingInvitation>.Failure(isOwner.Errors);
+
+        var userRequest = new UserByEmailRequest
         {
             Email = request.FriendEmail
-        }, cancellationToken);
+        };
+
+        var response = await userClient.GetResponse<UserByEmailResponse>(userRequest, cancellationToken);
 
         if (response.Message.IsFailure || response.Message.UserId == default)
-            return Result<HomeSharingInvitation>.Failure([PostHomeInvitationErrors.UserNotFound]);
+            return Result<HomeSharingInvitation>.Failure(PostHomeInvitationErrors.UserNotFound);
 
-        var friend = response.Message.UserId;
+        if (response.Message.UserId == request.OwnerId)
+            return Result<HomeSharingInvitation>.Failure(PostHomeInvitationErrors.UserIsOwner);
 
-        // Check if home with provided Id exists in the database
-        var home = await homeRepository.GetHome(request.OwnerId, request.HomeId, cancellationToken);
-        if (home == null)
-            return Result<HomeSharingInvitation>.Failure([PostHomeInvitationErrors.HomeNotFound]);
+        var invitationAlreadyExists = await queryRepository.GetInvitation(
+            response.Message.UserId, 
+            request.HomeId,
+            cancellationToken);
 
-        // If invitation already exists in the database returns its password
-        var invitationAlreadyExists =
-            await homeSharingRepository.GetInvitation(friend, request.HomeId, request.SharingType!.Value, cancellationToken);
+        if (invitationAlreadyExists is not null)
+        {
+            if (invitationAlreadyExists.Type != request.SharingType)
+                return Result<HomeSharingInvitation>.Failure(PostHomeInvitationErrors.InvitationAlreadyExists);
 
-        if (sharingService.IsInvitationValid(invitationAlreadyExists))
-            return Result<HomeSharingInvitation>.Success(invitationAlreadyExists!);
+            if (sharingService.IsInvitationValid(invitationAlreadyExists))
+                return Result<HomeSharingInvitation>.Success(invitationAlreadyExists!);
+
+            var removeResult = await commandRepository.DeleteHomeSharingInvitation(invitationAlreadyExists, cancellationToken);
+
+            if (removeResult.IsFailure)
+                return Result<HomeSharingInvitation>.Failure(removeResult.Errors);
+        }
 
         var invitation = new HomeSharingInvitation
         {
-            FriendId = friend,
-            HomeId = home.Id,
+            FriendId = response.Message.UserId,
+            HomeId = request.HomeId,
             Password = sharingService.GeneratePassword(),
-            Type = request.SharingType.Value,
+            Type = request.SharingType,
 
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow
         };
 
-        await homeSharingRepository.AddInvitation(invitation, cancellationToken);
+        var result = await commandRepository.CreateHomeSharingInvitation(invitation, cancellationToken);
+
+        if (result.IsFailure)
+            return Result<HomeSharingInvitation>.Failure(result.Errors);
 
         return Result<HomeSharingInvitation>.Success(invitation);
     }
-
-
 }

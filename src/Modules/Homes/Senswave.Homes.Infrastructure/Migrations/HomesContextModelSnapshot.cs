@@ -58,6 +58,14 @@ namespace Senswave.Homes.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DataSourceId")
+                        .IsUnique()
+                        .HasDatabaseName("Home_DataSourceId_Unique");
+
+                    b.HasIndex("OwnerId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("Home_OwnerId_Name");
+
                     b.ToTable("Homes", "Homes");
                 });
 
@@ -77,7 +85,9 @@ namespace Senswave.Homes.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("HomeId");
+                    b.HasIndex("HomeId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("Room_HomeId_Name");
 
                     b.ToTable("Rooms", "Homes");
                 });
@@ -106,6 +116,10 @@ namespace Senswave.Homes.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("HomeId");
+
+                    b.HasIndex("UserId", "HomeId")
+                        .IsUnique()
+                        .HasDatabaseName("HomeSharing_UserId_HomeId");
 
                     b.ToTable("HomeSharing", "Homes");
                 });
@@ -136,6 +150,10 @@ namespace Senswave.Homes.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("HomeId", "FriendId")
+                        .IsUnique()
+                        .HasDatabaseName("HomeSharingInvitation_HomeId_FriendId");
 
                     b.ToTable("HomeSharingInvitation", "Homes");
                 });
@@ -180,7 +198,7 @@ namespace Senswave.Homes.Infrastructure.Migrations
             modelBuilder.Entity("Senswave.Homes.Domain.ShareHomes.Entities.HomeSharing", b =>
                 {
                     b.HasOne("Senswave.Homes.Domain.Homes.Entities.Home", "Home")
-                        .WithMany()
+                        .WithMany("HomeSharing")
                         .HasForeignKey("HomeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -190,6 +208,8 @@ namespace Senswave.Homes.Infrastructure.Migrations
 
             modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.Home", b =>
                 {
+                    b.Navigation("HomeSharing");
+
                     b.Navigation("Rooms");
                 });
 #pragma warning restore 612, 618

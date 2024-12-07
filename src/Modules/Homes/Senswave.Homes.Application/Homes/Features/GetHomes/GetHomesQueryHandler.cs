@@ -6,8 +6,8 @@ using Senswave.Homes.Domain.ShareHomes.Repositories;
 namespace Senswave.Homes.Application.Homes.Features.GetHomes;
 
 public class GetHomesQueryHandler(
-    IHomeRepository repository,
-    IHomeSharingRepository sharingRepository)
+    IHomeCommandRepository repository,
+    IHomeSharingQueryRepository sharingRepository)
     : IQueryHandler<GetHomesQuery, IEnumerable<Home>>
 {
     public async Task<Result<IEnumerable<Home>>> Handle(GetHomesQuery request, CancellationToken cancellationToken)

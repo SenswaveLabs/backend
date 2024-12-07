@@ -1,30 +1,25 @@
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.Repositories;
-using Senswave.Homes.Domain.ShareHomes.Enums;
-using Senswave.Homes.Domain.ShareHomes.Repositories;
+using Senswave.Homes.Domain.Homes.Services;
 
 namespace Senswave.Homes.Application.Homes.Features.GetHome;
 
 public class GetHomeQueryHandler(
-    IHomeRepository repository,
-    IHomeSharingRepository homeSharingRepository) 
-    : IQueryHandler<GetHomeQuery, Home>
+    IHomeAccessService accessService,
+    IHomeQueryRepository repository) : IQueryHandler<GetHomeQuery, Home>
 {
     public async Task<Result<Home>> Handle(GetHomeQuery request, CancellationToken cancellationToken)
     {
-        var home = await repository.GetHome(request.UserId, request.HomeId, cancellationToken);
+        var canDisplay = await accessService.CanDisplay(request.UserId, request.HomeId, cancellationToken);
 
-        if (home == null)
-        {
-            var sharedHome = await homeSharingRepository.GetHomeSharingByHomeAndUser(request.HomeId, request.UserId,
-                HomeSharingType.Display, cancellationToken);
-            
-            if (sharedHome == null)
-                return Result<Home>.Failure([GetHomeErrors.HomeNotFound]);
-            
-            home = sharedHome.Home;
-        }
+        if (!canDisplay)
+            return Result<Home>.Failure(canDisplay.Errors);
+        
+        var home = await repository.GetHomeWithRooms(request.HomeId, cancellationToken);
 
+        if (home is null)
+            return Result<Home>.Failure(GetHomeErrors.HomeNotFound);
+        
         return Result<Home>.Success(home);
     }
 }

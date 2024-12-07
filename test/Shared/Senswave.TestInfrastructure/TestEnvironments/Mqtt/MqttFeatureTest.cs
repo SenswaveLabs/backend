@@ -164,7 +164,10 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         var home = await homeContext.Homes.FirstOrDefaultAsync(x => x.DataSourceId == brokerId);
 
         if (home != null)
+        {
+            await RemoveSharings(home.Id);
             return home.Id;
+        }
 
         var homeId = await Tests.PostHome(Factory.CreateClient(), 75, 32);
         await Tests.PutBrokerForHome(Factory.CreateClient(), brokerId, homeId);
@@ -191,6 +194,20 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         var friend = CreateClient();
         await AuthorizeClientAsAdmin(friend);
         await AcceptInvitation(friend, passwordResponse.Password);
+    }
+
+    protected async Task RemoveSharings(Guid homeId)
+    {
+        using var scope = Factory.Server.Services.CreateScope();
+
+        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
+
+        var home = await context.HomeSharings
+            .Where(x => x.HomeId == homeId)
+            .ToListAsync();
+
+        context.HomeSharings.RemoveRange(home);
+        await context.SaveChangesAsync();
     }
 
     #endregion

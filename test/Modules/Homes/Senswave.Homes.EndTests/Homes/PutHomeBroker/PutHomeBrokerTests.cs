@@ -93,7 +93,7 @@ public class PutHomeBrokerTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var response = await client.PutAsync($"{_baseHomesPath}/{homeId}/broker", request);
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]

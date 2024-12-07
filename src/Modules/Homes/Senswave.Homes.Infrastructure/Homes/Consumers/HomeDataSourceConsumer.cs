@@ -6,7 +6,7 @@ using Senswave.Integration.Shared;
 
 namespace Senswave.Homes.Infrastructure.Homes.Consumers;
 
-internal sealed class HomeDataSourceConsumer(IHomesQueryRepository repository) : IConsumer<HomeDataSourceRequest>
+internal sealed class HomeDataSourceConsumer(IHomeQueryRepository repository) : IConsumer<HomeDataSourceRequest>
 {
     public async Task Consume(ConsumeContext<HomeDataSourceRequest> context)
     {

@@ -1,0 +1,97 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Senswave.Abstractions.Resulting;
+using Senswave.Homes.Domain.Homes.Entities;
+using Senswave.Homes.Domain.Homes.Repositories;
+
+namespace Senswave.Homes.Infrastructure.Homes.Repositories;
+
+internal class HomeCommandRepository(
+    ILogger<HomeCommandRepository> logger,
+    HomesContext context) : IHomeCommandRepository
+{
+    public async Task<Result> CreateHome(Home home, CancellationToken cancellationToken)
+    {
+        var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+
+        try
+        {
+            await context.Homes.AddAsync(home, cancellationToken);
+            await context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return Result.Success();
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "Error while creating home");
+            await transaction.RollbackAsync(cancellationToken);
+            return Result.Failure(Error.ServerError("TransactionFailed"));
+        }
+    }
+
+    public async Task<Result> RemoveHome(Guid homeId, CancellationToken cancellationToken)
+    {
+        var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+
+        try
+        {
+            var home = await context.Homes
+                .Where(h => h.Id == homeId)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (home is null)
+                return Result.Failure(Error.NotFound("HomeNotFound"));
+
+            context.Homes.Remove(home);
+            await context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return Result.Success();
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "[Home: {homeId}] Error while removing home", homeId);
+            return Result.Failure(Error.ServerError("TransactionFailed"));
+        }
+    }
+
+    public async Task<Result> UpdateHome(Home home, CancellationToken cancellationToken)
+    {
+        var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+
+        try
+        {
+            context.Update(home);
+            await context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+
+            return Result.Success();
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "[Home: {homeId}] Error while updating home", home.Id);
+            await transaction.RollbackAsync(cancellationToken);
+            return Result.Failure(Error.ServerError("TransactionFailed"));
+        }
+    }
+
+    public Task<Home?> GetHome(Guid homeId, CancellationToken cancellationToken) => context.Homes
+         .Where(h => h.Id == homeId)
+         .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<List<Home>> GetHomes(Guid userId, int skip, int size, CancellationToken cancellationToken) => context.Homes
+        .Where(home => home.OwnerId == userId)
+        .OrderBy(home => home.Name)
+        .Skip(skip)
+        .Take(size)
+        .Include(home => home.Location)
+        .AsNoTracking()
+        .ToListAsync(cancellationToken);
+
+    public Task<bool> HomeExists(Guid userId, string name, CancellationToken cancellationToken) => context.Homes
+        .Where(home => home.OwnerId == userId)
+        .AnyAsync(home => home.Name == name, cancellationToken);
+
+    public Task<int> GetHomesUsingBroker(Guid brokerId, CancellationToken cancellationToken) => context.Homes
+        .Where(home => home.DataSourceId == brokerId)
+        .CountAsync(cancellationToken);
+}

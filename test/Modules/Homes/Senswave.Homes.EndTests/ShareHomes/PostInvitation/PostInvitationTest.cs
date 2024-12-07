@@ -58,6 +58,42 @@ public class PostInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     }
 
     [Fact]
+    public async Task CannotPostDuplicateInvitation()
+    {
+        // Arrange
+        var user = CreateClient();
+        await AuthorizeClientAsUser(user);
+        var home = await PostHome();
+
+        using var scope = Factory.Server.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
+        context.RemoveRange(context.HomeSharings.ToList());
+
+        var invitation = new InviteFriendRequest
+        {
+            FriendEmail = "admin@gmail.com",
+            SharingType = _displayPrivilege,
+            HomeId = home
+        };
+
+        // Act
+        var response = await user.PostAsync($"{_baseHomesPath}/sharings", invitation.Serialize());
+        var data = await response.Content.ReadAsStringAsync();
+        var jsonResponse = JsonSerializer.Deserialize<InviteFriendResponse>(data);
+
+        invitation.SharingType = _managePrivilege;
+        var duplicateResponse = await user.PostAsync($"{_baseHomesPath}/sharings", invitation.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.NotNull(jsonResponse);
+        Assert.NotNull(jsonResponse.Password);
+        Assert.NotEmpty(jsonResponse.Password);
+
+        Assert.Equal(HttpStatusCode.Conflict, duplicateResponse.StatusCode);
+    }
+
+    [Fact]
     public async Task CaseInsensitiveEmail()
     {
         // Arrange

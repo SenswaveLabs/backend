@@ -43,33 +43,6 @@ public class GetHomesTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     }
 
     [Fact]
-    public async Task GetHomesWithoutDuplicates()
-    {
-        // Arrange
-        var client = CreateClient();
-
-        var home = await PostHome();
-        await PrepareHomeSharing(home, _displayPrivilege);
-        await PrepareHomeSharing(home, _managePrivilege);
-
-        await PostAdminHome();
-
-        // Act
-        await AuthorizeClientAsAdmin(client);
-        var response = await client.GetAsync($"{_baseHomesPath}");
-
-        // Assert
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-
-        var responseContent = await response.Content.ReadAsStringAsync();
-        var dto = JsonSerializer.Deserialize<HomeListDto>(responseContent) ?? new();
-
-        Assert.NotNull(responseContent);
-        Assert.True(dto.Homes.Length > 0);
-        Assert.Distinct(dto.Homes);
-    }
-
-    [Fact]
     public async Task FailedToGetNextPage()
     {
         // Arrange

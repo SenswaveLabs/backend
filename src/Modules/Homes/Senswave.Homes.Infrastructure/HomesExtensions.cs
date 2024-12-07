@@ -2,7 +2,6 @@ using MassTransit.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Homes.Domain.Homes.Features.GetCurrentHome;
 using Senswave.Homes.Domain.Homes.Repositories;
-using Senswave.Homes.Domain.Rooms.Features.GetRooms;
 using Senswave.Homes.Domain.Rooms.Repositories;
 using Senswave.Homes.Domain.ShareHomes.Repositories;
 using Senswave.Homes.Infrastructure.Homes.Consumers;
@@ -20,13 +19,15 @@ public static class HomesExtensions
     {
         services.AddDbContext<HomesContext>();
 
-        services.AddScoped<IHomesQueryRepository, HomesQueryRepository>();
-        services.AddScoped<IHomeRepository, HomesRepository>();
-        services.AddScoped<IHomeSharingRepository, HomeSharingRepository>();
-        services.AddScoped<IRoomRepository, RoomsRepository>();
-        services.AddScoped<IGetRoomsRepository, GetRoomsRepository>();
-
+        services.AddScoped<IHomeQueryRepository, HomeQueryRepository>();
+        services.AddScoped<IHomeCommandRepository, HomeCommandRepository>();
         services.AddScoped<IGetCurrentHomeRepository, GetCurrentHomeRepository>();
+
+        services.AddScoped<IHomeSharingCommandRepository, HomeSharingCommandRepository>();
+        services.AddScoped<IHomeSharingQueryRepository, HomeSharingQueryRepository>();
+
+        services.AddScoped<IRoomCommandRepository, RoomCommandRepository>();
+        services.AddScoped<IRoomQueryRepository, RoomQueryRepository>();
 
         services.RegisterConsumer<HomeConsumer>();
         services.RegisterConsumer<HomeSharedConsumer>();

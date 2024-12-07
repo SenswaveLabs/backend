@@ -1,24 +1,19 @@
 ﻿using MassTransit;
-using Microsoft.Extensions.Logging;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
-using Senswave.Devices.Domain.ShareDevices.Enums;
 using Senswave.Integration.Homes.CanDisplayHome;
 using Senswave.Integration.Homes.CanManageHome;
-using Senswave.Integration.Homes.HomeAccess;
 
 namespace Senswave.Devices.Application.Devices.Services;
 
 public class DeviceAccessService(
     IRequestClient<CanDisplayHomeRequest> displayHomeClient,
     IRequestClient<CanManageHomeRequest> manageHomeClient,
-    IDeviceQueryRepository queryRepository,
-    IDeviceCommandRepository commandRepository,
-    ILogger<DeviceAccessService> logger) : IDeviceAccessService
+    IDeviceQueryRepository queryRepository) : IDeviceAccessService
 {
     #region Errors
 
-    private readonly Error UserHasNoAccess = Error.Failure("UserHasNoAccess");
+    private readonly Error UserHasNoAccess = Error.Failure("UserHasNoAccessToDevice");
 
     #endregion
 
@@ -71,11 +66,16 @@ public class DeviceAccessService(
         if (isOwner)
             return Result.Success();
         
-        var isShared = await queryRepository.IsDeviceShared(userId, deviceId, cancellationToken);
+        var isOverrided = await queryRepository.IsDeviceShared(userId, deviceId, cancellationToken);
 
-        if (!isShared)
+        if (!isOverrided)
         {
-            await SynchronizeAccess(userId, deviceId, cancellationToken);
+            var homeId = await queryRepository.GetHomeIdByDevice(deviceId, cancellationToken);
+
+            if (homeId == Guid.Empty)
+                return Result.Failure(UserHasNoAccess);
+
+            return await CanDisplayHome(userId, homeId, cancellationToken);
         }
 
         var hasAccess = await queryRepository.HasDisplayAccessToDevice(userId, deviceId, cancellationToken);
@@ -93,11 +93,16 @@ public class DeviceAccessService(
         if (isOwner)
             return Result.Success();
 
-        var isShared = await queryRepository.IsDeviceShared(userId, deviceId, cancellationToken);
+        var isOverrided = await queryRepository.IsDeviceShared(userId, deviceId, cancellationToken);
 
-        if (!isShared)
+        if (!isOverrided)
         {
-            await SynchronizeAccess(userId, deviceId, cancellationToken);
+            var homeId = await queryRepository.GetHomeIdByDevice(deviceId, cancellationToken);
+
+            if (homeId == Guid.Empty)
+                return Result.Failure(UserHasNoAccess);
+
+            return await CanDisplayHome(userId, homeId, cancellationToken);
         }
 
         var hasAccess = await queryRepository.HasActionAccessToDevice(userId, deviceId, cancellationToken);
@@ -115,11 +120,16 @@ public class DeviceAccessService(
         if (isOwner)
             return Result.Success();
 
-        var isShared = await queryRepository.IsDeviceShared(userId, deviceId, cancellationToken);
+        var isOverrided = await queryRepository.IsDeviceShared(userId, deviceId, cancellationToken);
 
-        if (!isShared)
+        if (!isOverrided)
         {
-            await SynchronizeAccess(userId, deviceId, cancellationToken);
+            var homeId = await queryRepository.GetHomeIdByDevice(deviceId, cancellationToken);
+
+            if (homeId == Guid.Empty)
+                return Result.Failure(UserHasNoAccess);
+
+            return await CanManageHome(userId, homeId, cancellationToken);
         }
 
         var hasAccess = await queryRepository.HasManageAccessToDevice(userId, deviceId, cancellationToken);
@@ -129,48 +139,4 @@ public class DeviceAccessService(
 
         return Result.Success();
     }
-
-    #region Privates
-
-    private async Task SynchronizeAccess(Guid userId, Guid deviceId, CancellationToken cancellationToken)
-    {
-        try
-        {
-            var homeId = await queryRepository.GetHomeIdByDevice(deviceId, cancellationToken);
-
-            if (homeId == Guid.Empty)
-                return;
-
-            var manageRequest = new CanManageHomeRequest
-            {
-                UserId = userId,
-                HomeId = homeId
-            };
-
-            var manageResult = await manageHomeClient.GetResponse<CanManageHomeResponse>(manageRequest, cancellationToken);
-
-            if (manageResult.Message.IsSuccess)
-            {
-                await commandRepository.CreateDeviceSharing(userId, deviceId, DeviceSharingType.Manage, cancellationToken);
-                return;
-            }
-
-            var displayRequest = new CanDisplayHomeRequest
-            {
-                UserId = userId,
-                HomeId = homeId
-            };
-
-            var displayResult = await displayHomeClient.GetResponse<CanDisplayHomeResponse>(displayRequest, cancellationToken);
-
-            if (displayResult.Message.IsSuccess)
-                await commandRepository.CreateDeviceSharing(userId, deviceId, DeviceSharingType.Action, cancellationToken);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "[Device: {deviceId}][User: {userId}] Failed to sync access device access.", deviceId, userId);
-        }
-    }
-
-    #endregion
 }

@@ -50,7 +50,7 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var response = await client.GetAsync($"{_baseHomesPath}/{id}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -64,7 +64,8 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         await AuthorizeClientAsUser(client);
 
         var response = await client.GetAsync($"{_baseHomesPath}/{home}");
-        var homeDto = JsonSerializer.Deserialize<GetHomeResponse>(await response.Content.ReadAsStringAsync());
+        var content = await response.Content.ReadAsStringAsync();
+        var homeDto = JsonSerializer.Deserialize<GetHomeResponse>(content);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

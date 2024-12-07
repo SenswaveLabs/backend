@@ -1,5 +1,3 @@
-using Docker.DotNet.Models;
-using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
@@ -21,7 +19,6 @@ public class GetDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTe
         await PutBrokerForHome(broker, home);
         await PrepareHomeSharing(home);
         var device = await PostDevice(home);
-        await PrepareHomeSharing(home);
         await PrepareDeviceSharing(_managePrivilege, device);
 
         // Act

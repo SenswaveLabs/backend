@@ -4,7 +4,7 @@ using Senswave.Integration.Homes.BrokerUsedInHome;
 
 namespace Senswave.Homes.Infrastructure.Homes.Consumers;
 
-internal sealed class BrokerUsageConsumer(IHomeRepository repository) : IConsumer<BrokerUsageRequest>
+internal sealed class BrokerUsageConsumer(IHomeCommandRepository repository) : IConsumer<BrokerUsageRequest>
 {
     public async Task Consume(ConsumeContext<BrokerUsageRequest> context)
     {

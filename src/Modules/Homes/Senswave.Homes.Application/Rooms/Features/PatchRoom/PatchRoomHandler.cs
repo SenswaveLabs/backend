@@ -1,37 +1,33 @@
-﻿using Senswave.Homes.Domain.Rooms.Repositories;
-using Senswave.Homes.Domain.ShareHomes.Enums;
-using Senswave.Homes.Domain.ShareHomes.Repositories;
+﻿using Senswave.Homes.Domain.Homes.Services;
+using Senswave.Homes.Domain.Rooms.Repositories;
+using Senswave.Homes.Domain.Rooms.Services;
 
 namespace Senswave.Homes.Application.Rooms.Features.PatchRoom;
 
 public class PatchRoomHandler(
-    IRoomRepository repository,
-    IHomeSharingRepository sharingRepository) 
+    IRoomAccessService accessService,
+    IRoomCommandRepository repository) 
     : ICommandHandler<PatchRoomCommand>
 {
     public async Task<Result> Handle(PatchRoomCommand request, CancellationToken cancellationToken)
     {
+        var hasAccess = await accessService.CanManage(request.UserId, request.RoomId, cancellationToken);
+
+        if (!hasAccess)
+            return Result.Failure(hasAccess.Errors);
+
         var room = await repository.GetRoom(request.RoomId, cancellationToken);
 
         if (room is null)
-            return Result.Failure([PatchRoomErrors.RoomNotFound]);
-
-        var home = room.Home;
-        
-        // Check if user is owner of the home OR has got privilege to patch the room
-        if (home.OwnerId != request.UserId)
-        {
-            var homeSharing = await sharingRepository.GetHomeSharingByHomeAndUser(home.Id, request.UserId,
-                HomeSharingType.Manage, cancellationToken);
-            
-            if (homeSharing is null)
-                return Result.Failure([PatchRoomErrors.RoomNotFound]);
-        }
+            return Result.Failure(PatchRoomErrors.RoomNotFound);
 
         if (!string.IsNullOrWhiteSpace(request.Name))
             room.Name = request.Name;
 
-        await repository.UpdateAndSaveRoom(room, cancellationToken);
+        var update = await repository.UpdateRoom(room, cancellationToken);
+
+        if (!update)
+            return Result.Failure(update.Errors);
 
         return Result.Success();
     }

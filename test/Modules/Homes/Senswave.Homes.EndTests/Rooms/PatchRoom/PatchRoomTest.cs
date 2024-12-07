@@ -56,9 +56,11 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         }.Serialize();
 
         // Act
-        await AuthorizeClientAsUser(client);
         var homeId = await PostHome();
         var roomId = await PostRoom(homeId);
+
+        await AuthorizeClientAsUser(client);
+
         var response = await client.PatchAsync($"{_baseHomesPath}/{homeId}/rooms/{roomId}", request);
 
         // Assert
@@ -82,7 +84,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var response = await client.PatchAsync($"{_baseHomesPath}/{homeId}/rooms/{roomId}", request);
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -126,6 +128,6 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var response = await client.PatchAsync($"{_baseHomesPath}/{homeId}/rooms/{roomId}", request);
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }

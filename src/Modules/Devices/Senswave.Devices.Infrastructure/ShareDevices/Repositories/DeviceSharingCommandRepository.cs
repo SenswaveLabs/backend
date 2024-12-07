@@ -94,4 +94,27 @@ public class DeviceSharingCommandRepository(
 
         return true;
     }
+
+    public async Task<Result> DeleteDevicesSharings(Guid userId, Guid homeReferenceId, CancellationToken cancellationToken)
+    {
+        var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+
+        try
+        {
+            var sharings = await context.DeviceSharings
+                .Where(x => x.UserId == userId)
+                .Where(x => x.Device.HomeReferenceId == homeReferenceId)
+                .ToListAsync(cancellationToken);
+
+            context.DeviceSharings.RemoveRange(sharings);
+            await context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return Result.Success();
+        }
+        catch (Exception ex) 
+        {
+            logger.LogError(ex, "Failed to delete device sharings");
+            return Result.Failure(Error.Failure("TransactionFailed"));
+        }
+    }
 }
