@@ -254,6 +254,23 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         IList<PostResultItemRequest> results)
         => await Tests.PostAutomation(Factory.CreateClient(), homeId, conditions, results);
 
+    protected PostConditionItemRequest CreateCondition(
+        Guid operationId, 
+        string conditionType="Boolean",
+        string conditionConfig="{\"isOn\":  true}")
+        => new PostConditionItemRequest
+        {
+            OperationId = operationId,
+            ConditionType = conditionType,
+            ConditionConfiguration = conditionConfig
+        };
 
+    protected PostResultItemRequest CreateResult(Guid operationId, string valueToSend="1")
+        => new PostResultItemRequest
+        {
+            OperationId = operationId,
+            ValueToSend = valueToSend
+        };
+    
     #endregion
 }

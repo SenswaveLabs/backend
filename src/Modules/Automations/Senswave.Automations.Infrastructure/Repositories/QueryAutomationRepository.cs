@@ -25,5 +25,11 @@ internal sealed class QueryAutomationRepository(
             .Where(x => x.HomesReferenceId == homeId)
             .ToListAsync(cancellationToken);
 
+    public async Task<Automation?> GetAutomation(Guid automationId, CancellationToken cancellationToken)
+        => await context.Automations
+            .Where(x => x.Id == automationId)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(cancellationToken);
+
 
 }

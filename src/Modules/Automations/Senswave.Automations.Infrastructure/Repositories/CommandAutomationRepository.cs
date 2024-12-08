@@ -1,15 +1,43 @@
-﻿using Senswave.Automations.Domain.Entities;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Senswave.Abstractions.Resulting;
+using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Repositories;
 
 namespace Senswave.Automations.Infrastructure.Repositories;
 
 internal sealed class CommandAutomationRepository(
-    AutomationsContext context)  
+    AutomationsContext context,
+    ILogger<CommandAutomationRepository> logger)  
     : ICommandAutomationRepository
 {
+    public async Task<Automation?> GetAutomationReference(Guid automationId, CancellationToken cancellationToken)
+        => await context.Automations
+            .Where(x => x.Id == automationId)
+            .FirstOrDefaultAsync(cancellationToken);
+
     public async Task SaveAutomation(Automation automation, CancellationToken cancellationToken)
     {
         context.Automations.Update(automation);
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task<Result> DeleteAutomation(Automation automation, CancellationToken cancellationToken)
+    {
+        var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            context.Automations.Remove(automation);
+            await context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return Result.Success();
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            logger.LogError(ex, "[Automation: {automation}] Failed to commit changes.", automation.Id);
+            return Result.Failure(Error.ServerError("TransactionError"));
+        }
+    }
+    
 }

@@ -6,6 +6,7 @@ using Senswave.Abstractions.Contexts;
 using Senswave.Automations.Api.Extensions;
 using Senswave.Automations.Api.Features.GetAutomations;
 using Senswave.Automations.Api.Features.PostAutomation;
+using Senswave.Automations.Application.Features.DeleteAutomation;
 using Senswave.Automations.Application.Features.GetAutomations;
 using Senswave.Automations.Application.Features.GetAutomations.AutomationDto;
 using Senswave.Shared.Extensions;
@@ -66,5 +67,26 @@ public class AutomationController(IMediator mediator, IRequestContext context)
         
         return Results.Ok(response);
     }
-    
+
+    [HttpDelete("{automationId:guid}")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    public async Task<IResult> DeleteAutomation(Guid automationId)
+    {
+        var command = new DeleteAutomationCommand
+        {
+            AutomationId = automationId,
+            UserId = context.SessionUserId
+        };
+
+        var result = await mediator.Send(command);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+
+        return Results.NoContent();
+    }
+
 }

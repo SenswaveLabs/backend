@@ -12,4 +12,5 @@ public interface IQueryAutomationRepository
 
     public Task<IList<Automation>> GetAutomationByHomeId(Guid homeId, CancellationToken cancellationToken);
 
+    public Task<Automation?> GetAutomation(Guid automationId, CancellationToken cancellationToken);
 }

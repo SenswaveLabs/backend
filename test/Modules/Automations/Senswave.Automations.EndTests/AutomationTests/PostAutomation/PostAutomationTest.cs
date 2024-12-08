@@ -179,23 +179,4 @@ public class PostAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
             Conditions = [CreateCondition(conditionOperationId)],
             Results = [CreateResult(resultOperationId)]
         };
-
-    private PostConditionItemRequest CreateCondition(Guid operationId)
-        => new PostConditionItemRequest
-        {
-            OperationId = operationId,
-            ConditionType = "Boolean",
-            ConditionConfiguration = "{\"isOn\":  true}"
-        };
-
-    private PostResultItemRequest CreateResult(Guid operationId)
-        => new PostResultItemRequest
-        {
-            OperationId = operationId,
-            ValueToSend = "1"
-        };
-
-
-
-
 }

@@ -86,21 +86,12 @@ public class GetAutomationsTest(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         var conditions = new List<PostConditionItemRequest>()
         {
-            new PostConditionItemRequest
-            {
-                ConditionType = "Boolean",
-                OperationId = conditionOperation,
-                ConditionConfiguration = "{\"isOn\":  true}"
-            }
+            CreateCondition(conditionOperation)
         };
 
         var results = new List<PostResultItemRequest>()
         {
-            new PostResultItemRequest
-            {
-                OperationId = resultOperation,
-                ValueToSend = "justRandomString"
-            }
+            CreateResult(resultOperation)
         };
 
         var automation = await PostAutomation(home, conditions, results);
