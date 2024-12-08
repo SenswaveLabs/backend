@@ -13,8 +13,11 @@ public class LastOperationValueConsumer(
     {
         var operation = await queryRepository.GetOperation(context.Message.OperationId, context.CancellationToken);
 
-        if (operation is null)
+        if (operation is null || operation.OperationValues.Count == 0)
+        {
             await context.RespondAsync(ErrorResponse());
+            return;
+        }
 
         var response = new LastOperationValueResponse
         {

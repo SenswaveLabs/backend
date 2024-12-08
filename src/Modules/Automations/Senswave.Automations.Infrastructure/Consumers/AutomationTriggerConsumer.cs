@@ -23,7 +23,8 @@ public class AutomationTriggerConsumer(
         
         foreach(var automation in automationsToCheck)
         {
-            await InterpretAutomation(automation);
+            if (automation.IsEnabled)
+                await InterpretAutomation(automation);
         }
     }
     

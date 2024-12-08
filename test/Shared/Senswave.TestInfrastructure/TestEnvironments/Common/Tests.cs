@@ -245,15 +245,19 @@ public class Tests
         return postResponse!.Id;
     }
 
-    public static async Task<Guid> PostBooleanOperation(HttpClient client, Guid deviceId)
+    public static async Task<Guid> PostBooleanOperation(HttpClient client,
+        Guid deviceId, 
+        string topic="home/example-topic",
+        string operationType="BooleanValue",
+        string operationConfig="{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"treatAsString\": true}")
     {
         // Arrange
         var request = new PostOperationRequest
         {
             DeviceId = deviceId,
             Name = Guid.NewGuid().ToString().Substring(1, 20),
-            OperationType = "BooleanValue",
-            OperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"treatAsString\": true}",
+            OperationType = operationType,
+            OperationConfiguration = operationConfig,
             Topic = "home/example-topic"
         }.Serialize();
 
@@ -426,14 +430,14 @@ public class Tests
     #region Automations
 
     public static async Task<Guid> PostAutomation(HttpClient client, Guid homeId, IList<PostConditionItemRequest> conditions,
-        IList<PostResultItemRequest> results)
+        IList<PostResultItemRequest> results, string name="Automation-Test")
     {
         await AuthorizeClientAsUser(client);
 
         var request = new PostAutomationRequest
         {
             HomeId = homeId,
-            Name = "Automation-Test",
+            Name = name,
             Description = "This is test automation",
             Icon = "gear",
             ConditionConnector = "And",
@@ -444,7 +448,6 @@ public class Tests
         // Act
         var response = await client.PostAsync(Paths.AutomationPath, request.Serialize());
         var responseDto = JsonSerializer.Deserialize<IdResponse>(await response.Content.ReadAsStringAsync());
-        
         
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);

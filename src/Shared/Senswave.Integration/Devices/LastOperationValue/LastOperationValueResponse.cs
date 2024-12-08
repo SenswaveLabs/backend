@@ -4,5 +4,5 @@ namespace Senswave.Integration.Devices.LastOperationValue;
 
 public record LastOperationValueResponse: BaseInternalResponse
 {
-    public string LastValue = string.Empty;
+    public string LastValue { get; set; } = string.Empty;
 }

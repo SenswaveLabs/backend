@@ -10,6 +10,7 @@ internal class OperationRepository(DevicesContext context) : IOperationQueryRepo
     public Task<Operation?> GetOperation(Guid operationId, CancellationToken cancellationToken) => context.Operations
         .Where(o => o.Id == operationId)
         .Include(x => x.Device)
+        .Include(x => x.OperationValues)
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 

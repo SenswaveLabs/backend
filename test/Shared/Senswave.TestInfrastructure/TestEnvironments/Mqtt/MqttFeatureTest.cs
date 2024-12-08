@@ -223,8 +223,11 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     protected async Task PatchDeviceWithSwitchTile(Guid deviceId, Guid operationId)
         => await Tests.AssingSwitchTile(Factory.CreateClient(), deviceId, operationId);
 
-    protected async Task<Guid> PostBooleanOperation(Guid deviceId)
-        => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId);
+    protected async Task<Guid> PostBooleanOperation(Guid deviceId, 
+        string topic="home/example-topic",
+        string operationType="BooleanValue",
+        string operationConfig="{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"treatAsString\": true}")
+        => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId, topic, operationType, operationConfig);
 
     protected async Task<Guid> PostDashboard(Guid deviceId)
         => await Tests.PostDashboard(Factory.CreateClient(), deviceId);
@@ -234,6 +237,49 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
     #endregion
 
+    #region Automations
+    protected PostConditionItemRequest CreateCondition(
+        Guid operationId, 
+        string conditionType="Boolean",
+        string conditionConfig="{\"isOn\":  true}")
+        => new PostConditionItemRequest
+        {
+            OperationId = operationId,
+            ConditionType = conditionType,
+            ConditionConfiguration = conditionConfig
+        };
+
+    protected PostResultItemRequest CreateResult(Guid operationId, string valueToSend="1")
+        => new PostResultItemRequest
+        {
+            OperationId = operationId,
+            ValueToSend = valueToSend
+        };
+    
+    protected async Task<Guid> PostAutomation(Guid homeId, IList<PostConditionItemRequest> conditions,
+        IList<PostResultItemRequest> results, string name="Automation-Test")
+        => await Tests.PostAutomation(Factory.CreateClient(), homeId, conditions, results, name);
+    
+    protected async Task<IDictionary<string, Guid>> BaseAutomationGuids(string conditionTopic, string resultTopic)
+    {
+        var broker = await PostMqttBroker();
+        var home = await PostAndPutBrokerForHome(broker);
+        var deviceId = await PostDevice(home);
+        var conditionOperation = await PostBooleanOperation(deviceId, conditionTopic);
+        var resultsOperation = await PostBooleanOperation(deviceId, resultTopic);
+        
+        var dashboard = await PostDashboard(deviceId);
+        var widgetId = await PostSwitchWidget(conditionOperation, dashboard);
+
+        return new Dictionary<string, Guid>
+        {
+            { "home", home }, { "broker", broker }, { "device", deviceId }, { "condition", conditionOperation },
+            { "result", resultsOperation }, { "widget", widgetId }, {"dashboard", dashboard}
+        };
+    }
+    
+    
+    #endregion
     #region Mqtt 
 
     protected async Task<IMqttClient> StartObserverClient(string topic, CancellationToken cancellationToken)

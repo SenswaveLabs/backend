@@ -28,6 +28,7 @@ internal class OperationCommandRepository(
         {
             context.Operations.UpdateRange(operations);
             await context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
             return true;
         }
         catch (Exception ex)

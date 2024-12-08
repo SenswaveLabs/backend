@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\Shared\Senswave.TestInfrastructure\Senswave.TestInfrastructure.csproj" />
+    <ProjectReference Include="..\..\Devices\Senswave.Devices.EndTests\Senswave.Devices.EndTests.csproj" />
   </ItemGroup>
 
 </Project>

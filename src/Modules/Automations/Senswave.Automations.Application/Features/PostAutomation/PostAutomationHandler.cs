@@ -44,7 +44,7 @@ public class PostAutomationHandler(
         var automation = new Automation
         {
             HomesReferenceId = request.HomeId,
-            IsEnabled = true, // TODO: What is it for ? Consider removing
+            IsEnabled = true,
             View = new AutomationView
             {
                 Name = request.Name,
