@@ -5,31 +5,24 @@ using Senswave.Automations.Domain.Repositories;
 using Senswave.Integration.Homes.HomeAccess;
 using Senswave.Automations.Application.Features.GetAutomations.AutomationDto;
 using Senswave.Automations.Domain.Entities;
+using Senswave.Automations.Domain.Services;
 using Senswave.Automations.Domain.ValueObjects;
 using Senswave.Integration.Devices.OperationNameById;
 
 namespace Senswave.Automations.Application.Features.GetAutomations;
 
 public class GetAutomationsHandler(
-    IRequestClient<HomeAccessRequest> homeAccessClient,
+    IAutomationAccessService automationAccessService,
     IRequestClient<OperationNameByIdRequest> operationNameClient,
     IQueryAutomationRepository queryAutomationRepository)
     : IQueryHandler<GetAutomationsQuery, IList<AutomationDto.AutomationDto>>
 {
-    private static readonly string RequiredHomeAccess = "Display";
-    
     public async Task<Result<IList<AutomationDto.AutomationDto>>> Handle(GetAutomationsQuery request, CancellationToken cancellationToken)
     {
         // Check if user has got access to get this automations
-        var homeAccess = await homeAccessClient.GetResponse<HomeAccessResponse>(
-            new HomeAccessRequest
-            {
-                HomeId = request.HomeId,
-                UserId = request.UserId,
-                SharingType = RequiredHomeAccess
-            }, cancellationToken);
+        var homeAccess = await automationAccessService.CanDisplay(request.HomeId, request.UserId, cancellationToken);
 
-        if (homeAccess.Message.IsFailure)
+        if (homeAccess.IsFailure)
             return Result<IList<AutomationDto.AutomationDto>>.Failure([GetAutomationsErrors.AutomationsNotFound]);
 
         var automations = await queryAutomationRepository.GetAutomationByHomeId(request.HomeId, cancellationToken);

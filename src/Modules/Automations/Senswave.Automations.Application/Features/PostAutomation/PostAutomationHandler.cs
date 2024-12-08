@@ -11,18 +11,12 @@ using Senswave.Integration.Homes.HomeAccess;
 namespace Senswave.Automations.Application.Features.PostAutomation;
 
 public class PostAutomationHandler(
-    IRequestClient<HomeAccessRequest> homeAccessClient,
-    IRequestClient<OperationAccessRequest> operationAccessClient,
+    IAutomationAccessService automationAccessService,
     IAutomationConditionValidator conditionValidator,
     IQueryAutomationRepository queryAutomationRepository,
     ICommandAutomationRepository commandAutomationRepository)
     : ICommandHandler<PostAutomationCommand, Guid>
 {
-
-    private static string RequiredHomeAccess = "Manage";
-    private static string RequiredOperationAccess = "Action";
-
-    
     public async Task<Result<Guid>> Handle(PostAutomationCommand request, CancellationToken cancellationToken)
     {
         // Check privilege to home and each operation used in conditions and results
@@ -66,15 +60,9 @@ public class PostAutomationHandler(
     private async Task<bool> CheckPrivilege(PostAutomationCommand request, CancellationToken cancellationToken)
     {
         // Check "Manage" privilege to home
-        var homeAccess = await homeAccessClient.GetResponse<HomeAccessResponse>(
-            new HomeAccessRequest
-            {
-                HomeId = request.HomeId,
-                UserId = request.UserId,
-                SharingType = RequiredHomeAccess
-            }, cancellationToken);
+        var homeAccess = await automationAccessService.CanManage(request.HomeId, request.UserId, cancellationToken);
 
-        if (homeAccess.Message.IsFailure)
+        if (homeAccess.IsFailure)
             return false;
 
         var conditionOperationIds = request.Conditions
@@ -88,15 +76,10 @@ public class PostAutomationHandler(
         var allOperations = conditionOperationIds
             .Union(resultOperationIds)
             .ToList();
-        
-        var operationAccess = await operationAccessClient.GetResponse<OperationAccessResponse>(new OperationAccessRequest
-        {
-            OperationIds = allOperations,
-            PrivilegeType = RequiredOperationAccess,
-            UserId = request.UserId
-        }, cancellationToken);
 
-        if (operationAccess.Message.IsFailure)
+        var operationAccess = await automationAccessService.CanActDevices(allOperations, request.UserId, cancellationToken);
+
+        if (operationAccess.IsFailure)
             return false;
 
         return true;
