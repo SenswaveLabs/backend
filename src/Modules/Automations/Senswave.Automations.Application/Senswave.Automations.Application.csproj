@@ -19,4 +19,8 @@
 	  <ProjectReference Include="..\Senswave.Automations.Domain\Senswave.Automations.Domain.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <Folder Include="Features\GetAutomations\AutomationDto\" />
+	</ItemGroup>
+
 </Project>

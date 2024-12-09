@@ -1,4 +1,4 @@
-using Senswave.Automations.Application.Features.GetAutomations.AutomationDto;
+using Senswave.Automations.Application.Features.AutomationDto;
 
 namespace Senswave.Automations.Api.Features.GetAutomations;
 

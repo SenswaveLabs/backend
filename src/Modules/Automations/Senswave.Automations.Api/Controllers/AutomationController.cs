@@ -6,9 +6,10 @@ using Senswave.Abstractions.Contexts;
 using Senswave.Automations.Api.Extensions;
 using Senswave.Automations.Api.Features.GetAutomations;
 using Senswave.Automations.Api.Features.PostAutomation;
+using Senswave.Automations.Application.Features.AutomationDto;
 using Senswave.Automations.Application.Features.DeleteAutomation;
+using Senswave.Automations.Application.Features.GetAutomation;
 using Senswave.Automations.Application.Features.GetAutomations;
-using Senswave.Automations.Application.Features.GetAutomations.AutomationDto;
 using Senswave.Shared.Extensions;
 
 namespace Senswave.Automations.Api.Controllers;
@@ -88,5 +89,25 @@ public class AutomationController(IMediator mediator, IRequestContext context)
 
         return Results.NoContent();
     }
+    
+    [HttpGet("single/{automationId:guid}")]
+    [ProducesResponseType(typeof(AutomationDto), 200)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    public async Task<IResult> GetAutomation([FromRoute] Guid automationId)
+    {
+        var query = new GetAutomationQuery
+        {
+            AutomationId = automationId,
+            UserId = context.SessionUserId
+        };
 
+        var result = await mediator.Send(query);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+        
+        return Results.Ok(result.Data);
+    }
 }

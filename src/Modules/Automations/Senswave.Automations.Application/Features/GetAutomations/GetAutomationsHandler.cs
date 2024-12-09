@@ -1,9 +1,9 @@
 using MassTransit;
 using Senswave.Abstractions.Handlers;
 using Senswave.Abstractions.Resulting;
+using Senswave.Automations.Application.Features.AutomationDto;
 using Senswave.Automations.Domain.Repositories;
 using Senswave.Integration.Homes.HomeAccess;
-using Senswave.Automations.Application.Features.GetAutomations.AutomationDto;
 using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Services;
 using Senswave.Automations.Domain.ValueObjects;
@@ -46,47 +46,9 @@ public class GetAutomationsHandler(
             new OperationNameByIdRequest { OperationIds = allOperations }, cancellationToken);
         
         var automationsDto = automations
-            .Select(x => ToDto(x, guidToNameResponse.Message.IdToName))
+            .Select(x => AutomationDto.AutomationDto.ToDto(x, guidToNameResponse.Message.IdToName))
             .ToList();
         
         return Result<IList<AutomationDto.AutomationDto>>.Success(automationsDto);
     }
-
-    private AutomationDto.AutomationDto ToDto(Automation automation, IDictionary<Guid, string> operationIdToOperationName)
-        => new AutomationDto.AutomationDto
-        {
-            Id = automation.Id,
-            HomeId = automation.HomesReferenceId,
-            Name = automation.View.Name,
-            Description = automation.View.Description,
-            Icon = automation.View.Icon,
-
-            ConditionConnector = automation.ConditionsConnector.ToString(),
-            
-            Conditions = automation.Conditions
-                .Select(x => ToDto(x, operationIdToOperationName))
-                .ToList(),
-            Results = automation.Results
-                .Select(x => ToDto(x, operationIdToOperationName))
-                .ToList()
-        };
-
-    private ConditionDto ToDto(AutomationCondition condition, IDictionary<Guid, string> operationIdToOperationName)
-        => new ConditionDto
-        {
-            OperationId = condition.OperationId,
-            OperationName = operationIdToOperationName[condition.OperationId],
-            ConditionType = condition.ConditionType.ToString(),
-            ConditionConfiguration = condition.ConditionConfiguration.RootElement.ToString()
-        };
-
-    private ResultDto ToDto(AutomationResult result, IDictionary<Guid, string> operationIdToOperationName)
-        => new ResultDto
-        {
-            OperationId = result.OperationId,
-            OperationName = operationIdToOperationName[result.OperationId],
-            ValueToSend = result.ValueToSend
-        };
-
-
 }

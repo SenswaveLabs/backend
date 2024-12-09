@@ -18,7 +18,7 @@ public class PostAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task ShouldBeSecuredEndpoint()
     {
         var client = CreateClient();
-        var guids = await BaseGuids();
+        var guids = await BaseGuidsAutomation(false);
 
         var request = CreateRequest(guids["home"], guids["conditionOperation"],
             guids["resultOperation"]);
@@ -35,7 +35,7 @@ public class PostAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     {
         var client = CreateClient();
         await AuthorizeClientAsUser(client);
-        var guids = await BaseGuids();
+        var guids = await BaseGuidsAutomation(false);
 
         var request = CreateRequest(guids["home"], guids["conditionOperation"],
             guids["resultOperation"]);
@@ -60,7 +60,7 @@ public class PostAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     {
         var client = CreateClient();
         await AuthorizeClientAsUser(client);
-        var guids = await BaseGuids();
+        var guids = await BaseGuidsAutomation(false);
 
         var request = CreateRequest(guids["home"], guids["conditionOperation"],
             guids["resultOperation"]);
@@ -88,7 +88,7 @@ public class PostAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     {
         var client = CreateClient();
         await AuthorizeClientAsUser(client);
-        var guids = await BaseGuids();
+        var guids = await BaseGuidsAutomation(false);
 
         var request = CreateRequest(guids["home"], guids["conditionOperation"],
             guids["resultOperation"]);
@@ -111,7 +111,7 @@ public class PostAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var friend = CreateClient();
         await AuthorizeClientAsAdmin(friend);
         
-        var guids = await BaseGuids();
+        var guids = await BaseGuidsAutomation(false);
         await PrepareHomeSharing(guids["home"], homePrivilege);
         await PrepareDeviceSharing(privilege, guids["device"]);
         
@@ -137,7 +137,7 @@ public class PostAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var friend = CreateClient();
         await AuthorizeClientAsAdmin(friend);
         
-        var guids = await BaseGuids();
+        var guids = await BaseGuidsAutomation(false);
         await PrepareHomeSharing(guids["home"], homePrivilege);
         await PrepareDeviceSharing(devicePrivilege, guids["device"]);
         
@@ -150,22 +150,6 @@ public class PostAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-    }
-    
-    private async Task<IDictionary<string, Guid>> BaseGuids()
-    {
-        var home = await PostHome();
-        var broker = await PostBroker();
-        await PutBrokerForHome(broker, home);
-        var device = await PostDevice(home);
-        var conditionOperation = await PostBooleanOperation(device);
-        var resultOperation = await PostBooleanOperation(device);
-        
-        return new Dictionary<string, Guid>
-        {
-            { "home", home }, { "device", device }, {"conditionOperation", conditionOperation},
-            {"resultOperation", resultOperation}
-        };
     }
     
     private PostAutomationRequest CreateRequest(Guid homeId, Guid conditionOperationId, Guid resultOperationId)

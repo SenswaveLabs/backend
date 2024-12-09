@@ -14,7 +14,7 @@ public class GetAutomationsTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task ShouldBeSecuredEndpoint()
     {
         var client = CreateClient();
-        var guids = await BaseGuids();
+        var guids = await BaseGuidsAutomation();
 
         // Act
         var response = await client.GetAsync($"{_baseAutomationsPath}/{guids["home"]}");
@@ -28,7 +28,7 @@ public class GetAutomationsTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     {
         var client = CreateClient();
         await AuthorizeClientAsUser(client);
-        var guids = await BaseGuids();
+        var guids = await BaseGuidsAutomation();
 
         // Act
         var response = await client.GetAsync($"{_baseAutomationsPath}/{guids["home"]}");
@@ -47,7 +47,7 @@ public class GetAutomationsTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     {
         var friend = CreateClient();
         await AuthorizeClientAsAdmin(friend);
-        var guids = await BaseGuids();
+        var guids = await BaseGuidsAutomation();
         await PrepareHomeSharing(guids["home"], privilege);
 
         // Act
@@ -66,7 +66,7 @@ public class GetAutomationsTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     {
         var malicious = CreateClient();
         await AuthorizeClientAsAdmin(malicious);
-        var guids = await BaseGuids();
+        var guids = await BaseGuidsAutomation();
 
         // Act
         var response = await malicious.GetAsync($"{_baseAutomationsPath}/{guids["home"]}");
@@ -75,31 +75,4 @@ public class GetAutomationsTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
     
-    private async Task<IDictionary<string, Guid>> BaseGuids()
-    {
-        var home = await PostHome();
-        var broker = await PostBroker();
-        await PutBrokerForHome(broker, home);
-        var device = await PostDevice(home);
-        var conditionOperation = await PostBooleanOperation(device);
-        var resultOperation = await PostBooleanOperation(device);
-
-        var conditions = new List<PostConditionItemRequest>()
-        {
-            CreateCondition(conditionOperation)
-        };
-
-        var results = new List<PostResultItemRequest>()
-        {
-            CreateResult(resultOperation)
-        };
-
-        var automation = await PostAutomation(home, conditions, results);
-        
-        return new Dictionary<string, Guid>
-        {
-            { "home", home }, { "device", device }, {"conditionOperation", conditionOperation},
-            {"resultOperation", resultOperation}, {"automation", automation}
-        };
-    }
 }

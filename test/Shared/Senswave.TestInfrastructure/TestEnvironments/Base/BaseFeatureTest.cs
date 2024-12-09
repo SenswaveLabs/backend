@@ -5,6 +5,7 @@ using Senswave.Api;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 using Senswave.DataSources.Infrastructure;
+using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.TestInfrastructure.TestEnvironments.Common;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
@@ -67,6 +68,45 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected HttpClient CreateClient() => Factory.CreateClient();
     protected HttpMessageHandler CreateHandler() => Factory.Server.CreateHandler();
 
+    #region BaseEntitiesTest
+
+    protected async Task<IDictionary<string, Guid>> BaseGuidsAutomation(bool createAutomation=true)
+    {
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        var device = await PostDevice(home);
+        var conditionOperation = await PostBooleanOperation(device);
+        var resultOperation = await PostBooleanOperation(device);
+        
+        var guids =  new Dictionary<string, Guid>
+        {
+            { "home", home }, { "device", device }, {"conditionOperation", conditionOperation},
+            {"resultOperation", resultOperation}
+        };
+
+        if (createAutomation)
+        {
+            var conditions = new List<PostConditionItemRequest>()
+            {
+                CreateCondition(conditionOperation)
+            };
+
+            var results = new List<PostResultItemRequest>()
+            {
+                CreateResult(resultOperation)
+            };
+            var automation = await PostAutomation(home, conditions, results);
+            guids["automation"] = automation;
+        }
+
+        return guids;
+
+    }
+
+    #endregion
+    
+    
     #region Authorization
 
     protected static async Task AuthorizeClientAsAdmin(HttpClient client)
