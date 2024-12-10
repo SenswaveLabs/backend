@@ -16,10 +16,22 @@ internal sealed class CommandAutomationRepository(
             .Where(x => x.Id == automationId)
             .FirstOrDefaultAsync(cancellationToken);
 
-    public async Task SaveAutomation(Automation automation, CancellationToken cancellationToken)
+    public async Task<Result> SaveAutomation(Automation automation, CancellationToken cancellationToken)
     {
-        context.Automations.Update(automation);
-        await context.SaveChangesAsync(cancellationToken);
+        var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            context.Automations.Update(automation);
+            await context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return Result.Success();
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            logger.LogError(ex, "[Automation: {automation}] Failed to commit changes.", automation.Id);
+            return Result.Failure(Error.ServerError("TransactionError"));
+        }
     }
 
     public async Task<Result> DeleteAutomation(Automation automation, CancellationToken cancellationToken)

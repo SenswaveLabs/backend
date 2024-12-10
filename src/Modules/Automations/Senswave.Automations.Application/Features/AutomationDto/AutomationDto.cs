@@ -13,6 +13,7 @@ public class AutomationDto
     public string Icon { get; set; } = string.Empty;
 
     public string ConditionConnector { get; set; } = string.Empty;
+    public bool IsEnabled { get; set; } = false;
 
     public IList<ConditionDto> Conditions { get; set; } = [];
 
@@ -28,6 +29,7 @@ public class AutomationDto
             Icon = automation.View.Icon,
 
             ConditionConnector = automation.ConditionsConnector.ToString(),
+            IsEnabled = automation.IsEnabled,
             
             Conditions = automation.Conditions
                 .Select(x => ConditionDto.ToDto(x, operationIdToOperationName))

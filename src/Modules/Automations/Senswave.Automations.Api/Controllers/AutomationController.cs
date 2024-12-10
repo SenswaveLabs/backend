@@ -4,10 +4,12 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Senswave.Abstractions.Contexts;
 using Senswave.Automations.Api.Extensions;
+using Senswave.Automations.Api.Features.EnableAutomation;
 using Senswave.Automations.Api.Features.GetAutomations;
 using Senswave.Automations.Api.Features.PostAutomation;
 using Senswave.Automations.Application.Features.AutomationDto;
 using Senswave.Automations.Application.Features.DeleteAutomation;
+using Senswave.Automations.Application.Features.EnableAutomation;
 using Senswave.Automations.Application.Features.GetAutomation;
 using Senswave.Automations.Application.Features.GetAutomations;
 using Senswave.Shared.Extensions;
@@ -109,5 +111,28 @@ public class AutomationController(IMediator mediator, IRequestContext context)
             return result.ToResultsDetails();
         
         return Results.Ok(result.Data);
+    }
+
+    [HttpPatch("enable/{automationId:guid}")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(typeof(ProblemDetails), 400)]
+    [ProducesResponseType(typeof(ProblemDetails), 404)]
+    [ProducesResponseType(typeof(ProblemDetails), 409)]
+    public async Task<IResult> EnableAutomation([FromRoute] Guid automationId, [FromBody] EnableDto enableDto)
+    {
+        var command = new EnableAutomationCommand
+        {
+            AutomationId = automationId,
+            UserId = context.SessionUserId,
+            IsEnabled = enableDto.IsEnabled
+        };
+
+        var result = await mediator.Send(command);
+
+        if (result.IsFailure)
+            return result.ToResultsDetails();
+
+        return Results.NoContent();
     }
 }
