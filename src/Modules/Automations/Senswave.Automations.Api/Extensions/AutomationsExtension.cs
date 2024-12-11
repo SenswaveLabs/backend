@@ -1,5 +1,7 @@
 using System.Text.Json;
+using Senswave.Automations.Api.Features.PatchAutomation;
 using Senswave.Automations.Api.Features.PostAutomation;
+using Senswave.Automations.Application.Features.PatchAutomation;
 using Senswave.Automations.Application.Features.PostAutomation;
 using Senswave.Automations.Domain.Enums;
 using Senswave.Automations.Domain.ValueObjects;
@@ -14,6 +16,19 @@ internal static class AutomationsExtension
             UserId = userId,
             HomeId = dto.HomeId,
 
+            Name = dto.Name,
+            Description = dto.Description,
+            Icon = dto.Icon,
+            ConditionConnector = dto.ConditionConnector.ToConditionConnector(),
+            Conditions = dto.Conditions.Select(x => x.ToCondition()).ToList(),
+            Results = dto.Results.Select(x => x.ToResult()).ToList()
+        };
+
+    public static PatchAutomationCommand ToPatchCommand(this PatchAutomationDto dto, Guid automationId, Guid userId)
+        => new PatchAutomationCommand
+        {
+            UserId = userId,
+            AutomationId = automationId,
             Name = dto.Name,
             Description = dto.Description,
             Icon = dto.Icon,

@@ -14,6 +14,8 @@ internal sealed class CommandAutomationRepository(
     public async Task<Automation?> GetAutomationReference(Guid automationId, CancellationToken cancellationToken)
         => await context.Automations
             .Where(x => x.Id == automationId)
+            .Include(x => x.Conditions)
+            .Include(x => x.Results)
             .FirstOrDefaultAsync(cancellationToken);
 
     public async Task<Result> SaveAutomation(Automation automation, CancellationToken cancellationToken)

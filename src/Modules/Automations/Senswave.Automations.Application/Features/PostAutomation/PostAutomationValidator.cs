@@ -26,6 +26,12 @@ public class PostAutomationValidator : AbstractValidator<PostAutomationCommand>
 
         RuleFor(x => x.ConditionConnector)
             .NotEqual(ConditionConnector.Null);
+
+        RuleFor(x => x.Conditions.Count)
+            .GreaterThan(0);
+
+        RuleFor(x => x.Results.Count)
+            .GreaterThan(0);
         
         RuleForEach(x => x.Conditions)
             .ChildRules(condition =>

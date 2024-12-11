@@ -48,7 +48,7 @@ public class AutomationAccessService(
         var access = await operationAccessClient.GetResponse<OperationAccessResponse>(
             new OperationAccessRequest
             {
-                OperationIds = operationIds,
+                OperationIds = operationIds.ToHashSet(),
                 UserId = userId,
                 PrivilegeType = ActDeviceAccess
             }, cancellationToken);

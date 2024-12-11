@@ -17,7 +17,7 @@ public class OperationAccessConsumer(
     public async Task Consume(ConsumeContext<OperationAccessRequest> context)
     {
         //TODO: Privileges service
-        var ids = context.Message.OperationIds.ToHashSet();
+        var ids = context.Message.OperationIds;
 
         var devices = await 
             queryRepository.GetOperationsDevices(ids, context.CancellationToken);
