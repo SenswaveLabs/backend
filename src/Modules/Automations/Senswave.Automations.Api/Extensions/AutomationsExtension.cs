@@ -63,9 +63,9 @@ internal static class AutomationsExtension
     public static ConditionType ToConditionType(this string conditionType)
         => conditionType switch
         {
-            "Boolean" => ConditionType.Boolean,
-            "Numeric" => ConditionType.Numeric,
-            "Text" => ConditionType.Text,
+            "BooleanCondition" => ConditionType.BooleanCondition,
+            "NumberCondition" => ConditionType.NumberCondition,
+            "TextCondition" => ConditionType.TextCondition,
             _ => ConditionType.None
         };
 

@@ -17,7 +17,7 @@ public class GetAutomationsTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var guids = await BaseGuidsAutomation();
 
         // Act
-        var response = await client.GetAsync($"{_baseAutomationsPath}/{guids["home"]}");
+        var response = await client.GetAsync($"{_baseAutomationsPath}/display?homeId={guids["home"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -31,7 +31,7 @@ public class GetAutomationsTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var guids = await BaseGuidsAutomation();
 
         // Act
-        var response = await client.GetAsync($"{_baseAutomationsPath}/{guids["home"]}");
+        var response = await client.GetAsync($"{_baseAutomationsPath}/display?homeId={guids["home"]}");
         var idResponses = JsonSerializer.Deserialize<GetAutomationsResponse>(await response.Content.ReadAsStringAsync());
         Assert.NotNull(idResponses);
         var automationIds = idResponses.Items.Select(x => x.Id);
@@ -51,7 +51,7 @@ public class GetAutomationsTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         await PrepareHomeSharing(guids["home"], privilege);
 
         // Act
-        var response = await friend.GetAsync($"{_baseAutomationsPath}/{guids["home"]}");
+        var response = await friend.GetAsync($"{_baseAutomationsPath}/display?homeId={guids["home"]}");
         var idResponses = JsonSerializer.Deserialize<GetAutomationsResponse>(await response.Content.ReadAsStringAsync());
         Assert.NotNull(idResponses);
         var automationIds = idResponses.Items.Select(x => x.Id);
@@ -69,7 +69,7 @@ public class GetAutomationsTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var guids = await BaseGuidsAutomation();
 
         // Act
-        var response = await malicious.GetAsync($"{_baseAutomationsPath}/{guids["home"]}");
+        var response = await malicious.GetAsync($"{_baseAutomationsPath}/display?homeId={guids["home"]}");
         
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

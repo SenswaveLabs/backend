@@ -47,7 +47,7 @@ public class BooleanTests
         => new AutomationCondition
         {
             ConditionConfiguration = JsonDocument.Parse(config),
-            ConditionType = ConditionType.Boolean,
+            ConditionType = ConditionType.BooleanCondition,
             OperationId = Guid.NewGuid()
         };
 }

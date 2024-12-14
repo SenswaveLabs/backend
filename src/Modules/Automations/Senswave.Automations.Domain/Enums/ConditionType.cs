@@ -2,8 +2,8 @@
 
 public enum ConditionType
 {
-    Boolean,
-    Numeric,
-    Text,
+    BooleanCondition,
+    NumberCondition,
+    TextCondition,
     None
 }

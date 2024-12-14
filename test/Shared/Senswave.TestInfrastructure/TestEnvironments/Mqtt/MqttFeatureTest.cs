@@ -240,7 +240,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     #region Automations
     protected PostConditionItemRequest CreateCondition(
         Guid operationId, 
-        string conditionType="Boolean",
+        string conditionType="BooleanCondition",
         string conditionConfig="{\"isOn\":  true}")
         => new PostConditionItemRequest
         {

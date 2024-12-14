@@ -36,6 +36,6 @@ public class TextTests
         {
             OperationId = Guid.NewGuid(),
             ConditionConfiguration = JsonDocument.Parse(config),
-            ConditionType = ConditionType.Text
+            ConditionType = ConditionType.TextCondition
         };
 }

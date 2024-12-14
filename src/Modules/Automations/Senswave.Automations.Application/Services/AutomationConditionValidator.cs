@@ -37,11 +37,11 @@ public class AutomationConditionValidator(ILogger<AutomationConditionValidator> 
     private async Task<Result<string>> Validate(AutomationCondition condition, CancellationToken cancellationToken)
         => condition.ConditionType switch
         {
-            ConditionType.Boolean => await Validate<BooleanCondition>(condition.ConditionConfiguration,
+            ConditionType.BooleanCondition => await Validate<BooleanCondition>(condition.ConditionConfiguration,
                 condition.OperationId, new BooleanConditionValidator()),
-            ConditionType.Numeric => await Validate<NumericCondition>(condition.ConditionConfiguration,
+            ConditionType.NumberCondition => await Validate<NumericCondition>(condition.ConditionConfiguration,
                 condition.OperationId, new NumericConditionValidator()),
-            ConditionType.Text => await Validate<TextCondition>(condition.ConditionConfiguration,
+            ConditionType.TextCondition => await Validate<TextCondition>(condition.ConditionConfiguration,
                 condition.OperationId, new TextConditionValidator()),
             _ => Result<string>.Failure([InvalidType])
         };

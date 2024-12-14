@@ -21,7 +21,7 @@ public class EnableAutomationTests(BaseTestEnvironment factory) : BaseFeatureTes
         
         // Act
         var request = Request();
-        var response = await client.PatchAsync($"{_baseAutomationsPath}/enable/{guids["automation"]}", request.Serialize());
+        var response = await client.PatchAsync($"{_baseAutomationsPath}/{guids["automation"]}/enable", request.Serialize());
         
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -39,9 +39,9 @@ public class EnableAutomationTests(BaseTestEnvironment factory) : BaseFeatureTes
         // Act
         await AuthorizeClientAsUser(client);
         var request = Request(false);
-        var response = await client.PatchAsync($"{_baseAutomationsPath}/enable/{guids["automation"]}", request.Serialize());
+        var response = await client.PatchAsync($"{_baseAutomationsPath}/{guids["automation"]}/enable", request.Serialize());
 
-        var getResponse = await client.GetAsync($"{_baseAutomationsPath}/single/{guids["automation"]}");
+        var getResponse = await client.GetAsync($"{_baseAutomationsPath}/{guids["automation"]}/display");
         
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -61,9 +61,9 @@ public class EnableAutomationTests(BaseTestEnvironment factory) : BaseFeatureTes
         await AuthorizeClientAsUser(client);
         await AuthorizeClientAsIntruder(malicious);
         var request = Request(false);
-        var response = await malicious.PatchAsync($"{_baseAutomationsPath}/enable/{guids["automation"]}", request.Serialize());
+        var response = await malicious.PatchAsync($"{_baseAutomationsPath}/{guids["automation"]}/enable", request.Serialize());
 
-        var getResponse = await client.GetAsync($"{_baseAutomationsPath}/single/{guids["automation"]}");
+        var getResponse = await client.GetAsync($"{_baseAutomationsPath}/{guids["automation"]}/display");
         
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -83,9 +83,9 @@ public class EnableAutomationTests(BaseTestEnvironment factory) : BaseFeatureTes
         await AuthorizeClientAsUser(client);
         await PrepareHomeSharing(guids["home"], _managePrivilege);
         var request = Request(false);
-        var response = await client.PatchAsync($"{_baseAutomationsPath}/enable/{guids["automation"]}", request.Serialize());
+        var response = await client.PatchAsync($"{_baseAutomationsPath}/{guids["automation"]}/enable", request.Serialize());
 
-        var getResponse = await client.GetAsync($"{_baseAutomationsPath}/single/{guids["automation"]}");
+        var getResponse = await client.GetAsync($"{_baseAutomationsPath}/{guids["automation"]}/display");
         
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -106,9 +106,9 @@ public class EnableAutomationTests(BaseTestEnvironment factory) : BaseFeatureTes
         await AuthorizeClientAsAdmin(malicious);
         await PrepareHomeSharing(guids["home"], _displayPrivilege);
         var request = Request(false);
-        var response = await malicious.PatchAsync($"{_baseAutomationsPath}/enable/{guids["automation"]}", request.Serialize());
+        var response = await malicious.PatchAsync($"{_baseAutomationsPath}/{guids["automation"]}/enable", request.Serialize());
 
-        var getResponse = await client.GetAsync($"{_baseAutomationsPath}/single/{guids["automation"]}");
+        var getResponse = await client.GetAsync($"{_baseAutomationsPath}/{guids["automation"]}/display");
         
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

@@ -20,7 +20,7 @@ public class GetAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var guids = await BaseGuidsAutomation();
         
         // Act
-        var response = await client.GetAsync($"{_baseAutomationsPath}/single/{guids["automation"]}");
+        var response = await client.GetAsync($"{_baseAutomationsPath}/{guids["automation"]}/display");
         
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -35,7 +35,7 @@ public class GetAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseAutomationsPath}/single/{guids["automation"]}");
+        var response = await client.GetAsync($"{_baseAutomationsPath}/{guids["automation"]}/display");
         var automationDto = JsonSerializer.Deserialize<IdResponse>(await response.Content.ReadAsStringAsync());
         
         // Assert
@@ -53,7 +53,7 @@ public class GetAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseAutomationsPath}/single/{Guid.NewGuid()}");
+        var response = await client.GetAsync($"{_baseAutomationsPath}/{Guid.NewGuid()}/display");
         
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -68,7 +68,7 @@ public class GetAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         
         // Act
         await AuthorizeClientAsIntruder(client);
-        var response = await client.GetAsync($"{_baseAutomationsPath}/single/{guids["automation"]}");
+        var response = await client.GetAsync($"{_baseAutomationsPath}/{guids["automation"]}/display");
         
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -86,7 +86,7 @@ public class GetAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         // Act
         await PrepareHomeSharing(guids["home"], privilege);
         await AuthorizeClientAsAdmin(client);
-        var response = await client.GetAsync($"{_baseAutomationsPath}/single/{guids["automation"]}");
+        var response = await client.GetAsync($"{_baseAutomationsPath}/{guids["automation"]}/display");
         var automationDto = JsonSerializer.Deserialize<IdResponse>(await response.Content.ReadAsStringAsync());
 
         // Assert

@@ -46,12 +46,12 @@ public class AutomationController(IMediator mediator, IRequestContext context)
         return Results.Created($"/{result.Data}", response);
     }
 
-    [HttpGet("{homeId:guid}")]
+    [HttpGet("display")]
     [ProducesResponseType(typeof(GetAutomationsDto), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> GetAutomations([FromRoute] Guid homeId)
+    public async Task<IResult> GetAutomations([FromQuery] Guid homeId)
     {
         var query = new GetAutomationsQuery
         {
@@ -93,7 +93,7 @@ public class AutomationController(IMediator mediator, IRequestContext context)
         return Results.NoContent();
     }
     
-    [HttpGet("single/{automationId:guid}")]
+    [HttpGet("{automationId:guid}/display")]
     [ProducesResponseType(typeof(AutomationDto), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
@@ -114,7 +114,7 @@ public class AutomationController(IMediator mediator, IRequestContext context)
         return Results.Ok(result.Data);
     }
 
-    [HttpPatch("enable/{automationId:guid}")]
+    [HttpPatch("{automationId:guid}/enable")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]

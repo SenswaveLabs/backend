@@ -409,7 +409,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
             Layout = new WidgetLayout
             {
                 Name = "Movement",
-                Icon = "move"
+                Icon = "move-outline"
             },
             Position = new WidgetPosition
             {
@@ -1128,14 +1128,14 @@ public class UserSeedHostedService : BackgroundService, IDisposable
             new()
             {
                 OperationId = lampStateOperation,
-                ConditionType = ConditionType.Numeric,
+                ConditionType = ConditionType.NumberCondition,
                 ConditionConfiguration = JsonDocument.Parse("{\"minValue\":  1, \"maxValue\":  1}")
             },
             
             new()
             {
                 OperationId = brightnessOperation,
-                ConditionType = ConditionType.Numeric,
+                ConditionType = ConditionType.NumberCondition,
                 ConditionConfiguration = JsonDocument.Parse("{\"maxValue\":  60}")
             }
         };
@@ -1162,7 +1162,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
             {
                 Name = "Make Light",
                 Description = "Automation to make light in the room",
-                Icon = "light-bulb"
+                Icon = "bulb-outline"
             },
             ConditionsConnector = ConditionConnector.And,
             IsEnabled = true,
@@ -1184,21 +1184,21 @@ public class UserSeedHostedService : BackgroundService, IDisposable
             new()
             {
                 OperationId = lampStateOperation,
-                ConditionType = ConditionType.Numeric,
+                ConditionType = ConditionType.NumberCondition,
                 ConditionConfiguration = JsonDocument.Parse("{\"minValue\":  1, \"maxValue\":  1}")
             },
             
             new()
             {
                 OperationId = movement,
-                ConditionType = ConditionType.Text,
+                ConditionType = ConditionType.TextCondition,
                 ConditionConfiguration = JsonDocument.Parse("{\"requiredValue\":  \"detected\"}")
             },
             
             new()
             {
                 OperationId = brightnessOperation,
-                ConditionType = ConditionType.Numeric,
+                ConditionType = ConditionType.NumberCondition,
                 ConditionConfiguration = JsonDocument.Parse("{\"maxValue\":  10}")
             }
         };
@@ -1225,7 +1225,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
             {
                 Name = "Make Light when guest came",
                 Description = "Automation to make light in the room",
-                Icon = "light-bulb2"
+                Icon = "cog-outline"
             },
             ConditionsConnector = ConditionConnector.Or,
             IsEnabled = true,

@@ -39,7 +39,7 @@ public class PatchAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest
         await AuthorizeClientAsUser(client);
         var request = Request(automationName);
         var response = await client.PatchAsync($"{_baseAutomationsPath}/{guids["automation"]}", request.Serialize());
-        var getResponse = await client.GetAsync($"{_baseAutomationsPath}/single/{guids["automation"]}");
+        var getResponse = await client.GetAsync($"{_baseAutomationsPath}/{guids["automation"]}/display");
         
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -79,7 +79,7 @@ public class PatchAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest
         var failedPatch = await client.PatchAsync($"{_baseAutomationsPath}/{guids["automation"]}", request.Serialize());
         await PrepareDeviceSharing(_invokePrivilege, guids["device"]);
         var successPatch = await client.PatchAsync($"{_baseAutomationsPath}/{guids["automation"]}", request.Serialize());
-        var getResponse = await client.GetAsync($"{_baseAutomationsPath}/single/{guids["automation"]}");
+        var getResponse = await client.GetAsync($"{_baseAutomationsPath}/{guids["automation"]}/display");
 
         
         // Assert

@@ -40,7 +40,7 @@ public class NumericTests
         {
             OperationId = Guid.NewGuid(),
             ConditionConfiguration = JsonDocument.Parse(config),
-            ConditionType = ConditionType.Numeric
+            ConditionType = ConditionType.NumberCondition
         };
 
 

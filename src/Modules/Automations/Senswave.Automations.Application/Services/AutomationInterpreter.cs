@@ -58,13 +58,13 @@ public class AutomationInterpreter(
         => automationCondition.ConditionType switch
         {
             // In this situation we know that one of these config maps to ConditionType
-            ConditionType.Boolean =>
+            ConditionType.BooleanCondition =>
                 JsonSerializer.Deserialize<BooleanCondition>(automationCondition.ConditionConfiguration),
 
-            ConditionType.Numeric =>
+            ConditionType.NumberCondition =>
                 JsonSerializer.Deserialize<NumericCondition>(automationCondition.ConditionConfiguration),
 
-            ConditionType.Text => JsonSerializer.Deserialize<TextCondition>(automationCondition.ConditionConfiguration)
+            ConditionType.TextCondition => JsonSerializer.Deserialize<TextCondition>(automationCondition.ConditionConfiguration)
         };
 
 

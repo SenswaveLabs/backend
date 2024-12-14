@@ -296,7 +296,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     protected PostConditionItemRequest CreateCondition(
         Guid operationId, 
-        string conditionType="Boolean",
+        string conditionType="BooleanCondition",
         string conditionConfig="{\"isOn\":  true}")
         => new PostConditionItemRequest
         {
