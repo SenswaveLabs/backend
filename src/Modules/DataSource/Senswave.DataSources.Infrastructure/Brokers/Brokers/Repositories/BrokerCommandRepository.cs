@@ -16,7 +16,7 @@ internal class BrokerCommandRepository(
 
         try
         {
-            context.Brokers.Add(broker);
+            await context.Brokers.AddAsync(broker);
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
 

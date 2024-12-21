@@ -1,9 +1,9 @@
 using Senswave.Abstractions.Commands;
 using Senswave.Devices.Domain.ShareDevices.Enums;
 
-namespace Senswave.Devices.Application.ShareDevices.Features.PostDeviceSharings;
+namespace Senswave.Devices.Application.ShareDevices.Features.PutDeviceSharings;
 
-public class PostDeviceSharingsCommand : ICommand
+public class PutDeviceSharingsCommand : ICommand
 {
     public Guid UserId { get; set; } = Guid.Empty;
 

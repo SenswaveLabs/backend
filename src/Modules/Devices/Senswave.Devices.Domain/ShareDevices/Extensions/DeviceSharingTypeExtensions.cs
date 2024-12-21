@@ -12,4 +12,13 @@ public static class DeviceSharingTypeExtensions
         "" => DeviceSharingType.Empty,
         _ => DeviceSharingType.Invalid
     };
+
+    public static string FromDeviceSharingType(this DeviceSharingType type) => type switch
+    {
+        DeviceSharingType.Action => "Action",
+        DeviceSharingType.Manage => "Manage",
+        DeviceSharingType.Display => "Display",
+        DeviceSharingType.Empty => "",
+        _ => "Invalid"
+    };
 }

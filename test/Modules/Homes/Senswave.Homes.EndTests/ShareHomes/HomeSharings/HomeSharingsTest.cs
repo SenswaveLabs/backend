@@ -3,11 +3,11 @@ using System.Text.Json;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
-namespace Senswave.Homes.EndTests.ShareHomes.GetHomeSharings;
+namespace Senswave.Homes.EndTests.ShareHomes.HomeSharings;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
-public class GetHomeSharingsTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+public class HomeSharingsTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
@@ -36,15 +36,12 @@ public class GetHomeSharingsTest(BaseTestEnvironment factory) : BaseFeatureTest(
 
         // Act
         var response = await user.GetAsync($"{_baseHomesPath}/sharings/{home}");
-        var jsonResponse =
-            JsonSerializer.Deserialize<List<HomeSharingResponse>>(await response.Content.ReadAsStringAsync());
+        var content = await response.Content.ReadAsStringAsync();
+        var jsonResponse = JsonSerializer.Deserialize<HomeSharingResponse>(content);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(jsonResponse);
-        Assert.Single(jsonResponse);
-
+        Assert.Single(jsonResponse.Items);
     }
-
-
 }

@@ -1,8 +1,9 @@
-namespace Senswave.Devices.Application.ShareDevices.Features.PostDeviceSharings;
+namespace Senswave.Devices.Application.ShareDevices.Features.PutDeviceSharings;
 
-public static class PostDeviceSharingsErrors
+public static class PutDeviceSharingsErrors
 {
-    public static Error HomeNotFound => Error.NotFound("HomeNotFound");
+    public static Error FailedToGetHomeUsers => Error.Failure("FailedToGetHomeUsers");
+    public static Error DeviceNotFound => Error.NotFound("DeviceNotFound");
 
     public static Error UserNotFound => Error.NotFound("UserNotFound");
 

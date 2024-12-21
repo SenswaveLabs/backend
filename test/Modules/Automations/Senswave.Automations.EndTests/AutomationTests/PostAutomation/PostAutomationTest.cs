@@ -104,7 +104,7 @@ public class PostAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     }
     
     [Theory]
-    [InlineData(_managePrivilege, _invokePrivilege)]
+    [InlineData(_managePrivilege, _actionPrivilege)]
     [InlineData(_managePrivilege, _managePrivilege)]
     public async Task FriendWithProperPrivilegeCanPostAutomation(string homePrivilege, string privilege)
     {
@@ -129,7 +129,7 @@ public class PostAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     
     [Theory]
     [InlineData(_displayPrivilege, _displayPrivilege)]
-    [InlineData(_displayPrivilege, _invokePrivilege)]
+    [InlineData(_displayPrivilege, _actionPrivilege)]
     [InlineData(_displayPrivilege, _managePrivilege)]
     [InlineData(_managePrivilege, _displayPrivilege)]
     public async Task FriendWithNonProperPrivilegeCanNotPostAutomation(string homePrivilege, string devicePrivilege)

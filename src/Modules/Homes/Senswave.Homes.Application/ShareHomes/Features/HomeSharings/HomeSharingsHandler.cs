@@ -1,23 +1,22 @@
 using MassTransit;
 using MassTransit.Initializers;
 using Senswave.Homes.Domain.Homes.Services;
-using Senswave.Homes.Domain.ShareHomes.Extensions;
 using Senswave.Homes.Domain.ShareHomes.Repositories;
 using Senswave.Integration.User;
 
-namespace Senswave.Homes.Application.ShareHomes.Features.GetHomeSharing;
+namespace Senswave.Homes.Application.ShareHomes.Features.HomeSharings;
 
-public class GetHomeSharingHandler(
+public class HomeSharingsHandler(
     IHomeAccessService accessService,
     IHomeSharingQueryRepository sharingRepository,
-    IRequestClient<EmailRequest> userClient) : IQueryHandler<GetHomeSharingQuery, IList<HomeSharingDto>>
+    IRequestClient<EmailRequest> userClient) : IQueryHandler<HomeSharingsQuery, IList<HomeSharingsModel>>
 {
-    public async Task<Result<IList<HomeSharingDto>>> Handle(GetHomeSharingQuery request, CancellationToken cancellationToken)
+    public async Task<Result<IList<HomeSharingsModel>>> Handle(HomeSharingsQuery request, CancellationToken cancellationToken)
     {
         var isOwner = await accessService.IsOwner(request.UserId, request.HomeId, cancellationToken);
 
         if (!isOwner)
-            return Result<IList<HomeSharingDto>>.Failure(isOwner.Errors);
+            return Result<IList<HomeSharingsModel>>.Failure(isOwner.Errors);
 
         var sharingUsers = await sharingRepository.GetSharingUsers(request.HomeId, cancellationToken);
 
@@ -34,18 +33,23 @@ public class GetHomeSharingHandler(
 
         var idToEmails = response.Message.UserEmails;
 
-        var homeSharingDtos = new List<HomeSharingDto>();
+        var homeSharingDtos = new List<HomeSharingsModel>();
 
         foreach (var homeSharing in sharingUsers)
         {
-            homeSharingDtos.Add(new HomeSharingDto
+            var email = "Unknown";
+
+            if (idToEmails.ContainsKey(homeSharing.UserId))
+                email = idToEmails[homeSharing.UserId];
+
+            homeSharingDtos.Add(new HomeSharingsModel
             {
                 SharingId = homeSharing.Id,
-                SharingType = homeSharing.SharingType.FromHomeSharingType(),
-                FriendEmail = idToEmails[homeSharing.UserId]
+                SharingType = homeSharing.SharingType,
+                FriendEmail = email
             });
         }
 
-        return Result<IList<HomeSharingDto>>.Success(homeSharingDtos);
+        return Result<IList<HomeSharingsModel>>.Success(homeSharingDtos);
     }
 }

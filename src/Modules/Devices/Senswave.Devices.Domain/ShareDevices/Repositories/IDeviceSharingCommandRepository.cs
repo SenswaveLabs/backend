@@ -12,7 +12,7 @@ public interface IDeviceSharingCommandRepository
 
     Task<Result> DeleteDevicesSharings(Guid userId, Guid homeReferenceId, CancellationToken cancellationToken);
 
-    Task<Result> CreateDeviceSharing(Guid friendId, Guid deviceId, DeviceSharingType deviceSharing, CancellationToken cancellationToken);
+    Task<Result> CreateOrUpdateDeviceSharing(Guid friendId, Guid deviceId, DeviceSharingType deviceSharing, CancellationToken cancellationToken);
 
     Task<bool> CheckPrivilegeForFewDevices(IList<Guid> deviceIds, Guid userId, DeviceSharingType sharingType);
 }

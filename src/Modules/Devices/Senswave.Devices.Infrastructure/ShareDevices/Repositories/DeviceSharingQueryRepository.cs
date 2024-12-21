@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.ShareDevices.Entites;
 using Senswave.Devices.Domain.ShareDevices.Repositories;
 
@@ -6,6 +7,11 @@ namespace Senswave.Devices.Infrastructure.ShareDevices.Repositories;
 
 internal sealed class DeviceSharingQueryRepository(DevicesContext context) : IDeviceSharingQueryRepository
 {
+    public Task<Device?> GetDevice(Guid deviceId, CancellationToken cancellationToken) => context.Devices
+        .Where(x => x.Id == deviceId)
+        .AsNoTracking()
+        .FirstOrDefaultAsync(cancellationToken);
+
     public Task<Guid> GetHomeReferenceIdByDeviceId(Guid deviceId, CancellationToken cancellationToken) => context.Devices
         .Where(x => x.Id == deviceId)
         .AsNoTracking()

@@ -1,8 +1,8 @@
 using Senswave.Abstractions.Queries;
 
-namespace Senswave.Homes.Application.ShareHomes.Features.GetHomeSharing;
+namespace Senswave.Homes.Application.ShareHomes.Features.HomeSharings;
 
-public class GetHomeSharingQuery : IQuery<IList<HomeSharingDto>>
+public class HomeSharingsQuery : IQuery<IList<HomeSharingsModel>>
 {
     public Guid UserId { get; set; } = Guid.Empty;
 

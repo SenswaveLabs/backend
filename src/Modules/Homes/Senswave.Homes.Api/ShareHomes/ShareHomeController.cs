@@ -4,7 +4,7 @@ using Senswave.Homes.Api.ShareHomes.Features.DeleteHomeSharing;
 using Senswave.Homes.Api.ShareHomes.Features.PostHomeInvitation;
 using Senswave.Homes.Application.ShareHomes.Features.AcceptHomeInvitation;
 using Senswave.Homes.Application.ShareHomes.Features.DeleteHomeSharing;
-using Senswave.Homes.Application.ShareHomes.Features.GetHomeSharing;
+using Senswave.Homes.Application.ShareHomes.Features.HomeSharings;
 
 namespace Senswave.Homes.Api.ShareHomes;
 
@@ -38,13 +38,13 @@ public class ShareHomeController(IMediator mediator, IRequestContext context)
     }
 
     [HttpGet("{homeId:guid}")]
-    [ProducesResponseType(typeof(IList<HomeSharingDto>), 200)]
+    [ProducesResponseType(typeof(IList<HomeSharingsModel>), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> GetHomeSharing([FromRoute] Guid homeId)
+    public async Task<IResult> HomeSharings([FromRoute] Guid homeId)
     {
-        var query = new GetHomeSharingQuery
+        var query = new HomeSharingsQuery
         {
             HomeId = homeId,
             UserId = context.SessionUserId
@@ -55,7 +55,10 @@ public class ShareHomeController(IMediator mediator, IRequestContext context)
         if (results.IsFailure)
             return results.ToResultsDetails();
 
-        return Results.Ok(results.Data);
+        var response = results.Data
+            .ToResponse();
+
+        return Results.Ok(response);
     }
 
     [HttpPut]

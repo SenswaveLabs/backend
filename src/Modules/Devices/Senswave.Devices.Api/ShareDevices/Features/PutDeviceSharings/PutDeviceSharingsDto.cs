@@ -1,6 +1,6 @@
-namespace Senswave.Devices.Api.ShareDevices.Features.PostDeviceSharings;
+namespace Senswave.Devices.Api.ShareDevices.Features.PutDeviceSharings;
 
-public class PostDeviceSharingsDto
+public class PutDeviceSharingsDto
 {
     public Guid DeviceId { get; set; }
     public string SharingType { get; set; }

@@ -8,7 +8,7 @@ public class GetDeviceTestResponse
     public class GetDeviceItem
     {
         [JsonPropertyName("sharingId")]
-        public Guid SharingId { get; set; }
+        public Guid? SharingId { get; set; }
 
         [JsonPropertyName("friendEmail")]
         public string FriendEmail { get; set; }

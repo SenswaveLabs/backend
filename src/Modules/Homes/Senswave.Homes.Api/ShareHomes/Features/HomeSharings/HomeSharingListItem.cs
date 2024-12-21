@@ -1,6 +1,6 @@
-namespace Senswave.Homes.Application.ShareHomes.Features.GetHomeSharing;
+﻿namespace Senswave.Homes.Api.ShareHomes.Features.HomeSharings;
 
-public class HomeSharingDto
+public record HomeSharingListItem
 {
     public Guid SharingId { get; set; }
 

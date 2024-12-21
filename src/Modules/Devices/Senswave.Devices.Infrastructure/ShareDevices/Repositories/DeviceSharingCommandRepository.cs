@@ -35,7 +35,7 @@ public class DeviceSharingCommandRepository(
         }
     }
 
-    public async Task<Result> CreateDeviceSharing(Guid friendId, Guid deviceId, DeviceSharingType deviceSharing, CancellationToken cancellationToken)
+    public async Task<Result> CreateOrUpdateDeviceSharing(Guid friendId, Guid deviceId, DeviceSharingType deviceSharing, CancellationToken cancellationToken)
     {
         var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
 

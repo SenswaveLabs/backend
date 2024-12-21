@@ -1,0 +1,89 @@
+using MassTransit;
+using Senswave.Devices.Application.ShareDevices.Features.PutDeviceSharings;
+using Senswave.Devices.Domain.Devices.Services;
+using Senswave.Devices.Domain.ShareDevices.Enums;
+using Senswave.Devices.Domain.ShareDevices.Repositories;
+using Senswave.Integration.Homes.HomeUsers;
+using Senswave.Integration.User;
+
+namespace Senswave.Devices.Application.ShareDevices.Features.DeviceSharings;
+
+public class DeviceSharingsHandler(
+    IDeviceAccessService accessService,
+    IDeviceSharingQueryRepository repository,
+    IRequestClient<EmailRequest> userClient,
+    IRequestClient<HomeUsersRequest> homeUsersClient) : IQueryHandler<DeviceSharingsQuery, List<DeviceSharingModel>>
+{
+    public async Task<Result<List<DeviceSharingModel>>> Handle(DeviceSharingsQuery request, CancellationToken cancellationToken)
+    {
+        var isOwner = await accessService.IsOwner(request.UserId, request.DeviceId, cancellationToken);
+
+        if (!isOwner)
+            return Result<List<DeviceSharingModel>>.Failure(PutDeviceSharingsErrors.NoAccess);
+
+        var device = await repository.GetDevice(request.DeviceId, cancellationToken);
+
+        if (device is null)
+            return Result<List<DeviceSharingModel>>.Failure(PutDeviceSharingsErrors.DeviceNotFound);
+
+        var usersRequest = new HomeUsersRequest
+        {
+            HomeId = device.HomeReferenceId
+        };
+
+        var homeUsers = await homeUsersClient.GetResponse<HomeUsersResponse>(usersRequest, cancellationToken);
+
+        if (homeUsers.Message.IsFailure)
+            return Result<List<DeviceSharingModel>>.Failure(PutDeviceSharingsErrors.FailedToGetHomeUsers);
+
+        if (homeUsers.Message.Users.Count == 0)
+            return Result<List<DeviceSharingModel>>.Failure(PutDeviceSharingsErrors.HomeNotShared);
+
+        var emailsRequest = new EmailRequest
+        {
+            UserIds = homeUsers.Message.Users
+            .Select(x => x.UserId)
+            .ToList()
+        };
+
+        var emailsResponse = await userClient.GetResponse<EmailResponse>(emailsRequest, cancellationToken);
+
+        var overridenDeviceSharings = await repository.GetSharingsByDeviceId(request.DeviceId, cancellationToken);
+
+        var deviceSharingDtos = new List<DeviceSharingModel>();
+
+        foreach (var user in homeUsers.Message.Users)
+        {
+            var email = "Unknown";
+
+            if (emailsResponse.Message.UserEmails.TryGetValue(user.UserId, out var value))
+                email = value ?? email;
+
+            var sharingType = MapSharingType(user.HomeSharingType);
+            Guid? sharingTypeId = null;
+
+            if (overridenDeviceSharings.Any(x => x.UserId == user.UserId))
+            {
+                var overridenSharing = overridenDeviceSharings.First(x => x.UserId == user.UserId);
+                sharingType = overridenSharing.SharingType;
+                sharingTypeId = overridenSharing.Id;
+            }
+
+            deviceSharingDtos.Add(new DeviceSharingModel
+            {
+                SharingId = sharingTypeId,
+                SharingType = sharingType,
+                FriendEmail = email
+            });
+        }
+
+        return Result<List<DeviceSharingModel>>.Success(deviceSharingDtos);
+    }
+
+    private static DeviceSharingType MapSharingType(string homeSharingType) => homeSharingType switch
+    {
+        "Manage" => DeviceSharingType.Manage,
+        "Display" => DeviceSharingType.Action,
+        _ => DeviceSharingType.Invalid
+    };
+}

@@ -1,11 +1,11 @@
 using FluentValidation;
 using Senswave.Devices.Domain.ShareDevices.Enums;
 
-namespace Senswave.Devices.Application.ShareDevices.Features.PostDeviceSharings;
+namespace Senswave.Devices.Application.ShareDevices.Features.PutDeviceSharings;
 
-public class PostDeviceSharingsValidator : AbstractValidator<PostDeviceSharingsCommand>
+public class PutDeviceSharingsValidator : AbstractValidator<PutDeviceSharingsCommand>
 {
-    public PostDeviceSharingsValidator()
+    public PutDeviceSharingsValidator()
     {
         RuleFor(x => x.FriendEmail)
             .NotEmpty();

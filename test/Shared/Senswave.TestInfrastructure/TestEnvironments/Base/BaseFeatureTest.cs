@@ -50,7 +50,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     public static IEnumerable<object[]> NotManageDevicePrivileges =>
     [
         [_displayPrivilege],
-        [_invokePrivilege],
+        [_actionPrivilege],
     ];
 
     public static IEnumerable<object[]> GetDevicePrivileges => DevicePrivileges.GetRange(0, 3);
@@ -59,7 +59,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     
     protected const string _managePrivilege = "Manage";
     protected const string _displayPrivilege = "Display";
-    protected const string _invokePrivilege = "Action";
+    protected const string _actionPrivilege = "Action";
 
     #endregion
 
@@ -258,14 +258,12 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     
     #region Sharing
 
-    protected async Task<InviteFriendResponse> InviteFriend(Guid homeId, string friendEmail = "admin@gmail.com",
-        string sharingType = "Manage")
-        => await Tests.InviteFriends(Factory.CreateClient(), new InviteFriendRequest
-        {
-            FriendEmail = friendEmail,
-            SharingType = sharingType,
-            HomeId = homeId
-        });
+    protected async Task<InviteFriendResponse> InviteFriend(Guid homeId, string friendEmail = "admin@gmail.com", string sharingType = "Manage") => await Tests.InviteFriends(Factory.CreateClient(), new InviteFriendRequest
+    {
+        FriendEmail = friendEmail,
+        SharingType = sharingType,
+        HomeId = homeId
+    });
 
     protected static async Task AcceptInvitation(HttpClient acceptor, string password)
         => await Tests.AcceptInvitation(acceptor, password);
@@ -288,27 +286,21 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     #region Automations
 
-    protected async Task<Guid> PostAutomation(Guid homeId, IList<PostConditionItemRequest> conditions,
-        IList<PostResultItemRequest> results)
+    protected async Task<Guid> PostAutomation(Guid homeId, IList<PostConditionItemRequest> conditions, IList<PostResultItemRequest> results) 
         => await Tests.PostAutomation(Factory.CreateClient(), homeId, conditions, results);
 
-    protected PostConditionItemRequest CreateCondition(
-        Guid operationId, 
-        string conditionType="BooleanCondition",
-        string conditionConfig="{\"isOn\":  true}")
-        => new PostConditionItemRequest
-        {
-            OperationId = operationId,
-            ConditionType = conditionType,
-            ConditionConfiguration = conditionConfig
-        };
+    protected PostConditionItemRequest CreateCondition(Guid operationId, string conditionType="BooleanCondition", string conditionConfig="{\"isOn\":  true}") => new()
+    {
+        OperationId = operationId,
+        ConditionType = conditionType,
+        ConditionConfiguration = conditionConfig
+    };
 
-    protected PostResultItemRequest CreateResult(Guid operationId, string valueToSend="1")
-        => new PostResultItemRequest
-        {
-            OperationId = operationId,
-            ValueToSend = valueToSend
-        };
+    protected PostResultItemRequest CreateResult(Guid operationId, string valueToSend="1") => new()
+    {
+        OperationId = operationId,
+        ValueToSend = valueToSend
+    };
     
     #endregion
 }

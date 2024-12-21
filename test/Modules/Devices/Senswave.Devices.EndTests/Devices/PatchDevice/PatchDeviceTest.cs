@@ -282,7 +282,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
 
     [Theory]
     [InlineData(_displayPrivilege)]
-    [InlineData(_invokePrivilege)]
+    [InlineData(_actionPrivilege)]
     public async Task UserWithNonProperPrivilegeCanNotPatchDevice(string privilege)
     {
         var friend = CreateClient();

@@ -37,21 +37,20 @@ public class DeleteHomeSharingTest(BaseTestEnvironment factory) : BaseFeatureTes
 
         // Act 
         var getResponse = await user.GetAsync($"{_baseHomesPath}/sharings/{home}");
-        var jsonResponse =
-            JsonSerializer.Deserialize<List<HomeSharingResponse>>(await getResponse.Content.ReadAsStringAsync());
+        var jsonResponse = JsonSerializer.Deserialize<HomeSharingResponse>(await getResponse.Content.ReadAsStringAsync());
         Assert.NotNull(jsonResponse);
 
-        var homeSharingId = jsonResponse[0].SharingId;
+        var homeSharingId = jsonResponse.Items[0].SharingId;
         var response = await user.DeleteAsync($"{_baseHomesPath}/sharings/{homeSharingId}");
         var getResponseAssert = await user.GetAsync($"{_baseHomesPath}/sharings/{home}");
         var jsonResponseAssert =
-            JsonSerializer.Deserialize<List<HomeSharingResponse>>(await getResponseAssert.Content.ReadAsStringAsync());
+            JsonSerializer.Deserialize<HomeSharingResponse>(await getResponseAssert.Content.ReadAsStringAsync());
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, getResponseAssert.StatusCode);
         Assert.NotNull(jsonResponseAssert);
-        Assert.Empty(jsonResponseAssert);
+        Assert.Empty(jsonResponseAssert.Items);
     }
 
     [Fact]
@@ -68,7 +67,7 @@ public class DeleteHomeSharingTest(BaseTestEnvironment factory) : BaseFeatureTes
         await PrepareDeviceSharing(_displayPrivilege, deviceId);
 
         using var scope = Services.CreateScope();
-        var devicesContext = scope.ServiceProvider.GetService<DevicesContext>();
+        var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
 
         // Act 
 
@@ -77,12 +76,12 @@ public class DeleteHomeSharingTest(BaseTestEnvironment factory) : BaseFeatureTes
             .AnyAsync();
 
         var getResponse = await user.GetAsync($"{_baseHomesPath}/sharings/{home}");
-        var jsonResponse = JsonSerializer.Deserialize<List<HomeSharingResponse>>(await getResponse.Content.ReadAsStringAsync())!;
-        var homeSharingId = jsonResponse[0].SharingId;
+        var jsonResponse = JsonSerializer.Deserialize<HomeSharingResponse>(await getResponse.Content.ReadAsStringAsync())!;
+        var homeSharingId = jsonResponse.Items[0].SharingId;
 
         var response = await user.DeleteAsync($"{_baseHomesPath}/sharings/{homeSharingId}");
         var getResponseAssert = await user.GetAsync($"{_baseHomesPath}/sharings/{home}");
-        var jsonResponseAssert = JsonSerializer.Deserialize<List<HomeSharingResponse>>(await getResponseAssert.Content.ReadAsStringAsync());
+        var jsonResponseAssert = JsonSerializer.Deserialize<HomeSharingResponse>(await getResponseAssert.Content.ReadAsStringAsync());
 
         var deviceSharingDoesNotExist = await devicesContext.DeviceSharings
             .Where(x => x.DeviceId == deviceId)
@@ -93,7 +92,7 @@ public class DeleteHomeSharingTest(BaseTestEnvironment factory) : BaseFeatureTes
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, getResponseAssert.StatusCode);
         Assert.NotNull(jsonResponseAssert);
-        Assert.Empty(jsonResponseAssert); 
+        Assert.Empty(jsonResponseAssert.Items); 
         Assert.NotNull(jsonResponse);
         Assert.False(deviceSharingDoesNotExist);
     }

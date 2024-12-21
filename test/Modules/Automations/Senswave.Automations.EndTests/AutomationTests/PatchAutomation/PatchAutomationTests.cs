@@ -77,7 +77,7 @@ public class PatchAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest
         await PrepareHomeSharing(guids["home"], _managePrivilege);
         var request = Request(automationName);
         var failedPatch = await client.PatchAsync($"{_baseAutomationsPath}/{guids["automation"]}", request.Serialize());
-        await PrepareDeviceSharing(_invokePrivilege, guids["device"]);
+        await PrepareDeviceSharing(_actionPrivilege, guids["device"]);
         var successPatch = await client.PatchAsync($"{_baseAutomationsPath}/{guids["automation"]}", request.Serialize());
         var getResponse = await client.GetAsync($"{_baseAutomationsPath}/{guids["automation"]}/display");
 

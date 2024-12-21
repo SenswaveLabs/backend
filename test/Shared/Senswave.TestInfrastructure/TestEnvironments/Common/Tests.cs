@@ -403,10 +403,10 @@ public class Tests
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync($"{Paths.DevicesPath}/sharings", request.Serialize());
+        var response = await client.PutAsync($"{Paths.DevicesPath}/sharings", request.Serialize());
         
         // Assert
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 
     public static async Task<IList<Guid>> GetDeviceSharings(HttpClient client, Guid device)
@@ -422,7 +422,8 @@ public class Tests
         Assert.NotNull(getResponseDto);
         
         return getResponseDto.Items
-            .Select(x => x.SharingId)
+            .Where(x => x.SharingId is not null)
+            .Select(x => x.SharingId!.Value)
             .ToList();
     }
     #endregion

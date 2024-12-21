@@ -9,6 +9,7 @@ using Senswave.Homes.Infrastructure.Homes.Repositories;
 using Senswave.Homes.Infrastructure.Rooms.Consumers;
 using Senswave.Homes.Infrastructure.Rooms.Features.GetRooms;
 using Senswave.Homes.Infrastructure.Rooms.Repositories;
+using Senswave.Homes.Infrastructure.ShareHomes.Consumers;
 using Senswave.Homes.Infrastructure.ShareHomes.Repositories;
 
 namespace Senswave.Homes.Infrastructure;
@@ -30,6 +31,7 @@ public static class HomesExtensions
         services.AddScoped<IRoomQueryRepository, RoomQueryRepository>();
 
         services.RegisterConsumer<HomeConsumer>();
+        services.RegisterConsumer<HomeUsersConsumer>();
         services.RegisterConsumer<HomeSharedConsumer>();
         services.RegisterConsumer<HomeAccessConsumer>();
         services.RegisterConsumer<HomeDataSourceConsumer>();

@@ -3,11 +3,11 @@ using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestEnvironments.Common;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
-namespace Senswave.Devices.EndTests.ShareDevices.PostDeviceSharing;
+namespace Senswave.Devices.EndTests.ShareDevices.PutDeviceSharing;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
-public class PostDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+public class PutDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
@@ -28,14 +28,14 @@ public class PostDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureT
         };
 
         // Act
-        var response = await client.PostAsync($"{Paths.DevicesPath}/sharings", request.Serialize());
+        var response = await client.PutAsync($"{Paths.DevicesPath}/sharings", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
-    public async Task OwnerCanCreateSharingForFriend()
+    public async Task OwnerCanOverriderSharing()
     {
         // Arrange
         var client = CreateClient();
@@ -54,10 +54,10 @@ public class PostDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureT
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync($"{Paths.DevicesPath}/sharings", request.Serialize());
+        var response = await client.PutAsync($"{Paths.DevicesPath}/sharings", request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 
     [Fact]
@@ -80,7 +80,7 @@ public class PostDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureT
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync($"{Paths.DevicesPath}/sharings", request.Serialize());
+        var response = await client.PutAsync($"{Paths.DevicesPath}/sharings", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -106,7 +106,7 @@ public class PostDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureT
 
         // Act
         await AuthorizeClientAsIntruder(client);
-        var response = await client.PostAsync($"{Paths.DevicesPath}/sharings", request.Serialize());
+        var response = await client.PutAsync($"{Paths.DevicesPath}/sharings", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -134,7 +134,7 @@ public class PostDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureT
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.PostAsync($"{Paths.DevicesPath}/sharings", request.Serialize());
+        var response = await client.PutAsync($"{Paths.DevicesPath}/sharings", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
