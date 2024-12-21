@@ -5,23 +5,23 @@ using Senswave.Integration.Shared;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Brokers.Features;
 
-public class TopicConsumer(ISubscribtionRepository repository) : IConsumer<SubscribtionTopicRequest>
+public class TopicConsumer(ISubscribtionQueryRepository repository) : IConsumer<SubscribtionTopicRequest>
 {
     public async Task Consume(ConsumeContext<SubscribtionTopicRequest> context)
     {
         var subscription = await repository.GetSubscription(context.Message.SubscriptionId, context.CancellationToken);
 
-        var response = new SubscribtionTopicResponse();
-
-        if (subscription == null)
+        if (subscription is null)
         {
-            response.StatusCode = InternalRequestStatus.Failure;
-            await context.RespondAsync(response);
+            await context.RespondAsync<SubscribtionTopicResponse>(BaseInternalResponse.Failure());
             return;
         }
 
-        response.Topic = subscription.Topic;
-        response.StatusCode = InternalRequestStatus.Success;
+        var response = new SubscribtionTopicResponse
+        {
+            Topic = subscription.Topic,
+            StatusCode = InternalRequestStatus.Success
+        };
 
         await context.RespondAsync(response);
     }

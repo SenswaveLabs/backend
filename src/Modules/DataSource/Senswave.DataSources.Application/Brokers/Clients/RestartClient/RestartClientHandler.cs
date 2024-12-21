@@ -5,7 +5,7 @@ using Senswave.Shared.Extensions;
 namespace Senswave.DataSources.Application.Brokers.Clients.RestartClient;
 
 public sealed class RestartClientHandler(
-    IBrokerRepository brokerRepository,
+    IBrokerCommandRepository brokerRepository,
     IClientProxy clientProxy) 
     : ICommandHandler<RestartClientCommand>
 {

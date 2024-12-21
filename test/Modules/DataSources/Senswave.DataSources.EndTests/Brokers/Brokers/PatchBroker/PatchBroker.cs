@@ -44,10 +44,9 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         {
             ClientName = "clientName",
             Description = "description",
-            Name = "name",
+            Name = Guid.NewGuid().ToString()[..29],
             Port = 123,
-            ProtocolVersion = "MqttV5",
-            Url = "url.com"
+            ProtocolVersion = "MqttV5"
         }.Serialize();
 
         // Act
@@ -119,10 +118,9 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         {
             ClientName = "clientName",
             Description = "description",
-            Name = "name",
+            Name = Guid.NewGuid().ToString()[..29],
             Port = 123,
-            ProtocolVersion = "MqttV5",
-            Url = "url.com"
+            ProtocolVersion = "MqttV5"
         }.Serialize();
 
         var stealer = CreateClient();
@@ -147,10 +145,10 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var client = CreateClient();
         var request = new PostBrokerRequest()
         {
+            ClientName = "clientName",
             Name = Guid.NewGuid().ToString(),
             Description = "Seed 3123",
             Url = Guid.NewGuid().ToString(),
-            ClientName = "clientName",
             Port = 31777,
             ProtocolVersion = "MqttV5"
         };

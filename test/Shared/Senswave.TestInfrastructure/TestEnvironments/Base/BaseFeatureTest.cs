@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Api;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
@@ -147,9 +148,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         };
 
         context.Sessions.Add(session);
-        var added = await context.SaveChangesAsync();
 
-        Assert.True(added > 0);
 
         var logs = new List<Log>
         {
@@ -178,10 +177,9 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         foreach (var log in logs)
             session.Logs.Add(log);
 
-        context.Sessions.Update(session);
-        added = await context.SaveChangesAsync();
+        context.Sessions.Add(session);
 
-        Assert.True(added > 0);
+        await context.SaveChangesAsync();
 
         return session.Id;
     }
@@ -192,7 +190,9 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
         var context = scope.ServiceProvider.GetRequiredService<DataSourcesContext>();
 
-        var session = await context.Sessions.FindAsync(sessionId);
+        var session = await context.Sessions
+            .Where(x => x.Id == sessionId)
+            .FirstAsync();
 
         var logs = new Log()
         {
@@ -205,12 +205,10 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
             UpdatedAtUtc = DateTime.UtcNow,
         };
 
-        session!.Logs.Add(logs);
+        session.Logs.Add(logs);
         session.Finished = true;
-        context.Sessions.Update(session);
-        var added = await context.SaveChangesAsync();
-
-        Assert.True(added > 0);
+        context.Logs.Add(logs);
+        await context.SaveChangesAsync();
 
         return session.Id;
     }

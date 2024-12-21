@@ -18,15 +18,34 @@ public class DataSourcesContext(IOptions<PostgreSqlOptions> options) : DbContext
     {
         modelBuilder.HasDefaultSchema("DataSources");
 
-        modelBuilder.Entity<Broker>()
-            .ToTable("Brokers");
+        modelBuilder.Entity<Broker>(entity =>
+        {
+            entity.ToTable("Brokers");
 
-        modelBuilder.Entity<Broker>()
-            .OwnsOne(x => x.BrokerInfo)
-            .ToTable("BrokerInfo");
+            entity.HasIndex(x => new { x.OwnerId, x.Name })
+                .IsUnique();
 
-        modelBuilder.Entity<Subscribtion>()
-            .ToTable("Subscribtions");
+            entity.OwnsOne(
+                x => x.BrokerInfo,
+                owned =>
+                {
+                    owned.ToTable("BrokerInfo");
+
+                    owned.HasIndex(x => new { x.Url, x.Port, x.BrokerId })
+                        .IsUnique();
+
+                    owned.HasIndex(x => new { x.Url, x.Port, x.ClientName })
+                        .IsUnique();
+                });
+        });
+
+        modelBuilder.Entity<Subscribtion>(entity =>
+        {
+            entity.ToTable("Subscribtions");
+
+            entity.HasIndex(e => new { e.BrokerId, e.Topic })
+                  .IsUnique();
+        });
 
         modelBuilder.Entity<Session>()
             .ToTable("Sessions");

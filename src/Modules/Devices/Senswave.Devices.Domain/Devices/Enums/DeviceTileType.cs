@@ -2,8 +2,8 @@
 
 public enum DeviceTileType
 {
-    Invalid = -2,
-    Empty = -1,
+    Invalid = -1,
+    Empty = 0,
 
     None = 1,
     Switch = 2,

@@ -5,6 +5,7 @@ namespace Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 
 public class Session : AuditableEntity
 {
+    public Guid BrokerId { get; set; }
     public Broker Broker { get; set; }
 
     public IList<Log> Logs { get; set; } = [];

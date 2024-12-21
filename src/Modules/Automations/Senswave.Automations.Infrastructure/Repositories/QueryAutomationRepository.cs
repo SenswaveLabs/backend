@@ -17,7 +17,7 @@ internal sealed class QueryAutomationRepository(
 
     public async Task<Automation?> GetAutomationByName(Guid homeId, string name, CancellationToken cancellationToken)
         => await context.Automations
-            .Where(x => x.HomesReferenceId == homeId && x.View.Name == name)
+            .Where(x => x.HomesReferenceId == homeId && x.Name == name)
             .FirstOrDefaultAsync(cancellationToken);
 
     public async Task<IList<Automation>> GetAutomationByHomeId(Guid homeId, CancellationToken cancellationToken)

@@ -5,6 +5,7 @@ namespace Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 
 public class Subscribtion : AuditableEntity
 {
+    public Guid BrokerId { get; set; }
     public Broker Broker { get; set; }
 
     [Required]

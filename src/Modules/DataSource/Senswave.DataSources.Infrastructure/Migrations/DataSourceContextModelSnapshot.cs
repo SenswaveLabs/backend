@@ -50,6 +50,9 @@ namespace Senswave.DataSources.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("OwnerId", "Name")
+                        .IsUnique();
+
                     b.ToTable("Brokers", "DataSources");
                 });
 
@@ -75,7 +78,8 @@ namespace Senswave.DataSources.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("BrokerId");
+                    b.HasIndex("BrokerId", "Topic")
+                        .IsUnique();
 
                     b.ToTable("Subscribtions", "DataSources");
                 });
@@ -162,6 +166,12 @@ namespace Senswave.DataSources.Infrastructure.Migrations
                                 .HasColumnType("boolean");
 
                             b1.HasKey("BrokerId");
+
+                            b1.HasIndex("Url", "Port", "BrokerId")
+                                .IsUnique();
+
+                            b1.HasIndex("Url", "Port", "ClientName")
+                                .IsUnique();
 
                             b1.ToTable("BrokerInfo", "DataSources");
 

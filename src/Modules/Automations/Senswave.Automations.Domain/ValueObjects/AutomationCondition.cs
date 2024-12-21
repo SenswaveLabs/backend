@@ -6,7 +6,7 @@ namespace Senswave.Automations.Domain.ValueObjects;
 public class AutomationCondition
 {
     public Guid OperationId { get; set; }
-    public ConditionType ConditionType { get; set; }
+    public AutomationConditionType ConditionType { get; set; }
     
     /*
      Examples of ConditionConfiguration for different types of conditions

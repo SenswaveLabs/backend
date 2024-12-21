@@ -2,8 +2,11 @@
 
 public enum ClientState
 {
-    NotStarted = 0,
-    Working = 1,
-    Restarting = 2,
-    Stopped = 3,
+    Invalid = -1,
+    Empty = 0,
+
+    NotStarted = 1,
+    Working = 2,
+    Restarting = 3,
+    Stopped = 4,
 }

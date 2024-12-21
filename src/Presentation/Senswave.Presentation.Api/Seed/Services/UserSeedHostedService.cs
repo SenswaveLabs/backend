@@ -181,7 +181,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
         await _automationsContext.Automations.AddAsync(automation);
         await _automationsContext.SaveChangesAsync();
         
-        _logger.LogInformation("Automation {automation} created for home {home}", automation.View.Name, automation.HomesReferenceId);
+        _logger.LogInformation("Automation {automation} created for home {home}", automation.Name, automation.HomesReferenceId);
 
         return automation;
     }
@@ -1128,14 +1128,14 @@ public class UserSeedHostedService : BackgroundService, IDisposable
             new()
             {
                 OperationId = lampStateOperation,
-                ConditionType = ConditionType.NumberCondition,
+                ConditionType = AutomationConditionType.NumberCondition,
                 ConditionConfiguration = JsonDocument.Parse("{\"minValue\":  1, \"maxValue\":  1}")
             },
             
             new()
             {
                 OperationId = brightnessOperation,
-                ConditionType = ConditionType.NumberCondition,
+                ConditionType = AutomationConditionType.NumberCondition,
                 ConditionConfiguration = JsonDocument.Parse("{\"maxValue\":  60}")
             }
         };
@@ -1158,13 +1158,11 @@ public class UserSeedHostedService : BackgroundService, IDisposable
         var automation = new Automation
         {
             HomesReferenceId = homeId,
-            View = new AutomationView
-            {
-                Name = "Make Light",
-                Description = "Automation to make light in the room",
-                Icon = "bulb-outline"
-            },
-            ConditionsConnector = ConditionConnector.And,
+         
+            Name = "Make Light",
+            Icon = "bulb-outline",
+            
+            ConditionsConnector = AutomationConditionConnector.And,
             IsEnabled = true,
             Conditions = conditions,
             Results = results
@@ -1184,21 +1182,21 @@ public class UserSeedHostedService : BackgroundService, IDisposable
             new()
             {
                 OperationId = lampStateOperation,
-                ConditionType = ConditionType.NumberCondition,
+                ConditionType = AutomationConditionType.NumberCondition,
                 ConditionConfiguration = JsonDocument.Parse("{\"minValue\":  1, \"maxValue\":  1}")
             },
             
             new()
             {
                 OperationId = movement,
-                ConditionType = ConditionType.TextCondition,
+                ConditionType = AutomationConditionType.TextCondition,
                 ConditionConfiguration = JsonDocument.Parse("{\"requiredValue\":  \"detected\"}")
             },
             
             new()
             {
                 OperationId = brightnessOperation,
-                ConditionType = ConditionType.NumberCondition,
+                ConditionType = AutomationConditionType.NumberCondition,
                 ConditionConfiguration = JsonDocument.Parse("{\"maxValue\":  10}")
             }
         };
@@ -1221,13 +1219,11 @@ public class UserSeedHostedService : BackgroundService, IDisposable
         var automation = new Automation
         {
             HomesReferenceId = homeId,
-            View = new AutomationView
-            {
-                Name = "Make Light when guest came",
-                Description = "Automation to make light in the room",
-                Icon = "cog-outline"
-            },
-            ConditionsConnector = ConditionConnector.Or,
+
+            Name = "Make Light when guest came",
+            Icon = "cog-outline",
+
+            ConditionsConnector = AutomationConditionConnector.Or,
             IsEnabled = true,
             Conditions = conditions,
             Results = results

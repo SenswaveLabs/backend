@@ -21,16 +21,18 @@ public static class DataSourcesExtensions
 
         services.AddScoped<IClientProxy, ClientProxy>();
 
-        services.AddScoped<IBrokerRepository, BrokerRepository>();
+        services.AddScoped<IBrokerCommandRepository, BrokerCommandRepository>();
         services.AddScoped<IBrokerQueryRepository, BrokerQueryRepository>();
-        services.AddScoped<ISubscribtionRepository, SubscribtionRepository>();
-        services.AddScoped<ISessionRepository, SessionRepository>();
+        services.AddScoped<ISubscribtionCommandRepository, SubscribtionCommandRepository>();
+        services.AddScoped<ISubscribtionQueryRepository, SubscribtionQueryRepository>();
+
+        services.AddScoped<ISessionCommandRepository, SessionCommandRepository>();
+        services.AddScoped<ISessionQueryRepository, SessionQueryRepository>();
 
         services.RegisterConsumer<PublishMessageToDeviceConsumer>();
         services.RegisterConsumer<CreateSubscriptionConsumer>();
         services.RegisterConsumer<BrokerAccessConsumer>();
         services.RegisterConsumer<TopicConsumer>();
-        services.RegisterConsumer<ChangeTopicConsumer>();
         services.RegisterConsumer<MessageReceivedConsumer>();
 
         services.RegisterConsumer<ClientConnectedLogHandler>();

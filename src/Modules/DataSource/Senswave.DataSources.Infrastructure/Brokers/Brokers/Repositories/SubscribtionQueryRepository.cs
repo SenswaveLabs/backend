@@ -1,0 +1,24 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
+using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
+
+namespace Senswave.DataSources.Infrastructure.Brokers.Brokers.Repositories;
+
+public class SubscribtionQueryRepository(DataSourcesContext context) : ISubscribtionQueryRepository
+{
+    public Task<bool> BrokerExists(Guid brokerId, CancellationToken cancellationToken) => context.Brokers
+        .Where(x => x.Id == brokerId)
+        .AsNoTracking()
+        .AnyAsync(cancellationToken);
+
+    public Task<Subscribtion?> GetSubscribtion(Guid brokerId, string topic, CancellationToken cancellationToken) => context.Subscribtions
+        .Where(x => x.BrokerId == brokerId)
+        .Where(x => x.Topic == topic)
+        .AsNoTracking()
+        .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<Subscribtion?> GetSubscription(Guid subscriptionId, CancellationToken cancellationToken) => context.Subscribtions
+        .Where(x => x.Id == subscriptionId)
+        .AsNoTracking()
+        .FirstOrDefaultAsync(cancellationToken);
+}

@@ -39,13 +39,27 @@ namespace Senswave.Automations.Infrastructure.Migrations
                     b.Property<Guid>("HomesReferenceId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
                     b.Property<bool>("IsEnabled")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Name", "HomesReferenceId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Home_AutomationName");
 
                     b.ToTable("Automations", "Automations");
                 });
@@ -111,42 +125,9 @@ namespace Senswave.Automations.Infrastructure.Migrations
                                 .HasForeignKey("AutomationId");
                         });
 
-                    b.OwnsOne("Senswave.Automations.Domain.ValueObjects.AutomationView", "View", b1 =>
-                        {
-                            b1.Property<Guid>("AutomationId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<string>("Description")
-                                .IsRequired()
-                                .HasMaxLength(512)
-                                .HasColumnType("character varying(512)");
-
-                            b1.Property<string>("Icon")
-                                .IsRequired()
-                                .HasMaxLength(128)
-                                .HasColumnType("character varying(128)");
-
-                            b1.Property<string>("Name")
-                                .IsRequired()
-                                .HasMaxLength(64)
-                                .HasColumnType("character varying(64)");
-
-                            b1.HasKey("AutomationId");
-
-                            b1.ToTable("Automations", "Automations");
-
-                            b1.WithOwner("Automation")
-                                .HasForeignKey("AutomationId");
-
-                            b1.Navigation("Automation");
-                        });
-
                     b.Navigation("Conditions");
 
                     b.Navigation("Results");
-
-                    b.Navigation("View")
-                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

@@ -13,8 +13,8 @@ using Senswave.Integration.DataTransfer.PublishMessageToDevice;
 namespace Senswave.DataSources.Infrastructure.Brokers.Features;
 
 public class PublishMessageToDeviceConsumer(
-    ISubscribtionRepository repository,
-    ISessionRepository sessionRepository,
+    ISubscribtionCommandRepository repository,
+    ISessionCommandRepository sessionRepository,
     IClientProxy clientProxy,
     ILogger<PublishMessageToDeviceConsumer> logger) 
     : IConsumer<PublishMessageToDeviceRequest>
@@ -46,7 +46,7 @@ public class PublishMessageToDeviceConsumer(
             }
 
             var log = CreateLog(publishResponse.IsSuccess, subscribtion.Topic);
-            await sessionRepository.CreateLogForCurrentBrokerSession(subscribtion.Broker.Id, log, context.CancellationToken);
+            await sessionRepository.CreateSessionLogForCurrentSession(subscribtion.Broker.Id, log, context.CancellationToken);
 
             await context.RespondAsync(response);
         }

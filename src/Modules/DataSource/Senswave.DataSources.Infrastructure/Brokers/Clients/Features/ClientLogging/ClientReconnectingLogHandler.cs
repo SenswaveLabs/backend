@@ -7,21 +7,23 @@ using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
 using Senswave.Integration.DataSource.BrokerConnection.Logging;
 using Senswave.Integration.DataTransfer.DataSourceState;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Clients.Features.ClientLogging;
 
 internal class ClientReconnectingLogHandler(
     IPublishMessageBus bus,
-    ISessionRepository repository,
+    ISessionCommandRepository repository,
     ILogger<ClientReconnectingLogHandler> logger)
     : IConsumer<ReconnectingLog>
 {
     public async Task Consume(ConsumeContext<ReconnectingLog> context)
     {
-        await repository.AddSessionLog(context.Message.SessionId, CreateLog(context.Message.Reason), context.CancellationToken);
+        var result =await repository.CreateSessionLog(context.Message.SessionId, CreateLog(context.Message.Reason), context.CancellationToken);
 
-        logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client reconnecting stored.", context.Message.BrokerId, context.Message.SessionId);
+        if (result)
+            logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client reconnecting stored.", context.Message.BrokerId, context.Message.SessionId);
 
         var internalEvent = new DataSourceStateEvent
         {
@@ -43,9 +45,7 @@ internal class ClientReconnectingLogHandler(
         return new()
         {
             Type = SessionEventType.Reconnecting,
-
             Data = jsonObject.ToJsonString(),
-
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
         };

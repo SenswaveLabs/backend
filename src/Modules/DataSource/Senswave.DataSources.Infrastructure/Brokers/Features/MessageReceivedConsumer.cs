@@ -7,16 +7,14 @@ using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
 using Senswave.Integration.DataSource.BrokerConnection.Events;
 using Senswave.Integration.DataTransfer.MessageReceivedFromDevice;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Features;
 
 internal class MessageReceivedConsumer(IPublishMessageBus messageBus,
-    ISubscribtionRepository repository,
-    ISessionRepository sessionRepository,
-    ILogger<MessageReceivedConsumer> logger)
-    : IConsumer<MessageReceivedEvent>
+    ISubscribtionCommandRepository repository,
+    ISessionCommandRepository sessionRepository,
+    ILogger<MessageReceivedConsumer> logger) : IConsumer<MessageReceivedEvent>
 {
     public async Task Consume(ConsumeContext<MessageReceivedEvent> context)
     {
@@ -24,19 +22,19 @@ internal class MessageReceivedConsumer(IPublishMessageBus messageBus,
 
         if (subscribtion == null)
         {
-            logger.LogError("[Broker: {brokerId}] [Topic: {topic}] Failed to match subscribtion for topic.",
+            logger.LogWarning("[Broker: {brokerId}] [Topic: {topic}] Failed to match subscribtion for topic.",
                 context.Message.BrokerId,
                 context.Message.Topic);
             return;
         }
 
-        logger.LogDebug("[Broker: {brokerId}] [Topic: {topic}] [Subscribtion: {subscribtionId}] Subscribtion found for topic.",
+        logger.LogInformation("[Broker: {brokerId}] [Topic: {topic}] [Subscribtion: {subscribtionId}] Subscribtion found for topic.",
             context.Message.BrokerId,
             context.Message.Topic,
             subscribtion.Id);
 
 
-        await sessionRepository.AddSessionLog(context.Message.SessionId, CreateLog(context.Message), context.CancellationToken);
+        await sessionRepository.CreateSessionLog(context.Message.SessionId, CreateLog(context.Message), context.CancellationToken);
 
         var message = new MessageReceivedFromDeviceEvent
         {

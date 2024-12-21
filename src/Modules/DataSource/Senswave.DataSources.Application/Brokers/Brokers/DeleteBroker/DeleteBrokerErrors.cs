@@ -2,6 +2,8 @@
 
 public static class DeleteBrokerConnectionErrors
 {
+    public static Error FailedToRemoveBroker
+        => Error.ServerError("FailedToRemoveBroker");
     public static Error BrokerNotFound
         => Error.NotFound("BrokerNotFound", "The BrokerConnection with provided Id does not appear in the database");
     public static Error ClientExists

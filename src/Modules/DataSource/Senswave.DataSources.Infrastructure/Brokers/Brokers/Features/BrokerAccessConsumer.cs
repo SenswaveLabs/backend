@@ -2,21 +2,13 @@
 using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.Integration.DataSource.BrokerAccess;
+using Senswave.Integration.Shared;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Brokers.Features;
 
-public class BrokerAccessConsumer(IBrokerRepository repository) : IConsumer<BrokerAccessRequest>
+public class BrokerAccessConsumer(IBrokerCommandRepository repository) : IConsumer<BrokerAccessRequest>
 {
-    private static BrokerAccessResponse BrokerNotFound => new()
-    {
-        StatusCode = Integration.Shared.InternalRequestStatus.Failure,
-        Error = Error.Failure("BrokerNotFound", "Failed to find broker by subscription id.")
-    };
-
-    private static BrokerAccessResponse AccessGranted => new()
-    {
-        StatusCode = Integration.Shared.InternalRequestStatus.Success
-    };
+    private static Error BrokerNotFound => Error.Failure("BrokerNotFound", "Failed to find broker by subscription id.");
 
     public async Task Consume(ConsumeContext<BrokerAccessRequest> context)
     {
@@ -25,10 +17,10 @@ public class BrokerAccessConsumer(IBrokerRepository repository) : IConsumer<Brok
 
         if (broker is null)
         {
-            await context.RespondAsync(BrokerNotFound);
+            await context.RespondAsync<BrokerAccessResponse>(BaseInternalResponse.Failure(BrokerNotFound));
             return;
         }
 
-        await context.RespondAsync(AccessGranted);
+        await context.RespondAsync<BrokerAccessResponse>(BaseInternalResponse.Success());
     }
 }

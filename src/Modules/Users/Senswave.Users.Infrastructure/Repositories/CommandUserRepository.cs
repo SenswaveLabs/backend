@@ -1,15 +1,34 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Senswave.Abstractions.Resulting;
 using Senswave.Users.Domain.Entity;
 using Senswave.Users.Domain.Repositories;
 
 namespace Senswave.Users.Infrastructure.Repositories;
 
-internal sealed class CommandUserRepository(UsersContext context) : ICommandUserRepository
+internal sealed class CommandUserRepository(UsersContext context,
+    ILogger<CommandUserRepository> logger) : ICommandUserRepository
 {
-    public Task UpdateAndSaveUser(User user, CancellationToken cancellationToken)
+    public Task<User?> GetUser(Guid userId, CancellationToken cancellation) => context.Users
+        .Where(u => u.Id == userId)
+        .FirstOrDefaultAsync(cancellation);
+
+    public async Task<Result> UpdateAndSaveUser(User user, CancellationToken cancellationToken)
     {
-        context.Attach(user);
-        context.Entry(user).State = EntityState.Modified;
-        return context.SaveChangesAsync(cancellationToken);
+        var tranasaction = await context.Database.BeginTransactionAsync(cancellationToken);
+
+        try
+        {
+            await context.SaveChangesAsync(cancellationToken);
+            await tranasaction.CommitAsync(cancellationToken);
+
+            return Result.Success();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to update user");
+            await tranasaction.RollbackAsync(cancellationToken);
+            return Result.Failure(Error.ServerError("TransactionFailed"));
+        }
     }
 }

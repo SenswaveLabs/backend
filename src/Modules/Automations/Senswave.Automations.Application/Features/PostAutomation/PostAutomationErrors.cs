@@ -5,11 +5,15 @@ namespace Senswave.Automations.Application.Features.PostAutomation;
 
 public static class PostAutomationErrors
 {
-    public static Error AccessDenied => Error.NotFound("AccessDenied", "Access to home/devices not granted");
+    public static Error FailedToCreate =>
+        Error.ServerError("FailedToCreate", "Failed to create automation");
+
+    public static Error AccessDenied => 
+        Error.NotFound("AccessDenied", "Access to home/devices not granted");
 
     public static Error NameAlreadyExists =>
         Error.Conflict("NameAlreadyExists", "Automation with given name already exists in the home");
 
-    public static Error ConditionConfigurationValidationError => Error.Validation("ConditionConfigurationValidationError",
-        "Conditions configuration has got wrong format");
+    public static Error ConditionConfigurationValidationError => 
+        Error.Validation("ConditionConfigurationValidationError", "Conditions configuration has got wrong format");
 }

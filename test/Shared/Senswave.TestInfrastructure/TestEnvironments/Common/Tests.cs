@@ -90,7 +90,7 @@ public class Tests
             Name = placeholder[..29],
             Description = "Seed Connection",
             Url = placeholder,
-            ClientName = "Seed Connection",
+            ClientName = Guid.NewGuid().ToString(),
             Port = (short)random.Next(5000, 10000),
             ProtocolVersion = "MqttV5"
         }.Serialize();

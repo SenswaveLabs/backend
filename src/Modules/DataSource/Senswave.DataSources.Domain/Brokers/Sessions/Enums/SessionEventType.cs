@@ -2,12 +2,13 @@
 
 public enum SessionEventType
 {
-    Empty = -1,
+    Invalid = -1,
+    Empty = 0,
 
-    Connected = 0,
-    Disconnected = 1,
-    Reconnecting = 2,
-    FinishedByUser = 3,
+    Connected = 1,
+    Disconnected = 2,
+    Reconnecting = 3,
+    FinishedByUser = 4,
 
     MessageReceived = 10,
     MessageIgnored = 11,

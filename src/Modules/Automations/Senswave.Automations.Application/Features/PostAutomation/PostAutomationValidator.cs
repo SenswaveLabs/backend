@@ -15,9 +15,6 @@ public class PostAutomationValidator : AbstractValidator<PostAutomationCommand>
             .MinimumLength(EntitiesConst.Names.MinLength)
             .MaximumLength(EntitiesConst.Names.MaxLength);
 
-        RuleFor(x => x.Description)
-            .MaximumLength(EntitiesConst.Descriptions.MaxLength);
-
         RuleFor(x => x.Icon)
             .MaximumLength(EntitiesConst.Icons.NameLength);
 
@@ -25,7 +22,8 @@ public class PostAutomationValidator : AbstractValidator<PostAutomationCommand>
             .NotEmpty();
 
         RuleFor(x => x.ConditionConnector)
-            .NotEqual(ConditionConnector.Null);
+            .NotEqual(AutomationConditionConnector.Invalid)
+            .NotEqual(AutomationConditionConnector.Empty);
 
         RuleFor(x => x.Conditions.Count)
             .GreaterThan(0);
@@ -39,7 +37,8 @@ public class PostAutomationValidator : AbstractValidator<PostAutomationCommand>
                 condition.RuleFor(x => x.OperationId)
                     .NotEmpty();
                 condition.RuleFor(x => x.ConditionType)
-                    .NotEqual(ConditionType.None);
+                    .NotEqual(AutomationConditionType.Empty)
+                    .NotEqual(AutomationConditionType.Invalid);
                 condition.RuleFor(x => x.ConditionConfiguration)
                     .NotEmpty();
             });

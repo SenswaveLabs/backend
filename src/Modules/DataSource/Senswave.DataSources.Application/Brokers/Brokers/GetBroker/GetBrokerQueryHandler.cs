@@ -3,13 +3,13 @@ using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 
 namespace Senswave.DataSources.Application.Brokers.Brokers.GetBroker;
 
-public class GetBrokerQueryHandler(IBrokerRepository repository) : IQueryHandler<GetBrokerQuery, Broker>
+public class GetBrokerQueryHandler(IBrokerQueryRepository repository) : IQueryHandler<GetBrokerQuery, Broker>
 {
     public async Task<Result<Broker>> Handle(GetBrokerQuery request, CancellationToken cancellationToken)
     {
-        var broker = await repository.GetBroker(request.BrokerId, request.UserId, cancellationToken);
+        var broker = await repository.GetBroker(request.UserId, request.BrokerId, cancellationToken);
 
-        if (broker == null)
+        if (broker is null)
             return Result<Broker>.Failure([GetBrokerErrors.NotFound]);
 
         return Result<Broker>.Success(broker);

@@ -13,15 +13,15 @@ namespace Senswave.DataSources.Infrastructure.Brokers.Clients.Features.ClientLog
 
 public class ClientDisconnectedLogHandler(
     IPublishMessageBus bus,
-    ISessionRepository repository,
-    ILogger<ClientDisconnectedLogHandler> logger)
-    : IConsumer<DisconnectedLog>
+    ISessionCommandRepository repository,
+    ILogger<ClientDisconnectedLogHandler> logger) : IConsumer<DisconnectedLog>
 {
     public async Task Consume(ConsumeContext<DisconnectedLog> context)
     {
-        await repository.AddSessionLog(context.Message.SessionId, CreateLog(context.Message.Reason), context.CancellationToken);
+        var result = await repository.CreateSessionLog(context.Message.SessionId, CreateLog(context.Message.Reason), context.CancellationToken);
 
-        logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client disconnection stored.", context.Message.BrokerId, context.Message.SessionId);
+        if (result.IsSuccess)
+            logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client disconnection stored.", context.Message.BrokerId, context.Message.SessionId);
 
         var internalEvent = new DataSourceStateEvent
         {

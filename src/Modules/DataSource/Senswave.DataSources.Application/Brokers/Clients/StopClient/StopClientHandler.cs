@@ -8,8 +8,8 @@ namespace Senswave.DataSources.Application.Brokers.Clients.StopClient;
 
 internal class StopClientHandler(
     IClientProxy clientProxy,
-    ISessionRepository sessionRepository,
-    IBrokerRepository brokerRepository)
+    ISessionCommandRepository sessionRepository,
+    IBrokerCommandRepository brokerRepository)
     : ICommandHandler<StopClientCommand>
 {
     public async Task<Result> Handle(StopClientCommand request, CancellationToken cancellationToken)

@@ -13,7 +13,7 @@ public class DeleteAutomationHandler(
     public async Task<Result> Handle(DeleteAutomationCommand request, CancellationToken cancellationToken)
     {
         // Only owner of the home can delete automation
-        var automation = await commandAutomationRepository.GetAutomationReference(request.AutomationId, cancellationToken);
+        var automation = await commandAutomationRepository.GetAutomation(request.AutomationId, cancellationToken);
         
         if (automation == null)
             return Result.Failure([DeleteAutomationErrors.AutomationNotFound]);

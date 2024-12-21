@@ -1,0 +1,11 @@
+﻿
+using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
+
+namespace Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
+
+public interface ISubscribtionQueryRepository
+{
+    Task<bool> BrokerExists(Guid brokerId, CancellationToken cancellationToken);
+    Task<Subscribtion?> GetSubscribtion(Guid brokerId, string topic, CancellationToken cancellationToken);
+    Task<Subscribtion?> GetSubscription(Guid subscriptionId, CancellationToken cancellationToken);
+}

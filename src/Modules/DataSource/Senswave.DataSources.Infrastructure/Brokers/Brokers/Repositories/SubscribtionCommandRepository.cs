@@ -1,0 +1,48 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Senswave.Abstractions.Resulting;
+using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
+using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
+
+namespace Senswave.DataSources.Infrastructure.Brokers.Brokers.Repositories;
+
+internal class SubscribtionCommandRepository(
+    DataSourcesContext context, 
+    ILogger<SubscribtionCommandRepository> logger) : ISubscribtionCommandRepository
+{
+    public async Task<Result> CreateSubscribtion(Guid brokerId, string topic, CancellationToken cancellationToken)
+    {
+        var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+
+        try
+        {
+            var subscribtion = new Subscribtion
+            {
+                BrokerId = brokerId,
+                Topic = topic
+            };
+
+            await context.Subscribtions.AddAsync(subscribtion, cancellationToken);
+            await context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+
+            return Result.Success();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "[Broker: {brokerId}][Topic: {topic}] Failed to create subscribtion for broker.", brokerId, topic);
+            await transaction.RollbackAsync(cancellationToken);
+            return Result.Failure(Error.ServerError("TransactionFailed"));
+        }
+    }
+
+    public Task<Subscribtion?> GetSubscriptionWithBroker(Guid subscriptionId, CancellationToken cancellationToken) => context.Subscribtions
+        .Include(s => s.Broker)
+        .FirstOrDefaultAsync(x => x.Id == subscriptionId, cancellationToken);
+
+    public Task<Subscribtion?> GetSubscriptionByTopic(Guid brokerId, string topic, CancellationToken cancellationToken) => context.Subscribtions
+        .Include(s => s.Broker)
+        .Where(s => s.Broker.Id == brokerId)
+        .Where(s => s.Topic == topic)
+        .FirstOrDefaultAsync(cancellationToken);
+}

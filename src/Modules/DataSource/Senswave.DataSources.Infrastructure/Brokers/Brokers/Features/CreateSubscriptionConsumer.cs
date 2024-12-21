@@ -1,7 +1,6 @@
 using MassTransit;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Abstractions.Resulting;
-using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.Integration.DataSource.BrokerConnection.Notifications;
 using Senswave.Integration.DataSource.CreateSubscription;
@@ -9,10 +8,16 @@ using Senswave.Integration.Shared;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Brokers.Features;
 
-public class CreateSubscriptionConsumer(IBrokerRepository brokerRepository,
-    IMessageBus messageBus)
-    : IConsumer<CreateSubscriptionRequest>
+public class CreateSubscriptionConsumer(
+    ISubscribtionCommandRepository commandRepository,
+    ISubscribtionQueryRepository queryRepository,
+    IMessageBus messageBus) : IConsumer<CreateSubscriptionRequest>
 {
+    private static CreateSubscriptionResponse FailedToCreateSubscribtion => new()
+    {
+        StatusCode = InternalRequestStatus.Failure,
+        Error = Error.ServerError("SubscribtionNotCreaded", "Failed to create subscription.")
+    };
 
     private static CreateSubscriptionResponse FailedToFindBroker => new()
     {
@@ -28,34 +33,31 @@ public class CreateSubscriptionConsumer(IBrokerRepository brokerRepository,
 
     public async Task Consume(ConsumeContext<CreateSubscriptionRequest> context)
     {
-        var broker = await brokerRepository.GetBrokerWithSubscribtions(context.Message.BrokerId, context.CancellationToken);
+        var brokerExists = await queryRepository.BrokerExists(context.Message.BrokerId, context.CancellationToken);
 
-        if (broker is null)
+        if (!brokerExists)
         {
             await context.RespondAsync(FailedToFindBroker);
             return;
         }
 
-        var brokerSubscribtion = broker.Subscribtions.FirstOrDefault(x => x.Topic == context.Message.Topic);
+        var existingSubscribtion = await queryRepository.GetSubscribtion(context.Message.BrokerId, context.Message.Topic, context.CancellationToken);
 
-        if (brokerSubscribtion is not null)
+        if (existingSubscribtion is not null)
         {
-            await context.RespondAsync(SubscribtionExists(brokerSubscribtion.Id));
+            await context.RespondAsync(SubscribtionExists(existingSubscribtion.Id));
             return;
         }
 
-        // Create Subscription to that broker
-        var subscription = new Subscribtion
-        {
-            Broker = broker,
-            Topic = context.Message.Topic,
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow
-        };
+        await commandRepository.CreateSubscribtion(context.Message.BrokerId, context.Message.Topic, context.CancellationToken);
 
-        // Save the subscription in the db (by adding it to subscription list)
-        broker.Subscribtions.Add(subscription);
-        await brokerRepository.UpdateBrokerAndSave(broker, context.CancellationToken);
+        var createdSubscribtion = await queryRepository.GetSubscribtion(context.Message.BrokerId, context.Message.Topic, context.CancellationToken);
+
+        if (createdSubscribtion is null)
+        {
+            await context.RespondAsync(FailedToCreateSubscribtion);
+            return;
+        }
 
         var message = new SubscribeNotification
         {
@@ -65,6 +67,6 @@ public class CreateSubscriptionConsumer(IBrokerRepository brokerRepository,
 
         await messageBus.Publish(message);
 
-        await context.RespondAsync(SubscribtionExists(subscription.Id));
+        await context.RespondAsync(SubscribtionExists(createdSubscribtion!.Id));
     }
 }

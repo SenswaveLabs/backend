@@ -31,16 +31,16 @@ public class AutomationInterpreter(
             var conditionEvaluation = InterpretCondition(condition, lastValueMessage.Message.LastValue);
             
             // ConditionConnector is Or => Only on true operation is enough to make whole condition true
-            if (conditionEvaluation && automation.ConditionsConnector == ConditionConnector.Or)
+            if (conditionEvaluation && automation.ConditionsConnector == AutomationConditionConnector.Or)
                 return true;
             
             // ConditionConnector is And => Only one false operation is enough to make whole condition false
-            if (!conditionEvaluation && automation.ConditionsConnector == ConditionConnector.And)
+            if (!conditionEvaluation && automation.ConditionsConnector == AutomationConditionConnector.And)
                 return false;
         }
         
         // ConditionConnector is Or and all conditionEvaluation are false
-        if (automation.ConditionsConnector == ConditionConnector.Or)
+        if (automation.ConditionsConnector == AutomationConditionConnector.Or)
             return false;
         
         // ConditionConnector is And and all conditionEvaluation are true
@@ -58,13 +58,13 @@ public class AutomationInterpreter(
         => automationCondition.ConditionType switch
         {
             // In this situation we know that one of these config maps to ConditionType
-            ConditionType.BooleanCondition =>
+            AutomationConditionType.BooleanCondition =>
                 JsonSerializer.Deserialize<BooleanCondition>(automationCondition.ConditionConfiguration),
 
-            ConditionType.NumberCondition =>
+            AutomationConditionType.NumberCondition =>
                 JsonSerializer.Deserialize<NumericCondition>(automationCondition.ConditionConfiguration),
 
-            ConditionType.TextCondition => JsonSerializer.Deserialize<TextCondition>(automationCondition.ConditionConfiguration)
+            AutomationConditionType.TextCondition => JsonSerializer.Deserialize<TextCondition>(automationCondition.ConditionConfiguration)
         };
 
 

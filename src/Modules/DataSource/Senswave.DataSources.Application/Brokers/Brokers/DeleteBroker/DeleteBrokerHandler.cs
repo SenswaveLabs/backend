@@ -8,11 +8,10 @@ using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
 namespace Senswave.DataSources.Application.Brokers.Brokers.DeleteBroker;
 
 public class DeleteBrokerConnectionHandler(
-    IBrokerRepository repository,
     IClientProxy clienProxy,
+    IBrokerCommandRepository repository,
     IRequestClient<BrokerUsageRequest> requestClient,
-    ILogger<DeleteBrokerConnectionHandler> logger)
-    : ICommandHandler<DeleteBrokerCommand>
+    ILogger<DeleteBrokerConnectionHandler> logger) : ICommandHandler<DeleteBrokerCommand>
 {
 
     public async Task<Result> Handle(DeleteBrokerCommand request, CancellationToken cancellationToken)
@@ -20,19 +19,22 @@ public class DeleteBrokerConnectionHandler(
         var broker = await repository.GetBroker(request.BrokerId, request.UserId, cancellationToken);
 
         if (broker == null)
-            return Result.Failure([DeleteBrokerConnectionErrors.BrokerNotFound]);
+            return Result.Failure(DeleteBrokerConnectionErrors.BrokerNotFound);
 
         var isUsed = await requestClient.GetResponse<BrokerUsageResponse>(new BrokerUsageRequest { BrokerId = request.BrokerId }, cancellationToken);
 
         if (isUsed.Message.UsedInHomes > 0)
-            return Result.Failure([DeleteBrokerConnectionErrors.BrokerIsUsed]);
+            return Result.Failure(DeleteBrokerConnectionErrors.BrokerIsUsed);
 
         var exists = await clienProxy.ClientExists(request.BrokerId, cancellationToken);
 
         if (exists.IsSuccess)
             return Result<Broker>.Failure([PatchBrokerErrors.ClientExists]);
 
-        await repository.RemoveBroker(broker, cancellationToken);
+        var removeResult = await repository.DeleteBroker(broker, cancellationToken);
+
+        if (removeResult.IsFailure)
+            return Result.Failure(DeleteBrokerConnectionErrors.FailedToRemoveBroker);
 
         logger.LogInformation("BrokerConnection with id = {} has been removed.", request.UserId);
 

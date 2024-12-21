@@ -4,26 +4,27 @@ using Senswave.DataSources.Domain.Brokers.Brokers.ValueObjects;
 
 namespace Senswave.DataSources.Application.Brokers.Brokers.PostBroker;
 
-public class PostBrokerConnectionHandler(IBrokerRepository repository,
-    ILogger<PostBrokerConnectionHandler> logger)
-    : ICommandHandler<PostBrokerCommand, Broker>
+public class PostBrokerConnectionHandler(
+    IBrokerQueryRepository queryRepository,
+    IBrokerCommandRepository commandRepository,
+    ILogger<PostBrokerConnectionHandler> logger) : ICommandHandler<PostBrokerCommand, Broker>
 {
     public async Task<Result<Broker>> Handle(PostBrokerCommand request, CancellationToken cancellationToken)
     {
-        var nameExists = await repository.BrokerNameUsedByUser(request.Name, request.UserId, cancellationToken);
+        var nameExists = await queryRepository.BrokerNameUsedByUser(request.Name, request.UserId, cancellationToken);
 
         if (nameExists)
-            return Result<Broker>.Failure([PostBrokerErrors.NameAlreadyUsed]);
+            return Result<Broker>.Failure(PostBrokerErrors.NameAlreadyUsed);
 
-        var brokerExists = await repository.BrokerExistsForUser(request.UserId, request.Url, request.Port, cancellationToken);
+        var brokerExists = await queryRepository.BrokerExistsForUser(request.UserId, request.Url, request.Port, cancellationToken);
 
         if (brokerExists)
-            return Result<Broker>.Failure([PostBrokerErrors.BrokerAlreadyUsed]);
+            return Result<Broker>.Failure(PostBrokerErrors.BrokerAlreadyUsed);
 
-        var clientNameUsedForBroker = await repository.IsClientNameUsedForBroker(request.ClientName, request.Url, request.Port, cancellationToken);
+        var clientNameIsUsed = await queryRepository.ClientNameIsUsedForBroker(request.ClientName, request.Url, request.Port, cancellationToken);
 
-        if (clientNameUsedForBroker)
-            return Result<Broker>.Failure([PostBrokerErrors.ClientNameInUser]);
+        if (clientNameIsUsed)
+            return Result<Broker>.Failure(PostBrokerErrors.ClientNameUsed);
 
         var broker = new Broker
         {
@@ -38,14 +39,14 @@ public class PostBrokerConnectionHandler(IBrokerRepository repository,
                 ProtocolVersion = request.ProtocolVersion,
                 UseTls = request.UseTls,
             },
-
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow
         };
 
-        await repository.AddBrokerAndSave(broker, cancellationToken);
+        var result = await commandRepository.CreateBroker(broker, cancellationToken);
 
-        logger.LogInformation("Broker sucessfully created: {BrokerConnectionId}", broker.Id);
+        if (result.IsFailure)
+            return Result<Broker>.Failure(PostBrokerErrors.CreationFailed, result.Errors);
+
+        logger.LogInformation("[Broker: {brokerId}] Broker sucessfully created.", broker.Id);
 
         return Result<Broker>.Success(broker);
     }

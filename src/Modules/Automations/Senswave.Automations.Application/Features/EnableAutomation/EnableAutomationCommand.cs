@@ -9,5 +9,5 @@ public class EnableAutomationCommand: ICommand
 
     public Guid UserId { get; set; } = Guid.Empty;
 
-    public bool? IsEnabled { get; set; } = null;
+    public bool IsEnabled { get; set; }
 }

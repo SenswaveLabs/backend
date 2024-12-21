@@ -1,31 +1,32 @@
+using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Handlers;
 using Senswave.Abstractions.Resulting;
 using Senswave.Automations.Domain.Enums;
 using Senswave.Automations.Domain.Repositories;
 using Senswave.Automations.Domain.Services;
-using Senswave.Automations.Domain.ValueObjects;
 
 namespace Senswave.Automations.Application.Features.PatchAutomation;
 
 public class PatchAutomationHandler(
     IAutomationConditionValidator conditionValidator,
     ICommandAutomationRepository commandAutomationRepository,
-    IAutomationAccessService accessService)
+    IAutomationAccessService accessService,
+    ILogger<PatchAutomationHandler> logger)
     : ICommandHandler<PatchAutomationCommand>
 {
     public async Task<Result> Handle(PatchAutomationCommand request, CancellationToken cancellationToken)
     {
-        var automation =
-            await commandAutomationRepository.GetAutomationReference(request.AutomationId, cancellationToken);
+        var automation = await commandAutomationRepository
+            .GetAutomation(request.AutomationId, cancellationToken);
 
         if (automation == null)
-            return Result.Failure([PatchAutomationErrors.AutomationNotFound]);
+            return Result.Failure(PatchAutomationErrors.AutomationNotFound);
         
-        // It is assumed that user can not change homeRef of automation
-        var homeAccess = await accessService.CanManage(automation.HomesReferenceId, request.UserId, cancellationToken);
+        var homeAccess = await accessService
+            .CanManage(automation.HomesReferenceId, request.UserId, cancellationToken);
         
         if (homeAccess.IsFailure)
-            return Result.Failure([PatchAutomationErrors.AccessDenied]);
+            return Result.Failure(PatchAutomationErrors.AccessDenied);
         
         var oldConditionOperation =  automation.Conditions.Select(x => x.OperationId).ToList();
         var conditionOperations = request.Conditions.Select(x => x.OperationId).ToList();
@@ -43,14 +44,14 @@ public class PatchAutomationHandler(
                 cancellationToken);
 
             if (deviceAccess.IsFailure)
-                return Result.Failure([PatchAutomationErrors.AccessDenied]);
+                return Result.Failure(PatchAutomationErrors.AccessDenied);
         }
 
         if (request.Conditions.Count != 0)
         {
             var isOk = await conditionValidator.Validate(request.Conditions, cancellationToken);
             if (isOk.IsFailure)
-                return Result.Failure([PatchAutomationErrors.ConditionConfigurationValidationError]);
+                return Result.Failure(PatchAutomationErrors.ConditionConfigurationValidationError);
 
             automation.Conditions = request.Conditions;
         }
@@ -59,20 +60,21 @@ public class PatchAutomationHandler(
             automation.Results = request.Results;
 
         if (request.Name != string.Empty)
-            automation.View.Name = request.Name;
-
-        if (request.Description != string.Empty)
-            automation.View.Description = request.Description;
+            automation.Name = request.Name;
 
         if (request.Icon != string.Empty)
-            automation.View.Icon = request.Icon;
+            automation.Icon = request.Icon;
 
-        if (request.ConditionConnector != ConditionConnector.Null)
+        if (request.ConditionConnector != AutomationConditionConnector.Empty)
             automation.ConditionsConnector = request.ConditionConnector;
 
-        var isAutomationSaved = await commandAutomationRepository.SaveAutomation(automation, cancellationToken);
+        var updateResult = await commandAutomationRepository.UpdateAutomation(automation, cancellationToken);
 
-        return isAutomationSaved;
+        if (updateResult.IsFailure)
+            return Result.Failure(PatchAutomationErrors.AutomationUpdateFailed);
+
+        logger.LogInformation("[Automation: {automationId}] Automation updated.", automation.Id);
+
+        return Result.Success();
     }
-    
 }

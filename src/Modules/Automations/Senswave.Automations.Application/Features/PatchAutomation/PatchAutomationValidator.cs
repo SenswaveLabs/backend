@@ -20,19 +20,20 @@ public class PatchAutomationValidator : AbstractValidator<PatchAutomationCommand
             .Length(EntitiesConst.Names.MinLength, EntitiesConst.Names.MaxLength)
             .When(x => !string.IsNullOrWhiteSpace(x.Name));
 
-        RuleFor(x => x.Description)
-            .MaximumLength(EntitiesConst.Descriptions.MaxLength);
-
         RuleFor(x => x.Icon)
             .MaximumLength(EntitiesConst.Icons.NameLength);
-        
+
+        RuleFor(x => x.ConditionConnector)
+            .NotEqual(AutomationConditionConnector.Invalid);
+
         RuleForEach(x => x.Conditions)
             .ChildRules(condition =>
             {
                 condition.RuleFor(x => x.OperationId)
                     .NotEmpty();
                 condition.RuleFor(x => x.ConditionType)
-                    .NotEqual(ConditionType.None);
+                    .NotEqual(AutomationConditionType.Empty)
+                    .NotEqual(AutomationConditionType.Invalid);
                 condition.RuleFor(x => x.ConditionConfiguration)
                     .NotEmpty();
             });

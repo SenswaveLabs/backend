@@ -5,50 +5,58 @@ using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
 
 namespace Senswave.DataSources.Application.Brokers.Brokers.PatchBroker;
 
-public class PatchBrokerHandler(IClientProxy clienProxy,
-    IBrokerRepository repository) : ICommandHandler<PatchBrokerCommand>
+public class PatchBrokerHandler(
+    IClientProxy clienProxy,
+    IBrokerQueryRepository queryRepository,
+    IBrokerCommandRepository commandRepository,
+    ILogger<PatchBrokerHandler> logger) : ICommandHandler<PatchBrokerCommand>
 {
     public async Task<Result> Handle(PatchBrokerCommand request, CancellationToken cancellationToken)
     {
-        var broker = await repository.GetBroker(request.BrokerId, request.UserId, cancellationToken);
+        var broker = await commandRepository.GetBroker(request.BrokerId, request.UserId, cancellationToken);
 
-        if (broker == null)
-            return Result.Failure([PatchBrokerErrors.NotFound]);
+        if (broker is null)
+            return Result.Failure(PatchBrokerErrors.NotFound);
+
+        var exists = await clienProxy.ClientExists(request.BrokerId, cancellationToken);
+
+        if (exists.IsSuccess)
+            return Result<Broker>.Failure(PatchBrokerErrors.ClientExists);
 
         if (request.Port > 0 || !string.IsNullOrEmpty(request.Url))
         {
             var port = request.Port > 0 ? request.Port : broker.BrokerInfo.Port;
             var url = !string.IsNullOrEmpty(request.Url) ? request.Url : broker.BrokerInfo.Url;
 
-            var brokerExists = await repository.BrokerExistsForUser(request.UserId, url, port, cancellationToken);
+            var brokerExists = await queryRepository.BrokerExistsForUser(request.UserId, url, port, cancellationToken);
 
             if (brokerExists)
-                return Result<Broker>.Failure([PatchBrokerErrors.BrokerAlreadyUsed]);
+                return Result<Broker>.Failure(PatchBrokerErrors.BrokerAlreadyUsed);
+
+            if (request.Port > 0)
+                broker.BrokerInfo.Port = request.Port;
+
+            if (!string.IsNullOrEmpty(request.Url))
+                broker.BrokerInfo.Url = request.Url;
         }
-
-        var exists = await clienProxy.ClientExists(request.BrokerId, cancellationToken);
-
-        if (exists.IsSuccess)
-            return Result<Broker>.Failure([PatchBrokerErrors.ClientExists]);
 
         if (!string.IsNullOrEmpty(request.ClientName))
         {
-            var port = request.Port > 0 ? request.Port : broker.BrokerInfo.Port;
-            var url = !string.IsNullOrEmpty(request.Url) ? request.Url : broker.BrokerInfo.Url;
-            var clientName = !string.IsNullOrEmpty(request.ClientName) ? request.ClientName : broker.BrokerInfo.ClientName;
+            var clientUsed = await queryRepository.ClientNameIsUsedForBroker(request.ClientName, broker.BrokerInfo.Url, broker.BrokerInfo.Port, cancellationToken);
 
-            var clientNameUsedForBroker = await repository.IsClientNameUsedForBroker(clientName, url, port, cancellationToken);
+            if (clientUsed)
+                return Result<Broker>.Failure(PatchBrokerErrors.ClientNameUsed);
 
-            if (clientNameUsedForBroker)
-                return Result<Broker>.Failure([PatchBrokerErrors.ClientNameInUser]);
+            if (!clientUsed)
+                broker.BrokerInfo.ClientName = request.ClientName;
         }
 
         if (!string.IsNullOrEmpty(request.Name))
         {
-            var nameUsed = await repository.BrokerNameUsedByUser(request.Name, request.UserId, cancellationToken);
+            var nameUsed = await queryRepository.BrokerNameUsedByUser(request.Name, request.UserId, cancellationToken);
 
             if (nameUsed)
-                return Result<Broker>.Failure([PatchBrokerErrors.NameAlreadyUsed]);
+                return Result<Broker>.Failure(PatchBrokerErrors.BrokerNameUsed);
 
             broker.Name = request.Name;
         }
@@ -56,24 +64,20 @@ public class PatchBrokerHandler(IClientProxy clienProxy,
         if (!string.IsNullOrEmpty(request.Description))
             broker.Description = request.Description;
 
-        if (!string.IsNullOrEmpty(request.Url))
-            broker.BrokerInfo.Url = request.Url;
-
-        if (!string.IsNullOrEmpty(request.ClientName))
-            broker.BrokerInfo.ClientName = request.ClientName;
-
         if (request.ProtocolVersion != BrokerProtocolVersion.Empty)
             broker.BrokerInfo.ProtocolVersion = request.ProtocolVersion;
-
-        if (request.Port > 0)
-            broker.BrokerInfo.Port = request.Port;
 
         if (request.UseTls is not null)
             broker.BrokerInfo.UseTls = request.UseTls.Value;
 
         broker.UpdatedAtUtc = DateTime.UtcNow;
 
-        await repository.UpdateBrokerAndSave(broker, cancellationToken);
+        var result = await commandRepository.UpdateBroker(broker, cancellationToken);
+
+        if (!result)
+            return Result.Failure(PatchBrokerErrors.UpdateFailed, result.Errors);
+
+        logger.LogInformation("[Broker: {brokerId}] Broker sucessfully updated.", broker.Id);
 
         return Result.Success();
     }

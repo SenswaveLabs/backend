@@ -2,8 +2,8 @@
 
 public enum OperationType
 {
-    Invalid = -2,
-    Empty = -1,
+    Invalid = -1,
+    Empty = 0,
     TextValue = 1,
     NumberValue = 2,
     BooleanValue = 3,

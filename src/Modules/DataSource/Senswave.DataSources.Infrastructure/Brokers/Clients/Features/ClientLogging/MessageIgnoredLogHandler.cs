@@ -9,15 +9,18 @@ using System.Text.Json.Nodes;
 namespace Senswave.DataSources.Infrastructure.Brokers.Clients.Features.ClientLogging;
 
 public class MessageIgnoredLogHandler(
-    ISessionRepository repository,
-    ILogger<MessageIgnoredLogHandler> logger)
-    : IConsumer<MessageIgnoredLog>
+    ISessionCommandRepository repository,
+    ILogger<MessageIgnoredLogHandler> logger) : IConsumer<MessageIgnoredLog>
 {
     public async Task Consume(ConsumeContext<MessageIgnoredLog> context)
     {
-        await repository.AddSessionLog(context.Message.SessionId, CreateLog(context.Message.Topic), context.CancellationToken);
+        var result = await repository.CreateSessionLog(context.Message.SessionId, CreateLog(context.Message.Topic), context.CancellationToken);
 
-        logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] Stored information about ignoring receive message.", context.Message.BrokerId, context.Message.SessionId);
+        if (result)
+            logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Stored information about ignoring receive message.", 
+                context.Message.BrokerId, 
+                context.Message.SessionId);
+
     }
 
     #region Privates

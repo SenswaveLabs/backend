@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using Senswave.Automations.Domain.Entities;
 using Senswave.Infrastructure.Extensions;
 using Senswave.Infrastructure.Persistence;
+using Senswave.Shared.Consts;
 
 namespace Senswave.Automations.Infrastructure;
 
@@ -26,6 +27,8 @@ public class AutomationsContext(IOptions<PostgreSqlOptions> options) : DbContext
 
         modelBuilder
             .Entity<Automation>()
-            .OwnsOne(x => x.View);
+            .HasIndex(v => new { v.Name, v.HomesReferenceId })
+            .IsUnique()
+            .HasDatabaseName("UX_Home_AutomationName");
     }
 }

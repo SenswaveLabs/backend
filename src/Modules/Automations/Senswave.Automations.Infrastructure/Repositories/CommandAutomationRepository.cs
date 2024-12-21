@@ -8,17 +8,15 @@ namespace Senswave.Automations.Infrastructure.Repositories;
 
 internal sealed class CommandAutomationRepository(
     AutomationsContext context,
-    ILogger<CommandAutomationRepository> logger)  
-    : ICommandAutomationRepository
+    ILogger<CommandAutomationRepository> logger) : ICommandAutomationRepository
 {
-    public async Task<Automation?> GetAutomationReference(Guid automationId, CancellationToken cancellationToken)
-        => await context.Automations
-            .Where(x => x.Id == automationId)
-            .Include(x => x.Conditions)
-            .Include(x => x.Results)
-            .FirstOrDefaultAsync(cancellationToken);
+    public async Task<Automation?> GetAutomation(Guid automationId, CancellationToken cancellationToken) => await context.Automations
+        .Where(x => x.Id == automationId)
+        .Include(x => x.Conditions)
+        .Include(x => x.Results)
+        .FirstOrDefaultAsync(cancellationToken);
 
-    public async Task<Result> SaveAutomation(Automation automation, CancellationToken cancellationToken)
+    public async Task<Result> UpdateAutomation(Automation automation, CancellationToken cancellationToken)
     {
         var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
         try
@@ -31,7 +29,25 @@ internal sealed class CommandAutomationRepository(
         catch (Exception ex)
         {
             await transaction.RollbackAsync(cancellationToken);
-            logger.LogError(ex, "[Automation: {automation}] Failed to commit changes.", automation.Id);
+            logger.LogError(ex, "[Automation: {automationId}] Failed to update automation.", automation.Id);
+            return Result.Failure(Error.ServerError("TransactionError"));
+        }
+    }
+
+    public async Task<Result> CreateAutomation(Automation automation, CancellationToken cancellationToken)
+    {
+        var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            await context.Automations.AddAsync(automation);
+            await context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return Result.Success();
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            logger.LogError(ex, "[Automation: {automationId}] Failed to create automation.", automation.Id);
             return Result.Failure(Error.ServerError("TransactionError"));
         }
     }
@@ -49,7 +65,7 @@ internal sealed class CommandAutomationRepository(
         catch (Exception ex)
         {
             await transaction.RollbackAsync(cancellationToken);
-            logger.LogError(ex, "[Automation: {automation}] Failed to commit changes.", automation.Id);
+            logger.LogError(ex, "[Automation: {automationId}] Failed to delete automation.", automation.Id);
             return Result.Failure(Error.ServerError("TransactionError"));
         }
     }

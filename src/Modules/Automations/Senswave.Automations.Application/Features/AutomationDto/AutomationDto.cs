@@ -19,14 +19,12 @@ public class AutomationDto
 
     public IList<ResultDto> Results { get; set; } = [];
     
-    public static AutomationDto ToDto(Automation automation, IDictionary<Guid, string> operationIdToOperationName)
-        => new AutomationDto
+    public static AutomationDto ToDto(Automation automation, IDictionary<Guid, string> operationIdToOperationName) => new()
         {
             Id = automation.Id,
             HomeId = automation.HomesReferenceId,
-            Name = automation.View.Name,
-            Description = automation.View.Description,
-            Icon = automation.View.Icon,
+            Name = automation.Name,
+            Icon = automation.Icon,
 
             ConditionConnector = automation.ConditionsConnector.ToString(),
             IsEnabled = automation.IsEnabled,

@@ -4,9 +4,8 @@ using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
 namespace Senswave.DataSources.Application.Brokers.Sessions.GetSession;
 
 public class GetSessionHandler(
-    ISessionRepository repository,
-    ILogger<GetSessionHandler> logger) 
-    : IQueryHandler<GetSessionQuery, Session>
+    ISessionQueryRepository repository,
+    ILogger<GetSessionHandler> logger) : IQueryHandler<GetSessionQuery, Session>
 {
     public async Task<Result<Session>> Handle(GetSessionQuery request, CancellationToken cancellationToken)
     {

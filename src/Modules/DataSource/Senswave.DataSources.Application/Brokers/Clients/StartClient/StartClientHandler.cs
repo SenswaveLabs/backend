@@ -10,30 +10,29 @@ namespace Senswave.DataSources.Application.Brokers.Clients.StartClient;
 
 internal sealed class StartClientHandler(
     IClientProxy clientProxy,
-    IBrokerRepository brokerRepository,
-    ISessionRepository sessionRepository)
-    : ICommandHandler<StartClientCommand>
+    ISessionQueryRepository queryRepository,
+    ISessionCommandRepository sessionRepository) : ICommandHandler<StartClientCommand>
 {
     public async Task<Result> Handle(StartClientCommand request, CancellationToken cancellationToken)
     {
-        var broker = await brokerRepository.GetBrokerWithSubscribtions(request.BrokerId, request.UserId, cancellationToken);
+        var broker = await queryRepository.GetBroker(request.UserId, request.BrokerId, cancellationToken);
 
         if (broker is null)
-            return Result.Failure([StartClientErrors.BrokerNotFound]);
+            return Result.Failure(StartClientErrors.BrokerNotFound);
 
         var clientExists = await clientProxy.ClientExists(request.BrokerId, cancellationToken);
 
         if (clientExists.IsSuccess)
-            return Result.Failure([StartClientErrors.ClientIsRunning]);
+            return Result.Failure(StartClientErrors.ClientIsRunning);
 
-        foreach (var session in broker.Sessions)
-        {
-            session.Finished = true;
-        }
+        var endOldSessions = await sessionRepository.FinishSessions(request.BrokerId, cancellationToken);
+
+        if (!endOldSessions)
+            return Result.Failure(StartClientErrors.FailedToEndOldSessions);
 
         var newSession = new Session
         {
-            Broker = broker,
+            BrokerId = request.BrokerId,
 
             Finished = false,
             Logs = [],
@@ -42,19 +41,19 @@ internal sealed class StartClientHandler(
             UpdatedAtUtc = DateTime.UtcNow
         };
 
-        var rowsChanged = await sessionRepository.CreateSessionAndSave(newSession, cancellationToken);
+        var createSessionResult = await sessionRepository.CreateSession(newSession, cancellationToken);
 
-        if (rowsChanged == 0)
-            return Result.Failure([StartClientErrors.FailedToStartSession]);
+        if (!createSessionResult)
+            return Result.Failure(StartClientErrors.FailedToStartSession);
 
         var result = await clientProxy.Start(broker, newSession.Id, request.Username, request.Password, cancellationToken);
 
         if (result.IsSuccess)
             return Result.Success();
 
-        await sessionRepository.SessionFailedToStart(newSession, cancellationToken);
+        await sessionRepository.FinishSession(newSession, cancellationToken);
 
-        return Result.Failure([StartClientErrors.FailedToStartSession]);
+        return Result.Failure(StartClientErrors.FailedToStartSession);
     }
 
     #region Messages

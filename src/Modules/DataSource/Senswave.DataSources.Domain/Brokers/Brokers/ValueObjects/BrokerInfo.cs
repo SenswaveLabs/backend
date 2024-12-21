@@ -6,6 +6,8 @@ namespace Senswave.DataSources.Domain.Brokers.Brokers.ValueObjects;
 
 public class BrokerInfo : ValueObject
 {
+    public Guid BrokerId { get; set; }
+
     [Required]
     [MaxLength(1024)]
     public string Url { get; set; } = string.Empty;

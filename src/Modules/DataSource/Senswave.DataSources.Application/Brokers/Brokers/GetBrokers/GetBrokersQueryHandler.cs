@@ -3,7 +3,7 @@ using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 
 namespace Senswave.DataSources.Application.Brokers.Brokers.GetBrokers;
 
-public class GetBrokersHandler(IBrokerRepository repository) : IQueryHandler<GetBrokersQuery, IEnumerable<Broker>>
+public class GetBrokersHandler(IBrokerQueryRepository repository) : IQueryHandler<GetBrokersQuery, IEnumerable<Broker>>
 {
     public async Task<Result<IEnumerable<Broker>>> Handle(GetBrokersQuery request, CancellationToken cancellationToken)
     {
