@@ -224,10 +224,15 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         => await Tests.AssingSwitchTile(Factory.CreateClient(), deviceId, operationId);
 
     protected async Task<Guid> PostBooleanOperation(Guid deviceId, 
-        string topic="home/example-topic",
+        string topic="",
         string operationType="BooleanValue",
         string operationConfig="{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"treatAsString\": true}")
-        => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId, topic, operationType, operationConfig);
+    {
+        if (string.IsNullOrEmpty(topic))
+            topic = Guid.NewGuid().ToString();
+
+        return await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId, topic, operationType, operationConfig);
+    }
 
     protected async Task<Guid> PostDashboard(Guid deviceId)
         => await Tests.PostDashboard(Factory.CreateClient(), deviceId);

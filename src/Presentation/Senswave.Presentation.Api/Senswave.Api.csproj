@@ -58,8 +58,4 @@
     <ProjectReference Include="..\..\Shared\Senswave.Shared\Senswave.Shared.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Logs\" />
-  </ItemGroup>
-
 </Project>

@@ -17,81 +17,123 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
     public DbSet<Widget> Widgets { get; set; }
     public DbSet<Operation> Operations { get; set; }
 
+    public DbSet<DataSourceDataReference> DataReferences { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema("Devices");
 
-        modelBuilder.Entity<Device>()
-            .ToTable("Devices")
-            .HasOne(d => d.Tile)
-            .WithOne(t => t.Device)
-            .HasForeignKey<DeviceTile>(t => t.DeviceId)
-            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<Device>(entity =>
+        {
+            entity.ToTable("Devices");
 
-        modelBuilder.Entity<Device>()
-            .HasMany(d => d.Operations)
-            .WithOne(o => o.Device)
-            .HasForeignKey(o => o.DeviceId)
-            .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(d => d.Tile)
+                .WithOne(t => t.Device)
+                .HasForeignKey<DeviceTile>(t => t.DeviceId)
+                .OnDelete(DeleteBehavior.Cascade);
 
-        modelBuilder.Entity<DeviceTile>()
-            .ToTable("DeviceTiles")
-            .HasOne(t => t.Operation)
-            .WithMany()
-            .HasForeignKey(t => t.OperationId)
-            .IsRequired(false)
-            .OnDelete(DeleteBehavior.Cascade);
+            entity.HasMany(d => d.Operations)
+                .WithOne(o => o.Device)
+                .HasForeignKey(o => o.DeviceId)
+                .OnDelete(DeleteBehavior.Cascade);
 
-        modelBuilder.Entity<Device>()
-            .HasMany(d => d.Dashboards)
-            .WithOne(o => o.Device)
-            .HasForeignKey(o => o.DeviceId)
-            .OnDelete(DeleteBehavior.Cascade);
+            entity.HasMany(d => d.Dashboards)
+                .WithOne(o => o.Device)
+                .HasForeignKey(o => o.DeviceId)
+                .OnDelete(DeleteBehavior.Cascade);
 
-        modelBuilder.Entity<Dashboard>()
-            .HasMany(d => d.Widgets)
-            .WithOne(o => o.Dashboard)
-            .HasForeignKey(o => o.DashboardId)
-            .OnDelete(DeleteBehavior.Cascade);
+            entity.HasMany(d => d.DeviceSharings)
+                .WithOne(x => x.Device)
+                .HasForeignKey(ds => ds.DeviceId)
+                .OnDelete(DeleteBehavior.Cascade);
 
-        modelBuilder.Entity<Dashboard>()
-            .ToTable("Dashboards");
+            entity.HasMany(d => d.DataReferences)
+                .WithOne(x => x.Device)
+                .HasForeignKey(ds => ds.DeviceId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
 
-        modelBuilder.Entity<Dashboard>()
-            .OwnsOne(x => x.Layout)
-            .ToTable("DashboardLayout");
+        modelBuilder.Entity<DeviceTile>(entity =>
+        {
+            entity.ToTable("DeviceTiles");
 
-        modelBuilder.Entity<Dashboard>()
-            .OwnsOne(x => x.Bar)
-            .ToTable("DashboardBarLayout");
+            entity.HasOne(t => t.Operation)
+                .WithMany()
+                .HasForeignKey(t => t.OperationId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
 
-        modelBuilder.Entity<Widget>()
-            .ToTable("Widgets");
+        modelBuilder.Entity<Dashboard>(entity =>
+        {
+            entity.ToTable("Dashboards");
 
-        modelBuilder.Entity<Widget>()
-            .OwnsOne(x => x.Layout)
-            .ToTable("WidgetLayout");
+            entity.HasMany(d => d.Widgets)
+                .WithOne(o => o.Dashboard)
+                .HasForeignKey(o => o.DashboardId)
+                .OnDelete(DeleteBehavior.NoAction);
 
-        modelBuilder.Entity<Widget>()
-            .OwnsOne(x => x.Position)
-            .ToTable("WidgetPosition");
+            entity.OwnsOne(d => d.Layout)
+                .ToTable("DashboardLayout");
 
-        modelBuilder.Entity<Operation>()
-            .ToTable("Operations");
+            entity.OwnsOne(d => d.Bar)
+                .ToTable("DashboardBarLayout");
+        });
 
-        modelBuilder.Entity<Operation>()
-            .Property(x => x.OperationConfiguration)
-            .HasColumnType("jsonb");
+        modelBuilder.Entity<Widget>(entity =>
+        {
+            entity.ToTable("Widgets");
 
-        modelBuilder.Entity<Operation>()
-            .OwnsMany(x => x.OperationValues)
-            .ToTable("OperationValues");
+            entity.OwnsOne(w => w.Layout)
+                .ToTable("WidgetLayout");
 
-        modelBuilder.Entity<DeviceSharing>()
-            .ToTable("DeviceSharing")
-            .HasIndex(ds => new { ds.UserId, ds.DeviceId })
-            .IsUnique();
+            entity.OwnsOne(w => w.Position)
+                .ToTable("WidgetPosition");
+        });
+
+        modelBuilder.Entity<Operation>(entity =>
+        {
+            entity.ToTable("Operations");
+
+            entity.Property(o => o.OperationConfiguration)
+                .HasColumnType("jsonb");
+
+            entity.HasOne(o => o.DataReference)
+                .WithMany(x => x.Operations)
+                .HasForeignKey(o => o.DataReferenceId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.OwnsMany(o => o.OperationValues)
+                .ToTable("OperationValues");
+        });
+
+        modelBuilder.Entity<DataSourceDataReference>(entity =>
+        {
+            entity.ToTable("DataReferences");
+
+            entity.HasOne(d => d.Device)
+                .WithMany(x => x.DataReferences)
+                .HasForeignKey(d => d.DeviceId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasMany(d => d.Operations)
+                .WithOne(x => x.DataReference)
+                .HasForeignKey(d => d.DataReferenceId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasIndex(d => d.DataSourceDataReferenceId)
+                .IsUnique();
+        });
+
+        modelBuilder.Entity<DeviceSharing>(entity =>
+        {
+            entity.ToTable("DeviceSharing");
+
+            entity.HasIndex(ds => new { ds.UserId, ds.DeviceId })
+                .IsUnique();
+        });
 
         base.OnModelCreating(modelBuilder);
     }
+
 }

@@ -11,6 +11,7 @@ internal class OperationRepository(DevicesContext context) : IOperationQueryRepo
         .Where(o => o.Id == operationId)
         .Include(x => x.Device)
         .Include(x => x.OperationValues)
+        .Include(x => x.DataReference)
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 

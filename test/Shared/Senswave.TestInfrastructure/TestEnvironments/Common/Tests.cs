@@ -258,7 +258,7 @@ public class Tests
             Name = Guid.NewGuid().ToString().Substring(1, 20),
             OperationType = operationType,
             OperationConfiguration = operationConfig,
-            Topic = "home/example-topic"
+            Topic = Guid.NewGuid().ToString()
         }.Serialize();
 
         // Act

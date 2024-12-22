@@ -10,13 +10,15 @@ public interface IOperationCommandRepository
 
     Task<Operation?> GetOperation(Guid operationId, CancellationToken cancellationToken);
 
-    Task<bool> UpdateOperations(List<Operation> operations, CancellationToken cancellationToken);
+    Task<bool> UpdateOperationsWithValue(List<Operation> operations, CancellationToken cancellationToken);
 
     Task<bool> UpdateOperationWithValue(Operation operation, string value, CancellationToken cancellationToken);
 
-    Task<Result> CreateOperation(Operation operation, CancellationToken cancellationToken);
+    Task<Result> CreateOperation(Guid deviceId, Guid dataSourceDataReferenceId, Operation operation, CancellationToken cancellationToken);
 
     Task<Result> DeleteOperation(Guid operationId, CancellationToken cancellationToken);
 
     Task<Device?> GetDevice(Guid deviceId, CancellationToken cancellationToken);
+
+    Task<DataSourceDataReference?> GetDataSourceDataReference(Guid subscriptionId, CancellationToken cancellationToken);
 }

@@ -24,7 +24,7 @@ public class GetOperationHandler(
 
         var topicRequest = new SubscribtionTopicRequest
         {
-            SubscriptionId = operation.DataSourceReferenceId
+            SubscriptionId = operation.DataReference.DataSourceDataReferenceId
         };
 
         var topicResponse = await topicRequestClient.GetResponse<SubscribtionTopicResponse>(topicRequest, cancellationToken);

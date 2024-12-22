@@ -108,6 +108,65 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
 
+    [Fact]
+    public async Task TwoDevicesCannotShareTopic()
+    {
+        // Arrange
+        var client = CreateClient();
+
+        var brokerId = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(brokerId, homeId);
+        var deviceId = await PostDevice(homeId);
+        var request = CreateRequest(deviceId);
+
+        var duplicateDevice = await PostDevice(homeId);
+        var duplicateRequest = CreateRequest(duplicateDevice);
+        duplicateRequest.Topic = request.Topic;
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(_baseOperationsPath, request.Serialize());
+        var duplicateResponse = await client.PostAsync(_baseOperationsPath, duplicateRequest.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, duplicateResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task TwoDevicesCannotShareTopicExecutedConcurrently()
+    {
+        // Arrange
+        var client = CreateClient();
+
+        var brokerId = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(brokerId, homeId);
+        var deviceId = await PostDevice(homeId);
+        var request = CreateRequest(deviceId);
+
+        var duplicateDevice = await PostDevice(homeId);
+        var duplicateRequest = CreateRequest(duplicateDevice);
+        duplicateRequest.Topic = request.Topic;
+
+        // Act
+        await AuthorizeClientAsUser(client);
+
+        var responseTask = client
+            .PostAsync(_baseOperationsPath, request.Serialize());
+
+        var duplicateResponseTask = client
+            .PostAsync(_baseOperationsPath, duplicateRequest.Serialize());
+
+        var responses = await Task.WhenAll(responseTask, duplicateResponseTask);
+
+        // Assert
+        Assert.Contains(responses, r => r.StatusCode == HttpStatusCode.Created);
+        Assert.Contains(responses, r => r.StatusCode == HttpStatusCode.Conflict || r.StatusCode == HttpStatusCode.InternalServerError);
+    }
+
+
     [Theory]
     [MemberData(nameof(ManageDevicePrivileges))]
     public async Task UserWithProperPrivilegeCanPostOperation(string privilege)
@@ -162,6 +221,6 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         Name = Guid.NewGuid().ToString().Substring(1, 20),
         OperationType = "BooleanValue",
         OperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"treatAsString\": true}",
-        Topic = "home/example-topic"
+        Topic = Guid.NewGuid().ToString()
     };
 }

@@ -11,7 +11,9 @@ public class Operation : AuditableEntity
     public Guid DeviceId { get; set; }
     public Device Device { get; set; }
 
-    public Guid DataSourceReferenceId { get; set; }
+    public Guid DataReferenceId { get; set; }
+    [Required]
+    public DataSourceDataReference DataReference { get; set; }
 
     [Required]
     [MinLength(EntitiesConst.Names.MinLength)]

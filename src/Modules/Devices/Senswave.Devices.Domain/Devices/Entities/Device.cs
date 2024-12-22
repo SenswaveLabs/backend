@@ -24,6 +24,10 @@ public class Device : AuditableEntity
     public DeviceTile Tile { get; set; } = new();
 
     public IList<DeviceSharing> DeviceSharings { get; set; } = [];
+
     public IList<Dashboard> Dashboards { get; set; } = [];
+
     public IList<Operation> Operations { get; set; } = [];
+
+    public IList<DataSourceDataReference> DataReferences { get; set; } = [];
 }

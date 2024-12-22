@@ -10,6 +10,14 @@ namespace Senswave.TestInfrastructure.Extensions;
 
 public static class TestEnvironmentExtensions
 {
+    public static void ReplaceDatabaseName(this IServiceCollection services)
+    {
+        services.Configure<PostgreSqlOptions>(options =>
+        {
+            options.Database = $"{DateTime.UtcNow:dd-MM-yyyy-HH-mm-ss}";
+        });
+    }
+
     public static void ReplaceRabbitMqBus(this IServiceCollection services, IMessageBus messageBus)
     {
         services.AddMassTransitTestHarness(bus =>

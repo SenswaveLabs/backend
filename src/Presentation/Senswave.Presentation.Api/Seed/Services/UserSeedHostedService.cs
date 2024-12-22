@@ -90,7 +90,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
         if (existingUser is not null)
         {
             _logger.LogInformation("User {user} already seeded.", existingUser.Email);
-            await StartBroker(existingUser.Id);
+            await StartBroker(existingUser.Id, seedUser);
             return;
         }
 
@@ -117,7 +117,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
         await CreateTurnOnLamp(picoLamp["state"], picoController["brightness"], picoLamp["mode"], home.Id);
         await CreateTurnOnLampOnMovement(picoLamp["state"], moveDetector["movement"], picoLamp["mode"],
             picoController["brightness"], home.Id);
-        await StartBroker(user.Id);
+        await StartBroker(user.Id, seedUser);
     }
 
     protected async Task WaitForBus()
@@ -134,13 +134,13 @@ public class UserSeedHostedService : BackgroundService, IDisposable
     }
 
     #region Base Entities
-    protected async Task StartBroker(Guid userId)
+    protected async Task StartBroker(Guid userId, SeedUserConfiguration seedUserConfiguration)
     {
-        _logger.LogInformation("Starting connection for user {user}.", seedUser.Email);
+        _logger.LogInformation("Starting connection for user {user}.", seedUserConfiguration.Email);
 
         var broker = await _dataSourceContext.Brokers
             .Include(x => x.Subscribtions)
-            .FirstAsync(x => x.OwnerId == userId && x.BrokerInfo.Url == seedUser.Broker.Url);
+            .FirstAsync(x => x.OwnerId == userId && x.BrokerInfo.Url == seedUserConfiguration.Broker.Url);
 
         var newSession = new Session
         {
@@ -167,13 +167,13 @@ public class UserSeedHostedService : BackgroundService, IDisposable
 
             Subscribtions = broker.Subscribtions.Select(x => x.Topic).ToList(),
 
-            Username = seedUser.Broker.Username,
-            Password = seedUser.Broker.Password
+            Username = seedUserConfiguration.Broker.Username,
+            Password = seedUserConfiguration.Broker.Password
         };
 
         var status = await _clientService.StartClient(model, CancellationToken.None);
 
-        _logger.LogInformation("Connection started for user {user}.", seedUser.Email);
+        _logger.LogInformation("Connection started for user {user}.", seedUserConfiguration.Email);
     }
 
     protected async Task<Automation> CreateAutomation(Automation automation)
@@ -347,14 +347,17 @@ public class UserSeedHostedService : BackgroundService, IDisposable
 
         return subscribtion;
     }
+
     protected async Task<Operation> CreateOperationWithSubscribtion(string name, Device device, Broker broker, string topic, string configuration, OperationType operationType)
     {
         var subscribtion = await CreateSubscribtion(broker, topic);
 
+        var dataReference = await GetOrCreateDataReference(device.Id, subscribtion.Id);
+
         var operation = new Operation
         {
             Name = name,
-            DataSourceReferenceId = subscribtion.Id,
+            DataReference = dataReference,
             Device = device,
             OperationType = operationType,
             OperationConfiguration = configuration,
@@ -369,6 +372,26 @@ public class UserSeedHostedService : BackgroundService, IDisposable
         _logger.LogInformation("Operation: {operation} created for user {user}.", operation.Name, seedUser.Email);
 
         return operation;
+    }
+
+    private async Task<DataSourceDataReference> GetOrCreateDataReference(Guid deviceId, Guid subscribtionId)
+    {
+        var dataReference = await _deviceContext.DataReferences
+            .FirstOrDefaultAsync(x => x.DeviceId == deviceId && x.DataSourceDataReferenceId == subscribtionId);
+
+        if (dataReference is not null)
+            return dataReference;
+
+        dataReference = new DataSourceDataReference
+        {
+            DataSourceDataReferenceId = subscribtionId,
+            DeviceId = deviceId,
+        };
+
+        await _deviceContext.DataReferences.AddAsync(dataReference);
+        await _deviceContext.SaveChangesAsync();
+        return await _deviceContext.DataReferences
+            .FirstAsync(x => x.DeviceId == deviceId && x.DataSourceDataReferenceId == subscribtionId);
     }
 
     #endregion

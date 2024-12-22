@@ -48,30 +48,27 @@ public class TriggerAutomationFromAutomationTest(MqttTestEnvironment factory) : 
     
         var results1 = new List<PostResultItemRequest>(){ CreateResult(guids["result"], "true") };
         
-        var secondResultTopic = "result/second";
-        var resultsOperation2 = await PostBooleanOperation(guids["device"], secondResultTopic);
+        var resultsOperation2 = await PostBooleanOperation(guids["device"]);
         
         var conditions2 = new List<PostConditionItemRequest>() { CreateCondition(guids["result"])};
     
         var results2 = new List<PostResultItemRequest>() { CreateResult(resultsOperation2, "true") }; 
         
-        var automation1 = await PostAutomation(guids["home"], conditions1, results1, "Automation-Test-Automation1");
-        var automation2 = await PostAutomation(guids["home"], conditions2, results2, "Automation-Test-Automation2");
+        await PostAutomation(guids["home"], conditions1, results1, "Automation-Test-Automation1");
+        await PostAutomation(guids["home"], conditions2, results2, "Automation-Test-Automation2");
         
         // Act
         await AuthorizeClientAsUser(client);
-        // Send Action Value to trigger first Automation
         var conditionResponse = await client.PostAsync($"{_baseWidgetsPath}/{guids["widget"]}/action", conditionAction);
         
-        // Take time for automation service
-        Thread.Sleep(2000);
+        await Task.Delay(2000);
         var resultOperationConfirm1 = await client.GetAsync($"{_baseOperationsPath}/{guids["result"]}");
-        var operationValueDto1 =
-            JsonSerializer.Deserialize<GetOperationResponse>(await resultOperationConfirm1.Content.ReadAsStringAsync());
+        var operationValueDto1 = JsonSerializer
+            .Deserialize<GetOperationResponse>(await resultOperationConfirm1.Content.ReadAsStringAsync());
         
-        var resultOperationConfirm2 = await client.GetAsync($"{_baseOperationsPath}/{results2}");
-        var operationValueDto2 =
-            JsonSerializer.Deserialize<GetOperationResponse>(await resultOperationConfirm1.Content.ReadAsStringAsync());
+        var resultOperationConfirm2 = await client.GetAsync($"{_baseOperationsPath}/{resultsOperation2}");
+        var operationValueDto2 = JsonSerializer
+            .Deserialize<GetOperationResponse>(await resultOperationConfirm2.Content.ReadAsStringAsync())!;
         
         // Assert
         Assert.True(connection.IsSuccess);

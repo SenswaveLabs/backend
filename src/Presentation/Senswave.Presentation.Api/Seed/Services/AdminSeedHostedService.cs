@@ -29,7 +29,7 @@ public class AdminSeedHostedService(
         if (existingUser is not null)
         {
             _logger.LogInformation("User {user} already seeded.", existingUser.Email);
-            await StartBroker(existingUser.Id);
+            await StartBroker(existingUser.Id, seedUser);
             return;
         }
 
@@ -38,6 +38,6 @@ public class AdminSeedHostedService(
         var user = await CreateUser(seedUser);
         await CreateBroker(user.Id);
 
-        await StartBroker(user.Id);
+        await StartBroker(user.Id, seedUser);
     }
 }

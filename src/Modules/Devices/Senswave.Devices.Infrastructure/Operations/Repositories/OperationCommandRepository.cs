@@ -12,16 +12,7 @@ internal class OperationCommandRepository(
     DevicesContext context, 
     ILogger<OperationCommandRepository> logger) : IOperationCommandRepository
 {
-    public Task<List<Operation>> GetOperationsByReference(Guid dataSourceReferenceId, CancellationToken cancellationToken) => context.Operations
-        .Where(o => o.DataSourceReferenceId == dataSourceReferenceId)
-        .Include(o => o.Device)
-        .Include(o => o.OperationValues)
-        .ToListAsync(cancellationToken);
-
-    public Task<Operation?> GetOperation(Guid operationId, CancellationToken cancellationToken) => context.Operations
-        .FirstOrDefaultAsync(x => x.Id == operationId, cancellationToken);
-
-    public async Task<bool> UpdateOperations(List<Operation> operations, CancellationToken cancellationToken)
+    public async Task<bool> UpdateOperationsWithValue(List<Operation> operations, CancellationToken cancellationToken)
     {
         using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
         try
@@ -66,12 +57,36 @@ internal class OperationCommandRepository(
         }
     }
 
-    public async Task<Result> CreateOperation(Operation operation, CancellationToken cancellationToken)
+    public async Task<Result> CreateOperation(Guid deviceId, Guid dataSourceDataReferenceId, Operation operation, CancellationToken cancellationToken)
     {
         var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
         try
         {
-            await context.Operations.AddAsync(operation);
+            var dataReference = await context.DataReferences
+                .Where(x => x.DataSourceDataReferenceId == dataSourceDataReferenceId)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (dataReference is null)
+            {
+                dataReference = new DataSourceDataReference
+                {
+                    DeviceId = deviceId,
+                    DataSourceDataReferenceId = dataSourceDataReferenceId,
+                };
+
+                await context.DataReferences.AddAsync(dataReference, cancellationToken);
+            }
+            else
+            {
+                if (dataReference.DeviceId != deviceId)
+                {
+                    await transaction.RollbackAsync(cancellationToken);
+                    return Result.Failure(Error.Conflict("TopicAlreadyInUse"));
+                }
+            }
+
+            operation.DataReference = dataReference;
+            await context.Operations.AddAsync(operation, cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             return Result.Success();
@@ -108,7 +123,21 @@ internal class OperationCommandRepository(
         }
     }
 
-    public async Task<Device?> GetDevice(Guid deviceId, CancellationToken cancellationToken) => await context.Devices
+    public Task<Device?> GetDevice(Guid deviceId, CancellationToken cancellationToken) => context.Devices
         .Where(x => x.Id == deviceId)
         .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<DataSourceDataReference?> GetDataSourceDataReference(Guid subscriptionId, CancellationToken cancellationToken) => context.DataReferences
+        .Where(x => x.DataSourceDataReferenceId == subscriptionId)
+        .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<List<Operation>> GetOperationsByReference(Guid dataSourceReferenceId, CancellationToken cancellationToken) => context.Operations
+        .Where(o => o.DataReference.DataSourceDataReferenceId == dataSourceReferenceId)
+        .Include(o => o.Device)
+        .Include(o => o.OperationValues)
+        .ToListAsync(cancellationToken);
+
+    public Task<Operation?> GetOperation(Guid operationId, CancellationToken cancellationToken) => context.Operations
+        .Include(x => x.DataReference)
+        .FirstOrDefaultAsync(x => x.Id == operationId, cancellationToken);
 }

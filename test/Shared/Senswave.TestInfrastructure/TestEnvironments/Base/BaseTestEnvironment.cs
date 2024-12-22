@@ -26,6 +26,7 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
     {
         builder.ConfigureTestServices(services =>
         {
+            //services.ReplaceDatabaseName();
             services.ReplaceRabbitMqBus(MessageBus);
             services.ReplacePostgreSql(Database);
         });

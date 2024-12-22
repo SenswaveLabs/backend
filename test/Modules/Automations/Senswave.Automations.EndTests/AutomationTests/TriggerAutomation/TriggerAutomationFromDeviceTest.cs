@@ -49,6 +49,7 @@ public class TriggerAutomationFromDeviceTest(MqttTestEnvironment factory) : Mqtt
         var messageBus = scope.ServiceProvider.GetRequiredService<IPublishMessageBus>();
         var dataSourceContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
         var operation = await dataSourceContext.Operations
+            .Include(x => x.DataReference)
             .Where(x => x.Id == guids["condition"])
             .FirstOrDefaultAsync();
         
@@ -57,7 +58,7 @@ public class TriggerAutomationFromDeviceTest(MqttTestEnvironment factory) : Mqtt
         await messageBus.Publish(new MessageReceivedFromDeviceEvent()
         {
             BrokerId = guids["broker"],
-            SubscribtionId = operation.DataSourceReferenceId,
+            SubscribtionId = operation.DataReference.DataSourceDataReferenceId,
             Payload = "{\"value\": true}"
         });
         

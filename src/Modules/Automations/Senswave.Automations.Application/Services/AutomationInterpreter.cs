@@ -54,8 +54,7 @@ public class AutomationInterpreter(
         return condition.Interpret(operationPayload);
     }
 
-    private BaseCondition ToCondition(AutomationCondition automationCondition)
-        => automationCondition.ConditionType switch
+    private BaseCondition ToCondition(AutomationCondition automationCondition) => automationCondition.ConditionType switch
         {
             // In this situation we know that one of these config maps to ConditionType
             AutomationConditionType.BooleanCondition =>

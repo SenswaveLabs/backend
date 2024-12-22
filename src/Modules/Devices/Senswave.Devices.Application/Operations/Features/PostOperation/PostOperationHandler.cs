@@ -13,7 +13,7 @@ public class PostOperationHandler(
     IOperationCommandRepository commandRepository,
     IOperationConfigurationValidator operationValidator,
     IRequestClient<HomeDataSourceRequest> defaultBrokerClient,
-    IRequestClient<CreateSubscriptionRequest> subscriptionClient): ICommandHandler<PostOperationCommand, Guid>
+    IRequestClient<CreateSubscriptionRequest> subscriptionClient) : ICommandHandler<PostOperationCommand, Guid>
 {
     
     public async Task<Result<Guid>> Handle(PostOperationCommand request, CancellationToken cancellationToken)
@@ -26,7 +26,7 @@ public class PostOperationHandler(
         var device = await commandRepository.GetDevice(request.DeviceId, cancellationToken);
 
         if (device is null)
-            return Result<Guid>.Failure([PostOperationErrors.DeviceNotFound]);
+            return Result<Guid>.Failure(PostOperationErrors.DeviceNotFound);
 
         var dataSourceRequest = new HomeDataSourceRequest
         {
@@ -37,7 +37,7 @@ public class PostOperationHandler(
 
         if (defaultBrokerResponse.Message.IsFailure)
         {
-            return Result<Guid>.Failure([PostOperationErrors.BrokerNotFound]);
+            return Result<Guid>.Failure(PostOperationErrors.BrokerNotFound);
         }
 
         var topicRequest = new CreateSubscriptionRequest
@@ -49,11 +49,7 @@ public class PostOperationHandler(
         var subscriptionResponse = await subscriptionClient.GetResponse<CreateSubscriptionResponse>(topicRequest, cancellationToken);
         
         if (subscriptionResponse.Message.IsFailure)
-        {
-            return Result<Guid>.Failure([PostOperationErrors.BrokerNotFound]);
-        }
-
-        var subscriptionId = subscriptionResponse.Message.SubscriptionId;
+            return Result<Guid>.Failure(PostOperationErrors.BrokerNotFound);
 
         var opertationConfigurationValidation = await operationValidator.Validate(request.Type, request.OperationConfiguration);
 
@@ -63,20 +59,17 @@ public class PostOperationHandler(
         var operation = new Operation
         {
             Device = device,
-            DataSourceReferenceId = subscriptionId,
+
             Name = request.Name,
             OperationConfiguration = opertationConfigurationValidation.Data,
             OperationType = request.Type,
             OperationValues = [],
-
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow
         };
 
-        var createResult = await commandRepository.CreateOperation(operation, cancellationToken);
+        var createResult = await commandRepository.CreateOperation(request.DeviceId, subscriptionResponse.Message.SubscriptionId, operation, cancellationToken);
 
         if (!createResult)
-            return Result<Guid>.Failure(PostOperationErrors.OperationCreationFailed, createResult.Errors);
+            return Result<Guid>.Failure(createResult.Errors);
        
         return Result<Guid>.Success(operation.Id);
     }

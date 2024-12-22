@@ -26,10 +26,10 @@ public class OperationService(
 {
     #region Error
 
-    public static Error AssemblingError = Error.Failure("FailedToAssembleMessage");
-    public static Error FailedToFindOperation = Error.Failure("FailedToFindOperation");
-    public static Error FailedToPublishMessage = Error.Failure("FailedToPublishMessage");
-    public static Error FailedToProcessMessage = Error.Failure("FailedToProcessMessage");
+    private readonly static Error AssemblingError = Error.Failure("FailedToAssembleMessage");
+    private readonly static Error FailedToFindOperation = Error.Failure("FailedToFindOperation");
+    private readonly static Error FailedToPublishMessage = Error.Failure("FailedToPublishMessage");
+    private readonly static Error FailedToProcessMessage = Error.Failure("FailedToProcessMessage");
 
     #endregion
 
@@ -66,7 +66,7 @@ public class OperationService(
             }
         }
 
-        var updateSaved = await repository.UpdateOperations(operations, cancellationToken);
+        var updateSaved = await repository.UpdateOperationsWithValue(operations, cancellationToken);
 
         if (!updateSaved) 
         {
@@ -112,7 +112,7 @@ public class OperationService(
 
             var publishMessageEvent = new PublishMessageToDeviceRequest()
             {
-                DataSourceReferenceId = operation.DataSourceReferenceId,
+                DataSourceReferenceId = operation.DataReference.DataSourceDataReferenceId,
                 Payload = assemblingResult.Data.Payload.ToString()!,
             };
 

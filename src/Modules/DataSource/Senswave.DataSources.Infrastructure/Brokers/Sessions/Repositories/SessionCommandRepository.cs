@@ -19,7 +19,8 @@ internal class SessionCommandRepository(
             var session = await context.Sessions
                 .FirstAsync(s => s.Id == sessionId, cancellationToken);
 
-            session.Logs.Add(log);
+            log.Session = session;
+            await context.AddAsync(log, cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
 
@@ -44,7 +45,8 @@ internal class SessionCommandRepository(
                 .OrderBy(x => x.CreatedAtUtc)
                 .LastAsync(cancellationToken);
 
-            session.Logs.Add(log);
+            log.Session = session;
+            await context.AddAsync(log, cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
 
@@ -98,7 +100,7 @@ internal class SessionCommandRepository(
         try
         {
             session.Finished = true;
-
+            context.Update(session);
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
 
@@ -122,7 +124,7 @@ internal class SessionCommandRepository(
                 .FirstAsync(x => x.Id == sessionId, cancellationToken);
 
             session.Finished = true;
-
+            context.Update(session);
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
 
@@ -142,7 +144,7 @@ internal class SessionCommandRepository(
 
         try
         {
-            await context.AddAsync(session);
+            await context.AddAsync(session, cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
 
