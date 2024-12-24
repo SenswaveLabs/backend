@@ -5,23 +5,24 @@ using Senswave.Integration.Shared;
 
 namespace Senswave.Homes.Infrastructure.Homes.Consumers;
 
-internal sealed class HomeConsumer(
-    IHomeQueryRepository repository) : IConsumer<HomeRequest>
+internal sealed class HomeConsumer(IHomeQueryRepository repository) : IConsumer<HomeRequest>
 {
     public async Task Consume(ConsumeContext<HomeRequest> context)
     {
-        var home = await repository.GetHome(context.Message.UserId, context.Message.HomeId, context.CancellationToken);
+        var home = await repository.GetHomeWithSharedUsers(context.Message.HomeId, context.CancellationToken);
 
-        if (home == null)
+        if (home is null)
         {
-            await context.RespondAsync<HomeResponse>(HomeResponse.Failure());
+            await context.RespondAsync<HomeResponse>(BaseInternalResponse.Failure());
             return;
         }
 
         var response = new HomeResponse
         {
             StatusCode = InternalRequestStatus.Success,
-            DataSourceId = home.DataSourceId
+            DataSourceId = home.DataSourceId,
+            OwnerId = home.OwnerId,
+            AllowedUsers = home.HomeSharing.Select(x => x.UserId).ToList()
         };
 
         await context.RespondAsync(response);

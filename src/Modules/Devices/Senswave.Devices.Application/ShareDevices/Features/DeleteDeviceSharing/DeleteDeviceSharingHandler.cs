@@ -12,8 +12,8 @@ public class DeleteDeviceSharingHandler(
     {
         var deviceSharing = await sharingRepository.GetDeviceSharing(request.DeviceSharingId, cancellationToken);
 
-        if (deviceSharing == null || deviceSharing.Device.OwnerId != request.UserId)
-            return Result.Failure([DeleteDeviceSharingErrors.DeviceSharingNotFound]);
+        if (deviceSharing == null)
+            return Result.Failure(DeleteDeviceSharingErrors.DeviceSharingNotFound);
 
         var isOwner = await accessService.IsOwner(request.UserId, deviceSharing.DeviceId, cancellationToken);
 

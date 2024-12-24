@@ -3,8 +3,6 @@ using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Repositories;
-using Senswave.Devices.Domain.ShareDevices.Entites;
-using Senswave.Devices.Domain.ShareDevices.Enums;
 
 namespace Senswave.Devices.Infrastructure.Devices.Repositories;
 
@@ -71,41 +69,17 @@ public class DevicesCommandRepository(
         }
     }
 
-    public async Task CreateDeviceSharing(Guid userId, Guid deviceId, DeviceSharingType invoke, CancellationToken cancellationToken)
-    {
-        var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
-
-        try
-        {
-            var device = context.Devices
-                .FirstOrDefault(x => x.Id == deviceId);
-
-            if (device is null)
-                return;
-
-            var deviceSharing = new DeviceSharing
-            {
-                UserId = userId,
-                SharingType = invoke,
-                Device = device,
-                UpdatedAtUtc = DateTime.UtcNow,
-                CreatedAtUtc = DateTime.UtcNow,
-            };
-
-            await context.DeviceSharings.AddAsync(deviceSharing);
-            await context.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Error while creating device sharing.");
-            await transaction.RollbackAsync(cancellationToken);
-        }
-    }
-
     public Task<Device?> GetDeviceWithTile(Guid deviceId, CancellationToken cancellationToken) => context.Devices
         .Include(x => x.Operations)
         .Include(x => x.Tile)
             .ThenInclude(x => x!.Operation)
         .FirstOrDefaultAsync(x => x.Id == deviceId, cancellationToken);
+
+    public Task<Device?> GetDeviceForDeletion(Guid deviceId, CancellationToken cancellationToken) => context.Devices
+        .Where(x => x.Id == deviceId)
+        .Include(x => x.Operations)
+        .Include(x => x.Dashboards)
+        .Include(x => x.Tile)
+            .ThenInclude(x => x!.Operation)
+        .FirstOrDefaultAsync(cancellationToken);
 }

@@ -15,12 +15,6 @@ internal class OperationRepository(DevicesContext context) : IOperationQueryRepo
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 
-    public Task<Operation?> GetOperation(Guid userId, Guid operationId, CancellationToken cancellationToken) => context.Operations
-        .Where(o => o.Device.OwnerId == userId)
-        .Where(o => o.Id == operationId)
-        .AsNoTracking()
-        .FirstOrDefaultAsync(cancellationToken);
-
     public Task<List<Operation>> GetOperations(Guid deviceId, int page, int size, CancellationToken cancellationToken) => context.Operations
         .Where(x => x.Device.Id == deviceId)
         .Skip((page-1) * size)

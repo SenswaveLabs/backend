@@ -1,6 +1,10 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
+using Senswave.Users.Infrastructure;
 
 namespace Senswave.Devices.EndTests.Base.Devices;
 
@@ -38,6 +42,46 @@ public class PostDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task CorrectOwnerSetInDevice()
+    {
+        // Arrange
+        var friend = CreateClient();
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        await PrepareHomeSharingForAdmin(home);
+        var request = CreateExampleRequest(home, "Freezer300")
+            .Serialize();
+
+        using var scope = Factory.Server.Services.CreateScope();
+        var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+        var usersContext = scope.ServiceProvider.GetRequiredService<UsersContext>();
+
+        // Act
+        await AuthorizeClientAsAdmin(friend);
+        var response = await friend.PostAsync(_baseDevicesPath, request);
+        var content = await response.Content.ReadAsStringAsync();
+        var deviceIdResponse = JsonSerializer.Deserialize<IdResponse>(content)!;
+
+        var device = await devicesContext.Devices
+            .Where(x => x.Id == deviceIdResponse.Id)
+            .FirstAsync();
+
+        var admin = await usersContext.Users
+            .Where(x => x.Email == "admin@gmail.com")
+            .FirstAsync();
+
+        var user = await usersContext.Users
+            .Where(x => x.Email == "user@gmail.com")
+            .FirstAsync();
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.NotEqual(admin.Id, device.HomeOwnerId);
+        Assert.Equal(user.Id, device.HomeOwnerId);
     }
 
     [Fact]
@@ -115,11 +159,10 @@ public class PostDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
-    private static PostDeviceRequest CreateExampleRequest(Guid homeId, string name)
-        => new()
-        {
-            HomeId = homeId,
-            Icon = "default-icon",
-            Name = name
-        };
+    private static PostDeviceRequest CreateExampleRequest(Guid homeId, string name) => new()
+    {
+        HomeId = homeId,
+        Icon = "default-icon",
+        Name = name
+    };
 }

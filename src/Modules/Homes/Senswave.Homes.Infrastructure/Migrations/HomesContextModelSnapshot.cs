@@ -160,7 +160,7 @@ namespace Senswave.Homes.Infrastructure.Migrations
 
             modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.Home", b =>
                 {
-                    b.OwnsOne("Senswave.Homes.Domain.Homes.ValueObjects.Location", "Location", b1 =>
+                    b.OwnsOne("Senswave.Homes.Domain.Homes.Entities.Home.Location#Senswave.Homes.Domain.Homes.ValueObjects.Location", "Location", b1 =>
                         {
                             b1.Property<Guid>("HomeId")
                                 .HasColumnType("uuid");

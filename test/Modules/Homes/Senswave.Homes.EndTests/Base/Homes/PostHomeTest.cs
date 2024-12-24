@@ -91,7 +91,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     }
 
     [Fact]
-    public async Task UserCanAddHomeWithoutLocalization()
+    public async Task UserCanCreateHome()
     {
         // Arrange
         var client = CreateClient();

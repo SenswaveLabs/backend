@@ -54,6 +54,9 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid>("HomeOwnerId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("HomeReferenceId")
                         .HasColumnType("uuid");
 
@@ -66,9 +69,6 @@ namespace Senswave.Devices.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
-
-                    b.Property<Guid>("OwnerId")
-                        .HasColumnType("uuid");
 
                     b.Property<Guid?>("RoomReferenceId")
                         .HasColumnType("uuid");

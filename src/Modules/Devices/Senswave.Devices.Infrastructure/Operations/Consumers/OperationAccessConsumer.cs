@@ -33,7 +33,8 @@ public class OperationAccessConsumer(
         var foreignDevicesId = new List<Guid>();
         foreach (var device in devices)
         {
-            if (device.OwnerId != context.Message.UserId)
+            //TODO: CASE
+            if (device.HomeOwnerId != context.Message.UserId)
                 foreignDevicesId.Add(device.Id);
         }
         

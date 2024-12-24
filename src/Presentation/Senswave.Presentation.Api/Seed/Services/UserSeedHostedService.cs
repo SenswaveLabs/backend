@@ -280,7 +280,7 @@ public class UserSeedHostedService : BackgroundService, IDisposable
     {
         var device = new Device
         {
-            OwnerId = user,
+            HomeOwnerId = user,
             HomeReferenceId = home,
             RoomReferenceId = roomId ?? null,
             Name = name,

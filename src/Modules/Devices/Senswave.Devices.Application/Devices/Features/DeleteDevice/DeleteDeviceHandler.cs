@@ -15,7 +15,7 @@ public class DeleteDeviceHandler(
         if (accessResult.IsFailure)
             return Result.Failure(accessResult.Errors);
 
-        var device = await queryRepository.GetWholeDevice(request.OwnerId, request.DeviceId, cancellationToken);
+        var device = await commandRepository.GetDeviceForDeletion(request.DeviceId, cancellationToken);
         
         if (device == null)
             return Result.Failure(DeleteDeviceErrors.DeviceNotFound);

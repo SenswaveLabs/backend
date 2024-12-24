@@ -112,15 +112,14 @@ public class PatchDeviceHandler(
         if (string.IsNullOrEmpty(request.Name))
             return true;
 
-        var deviceWithTheSameName = await queryRepository
-            .GetDeviceByName(request.OwnerId, device.HomeReferenceId, request.Name, cancellationToken);
+        var nameAlreadyUsedBySomeDevice = await queryRepository
+            .GetDeviceByName(device.HomeReferenceId, request.Name, cancellationToken);
 
-        if (deviceWithTheSameName != null)
+        if (nameAlreadyUsedBySomeDevice != null)
             return false;
 
         device.Name = request.Name;
         return true;
-
     }
 
     private static void IconToChange(Device device, string icon)

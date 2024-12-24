@@ -9,7 +9,7 @@ public interface IHomeQueryRepository
     Task<bool> CanManageHome(Guid userId, Guid homeId, CancellationToken cancellationToken);
     Task<bool> IsHomeOwner(Guid userId, Guid homeId, CancellationToken cancellationToken);
 
-    Task<Home?> GetHome(Guid userId, Guid homeId, CancellationToken cancellationToken);
+    Task<Home?> GetHomeWithSharedUsers(Guid homeId, CancellationToken cancellationToken);
     Task<Home?> GetHome(Guid homeId, CancellationToken cancellationToken);
     Task<Home?> GetHomeWithRooms(Guid homeId, CancellationToken cancellationToken);
     Task<bool> IsHomeShared(Guid userId, Guid homeId, CancellationToken cancellationToken);

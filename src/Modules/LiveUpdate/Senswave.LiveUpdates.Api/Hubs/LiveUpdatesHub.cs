@@ -58,7 +58,6 @@ public class LiveUpdatesHub(
         {
             var message = new HomeRequest
             {
-                UserId = requestContext.SessionUserId,
                 HomeId = homeId
             };
 
@@ -66,7 +65,17 @@ public class LiveUpdatesHub(
 
             if (homeResponse.Message.IsFailure)
             {
-                logger.LogWarning("[User: {userId}][Home: {homeId}] User has no access to home.",
+                logger.LogWarning("[User: {userId}][Home: {homeId}] Home not found.",
+                    requestContext.SessionUserId,
+                    homeId);
+
+                await Clients.Caller.FailedToInitialize("No access to home.");
+                return;
+            }
+
+            if (homeResponse.Message.OwnerId != requestContext.SessionUserId && !homeResponse.Message.AllowedUsers.Contains(requestContext.SessionUserId))
+            {
+                logger.LogWarning("[User: {userId}][Home: {homeId}] User is not allowed to access home.",
                     requestContext.SessionUserId,
                     homeId);
 

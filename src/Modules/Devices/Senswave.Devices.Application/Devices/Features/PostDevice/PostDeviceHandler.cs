@@ -6,7 +6,7 @@ using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Options;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
-using Senswave.Integration.Homes.HomeDataSource;
+using Senswave.Integration.Homes.Home;
 using Senswave.Integration.Homes.RoomAccess;
 
 namespace Senswave.Devices.Application.Devices.Features.PostDevice;
@@ -17,7 +17,7 @@ public class PostDeviceHandler(
     IDeviceQueryRepository queryRepository,
     IRequestClient<RoomAccessRequest> roomClient,
     IOptions<DevicesOptions> options,
-    IRequestClient<HomeDataSourceRequest> dataSourceRequestClient,
+    IRequestClient<HomeRequest> dataSourceRequestClient,
     ILogger<PostDeviceHandler> logger) : ICommandHandler<PostDeviceCommand, Device>
 {
     public async Task<Result<Device>> Handle(PostDeviceCommand request, CancellationToken cancellationToken)
@@ -30,17 +30,17 @@ public class PostDeviceHandler(
             return Result<Device>.Failure(PostDeviceError.AccessDeniedToHome, canManage.Errors);
         }
 
-        var dataSourceRequest = new HomeDataSourceRequest
+        var homeRequest = new HomeRequest
         {
             HomeId = request.HomeId
         };
 
-        var dataSourceResponse = await dataSourceRequestClient.GetResponse<HomeDataSourceResponse>(dataSourceRequest, cancellationToken);
+        var homeResponse = await dataSourceRequestClient.GetResponse<HomeResponse>(homeRequest, cancellationToken);
 
-        if (dataSourceResponse.Message.IsFailure)
+        if (homeResponse.Message.IsFailure || homeResponse.Message.DataSourceId is null || homeResponse.Message.DataSourceId == default)
         {
             logger.LogInformation("[Home: {homeId}] Home data source not found.", request.HomeId);
-            return Result<Device>.Failure(dataSourceResponse.Message.Error);
+            return Result<Device>.Failure(homeResponse.Message.Error);
         }
 
         var deviceWithTheSameNameExists = await queryRepository.DeviceNameUsedInHome(request.HomeId, request.Name, cancellationToken);
@@ -61,7 +61,7 @@ public class PostDeviceHandler(
         var device = new Device()
         {
             HomeReferenceId = request.HomeId,
-            OwnerId = request.UserId,
+            HomeOwnerId = homeResponse.Message.OwnerId,
             Dashboards = [],
 
             Icon = request.Icon,

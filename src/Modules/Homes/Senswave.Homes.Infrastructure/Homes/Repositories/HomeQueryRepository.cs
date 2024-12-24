@@ -25,14 +25,14 @@ internal sealed class HomeQueryRepository(HomesContext context) : IHomeQueryRepo
         .AsNoTracking()
         .AnyAsync(cancellationToken);
 
-    public Task<Home?> GetHome(Guid userId, Guid homeId, CancellationToken cancellationToken) => context.Homes
+    public Task<Home?> GetHome(Guid homeId, CancellationToken cancellationToken) => context.Homes
         .Where(x => x.Id == homeId)
-        .Where(x => x.OwnerId == userId || x.HomeSharing.Any(x => x.UserId == userId && x.SharingType >= HomeSharingType.Display))
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 
-    public Task<Home?> GetHome(Guid homeId, CancellationToken cancellationToken) => context.Homes
+    public Task<Home?> GetHomeWithSharedUsers(Guid homeId, CancellationToken cancellationToken) => context.Homes
         .Where(x => x.Id == homeId)
+        .Include(x => x.HomeSharing)
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 
