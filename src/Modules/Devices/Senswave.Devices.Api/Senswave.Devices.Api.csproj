@@ -4,13 +4,8 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <Configurations>Debug;Release;Tests</Configurations>
   </PropertyGroup>
-
-  <ItemGroup>
-    <Compile Remove="Dashboards\Features\GetDashboard\**" />
-    <EmbeddedResource Remove="Dashboards\Features\GetDashboard\**" />
-    <None Remove="Dashboards\Features\GetDashboard\**" />
-  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\Shared\Senswave.Abstractions\Senswave.Abstractions.csproj" />

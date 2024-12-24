@@ -3,10 +3,10 @@ using Npgsql;
 
 namespace Senswave.TestInfrastructure.Fixtures.Database;
 
-public class PostgreSqlFixture : IDatabase
+public class PostgreSqlFixture(string databaseName) : IDatabase
 {
 
-    public string GetDatabase() => "senswave";
+    public string GetDatabase() => databaseName;
 
     public string GetHostname() => "localhost";
 

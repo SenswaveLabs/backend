@@ -7,31 +7,59 @@ using Senswave.Infrastructure.Persistence;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestSetup.Initializers;
 using Senswave.TestInfrastructure.Fixtures.Mqtt;
-using Senswave.Devices.Domain.Operations.Options;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
+using Senswave.DataSources.Domain.Brokers.Brokers.Options;
+using Senswave.Homes.Domain.Homes.Options;
+using Senswave.Devices.Domain.Devices.Options;
+using Senswave.Automations.Domain.Options;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 
 public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    internal static readonly IDatabase Database = new PostgreSqlContainerFixture();
+    internal static readonly IDatabase Database = new PostgreSqlContainerFixture("SenswaveEndTestsMqtt");
     internal static readonly IMessageBus MessageBus = new RabbitMqContainerFixture();
-
-
     internal static readonly IMqttFixture MqttFixture = new MosquittoContainerFixture();
 
-#pragma warning disable CA1822 // Oznaczaj elementy członkowskie jako statyczne
     public IMqttFixture GetMqttProvider() => MqttFixture;
-#pragma warning restore CA1822
 
     #region Options
 
-    private static OperationOptions OperationOptions => new ()
+    public static AutomationOptions AutomationOptions => new()
     {
-        OperationValue = new ()
+        Limits = new()
         {
-            MaximalNumberOfValues = 4
+            AutomationsPerHome = 16,
+        }
+    };
+
+    public static DevicesOptions DevicesOptions => new()
+    {
+        Limits = new()
+        {
+            DevicesPerHome = 100,
+            DashboardsPerDevice = 4,
+            OperationsPerDevice = 100,
+            OperationValuesPerOperation = 4
+        }
+    };
+
+    public static readonly BrokerOptions BrokerOptions = new()
+    {
+        Limits = new()
+        {
+            Brokers = 10000
+        }
+    };
+
+    public static readonly HomeOptions HomeOptions = new()
+    {
+        Limits = new()
+        {
+            Homes = 10000,
+            RoomsPerHome = 10000,
+            UsersPerHome = 10000
         }
     };
 
@@ -43,7 +71,11 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
         {
             services.ReplaceRabbitMqBus(MessageBus);
             services.ReplacePostgreSql(Database);
-            services.ReplaceOperationOptions(OperationOptions);
+
+            services.ReplaceOptions(BrokerOptions);
+            services.ReplaceOptions(HomeOptions);
+            services.ReplaceOptions(DevicesOptions);
+            services.ReplaceOptions(AutomationOptions);
         });
     }
 
@@ -80,8 +112,5 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
         await userInitializer.InitializeUsers();
     }
 
-    public new Task DisposeAsync()
-    {
-        return Task.CompletedTask;
-    }
+    public new Task DisposeAsync() => Task.CompletedTask;
 }

@@ -97,7 +97,7 @@ public class WidgetUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
         var receivedWidgetId = "";
         var widgetId = Guid.NewGuid();
         var (_, connection, brokerId, homeId, deviceId) = await InitializeSignalR();
-        await PrepareHomeSharing(homeId, sharingType);
+        await PrepareHomeSharingForAdmin(homeId, sharingType);
         connection.On<string, JsonObject>("Update", (actionName, data) =>
         {
             receivedDeviceId = Guid.Parse(data["deviceId"]!.ToString());

@@ -1,12 +1,11 @@
-﻿using System.Collections;
-using Microsoft.AspNetCore.Mvc.Testing;
+﻿using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Api;
+using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 using Senswave.DataSources.Infrastructure;
-using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.TestInfrastructure.TestEnvironments.Common;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
@@ -102,7 +101,6 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         }
 
         return guids;
-
     }
 
     #endregion
@@ -111,10 +109,10 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     #region Authorization
 
     protected static async Task AuthorizeClientAsAdmin(HttpClient client)
-        => await Tests.AuthorizeClientAsAdmin(client);
+        => await Tests.AuthorizeClient(client, "admin@gmail.com", "Admin123!");
 
     protected static async Task AuthorizeClientAsIntruder(HttpClient client)
-        => await Tests.AuthorizeClientAsIntruder(client);
+        => await Tests.AuthorizeClient(client, "intruder@gmail.com", "Intruder123!");
     
     protected static async Task AuthorizeClientAsUser(HttpClient client)
         => await Tests.AuthorizeClientAsUser(client);
@@ -268,7 +266,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected static async Task AcceptInvitation(HttpClient acceptor, string password)
         => await Tests.AcceptInvitation(acceptor, password);
 
-    protected async Task PrepareHomeSharing(Guid homeId, string sharingType="Manage")
+    protected async Task PrepareHomeSharingForAdmin(Guid homeId, string sharingType="Manage")
     {
         var passwordResponse = await InviteFriend(homeId, "admin@gmail.com", sharingType);
         var friend = CreateClient();

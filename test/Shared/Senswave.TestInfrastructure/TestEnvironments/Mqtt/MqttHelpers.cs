@@ -1,6 +1,4 @@
-﻿using MQTTnet;
-using MQTTnet.Client;
-using MQTTnet.Formatter;
+﻿using MQTTnet.Client;
 using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Mqtt;

@@ -1,7 +1,9 @@
 using MassTransit;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
+using Senswave.Devices.Domain.Devices.Options;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Integration.Homes.HomeDataSource;
@@ -14,6 +16,7 @@ public class PostDeviceHandler(
     IDeviceCommandRepository commandRepository,
     IDeviceQueryRepository queryRepository,
     IRequestClient<RoomAccessRequest> roomClient,
+    IOptions<DevicesOptions> options,
     IRequestClient<HomeDataSourceRequest> dataSourceRequestClient,
     ILogger<PostDeviceHandler> logger) : ICommandHandler<PostDeviceCommand, Device>
 {
@@ -24,7 +27,7 @@ public class PostDeviceHandler(
         if (!canManage)
         {
             logger.LogInformation("[User: {userId}][Home: {homeId}] User has no access to manage home.", request.UserId, request.HomeId);
-            return Result<Device>.Failure(PostDeviceError.NoAccess, canManage.Errors);
+            return Result<Device>.Failure(PostDeviceError.AccessDeniedToHome, canManage.Errors);
         }
 
         var dataSourceRequest = new HomeDataSourceRequest
@@ -43,7 +46,17 @@ public class PostDeviceHandler(
         var deviceWithTheSameNameExists = await queryRepository.DeviceNameUsedInHome(request.HomeId, request.Name, cancellationToken);
 
         if (deviceWithTheSameNameExists)
-            return Result<Device>.Failure([PostDeviceError.NameAlreadyUsed]);
+            return Result<Device>.Failure(PostDeviceError.NameAlreadyUsed);
+
+        //TODO: Redis lock for homeId
+
+        var devicesInHome = await queryRepository.CountDevicesForHome(request.HomeId, cancellationToken);
+
+        if (options.Value.Limits.DevicesPerHome <= devicesInHome)
+        {
+            logger.LogWarning("[User: {userId}][Home: {homeId}] Limit of devices per home reached.", request.UserId, request.HomeId);
+            return Result<Device>.Failure(PostDeviceError.DeviceLimitReached);
+        }
 
         var device = new Device()
         {

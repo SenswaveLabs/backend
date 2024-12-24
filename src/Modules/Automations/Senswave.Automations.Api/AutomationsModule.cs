@@ -14,10 +14,9 @@ internal class AutomationsModule : ISenswaveModule
 
     public void Register(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddAutomationsDomain()
-            .AddAutomationsInfrastructure()
-            .AddAutomationsApplication();
-
+        services.AddAutomationsDomain(configuration)
+            .AddAutomationsApplication()
+            .AddAutomationsInfrastructure();
     }
 
     public void Use(IApplicationBuilder app)

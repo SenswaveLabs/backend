@@ -11,7 +11,8 @@ public interface IHomeSharingQueryRepository
 
     Task<HomeSharingInvitation?> GetInvitation(Guid friendId, Guid homeId, CancellationToken cancellationToken);
 
-    Task<IList<HomeSharing>> GetSharingUsers(Guid homeId, CancellationToken cancellationToken);
+    Task<List<HomeSharing>> GetSharingUsers(Guid homeId, CancellationToken cancellationToken);
 
     Task<List<HomeSharing>> GetAllHomeSharingToUser(Guid userId, HomeSharingType privilege, CancellationToken cancellationToken);
+    Task<int> CountUsersByHome(Guid homeId, CancellationToken cancellationToken);
 }

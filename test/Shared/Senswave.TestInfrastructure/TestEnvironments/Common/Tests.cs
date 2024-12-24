@@ -11,56 +11,14 @@ public class Tests
 {
     #region Authorization
 
-    public static async Task AuthorizeClientAsAdmin(HttpClient client)
+    public static async Task AuthorizeClientAsUser(HttpClient client) => await AuthorizeClient(client);
+
+    public static async Task AuthorizeClient(HttpClient client, string email="user@gmail.com", string password="User123!")
     {
         var loginRequest = new
         {
-            Email = "admin@gmail.com",
-            Password = "Admin123!"
-        };
-
-        //Act
-        var response = await client.PostAsJsonAsync("/api/auth/login", loginRequest);
-
-        //Assert
-        Assert.True(response.IsSuccessStatusCode);
-
-        var responseContent = await response.Content.ReadAsStringAsync();
-        var token = JsonSerializer.Deserialize<AuthResponse>(responseContent) ?? new();
-
-        Assert.NotEmpty(token.AccessToken);
-
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.AccessToken);
-    }
-
-    public static async Task AuthorizeClientAsIntruder(HttpClient client)
-    {
-        var loginRequest = new
-        {
-            Email = "intruder@gmail.com",
-            Password = "Intruder123!"
-        };
-
-        //Act
-        var response = await client.PostAsJsonAsync("/api/auth/login", loginRequest);
-
-        //Assert
-        Assert.True(response.IsSuccessStatusCode);
-
-        var responseContent = await response.Content.ReadAsStringAsync();
-        var token = JsonSerializer.Deserialize<AuthResponse>(responseContent) ?? new();
-
-        Assert.NotEmpty(token.AccessToken);
-
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.AccessToken);
-    }
-
-    public static async Task AuthorizeClientAsUser(HttpClient client)
-    {
-        var loginRequest = new
-        {
-            Email = "user@gmail.com",
-            Password = "User123!"
+            Email = email,
+            Password = password
         };
 
         //Act
@@ -111,6 +69,26 @@ public class Tests
         return postResponse!.Id;
     }
 
+    public static async Task<HttpResponseMessage> PostBrokerNoChecks(HttpClient client)
+    {
+        Random random = new();
+        var placeholder = Guid.NewGuid().ToString();
+
+        var request = new PostBrokerRequest()
+        {
+            Name = placeholder[..29],
+            Description = "Seed Connection",
+            Url = placeholder,
+            ClientName = Guid.NewGuid().ToString(),
+            Port = (short)random.Next(5000, 10000),
+            ProtocolVersion = "MqttV5"
+        }.Serialize();
+
+        await AuthorizeClientAsUser(client);
+
+        return await client.PostAsync(Paths.BrokersPath, request);
+    }
+
     #endregion
 
     #region Base Homes
@@ -142,6 +120,21 @@ public class Tests
         return postResponse!.Id;
     }
 
+    public static async Task<HttpResponseMessage> PostHomeNoChecks(HttpClient client, int longitude, int latitude)
+    {
+        var request = new PostHomeRequest
+        {
+            Name = Guid.NewGuid().ToString()[..27],
+            Description = "To jest testowy domek",
+            Icon = "ikonka",
+            Latitude = latitude,
+            Longitude = longitude
+        }.Serialize();
+
+        await AuthorizeClientAsUser(client);
+        return await client.PostAsync(Paths.HomesPath, request);
+    }
+
     public static async Task<Guid> PostAdminHome(HttpClient client, int longitude, int latitude)
     {
         // Arrange
@@ -155,7 +148,7 @@ public class Tests
         }.Serialize();
 
         // Act
-        await AuthorizeClientAsAdmin(client);
+        await AuthorizeClient(client, "admin@gmail.com", "Admin123!");
         var response = await client.PostAsync(Paths.HomesPath, request);
 
         //Assert
@@ -210,6 +203,17 @@ public class Tests
         return postResponse!.Id;
     }
 
+    public static async Task<HttpResponseMessage> PostRoomNoChecks(HttpClient client, Guid homeId)
+    {
+        var request = new PostRoomRequest
+        {
+            Name = "Testowy pokój" + Guid.NewGuid().ToString(),
+        }.Serialize();
+
+        await AuthorizeClientAsUser(client);
+        return await client.PostAsync($"{Paths.HomesPath}/{homeId}/rooms", request);
+    }
+
     #endregion
 
     #region Base Devices
@@ -245,9 +249,23 @@ public class Tests
         return postResponse!.Id;
     }
 
+    public static async Task<HttpResponseMessage> PostDeviceNoChecks(HttpClient client, Guid homeId)
+    {
+        var uniqueName = RandomExtensions.RandomString(20);
+
+        var request = new PostDeviceRequest
+        {
+            HomeId = homeId,
+            Icon = "default-icon",
+            Name = uniqueName,
+        };
+
+        await AuthorizeClientAsUser(client);
+        return await client.PostAsync(Paths.DevicesPath, request.Serialize());
+    }
+
     public static async Task<Guid> PostBooleanOperation(HttpClient client,
         Guid deviceId, 
-        string topic="home/example-topic",
         string operationType="BooleanValue",
         string operationConfig="{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"treatAsString\": true}")
     {
@@ -274,6 +292,23 @@ public class Tests
         Assert.False(postResponse!.Id == Guid.Empty);
 
         return postResponse!.Id;
+    }
+
+    public static async Task<HttpResponseMessage> PostBooleanOperationNoChecks(HttpClient client, Guid deviceId)
+    {
+        // Arrange
+        var request = new PostOperationRequest
+        {
+            DeviceId = deviceId,
+            Name = Guid.NewGuid().ToString().Substring(1, 30),
+            OperationType = "BooleanValue",
+            OperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"treatAsString\": true}",
+            Topic = Guid.NewGuid().ToString()
+        }.Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        return await client.PostAsync(Paths.OperationsPath, request);
     }
 
     public static async Task AssingSwitchTile(HttpClient client, Guid deviceId, Guid operationId)
@@ -319,6 +354,23 @@ public class Tests
         Assert.False(postResponse!.Id == Guid.Empty);
 
         return postResponse!.Id;
+    }
+
+    public static async Task<HttpResponseMessage> PostDashboardNoChecks(HttpClient client, Guid deviceId)
+    {
+        // Arrange
+        var request = new PostDashboardRequest
+        {
+            DeviceId = deviceId,
+            Name = Guid.NewGuid().ToString().Substring(1, 20),
+            Columns = 4,
+            Rows = 6,
+            Icon = "default-icon"
+        }.Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        return await client.PostAsync(Paths.DashboardsPath, request);
     }
 
     public static async Task<Guid> PostSwitchWidget(HttpClient client, Guid operationId, Guid dashboardId, int x = 0)
@@ -391,6 +443,13 @@ public class Tests
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 
+    public static async Task<HttpResponseMessage> AcceptInvitationNoCheck(HttpClient acceptor, string password)
+    {
+        var request = new AcceptInvitationRequest { Password = password };
+
+        return await acceptor.PutAsync($"{Paths.HomesPath}/sharings", request.Serialize());
+    }
+
     public static async Task PrepareDeviceSharings(HttpClient client, string email, string shraingType, Guid deviceId)
     {
         // Arrange
@@ -431,14 +490,14 @@ public class Tests
     #region Automations
 
     public static async Task<Guid> PostAutomation(HttpClient client, Guid homeId, IList<PostConditionItemRequest> conditions,
-        IList<PostResultItemRequest> results, string name="Automation-Test")
+        IList<PostResultItemRequest> results)
     {
         await AuthorizeClientAsUser(client);
 
         var request = new PostAutomationRequest
         {
             HomeId = homeId,
-            Name = name,
+            Name = Guid.NewGuid().ToString()[1..30],
             Description = "This is test automation",
             Icon = "gear",
             ConditionConnector = "And",
@@ -455,6 +514,28 @@ public class Tests
         Assert.NotNull(responseDto);
 
         return responseDto.Id;
+    }
+
+    public static async Task<HttpResponseMessage> PostAutomationNoChecks(
+        HttpClient client, 
+        Guid homeId, 
+        IList<PostConditionItemRequest> conditions, 
+        IList<PostResultItemRequest> results)
+    {
+        await AuthorizeClientAsUser(client);
+
+        var request = new PostAutomationRequest
+        {
+            HomeId = homeId,
+            Name = Guid.NewGuid().ToString()[1..29],
+            Description = "This is test automation",
+            Icon = "gear",
+            ConditionConnector = "And",
+            Conditions = conditions,
+            Results = results
+        };
+
+        return await client.PostAsync(Paths.AutomationPath, request.Serialize());
     }
 
     #endregion

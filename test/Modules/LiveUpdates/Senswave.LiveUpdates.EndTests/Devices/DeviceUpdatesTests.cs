@@ -49,7 +49,7 @@ public class DeviceUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
         // Arrange
         var receivedDeviceId = Guid.Empty;
         var (_, connection, brokerId, homeId, deviceId) = await InitializeSignalR();
-        await PrepareHomeSharing(homeId, sharingType);
+        await PrepareHomeSharingForAdmin(homeId, sharingType);
         connection.On<string, JsonObject>("Update", (actionName, data) =>
         {
             receivedDeviceId = Guid.Parse(data["deviceId"]!.ToString());

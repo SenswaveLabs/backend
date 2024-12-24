@@ -2,6 +2,9 @@ namespace Senswave.Devices.Application.Operations.Features.PostOperation;
 
 public class PostOperationErrors
 {
+    public static Error OperationsLimitReached 
+        => Error.Conflict("OperationsLimitReached", "Operations limit reached");
+
     public static Error TopicUsedByAnotherDevice
         => Error.Conflict("TopicUsedByAnotherDevice", "Topic is already used by another device");
 

@@ -59,4 +59,9 @@ internal sealed class HomeQueryRepository(HomesContext context) : IHomeQueryRepo
         .Where(x => x.UserId == userId && x.SharingType >= HomeSharingType.Display)
         .AsNoTracking()
         .AnyAsync(cancellationToken);
+
+    public Task<int> CountOwnedHomesByUser(Guid userId, CancellationToken cancellationToken) => context.Homes
+        .Where(x => x.OwnerId == userId)
+        .AsNoTracking()
+        .CountAsync(cancellationToken);
 }

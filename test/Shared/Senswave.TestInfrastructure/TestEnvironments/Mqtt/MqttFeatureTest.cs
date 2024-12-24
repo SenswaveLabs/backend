@@ -52,8 +52,8 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
     #region Authorization
 
-    protected static async Task AuthorizeClientAsAdmin(HttpClient client)
-        => await Tests.AuthorizeClientAsAdmin(client);
+    protected static async Task AuthorizeClientAsAdmin(HttpClient client) 
+        => await Tests.AuthorizeClient(client, "admin@gmail.com", "Admin123!");
 
     protected static async Task AuthorizeClientAsUser(HttpClient client)
         => await Tests.AuthorizeClientAsUser(client);
@@ -72,7 +72,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         var name = "TestBroker";
 
         var broker = await dataSourceContext.Brokers
-            .FirstOrDefaultAsync(x => x.Name == name && x.BrokerInfo.Port == Factory.GetMqttProvider().Port);
+            .FirstOrDefaultAsync(x => x.Name == name);
 
         if (broker is not null)
             return broker.Id;
@@ -223,16 +223,8 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     protected async Task PatchDeviceWithSwitchTile(Guid deviceId, Guid operationId)
         => await Tests.AssingSwitchTile(Factory.CreateClient(), deviceId, operationId);
 
-    protected async Task<Guid> PostBooleanOperation(Guid deviceId, 
-        string topic="",
-        string operationType="BooleanValue",
-        string operationConfig="{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"treatAsString\": true}")
-    {
-        if (string.IsNullOrEmpty(topic))
-            topic = Guid.NewGuid().ToString();
-
-        return await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId, topic, operationType, operationConfig);
-    }
+    protected async Task<Guid> PostBooleanOperation(Guid deviceId) 
+        => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId);
 
     protected async Task<Guid> PostDashboard(Guid deviceId)
         => await Tests.PostDashboard(Factory.CreateClient(), deviceId);
@@ -246,32 +238,29 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     protected PostConditionItemRequest CreateCondition(
         Guid operationId, 
         string conditionType="BooleanCondition",
-        string conditionConfig="{\"isOn\":  true}")
-        => new PostConditionItemRequest
-        {
-            OperationId = operationId,
-            ConditionType = conditionType,
-            ConditionConfiguration = conditionConfig
-        };
+        string conditionConfig="{\"isOn\":  true}") => new()
+    {
+        OperationId = operationId,
+        ConditionType = conditionType,
+        ConditionConfiguration = conditionConfig
+    };
 
-    protected PostResultItemRequest CreateResult(Guid operationId, string valueToSend="1")
-        => new PostResultItemRequest
-        {
-            OperationId = operationId,
-            ValueToSend = valueToSend
-        };
+    protected PostResultItemRequest CreateResult(Guid operationId, string valueToSend="1") => new()
+    {
+        OperationId = operationId,
+        ValueToSend = valueToSend
+    };
     
-    protected async Task<Guid> PostAutomation(Guid homeId, IList<PostConditionItemRequest> conditions,
-        IList<PostResultItemRequest> results, string name="Automation-Test")
-        => await Tests.PostAutomation(Factory.CreateClient(), homeId, conditions, results, name);
+    protected async Task<Guid> PostAutomation(Guid homeId, IList<PostConditionItemRequest> conditions, IList<PostResultItemRequest> results)
+        => await Tests.PostAutomation(Factory.CreateClient(), homeId, conditions, results);
     
-    protected async Task<IDictionary<string, Guid>> BaseAutomationGuids(string conditionTopic, string resultTopic)
+    protected async Task<IDictionary<string, Guid>> BaseAutomationGuids()
     {
         var broker = await PostMqttBroker();
         var home = await PostAndPutBrokerForHome(broker);
         var deviceId = await PostDevice(home);
-        var conditionOperation = await PostBooleanOperation(deviceId, conditionTopic);
-        var resultsOperation = await PostBooleanOperation(deviceId, resultTopic);
+        var conditionOperation = await PostBooleanOperation(deviceId);
+        var resultsOperation = await PostBooleanOperation(deviceId);
         
         var dashboard = await PostDashboard(deviceId);
         var widgetId = await PostSwitchWidget(conditionOperation, dashboard);

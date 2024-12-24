@@ -5,8 +5,7 @@ using Senswave.Homes.Domain.ShareHomes.Repositories;
 
 namespace Senswave.Homes.Infrastructure.ShareHomes.Repositories;
 
-internal class HomeSharingQueryRepository(HomesContext context)
-    : IHomeSharingQueryRepository
+internal class HomeSharingQueryRepository(HomesContext context) : IHomeSharingQueryRepository
 {
     public async Task<bool> UserCanReadHome(Guid userId, Guid homeId, HomeSharingType lowestHomeSharingType, CancellationToken cancellationToken)
     {
@@ -37,15 +36,23 @@ internal class HomeSharingQueryRepository(HomesContext context)
     public Task<HomeSharingInvitation?> GetInvitation(Guid friendId, Guid homeId, CancellationToken cancellationToken) => context.HomeInvitations
         .Where(x => x.HomeId == homeId)
         .Where(x => x.FriendId == friendId)
+        .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 
-    public async Task<IList<HomeSharing>> GetSharingUsers(Guid homeId, CancellationToken cancellationToken) => await context.HomeSharings
+    public Task<List<HomeSharing>> GetSharingUsers(Guid homeId, CancellationToken cancellationToken) => context.HomeSharings
         .Where(x => x.Home.Id == homeId)
+        .AsNoTracking()
         .ToListAsync(cancellationToken);
 
-    public async Task<List<HomeSharing>> GetAllHomeSharingToUser(Guid userId, HomeSharingType privilege, CancellationToken cancellationToken) => await context.HomeSharings
+    public Task<List<HomeSharing>> GetAllHomeSharingToUser(Guid userId, HomeSharingType privilege, CancellationToken cancellationToken) => context.HomeSharings
         .Where(x => x.UserId == userId)
         .Where(x => x.SharingType >= privilege)
         .Include(x => x.Home)
+        .AsNoTracking()
         .ToListAsync(cancellationToken);
+
+    public Task<int> CountUsersByHome(Guid homeId, CancellationToken cancellationToken) => context.HomeSharings
+        .Where(x => x.Home.Id == homeId)
+        .AsNoTracking()
+        .CountAsync(cancellationToken);
 }

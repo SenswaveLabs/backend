@@ -3,8 +3,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Devices.Application.Operations.Extensions;
+using Senswave.Devices.Domain.Devices.Options;
 using Senswave.Devices.Domain.Operations.Models;
-using Senswave.Devices.Domain.Operations.Options;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Devices.Domain.Operations.ValueObjects;
@@ -20,7 +20,7 @@ public class OperationService(
     IOperationCleanupRepository cleanupRepository,
     IOperationMessageAssembler assembler,
     IOperationMessageProcessor processor,
-    IOptions<OperationOptions> options,
+    IOptions<DevicesOptions> options,
     IRequestClient<PublishMessageToDeviceRequest> requestClient,
     ILogger<OperationService> logger) : IOperationService
 {
@@ -33,7 +33,7 @@ public class OperationService(
 
     #endregion
 
-    private readonly int _maxOperationValues = options?.Value?.OperationValue?.MaximalNumberOfValues ?? 100;
+    private readonly int _maxOperationValues = options.Value.Limits.OperationValuesPerOperation;
 
     public async Task<Result<List<Guid>>> ProcessOperationWithProcessedEvent(Guid dataSourceSubscribtionReferenceId, string payload, CancellationToken cancellationToken)
     {

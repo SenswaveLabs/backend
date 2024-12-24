@@ -1,4 +1,6 @@
-﻿using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
+﻿using Microsoft.Extensions.Options;
+using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
+using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.Brokers.ValueObjects;
 
@@ -7,6 +9,7 @@ namespace Senswave.DataSources.Application.Brokers.Brokers.PostBroker;
 public class PostBrokerConnectionHandler(
     IBrokerQueryRepository queryRepository,
     IBrokerCommandRepository commandRepository,
+    IOptions<BrokerOptions> options,
     ILogger<PostBrokerConnectionHandler> logger) : ICommandHandler<PostBrokerCommand, Broker>
 {
     public async Task<Result<Broker>> Handle(PostBrokerCommand request, CancellationToken cancellationToken)
@@ -25,6 +28,13 @@ public class PostBrokerConnectionHandler(
 
         if (clientNameIsUsed)
             return Result<Broker>.Failure(PostBrokerErrors.ClientNameUsed);
+
+        //TODO: Redis Lock per User
+
+        var currentBrokers = await queryRepository.CountBrokersForUser(request.UserId, cancellationToken);
+
+        if (options.Value.Limits.Brokers <= currentBrokers)
+            return Result<Broker>.Failure(PostBrokerErrors.MaximalNumberOfBrokers);
 
         var broker = new Broker
         {

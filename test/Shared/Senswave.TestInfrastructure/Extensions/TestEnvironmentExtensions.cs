@@ -1,7 +1,6 @@
 ﻿using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using Senswave.Devices.Domain.Operations.Options;
 using Senswave.Infrastructure.Persistence;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
@@ -10,14 +9,6 @@ namespace Senswave.TestInfrastructure.Extensions;
 
 public static class TestEnvironmentExtensions
 {
-    public static void ReplaceDatabaseName(this IServiceCollection services)
-    {
-        services.Configure<PostgreSqlOptions>(options =>
-        {
-            options.Database = $"{DateTime.UtcNow:dd-MM-yyyy-HH-mm-ss}";
-        });
-    }
-
     public static void ReplaceRabbitMqBus(this IServiceCollection services, IMessageBus messageBus)
     {
         services.AddMassTransitTestHarness(bus =>
@@ -35,6 +26,7 @@ public static class TestEnvironmentExtensions
             });
         });
     }
+
     public static void ReplacePostgreSql(this IServiceCollection services, IDatabase database)
     {
         services.Configure<PostgreSqlOptions>(options =>
@@ -47,10 +39,10 @@ public static class TestEnvironmentExtensions
         });
     }
 
-    public static void ReplaceOperationOptions(this IServiceCollection services, OperationOptions options)
+    public static void ReplaceOptions<T>(this IServiceCollection services, T options) where T : class
     {
-        var serviceDescriptor = services.FirstOrDefault(descriptor => descriptor.GetType() == typeof(IOptions<OperationOptions>));
-        
+        var serviceDescriptor = services.FirstOrDefault(descriptor => descriptor.GetType() == typeof(IOptions<T>));
+
         if (serviceDescriptor != null)
             services.Remove(serviceDescriptor);
 

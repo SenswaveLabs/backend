@@ -1,5 +1,6 @@
 using MassTransit;
-using Senswave.Devices.Domain.Devices.Repositories;
+using Microsoft.Extensions.Options;
+using Senswave.Devices.Domain.Devices.Options;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
@@ -10,8 +11,10 @@ namespace Senswave.Devices.Application.Operations.Features.PostOperation;
 
 public class PostOperationHandler(
     IOperationAccessService accessService,
+    IOperationQueryRepository queryRepository,
     IOperationCommandRepository commandRepository,
     IOperationConfigurationValidator operationValidator,
+    IOptions<DevicesOptions> options,
     IRequestClient<HomeDataSourceRequest> defaultBrokerClient,
     IRequestClient<CreateSubscriptionRequest> subscriptionClient) : ICommandHandler<PostOperationCommand, Guid>
 {
@@ -55,6 +58,13 @@ public class PostOperationHandler(
 
         if (opertationConfigurationValidation.IsFailure)
             return Result<Guid>.Failure(opertationConfigurationValidation.Errors);
+
+        //TODO: Redis lock for device
+
+        var operationsCount = await queryRepository.CountOperationsByDevice(request.DeviceId, cancellationToken);
+
+        if (options.Value.Limits.OperationsPerDevice <= operationsCount)
+            return Result<Guid>.Failure(PostOperationErrors.OperationsLimitReached);
 
         var operation = new Operation
         {

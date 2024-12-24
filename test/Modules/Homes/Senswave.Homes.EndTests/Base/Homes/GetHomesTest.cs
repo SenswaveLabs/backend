@@ -1,0 +1,84 @@
+using System.Net;
+using System.Text.Json;
+using Senswave.Homes.EndTests.Models;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
+
+namespace Senswave.Homes.EndTests.Base.Homes;
+
+[Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
+public class GetHomesTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+{
+    [Fact]
+    public async Task ShouldBeSecuredEndPoint()
+    {
+        // Arrange
+        var client = CreateClient();
+
+        // Act
+        var response = await client.GetAsync($"{_baseHomesPath}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetHomes()
+    {
+        // Arrange
+        var client = CreateClient();
+
+        // Act
+        await PostHome();
+        await AuthorizeClientAsUser(client);
+        var response = await client.GetAsync($"{_baseHomesPath}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var dto = JsonSerializer.Deserialize<HomeListDto>(responseContent) ?? new();
+
+        Assert.NotNull(responseContent);
+        Assert.True(dto.Homes.Length > 0);
+    }
+
+    [Fact]
+    public async Task FailedToGetNextPage()
+    {
+        // Arrange
+        var client = CreateClient();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.GetAsync($"{_baseHomesPath}?size=3000&page=2");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Theory]
+    [MemberData(nameof(HomePriviliges))]
+    public async Task FriendCanGetHome(string privilege)
+    {
+        // Arrange
+        var home = await PostHome();
+        await PrepareHomeSharingForAdmin(home, privilege);
+        var friend = CreateClient();
+
+        // Act
+        await AuthorizeClientAsAdmin(friend);
+        var response = await friend.GetAsync($"{_baseHomesPath}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var dto = JsonSerializer.Deserialize<HomeListDto>(responseContent) ?? new();
+
+        var ids = dto.Homes.Select(x => x.Id);
+        Assert.NotNull(responseContent);
+        Assert.True(dto.Homes.Length > 0);
+        Assert.Contains(home, ids);
+    }
+}

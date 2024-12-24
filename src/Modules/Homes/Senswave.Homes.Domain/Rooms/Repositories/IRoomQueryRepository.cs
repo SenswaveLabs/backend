@@ -9,4 +9,5 @@ public interface IRoomQueryRepository
 
     Task<bool> RoomExistsInHome(Guid roomId, Guid homeId, CancellationToken cancellationToken);
     Task<bool> RoomExists(Guid id, string name, CancellationToken cancellationToken);
+    Task<int> CountRoomsByHome(Guid homeId, CancellationToken cancellationToken);
 }

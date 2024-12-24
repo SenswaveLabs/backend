@@ -51,7 +51,7 @@ public class DataSourceUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFe
         // Arrange
         var resultData = new JsonObject();
         var (_, connection, brokerId, homeId, deviceId) = await InitializeSignalR();
-        await PrepareHomeSharing(homeId, sharingType);
+        await PrepareHomeSharingForAdmin(homeId, sharingType);
         connection.On<string, JsonObject>("Update", (actionName, data) =>
         {
             resultData = data;

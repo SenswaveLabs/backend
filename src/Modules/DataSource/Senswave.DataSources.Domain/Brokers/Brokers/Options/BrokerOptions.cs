@@ -8,4 +8,5 @@ public class BrokerOptions
 
     public bool IsCluster { get; set; } = false;
     public ClientOptions Client { get; set; } = new();
+    public LimitsOptions Limits { get; set; } = new();
 }

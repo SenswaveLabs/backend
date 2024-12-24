@@ -1,17 +1,20 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Senswave.Abstractions.Handlers;
 using Senswave.Abstractions.Resulting;
 using Senswave.Automations.Domain.Entities;
+using Senswave.Automations.Domain.Options;
 using Senswave.Automations.Domain.Repositories;
 using Senswave.Automations.Domain.Services;
 
 namespace Senswave.Automations.Application.Features.PostAutomation;
 
 public class PostAutomationHandler(
+    IOptions<AutomationOptions> options,
     IAutomationAccessService automationAccessService,
     IAutomationConditionValidator conditionValidator,
-    IQueryAutomationRepository queryAutomationRepository,
-    ICommandAutomationRepository commandAutomationRepository,
+    IQueryAutomationRepository queryRepository,
+    ICommandAutomationRepository commandRepository,
     ILogger<PostAutomationHandler> logger) : ICommandHandler<PostAutomationCommand, Guid>
 {
     public async Task<Result<Guid>> Handle(PostAutomationCommand request, CancellationToken cancellationToken)
@@ -25,11 +28,21 @@ public class PostAutomationHandler(
         if (isValidationOk.IsFailure)
             return Result<Guid>.Failure(PostAutomationErrors.ConditionConfigurationValidationError);
 
-        var automationWithTheSameName = await queryAutomationRepository
+        var automationWithTheSameName = await queryRepository
             .GetAutomationByName(request.HomeId, request.Name, cancellationToken);
 
         if (automationWithTheSameName != null)
             return Result<Guid>.Failure(PostAutomationErrors.NameAlreadyExists);
+
+        // TODO: Redis lock for home
+
+        var automationsCount = await queryRepository.CountAutomationsByHome(request.HomeId, cancellationToken);
+
+        if (options.Value.Limits.AutomationsPerHome <= automationsCount)
+        {
+            logger.LogWarning("[Home: {homeId}] Automations limit reached.", request.HomeId);
+            return Result<Guid>.Failure(PostAutomationErrors.AutomationsLimitReached);
+        }
 
         var automation = new Automation
         {
@@ -47,7 +60,7 @@ public class PostAutomationHandler(
             UpdatedAtUtc = DateTime.UtcNow
         };
 
-        var result = await commandAutomationRepository.CreateAutomation(automation, cancellationToken);
+        var result = await commandRepository.CreateAutomation(automation, cancellationToken);
 
         if (result.IsFailure)
             return Result<Guid>.Failure(PostAutomationErrors.FailedToCreate);

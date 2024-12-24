@@ -18,4 +18,5 @@ public interface IOperationQueryRepository
     Task<bool> OperationHasWidget(Guid operationId, CancellationToken cancellationToken);
 
     Task<Guid> GetDeviceIdByOperationId(Guid operationId, CancellationToken cancellationToken);
+    Task<int> CountOperationsByDevice(Guid deviceId, CancellationToken cancellationToken);
 }

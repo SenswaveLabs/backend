@@ -5,6 +5,9 @@ namespace Senswave.Automations.Application.Features.PostAutomation;
 
 public static class PostAutomationErrors
 {
+    public static Error AutomationsLimitReached =>
+        Error.Conflict("AutomationsLimitReached", "Automations limit reached");
+
     public static Error FailedToCreate =>
         Error.ServerError("FailedToCreate", "Failed to create automation");
 

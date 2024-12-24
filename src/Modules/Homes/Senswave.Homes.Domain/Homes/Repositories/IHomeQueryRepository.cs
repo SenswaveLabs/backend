@@ -15,4 +15,5 @@ public interface IHomeQueryRepository
     Task<bool> IsHomeShared(Guid userId, Guid homeId, CancellationToken cancellationToken);
     Task<bool> HasManageAccessToHome(Guid userId, Guid deviceId, CancellationToken cancellationToken);
     Task<bool> HasDisplayAccessToHome(Guid userId, Guid deviceId, CancellationToken cancellationToken);
+    Task<int> CountOwnedHomesByUser(Guid userId, CancellationToken cancellationToken);
 }

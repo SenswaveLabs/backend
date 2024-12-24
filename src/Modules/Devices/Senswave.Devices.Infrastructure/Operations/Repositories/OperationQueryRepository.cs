@@ -46,4 +46,8 @@ internal class OperationRepository(DevicesContext context) : IOperationQueryRepo
         .Where(x => x.Id == operationId)
         .Select(x => x.Device.Id)
         .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<int> CountOperationsByDevice(Guid deviceId, CancellationToken cancellationToken) => context.Operations
+        .Where(x => x.Device.Id == deviceId)
+        .CountAsync(cancellationToken);
 }

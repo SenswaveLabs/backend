@@ -28,4 +28,9 @@ internal sealed class RoomQueryRepository(HomesContext context) : IRoomQueryRepo
         .Where(r => r.Name == name)
         .AsNoTracking()
         .AnyAsync(cancellationToken);
+
+    public Task<int> CountRoomsByHome(Guid homeId, CancellationToken cancellationToken) => context.Rooms
+        .Where(r => r.HomeId == homeId)
+        .AsNoTracking()
+        .CountAsync(cancellationToken);
 }

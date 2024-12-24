@@ -1,10 +1,13 @@
-﻿using Senswave.Homes.Domain.Rooms.Entities;
+﻿using Microsoft.Extensions.Options;
+using Senswave.Homes.Domain.Homes.Options;
+using Senswave.Homes.Domain.Rooms.Entities;
 using Senswave.Homes.Domain.Rooms.Repositories;
 using Senswave.Homes.Domain.Rooms.Services;
 
 namespace Senswave.Homes.Application.Rooms.Features.PostRoom;
 
 public sealed class PostRoomHandler(
+    IOptions<HomeOptions> options,
     IRoomAccessService accessService,
     IRoomQueryRepository queryRepository,
     IRoomCommandRepository commandRespository) : ICommandHandler<PostRoomCommand, Room>
@@ -20,7 +23,14 @@ public sealed class PostRoomHandler(
 
         if (roomExists)
             return Result<Room>.Failure([PostRoomError.RoomAlreadyExists]);
-        
+
+        //TODO: Redis Lock per User
+
+        var currentRooms = await queryRepository.CountRoomsByHome(request.HomeId, cancellationToken);
+
+        if (options.Value.Limits.RoomsPerHome <= currentRooms)
+            return Result<Room>.Failure(PostRoomError.LimitOfRoomsReached);
+
         var room = new Room
         {
             HomeId = request.HomeId,

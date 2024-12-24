@@ -11,18 +11,21 @@ public class PostgreSqlContainerFixture : IDatabase
     public PostgreSqlContainer Container { get; }
 
     private static string Image => "postgres:16.3";
-    private static string Database => "senswave";
     private static string Username => "testuser";
     private static string Password => "testuser";
 
+    private readonly string database;
+
     public string Hostname => Container.Hostname;
 
-    public PostgreSqlContainerFixture()
+    public PostgreSqlContainerFixture(string databaseName)
     {
+        database = databaseName;
+
         var builder = new PostgreSqlBuilder()
                     .WithPortBinding(5432, true)
                     .WithImage(Image)
-                    .WithDatabase(Database)
+                    .WithDatabase(databaseName)
                     .WithUsername(Username)
                     .WithPassword(Password)
                     .WithCleanUp(true);
@@ -37,7 +40,7 @@ public class PostgreSqlContainerFixture : IDatabase
     public string GetHostname() => Container.Hostname;
     public string GetUsername() => Username;
     public string GetPassword() => Password;
-    public string GetDatabase() => Database;
+    public string GetDatabase() => database;
     public bool IsWorking() => Container.State == TestcontainersStates.Running;
 
     public async Task InitializeAsync()

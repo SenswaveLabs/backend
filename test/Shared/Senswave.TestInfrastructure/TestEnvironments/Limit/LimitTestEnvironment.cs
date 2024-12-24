@@ -1,0 +1,128 @@
+﻿using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Senswave.Api;
+using Senswave.Automations.Domain.Options;
+using Senswave.DataSources.Domain.Brokers.Brokers.Options;
+using Senswave.Devices.Domain.Devices.Options;
+using Senswave.Homes.Domain.Homes.Options;
+using Senswave.Infrastructure.Persistence;
+using Senswave.TestInfrastructure.Extensions;
+using Senswave.TestInfrastructure.Fixtures.Database;
+using Senswave.TestInfrastructure.Fixtures.MessageBus;
+using Senswave.TestInfrastructure.TestSetup.Initializers;
+using Senswave.TestInfrastructure.TestSetup.Models;
+using Senswave.Users.Domain.ValueObjects;
+
+namespace Senswave.TestInfrastructure.TestEnvironments.Limit;
+
+public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
+{
+#if Tests
+    internal static readonly IDatabase Database = new PostgreSqlFixture("SenswaveEndTestLimits");
+    internal static readonly IMessageBus MessageBus = new RabbitMqFixture();
+#else
+    internal static readonly IDatabase Database = new PostgreSqlContainerFixture("SenswaveEndTestLimits");
+    internal static readonly IMessageBus MessageBus = new RabbitMqContainerFixture();
+#endif
+
+    #region Options
+
+    public static AutomationOptions AutomationOptions => new()
+    {
+        Limits = new()
+        {
+            AutomationsPerHome = 2,
+        }
+    };
+
+    public static DevicesOptions DevicesOptions => new()
+    {
+        Limits = new()
+        {
+            DevicesPerHome = 4,
+            DashboardsPerDevice = 4,
+            OperationsPerDevice = 5,
+            OperationValuesPerOperation = 4
+        }
+    };
+
+    public static readonly BrokerOptions BrokerOptions = new()
+    {
+        Limits = new()
+        {
+            Brokers = 2,
+        }
+    };
+
+    public static readonly HomeOptions HomeOptions = new()
+    {
+        Limits = new()
+        {
+            Homes = 2,
+            RoomsPerHome = 2,
+            UsersPerHome = 1
+        }
+    };
+
+    #endregion
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.ConfigureTestServices(services =>
+        {
+            services.ReplaceRabbitMqBus(MessageBus);
+            services.ReplacePostgreSql(Database);
+
+            services.ReplaceOptions(BrokerOptions);
+            services.ReplaceOptions(HomeOptions);
+            services.ReplaceOptions(DevicesOptions);
+            services.ReplaceOptions(AutomationOptions);
+        });
+    }
+
+    public async Task InitializeAsync()
+    {
+        await Database.InitializeAsync();
+        await MessageBus.InitializeAsync();
+
+        if (!Database.IsWorking())
+        {
+            //If running locally start postgres container or change running to release
+            throw new InvalidOperationException("PostgreSQL container is not running.");
+        }
+
+        if (!MessageBus.IsWorking())
+        {
+            //If running locally start rabbitmq container or change running to release
+            throw new InvalidOperationException("RqbbitMq container is not running.");
+        }
+
+        using var scope = Services.CreateScope();
+
+        var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
+        await databaseContextInitializer.Initialize(CancellationToken.None);
+
+        TestUser[] TestUsers =
+        [
+            new TestUser
+            {
+                Email = "user1@gmail.com",
+                Password = "User123!",
+                Role = RoleTypes.User
+            },
+            new TestUser
+            {
+                Email = "user2@gmail.com",
+                Password = "User123!",
+                Role = RoleTypes.User
+            }
+        ];
+
+        var userInitializer = new TestUsersInitializer(scope);
+        await userInitializer.InitializeUsers(TestUsers);
+    }
+
+    public new Task DisposeAsync() => Task.CompletedTask;
+}

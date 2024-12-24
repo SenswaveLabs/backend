@@ -1,13 +1,16 @@
+using Microsoft.Extensions.Options;
 using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Dashboards.Services;
 using Senswave.Devices.Domain.Dashboards.ValueObjects;
+using Senswave.Devices.Domain.Devices.Options;
 
 namespace Senswave.Devices.Application.Dashboards.Features.PostDashboard;
 
 public class PostDashboardHandler(
     IDashboardAccessService accessService,
     IDashboardsQueryRespository queryRepository,
+    IOptions<DevicesOptions> options,
     IDashboardCommandRepository commandRepository) : ICommandHandler<PostDashboardCommand, Dashboard>
 {
     public async Task<Result<Dashboard>> Handle(PostDashboardCommand request, CancellationToken cancellationToken)
@@ -20,8 +23,15 @@ public class PostDashboardHandler(
         var dashboardExists = await queryRepository.NameIsUsed(request.DeviceId, request.Name, cancellationToken);
 
         if (dashboardExists)
-            return Result<Dashboard>.Failure([PostDashboardErrors.DashboardAlreadyCreated]); 
-        
+            return Result<Dashboard>.Failure(PostDashboardErrors.DashboardAlreadyCreated);
+
+        //TODO: Redis lock for device
+
+        var operationsCount = await queryRepository.CountDashboardsByDevice(request.DeviceId, cancellationToken);
+
+        if (options.Value.Limits.DashboardsPerDevice <= operationsCount)
+            return Result<Dashboard>.Failure(PostDashboardErrors.DashboardsLimitReached);
+
         var dashboard = new Dashboard
         {
             DeviceId = request.DeviceId,

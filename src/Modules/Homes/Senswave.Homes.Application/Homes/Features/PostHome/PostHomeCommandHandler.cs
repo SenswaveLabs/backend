@@ -1,10 +1,14 @@
+using Microsoft.Extensions.Options;
 using Senswave.Homes.Domain.Homes.Entities;
+using Senswave.Homes.Domain.Homes.Options;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Homes.ValueObjects;
 
 namespace Senswave.Homes.Application.Homes.Features.PostHome;
 
 public class PostHomeCommandHandler(
+    IOptions<HomeOptions> options,
+    IHomeQueryRepository queryRepository,
     IHomeCommandRepository repository) : ICommandHandler<PostHomeCommand, Home>
 {
     public async Task<Result<Home>> Handle(PostHomeCommand request, CancellationToken cancellationToken)
@@ -24,6 +28,13 @@ public class PostHomeCommandHandler(
                 Longitude = request.Longitude
             };
         }
+
+        //TODO: Redis Lock per User
+
+        var currentUserHomes = await queryRepository.CountOwnedHomesByUser(request.UserId, cancellationToken);
+
+        if (options.Value.Limits.Homes <= currentUserHomes)
+            return Result<Home>.Failure(PostHomeError.LimitOfHomesReached);
 
         var home = new Home
         {

@@ -111,7 +111,7 @@ public class LiveUpdatesHubTests(BaseTestEnvironment factory) : BaseFeatureTest(
         // Arrange
         var initialized = false;
         var homeId = await PostHome();
-        await PrepareHomeSharing(homeId, sharingType);
+        await PrepareHomeSharingForAdmin(homeId, sharingType);
 
         var client = CreateClient();
         var connection = await client.ToSignalR(CreateHandler(), useAdmin:true);

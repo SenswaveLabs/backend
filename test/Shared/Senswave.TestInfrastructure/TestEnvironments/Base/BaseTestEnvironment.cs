@@ -8,27 +8,76 @@ using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestSetup.Initializers;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
+using Senswave.DataSources.Domain.Brokers.Brokers.Options;
+using Senswave.Homes.Domain.Homes.Options;
+using Senswave.Devices.Domain.Devices.Options;
+using Senswave.Automations.Domain.Options;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
 public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
 
-#if DEBUG
-    internal static readonly IDatabase Database = new PostgreSqlFixture();
+#if Tests
+    internal static readonly IDatabase Database = new PostgreSqlFixture("SenswaveEndTests");
     internal static readonly IMessageBus MessageBus = new RabbitMqFixture();
 #else
-    internal static readonly IDatabase Database = new PostgreSqlContainerFixture();
+    internal static readonly IDatabase Database = new PostgreSqlContainerFixture("SenswaveEndTests");
     internal static readonly IMessageBus MessageBus = new RabbitMqContainerFixture();
 #endif
+
+    #region Options
+
+    public static AutomationOptions AutomationOptions => new()
+    {
+        Limits = new()
+        {
+            AutomationsPerHome = 16,
+        }
+    };
+
+    public static DevicesOptions DevicesOptions => new()
+    {
+        Limits = new()
+        {
+            DevicesPerHome = 100,
+            DashboardsPerDevice = 4,
+            OperationsPerDevice = 100,
+            OperationValuesPerOperation = 4
+        }
+    };
+
+    public static readonly BrokerOptions BrokerOptions = new() 
+    {
+        Limits = new()
+        {
+            Brokers = 10000,
+        }
+    };
+
+    public static readonly HomeOptions HomeOptions = new()
+    {
+        Limits = new()
+        {
+            Homes = 10000,
+            RoomsPerHome = 10000,
+            UsersPerHome = 10000
+        }
+    };
+
+    #endregion
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.ConfigureTestServices(services =>
         {
-            //services.ReplaceDatabaseName();
             services.ReplaceRabbitMqBus(MessageBus);
             services.ReplacePostgreSql(Database);
+
+            services.ReplaceOptions(BrokerOptions);
+            services.ReplaceOptions(HomeOptions);
+            services.ReplaceOptions(DevicesOptions);
+            services.ReplaceOptions(AutomationOptions);
         });
     }
 
@@ -58,8 +107,5 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
         await userInitializer.InitializeUsers();
     }
 
-    public new Task DisposeAsync()
-    {
-        return Task.CompletedTask;
-    }
+    public new Task DisposeAsync() => Task.CompletedTask;
 }

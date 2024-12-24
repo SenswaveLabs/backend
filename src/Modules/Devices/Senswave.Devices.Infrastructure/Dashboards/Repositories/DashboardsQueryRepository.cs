@@ -34,4 +34,8 @@ internal class DashboardsQueryRepository(DevicesContext context) : IDashboardsQu
         .AsNoTracking()
         .Select(x => x.DeviceId)
         .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<int> CountDashboardsByDevice(Guid deviceId, CancellationToken cancellationToken) => context.Dashboards
+        .Where(x => x.DeviceId == deviceId)
+        .CountAsync(cancellationToken);
 }
