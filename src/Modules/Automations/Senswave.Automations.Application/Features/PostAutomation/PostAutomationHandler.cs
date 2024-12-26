@@ -34,7 +34,8 @@ public class PostAutomationHandler(
         if (automationWithTheSameName != null)
             return Result<Guid>.Failure(PostAutomationErrors.NameAlreadyExists);
 
-        // TODO: Redis lock for home
+        // TODO: Redis Lock
+        // TODO: Verify nodes using graphs
 
         var automationsCount = await queryRepository.CountAutomationsByHome(request.HomeId, cancellationToken);
 
@@ -72,7 +73,7 @@ public class PostAutomationHandler(
     
     private async Task<bool> CheckPrivilege(PostAutomationCommand request, CancellationToken cancellationToken)
     {
-        var homeAccess = await automationAccessService.CanManage(request.HomeId, request.UserId, cancellationToken);
+        var homeAccess = await automationAccessService.CanManageHome(request.HomeId, request.UserId, cancellationToken);
 
         if (homeAccess.IsFailure)
             return false;

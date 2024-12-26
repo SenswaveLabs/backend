@@ -9,7 +9,7 @@ public interface IOperationQueryRepository
 
     Task<List<Operation>> GetOperations(Guid deviceId, int page, int size, CancellationToken cancellationToken);
 
-    Task<List<Device>> GetOperationsDevices(ISet<Guid> operationIds, CancellationToken cancellationToken);
+    Task<List<Device>> GetDevicesWithSharingsByOperations(ISet<Guid> operationIds, CancellationToken cancellationToken);
 
     Task<List<Operation>> GetOperationsByIds(ISet<Guid> operationIds, CancellationToken cancellationToken);
 

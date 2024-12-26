@@ -2,81 +2,85 @@ using MassTransit;
 using Senswave.Abstractions.Resulting;
 using Senswave.Automations.Domain.Services;
 using Senswave.Integration.Devices.OperationAccess;
-using Senswave.Integration.Homes.HomeAccess;
+using Senswave.Integration.Homes.CanDisplayHome;
+using Senswave.Integration.Homes.CanManageHome;
 using Senswave.Integration.Homes.IsHomeOwner;
 
 namespace Senswave.Automations.Application.Services;
 
 public class AutomationAccessService(
     IRequestClient<IsHomeOwnerRequest> isHomeOwnerRequestClient,
-    IRequestClient<HomeAccessRequest> homeAccessClient,
-    IRequestClient<OperationAccessRequest> operationAccessClient) 
-    : IAutomationAccessService
+    IRequestClient<CanDisplayHomeRequest> displayHomeClient,
+    IRequestClient<CanManageHomeRequest> manageHomeClient,
+    IRequestClient<ActionAccessToOperationsRequest> operationAccessClient) : IAutomationAccessService
 {
-    
-    private static readonly string DisplayHomeAccess = "Display";
-    private static readonly string ManageHomeAccess = "Manage";
-    private static readonly string ActDeviceAccess = "Action";
+    #region Error
+
+    private static readonly Error AccessDenied = Error.Failure("AccessDenied", "Access denied or element not found.");
+
+    #endregion
     
     public async Task<Result> IsOwner(Guid homeId, Guid userId, CancellationToken cancellationToken)
     {
-        var ownership = await isHomeOwnerRequestClient.GetResponse<IsHomeOwnerResponse>(
-            new IsHomeOwnerRequest
-            {
-                HomeId = homeId,
-                UserId = userId
-            });
+        var request = new IsHomeOwnerRequest
+        {
+            HomeId = homeId,
+            UserId = userId
+        };
+
+        var ownership = await isHomeOwnerRequestClient.GetResponse<IsHomeOwnerResponse>(request, cancellationToken);
 
         if (ownership.Message.IsSuccess)
             return Result.Success();
 
-        return Result.Failure([]);
+        return Result.Failure(AccessDenied);
     }
 
-    public async Task<Result> CanDisplay(Guid homeId, Guid userId, CancellationToken cancellationToken)
+    public async Task<Result> CanDisplayHome(Guid homeId, Guid userId, CancellationToken cancellationToken)
     {
-        return await UserAccessToHome(homeId, userId, DisplayHomeAccess, cancellationToken);
+        var request = new CanDisplayHomeRequest
+        {
+            UserId = userId,
+            HomeId = homeId
+        };
+
+        var result = await displayHomeClient.GetResponse<CanDisplayHomeResponse>(request, cancellationToken);
+
+        if (result.Message.IsSuccess)
+            return Result.Success();
+
+        return Result.Failure(AccessDenied);
     }
 
-    public async Task<Result> CanManage(Guid homeId, Guid userId, CancellationToken cancellationToken)
+    public async Task<Result> CanManageHome(Guid homeId, Guid userId, CancellationToken cancellationToken)
     {
-        return await UserAccessToHome(homeId, userId, ManageHomeAccess, cancellationToken);
+        var request = new CanManageHomeRequest
+        {
+            UserId = userId,
+            HomeId = homeId
+        };
+
+        var result = await manageHomeClient.GetResponse<CanManageHomeResponse>(request, cancellationToken);
+
+        if (result.Message.IsSuccess)
+            return Result.Success();
+
+        return Result.Failure(AccessDenied);
     }
 
     public async Task<Result> CanActDevices(IList<Guid> operationIds, Guid userId, CancellationToken cancellationToken)
     {
-        var access = await operationAccessClient.GetResponse<OperationAccessResponse>(
-            new OperationAccessRequest
-            {
-                OperationIds = operationIds.ToHashSet(),
-                UserId = userId,
-                PrivilegeType = ActDeviceAccess
-            }, cancellationToken);
+        var request = new ActionAccessToOperationsRequest
+        {
+            UserId = userId,
+            OperationIds = operationIds.ToHashSet()
+        };
 
-        var response = Result.Failure([]);
+        var access = await operationAccessClient.GetResponse<ActionAccessToOperationsResponse>(request, cancellationToken);
 
         if (access.Message.IsSuccess)
-            response = Result.Success();
+            return Result.Success();
 
-        return response;
-    }
-    
-    private async Task<Result> UserAccessToHome(Guid homeId, Guid userId, string shareType,
-        CancellationToken cancellationToken)
-    {
-        var access = await homeAccessClient.GetResponse<HomeAccessResponse>(
-            new HomeAccessRequest
-            {
-                HomeId = homeId,
-                UserId = userId,
-                SharingType = shareType
-            }, cancellationToken);
-
-        var response = Result.Failure([]);
-
-        if (access.Message.IsSuccess)
-            response = Result.Success();
-        
-        return response;
+        return Result.Failure(AccessDenied);
     }
 }

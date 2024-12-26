@@ -65,7 +65,25 @@ public class PatchAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest
     }
 
     [Fact]
-    public async Task UserWithProperPrivilegeCanPatchAutomation()
+    public async Task UserWithoutPrivilegesCannotPatchAutomation()
+    {
+        // Arrange
+        var automationName = "New-Automation-Name";
+        var client = CreateClient();
+        var guids = await BaseGuidsAutomation();
+        await PrepareHomeSharingForAdmin(guids["home"], _displayPrivilege);
+        var request = Request(automationName);
+
+        // Act
+        await AuthorizeClientAsAdmin(client);
+        var patch = await client.PatchAsync($"{_baseAutomationsPath}/{guids["automation"]}", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, patch.StatusCode);
+    }
+
+    [Fact]
+    public async Task FriendWithProperPrivilegeCanPatchAutomation()
     {
         // Arrange
         var automationName = "New-Automation-Name";
@@ -76,21 +94,15 @@ public class PatchAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest
         await AuthorizeClientAsAdmin(client);
         await PrepareHomeSharingForAdmin(guids["home"], _managePrivilege);
         var request = Request(automationName);
-        var failedPatch = await client.PatchAsync($"{_baseAutomationsPath}/{guids["automation"]}", request.Serialize());
-        await PrepareDeviceSharing(_actionPrivilege, guids["device"]);
         var successPatch = await client.PatchAsync($"{_baseAutomationsPath}/{guids["automation"]}", request.Serialize());
         var getResponse = await client.GetAsync($"{_baseAutomationsPath}/{guids["automation"]}/display");
 
-
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, failedPatch.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, successPatch.StatusCode);
         await AssertNameChanged(getResponse, guids["automation"], automationName);
     }
 
-
-
-    private async Task AssertNameChanged(HttpResponseMessage getResponse, Guid automationId, string newName)
+    private static async Task AssertNameChanged(HttpResponseMessage getResponse, Guid automationId, string newName)
     {
         var jsonObj = JObject.Parse(await getResponse.Content.ReadAsStringAsync());
         var id = jsonObj["id"]?.ToString();
@@ -100,11 +112,8 @@ public class PatchAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest
         Assert.Equal(newName, name);
     }
 
-    private PatchAutomationRequest Request(string name)
-        => new PatchAutomationRequest
-        {
-            Name = name
-        };
-
-
+    private static PatchAutomationRequest Request(string name) => new()
+    {
+        Name = name
+    };
 }

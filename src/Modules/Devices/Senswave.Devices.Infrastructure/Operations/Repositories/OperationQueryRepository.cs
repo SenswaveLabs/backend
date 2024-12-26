@@ -22,9 +22,10 @@ internal class OperationRepository(DevicesContext context) : IOperationQueryRepo
         .AsNoTracking()
         .ToListAsync(cancellationToken);
 
-    public Task<List<Device>> GetOperationsDevices(ISet<Guid> operationIds, CancellationToken cancellationToken) => context.Operations
+    public Task<List<Device>> GetDevicesWithSharingsByOperations(ISet<Guid> operationIds, CancellationToken cancellationToken) => context.Operations
         .Where(x => operationIds.Contains(x.Id))
         .Include(x => x.Device)
+            .ThenInclude(x => x.DeviceSharings)
         .Select(x => x.Device)
         .ToListAsync(cancellationToken);
 

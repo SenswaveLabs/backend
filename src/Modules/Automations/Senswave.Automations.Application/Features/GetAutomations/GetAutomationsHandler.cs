@@ -20,7 +20,7 @@ public class GetAutomationsHandler(
     public async Task<Result<IList<AutomationDto.AutomationDto>>> Handle(GetAutomationsQuery request, CancellationToken cancellationToken)
     {
         // Check if user has got access to get this automations
-        var homeAccess = await automationAccessService.CanDisplay(request.HomeId, request.UserId, cancellationToken);
+        var homeAccess = await automationAccessService.CanDisplayHome(request.HomeId, request.UserId, cancellationToken);
 
         if (homeAccess.IsFailure)
             return Result<IList<AutomationDto.AutomationDto>>.Failure([GetAutomationsErrors.AutomationsNotFound]);

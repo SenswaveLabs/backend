@@ -21,7 +21,7 @@ public class GetAutomationHandler(
         if (automation == null)
             return Result<AutomationDto.AutomationDto>.Failure([GetAutomationErrors.AutomationNotFound]);
 
-        var canDisplay = await accessService.CanDisplay(automation.HomesReferenceId, request.UserId, cancellationToken);
+        var canDisplay = await accessService.CanDisplayHome(automation.HomesReferenceId, request.UserId, cancellationToken);
 
         if (canDisplay.IsFailure)
             return Result<AutomationDto.AutomationDto>.Failure([GetAutomationErrors.AccessDenied]);

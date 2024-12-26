@@ -11,8 +11,7 @@ public class PatchAutomationHandler(
     IAutomationConditionValidator conditionValidator,
     ICommandAutomationRepository commandAutomationRepository,
     IAutomationAccessService accessService,
-    ILogger<PatchAutomationHandler> logger)
-    : ICommandHandler<PatchAutomationCommand>
+    ILogger<PatchAutomationHandler> logger) : ICommandHandler<PatchAutomationCommand>
 {
     public async Task<Result> Handle(PatchAutomationCommand request, CancellationToken cancellationToken)
     {
@@ -23,7 +22,7 @@ public class PatchAutomationHandler(
             return Result.Failure(PatchAutomationErrors.AutomationNotFound);
         
         var homeAccess = await accessService
-            .CanManage(automation.HomesReferenceId, request.UserId, cancellationToken);
+            .CanManageHome(automation.HomesReferenceId, request.UserId, cancellationToken);
         
         if (homeAccess.IsFailure)
             return Result.Failure(PatchAutomationErrors.AccessDenied);
@@ -67,6 +66,9 @@ public class PatchAutomationHandler(
 
         if (request.ConditionConnector != AutomationConditionConnector.Empty)
             automation.ConditionsConnector = request.ConditionConnector;
+
+        // TODO: Redis Lock
+        // TODO: Verify nodes using graphs
 
         var updateResult = await commandAutomationRepository.UpdateAutomation(automation, cancellationToken);
 
