@@ -1,4 +1,4 @@
-﻿namespace Senswave.DataSources.Application.Brokers.Brokers.GetBroker;
+﻿namespace Senswave.DataSources.Application.Brokers.Brokers.Features.GetBroker;
 
 internal class GetBrokerErrors
 {

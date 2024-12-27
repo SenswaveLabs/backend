@@ -1,4 +1,4 @@
-﻿namespace Senswave.DataSources.Application.Brokers.Clients.GetClientState;
+﻿namespace Senswave.DataSources.Application.Brokers.Clients.ClientState;
 
 internal sealed class ClientStateErrors
 {

@@ -1,4 +1,4 @@
-﻿namespace Senswave.DataSources.Application.Brokers.Brokers.DeleteBroker;
+﻿namespace Senswave.DataSources.Application.Brokers.Brokers.Features.DeleteBroker;
 
 public static class DeleteBrokerConnectionErrors
 {

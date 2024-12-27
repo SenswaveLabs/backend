@@ -10,43 +10,8 @@ namespace Senswave.DataSources.EndTests.Mqtt.Brokers;
 
 [Collection("Mqtt E2E Tests Collection")]
 [Trait("Collection", "MqttEndTest")]
-public class DeleteBrokerTests(MqttTestEnvironment factory) : MqttFeatureTest(factory)
+public class DeleteBroker(MqttTestEnvironment factory) : MqttFeatureTest(factory)
 {
-    [Fact]
-    public async Task BrokerDeletionDoesNotAffectBrokerServicesIfNotWorking()
-    {
-        // Arrange
-        var client = CreateClient();
-        var connectionService = Services.GetRequiredService<IClientService>();
-
-        // Act
-        var id_default = await PostBroker();
-        var id = await PostMqttBroker();
-
-        await StartBrokerClient(id);
-
-        await AuthorizeClientAsUser(client);
-        var firstConnectionResult = connectionService!.GetClient(id);
-        var secondConnectionResult = connectionService!.GetClient(id_default);
-        var response = await client.DeleteAsync($"{_baseBrokersPath}/{id_default}");
-
-        var thirdConnectionResult = connectionService!.GetClient(id);
-        var fourthConnectionResult = connectionService!.GetClient(id_default);
-        var getResponse = await client.GetAsync($"{_baseBrokersPath}/{id_default}");
-
-        // Assert
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
-
-        Assert.True(firstConnectionResult.IsSuccess);
-        Assert.True(secondConnectionResult.IsFailure);
-
-        Assert.True(thirdConnectionResult.IsSuccess);
-        Assert.True(fourthConnectionResult.IsFailure);
-
-        await StopBrokerClientInternal(id);
-    }
-
     [Fact]
     public async Task CannotRemoveBrokerWhenWorking()
     {

@@ -46,7 +46,6 @@ public class Tests
         var request = new PostBrokerRequest()
         {
             Name = placeholder[..29],
-            Description = "Seed Connection",
             Url = placeholder,
             ClientName = Guid.NewGuid().ToString(),
             Port = (short)random.Next(5000, 10000),
@@ -77,7 +76,6 @@ public class Tests
         var request = new PostBrokerRequest()
         {
             Name = placeholder[..29],
-            Description = "Seed Connection",
             Url = placeholder,
             ClientName = Guid.NewGuid().ToString(),
             Port = (short)random.Next(5000, 10000),
@@ -87,6 +85,13 @@ public class Tests
         await AuthorizeClientAsUser(client);
 
         return await client.PostAsync(Paths.BrokersPath, request);
+    }
+
+    public static async Task<HttpResponseMessage> DeleteBrokerNoCheks(HttpClient client, Guid brokerId)
+    {
+        // Act
+        await AuthorizeClientAsUser(client);
+        return await client.DeleteAsync($"{Paths.BrokersPath}/{brokerId}");
     }
 
     #endregion

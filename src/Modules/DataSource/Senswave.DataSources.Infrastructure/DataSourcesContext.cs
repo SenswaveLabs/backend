@@ -31,7 +31,7 @@ public class DataSourcesContext(IOptions<PostgreSqlOptions> options) : DbContext
                 {
                     owned.ToTable("BrokerInfo");
 
-                    owned.HasIndex(x => new { x.Url, x.Port, x.BrokerId })
+                    owned.HasIndex(x => new { x.Url, x.Port })
                         .IsUnique();
 
                     owned.HasIndex(x => new { x.Url, x.Port, x.ClientName })

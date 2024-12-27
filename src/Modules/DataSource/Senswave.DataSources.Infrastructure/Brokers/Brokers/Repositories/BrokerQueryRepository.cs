@@ -30,8 +30,7 @@ internal sealed class BrokerQueryRepository(DataSourcesContext context) : IBroke
         .AsNoTracking()
         .AnyAsync(cancellationToken);
 
-    public Task<bool> BrokerExistsForUser(Guid userId, string url, int port, CancellationToken cancellationToken) => context.Brokers
-        .Where(x => x.OwnerId == userId)
+    public Task<bool> BrokerExists(string url, int port, CancellationToken cancellationToken) => context.Brokers
         .Where(x => x.BrokerInfo.Url == url)
         .Where(x => x.BrokerInfo.Port == port)
         .AsNoTracking()

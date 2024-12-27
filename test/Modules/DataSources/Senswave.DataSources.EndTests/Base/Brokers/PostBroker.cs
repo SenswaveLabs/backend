@@ -50,7 +50,6 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var request = new PostBrokerRequest()
         {
             Name = "a",
-            Description = "See safd",
             Url = "&*((x@#!$@!#%@#5",
             ClientName = "Seed Connection",
             Port = 1883,
@@ -74,7 +73,6 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var request = new PostBrokerRequest()
         {
             Name = "asdf",
-            Description = "See safd",
             Url = "google.com",
             ClientName = "Seed Connection",
             Port = 1883,
@@ -98,7 +96,6 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var request = new PostBrokerRequest()
         {
             Name = Guid.NewGuid().ToString(),
-            Description = "Seed Connection",
             Url = Guid.NewGuid().ToString(),
             ClientName = Guid.NewGuid().ToString(),
             Port = 1883,
@@ -120,10 +117,10 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     {
         // Arrange
         var client = CreateClient();
+        var client2 = CreateClient();
         var request = new PostBrokerRequest()
         {
             Name = Guid.NewGuid().ToString(),
-            Description = "Seed Connection",
             Url = Guid.NewGuid().ToString(),
             ClientName = Guid.NewGuid().ToString(),
             Port = 1883,
@@ -133,7 +130,8 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.PostAsync(_baseBrokersPath, request);
-        var response2 = await client.PostAsync(_baseBrokersPath, request);
+        await AuthorizeClientAsAdmin(client2);
+        var response2 = await client2.PostAsync(_baseBrokersPath, request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -148,7 +146,6 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var request = new PostBrokerRequest()
         {
             Name = Guid.NewGuid().ToString(),
-            Description = "Seed Connection",
             Url = Guid.NewGuid().ToString(),
             ClientName = Guid.NewGuid().ToString(),
             Port = 1883,
@@ -164,26 +161,26 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     }
 
     [Fact]
-    public async Task UsersCannotCreateBrokersWithSameClientName()
+    public async Task CannotCreateDuplicateBroker()
     {
         // Arrange
         var client = CreateClient();
         var request = new PostBrokerRequest()
         {
             Name = Guid.NewGuid().ToString(),
-            Description = "Seed Connection 3123",
             Url = Guid.NewGuid().ToString(),
             ClientName = Guid.NewGuid().ToString(),
             Port = 2137,
             ProtocolVersion = "MqttV310"
-        }.Serialize();
+        };
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(_baseBrokersPath, request);
+        var response = await client.PostAsync(_baseBrokersPath, request.Serialize());
 
         await AuthorizeClientAsAdmin(client);
-        var failResponse = await client.PostAsync(_baseBrokersPath, request);
+        request.Name = Guid.NewGuid().ToString();
+        var failResponse = await client.PostAsync(_baseBrokersPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);

@@ -1,7 +1,7 @@
 ﻿using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
 using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
 
-namespace Senswave.DataSources.Application.Brokers.Clients.GetClientState;
+namespace Senswave.DataSources.Application.Brokers.Clients.ClientState;
 
 internal sealed class ClientStateHandler(
     ISessionQueryRepository repository,

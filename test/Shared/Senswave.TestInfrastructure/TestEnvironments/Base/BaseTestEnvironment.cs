@@ -47,12 +47,13 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
         }
     };
 
-    public static readonly BrokerOptions BrokerOptions = new() 
+    public static readonly BrokerOptions BrokerOptions = new()
     {
         Limits = new()
         {
             Brokers = 10000,
-        }
+        },
+        TestConnectionOnChange = false
     };
 
     public static readonly HomeOptions HomeOptions = new()

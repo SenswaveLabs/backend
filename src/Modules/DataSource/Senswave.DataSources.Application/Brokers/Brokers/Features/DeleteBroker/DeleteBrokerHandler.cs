@@ -1,11 +1,11 @@
 ﻿using MassTransit;
 using Senswave.Integration.Homes.BrokerUsedInHome;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
-using Senswave.DataSources.Application.Brokers.Brokers.PatchBroker;
 using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
+using Senswave.DataSources.Application.Brokers.Brokers.Features.PatchBroker;
 
-namespace Senswave.DataSources.Application.Brokers.Brokers.DeleteBroker;
+namespace Senswave.DataSources.Application.Brokers.Brokers.Features.DeleteBroker;
 
 public class DeleteBrokerConnectionHandler(
     IClientProxy clienProxy,

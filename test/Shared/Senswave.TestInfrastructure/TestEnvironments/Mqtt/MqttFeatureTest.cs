@@ -61,7 +61,25 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     #endregion
 
     #region DataSource
-    protected async Task<Guid> PostBroker() => await Tests.PostBroker(Factory.CreateClient());
+
+    protected async Task DeleteBroker()
+    {
+        var client = Factory.CreateClient();
+        using var scope = Factory.Services.CreateScope();
+        var dataSourceContext = scope.ServiceProvider.GetRequiredService<DataSourcesContext>();
+
+        var broker = await dataSourceContext.Brokers
+            .Where(x => x.BrokerInfo.Port == MqttFixture.Port)
+            .Where(x => x.BrokerInfo.Url == MqttFixture.Hostname)
+            .FirstOrDefaultAsync();
+
+        if (broker is null)
+            return;
+
+        await StopBrokerClientInternal(broker.Id);
+
+        await Tests.DeleteBrokerNoCheks(Factory.CreateClient(), broker.Id);
+    }
 
     protected async Task<Guid> PostMqttBroker()
     {
@@ -69,23 +87,30 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         var client = Factory.CreateClient();
         using var scope = Factory.Services.CreateScope();
         var dataSourceContext = scope.ServiceProvider.GetRequiredService<DataSourcesContext>();
-        var name = "TestBroker";
 
         var broker = await dataSourceContext.Brokers
-            .FirstOrDefaultAsync(x => x.Name == name);
+            .Where(x => x.BrokerInfo.Port == MqttFixture.Port)
+            .Where(x => x.BrokerInfo.Url == MqttFixture.Hostname)
+            .FirstOrDefaultAsync();
 
         if (broker is not null)
+        {
+            await StopBrokerClientInternal(broker.Id);
             return broker.Id;
+        }
 
         var request = new PostBrokerRequest()
         {
-            Name = name,
-            Description = "Seed Connection",
+            Name = "Mqtt Broker",
             ClientName = "Seed Connection",
+
             Url = Factory.GetMqttProvider().Hostname,
             Port = Factory.GetMqttProvider().Port,
             ProtocolVersion = Factory.GetMqttProvider().Version,
-            UseTls = Factory.GetMqttProvider().UseTls
+            UseTls = Factory.GetMqttProvider().UseTls,
+
+            Password = Factory.GetMqttProvider().Password,
+            Username = Factory.GetMqttProvider().Username
         }.Serialize();
 
         //Act

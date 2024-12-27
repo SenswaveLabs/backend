@@ -230,7 +230,6 @@ public class UserSeedHostedService : BackgroundService, IDisposable
         {
             OwnerId = user,
             Name = seedUser.Broker.Name,
-            Description = "Seed broker Connection",
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,
             BrokerInfo = new BrokerInfo

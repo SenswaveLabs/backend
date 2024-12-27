@@ -4,9 +4,9 @@ using Senswave.DataSources.Api.Brokers.Brokers.Features.GetBroker;
 using Senswave.DataSources.Api.Brokers.Brokers.Features.GetBrokers;
 using Senswave.DataSources.Api.Brokers.Brokers.Features.PatchBroker;
 using Senswave.DataSources.Api.Brokers.Brokers.Features.PostBroker;
-using Senswave.DataSources.Application.Brokers.Brokers.DeleteBroker;
-using Senswave.DataSources.Application.Brokers.Brokers.GetBroker;
-using Senswave.DataSources.Application.Brokers.Brokers.GetBrokers;
+using Senswave.DataSources.Application.Brokers.Brokers.Features.DeleteBroker;
+using Senswave.DataSources.Application.Brokers.Brokers.Features.GetBroker;
+using Senswave.DataSources.Application.Brokers.Brokers.Features.GetBrokers;
 using Senswave.Infrastructure.Extensions;
 
 namespace Senswave.DataSources.Api.Brokers.Brokers.Controllers;

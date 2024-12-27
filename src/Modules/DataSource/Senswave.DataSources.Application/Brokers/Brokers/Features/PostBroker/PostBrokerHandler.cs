@@ -2,11 +2,13 @@
 using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
+using Senswave.DataSources.Domain.Brokers.Brokers.Services;
 using Senswave.DataSources.Domain.Brokers.Brokers.ValueObjects;
 
-namespace Senswave.DataSources.Application.Brokers.Brokers.PostBroker;
+namespace Senswave.DataSources.Application.Brokers.Brokers.Features.PostBroker;
 
 public class PostBrokerConnectionHandler(
+    IBrokerService brokerService,
     IBrokerQueryRepository queryRepository,
     IBrokerCommandRepository commandRepository,
     IOptions<BrokerOptions> options,
@@ -19,7 +21,7 @@ public class PostBrokerConnectionHandler(
         if (nameExists)
             return Result<Broker>.Failure(PostBrokerErrors.NameAlreadyUsed);
 
-        var brokerExists = await queryRepository.BrokerExistsForUser(request.UserId, request.Url, request.Port, cancellationToken);
+        var brokerExists = await queryRepository.BrokerExists(request.Url, request.Port, cancellationToken);
 
         if (brokerExists)
             return Result<Broker>.Failure(PostBrokerErrors.BrokerAlreadyUsed);
@@ -36,11 +38,27 @@ public class PostBrokerConnectionHandler(
         if (options.Value.Limits.Brokers <= currentBrokers)
             return Result<Broker>.Failure(PostBrokerErrors.MaximalNumberOfBrokers);
 
+        if (options.Value.TestConnectionOnChange)
+        {
+            var connectionTest = await brokerService.TestConnection(
+                request.Url,
+                request.Port,
+                request.ClientName,
+                request.UseTls,
+                request.ProtocolVersion,
+                request.Username,
+                request.Password,
+                cancellationToken);
+
+            if (connectionTest.IsFailure)
+                return Result<Broker>.Failure(connectionTest.Errors);
+        }
+
         var broker = new Broker
         {
             OwnerId = request.UserId,
             Name = request.Name,
-            Description = request.Description,
+
             BrokerInfo = new BrokerInfo
             {
                 Url = request.Url,

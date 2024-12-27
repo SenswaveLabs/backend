@@ -1,7 +1,7 @@
 ﻿using Senswave.Abstractions.Queries;
 using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 
-namespace Senswave.DataSources.Application.Brokers.Brokers.GetBroker;
+namespace Senswave.DataSources.Application.Brokers.Brokers.Features.GetBroker;
 
 public class GetBrokerQuery : IQuery<Broker>
 {

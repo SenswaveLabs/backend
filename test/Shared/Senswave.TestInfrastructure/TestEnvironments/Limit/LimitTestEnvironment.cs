@@ -53,7 +53,8 @@ public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifeti
         Limits = new()
         {
             Brokers = 2,
-        }
+        },
+        TestConnectionOnChange = false
     };
 
     public static readonly HomeOptions HomeOptions = new()

@@ -1,14 +1,19 @@
-﻿using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
+﻿using Microsoft.Extensions.Options;
+using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
+using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
+using Senswave.DataSources.Domain.Brokers.Brokers.Services;
 using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
 
-namespace Senswave.DataSources.Application.Brokers.Brokers.PatchBroker;
+namespace Senswave.DataSources.Application.Brokers.Brokers.Features.PatchBroker;
 
 public class PatchBrokerHandler(
+    IBrokerService brokerService,
     IClientProxy clienProxy,
     IBrokerQueryRepository queryRepository,
     IBrokerCommandRepository commandRepository,
+    IOptions<BrokerOptions> options,
     ILogger<PatchBrokerHandler> logger) : ICommandHandler<PatchBrokerCommand>
 {
     public async Task<Result> Handle(PatchBrokerCommand request, CancellationToken cancellationToken)
@@ -23,12 +28,14 @@ public class PatchBrokerHandler(
         if (exists.IsSuccess)
             return Result<Broker>.Failure(PatchBrokerErrors.ClientExists);
 
-        if (request.Port > 0 || !string.IsNullOrEmpty(request.Url))
+        bool testConnection = false;
+
+        if ((request.Port >= 1 && request.Port <= 65535) || !string.IsNullOrEmpty(request.Url))
         {
-            var port = request.Port > 0 ? request.Port : broker.BrokerInfo.Port;
+            var port = (request.Port >= 1 && request.Port <= 65535) ? request.Port : broker.BrokerInfo.Port;
             var url = !string.IsNullOrEmpty(request.Url) ? request.Url : broker.BrokerInfo.Url;
 
-            var brokerExists = await queryRepository.BrokerExistsForUser(request.UserId, url, port, cancellationToken);
+            var brokerExists = await queryRepository.BrokerExists(url, port, cancellationToken);
 
             if (brokerExists)
                 return Result<Broker>.Failure(PatchBrokerErrors.BrokerAlreadyUsed);
@@ -38,6 +45,8 @@ public class PatchBrokerHandler(
 
             if (!string.IsNullOrEmpty(request.Url))
                 broker.BrokerInfo.Url = request.Url;
+
+            testConnection = true;
         }
 
         if (!string.IsNullOrEmpty(request.ClientName))
@@ -49,6 +58,8 @@ public class PatchBrokerHandler(
 
             if (!clientUsed)
                 broker.BrokerInfo.ClientName = request.ClientName;
+
+            testConnection = true;
         }
 
         if (!string.IsNullOrEmpty(request.Name))
@@ -61,16 +72,33 @@ public class PatchBrokerHandler(
             broker.Name = request.Name;
         }
 
-        if (!string.IsNullOrEmpty(request.Description))
-            broker.Description = request.Description;
-
-        if (request.ProtocolVersion != BrokerProtocolVersion.Empty)
+        if (request.ProtocolVersion != BrokerProtocolVersion.Empty && request.ProtocolVersion != BrokerProtocolVersion.Invalid)
+        {
             broker.BrokerInfo.ProtocolVersion = request.ProtocolVersion;
+            testConnection = true;
+        }
 
         if (request.UseTls is not null)
+        {
             broker.BrokerInfo.UseTls = request.UseTls.Value;
+            testConnection = true;
+        }
 
-        broker.UpdatedAtUtc = DateTime.UtcNow;
+        if (options.Value.TestConnectionOnChange && testConnection)
+        {
+            var connectionTest = await brokerService.TestConnection(
+                broker.BrokerInfo.Url,
+                broker.BrokerInfo.Port,
+                broker.BrokerInfo.ClientName,
+                broker.BrokerInfo.UseTls,
+                broker.BrokerInfo.ProtocolVersion,
+                request.Username,
+                request.Password,
+                cancellationToken);
+
+            if (connectionTest.IsFailure)
+                return Result<Broker>.Failure(connectionTest.Errors);
+        }
 
         var result = await commandRepository.UpdateBroker(broker, cancellationToken);
 

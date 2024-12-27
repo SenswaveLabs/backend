@@ -15,6 +15,7 @@ using Senswave.DataSources.BrokerConnection.Services.Implementation;
 using Senswave.DataSources.BrokerConnection.Factories;
 using Senswave.DataSources.BrokerConnection.Features.Cleanup;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Senswave.DataSources.BrokerConnection;
 
@@ -34,7 +35,7 @@ public static class DataSourcesExtensions
         services.RegisterConsumer<ClientExistsConsumer>();
         services.RegisterConsumer<ClientStateConsumer>();
 
-        services.AddTransient<MqttFactory>();
+        services.TryAddTransient<MqttFactory>();
         services.AddTransient<ClientFactory>();
 
         services.AddSingleton<IClientService, ClientService>();

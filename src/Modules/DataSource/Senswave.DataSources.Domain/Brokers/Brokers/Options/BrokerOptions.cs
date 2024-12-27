@@ -6,6 +6,7 @@ public class BrokerOptions
 {
     public const string SectionName = "Modules:DataSource:Brokers";
 
+    public bool TestConnectionOnChange { get; set; } = true;
     public bool IsCluster { get; set; } = false;
     public ClientOptions Client { get; set; } = new();
     public LimitsOptions Limits { get; set; } = new();

@@ -4,8 +4,7 @@ public class PostBrokerRequest
 {
     [JsonPropertyName("name")]
     public string Name { get; set; } = string.Empty;
-    [JsonPropertyName("description")]
-    public string Description { get; set; } = string.Empty;
+
     [JsonPropertyName("url")]
     public string Url { get; set; } = string.Empty;
     [JsonPropertyName("clientName")]
@@ -16,4 +15,9 @@ public class PostBrokerRequest
     public string ProtocolVersion { get; set; } = string.Empty;
     [JsonPropertyName("useTls")]
     public bool UseTls { get; set; } = false;
+
+    [JsonPropertyName("password")]
+    public string Password { get; set; } = string.Empty;
+    [JsonPropertyName("username")]
+    public string Username { get; set; } = string.Empty;
 }

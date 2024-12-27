@@ -2,8 +2,8 @@
 using Senswave.DataSources.Api.Brokers.Brokers.Features.GetBrokers;
 using Senswave.DataSources.Api.Brokers.Brokers.Features.PatchBroker;
 using Senswave.DataSources.Api.Brokers.Brokers.Features.PostBroker;
-using Senswave.DataSources.Application.Brokers.Brokers.PatchBroker;
-using Senswave.DataSources.Application.Brokers.Brokers.PostBroker;
+using Senswave.DataSources.Application.Brokers.Brokers.Features.PatchBroker;
+using Senswave.DataSources.Application.Brokers.Brokers.Features.PostBroker;
 using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Brokers.Extensions;
 
@@ -16,7 +16,7 @@ public static class BrokerExtensions
         Id = broker.Id,
         Name = broker.Name,
         Server = $"{broker.BrokerInfo.Url}:{broker.BrokerInfo.Port}",
-        Description = broker.Description,
+
         CreatedAt = broker.CreatedAtUtc,
         UpdatedAt = broker.UpdatedAtUtc
     };
@@ -25,7 +25,7 @@ public static class BrokerExtensions
     {
         Id = broker.Id,
         Name = broker.Name,
-        Description = broker.Description,
+
         Url = broker.BrokerInfo.Url,
         ClientName = broker.BrokerInfo.ClientName,
         Port = broker.BrokerInfo.Port,
@@ -38,25 +38,39 @@ public static class BrokerExtensions
     {
         UserId = userId,
         Name = dto.Name,
-        Description = dto.Description,
+
         Url = dto.Url,
         ClientName = dto.ClientName,
         Port = dto.Port,
         ProtocolVersion = dto.ProtocolVersion.ToProtocol(),
-        UseTls = dto.UseTls
+        UseTls = dto.UseTls,
+
+        Password = dto.Password,
+        Username = dto.Username
     };
 
-    public static PatchBrokerCommand ToCommand(this PatchBrokerDto dto, Guid userId, Guid brokerId) => new()
+    public static PatchBrokerCommand ToCommand(this PatchBrokerDto dto, Guid userId, Guid brokerId)
     {
-        UserId = userId,
-        BrokerId = brokerId,
-        Name = dto.Name,
-        Description = dto.Description,
-        Url = dto.Url,
-        ClientName = dto.ClientName,
-        Port = dto.Port,
-        ProtocolVersion = dto.ProtocolVersion.ToProtocol(),
-        UseTls = dto.UseTls
-    };
+        var patchBrokerCommand = new PatchBrokerCommand()
+        {
+            UserId = userId,
+            BrokerId = brokerId,
+            Name = dto.Name,
 
+            Url = dto.Url,
+            ClientName = dto.ClientName,
+            ProtocolVersion = dto.ProtocolVersion.ToProtocol(),
+
+            Password = dto.Password,
+            Username = dto.Username
+        };
+
+        if (dto.Port.HasValue && dto.Port != 0)
+            patchBrokerCommand.Port = dto.Port.Value;
+
+        if (dto.UseTls.HasValue)
+            patchBrokerCommand.UseTls = dto.UseTls.Value;
+
+        return patchBrokerCommand;
+    }
 }

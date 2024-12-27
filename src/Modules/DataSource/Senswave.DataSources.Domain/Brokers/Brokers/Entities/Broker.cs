@@ -10,16 +10,14 @@ public class Broker : AuditableEntity
 {
     public Guid OwnerId { get; set; } = Guid.Empty;
 
-    public IList<Subscribtion> Subscribtions { get; set; } = [];
-    public IList<Session> Sessions { get; set; } = [];
-
     [Required]
     [MaxLength(EntitiesConst.Names.MaxLength)]
     [MinLength(EntitiesConst.Names.MinLength)]
     public string Name { get; set; } = string.Empty;
-    [MaxLength(EntitiesConst.Descriptions.MaxLength)]
-    public string Description { get; set; } = string.Empty;
 
     [Required]
     public BrokerInfo BrokerInfo { get; set; } = new();
+
+    public IList<Subscribtion> Subscribtions { get; set; } = [];
+    public IList<Session> Sessions { get; set; } = [];
 }

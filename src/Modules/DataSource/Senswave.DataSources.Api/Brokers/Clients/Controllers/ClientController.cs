@@ -1,7 +1,7 @@
 ﻿using Senswave.DataSources.Api.Brokers.Clients.Extensions;
 using Senswave.DataSources.Api.Brokers.Clients.Features.GetClientState;
 using Senswave.DataSources.Api.Brokers.Clients.Features.StartClient;
-using Senswave.DataSources.Application.Brokers.Clients.GetClientState;
+using Senswave.DataSources.Application.Brokers.Clients.ClientState;
 using Senswave.DataSources.Application.Brokers.Clients.RestartClient;
 using Senswave.DataSources.Application.Brokers.Clients.StopClient;
 

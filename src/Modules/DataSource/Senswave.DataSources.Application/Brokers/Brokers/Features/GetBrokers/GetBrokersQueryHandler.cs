@@ -1,7 +1,7 @@
 ﻿using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 
-namespace Senswave.DataSources.Application.Brokers.Brokers.GetBrokers;
+namespace Senswave.DataSources.Application.Brokers.Brokers.Features.GetBrokers;
 
 public class GetBrokersHandler(IBrokerQueryRepository repository) : IQueryHandler<GetBrokersQuery, IEnumerable<Broker>>
 {

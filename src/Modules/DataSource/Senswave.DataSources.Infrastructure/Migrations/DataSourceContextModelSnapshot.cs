@@ -32,11 +32,6 @@ namespace Senswave.DataSources.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(512)
-                        .HasColumnType("character varying(512)");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -167,7 +162,7 @@ namespace Senswave.DataSources.Infrastructure.Migrations
 
                             b1.HasKey("BrokerId");
 
-                            b1.HasIndex("Url", "Port", "BrokerId")
+                            b1.HasIndex("Url", "Port")
                                 .IsUnique();
 
                             b1.HasIndex("Url", "Port", "ClientName")

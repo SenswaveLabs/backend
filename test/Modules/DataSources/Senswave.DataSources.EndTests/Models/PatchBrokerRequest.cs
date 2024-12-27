@@ -4,8 +4,6 @@ internal class PatchBrokerRequest
 {
     [JsonPropertyName("name")]
     public string Name { get; set; } = string.Empty;
-    [JsonPropertyName("description")]
-    public string Description { get; set; } = string.Empty;
 
 
     [JsonPropertyName("url")]
@@ -16,4 +14,11 @@ internal class PatchBrokerRequest
     public short Port { get; set; }
     [JsonPropertyName("protocolVersion")]
     public string ProtocolVersion { get; set; } = string.Empty;
+    [JsonPropertyName("useTls")]
+    public bool? UseTls { get; set; }
+
+    [JsonPropertyName("password")]
+    public string Password { get; set; } = string.Empty;
+    [JsonPropertyName("username")]
+    public string Username { get; set; } = string.Empty;
 }

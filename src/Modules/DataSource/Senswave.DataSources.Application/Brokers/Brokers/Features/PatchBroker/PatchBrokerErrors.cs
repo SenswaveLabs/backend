@@ -1,8 +1,8 @@
-﻿namespace Senswave.DataSources.Application.Brokers.Brokers.PatchBroker;
+﻿namespace Senswave.DataSources.Application.Brokers.Brokers.Features.PatchBroker;
 
 internal class PatchBrokerErrors
 {
-    public static Error UpdateFailed 
+    public static Error UpdateFailed
         => Error.ServerError("UpdateFailed", "Update failed.");
     public static Error NotFound
         => Error.NotFound("BrokerNotFound", "Broker not found");
