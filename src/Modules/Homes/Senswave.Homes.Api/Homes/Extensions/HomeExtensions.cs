@@ -69,7 +69,7 @@ public static class HomeExtensions
         RoomName = room.Name
     };
 
-    public static PostHomeCommand ToCommand(this PostHomeDto postHomeDto, Guid userId)
+    public static PostHomeCommand ToCommand(this CreateHomeRequest postHomeDto, Guid userId)
     {
         var postHomeCommand = new PostHomeCommand()
         {

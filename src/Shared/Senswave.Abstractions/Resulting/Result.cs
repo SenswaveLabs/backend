@@ -24,6 +24,7 @@ public class Result
     public static Result Failure(Error[] errors) => new(false, errors);
     public static Result Failure(Error error, Error[] secondaryErrors) => new(false, [error, ..secondaryErrors]);
     public static Result Failure(Error error) => new(false, [error]);
+    public static Result Failure() => new(false, [Error.Unknown]);
 
     public static bool operator true(Result result) => result.IsSuccess;
     public static bool operator false(Result result) => result.IsFailure;
@@ -44,6 +45,7 @@ public class Result<T> : Result
     public new static Result<T> Failure(Error[] errors) => new(false, errors);
     public new static Result<T> Failure(Error error, Error[] secondaryErrors) => new(false, [error, .. secondaryErrors]);
     public new static Result<T> Failure(Error error) => new(false, [error]);
+    public new static Result<T> Failure() => new(false, [Error.Unknown]);
 
     public static bool operator true(Result<T> result) => result.IsSuccess;
     public static bool operator false(Result<T> result) => result.IsFailure;

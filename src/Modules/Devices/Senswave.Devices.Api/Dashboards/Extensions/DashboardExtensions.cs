@@ -26,7 +26,7 @@ internal static class DashboardExtensions
         Rows = dashboard.Layout.Rows
     };
 
-    public static PostDashboardCommand ToCommand(this PostDashboardDto dto, Guid ownerId) => new()
+    public static PostDashboardCommand ToCommand(this CreateDashboardRequest dto, Guid ownerId) => new()
     {
         UserId = ownerId,
         DeviceId = dto.DeviceId,

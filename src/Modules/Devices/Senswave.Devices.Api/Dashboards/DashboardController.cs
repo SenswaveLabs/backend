@@ -67,11 +67,11 @@ public class DashboardController(IMediator mediator, IRequestContext context)
     }
 
     [HttpPost]
-    [ProducesResponseType(typeof(PostDashboardDto), 201)]
+    [ProducesResponseType(typeof(CreateDashboardRequest), 201)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> PostDashboard([FromBody] PostDashboardDto request)
+    public async Task<IResult> PostDashboard([FromBody] CreateDashboardRequest request)
     {
         var command = request.ToCommand(context.SessionUserId);
 
@@ -82,7 +82,7 @@ public class DashboardController(IMediator mediator, IRequestContext context)
             return result.ToResultsDetails();
         }
 
-        var response = new DashboardCreatedDto
+        var response = new DashboardCreatedResponse
         {
             Id = result.Data.Id
         };

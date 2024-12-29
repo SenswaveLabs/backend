@@ -70,11 +70,11 @@ public class OperationController(IMediator mediator, IRequestContext context)
     }
 
     [HttpPost]
-    [ProducesResponseType(typeof(OperationCreatedDto), 201)]
+    [ProducesResponseType(typeof(OperationCreatedResponse), 201)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> PostOperation([FromBody] PostOperationDto postOperationDto)
+    public async Task<IResult> PostOperation([FromBody] CreateOperationRequest postOperationDto)
     {
         var command = postOperationDto.ToCommand(context.SessionUserId);
 
@@ -83,7 +83,7 @@ public class OperationController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var response = new OperationCreatedDto
+        var response = new OperationCreatedResponse
         {
             Id = result.Data
         };

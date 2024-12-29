@@ -3,6 +3,7 @@
 public record Error
 {
     public static Error None => new("None", ErrorType.None);
+    public static Error Unknown => new("Unknown", ErrorType.Failure);
 
     public string Code { get; }
     public ErrorType Type { get; }

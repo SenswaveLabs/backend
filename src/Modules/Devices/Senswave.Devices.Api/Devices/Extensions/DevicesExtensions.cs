@@ -53,7 +53,7 @@ internal static class DevicesExtensions
         RoomId = device.RoomReferenceId
     };
 
-    public static PostDeviceCommand ToCommand(this PostDeviceDto dto, Guid userId) => new()
+    public static PostDeviceCommand ToCommand(this CreateDeviceRequest dto, Guid userId) => new()
     {
         HomeId = dto.HomeId,
         RoomId = dto.RoomId,
@@ -62,7 +62,7 @@ internal static class DevicesExtensions
         UserId = userId,
     };
 
-    public static PatchDeviceCommand ToCommand(this PatchDeviceDto dto, Guid userId, Guid deviceID) => new()
+    public static PatchDeviceCommand ToCommand(this UpdateDeviceRequest dto, Guid userId, Guid deviceID) => new()
     {
         DeviceId = deviceID,
         OwnerId = userId,

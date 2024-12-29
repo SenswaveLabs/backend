@@ -43,7 +43,7 @@ internal static class OperationsExtensions
         return operationDetails;
     }
 
-    public static PostOperationCommand ToCommand(this PostOperationDto dto, Guid ownerId) => new()
+    public static PostOperationCommand ToCommand(this CreateOperationRequest dto, Guid ownerId) => new()
     {
         DeviceId = dto.DeviceId,
         Name = dto.Name,

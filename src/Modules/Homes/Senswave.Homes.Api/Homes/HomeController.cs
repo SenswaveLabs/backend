@@ -128,7 +128,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 409)]
-    public async Task<IResult> PostHome([FromBody] PostHomeDto request)
+    public async Task<IResult> PostHome([FromBody] CreateHomeRequest request)
     {
         var command = request.ToCommand(context.SessionUserId);
 
@@ -137,7 +137,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
         
-        var response = new HomeCreatedDto
+        var response = new HomeCreatedResponse
         {
             Id = result.Data.Id
         };

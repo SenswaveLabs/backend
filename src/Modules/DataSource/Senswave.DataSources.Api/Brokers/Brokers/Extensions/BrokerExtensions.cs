@@ -34,7 +34,7 @@ public static class BrokerExtensions
         UpdatedAt = broker.UpdatedAtUtc
     };
 
-    public static PostBrokerCommand ToCommand(this PostBrokerDto dto, Guid userId) => new()
+    public static PostBrokerCommand ToCommand(this CreateBrokerRequest dto, Guid userId) => new()
     {
         UserId = userId,
         Name = dto.Name,

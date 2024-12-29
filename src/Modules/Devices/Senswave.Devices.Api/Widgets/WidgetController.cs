@@ -110,12 +110,12 @@ public class WidgetController(IMediator mediator, IRequestContext context)
     }
 
     [HttpPost]
-    [ProducesResponseType(typeof(WidgetCreatedDto), 201)]
+    [ProducesResponseType(typeof(WidgetCreatedResponse), 201)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 409)]
-    public async Task<IResult> PostWidget([FromBody] PostWidgetDto dto)
+    public async Task<IResult> PostWidget([FromBody] CreateWidgetRequest dto)
     {
         var request = dto.ToCommand(context.SessionUserId);
 
@@ -127,7 +127,7 @@ public class WidgetController(IMediator mediator, IRequestContext context)
         if (results.IsFailure)
             return results.ToResultsDetails();
 
-        var response = new WidgetCreatedDto
+        var response = new WidgetCreatedResponse
         {
             Id = results.Data.Id
         };

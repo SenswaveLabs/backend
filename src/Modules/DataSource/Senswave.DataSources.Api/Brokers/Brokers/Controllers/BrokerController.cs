@@ -85,11 +85,11 @@ public class BrokerController(IMediator mediator, IRequestContext context)
     }
 
     [HttpPost]
-    [ProducesResponseType(typeof(BrokerCreatedDto), 201)]
+    [ProducesResponseType(typeof(BrokerCreatedResponse), 201)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 409)]
-    public async Task<IResult> PostBroker([FromBody] PostBrokerDto request)
+    public async Task<IResult> PostBroker([FromBody] CreateBrokerRequest request)
     {
         var command = request.ToCommand(context.SessionUserId);
 
@@ -98,7 +98,7 @@ public class BrokerController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var response = new BrokerCreatedDto
+        var response = new BrokerCreatedResponse
         {
             Id = result.Data.Id
         };

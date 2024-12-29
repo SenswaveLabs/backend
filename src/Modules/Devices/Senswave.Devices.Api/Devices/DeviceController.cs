@@ -114,11 +114,11 @@ public class DeviceController(IMediator mediator, IRequestContext context)
     }
 
     [HttpPost]
-    [ProducesResponseType(typeof(DeviceCreated), 201)]
+    [ProducesResponseType(typeof(DeviceCreatedResponse), 201)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> PostDevice([FromBody] PostDeviceDto deviceDto)
+    public async Task<IResult> PostDevice([FromBody] CreateDeviceRequest deviceDto)
     {
         var command = deviceDto.ToCommand(context.SessionUserId);
 
@@ -127,7 +127,7 @@ public class DeviceController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var response = new DeviceCreated
+        var response = new DeviceCreatedResponse
         {
             Id = result.Data.Id
         };
@@ -141,7 +141,7 @@ public class DeviceController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 409)]
-    public async Task<IResult> PatchDevice([FromRoute] Guid deviceId, [FromBody] PatchDeviceDto request)
+    public async Task<IResult> PatchDevice([FromRoute] Guid deviceId, [FromBody] UpdateDeviceRequest request)
     {
         var command = request.ToCommand(context.SessionUserId, deviceId);
 

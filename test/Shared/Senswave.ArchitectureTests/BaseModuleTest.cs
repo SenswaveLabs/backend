@@ -1,6 +1,6 @@
 ﻿using Senswave.Abstractions.Commands;
 using Senswave.Abstractions.Resulting;
-using Senswave.Api.Seed;
+using Senswave.Api.Feature.Ping;
 using Senswave.Infrastructure;
 using Senswave.Integration.DataTransfer.MessageReceivedFromDevice;
 using System.Reflection;
@@ -10,7 +10,7 @@ namespace Senswave.ArchitectureTests;
 public abstract class BaseModuleTest
 {
     protected Assembly Infrastructure = typeof(InfrastructureModule).Assembly;
-    protected Assembly Presentation = typeof(SeedExtensions).Assembly;
+    protected Assembly Presentation = typeof(PingController).Assembly;
 
     protected static Assembly[] SharedAssemblies =>
         [

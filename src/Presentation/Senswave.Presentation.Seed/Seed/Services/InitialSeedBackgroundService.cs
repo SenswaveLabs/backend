@@ -1,0 +1,274 @@
+﻿using Microsoft.AspNetCore.Authentication.BearerToken;
+using Microsoft.AspNetCore.Identity.Data;
+using Microsoft.Extensions.Options;
+using Refit;
+using Senswave.Abstractions.Resulting;
+using Senswave.DataSources.Api.Brokers.Brokers.Features.PostBroker;
+using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
+using Senswave.DataSources.Domain.Brokers.Brokers.Extensions;
+using Senswave.Homes.Api.Homes.Features.PostHome;
+using Senswave.Homes.Api.Homes.Features.PutHomeBroker;
+using Senswave.Presentation.Seed.DataSources.Clients;
+using Senswave.Presentation.Seed.Devices.Interfaces;
+using Senswave.Presentation.Seed.Homes.Clients;
+using Senswave.Presentation.Seed.Seed.Options;
+using Senswave.Presentation.Seed.Users.Clients;
+using Senswave.Presentation.Seed.Users.Options;
+using Senswave.Users.Domain.Entity;
+using Senswave.Users.Infrastructure;
+
+
+namespace Senswave.Presentation.Seed.Seed.Services;
+
+public class InitialSeedBackgroundService(
+    IOptions<SeedOptions> seedOptions,
+    IIdentityClient identityClient,
+    IBrokerClient brokerClient,
+    IHomeClient homeClient,
+    IDeviceSeedingService deviceSeedingService,
+    IServiceProvider serviceProvider,
+    ILogger<InitialSeedBackgroundService> logger) : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        var users = seedOptions.Value.Users;
+
+        if (seedOptions.Value.DefaultUser is not null)
+            users.Insert(0, seedOptions.Value.DefaultUser);
+        
+        if (users.Count == 0)
+        {
+            logger.LogInformation("No initial seed to run.");
+            return;
+        }
+
+        logger.LogInformation("Running initial seed...");
+
+        int errorCount = 0;
+
+        foreach(var user in users)
+        {
+            var result = await SeedUser(user);
+
+            if (!result)
+            {
+                errorCount++;
+            }
+        }
+
+        if (errorCount > 0)
+        {
+            logger.LogError("Initial seed finished with {errorCount} errors.", errorCount);
+        }
+        else
+        {
+            logger.LogInformation("Initial seed finished successfully.");
+        }
+
+        logger.LogInformation("Initial seed finished.");
+    }
+
+    private async Task<Result> SeedUser(UserOptions user)
+    {
+        var registerUser = await RegisterUser(user);
+
+        if (!registerUser)
+        {
+            logger.LogError("[User: {user}] Error registering user. User probably exists.", user.Email);
+            return Result.Failure();
+        }
+
+        var loginUser = await LoginUser(user);
+
+        if (!loginUser) 
+        {
+            logger.LogError("[User: {user}] Error logging in user.", user.Email);
+            return Result.Failure();
+        }
+
+        try
+        {
+            if (!user.Broker.Create)
+            {
+                return Result.Success();
+            }
+
+            var brokerRequest = new CreateBrokerRequest
+            {
+                ClientName = Guid.NewGuid().ToString(),
+                Name = user.Broker.Name,
+
+                Port = user.Broker.Port,
+                ProtocolVersion = BrokerProtocolVersion.MqttV5.FromProtocol(),
+                Url = user.Broker.Url,
+                UseTls = true,
+
+                Password = user.Broker.Password,
+                Username = user.Broker.Username
+            };
+
+            var brokerCreationResult = await brokerClient.CreateBroker(loginUser.Data.AccessToken, brokerRequest);
+
+            logger.LogInformation("[User: {user}] User broker seeded.", user.Email);
+
+            if (!user.Home.Create)
+            {
+                return Result.Success();
+            }
+
+            var craeteHomeRequest = new CreateHomeRequest
+            {
+                Name = user.Home.Name,
+                DataSourceId = brokerCreationResult.Id,
+                Icon = user.Home.Icon,
+                Latitude = user.Home.Latitude,
+                Longitude = user.Home.Longitude
+            };
+
+            var homeCreatedResult =  await homeClient.CreateHome(loginUser.Data.AccessToken, craeteHomeRequest);
+
+            logger.LogInformation("[User: {user}] User home seeded.", user.Email);
+
+            var putHomeBrokerRequest = new PutHomeBrokerRequest
+            {
+                BrokerId = brokerCreationResult.Id
+            };
+
+            await homeClient.AssignBrokerToHome(loginUser.Data.AccessToken, homeCreatedResult.Id, putHomeBrokerRequest);
+
+            if (user.Devices.EmptyDevice)
+            {
+                var emptyDevice = await deviceSeedingService.SeedEmptyDevice(loginUser.Data.AccessToken, homeCreatedResult.Id);
+
+                if (!emptyDevice)
+                {
+                    logger.LogError("[User: {user}] Error seeding empty device.", user.Email);
+                    return Result.Failure();
+                }
+
+                logger.LogInformation("[User: {user}] Empty device seeded.", user.Email);
+            }
+
+            if (user.Devices.Detector)
+            {
+                var detector = await deviceSeedingService.SeedDetector(loginUser.Data.AccessToken, homeCreatedResult.Id);
+
+                if (!detector)
+                {
+                    logger.LogError("[User: {user}] Error seeding detector.", user.Email);
+                    return Result.Failure();
+                }
+
+                logger.LogInformation("[User: {user}] Detector seeded.", user.Email);
+            }
+
+            if (user.Devices.PicoController)
+            {
+                var createDevice = await deviceSeedingService.SeedPicoController(loginUser.Data.AccessToken, homeCreatedResult.Id);
+
+                if (!createDevice)
+                {
+                    logger.LogError("[User: {user}] Error seeding Pico controller.", user.Email);
+                    return Result.Failure();
+                }
+
+                logger.LogInformation("[User: {user}] Pico controller seeded.", user.Email);
+            }
+
+            if (user.Devices.PlantMonitor)
+            {
+                var plantMonitor = await deviceSeedingService.SeedPlantMonitor(loginUser.Data.AccessToken, homeCreatedResult.Id);
+
+                if (!plantMonitor)
+                {
+                    logger.LogError("[User: {user}] Error seeding plant monitor.", user.Email);
+                    return Result.Failure();
+                }
+
+                logger.LogInformation("[User: {user}] Plant monitor seeded.", user.Email);
+            }
+
+            if (user.Automations.Create)
+            {
+                if (user.Devices.Detector && user.Devices.PicoController)
+                {
+                    //TODO: Seed automations for detector and pico lamp
+                }
+            }
+
+            return Result.Success();
+        }
+        catch (ApiException ex)
+        {
+            logger.LogError(ex, "[User: {user}] Error seeding user.", user.Email);
+            return Result.Failure();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "[User: {user}] Unknown error seeding user.", user.Email);
+            return Result.Failure();
+        }
+        finally
+        {
+            logger.LogInformation("[User: {user}] User seed finished.", user.Email);
+        }
+    }
+
+    private async Task<Result> RegisterUser(UserOptions user)
+    {
+        try
+        {
+            var registerRequest = new RegisterRequest
+            {
+                Email = user.Email,
+                Password = user.Password
+            };
+
+            await identityClient.Register(registerRequest);
+
+            using var scope = serviceProvider.CreateScope();
+
+            var context = scope.ServiceProvider.GetRequiredService<UsersContext>();
+
+            User currentUser = context.Users.First(u => u.Email == registerRequest.Email);
+
+            currentUser.EmailConfirmed = true;
+
+            context.Users.Update(currentUser);
+            await context.SaveChangesAsync();
+
+            return Result.Success();
+        }
+        catch (ApiException ex)
+        {
+            logger.LogError(ex, "[User: {user}] Error registering user.", user.Email);
+            return Result.Failure();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "[User: {user}] Unknown error registering user.", user.Email);
+            return Result.Failure();
+        }
+    }
+
+    private async Task<Result<AccessTokenResponse>> LoginUser(UserOptions user)
+    {
+        try
+        {
+            var loginRequest = new LoginRequest
+            {
+                Email = user.Email,
+                Password = user.Password
+            };
+
+            var response = await identityClient.Login(loginRequest);
+
+            return Result<AccessTokenResponse>.Success(response);
+        }
+        catch (ApiException ex)
+        {
+            logger.LogError(ex, "[User: {user}] Error logging in user.", user.Email);
+            return Result<AccessTokenResponse>.Failure();
+        }
+    }
+}

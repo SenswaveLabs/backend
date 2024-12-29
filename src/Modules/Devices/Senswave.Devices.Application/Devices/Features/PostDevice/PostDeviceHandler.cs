@@ -37,10 +37,16 @@ public class PostDeviceHandler(
 
         var homeResponse = await dataSourceRequestClient.GetResponse<HomeResponse>(homeRequest, cancellationToken);
 
-        if (homeResponse.Message.IsFailure || homeResponse.Message.DataSourceId is null || homeResponse.Message.DataSourceId == default)
+        if (homeResponse.Message.IsFailure)
         {
             logger.LogInformation("[Home: {homeId}] Home data source not found.", request.HomeId);
             return Result<Device>.Failure(homeResponse.Message.Error);
+        }
+
+        if (homeResponse.Message.DataSourceId is null || homeResponse.Message.DataSourceId == default)
+        {
+            logger.LogInformation("[Home: {homeId}] Home data source not found.", request.HomeId);
+            return Result<Device>.Failure(PostDeviceError.DataSourceNotAssigned);
         }
 
         var deviceWithTheSameNameExists = await queryRepository.DeviceNameUsedInHome(request.HomeId, request.Name, cancellationToken);

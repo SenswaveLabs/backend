@@ -3,7 +3,6 @@ using Senswave.Abstractions.Modules;
 using System.Reflection;
 using Senswave.Infrastructure.Module;
 using Senswave.Infrastructure;
-using Senswave.Api.Seed;
 using Senswave.Users.Api;
 using Senswave.LiveUpdates.Api;
 
@@ -38,8 +37,6 @@ public class Startup
         {
             module.Register(services, _configuration);
         }
-
-        services.AddSeed(_configuration);
     }
 
     public void Configure(IApplicationBuilder app, ILogger<Startup> logger)

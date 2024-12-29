@@ -8,7 +8,6 @@
         "ASPNETCORE_ENVIRONMENT": "Production",
         "Smtp__Enabled": "false",
         "PostgreSql__ErrorDetail": "false",
-        "Seed__Enabled": "false",
         "MessageBus__Type": "RabbitMq"
       },
       "dotnetRunMessages": true,
@@ -22,7 +21,6 @@
         "ASPNETCORE_ENVIRONMENT": "Development",
         "Smtp__Enabled": "false",
         "PostgreSql__ErrorDetail": "true",
-        "Seed__Enabled": "true",
         "MessageBus__Type": "InMemory"
       },
       "dotnetRunMessages": true,
@@ -36,7 +34,6 @@
         "ASPNETCORE_ENVIRONMENT": "Development",
         "Smtp__Enabled": "false",
         "PostgreSql__ErrorDetail": "true",
-        "Seed__Enabled": "true",
         "Serilog__MinimumLevel__Default": "Verbose",
         "Serilog__Override__Microsoft": "Verbose",
         "Serilog__Override__System": "Verbose",
@@ -53,7 +50,6 @@
         "ASPNETCORE_ENVIRONMENT": "Development",
         "PostgreSql__ErrorDetail": "true",
         "Smtp__Enabled": "true",
-        "Seed__Enabled": "true",
         "MessageBus__Type": "RabbitMq"
       },
       "dotnetRunMessages": true,
@@ -66,7 +62,6 @@
         "ASPNETCORE_ENVIRONMENT": "Production",
         "PostgreSql__ErrorDetail": "true",
         "Smtp__Enabled": "true",
-        "Seed__Enabled": "false",
         "MessageBus__Type": "RabbitMq"
       },
       "dotnetRunMessages": true,

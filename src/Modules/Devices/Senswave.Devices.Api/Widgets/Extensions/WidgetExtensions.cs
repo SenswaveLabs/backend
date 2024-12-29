@@ -90,7 +90,7 @@ internal static class WidgetExtensions
         Operation = widget.Operation.ToDto()
     };
 
-    public static PostWidgetCommand? ToCommand(this PostWidgetDto dto, Guid ownerId) => new()
+    public static PostWidgetCommand? ToCommand(this CreateWidgetRequest dto, Guid ownerId) => new()
     {
         OwnerId = ownerId,
         DashboardId = dto.DashboardId,
