@@ -1,7 +1,7 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Senswave.Homes.Application;
+namespace Senswave.Users.Application;
 
 public static class UsersExtensions
 {

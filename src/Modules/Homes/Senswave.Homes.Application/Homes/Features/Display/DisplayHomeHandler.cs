@@ -10,16 +10,16 @@ public sealed class DisplayHomeHandler(
     IHomeAccessService accessService,
     IRequestClient<DataSourceStateRequest> client,
     IHomeQueryRepository repository,
-    ILogger<DisplayHomeHandler> logger) : IQueryHandler<DisplayHomeQuery, DisplayHome>
+    ILogger<DisplayHomeHandler> logger) : IQueryHandler<DisplayHomeQuery, DisplayHomeModel>
 {
-    public async Task<Result<DisplayHome>> Handle(DisplayHomeQuery request, CancellationToken cancellationToken)
+    public async Task<Result<DisplayHomeModel>> Handle(DisplayHomeQuery request, CancellationToken cancellationToken)
     {
         var canDisplay = await accessService.CanDisplay(request.UserId, request.HomeId, cancellationToken);
 
         if (!canDisplay)
         {
             logger.LogInformation("[UserId: {userId}][HomeId: {homeId}] User does not have access to display home.", request.UserId, request.HomeId);
-            return Result<DisplayHome>.Failure(canDisplay.Errors);
+            return Result<DisplayHomeModel>.Failure(canDisplay.Errors);
         }
 
         var home = await repository.GetHome(request.HomeId, cancellationToken);
@@ -27,12 +27,12 @@ public sealed class DisplayHomeHandler(
         if (home is null)
         {
             logger.LogInformation("[UserId: {userId}][HomeId: {homeId}] Home not found for user.", request.UserId, request.HomeId);
-            return Result<DisplayHome>.Failure(DisplayHomeErrors.HomeNotFound);
+            return Result<DisplayHomeModel>.Failure(DisplayHomeErrors.HomeNotFound);
         }
 
         if (!home.DataSourceId.HasValue)
         {
-            return Result<DisplayHome>.Success(new DisplayHome());
+            return Result<DisplayHomeModel>.Success(new DisplayHomeModel());
         }
 
         var internalRequest = new DataSourceStateRequest
@@ -45,13 +45,13 @@ public sealed class DisplayHomeHandler(
         if (homeStateResult.Message.IsFailure)
         {
             logger.LogError("[UserId: {userId}][HomeId: {homeId}] Failed to get home state.", request.UserId, request.HomeId);
-            return Result<DisplayHome>.Failure(DisplayHomeErrors.FailedToGetHomeState);
+            return Result<DisplayHomeModel>.Failure(DisplayHomeErrors.FailedToGetHomeState);
 
         }
 
-        var homeState = new DisplayHome
+        var homeState = new DisplayHomeModel
         {
-            DataSource = new DataSourceState()
+            DataSource = new DataSourceStateModel()
             {
                 Id = home.DataSourceId.Value,
                 Name = homeStateResult.Message.Name,
@@ -59,6 +59,6 @@ public sealed class DisplayHomeHandler(
             }
         };
 
-        return Result<DisplayHome>.Success(homeState);
+        return Result<DisplayHomeModel>.Success(homeState);
     }
 }

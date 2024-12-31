@@ -1,12 +1,11 @@
 using Senswave.Abstractions.Contexts;
-using Senswave.Devices.Api.Dashboards.Extensions;
-using Senswave.Devices.Api.Widgets.Extensions;
 using Senswave.Devices.Api.Widgets.Features.Action;
-using Senswave.Devices.Api.Widgets.Features.DisplayDtos;
+using Senswave.Devices.Api.Widgets.Features.CreateWidget;
+using Senswave.Devices.Api.Widgets.Features.DeleteWidget;
+using Senswave.Devices.Api.Widgets.Features.DisplayWidget;
+using Senswave.Devices.Api.Widgets.Features.DisplayWidgets;
 using Senswave.Devices.Api.Widgets.Features.GetWidget;
-using Senswave.Devices.Api.Widgets.Features.PatchWidget;
-using Senswave.Devices.Api.Widgets.Features.PostWidget;
-using Senswave.Devices.Application.Widgets.Features.DeleteWidget;
+using Senswave.Devices.Api.Widgets.Features.UpdateWidget;
 using Senswave.Devices.Application.Widgets.Features.DisplayWidget;
 using Senswave.Devices.Application.Widgets.Features.DisplayWidgets;
 using Senswave.Devices.Application.Widgets.Features.GetWidget;
@@ -24,22 +23,22 @@ public class WidgetController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> Action([FromBody] WidgetActionDto dto, [FromRoute] Guid widgetId)
+    public async Task<IResult> Action([FromBody] WidgetActionRequest dto, [FromRoute] Guid widgetId)
     {
-        var command = dto.ToCommand(context.SessionUserId, widgetId);
+        var command = dto.ToCommand(context.UserId, widgetId);
 
         var result = await mediator.Send(command);
 
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var response = result.Data.ToDto();
+        var response = result.ToDto();
 
         return Results.Ok(response);
     }
 
     [HttpGet("display")]
-    [ProducesResponseType(typeof(DisplayWidgetListDto), 200)]
+    [ProducesResponseType(typeof(DisplayWidgetsResponse), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -47,7 +46,7 @@ public class WidgetController(IMediator mediator, IRequestContext context)
     {
         var query = new DisplayWidgetsQuery
         {
-            UserId = context.SessionUserId,
+            UserId = context.UserId,
             DashboardId = dashboardId
         };
 
@@ -56,7 +55,7 @@ public class WidgetController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
         
-        var response = result.Data.ToResponse();
+        var response = result.ToResponse();
 
         return Results.Ok(response);
     }
@@ -70,7 +69,7 @@ public class WidgetController(IMediator mediator, IRequestContext context)
     {
         var query = new DisplayWidgetQuery
         {
-            UserId = context.SessionUserId,
+            UserId = context.UserId,
             WidgetId = widgetId
         };
 
@@ -79,13 +78,13 @@ public class WidgetController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var response = result.Data.ToDto();
+        var response = result.ToDto();
 
         return Results.Ok(response);
     }
 
     [HttpGet("{widgetId:guid}")]
-    [ProducesResponseType(typeof(FullWidgetDto), 200)]
+    [ProducesResponseType(typeof(GetWidgetResponse), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -93,18 +92,16 @@ public class WidgetController(IMediator mediator, IRequestContext context)
     {
         var query = new GetWidgetQuery
         {
-            UserId = context.SessionUserId,
+            UserId = context.UserId,
             WidgetId = widgetId
         };
 
         var result = await mediator.Send(query);
 
         if (result.IsFailure)
-        {
             return result.ToResultsDetails();
-        }
-
-        var response = result.Data.ToResponse();
+        
+        var response = result.ToResponse();
 
         return Results.Ok(response);
     }
@@ -115,24 +112,21 @@ public class WidgetController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 409)]
-    public async Task<IResult> PostWidget([FromBody] CreateWidgetRequest dto)
+    public async Task<IResult> CreateWidget([FromBody] CreateWidgetRequest dto)
     {
-        var request = dto.ToCommand(context.SessionUserId);
+        var request = dto.ToCommand(context.UserId);
 
         if (request == null)
             return Results.BadRequest();
 
-        var results = await mediator.Send(request);
+        var result = await mediator.Send(request);
 
-        if (results.IsFailure)
-            return results.ToResultsDetails();
+        if (result.IsFailure)
+            return result.ToResultsDetails();
 
-        var response = new WidgetCreatedResponse
-        {
-            Id = results.Data.Id
-        };
+        var response = result.ToWidgetCreatedResponse();
 
-        return Results.Created($"/{results.Data.Id}", response);
+        return Results.Created($"/{result.Data.Id}", response);
     }
 
     [HttpPatch("{widgetId:guid}")]
@@ -141,9 +135,9 @@ public class WidgetController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 409)]
-    public async Task<IResult> PatchWidget([FromRoute] Guid widgetId, [FromBody] PatchWidgetDto request)
+    public async Task<IResult> UpdateWidget([FromRoute] Guid widgetId, [FromBody] UpdateWidgetRequest request)
     {
-        var command = request.ToCommand(context.SessionUserId, widgetId);
+        var command = request.ToCommand(context.UserId, widgetId);
 
         var result = await mediator.Send(command);
 
@@ -160,11 +154,7 @@ public class WidgetController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     public async Task<IResult> DeleteWidget([FromRoute] Guid widgetId)
     {
-        var command = new DeleteWidgetCommand
-        {
-            OwnerId = context.SessionUserId,
-            WidgetId = widgetId
-        };
+        var command = widgetId.ToDeleteWidgetCommand(context.UserId);
 
         var result = await mediator.Send(command);
 
@@ -173,5 +163,4 @@ public class WidgetController(IMediator mediator, IRequestContext context)
 
         return Results.NoContent();
     }
-
 }

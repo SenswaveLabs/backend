@@ -21,7 +21,7 @@ public class LiveUpdatesHub(
     public override async Task OnConnectedAsync()
     {
         logger.LogInformation("[User: {user}][ConnectionId: {connnectionId}] User connected to live update hub.",
-            requestContext.SessionUserId,
+            requestContext.UserId,
             Context.ConnectionId);
 
         await base.OnConnectedAsync();
@@ -30,13 +30,13 @@ public class LiveUpdatesHub(
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
         logger.LogInformation("[User: {userId}] User disconnected to live update hub with {connnectionId}.",
-            requestContext.SessionUserId,
+            requestContext.UserId,
             Context.ConnectionId);
 
         if (exception != null)
         {
             logger.LogError("[User: {userId}] User disconnected to live update hub with {connnectionId}.",
-                requestContext.SessionUserId,
+                requestContext.UserId,
                 Context.ConnectionId);
         }
 
@@ -48,7 +48,7 @@ public class LiveUpdatesHub(
         if (!Guid.TryParse(homeReferenceId, out var homeId))
         {
             logger.LogWarning("[User: {userId}] Argument is not valid home guid: {homeReferenceId}",
-                requestContext.SessionUserId,
+                requestContext.UserId,
                 homeReferenceId);
 
             return;
@@ -66,17 +66,17 @@ public class LiveUpdatesHub(
             if (homeResponse.Message.IsFailure)
             {
                 logger.LogWarning("[User: {userId}][Home: {homeId}] Home not found.",
-                    requestContext.SessionUserId,
+                    requestContext.UserId,
                     homeId);
 
                 await Clients.Caller.FailedToInitialize("No access to home.");
                 return;
             }
 
-            if (homeResponse.Message.OwnerId != requestContext.SessionUserId && !homeResponse.Message.AllowedUsers.Contains(requestContext.SessionUserId))
+            if (homeResponse.Message.OwnerId != requestContext.UserId && !homeResponse.Message.AllowedUsers.Contains(requestContext.UserId))
             {
                 logger.LogWarning("[User: {userId}][Home: {homeId}] User is not allowed to access home.",
-                    requestContext.SessionUserId,
+                    requestContext.UserId,
                     homeId);
 
                 await Clients.Caller.FailedToInitialize("No access to home.");
@@ -85,7 +85,7 @@ public class LiveUpdatesHub(
 
             var devicesRequest = new DevicesRequest
             {
-                UserId = requestContext.SessionUserId,
+                UserId = requestContext.UserId,
                 HomeId = homeId,
             };
 
@@ -94,7 +94,7 @@ public class LiveUpdatesHub(
             if (devicesResponse.Message.IsSuccess)
             {
                 logger.LogInformation("[User: {userId}][Home: {homeId}] Adding user to devices groups.",
-                    requestContext.SessionUserId,
+                    requestContext.UserId,
                     homeId);
 
                 foreach (var device in devicesResponse.Message.Devices)
@@ -107,7 +107,7 @@ public class LiveUpdatesHub(
             if (homeResponse.Message.DataSourceId.HasValue)
             {
                 logger.LogInformation("[User: {userId}][Home: {homeId}] Adding user to data sources groups.",
-                    requestContext.SessionUserId,
+                    requestContext.UserId,
                     homeId);
 
                 var dataSourceGroupName = homeResponse.Message.DataSourceId.Value.ToDataSourcesGroupName();
@@ -117,13 +117,13 @@ public class LiveUpdatesHub(
             await Clients.Caller.Initialized();
 
             logger.LogInformation("[User: {userId}][Home: {homeId}] Initialized live update.",
-                requestContext.SessionUserId,
+                requestContext.UserId,
                 homeId);
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "[User: {userId}][Home: {homeId}] Failed to initialize live update.",
-                requestContext.SessionUserId,
+                requestContext.UserId,
                 homeId);
         }
     }

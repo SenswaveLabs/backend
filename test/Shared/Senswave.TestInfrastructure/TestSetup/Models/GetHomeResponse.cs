@@ -23,5 +23,5 @@ public class GetHomeResponse
     public LocationTestDto Location { get; set; }
     
     [JsonPropertyName("rooms")]
-    public ICollection<RoomItemDto> Rooms { get; set; }
+    public ICollection<RoomDto> Rooms { get; set; }
 }

@@ -19,7 +19,7 @@ public class GetRoomsTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         var path = BaseRoomsPath(home);
 
         // Act
-        var response = await client.GetAsync(path);
+        var response = await client.GetAsync($"{path}/display");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -37,7 +37,7 @@ public class GetRoomsTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync(path);
+        var response = await client.GetAsync($"{path}/display");
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -63,7 +63,7 @@ public class GetRoomsTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
 
         // Act
         await AuthorizeClientAsAdmin(friend);
-        var response = await friend.GetAsync(path);
+        var response = await friend.GetAsync($"{path}/display");
         var responseContent = await response.Content.ReadAsStringAsync();
         var dto = JsonSerializer.Deserialize<RoomListDto>(responseContent) ?? new();
         var id = dto.Rooms.

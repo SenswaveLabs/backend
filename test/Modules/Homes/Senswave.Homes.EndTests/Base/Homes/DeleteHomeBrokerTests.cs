@@ -18,7 +18,7 @@ public class DeleteHomeBrokerTests(BaseTestEnvironment factory) : BaseFeatureTes
 
         // Act
         var homeId = await PostHome();
-        var response = await client.DeleteAsync($"{_baseHomesPath}/{homeId}/broker");
+        var response = await client.DeleteAsync($"{_baseHomesPath}/{homeId}/datasource");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -35,7 +35,7 @@ public class DeleteHomeBrokerTests(BaseTestEnvironment factory) : BaseFeatureTes
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.DeleteAsync($"{_baseHomesPath}/{homeId}/broker");
+        var response = await client.DeleteAsync($"{_baseHomesPath}/{homeId}/datasource");
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -54,7 +54,7 @@ public class DeleteHomeBrokerTests(BaseTestEnvironment factory) : BaseFeatureTes
         using var scope = serviceProvider.CreateScope();
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.DeleteAsync($"{_baseHomesPath}/{homeId}/broker");
+        var response = await client.DeleteAsync($"{_baseHomesPath}/{homeId}/datasource");
 
         var home = await scope.ServiceProvider
             .GetService<HomesContext>()!
@@ -79,7 +79,7 @@ public class DeleteHomeBrokerTests(BaseTestEnvironment factory) : BaseFeatureTes
         await PrepareHomeSharingForAdmin(homeId, "Manage");
         await AuthorizeClientAsAdmin(client);
 
-        var response = await client.DeleteAsync($"{_baseHomesPath}/{homeId}/broker");
+        var response = await client.DeleteAsync($"{_baseHomesPath}/{homeId}/datasource");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

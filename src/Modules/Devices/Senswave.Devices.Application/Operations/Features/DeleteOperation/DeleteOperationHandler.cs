@@ -10,7 +10,7 @@ public class DeleteOperationHandler(
 {
     public async Task<Result> Handle(DeleteOperationCommand request, CancellationToken cancellationToken)
     {
-        var canManage = await accessService.CanManage(request.OwnerId, request.OperationId, cancellationToken);
+        var canManage = await accessService.CanManage(request.UserId, request.OperationId, cancellationToken);
 
         if (canManage.IsFailure)
             return Result.Failure(canManage.Errors);

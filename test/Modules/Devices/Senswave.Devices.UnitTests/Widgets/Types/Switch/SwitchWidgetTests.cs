@@ -1,7 +1,7 @@
 ﻿using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Widgets.Types.Button;
-using Senswave.Devices.Application.Operations.Extensions;
 using Senswave.Devices.Domain.Widgets.Types.Switch;
+using Senswave.Devices.Domain.Operations.Extensions;
 
 namespace Senswave.Devices.UnitTests.Widgets.Types.Switch;
 

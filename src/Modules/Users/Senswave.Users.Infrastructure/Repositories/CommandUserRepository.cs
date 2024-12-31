@@ -6,19 +6,21 @@ using Senswave.Users.Domain.Repositories;
 
 namespace Senswave.Users.Infrastructure.Repositories;
 
-internal sealed class CommandUserRepository(UsersContext context,
+internal sealed class CommandUserRepository(
+    UsersContext context,
     ILogger<CommandUserRepository> logger) : ICommandUserRepository
 {
     public Task<User?> GetUser(Guid userId, CancellationToken cancellation) => context.Users
         .Where(u => u.Id == userId)
         .FirstOrDefaultAsync(cancellation);
 
-    public async Task<Result> UpdateAndSaveUser(User user, CancellationToken cancellationToken)
+    public async Task<Result> UpdateUser(User user, CancellationToken cancellationToken)
     {
         var tranasaction = await context.Database.BeginTransactionAsync(cancellationToken);
 
         try
         {
+            context.Users.Update(user);
             await context.SaveChangesAsync(cancellationToken);
             await tranasaction.CommitAsync(cancellationToken);
 

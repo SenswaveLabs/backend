@@ -3,7 +3,7 @@ using Senswave.Integration.Homes.BrokerUsedInHome;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
-using Senswave.DataSources.Application.Brokers.Brokers.Features.PatchBroker;
+using Senswave.DataSources.Application.Brokers.Brokers.Features.UpdateBroker;
 
 namespace Senswave.DataSources.Application.Brokers.Brokers.Features.DeleteBroker;
 
@@ -29,7 +29,7 @@ public class DeleteBrokerConnectionHandler(
         var exists = await clienProxy.ClientExists(request.BrokerId, cancellationToken);
 
         if (exists.IsSuccess)
-            return Result<Broker>.Failure([PatchBrokerErrors.ClientExists]);
+            return Result<Broker>.Failure([UpdateBrokerErrors.ClientExists]);
 
         var removeResult = await repository.DeleteBroker(broker, cancellationToken);
 

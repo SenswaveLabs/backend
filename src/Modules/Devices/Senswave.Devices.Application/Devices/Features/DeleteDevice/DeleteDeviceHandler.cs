@@ -10,7 +10,7 @@ public class DeleteDeviceHandler(
 {
     public async Task<Result> Handle(DeleteDeviceCommand request, CancellationToken cancellationToken)
     {
-        var accessResult = await accessService.IsOwner(request.OwnerId, request.DeviceId, cancellationToken);
+        var accessResult = await accessService.IsOwner(request.UserId, request.DeviceId, cancellationToken);
 
         if (accessResult.IsFailure)
             return Result.Failure(accessResult.Errors);

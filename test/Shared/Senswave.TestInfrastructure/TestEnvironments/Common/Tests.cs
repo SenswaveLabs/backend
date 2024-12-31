@@ -177,7 +177,7 @@ public class Tests
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PutAsync($"{Paths.HomesPath}/{homeId}/broker", request);
+        var response = await client.PutAsync($"{Paths.HomesPath}/{homeId}/datasource", request);
 
         //Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);

@@ -3,16 +3,14 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Senswave.Abstractions.Contexts;
-using Senswave.Automations.Api.Extensions;
+using Senswave.Automations.Api.Features.CreateAutomation;
+using Senswave.Automations.Api.Features.DeleteAutomation;
+using Senswave.Automations.Api.Features.DisplayAutomations;
 using Senswave.Automations.Api.Features.EnableAutomation;
-using Senswave.Automations.Api.Features.GetAutomations;
-using Senswave.Automations.Api.Features.PatchAutomation;
-using Senswave.Automations.Api.Features.PostAutomation;
-using Senswave.Automations.Application.Features.AutomationDto;
-using Senswave.Automations.Application.Features.DeleteAutomation;
-using Senswave.Automations.Application.Features.EnableAutomation;
-using Senswave.Automations.Application.Features.GetAutomation;
-using Senswave.Automations.Application.Features.GetAutomations;
+using Senswave.Automations.Api.Features.UpdateAutomation;
+using Senswave.Automations.Application.Features.DisplayAutomation;
+using Senswave.Automations.Application.Features.DisplayAutomations;
+using Senswave.Automations.Application.Models;
 using Senswave.Shared.Extensions;
 
 namespace Senswave.Automations.Api.Controllers;
@@ -25,38 +23,35 @@ public class AutomationController(IMediator mediator, IRequestContext context)
 {
     
     [HttpPost]
-    [ProducesResponseType(typeof(AutomationCreatedDto), 201)]
+    [ProducesResponseType(typeof(AutomationCreatedResponse), 201)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> PostAutomation([FromBody] PostAutomationDto automationDto)
+    public async Task<IResult> CreateAutomation([FromBody] CreateAutomationRequest request)
     {
-        var command = automationDto.ToCommand(context.SessionUserId);
+        var command = request.ToCommand(context.UserId);
 
         var result = await mediator.Send(command);
 
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var response = new AutomationCreatedDto
-        {
-            Id = result.Data
-        };
+        var response = result.ToAutomationCreatedResponse();
 
-        return Results.Created($"/{result.Data}", response);
+        return Results.Created($"/{result.Data.Id}", response);
     }
 
     [HttpGet("display")]
-    [ProducesResponseType(typeof(GetAutomationsDto), 200)]
+    [ProducesResponseType(typeof(DisplayAutomationsResponse), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> GetAutomations([FromQuery] Guid homeId)
+    public async Task<IResult> DisplayAutomations([FromQuery] Guid homeId)
     {
-        var query = new GetAutomationsQuery
+        var query = new DisplayAutomationsQuery
         {
             HomeId = homeId,
-            UserId = context.SessionUserId
+            UserId = context.UserId
         };
 
         var result = await mediator.Send(query);
@@ -64,11 +59,8 @@ public class AutomationController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var response = new GetAutomationsDto
-        {
-            Items = result.Data
-        };
-        
+        var response = result.Data.ToResponse();
+
         return Results.Ok(response);
     }
 
@@ -79,11 +71,7 @@ public class AutomationController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     public async Task<IResult> DeleteAutomation(Guid automationId)
     {
-        var command = new DeleteAutomationCommand
-        {
-            AutomationId = automationId,
-            UserId = context.SessionUserId
-        };
+        var command = automationId.ToDeleteCommand(context.UserId);
 
         var result = await mediator.Send(command);
 
@@ -94,16 +82,16 @@ public class AutomationController(IMediator mediator, IRequestContext context)
     }
     
     [HttpGet("{automationId:guid}/display")]
-    [ProducesResponseType(typeof(AutomationDto), 200)]
+    [ProducesResponseType(typeof(AutomationModel), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> GetAutomation([FromRoute] Guid automationId)
+    public async Task<IResult> DisplayAutomation([FromRoute] Guid automationId)
     {
-        var query = new GetAutomationQuery
+        var query = new DisplayAutomationQuery
         {
             AutomationId = automationId,
-            UserId = context.SessionUserId
+            UserId = context.UserId
         };
 
         var result = await mediator.Send(query);
@@ -120,14 +108,9 @@ public class AutomationController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 409)]
-    public async Task<IResult> EnableAutomation([FromRoute] Guid automationId, [FromBody] EnableDto enableDto)
+    public async Task<IResult> EnableAutomation([FromRoute] Guid automationId, [FromBody] EnableAutomationRequest request)
     {
-        var command = new EnableAutomationCommand
-        {
-            AutomationId = automationId,
-            UserId = context.SessionUserId,
-            IsEnabled = enableDto.IsEnabled
-        };
+        var command = request.ToCommand(context.UserId, automationId);
 
         var result = await mediator.Send(command);
 
@@ -143,9 +126,9 @@ public class AutomationController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 409)]
-    public async Task<IResult> PatchAutomation([FromRoute] Guid automationId, [FromBody] PatchAutomationDto automationDto)
+    public async Task<IResult> UpdateAutomation([FromRoute] Guid automationId, [FromBody] UpdateAutomationRequest request)
     {
-        var command = automationDto.ToPatchCommand(automationId, context.SessionUserId);
+        var command = request.ToCommand(context.UserId, automationId);
 
         var result = await mediator.Send(command);
 

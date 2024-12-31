@@ -3,11 +3,11 @@ using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.Extensions.Options;
 using Refit;
 using Senswave.Abstractions.Resulting;
-using Senswave.DataSources.Api.Brokers.Brokers.Features.PostBroker;
+using Senswave.DataSources.Api.Brokers.Brokers.Features.CreatedBroker;
 using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Brokers.Extensions;
-using Senswave.Homes.Api.Homes.Features.PostHome;
-using Senswave.Homes.Api.Homes.Features.PutHomeBroker;
+using Senswave.Homes.Api.Homes.Features.CreateHome;
+using Senswave.Homes.Api.Homes.Features.SetHomeDataSource;
 using Senswave.Presentation.Seed.DataSources.Clients;
 using Senswave.Presentation.Seed.Devices.Interfaces;
 using Senswave.Presentation.Seed.Homes.Clients;
@@ -129,7 +129,7 @@ public class InitialSeedBackgroundService(
 
             logger.LogInformation("[User: {user}] User home seeded.", user.Email);
 
-            var putHomeBrokerRequest = new PutHomeBrokerRequest
+            var putHomeBrokerRequest = new AssignHomeDataSourceRequest
             {
                 BrokerId = brokerCreationResult.Id
             };

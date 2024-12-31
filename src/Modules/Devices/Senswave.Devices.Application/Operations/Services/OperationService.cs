@@ -2,8 +2,8 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.Devices.Application.Operations.Extensions;
 using Senswave.Devices.Domain.Devices.Options;
+using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Models;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;

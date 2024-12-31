@@ -23,7 +23,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Abstractions", "sr
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Infrastructure", "src\Shared\Senswave.Infrastructure\Senswave.Infrastructure.csproj", "{74A0A19F-6892-4367-B2E3-B1070F655A9E}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "User", "User", "{DCF9BDE2-893D-460E-A6ED-9D7B3F85012A}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Users", "Users", "{DCF9BDE2-893D-460E-A6ED-9D7B3F85012A}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Homes", "Homes", "{5EC84FC4-6475-46C8-8B09-9511DA8FC005}"
 EndProject

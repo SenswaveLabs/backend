@@ -1,5 +1,5 @@
-﻿using Senswave.Devices.Application.Operations.Extensions;
-using Senswave.Devices.Domain.Operations.Enums;
+﻿using Senswave.Devices.Domain.Operations.Enums;
+using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Widgets.Types.RadioButton;
 
 namespace Senswave.Devices.UnitTests.Widgets.Types.RadioButton;

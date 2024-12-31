@@ -1,11 +1,11 @@
 ﻿using Senswave.Abstractions.Contexts;
-using Senswave.Devices.Api.Devices.Extensions;
-using Senswave.Devices.Api.Devices.Features.DisplayDtos;
+using Senswave.Devices.Api.Devices.Features.CreateDevice;
+using Senswave.Devices.Api.Devices.Features.DeleteDevice;
+using Senswave.Devices.Api.Devices.Features.DeviceTileAction;
+using Senswave.Devices.Api.Devices.Features.DisplayDevice;
+using Senswave.Devices.Api.Devices.Features.DisplayDevices;
 using Senswave.Devices.Api.Devices.Features.GetDevice;
-using Senswave.Devices.Api.Devices.Features.PatchDevice;
-using Senswave.Devices.Api.Devices.Features.PostDevice;
-using Senswave.Devices.Api.Devices.Features.TileAction;
-using Senswave.Devices.Api.ShareDevices.Extensions;
+using Senswave.Devices.Api.Devices.Features.UpdateDevice;
 using Senswave.Devices.Application.Devices.Features.DeleteDevice;
 using Senswave.Devices.Application.Devices.Features.DisplayDevice;
 using Senswave.Devices.Application.Devices.Features.DisplayDevices;
@@ -24,22 +24,22 @@ public class DeviceController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> OperationAction([FromBody] DeviceTileActionDto dto, [FromRoute] Guid deviceId)
+    public async Task<IResult> DeviceTileAction([FromBody] DeviceTileActionRequest request, [FromRoute] Guid deviceId)
     {
-        var command = dto.ToCommand(context.SessionUserId, deviceId);
+        var command = request.ToCommand(context.UserId, deviceId);
 
         var result = await mediator.Send(command);
 
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var response = result.Data.ToDto();
+        var response = result.ToDto();
 
         return Results.Ok(response);
     }
 
     [HttpGet("display")]
-    [ProducesResponseType(typeof(DisplayDeviceListDto), 200)]
+    [ProducesResponseType(typeof(DisplayDevicesResponse), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -47,7 +47,7 @@ public class DeviceController(IMediator mediator, IRequestContext context)
     {
         var query = new DisplayDevicesQuery
         {
-            UserId = context.SessionUserId,
+            UserId = context.UserId,
             HomeReferenceId = homeId
         };
 
@@ -62,7 +62,7 @@ public class DeviceController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var response = result.Data.ToResponse();
+        var response = result.ToResponse();
 
         return Results.Ok(response);
     }
@@ -76,7 +76,7 @@ public class DeviceController(IMediator mediator, IRequestContext context)
     {
         var query = new DisplayDeviceQuery
         {
-            UserId = context.SessionUserId,
+            UserId = context.UserId,
             DeviceId = deviceId
         };
 
@@ -85,13 +85,13 @@ public class DeviceController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var response = result.Data.ToDto();
+        var response = result.ToDto();
 
         return Results.Ok(response);
     }
 
     [HttpGet("{deviceId:guid}")]
-    [ProducesResponseType(typeof(IEnumerable<DeviceDto>), 200)]
+    [ProducesResponseType(typeof(DeviceDto), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -100,7 +100,7 @@ public class DeviceController(IMediator mediator, IRequestContext context)
         var query = new GetDeviceQuery
         {
             DeviceId = deviceId,
-            UserId = context.SessionUserId
+            UserId = context.UserId
         };
 
         var result = await mediator.Send(query);
@@ -108,7 +108,7 @@ public class DeviceController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var data = result.Data.ToDto();
+        var data = result.ToResponse();
 
         return Results.Ok(data);
     }
@@ -118,19 +118,16 @@ public class DeviceController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> PostDevice([FromBody] CreateDeviceRequest deviceDto)
+    public async Task<IResult> CreateDevice([FromBody] CreateDeviceRequest request)
     {
-        var command = deviceDto.ToCommand(context.SessionUserId);
+        var command = request.ToCommand(context.UserId);
 
         var result = await mediator.Send(command);
 
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var response = new DeviceCreatedResponse
-        {
-            Id = result.Data.Id
-        };
+        var response = result.ToDeviceCreatedResponse();
 
         return Results.Created($"/{result.Data.Id}", response);
     }
@@ -141,17 +138,15 @@ public class DeviceController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 409)]
-    public async Task<IResult> PatchDevice([FromRoute] Guid deviceId, [FromBody] UpdateDeviceRequest request)
+    public async Task<IResult> UpdateDevice([FromRoute] Guid deviceId, [FromBody] UpdateDeviceRequest request)
     {
-        var command = request.ToCommand(context.SessionUserId, deviceId);
+        var command = request.ToCommand(context.UserId, deviceId);
 
         var response = await mediator.Send(command);
 
         if (response.IsFailure)
-        {
             return response.ToResultsDetails();
-        }
-
+        
         return Results.NoContent();
     }
 
@@ -162,11 +157,7 @@ public class DeviceController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     public async Task<IResult> DeleteDevice([FromRoute] Guid deviceId)
     {
-        var command = new DeleteDeviceCommand
-        {
-            OwnerId = context.SessionUserId,
-            DeviceId = deviceId
-        };
+        var command = deviceId.ToDeleteDeviceCommand(context.UserId);
 
         var response = await mediator.Send(command);
 

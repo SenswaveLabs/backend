@@ -6,7 +6,7 @@ public class DeleteOperationValidator : AbstractValidator<DeleteOperationCommand
 {
     public DeleteOperationValidator()
     {
-        RuleFor(x => x.OwnerId)
+        RuleFor(x => x.UserId)
             .NotEmpty();
         RuleFor(x => x.OperationId)
             .NotEmpty();

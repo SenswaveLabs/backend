@@ -51,7 +51,7 @@ public class DeleteHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
         var getResponse = await client.GetAsync($"{_baseHomesPath}/{id}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, getResponse.StatusCode);
     }
 
@@ -70,7 +70,7 @@ public class DeleteHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
         var clientResponse = await client.DeleteAsync($"{_baseHomesPath}/{id}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.OK, clientResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, clientResponse.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, adminResponse.StatusCode);
 
     }

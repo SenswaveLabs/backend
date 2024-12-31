@@ -1,11 +1,9 @@
 ﻿using Senswave.Shared.Extensions;
 using Senswave.Abstractions.Contexts;
-using Senswave.Devices.Api.Devices.Extensions;
-using Senswave.Devices.Api.ShareDevices.Extensions;
-using Senswave.Devices.Application.ShareDevices.Features.DeleteDeviceSharing;
-using Senswave.Devices.Api.ShareDevices.Features.DeviceSharings;
-using Senswave.Devices.Application.ShareDevices.Features.DeviceSharings;
-using Senswave.Devices.Api.ShareDevices.Features.PutDeviceSharings;
+using Senswave.Devices.Api.ShareDevices.Features.DeleteDeviceSharings;
+using Senswave.Devices.Api.ShareDevices.Features.GetDeviceSharings;
+using Senswave.Devices.Api.ShareDevices.Features.SetDeviceSharings;
+using Senswave.Devices.Application.ShareDevices.Features.GetDeviceSharings;
 
 namespace Senswave.Devices.Api.ShareDevices;
 
@@ -15,16 +13,16 @@ namespace Senswave.Devices.Api.ShareDevices;
 public class ShareDeviceController(IMediator mediator, IRequestContext context)
 {
     [HttpGet]
-    [ProducesResponseType(typeof(DeviceSharingList), 200)]
+    [ProducesResponseType(typeof(GetDeviceSharingsResponse), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     public async Task<IResult> DeviceSharings([FromQuery] Guid deviceId)
     {
-        var query = new DeviceSharingsQuery
+        var query = new GetDeviceSharingsQuery
         {
             DeviceId = deviceId,
-            UserId = context.SessionUserId
+            UserId = context.UserId
         };
 
         var result = await mediator.Send(query);
@@ -32,24 +30,19 @@ public class ShareDeviceController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var response = new DeviceSharingList
-        {
-            Items = result.Data
-                .Select(x => x.ToListItem())
-                .ToList()
-        };
+        var response = result.ToResponse();
 
         return Results.Ok(response);
     }
 
     [HttpPut]
-    [ProducesResponseType(201)]
+    [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> PutDeviceSharings([FromBody] PutDeviceSharingsDto postDeviceSharingsDto)
+    public async Task<IResult> PutDeviceSharings([FromBody] SetDeviceSharingsRequest request)
     {
-        var query = postDeviceSharingsDto.ToCommand(context.SessionUserId);
+        var query = request.ToCommand(context.UserId);
 
         var result = await mediator.Send(query);
 
@@ -59,18 +52,14 @@ public class ShareDeviceController(IMediator mediator, IRequestContext context)
         return Results.NoContent();
     }
 
-    [HttpDelete("{deviceSharing:guid}")]
+    [HttpDelete("{deviceSharingId:guid}")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
-    public async Task<IResult> DeleteDeviceSharing([FromRoute] Guid deviceSharing)
+    public async Task<IResult> DeleteDeviceSharing([FromRoute] Guid deviceSharingId)
     {
-        var command = new DeleteDeviceSharingCommand
-        {
-            UserId = context.SessionUserId,
-            DeviceSharingId = deviceSharing
-        };
+        var command = deviceSharingId.ToDeleteDeviceSharingsCommand(context.UserId);
 
         var result = await mediator.Send(command);
 

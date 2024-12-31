@@ -2,5 +2,5 @@
 
 public interface IRequestContext
 {
-    Guid SessionUserId { get; }
+    Guid UserId { get; }
 }

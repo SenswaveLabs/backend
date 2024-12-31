@@ -1,4 +1,6 @@
-﻿namespace Senswave.Devices.Api.Devices.Features.GetDevice;
+﻿using Senswave.Devices.Api.Devices.Features.DisplayDevice;
+
+namespace Senswave.Devices.Api.Devices.Features.GetDevice;
 
 public record DeviceDto
 {

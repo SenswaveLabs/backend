@@ -13,4 +13,10 @@
     <ProjectReference Include="..\Senswave.Devices.Infrastructure\Senswave.Devices.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Dashboards\Extensions\" />
+    <Folder Include="Operations\Controllers\" />
+    <Folder Include="Operations\Extensions\" />
+  </ItemGroup>
+
 </Project>

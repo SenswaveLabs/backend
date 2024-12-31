@@ -1,12 +1,11 @@
-using Senswave.Homes.Api.Homes.Extensions;
+using Senswave.Homes.Api.Homes.Features.CreateHome;
 using Senswave.Homes.Api.Homes.Features.DeleteHome;
+using Senswave.Homes.Api.Homes.Features.DeleteHomeDataSource;
 using Senswave.Homes.Api.Homes.Features.GetCurrentHome;
 using Senswave.Homes.Api.Homes.Features.GetHome;
 using Senswave.Homes.Api.Homes.Features.GetHomes;
-using Senswave.Homes.Api.Homes.Features.PatchHome;
-using Senswave.Homes.Api.Homes.Features.PostHome;
-using Senswave.Homes.Api.Homes.Features.PutHomeBroker;
-using Senswave.Homes.Application.Homes.Features.DeleteHome;
+using Senswave.Homes.Api.Homes.Features.SetHomeDataSource;
+using Senswave.Homes.Api.Homes.Features.UpdateHome;
 using Senswave.Homes.Application.Homes.Features.DeleteHomeDataSource;
 using Senswave.Homes.Application.Homes.Features.Display;
 using Senswave.Homes.Application.Homes.Features.GetCurrentHome;
@@ -23,17 +22,17 @@ public class HomeController(IMediator mediator, IRequestContext context)
 {
 
     [HttpGet("homes")]
-    [ProducesResponseType(typeof(HomeListDto), 200)]
+    [ProducesResponseType(typeof(GetHomesResponse), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> GetUserHomes([FromQuery] int page = 1, [FromQuery] int size = 5)
+    public async Task<IResult> GetHomes([FromQuery] int page = 1, [FromQuery] int size = 10)
     {
         var query = new GetHomesQuery
         {
             Page = page,
             Size = size,
-            UserId = context.SessionUserId
+            UserId = context.UserId
         };
 
         var result = await mediator.Send(query);
@@ -41,18 +40,13 @@ public class HomeController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var data = new HomeListDto
-        {
-            Items = result.Data
-            .Select(x => x.ToListItemDto(context.SessionUserId))
-            .ToList()
-        };
+        var data = result.ToResponse(context.UserId);
 
         return Results.Ok(data);
     }
 
     [HttpGet("homes/current")]
-    [ProducesResponseType(typeof(CurrentHomeDto), 200)]
+    [ProducesResponseType(typeof(CurrentHomeResponse), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -62,7 +56,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
     {
         var query = new GetCurrentHomeQuery
         {
-            UserId = context.SessionUserId,
+            UserId = context.UserId,
             Latitude = latitude,
             Longitude = longitude
         };
@@ -72,13 +66,13 @@ public class HomeController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var response = result.Data.ToCurrentHomeDto();
+        var response = GetCurrentHomeExtensions.ToResponse(result.Data);
 
         return Results.Ok(response);
     }
 
     [HttpGet("homes/{homeId:guid}")]
-    [ProducesResponseType(typeof(HomeDto), 200)]
+    [ProducesResponseType(typeof(GetHomeResponse), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -86,7 +80,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
     {
         var query = new GetHomeQuery
         {
-            UserId = context.SessionUserId,
+            UserId = context.UserId,
             HomeId = homeId
         };
 
@@ -95,13 +89,13 @@ public class HomeController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var response = result.Data.ToDto();
+        var response = result.ToResponse();
 
         return Results.Ok(response);
     }
 
     [HttpGet("homes/{homeId:guid}/display")]
-    [ProducesResponseType(typeof(DisplayHome), 200)]
+    [ProducesResponseType(typeof(DisplayHomeModel), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -109,7 +103,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
     {
         var query = new DisplayHomeQuery
         {
-            UserId = context.SessionUserId,
+            UserId = context.UserId,
             HomeId = homeId
         };
 
@@ -128,45 +122,33 @@ public class HomeController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 409)]
-    public async Task<IResult> PostHome([FromBody] CreateHomeRequest request)
+    public async Task<IResult> CreateHome([FromBody] CreateHomeRequest request)
     {
-        var command = request.ToCommand(context.SessionUserId);
+        var command = request.ToCommand(context.UserId);
 
         var result = await mediator.Send(command);
 
         if (result.IsFailure)
             return result.ToResultsDetails();
         
-        var response = new HomeCreatedResponse
-        {
-            Id = result.Data.Id
-        };
+        var response = result.ToCreatedResponse();
 
         return Results.Created($"/{result.Data.Id}", response);
     }
 
     [HttpDelete("homes/{homeId:guid}")]
-    [ProducesResponseType(typeof(HomeDeletedDto), 200)]
+    [ProducesResponseType(204)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     public async Task<IResult> DeleteHome([FromRoute] Guid homeId)
     {
-        var command = new DeleteHomeCommand
-        {
-            UserId = context.SessionUserId,
-            HomeId = homeId
-        };
+        var command = homeId.ToDeleteHomeCommand(context.UserId);
 
         var result = await mediator.Send(command);
 
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var response = new HomeDeletedDto
-        {
-            HomeId = homeId
-        };
-
-        return Results.Ok(response);
+        return Results.NoContent();
     }
 
     [HttpPatch("homes/{homeId:guid}")]
@@ -174,9 +156,9 @@ public class HomeController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
-    public async Task<IResult> PatchHomeDetails([FromRoute] Guid homeId, [FromBody] PatchHomeDto patchHomeDto)
+    public async Task<IResult> UpdateHome([FromRoute] Guid homeId, [FromBody] UpdateHomeRequest request)
     {
-        var command = patchHomeDto.ToCommand(context.SessionUserId, homeId);
+        var command = request.ToCommand(context.UserId, homeId);
 
         var result = await mediator.Send(command);
 
@@ -186,14 +168,14 @@ public class HomeController(IMediator mediator, IRequestContext context)
         return Results.NoContent();
     }
 
-    [HttpPut("homes/{homeId:guid}/broker")]
+    [HttpPut("homes/{homeId:guid}/datasource")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
-    public async Task<IResult> PutHomeBroker([FromRoute] Guid homeId, [FromBody] PutHomeBrokerRequest putHomeBrokerDto)
+    public async Task<IResult> AssignHomeDataSource([FromRoute] Guid homeId, [FromBody] AssignHomeDataSourceRequest request)
     {
-        var command = putHomeBrokerDto.ToCommand(context.SessionUserId, homeId);
+        var command = request.ToCommand(context.UserId, homeId);
 
         var result = await mediator.Send(command);
 
@@ -203,18 +185,14 @@ public class HomeController(IMediator mediator, IRequestContext context)
         return Results.NoContent();
     }
 
-    [HttpDelete("homes/{homeId:guid}/broker")]
+    [HttpDelete("homes/{homeId:guid}/datasource")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
-    public async Task<IResult> DeleteHomeBroker([FromRoute] Guid homeId)
+    public async Task<IResult> DeleteHomeDataSource([FromRoute] Guid homeId)
     {
-        var command = new DeleteHomeDataSourceCommand
-        {
-            HomeId = homeId,
-            UserId = context.SessionUserId
-        };
+        var command = homeId.ToDeleteHomeDataSourceCommand(context.UserId);
 
         var result = await mediator.Send(command);
 

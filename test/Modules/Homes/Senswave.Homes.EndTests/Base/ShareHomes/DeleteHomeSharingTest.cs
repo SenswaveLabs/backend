@@ -47,7 +47,7 @@ public class DeleteHomeSharingTest(BaseTestEnvironment factory) : BaseFeatureTes
             JsonSerializer.Deserialize<HomeSharingResponse>(await getResponseAssert.Content.ReadAsStringAsync());
 
         // Assert
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, getResponseAssert.StatusCode);
         Assert.NotNull(jsonResponseAssert);
         Assert.Empty(jsonResponseAssert.Items);
@@ -89,7 +89,7 @@ public class DeleteHomeSharingTest(BaseTestEnvironment factory) : BaseFeatureTes
 
         // Assert
         Assert.True(deviceSharingExists);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, getResponseAssert.StatusCode);
         Assert.NotNull(jsonResponseAssert);
         Assert.Empty(jsonResponseAssert.Items);

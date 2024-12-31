@@ -1,4 +1,4 @@
-﻿namespace Senswave.Users.Application.Features.GetSettings;
+﻿namespace Senswave.Users.Application.Features.GetUser;
 
 public class GetUserErrors
 {

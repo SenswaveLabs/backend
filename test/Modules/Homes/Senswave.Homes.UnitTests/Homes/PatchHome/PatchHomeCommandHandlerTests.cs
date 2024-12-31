@@ -1,5 +1,4 @@
 ﻿using Moq;
-using Senswave.Homes.Application.Homes.Features.PatchHome;
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Homes.ValueObjects;
@@ -7,20 +6,21 @@ using Microsoft.Extensions.Logging;
 using Senswave.Homes.Domain.ShareHomes.Entities;
 using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Abstractions.Resulting;
+using Senswave.Homes.Application.Homes.Features.UpdateHome;
 
 public class PatchHomeCommandHandlerTests
 {
     private readonly Mock<IHomeAccessService> _homeAccesService = new();
     private readonly Mock<IHomeCommandRepository> _commandRepository = new();
-    private readonly Mock<ILogger<PatchHomeCommandHandler>> _loggerMock = new();
-    private readonly PatchHomeCommandHandler _handler;
+    private readonly Mock<ILogger<UpdateHomeHandler>> _loggerMock = new();
+    private readonly UpdateHomeHandler _handler;
 
     public PatchHomeCommandHandlerTests()
     {
         _commandRepository.Setup(x => x.UpdateHome(It.IsAny<Home>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result.Success());
 
-        _handler = new PatchHomeCommandHandler(_homeAccesService.Object, _commandRepository.Object, _loggerMock.Object);
+        _handler = new UpdateHomeHandler(_homeAccesService.Object, _commandRepository.Object, _loggerMock.Object);
     }
 
     [Fact]
@@ -29,7 +29,7 @@ public class PatchHomeCommandHandlerTests
         // Arrange
         var userId = Guid.NewGuid();
         var homeId = Guid.NewGuid();
-        var command = new PatchHomeCommand { UserId = userId, HomeId = homeId };
+        var command = new UpdateHomeCommand { UserId = userId, HomeId = homeId };
         Home? home = null;
         _homeAccesService.Setup(x => x.CanManage(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result.Success());
@@ -42,7 +42,7 @@ public class PatchHomeCommandHandlerTests
 
         // Assert
         Assert.False(result.IsSuccess);
-        Assert.Contains(PatchHomeError.HomeNotFound, result.Errors);
+        Assert.Contains(UpdateHomeError.HomeNotFound, result.Errors);
     }
 
     [Fact]
@@ -51,7 +51,7 @@ public class PatchHomeCommandHandlerTests
         // Arrange
         var userId = Guid.NewGuid();
         var homeId = Guid.NewGuid();
-        var command = new PatchHomeCommand { UserId = userId, HomeId = homeId, Name="Name123" };
+        var command = new UpdateHomeCommand { UserId = userId, HomeId = homeId, Name="Name123" };
         var sharedHome = new Home { Id = homeId };
         var homeSharing = new HomeSharing { Home = sharedHome };
 
@@ -78,7 +78,7 @@ public class PatchHomeCommandHandlerTests
         // Arrange
         var userId = Guid.NewGuid();
         var homeId = Guid.NewGuid();
-        var command = new PatchHomeCommand { UserId = userId, HomeId = homeId, Name="Name123" };
+        var command = new UpdateHomeCommand { UserId = userId, HomeId = homeId, Name="Name123" };
         var sharedHome = new Home { Id = homeId };
         var homeSharing = new HomeSharing { Home = sharedHome };
         Home? home = null;
@@ -105,7 +105,7 @@ public class PatchHomeCommandHandlerTests
         // Arrange
         var userId = Guid.NewGuid();
         var homeId = Guid.NewGuid();
-        var command = new PatchHomeCommand { UserId = userId, HomeId = homeId, Name = "newName" };
+        var command = new UpdateHomeCommand { UserId = userId, HomeId = homeId, Name = "newName" };
         var home = new Home { Id = homeId, Name = "currentName" };
         _homeAccesService.Setup(x => x.CanManage(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result.Success());
@@ -128,7 +128,7 @@ public class PatchHomeCommandHandlerTests
         // Arrange
         var userId = Guid.NewGuid();
         var homeId = Guid.NewGuid();
-        var command = new PatchHomeCommand { UserId = userId, HomeId = homeId, Name = "newName" };
+        var command = new UpdateHomeCommand { UserId = userId, HomeId = homeId, Name = "newName" };
         var home = new Home { Id = homeId, Name = "currentName" };
 
         _homeAccesService.Setup(x => x.CanManage(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
@@ -153,7 +153,7 @@ public class PatchHomeCommandHandlerTests
         // Arrange
         var userId = Guid.NewGuid();
         var homeId = Guid.NewGuid();
-        var command = new PatchHomeCommand { UserId = userId, HomeId = homeId, Description = "New description", Icon = "newIcon" };
+        var command = new UpdateHomeCommand { UserId = userId, HomeId = homeId, Description = "New description", Icon = "newIcon" };
         var home = new Home { Id = homeId };
         _commandRepository.Setup(r => r.GetHome(command.HomeId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(home);
@@ -176,7 +176,7 @@ public class PatchHomeCommandHandlerTests
         // Arrange
         var userId = Guid.NewGuid();
         var homeId = Guid.NewGuid();
-        var command = new PatchHomeCommand { UserId = userId, HomeId = homeId, RemoveLocalization = true };
+        var command = new UpdateHomeCommand { UserId = userId, HomeId = homeId, RemoveLocalization = true };
         var home = new Home { Id = homeId, Location = new Location { Latitude = 10, Longitude = 20 } };
         _commandRepository.Setup(r => r.GetHome(command.HomeId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(home);
@@ -198,7 +198,7 @@ public class PatchHomeCommandHandlerTests
         // Arrange
         var userId = Guid.NewGuid();
         var homeId = Guid.NewGuid();
-        var command = new PatchHomeCommand { UserId = userId, HomeId = homeId, Latitude = 12.34, Longitude = 56.78 };
+        var command = new UpdateHomeCommand { UserId = userId, HomeId = homeId, Latitude = 12.34, Longitude = 56.78 };
         var home = new Home { Id = homeId, Location = new Location { Latitude = 10, Longitude = 20 } };
         _commandRepository.Setup(r => r.GetHome(command.HomeId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(home);
@@ -221,7 +221,7 @@ public class PatchHomeCommandHandlerTests
         // Arrange
         var userId = Guid.NewGuid();
         var homeId = Guid.NewGuid();
-        var command = new PatchHomeCommand { UserId = userId, HomeId = homeId, Longitude = 56.78 };
+        var command = new UpdateHomeCommand { UserId = userId, HomeId = homeId, Longitude = 56.78 };
         var home = new Home { Id = homeId, Location = new Location { Latitude = 10, Longitude = 20 } };
         _commandRepository.Setup(r => r.GetHome(command.HomeId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(home);

@@ -1,5 +1,5 @@
 ﻿using Refit;
-using Senswave.Devices.Api.Operations.Features.PostOperation;
+using Senswave.Devices.Api.Operations.Features.CreateOperation;
 
 namespace Senswave.Presentation.Seed.Devices.Clients;
 

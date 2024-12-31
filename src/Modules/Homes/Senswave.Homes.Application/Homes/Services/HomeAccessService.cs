@@ -1,5 +1,4 @@
-﻿using Senswave.Homes.Domain.Homes.Entities;
-using Senswave.Homes.Domain.Homes.Repositories;
+﻿using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Homes.Services;
 
 namespace Senswave.Homes.Application.Homes.Services;

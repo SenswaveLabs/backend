@@ -1,6 +1,6 @@
 ﻿using Refit;
-using Senswave.Devices.Api.Devices.Features.PatchDevice;
-using Senswave.Devices.Api.Devices.Features.PostDevice;
+using Senswave.Devices.Api.Devices.Features.CreateDevice;
+using Senswave.Devices.Api.Devices.Features.UpdateDevice;
 
 namespace Senswave.Presentation.Seed.Devices.Clients;
 

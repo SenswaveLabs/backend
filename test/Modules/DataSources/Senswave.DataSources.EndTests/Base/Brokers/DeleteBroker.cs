@@ -9,6 +9,20 @@ namespace Senswave.DataSources.EndTests.Base.Brokers;
 public class DeleteBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
+    public async Task ShouldBeSecuredEndpoint()
+    {
+        // Arrange
+        var client = CreateClient();
+        var guid = Guid.NewGuid();
+
+        // Act
+        var response = await client.DeleteAsync($"{_baseBrokersPath}/{guid}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
     public async Task UserCanDeleteBroker()
     {
         // Arrange
@@ -22,21 +36,7 @@ public class DeleteBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory
         var getResponse = await client.GetAsync($"{_baseBrokersPath}/{id}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
-    }
-
-    [Fact]
-    public async Task ShouldBeSecuredEndpoint()
-    {
-        // Arrange
-        var client = CreateClient();
-        var guid = Guid.NewGuid();
-
-        // Act
-        var response = await client.DeleteAsync($"{_baseBrokersPath}/{guid}");
-
-        // Assert
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 }

@@ -1,5 +1,5 @@
 ﻿using Refit;
-using Senswave.Devices.Api.Widgets.Features.PostWidget;
+using Senswave.Devices.Api.Widgets.Features.CreateWidget;
 
 namespace Senswave.Presentation.Seed.Devices.Clients;
 

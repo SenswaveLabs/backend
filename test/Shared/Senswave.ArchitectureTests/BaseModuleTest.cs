@@ -30,8 +30,8 @@ public abstract class BaseModuleTest
     }
 
     protected static Assembly[] GetDomainAssemblies() => GetSenswaveAssemblies()
-            .Where(a => a.FullName!.Contains("Domain"))
-            .ToArray();
+        .Where(a => a.FullName!.Contains("Domain"))
+        .ToArray();
 
     protected static Assembly[] GetApplicationAssemblies() => GetSenswaveAssemblies()
         .Where(a => a.FullName!.Contains("Domain"))

@@ -6,7 +6,7 @@ public class DeleteDeviceValidator : AbstractValidator<DeleteDeviceCommand>
 {
     public DeleteDeviceValidator()
     {
-        RuleFor(x => x.OwnerId)
+        RuleFor(x => x.UserId)
             .NotEmpty();
         RuleFor(x => x.DeviceId)
             .NotEmpty();

@@ -22,7 +22,7 @@ public class PutHomeBrokerTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         var homeId = await PostHome();
-        var response = await client.PutAsync($"{_baseHomesPath}/{homeId}/broker", request);
+        var response = await client.PutAsync($"{_baseHomesPath}/{homeId}/datasource", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -41,7 +41,7 @@ public class PutHomeBrokerTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         // Act
         var homeId = await PostHome();
         await AuthorizeClientAsUser(client);
-        var response = await client.PutAsync($"{_baseHomesPath}/{homeId}/broker", request);
+        var response = await client.PutAsync($"{_baseHomesPath}/{homeId}/datasource", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -61,7 +61,7 @@ public class PutHomeBrokerTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         // Act
         var homeId = await PostHome();
         await AuthorizeClientAsUser(client);
-        var response = await client.PutAsync($"{_baseHomesPath}/{homeId}/broker", request);
+        var response = await client.PutAsync($"{_baseHomesPath}/{homeId}/datasource", request);
         var response1 = await client.GetAsync($"{_baseHomesPath}/{homeId}");
 
         // Assert
@@ -90,7 +90,7 @@ public class PutHomeBrokerTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var homeId = await PostHome();
         await PrepareHomeSharingForAdmin(homeId, "Manage");
         await AuthorizeClientAsAdmin(client);
-        var response = await client.PutAsync($"{_baseHomesPath}/{homeId}/broker", request);
+        var response = await client.PutAsync($"{_baseHomesPath}/{homeId}/datasource", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -113,7 +113,7 @@ public class PutHomeBrokerTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PutAsync($"{_baseHomesPath}/{homeId}/broker", request);
+        var response = await client.PutAsync($"{_baseHomesPath}/{homeId}/datasource", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);

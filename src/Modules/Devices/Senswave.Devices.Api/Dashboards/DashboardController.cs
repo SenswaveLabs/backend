@@ -1,12 +1,11 @@
 ﻿using Senswave.Abstractions.Contexts;
-using Senswave.Devices.Api.Dashboards.Extensions;
-using Senswave.Devices.Api.Dashboards.Features.GetDashboards;
-using Senswave.Devices.Api.Dashboards.Features.PatchDashboard;
-using Senswave.Devices.Api.Dashboards.Features.PostDashboard;
-using Senswave.Devices.Api.Dashboards.Features.Shared;
+using Senswave.Devices.Api.Dashboards.Features.CreateDashboard;
+using Senswave.Devices.Api.Dashboards.Features.DisplayDashboard;
+using Senswave.Devices.Api.Dashboards.Features.DisplayDashboards;
+using Senswave.Devices.Api.Dashboards.Features.UpdateDashboard;
 using Senswave.Devices.Application.Dashboards.Features.DeleteDashboard;
-using Senswave.Devices.Application.Dashboards.Features.GetDashboard;
-using Senswave.Devices.Application.Dashboards.Features.GetDashboards;
+using Senswave.Devices.Application.Dashboards.Features.DisplayDashboard;
+using Senswave.Devices.Application.Dashboards.Features.DisplayDashboards;
 using Senswave.Shared.Extensions;
 
 namespace Senswave.Devices.Api.Dashboards;
@@ -17,15 +16,15 @@ namespace Senswave.Devices.Api.Dashboards;
 public class DashboardController(IMediator mediator, IRequestContext context)
 {
     [HttpGet]
-    [ProducesResponseType(typeof(DashboardListDto), 200)]
+    [ProducesResponseType(typeof(DisplayDashboardsResponse), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> GetDashboards([FromQuery] Guid deviceId)
+    public async Task<IResult> DisplayDashboards([FromQuery] Guid deviceId)
     {
-        var query = new GetDashboardsQuery
+        var query = new DisplayDashboardsQuery
         {
-            UserId = context.SessionUserId,
+            UserId = context.UserId,
             DeviceId = deviceId,
         };
 
@@ -34,25 +33,21 @@ public class DashboardController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var response = new DashboardListDto
-        {
-            Items = result.Data
-            .Select(x => x.ToListDto())
-        };
+        var response = result.ToResponse();
 
         return Results.Ok(response);
     }
 
     [HttpGet("{dashboardId:guid}")]
-    [ProducesResponseType(typeof(DashboardDTO), 200)]
+    [ProducesResponseType(typeof(DisplayDashboardResponse), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> GetDashboard([FromRoute] Guid dashboardId)
+    public async Task<IResult> DisplayDashboard([FromRoute] Guid dashboardId)
     {
-        var query = new GetDashboardQuery
+        var query = new DisplayDashboardQuery
         {
-            UserId = context.SessionUserId,
+            UserId = context.UserId,
             DashboardId = dashboardId,
         };
 
@@ -61,7 +56,7 @@ public class DashboardController(IMediator mediator, IRequestContext context)
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var data = result.Data.ToDto();
+        var data = result.ToResponse();
 
         return Results.Ok(data);
     }
@@ -73,19 +68,14 @@ public class DashboardController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     public async Task<IResult> PostDashboard([FromBody] CreateDashboardRequest request)
     {
-        var command = request.ToCommand(context.SessionUserId);
+        var command = request.ToCommand(context.UserId);
 
         var result = await mediator.Send(command);
 
         if (result.IsFailure)
-        {
             return result.ToResultsDetails();
-        }
-
-        var response = new DashboardCreatedResponse
-        {
-            Id = result.Data.Id
-        };
+        
+        var response = result.ToCreatedResponse();
 
         return Results.Created($"/{result.Data.Id}", response);
     }
@@ -96,9 +86,9 @@ public class DashboardController(IMediator mediator, IRequestContext context)
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 409)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> PatchDashboard([FromRoute] Guid dashboardId, [FromBody] PatchDashboardDto request)
+    public async Task<IResult> PatchDashboard([FromRoute] Guid dashboardId, [FromBody] UpdateDashboardRequest request)
     {
-        var command = request.ToCommand(context.SessionUserId, dashboardId);
+        var command = request.ToCommand(context.UserId, dashboardId);
 
         var response = await mediator.Send(command);
 
@@ -117,7 +107,7 @@ public class DashboardController(IMediator mediator, IRequestContext context)
     {
         var command = new DeleteDashboardCommand
         {
-            UserId = context.SessionUserId,
+            UserId = context.UserId,
             DashboardId = dashboardId
         };
 

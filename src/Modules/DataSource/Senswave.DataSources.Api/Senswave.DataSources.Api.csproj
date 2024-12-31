@@ -8,20 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Brokers\Clients\Features\RestartClient\**" />
-    <EmbeddedResource Remove="Brokers\Clients\Features\RestartClient\**" />
-    <None Remove="Brokers\Clients\Features\RestartClient\**" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\..\..\Shared\Senswave.Abstractions\Senswave.Abstractions.csproj" />
     <ProjectReference Include="..\Senswave.DataSources.Application\Senswave.DataSources.Application.csproj" />
     <ProjectReference Include="..\Senswave.DataSources.BrokerConnection\Senswave.DataSources.BrokerConnection.csproj" />
     <ProjectReference Include="..\Senswave.DataSources.Infrastructure\Senswave.DataSources.Infrastructure.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Brokers\Clients\Features\StopClient\" />
   </ItemGroup>
 
 </Project>
