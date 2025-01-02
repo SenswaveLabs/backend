@@ -1,14 +1,9 @@
 ﻿using MediatR;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi.Models;
-using Senswave.Abstractions.Cache;
 using Senswave.Abstractions.Contexts;
 using Senswave.Infrastructure.Behaviors;
-using Senswave.Infrastructure.Cache;
 using Senswave.Infrastructure.Contexts;
 using Senswave.Infrastructure.Messaging.Extensions;
 using Senswave.Infrastructure.Middlewares;
@@ -69,7 +64,6 @@ public static class InfrastructureModule
         services.AddTransient<DatabaseContextInitializer>();
 
         services.AddDistributedMemoryCache();
-        services.AddSingleton<ICacheService, InMemoryCacheService>();
 
         services.AddMediatR(config => config.RegisterServicesFromAssembly(typeof(GlobalExceptionHandler).Assembly));
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(LoggingBehaviour<,>));
@@ -81,20 +75,5 @@ public static class InfrastructureModule
 
         services.AddHttpContextAccessor();
         services.AddScoped<IRequestContext, UserRequestContext>();
-    }
-
-    public static void UseInfrastructure(this IApplicationBuilder app, IWebHostEnvironment environment)
-    {
-        app.UseExceptionHandler();
-        app.UseMiddleware<TimingMiddleware>();
-
-        if (environment.IsDevelopment())
-        {
-            app.UseSwagger();
-            app.UseSwaggerUI();
-        }
-
-        app.UseHttpsRedirection();
-        app.UseRouting();
     }
 }

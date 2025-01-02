@@ -491,10 +491,10 @@ public abstract class BaseClient : IClient
             .Build();
     }
 
-    protected static MqttApplicationMessage BuildMessage(string topic, string payload)
-        => new MqttApplicationMessageBuilder()
-           .WithTopic(topic)
-    .WithPayload(payload).Build();
+    protected static MqttApplicationMessage BuildMessage(string topic, string payload) => new MqttApplicationMessageBuilder()
+        .WithTopic(topic)
+        .WithPayload(payload)
+        .Build();
 
     protected virtual bool CanProcessMessageOnTopic(DateTime lastReceived)
         => DateTime.UtcNow - lastReceived < TimeSpan.FromMilliseconds(_options.MilisecondSpanBetweenMessagesOnSameTopic);

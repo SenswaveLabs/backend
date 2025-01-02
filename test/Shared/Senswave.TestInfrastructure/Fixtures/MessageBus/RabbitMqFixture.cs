@@ -20,8 +20,8 @@ public class RabbitMqFixture : IMessageBus
                 ContinuationTimeout = TimeSpan.FromSeconds(2)
             };
 
-            using var connection = factory.CreateConnection();
-            connection.Close();
+            using var connection = factory.CreateConnectionAsync().Result;
+            connection.CloseAsync();
 
             return true;
         }

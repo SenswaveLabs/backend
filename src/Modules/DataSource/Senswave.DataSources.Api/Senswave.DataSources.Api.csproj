@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net9.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <Configurations>Debug;Release;Tests</Configurations>
@@ -12,6 +12,14 @@
     <ProjectReference Include="..\Senswave.DataSources.Application\Senswave.DataSources.Application.csproj" />
     <ProjectReference Include="..\Senswave.DataSources.BrokerConnection\Senswave.DataSources.BrokerConnection.csproj" />
     <ProjectReference Include="..\Senswave.DataSources.Infrastructure\Senswave.DataSources.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Brokers\Clients\Features\StopClient\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MQTTnet" />
   </ItemGroup>
 
 </Project>

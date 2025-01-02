@@ -5,6 +5,8 @@ using Senswave.Infrastructure.Module;
 using Senswave.Infrastructure;
 using Senswave.Users.Api;
 using Senswave.LiveUpdates.Api;
+using Senswave.Infrastructure.Middlewares;
+using System;
 
 namespace Senswave.Api;
 
@@ -41,8 +43,24 @@ public class Startup
 
     public void Configure(IApplicationBuilder app, ILogger<Startup> logger)
     {
+        app.UseMiddleware<TimingMiddleware>();
+
+        if (_environment.IsDevelopment())
+        {
+            app.UseDeveloperExceptionPage();
+
+            app.UseSwagger();
+            app.UseSwaggerUI();
+        }
+        else
+        {
+            app.UseExceptionHandler();
+        }
+
+        app.UseHttpsRedirection();
+        app.UseRouting();
+
         logger.LogInformation("Modules: {modules}", string.Join(", ", _modules.Select(x => x.Name)));
-        app.UseInfrastructure(_environment);
 
         var modules = _modules.OrderBy(m => m.Name != "User").ToList();
 

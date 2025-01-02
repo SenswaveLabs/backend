@@ -39,7 +39,7 @@ public class RoleInitializer(UsersContext dbContext,
         {
             Name = roleData.Name,
             ConcurrencyStamp = Guid.NewGuid().ToString(),
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             NormalizedName = roleData.NormalizedName,
         });
 
