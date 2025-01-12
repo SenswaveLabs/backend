@@ -19,7 +19,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
             .Serialize();
 
         // Act
-        var response = await client.PostAsync(_baseHomesPath, request);
+        var response = await client.PostAsync( Paths.HomesPath, request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -42,7 +42,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(_baseHomesPath, request);
+        var response = await client.PostAsync( Paths.HomesPath, request);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -63,7 +63,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(_baseHomesPath, request);
+        var response = await client.PostAsync( Paths.HomesPath, request);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -84,7 +84,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(_baseHomesPath, request);
+        var response = await client.PostAsync( Paths.HomesPath, request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -104,7 +104,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(_baseHomesPath, request);
+        var response = await client.PostAsync( Paths.HomesPath, request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -126,7 +126,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(_baseHomesPath, request);
+        var response = await client.PostAsync( Paths.HomesPath, request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -148,8 +148,8 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
 
         // Act
         await AuthorizeClientAsUser(client);
-        var createdResponse = await client.PostAsync(_baseHomesPath, request);
-        var response = await client.PostAsync(_baseHomesPath, request);
+        var createdResponse = await client.PostAsync( Paths.HomesPath, request);
+        var response = await client.PostAsync( Paths.HomesPath, request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, createdResponse.StatusCode);

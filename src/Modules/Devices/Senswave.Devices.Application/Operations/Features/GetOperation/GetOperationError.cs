@@ -1,6 +1,6 @@
 namespace Senswave.Devices.Application.Operations.Features.DisplayOperation;
 
-public static class DisplayOperationError
+public static class GetOperationError
 {
     public static Error OperationNotFound => Error.NotFound("OperationNotFound", "Operation not found");
 

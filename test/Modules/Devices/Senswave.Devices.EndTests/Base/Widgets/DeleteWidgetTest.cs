@@ -15,7 +15,7 @@ public class DeleteWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var arrangedIds = await Arrange();
 
         // Act
-        var result = await client.DeleteAsync($"{_baseWidgetsPath}/{arrangedIds["widget"]}");
+        var result = await client.DeleteAsync($"{Paths.WidgetsPath}/{arrangedIds["widget"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, result.StatusCode);
@@ -31,8 +31,8 @@ public class DeleteWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var arrangedGuids = await Arrange();
 
         // Act
-        var result = await client.DeleteAsync($"{_baseWidgetsPath}/{arrangedGuids["widget"]}");
-        var getResults = await client.GetAsync($"{_baseWidgetsPath}/{arrangedGuids["widget"]}");
+        var result = await client.DeleteAsync($"{Paths.WidgetsPath}/{arrangedGuids["widget"]}");
+        var getResults = await client.GetAsync($"{Paths.WidgetsPath}/{arrangedGuids["widget"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, result.StatusCode);
@@ -49,13 +49,13 @@ public class DeleteWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var arrangedGuids = await Arrange();
 
         // Act
-        var result = await client.DeleteAsync($"{_baseWidgetsPath}/{arrangedGuids["widget"]}");
-        var getResult = await client.GetAsync($"{_baseWidgetsPath}/{arrangedGuids["widget"]}");
+        var result = await client.DeleteAsync($"{Paths.WidgetsPath}/{arrangedGuids["widget"]}");
+        var getResult = await client.GetAsync($"{Paths.WidgetsPath}/{arrangedGuids["widget"]}");
 
         var operationResult =
-            await client.GetAsync($"{_baseOperationsPath}/{arrangedGuids["operation"]}");
+            await client.GetAsync($"{Paths.OperationsPath}/{arrangedGuids["operation"]}");
         var dashboardResult =
-            await client.GetAsync($"{_baseDashboardsPath}/{arrangedGuids["dashboard"]}");
+            await client.GetAsync($"{Paths.DashboardsPath}/{arrangedGuids["dashboard"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, result.StatusCode);
@@ -76,8 +76,8 @@ public class DeleteWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var arrangedGuids = await Arrange();
 
         // Act
-        var result = await malicious.DeleteAsync($"{_baseWidgetsPath}/{arrangedGuids["widget"]}");
-        var getResults = await client.GetAsync($"{_baseWidgetsPath}/{arrangedGuids["widget"]}");
+        var result = await malicious.DeleteAsync($"{Paths.WidgetsPath}/{arrangedGuids["widget"]}");
+        var getResults = await client.GetAsync($"{Paths.WidgetsPath}/{arrangedGuids["widget"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
@@ -94,8 +94,8 @@ public class DeleteWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var arrangedGuids = await Arrange();
 
         // Act
-        var result = await client.DeleteAsync($"{_baseWidgetsPath}/{Guid.NewGuid()}");
-        var getResults = await client.GetAsync($"{_baseWidgetsPath}/{arrangedGuids["widget"]}");
+        var result = await client.DeleteAsync($"{Paths.WidgetsPath}/{Guid.NewGuid()}");
+        var getResults = await client.GetAsync($"{Paths.WidgetsPath}/{arrangedGuids["widget"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
@@ -115,8 +115,8 @@ public class DeleteWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         await PrepareHomeSharingForAdmin(arrangedGuids["home"]);
 
         // Act
-        var result = await friend.DeleteAsync($"{_baseWidgetsPath}/{arrangedGuids["widget"]}");
-        var getResults = await client.GetAsync($"{_baseWidgetsPath}/{arrangedGuids["widget"]}");
+        var result = await friend.DeleteAsync($"{Paths.WidgetsPath}/{arrangedGuids["widget"]}");
+        var getResults = await client.GetAsync($"{Paths.WidgetsPath}/{arrangedGuids["widget"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, result.StatusCode);
@@ -138,8 +138,8 @@ public class DeleteWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         await PrepareDeviceSharing(privilege, arrangedGuids["device"]);
 
         // Act
-        var result = await friend.DeleteAsync($"{_baseWidgetsPath}/{arrangedGuids["widget"]}");
-        var getResults = await client.GetAsync($"{_baseWidgetsPath}/{arrangedGuids["widget"]}");
+        var result = await friend.DeleteAsync($"{Paths.WidgetsPath}/{arrangedGuids["widget"]}");
+        var getResults = await client.GetAsync($"{Paths.WidgetsPath}/{arrangedGuids["widget"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);

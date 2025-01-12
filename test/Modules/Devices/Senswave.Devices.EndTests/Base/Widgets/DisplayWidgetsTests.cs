@@ -22,7 +22,7 @@ public class DisplayWidgetsTests(BaseTestEnvironment factory) : BaseFeatureTest(
         await PostSwitchWidget(operation, dashboard);
 
         // Act
-        var response = await client.GetAsync($"{_baseWidgetsPath}/display?dashboardId={dashboard}");
+        var response = await client.GetAsync($"{Paths.WidgetsPath}/display?dashboardId={dashboard}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -42,7 +42,7 @@ public class DisplayWidgetsTests(BaseTestEnvironment factory) : BaseFeatureTest(
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseWidgetsPath}/display?dashboardId={dashboard}");
+        var response = await client.GetAsync($"{Paths.WidgetsPath}/display?dashboardId={dashboard}");
         var stringResponse = await response.Content.ReadAsStringAsync();
         var json = JsonNode.Parse(stringResponse)!;
         var widgets = json["items"]!.AsArray();
@@ -70,7 +70,7 @@ public class DisplayWidgetsTests(BaseTestEnvironment factory) : BaseFeatureTest(
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseWidgetsPath}/display?dashboardId={dashboard2}");
+        var response = await client.GetAsync($"{Paths.WidgetsPath}/display?dashboardId={dashboard2}");
         var stringResponse = await response.Content.ReadAsStringAsync();
         var json = JsonNode.Parse(stringResponse)!;
         var widgets = json["items"]!.AsArray();
@@ -92,7 +92,7 @@ public class DisplayWidgetsTests(BaseTestEnvironment factory) : BaseFeatureTest(
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseWidgetsPath}/display?dashboardId={dashboard}");
+        var response = await client.GetAsync($"{Paths.WidgetsPath}/display?dashboardId={dashboard}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -116,7 +116,7 @@ public class DisplayWidgetsTests(BaseTestEnvironment factory) : BaseFeatureTest(
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.GetAsync($"{_baseWidgetsPath}/display?dashboardId={dashboard}");
+        var response = await client.GetAsync($"{Paths.WidgetsPath}/display?dashboardId={dashboard}");
         var stringResponse = await response.Content.ReadAsStringAsync();
         var json = JsonNode.Parse(stringResponse)!;
         var widgets = json["items"]!.AsArray();

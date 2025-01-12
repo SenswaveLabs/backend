@@ -19,7 +19,7 @@ public class GetCurrentHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         await PostHome();
 
         // Act
-        var response = await client.GetAsync($"{_baseHomesPath}/current");
+        var response = await client.GetAsync($"{ Paths.HomesPath}/current");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -34,7 +34,7 @@ public class GetCurrentHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseHomesPath}/current?latitude={127}&longitude={-400}");
+        var response = await client.GetAsync($"{ Paths.HomesPath}/current?latitude={127}&longitude={-400}");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -49,7 +49,7 @@ public class GetCurrentHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseHomesPath}/current");
+        var response = await client.GetAsync($"{ Paths.HomesPath}/current");
         var result = await response.Content.ReadAsStringAsync();
         var dto = JsonSerializer.Deserialize<CurrentHomeResponse>(result);
 
@@ -67,7 +67,7 @@ public class GetCurrentHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseHomesPath}/current?latitude=77");
+        var response = await client.GetAsync($"{ Paths.HomesPath}/current?latitude=77");
         var result = await response.Content.ReadAsStringAsync();
         var dto = JsonSerializer.Deserialize<CurrentHomeResponse>(result);
 
@@ -104,7 +104,7 @@ public class GetCurrentHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.GetAsync($"{_baseHomesPath}/current?latitude={latitude}&longitude={longitude}");
+        var response = await client.GetAsync($"{ Paths.HomesPath}/current?latitude={latitude}&longitude={longitude}");
         var result = await response.Content.ReadAsStringAsync();
         var dto = JsonSerializer.Deserialize<CurrentHomeResponse>(result);
 
@@ -140,7 +140,7 @@ public class GetCurrentHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.GetAsync($"{_baseHomesPath}/current?latitude={latitude}&longitude={longitude}");
+        var response = await client.GetAsync($"{ Paths.HomesPath}/current?latitude={latitude}&longitude={longitude}");
         var result = await response.Content.ReadAsStringAsync();
         var dto = JsonSerializer.Deserialize<CurrentHomeResponse>(result);
 

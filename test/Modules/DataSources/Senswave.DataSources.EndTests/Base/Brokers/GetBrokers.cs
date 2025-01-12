@@ -17,7 +17,7 @@ public class GetBrokers(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var client = CreateClient();
 
         // Act
-        var response = await client.GetAsync(_baseBrokersPath);
+        var response = await client.GetAsync(Paths.BrokersPath);
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -32,7 +32,7 @@ public class GetBrokers(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync(_baseBrokersPath);
+        var response = await client.GetAsync(Paths.BrokersPath);
         var responseContent = await response.Content.ReadAsStringAsync();
         var brokerConnections = JsonSerializer.Deserialize<BrokerListDto>(responseContent) ?? new();
 
@@ -50,7 +50,7 @@ public class GetBrokers(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseBrokersPath}?size=3000&page=2");
+        var response = await client.GetAsync($"{Paths.BrokersPath}?size=3000&page=2");
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

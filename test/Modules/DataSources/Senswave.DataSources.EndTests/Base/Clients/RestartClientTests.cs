@@ -1,7 +1,6 @@
 ﻿using MassTransit.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Services;
-using Senswave.Integration.DataSource.BrokerConnection.Restart;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Net;
 using Xunit;
@@ -20,7 +19,7 @@ public class RestartClientTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         var brokerId = await PostBroker();
-        var response = await client.PatchAsync($"{_baseClientsPath}/{brokerId}/restart", null);
+        var response = await client.PatchAsync($"{Paths.ClientsPath(brokerId)}/restart", null);
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -36,7 +35,7 @@ public class RestartClientTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var brokerId = await PostBroker();
         await AuthorizeClientAsUser(client);
 
-        var stopResponse = await client.PatchAsync($"{_baseClientsPath}/{brokerId}/restart", null);
+        var stopResponse = await client.PatchAsync($"{Paths.ClientsPath(brokerId)}/restart", null);
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, stopResponse.StatusCode);
@@ -55,7 +54,7 @@ public class RestartClientTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         await AuthorizeClientAsAdmin(client);
 
         await testHarness.Start();
-        var restartResponse = await client.PatchAsync($"{_baseClientsPath}/{brokerId}/restart", null);
+        var restartResponse = await client.PatchAsync($"{Paths.ClientsPath(brokerId)}/restart", null);
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, restartResponse.StatusCode);

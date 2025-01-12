@@ -1,8 +1,5 @@
 ﻿using Senswave.DataSources.EndTests.Models;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using System.Net;
-using System.Text.Json;
-using Xunit;
 
 namespace Senswave.DataSources.EndTests.Base.Sessions;
 
@@ -20,7 +17,7 @@ public class GetSessionsTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{BaseSessionsPath(broker)}");
+        var response = await client.GetAsync($"{Paths.SessionsPath(broker)}");
         var responseContent = await response.Content.ReadAsStringAsync();
         var sessions = JsonSerializer.Deserialize<SessionsDto>(responseContent) ?? new();
 
@@ -39,7 +36,7 @@ public class GetSessionsTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{BaseSessionsPath(broker)}?page=2");
+        var response = await client.GetAsync($"{Paths.SessionsPath(broker)}?page=2");
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -55,7 +52,7 @@ public class GetSessionsTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{BaseSessionsPath(broker)}?page=-1");
+        var response = await client.GetAsync($"{Paths.SessionsPath(broker)}?page=-1");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -77,7 +74,7 @@ public class GetSessionsTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{BaseSessionsPath(broker)}?");
+        var response = await client.GetAsync($"{Paths.SessionsPath(broker)}?");
         var responseContent = await response.Content.ReadAsStringAsync();
         var sessions = JsonSerializer.Deserialize<SessionsDto>(responseContent) ?? new();
 
@@ -97,7 +94,7 @@ public class GetSessionsTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.GetAsync($"{BaseSessionsPath(broker)}");
+        var response = await client.GetAsync($"{Paths.SessionsPath(broker)}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -111,7 +108,7 @@ public class GetSessionsTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var broker = await PostBroker();
 
         // Act
-        var response = await client.GetAsync($"{BaseSessionsPath(broker)}");
+        var response = await client.GetAsync($"{Paths.SessionsPath(broker)}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);

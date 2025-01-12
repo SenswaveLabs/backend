@@ -22,7 +22,7 @@ public class DeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTest(
         await PrepareDeviceSharing(_managePrivilege, device);
 
         // Act
-        var response = await client.GetAsync($"{_baseDevicesPath}/sharings?deviceId={device}");
+        var response = await client.GetAsync($"{Paths.DevicesPath}/sharings?deviceId={device}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -43,7 +43,7 @@ public class DeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTest(
         await PrepareDeviceSharing(_managePrivilege, device);
 
         // Act
-        var response = await client.GetAsync($"{_baseDevicesPath}/sharings?deviceId={device}");
+        var response = await client.GetAsync($"{Paths.DevicesPath}/sharings?deviceId={device}");
         var responseDto = JsonSerializer.Deserialize<GetDeviceTestResponse>(await response.Content.ReadAsStringAsync());
 
         // Assert
@@ -66,7 +66,7 @@ public class DeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTest(
         var device = await PostDevice(home);
 
         // Act
-        var response = await client.GetAsync($"{_baseDevicesPath}/sharings?deviceId={device}");
+        var response = await client.GetAsync($"{Paths.DevicesPath}/sharings?deviceId={device}");
         var responseDto = JsonSerializer.Deserialize<GetDeviceTestResponse>(await response.Content.ReadAsStringAsync());
 
         // Assert
@@ -92,7 +92,7 @@ public class DeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTest(
         await PrepareDeviceSharing(_managePrivilege, device);
 
         // Act
-        var response = await client.GetAsync($"{_baseDevicesPath}/sharings?deviceId={device}");
+        var response = await client.GetAsync($"{Paths.DevicesPath}/sharings?deviceId={device}");
         var content = await response.Content.ReadAsStringAsync();
         var responseDto = JsonSerializer.Deserialize<GetDeviceTestResponse>(content);
 

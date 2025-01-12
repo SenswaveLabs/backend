@@ -30,19 +30,6 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
     #endregion
 
-    #region Paths
-
-    protected readonly string _baseClientsPath = Paths.ClientsPath;
-    protected readonly string _baseBrokersPath = Paths.BrokersPath;
-    protected readonly string _baseHomesPath = Paths.HomesPath;
-    protected readonly string _baseDevicesPath = Paths.DevicesPath;
-    protected readonly string _baseOperationsPath = Paths.OperationsPath;
-    protected readonly string _baseDashboardsPath = Paths.DashboardsPath;
-    protected readonly string _baseWidgetsPath = Paths.WidgetsPath;
-    protected readonly string _baseUsersPath = Paths.UsersPath;
-
-    #endregion
-
     protected MqttTestEnvironment Factory => factory;
 
     protected IMqttFixture MqttFixture => factory.GetMqttProvider();
@@ -115,7 +102,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
         //Act
         await Tests.AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(_baseBrokersPath, request);
+        var response = await client.PostAsync(Paths.BrokersPath, request);
 
         //Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -153,7 +140,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
         for (int i = 0; i < 5; i++)
         {
-            var response = await client.PostAsync($"{_baseClientsPath}/{brokerId}", request);
+            var response = await client.PostAsync(Paths.ClientsPath(brokerId), request);
             clientResult = clientService.GetClient(brokerId);
 
             if (clientResult.IsSuccess)
@@ -299,6 +286,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     
     
     #endregion
+
     #region Mqtt 
 
     protected async Task<IMqttClient> StartObserverClient(string topic, CancellationToken cancellationToken)

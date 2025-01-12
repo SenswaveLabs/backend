@@ -2,9 +2,9 @@ using FluentValidation;
 
 namespace Senswave.Automations.Application.Features.EnableAutomation;
 
-public class EnableAutomationValidator : AbstractValidator<EnableAutomationCommand>
+public class AutomationStateValidator : AbstractValidator<AutomationStateCommand>
 {
-    public EnableAutomationValidator()
+    public AutomationStateValidator()
     {
         RuleFor(x => x.AutomationId)
             .NotEmpty();

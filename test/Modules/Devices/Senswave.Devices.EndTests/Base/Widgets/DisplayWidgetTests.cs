@@ -19,7 +19,7 @@ public class DisplayWidgetTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var (_, _, widgetId) = await Arrange();
 
         // Act
-        var response = await client.GetAsync($"{_baseDevicesPath}/widgets/{widgetId}/display");
+        var response = await client.GetAsync($"{Paths.DevicesPath}/widgets/{widgetId}/display");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -34,7 +34,7 @@ public class DisplayWidgetTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseDevicesPath}/widgets/{widgetId}/display");
+        var response = await client.GetAsync($"{Paths.DevicesPath}/widgets/{widgetId}/display");
         var responseContent = await response.Content.ReadAsStringAsync();
         var widget = JsonNode.Parse(responseContent)!.AsObject();
 
@@ -56,7 +56,7 @@ public class DisplayWidgetTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.GetAsync($"{_baseDevicesPath}/widgets/{widgetId}/display");
+        var response = await client.GetAsync($"{Paths.DevicesPath}/widgets/{widgetId}/display");
         var responseContent = await response.Content.ReadAsStringAsync();
         var device = JsonNode.Parse(responseContent)!.AsObject();
 
@@ -75,7 +75,7 @@ public class DisplayWidgetTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         await AuthorizeClientAsIntruder(client);
-        var response = await client.GetAsync($"{_baseDevicesPath}/widgets/{widgetId}/display");
+        var response = await client.GetAsync($"{Paths.DevicesPath}/widgets/{widgetId}/display");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

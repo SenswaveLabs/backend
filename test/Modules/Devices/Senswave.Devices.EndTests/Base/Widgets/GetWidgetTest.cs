@@ -22,7 +22,7 @@ public class GetWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var dashboard = await PostDashboard(deviceId);
         var operation = await PostBooleanOperation(deviceId);
         var widget = await PostSwitchWidget(operation, dashboard);
-        var response = await admin.GetAsync($"{_baseWidgetsPath}/{widget}");
+        var response = await admin.GetAsync($"{Paths.WidgetsPath}/{widget}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -43,7 +43,7 @@ public class GetWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var operation = await PostBooleanOperation(deviceId);
         var widget = await PostSwitchWidget(operation, dashboard);
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseWidgetsPath}/{widget}");
+        var response = await client.GetAsync($"{Paths.WidgetsPath}/{widget}");
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -64,7 +64,7 @@ public class GetWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var operation = await PostBooleanOperation(deviceId);
         var widget = await PostSwitchWidget(operation, dashboard);
         await AuthorizeClientAsAdmin(stealer);
-        var response = await stealer.GetAsync($"{_baseWidgetsPath}/{widget}");
+        var response = await stealer.GetAsync($"{Paths.WidgetsPath}/{widget}");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -89,7 +89,7 @@ public class GetWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         await PrepareDeviceSharing(privilege, deviceId);
 
         // Act
-        var response = await friend.GetAsync($"{_baseWidgetsPath}/{widget}");
+        var response = await friend.GetAsync($"{Paths.WidgetsPath}/{widget}");
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

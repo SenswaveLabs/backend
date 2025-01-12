@@ -2,9 +2,9 @@
 
 namespace Senswave.Devices.Application.Dashboards.Features.DisplayDashboard;
 
-public class DisplayDashboardValidator : AbstractValidator<DisplayDashboardQuery>
+public class GetDashboardValidator : AbstractValidator<GetDashboardQuery>
 {
-    public DisplayDashboardValidator()
+    public GetDashboardValidator()
     {
         RuleFor(x => x.UserId)
             .NotEmpty();

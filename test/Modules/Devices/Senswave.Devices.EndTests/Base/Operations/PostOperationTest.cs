@@ -16,7 +16,7 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var request = new PostOperationRequest().Serialize();
 
         // Act
-        var response = await client.PostAsync(_baseOperationsPath, request);
+        var response = await client.PostAsync(Paths.OperationsPath, request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -55,11 +55,11 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         wrongIntegerValueConf.OperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"isJson\": false, \"numericTypeCheck\": true, \"minValue\": 0.0}";
 
         // Act
-        var wrong1 = await client.PostAsync(_baseOperationsPath, emptyNameRequest.Serialize());
-        var wrong2 = await client.PostAsync(_baseOperationsPath, wrongBooleanValueConf.Serialize());
-        var wrong3 = await client.PostAsync(_baseOperationsPath, wrongNumericValueConf.Serialize());
-        var wrong4 = await client.PostAsync(_baseOperationsPath, wrongTextValueConf.Serialize());
-        var wrong5 = await client.PostAsync(_baseOperationsPath, wrongIntegerValueConf.Serialize());
+        var wrong1 = await client.PostAsync(Paths.OperationsPath, emptyNameRequest.Serialize());
+        var wrong2 = await client.PostAsync(Paths.OperationsPath, wrongBooleanValueConf.Serialize());
+        var wrong3 = await client.PostAsync(Paths.OperationsPath, wrongNumericValueConf.Serialize());
+        var wrong4 = await client.PostAsync(Paths.OperationsPath, wrongTextValueConf.Serialize());
+        var wrong5 = await client.PostAsync(Paths.OperationsPath, wrongIntegerValueConf.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, wrong1.StatusCode);
@@ -82,7 +82,7 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.PostAsync(_baseOperationsPath, request.Serialize());
+        var response = await client.PostAsync(Paths.OperationsPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -102,7 +102,7 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(_baseOperationsPath, request.Serialize());
+        var response = await client.PostAsync(Paths.OperationsPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -126,8 +126,8 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(_baseOperationsPath, request.Serialize());
-        var duplicateResponse = await client.PostAsync(_baseOperationsPath, duplicateRequest.Serialize());
+        var response = await client.PostAsync(Paths.OperationsPath, request.Serialize());
+        var duplicateResponse = await client.PostAsync(Paths.OperationsPath, duplicateRequest.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -154,10 +154,10 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         await AuthorizeClientAsUser(client);
 
         var responseTask = client
-            .PostAsync(_baseOperationsPath, request.Serialize());
+            .PostAsync(Paths.OperationsPath, request.Serialize());
 
         var duplicateResponseTask = client
-            .PostAsync(_baseOperationsPath, duplicateRequest.Serialize());
+            .PostAsync(Paths.OperationsPath, duplicateRequest.Serialize());
 
         var responses = await Task.WhenAll(responseTask, duplicateResponseTask);
 
@@ -185,7 +185,7 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         await PrepareDeviceSharing(privilege, deviceId);
 
         // Act
-        var response = await friend.PostAsync(_baseOperationsPath, request.Serialize());
+        var response = await friend.PostAsync(Paths.OperationsPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -209,7 +209,7 @@ public class PostOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         await PrepareDeviceSharing(privilege, deviceId);
 
         // Act
-        var response = await friend.PostAsync(_baseOperationsPath, request.Serialize());
+        var response = await friend.PostAsync(Paths.OperationsPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

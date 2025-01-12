@@ -61,7 +61,7 @@ public class TriggerAutomationFromDeviceTest(MqttTestEnvironment factory) : Mqtt
         // Take time for automation service
         Thread.Sleep(2000);
         await AuthorizeClientAsUser(client);
-        var resultOperationConfirm = await client.GetAsync($"{_baseOperationsPath}/{guids["result"]}");
+        var resultOperationConfirm = await client.GetAsync($"{Paths.OperationsPath}/{guids["result"]}");
         var operationValueDto =
             JsonSerializer.Deserialize<GetOperationResponse>(await resultOperationConfirm.Content.ReadAsStringAsync());
 

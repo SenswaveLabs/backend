@@ -33,7 +33,7 @@ public class PatchBroker(MqttTestEnvironment factory) : MqttFeatureTest(factory)
         await AuthorizeClientAsUser(client);
 
         var firstConnectionResult = connectionService!.GetClient(id);
-        var response = await client.PatchAsync($"{_baseBrokersPath}/{id}", request);
+        var response = await client.PatchAsync($"{Paths.BrokersPath}/{id}", request);
         var secondConnectionResult = connectionService!.GetClient(id);
 
         // Assert
@@ -60,7 +60,7 @@ public class PatchBroker(MqttTestEnvironment factory) : MqttFeatureTest(factory)
         // Act
         var id = await PostMqttBroker();
         await AuthorizeClientAsUser(client);
-        var response = await client.PatchAsync($"{_baseBrokersPath}/{id}", request);
+        var response = await client.PatchAsync($"{Paths.BrokersPath}/{id}", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -82,7 +82,7 @@ public class PatchBroker(MqttTestEnvironment factory) : MqttFeatureTest(factory)
         // Act
         var id = await PostMqttBroker();
         await AuthorizeClientAsUser(client);
-        var response = await client.PatchAsync($"{_baseBrokersPath}/{id}", request);
+        var response = await client.PatchAsync($"{Paths.BrokersPath}/{id}", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

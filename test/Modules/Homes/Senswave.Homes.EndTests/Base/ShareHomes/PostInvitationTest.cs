@@ -20,7 +20,7 @@ public class PostInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var home = await PostHome();
 
         // Act
-        var response = await user.PostAsync($"{_baseHomesPath}/sharings", null);
+        var response = await user.PostAsync($"{ Paths.HomesPath}/sharings", null);
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -46,7 +46,7 @@ public class PostInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         }.Serialize();
 
         // Act
-        var response = await user.PostAsync($"{_baseHomesPath}/sharings", invitation);
+        var response = await user.PostAsync($"{ Paths.HomesPath}/sharings", invitation);
         var data = await response.Content.ReadAsStringAsync();
         var jsonResponse = JsonSerializer.Deserialize<InviteFriendResponse>(data);
 
@@ -77,12 +77,12 @@ public class PostInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         };
 
         // Act
-        var response = await user.PostAsync($"{_baseHomesPath}/sharings", invitation.Serialize());
+        var response = await user.PostAsync($"{ Paths.HomesPath}/sharings", invitation.Serialize());
         var data = await response.Content.ReadAsStringAsync();
         var jsonResponse = JsonSerializer.Deserialize<InviteFriendResponse>(data);
 
         invitation.SharingType = _managePrivilege;
-        var duplicateResponse = await user.PostAsync($"{_baseHomesPath}/sharings", invitation.Serialize());
+        var duplicateResponse = await user.PostAsync($"{ Paths.HomesPath}/sharings", invitation.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -113,7 +113,7 @@ public class PostInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         }.Serialize();
 
         // Act
-        var response = await user.PostAsync($"{_baseHomesPath}/sharings", invitation);
+        var response = await user.PostAsync($"{ Paths.HomesPath}/sharings", invitation);
         var data = await response.Content.ReadAsStringAsync();
         var jsonResponse = JsonSerializer.Deserialize<InviteFriendResponse>(data);
 
@@ -144,7 +144,7 @@ public class PostInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         }.Serialize();
 
         // Act
-        var response = await user.PostAsync($"{_baseHomesPath}/sharings", invitation);
+        var response = await user.PostAsync($"{ Paths.HomesPath}/sharings", invitation);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

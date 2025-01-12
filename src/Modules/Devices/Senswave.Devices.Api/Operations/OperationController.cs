@@ -10,11 +10,11 @@ using Senswave.Devices.Application.Operations.Features.DisplayOperations;
 namespace Senswave.Devices.Api.Operations;
 
 [ApiController]
-[Route("api/operations")]
+[Route("api/devices/operations")]
 [Authorize(AuthenticationSchemes = "Identity.Bearer")]
 public class OperationController(IMediator mediator, IRequestContext context)
 {
-    [HttpGet]
+    [HttpGet("display")]
     [ProducesResponseType(typeof(DisplayOperationsResponse), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
@@ -42,13 +42,13 @@ public class OperationController(IMediator mediator, IRequestContext context)
     }
 
     [HttpGet("{operationId:guid}")]
-    [ProducesResponseType(typeof(DisplayOperationResponse), 200)]
+    [ProducesResponseType(typeof(GetOperationResponse), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> DisplayOperation([FromRoute] Guid operationId)
+    public async Task<IResult> GetOperation([FromRoute] Guid operationId)
     {
-        var query = new DisplayOperationQuery
+        var query = new GetOperationQuery
         {
             OperationId = operationId,
             UserId = context.UserId

@@ -19,7 +19,7 @@ public class DeleteHomeSharingTest(BaseTestEnvironment factory) : BaseFeatureTes
         var user = CreateClient();
 
         // Act 
-        var response = await user.DeleteAsync($"{_baseHomesPath}/sharings/{Guid.NewGuid()}");
+        var response = await user.DeleteAsync($"{ Paths.HomesPath}/sharings/{Guid.NewGuid()}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -36,13 +36,13 @@ public class DeleteHomeSharingTest(BaseTestEnvironment factory) : BaseFeatureTes
         await PrepareHomeSharingForAdmin(home);
 
         // Act 
-        var getResponse = await user.GetAsync($"{_baseHomesPath}/sharings/{home}");
+        var getResponse = await user.GetAsync($"{ Paths.HomesPath}/sharings/{home}");
         var jsonResponse = JsonSerializer.Deserialize<HomeSharingResponse>(await getResponse.Content.ReadAsStringAsync());
         Assert.NotNull(jsonResponse);
 
         var homeSharingId = jsonResponse.Items[0].SharingId;
-        var response = await user.DeleteAsync($"{_baseHomesPath}/sharings/{homeSharingId}");
-        var getResponseAssert = await user.GetAsync($"{_baseHomesPath}/sharings/{home}");
+        var response = await user.DeleteAsync($"{ Paths.HomesPath}/sharings/{homeSharingId}");
+        var getResponseAssert = await user.GetAsync($"{ Paths.HomesPath}/sharings/{home}");
         var jsonResponseAssert =
             JsonSerializer.Deserialize<HomeSharingResponse>(await getResponseAssert.Content.ReadAsStringAsync());
 
@@ -75,12 +75,12 @@ public class DeleteHomeSharingTest(BaseTestEnvironment factory) : BaseFeatureTes
             .Where(x => x.DeviceId == deviceId)
             .AnyAsync();
 
-        var getResponse = await user.GetAsync($"{_baseHomesPath}/sharings/{home}");
+        var getResponse = await user.GetAsync($"{ Paths.HomesPath}/sharings/{home}");
         var jsonResponse = JsonSerializer.Deserialize<HomeSharingResponse>(await getResponse.Content.ReadAsStringAsync())!;
         var homeSharingId = jsonResponse.Items[0].SharingId;
 
-        var response = await user.DeleteAsync($"{_baseHomesPath}/sharings/{homeSharingId}");
-        var getResponseAssert = await user.GetAsync($"{_baseHomesPath}/sharings/{home}");
+        var response = await user.DeleteAsync($"{ Paths.HomesPath}/sharings/{homeSharingId}");
+        var getResponseAssert = await user.GetAsync($"{ Paths.HomesPath}/sharings/{home}");
         var jsonResponseAssert = JsonSerializer.Deserialize<HomeSharingResponse>(await getResponseAssert.Content.ReadAsStringAsync());
 
         var deviceSharingDoesNotExist = await devicesContext.DeviceSharings

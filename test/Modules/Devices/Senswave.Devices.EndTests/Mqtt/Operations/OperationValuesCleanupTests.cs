@@ -45,7 +45,7 @@ public class OperationValuesCleanupTests(MqttTestEnvironment factory) : MqttFeat
 
     //    for (int i = 0; i < messagesToSend*2; i++)
     //    {
-    //        var response = await client.PutAsync($"{_baseOperationsPath}/{operationId}/action", putOperation);
+    //        var response = await client.PutAsync($"{Paths.OperationsPath}/{operationId}/action", putOperation);
 
     //        if (response.IsSuccessStatusCode)
     //            messagesSend++;

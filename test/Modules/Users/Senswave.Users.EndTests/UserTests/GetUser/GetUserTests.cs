@@ -14,7 +14,7 @@ public class GetUserTests(BaseTestEnvironment factory) : BaseFeatureTest(factory
         var client = CreateClient();
 
         // Act
-        var response = await client.GetAsync(_baseUsersPath);
+        var response = await client.GetAsync(Paths.UsersPath);
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -28,7 +28,7 @@ public class GetUserTests(BaseTestEnvironment factory) : BaseFeatureTest(factory
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync(_baseUsersPath);
+        var response = await client.GetAsync(Paths.UsersPath);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

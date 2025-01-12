@@ -1,22 +1,24 @@
 using Senswave.Devices.EndTests.Models;
-using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.Base.Operations;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
-public class GetOperationsTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+public class DisplayOperationsTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
         var client = CreateClient();
+        var broker = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(broker, homeId);
+        var deviceId = await PostDevice(homeId);
+        var path = $"{Paths.OperationsPath}/display?deviceId={deviceId}";
 
         // Act
-        var path = $"{_baseOperationsPath}";
         var response = await client.GetAsync(path);
 
         // Assert
@@ -36,7 +38,7 @@ public class GetOperationsTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var deviceId = await PostDevice(homeId);
         await PostBooleanOperation(deviceId);
         await AuthorizeClientAsUser(client);
-        var path = $"{_baseOperationsPath}?deviceId={deviceId}";
+        var path = $"{Paths.OperationsPath}/display?deviceId={deviceId}";
         var response = await client.GetAsync(path);
 
         // Assert
@@ -60,7 +62,7 @@ public class GetOperationsTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         await PutBrokerForHome(broker, homeId);
         var deviceId = await PostDevice(homeId);
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseOperationsPath}?deviceId={deviceId}&page=2&size=3000");
+        var response = await client.GetAsync($"{Paths.OperationsPath}/display?deviceId={deviceId}&page=2&size=3000");
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -83,7 +85,7 @@ public class GetOperationsTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         await PrepareDeviceSharing(privilege, deviceId);
 
         // Act
-        var path = $"{_baseOperationsPath}?deviceId={deviceId}";
+        var path = $"{Paths.OperationsPath}/display?deviceId={deviceId}";
         var response = await friend.GetAsync(path);
 
         // Assert

@@ -17,7 +17,7 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 
         // Act
         var id = await PostHome();
-        var response = await client.GetAsync($"{_baseHomesPath}/{id}");
+        var response = await client.GetAsync($"{ Paths.HomesPath}/{id}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -32,7 +32,7 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         // Act
         var id = await PostHome();
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseHomesPath}/{id}");
+        var response = await client.GetAsync($"{ Paths.HomesPath}/{id}");
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -47,7 +47,7 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         // Act
         var id = await PostHome();
         await AuthorizeClientAsAdmin(client);
-        var response = await client.GetAsync($"{_baseHomesPath}/{id}");
+        var response = await client.GetAsync($"{ Paths.HomesPath}/{id}");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -63,7 +63,7 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 
         await AuthorizeClientAsUser(client);
 
-        var response = await client.GetAsync($"{_baseHomesPath}/{home}");
+        var response = await client.GetAsync($"{ Paths.HomesPath}/{home}");
         var content = await response.Content.ReadAsStringAsync();
         var homeDto = JsonSerializer.Deserialize<GetHomeResponse>(content);
 
@@ -97,7 +97,7 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         await AuthorizeClientAsAdmin(friend);
 
         // Act
-        var response = await friend.GetAsync($"{_baseHomesPath}/{home}");
+        var response = await friend.GetAsync($"{ Paths.HomesPath}/{home}");
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

@@ -25,7 +25,7 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
         var deviceId = await PostDevice(home);
-        var response = await client.GetAsync($"{_baseDevicesPath}/{deviceId}");
+        var response = await client.GetAsync($"{Paths.DevicesPath}/{deviceId}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -45,7 +45,7 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         await AuthorizeClientAsUser(admin);
 
         // Act
-        var response = await admin.GetAsync($"{_baseDevicesPath}/{deviceId}");
+        var response = await admin.GetAsync($"{Paths.DevicesPath}/{deviceId}");
         var data = await response.Content.ReadAsStringAsync();
         var deviceResponse = JsonSerializer.Deserialize<GetDeviceResponse>(data)!;
 
@@ -66,7 +66,7 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         await PutBrokerForHome(broker, home);
         var deviceId = await PostDevice(home);
         await AuthorizeClientAsAdmin(admin);
-        var response = await admin.GetAsync($"{_baseDevicesPath}/{deviceId}");
+        var response = await admin.GetAsync($"{Paths.DevicesPath}/{deviceId}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -88,7 +88,7 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         await AuthorizeClientAsUser(admin);
 
         // Act
-        var response = await admin.GetAsync($"{_baseDevicesPath}/{deviceId}");
+        var response = await admin.GetAsync($"{Paths.DevicesPath}/{deviceId}");
         var data = await response.Content.ReadAsStringAsync();
         var deviceResponse = JsonSerializer.Deserialize<GetDeviceResponse>(data)!;
 
@@ -118,7 +118,7 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         await PrepareDeviceSharing(privilege, deviceId);
 
         // Act
-        var response = await friend.GetAsync($"{_baseDevicesPath}/{deviceId}");
+        var response = await friend.GetAsync($"{Paths.DevicesPath}/{deviceId}");
         var data = await response.Content.ReadAsStringAsync();
         var deviceResponse = JsonSerializer.Deserialize<GetDeviceResponse>(data)!;
 

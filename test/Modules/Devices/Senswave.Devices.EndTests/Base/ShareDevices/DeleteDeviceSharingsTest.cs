@@ -24,7 +24,7 @@ public class DeleteDeviceSharingsTest(BaseTestEnvironment factory) : BaseFeature
         await AuthorizeClientAsUser(authorizedClient);
         var sharingIds = await GetDeviceSharings(authorizedClient, device);
 
-        var deleteResponse = await client.DeleteAsync($"{_baseDevicesPath}/sharings/{sharingIds[0]}");
+        var deleteResponse = await client.DeleteAsync($"{Paths.DevicesPath}/sharings/{sharingIds[0]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, deleteResponse.StatusCode);
@@ -47,7 +47,7 @@ public class DeleteDeviceSharingsTest(BaseTestEnvironment factory) : BaseFeature
 
         // Act
         await AuthorizeClientAsUser(client);
-        var deleteResponse = await client.DeleteAsync($"{_baseDevicesPath}/sharings/{sharingIds[0]}");
+        var deleteResponse = await client.DeleteAsync($"{Paths.DevicesPath}/sharings/{sharingIds[0]}");
         var sharingIdsAfterDelete = await GetDeviceSharings(client, device);
 
         // Assert

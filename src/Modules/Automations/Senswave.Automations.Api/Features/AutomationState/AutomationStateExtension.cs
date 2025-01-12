@@ -2,9 +2,9 @@ using Senswave.Automations.Application.Features.EnableAutomation;
 
 namespace Senswave.Automations.Api.Features.EnableAutomation;
 
-internal static class EnableAutomationsExtension
+internal static class AutomationStateExtension
 {
-    public static EnableAutomationCommand ToCommand(this EnableAutomationRequest request, Guid userId, Guid automationId) => new()
+    public static AutomationStateCommand ToCommand(this AutomationStateRequest request, Guid userId, Guid automationId) => new()
     {
         AutomationId = automationId,
         UserId = userId,

@@ -1,9 +1,6 @@
 ﻿using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 using Senswave.DataSources.EndTests.Models;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using System.Net;
-using System.Text.Json;
-using Xunit;
 
 namespace Senswave.DataSources.EndTests.Base.Sessions;
 
@@ -22,7 +19,7 @@ public class GetSessionTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
         // Act
         await AuthorizeClientAsUser(client);
 
-        var response = await client.GetAsync($"{BaseSessionsPath(broker)}/{session}");
+        var response = await client.GetAsync($"{Paths.SessionsPath(broker)}/{session}");
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -42,7 +39,7 @@ public class GetSessionTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.GetAsync($"{BaseSessionsPath(broker)}/{session}");
+        var response = await client.GetAsync($"{Paths.SessionsPath(broker)}/{session}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -56,7 +53,7 @@ public class GetSessionTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var broker = await PostBroker();
 
         // Act
-        var response = await client.GetAsync($"{BaseSessionsPath(broker)}");
+        var response = await client.GetAsync($"{Paths.SessionsPath(broker)}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);

@@ -16,7 +16,7 @@ public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
         var request = new PostWidgetRequest().Serialize();
 
         // Act
-        var response = await client.PostAsync(_baseWidgetsPath, request);
+        var response = await client.PostAsync(Paths.WidgetsPath, request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -39,7 +39,7 @@ public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
 
         // Act
         await AuthorizeClientAsAdmin(malicious);
-        var response = await malicious.PostAsync(_baseWidgetsPath, request.Serialize());
+        var response = await malicious.PostAsync(Paths.WidgetsPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -61,7 +61,7 @@ public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
 
         // Act
         await AuthorizeClientAsAdmin(malicious);
-        var response = await malicious.PostAsync(_baseWidgetsPath, request.Serialize());
+        var response = await malicious.PostAsync(Paths.WidgetsPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -83,7 +83,7 @@ public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(_baseWidgetsPath, request.Serialize());
+        var response = await client.PostAsync(Paths.WidgetsPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -118,10 +118,10 @@ public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
 
         // Act
         await AuthorizeClientAsUser(client);
-        var wrongResponse1 = await client.PostAsync(_baseWidgetsPath, tooLongNameRequest.Serialize());
-        var wrongResponse2 = await client.PostAsync(_baseWidgetsPath, wrongSwitchConf.Serialize());
-        var wrongResponse3 = await client.PostAsync(_baseWidgetsPath, emptyConf.Serialize());
-        var wrongResponse4 = await client.PostAsync(_baseWidgetsPath, nonExistingWidgetType.Serialize());
+        var wrongResponse1 = await client.PostAsync(Paths.WidgetsPath, tooLongNameRequest.Serialize());
+        var wrongResponse2 = await client.PostAsync(Paths.WidgetsPath, wrongSwitchConf.Serialize());
+        var wrongResponse3 = await client.PostAsync(Paths.WidgetsPath, emptyConf.Serialize());
+        var wrongResponse4 = await client.PostAsync(Paths.WidgetsPath, nonExistingWidgetType.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, wrongResponse1.StatusCode);
@@ -147,8 +147,8 @@ public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(_baseWidgetsPath, request.Serialize());
-        var wrongResponse = await client.PostAsync(_baseWidgetsPath, request.Serialize());
+        var response = await client.PostAsync(Paths.WidgetsPath, request.Serialize());
+        var wrongResponse = await client.PostAsync(Paths.WidgetsPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -173,7 +173,7 @@ public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(_baseWidgetsPath, request.Serialize());
+        var response = await client.PostAsync(Paths.WidgetsPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
@@ -199,7 +199,7 @@ public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
         await PrepareDeviceSharing(privilege, deviceId);
 
         // Act
-        var response = await friend.PostAsync(_baseWidgetsPath, request.Serialize());
+        var response = await friend.PostAsync(Paths.WidgetsPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -226,7 +226,7 @@ public class PostWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
         await PrepareDeviceSharing(privilege, deviceId);
 
         // Act
-        var response = await friend.PostAsync(_baseWidgetsPath, request.Serialize());
+        var response = await friend.PostAsync(Paths.WidgetsPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

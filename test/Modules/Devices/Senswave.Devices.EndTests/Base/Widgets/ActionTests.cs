@@ -27,7 +27,7 @@ public class ActionTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         }.Serialize();
 
         // Act
-        var response = await client.PostAsync($"{_baseWidgetsPath}/{widgetId}/action", action);
+        var response = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -53,7 +53,7 @@ public class ActionTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync($"{_baseWidgetsPath}/{widgetId}/action", action);
+        var response = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -79,7 +79,7 @@ public class ActionTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.PostAsync($"{_baseWidgetsPath}/{widgetId}/action", action);
+        var response = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

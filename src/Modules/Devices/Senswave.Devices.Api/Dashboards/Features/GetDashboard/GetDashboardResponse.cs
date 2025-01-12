@@ -1,6 +1,6 @@
 ﻿namespace Senswave.Devices.Api.Dashboards.Features.DisplayDashboard;
 
-public class DisplayDashboardResponse
+public class GetDashboardResponse
 {
     public Guid Id { get; set; }
     public string Name { get; set; }

@@ -64,12 +64,12 @@ public class DisabledAutomationTest(MqttTestEnvironment factory) : MqttFeatureTe
 
         // Act
         await AuthorizeClientAsUser(client);
-        var resultResponse = await client.PostAsync($"{_baseWidgetsPath}/{resultWidget}/action", resultAction);
-        var conditionResponse = await client.PostAsync($"{_baseWidgetsPath}/{guids["widget"]}/action", conditionAction);
+        var resultResponse = await client.PostAsync($"{Paths.WidgetsPath}/{resultWidget}/action", resultAction);
+        var conditionResponse = await client.PostAsync($"{Paths.WidgetsPath}/{guids["widget"]}/action", conditionAction);
 
         // Take time for automation service
         Thread.Sleep(2000);
-        var resultOperationConfirm = await client.GetAsync($"{_baseOperationsPath}/{guids["result"]}");
+        var resultOperationConfirm = await client.GetAsync($"{Paths.OperationsPath}/{guids["result"]}");
         var operationValueDto =
             JsonSerializer.Deserialize<GetOperationResponse>(await resultOperationConfirm.Content.ReadAsStringAsync());
 

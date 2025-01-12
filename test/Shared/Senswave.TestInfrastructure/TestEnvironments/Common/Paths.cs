@@ -2,18 +2,46 @@
 
 public class Paths
 {
-    public const string ClientsPath = "api/datasources/clients";
+    #region Automations
+
+    public const string AutomationPath = "api/automations";
+
+    #endregion
+
+    #region DataSources
+
     public const string BrokersPath = "api/datasources/brokers";
-    public const string HomesPath = "api/homes/homes";
+    public static string ClientsPath(Guid brokerId) => $"api/datasources/brokers/{brokerId}/clients";
+    public static string SessionsPath(Guid brokerId) => $"api/datasources/brokers/{brokerId}/sessions";
+
+    #endregion
+
+    #region Devices
+
     public const string DevicesPath = "api/devices";
-    public const string OperationsPath = "api/operations";
+    public const string OperationsPath = "api/devices/operations";
     public const string DashboardsPath = "api/devices/dashboards";
     public const string WidgetsPath = "api/devices/widgets";
-    public const string UsersPath = "api/user";
-    public const string AutomationPath = "api/automations";
+
+    #endregion
+
+    #region Homes
+
+    public const string HomesPath = "api/homes";
+    public static string RoomsPath(Guid homeId) => $"api/homes/{homeId}/rooms";
+    public static string HomeSharingsPath(Guid homeId) => $"api/homes/{homeId}/rooms";
+
+    #endregion
+
+    #region LiveUpdaes
+
     public const string LiveUpdatePath = "signalr/liveupdates/live";
 
+    #endregion
 
-    public static string RoomsPath(Guid homeId) => $"api/homes/homes/{homeId}/rooms";
-    public static string SessionsPath(Guid brokerId) => $"api/datasources/brokers/{brokerId}/sessions"; 
+    #region Users
+
+    public const string UsersPath = "api/users";
+
+    #endregion
 }

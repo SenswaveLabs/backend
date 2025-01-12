@@ -5,7 +5,7 @@ namespace Senswave.Devices.EndTests.Base.Dashbaords;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
-public class GetDashboardsTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+public class DisplayDashboardsTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
@@ -20,7 +20,7 @@ public class GetDashboardsTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var deviceId = await PostDevice(home);
         await PostDashboard(deviceId);
 
-        var response = await client.GetAsync($"{_baseDashboardsPath}?deviceId={deviceId}");
+        var response = await client.GetAsync($"{Paths.DashboardsPath}/display?deviceId={deviceId}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -40,7 +40,7 @@ public class GetDashboardsTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         await PostDashboard(deviceId);
         await PostDashboard(deviceId);
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseDashboardsPath}?deviceId={deviceId}");
+        var response = await client.GetAsync($"{Paths.DashboardsPath}/display?deviceId={deviceId}");
         var responseContent = await response.Content.ReadAsStringAsync();
 
         // Assert
@@ -69,7 +69,7 @@ public class GetDashboardsTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         await PrepareDeviceSharing(privilege, deviceId);
 
         // Act
-        var response = await friend.GetAsync($"{_baseDashboardsPath}?deviceId={deviceId}");
+        var response = await friend.GetAsync($"{Paths.DashboardsPath}/display?deviceId={deviceId}");
         var responseContent = await response.Content.ReadAsStringAsync();
 
         // Assert

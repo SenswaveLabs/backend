@@ -17,7 +17,7 @@ public class DisplayDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var device = await Arrange();
 
         // Act
-        var response = await client.GetAsync($"{_baseDevicesPath}/{device}/display");
+        var response = await client.GetAsync($"{Paths.DevicesPath}/{device}/display");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -32,7 +32,7 @@ public class DisplayDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseDevicesPath}/{deviceId}/display");
+        var response = await client.GetAsync($"{Paths.DevicesPath}/{deviceId}/display");
         var responseContent = await response.Content.ReadAsStringAsync();
         var device = JsonNode.Parse(responseContent)!.AsObject();
 
@@ -57,7 +57,7 @@ public class DisplayDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.GetAsync($"{_baseDevicesPath}/{deviceId}/display");
+        var response = await client.GetAsync($"{Paths.DevicesPath}/{deviceId}/display");
         var responseContent = await response.Content.ReadAsStringAsync();
         var device = JsonNode.Parse(responseContent)!.AsObject();
 
@@ -84,7 +84,7 @@ public class DisplayDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.GetAsync($"{_baseDevicesPath}/{deviceId}/display");
+        var response = await client.GetAsync($"{Paths.DevicesPath}/{deviceId}/display");
         var responseContent = await response.Content.ReadAsStringAsync();
         var device = JsonNode.Parse(responseContent)!.AsObject();
 
@@ -110,7 +110,7 @@ public class DisplayDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.GetAsync($"{_baseDevicesPath}/{deviceId}/display");
+        var response = await client.GetAsync($"{Paths.DevicesPath}/{deviceId}/display");
         var responseContent = await response.Content.ReadAsStringAsync();
         var device = JsonNode.Parse(responseContent)!.AsObject();
 
@@ -129,7 +129,7 @@ public class DisplayDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         await AuthorizeClientAsIntruder(client);
-        var response = await client.GetAsync($"{_baseDevicesPath}/{deviceId}/display");
+        var response = await client.GetAsync($"{Paths.DevicesPath}/{deviceId}/display");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

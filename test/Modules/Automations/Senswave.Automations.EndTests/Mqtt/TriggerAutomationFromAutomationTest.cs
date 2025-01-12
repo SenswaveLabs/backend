@@ -53,14 +53,14 @@ public class TriggerAutomationFromAutomationTest(MqttTestEnvironment factory) : 
 
         // Act
         await AuthorizeClientAsUser(client);
-        var conditionResponse = await client.PostAsync($"{_baseWidgetsPath}/{guids["widget"]}/action", conditionAction);
+        var conditionResponse = await client.PostAsync($"{Paths.WidgetsPath}/{guids["widget"]}/action", conditionAction);
 
         await Task.Delay(2000);
-        var resultOperationConfirm1 = await client.GetAsync($"{_baseOperationsPath}/{guids["result"]}");
+        var resultOperationConfirm1 = await client.GetAsync($"{Paths.OperationsPath}/{guids["result"]}");
         var operationValueDto1 = JsonSerializer
             .Deserialize<GetOperationResponse>(await resultOperationConfirm1.Content.ReadAsStringAsync());
 
-        var resultOperationConfirm2 = await client.GetAsync($"{_baseOperationsPath}/{resultsOperation2}");
+        var resultOperationConfirm2 = await client.GetAsync($"{Paths.OperationsPath}/{resultsOperation2}");
         var operationValueDto2 = JsonSerializer
             .Deserialize<GetOperationResponse>(await resultOperationConfirm2.Content.ReadAsStringAsync())!;
 

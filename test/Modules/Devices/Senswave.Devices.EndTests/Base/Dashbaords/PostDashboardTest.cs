@@ -19,7 +19,7 @@ public class PostDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var request = new PostDashboardRequest().Serialize();
 
         // Act
-        var response = await admin.PostAsync(_baseDashboardsPath, request);
+        var response = await admin.PostAsync(Paths.DashboardsPath, request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -38,7 +38,7 @@ public class PostDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
 
         // Act
         await AuthorizeClientAsAdmin(malicious);
-        var response = await malicious.PostAsync(_baseDashboardsPath, request);
+        var response = await malicious.PostAsync(Paths.DashboardsPath, request);
 
         // Arrange
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -58,7 +58,7 @@ public class PostDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(_baseDashboardsPath, request);
+        var response = await client.PostAsync(Paths.DashboardsPath, request);
 
         // Arrange
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -83,10 +83,10 @@ public class PostDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
 
         // Act
         await AuthorizeClientAsUser(admin);
-        var wrongResponse1 = await admin.PostAsync(_baseDashboardsPath, tooLongName);
-        var wrongResponse2 = await admin.PostAsync(_baseDashboardsPath, columnOutOfRange);
-        var createdResponse = await admin.PostAsync(_baseDashboardsPath, correctRequest);
-        var wrongResponse3 = await admin.PostAsync(_baseDashboardsPath, dashboardAlreadyCreated);
+        var wrongResponse1 = await admin.PostAsync(Paths.DashboardsPath, tooLongName);
+        var wrongResponse2 = await admin.PostAsync(Paths.DashboardsPath, columnOutOfRange);
+        var createdResponse = await admin.PostAsync(Paths.DashboardsPath, correctRequest);
+        var wrongResponse3 = await admin.PostAsync(Paths.DashboardsPath, dashboardAlreadyCreated);
 
         // Arrange
         Assert.Equal(HttpStatusCode.BadRequest, wrongResponse1.StatusCode);
@@ -110,7 +110,7 @@ public class PostDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
 
         // Act
         await AuthorizeClientAsAdmin(friend);
-        var response = await friend.PostAsync(_baseDashboardsPath, request.Serialize());
+        var response = await friend.PostAsync(Paths.DashboardsPath, request.Serialize());
 
         // Arrange
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -133,7 +133,7 @@ public class PostDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         await PrepareDeviceSharing(privilege, deviceId);
 
         // Act
-        var response = await friend.PostAsync(_baseDashboardsPath, request);
+        var response = await friend.PostAsync(Paths.DashboardsPath, request);
 
         // Arrange
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

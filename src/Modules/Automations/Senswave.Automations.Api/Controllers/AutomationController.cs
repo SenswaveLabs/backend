@@ -81,7 +81,7 @@ public class AutomationController(IMediator mediator, IRequestContext context)
         return Results.NoContent();
     }
     
-    [HttpGet("{automationId:guid}/display")]
+    [HttpGet("{automationId:guid}")]
     [ProducesResponseType(typeof(AutomationModel), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
@@ -102,13 +102,13 @@ public class AutomationController(IMediator mediator, IRequestContext context)
         return Results.Ok(result.Data);
     }
 
-    [HttpPatch("{automationId:guid}/enable")]
+    [HttpPut("{automationId:guid}/state")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 409)]
-    public async Task<IResult> EnableAutomation([FromRoute] Guid automationId, [FromBody] EnableAutomationRequest request)
+    public async Task<IResult> AutomationState([FromRoute] Guid automationId, [FromBody] AutomationStateRequest request)
     {
         var command = request.ToCommand(context.UserId, automationId);
 

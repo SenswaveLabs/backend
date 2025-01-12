@@ -31,7 +31,7 @@ public class PostBroker(MqttTestEnvironment factory) : MqttFeatureTest(factory)
         // Act
         await DeleteBroker();
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(_baseBrokersPath, request);
+        var response = await client.PostAsync(Paths.BrokersPath, request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -59,7 +59,7 @@ public class PostBroker(MqttTestEnvironment factory) : MqttFeatureTest(factory)
         // Act
         await DeleteBroker();
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(_baseBrokersPath, request);
+        var response = await client.PostAsync(Paths.BrokersPath, request);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

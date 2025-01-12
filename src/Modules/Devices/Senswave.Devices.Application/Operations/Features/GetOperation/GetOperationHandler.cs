@@ -5,12 +5,12 @@ using Senswave.Integration.DataSource.SubscribtionTopic;
 
 namespace Senswave.Devices.Application.Operations.Features.DisplayOperation;
 
-public class DisplayOperationHandler(
+public class GetOperationHandler(
     IOperationAccessService accessService,
     IOperationQueryRepository repository,
-    IRequestClient<SubscribtionTopicRequest> topicRequestClient) : IQueryHandler<DisplayOperationQuery, ExtendedOperationModel>
+    IRequestClient<SubscribtionTopicRequest> topicRequestClient) : IQueryHandler<GetOperationQuery, ExtendedOperationModel>
 {
-    public async Task<Result<ExtendedOperationModel>> Handle(DisplayOperationQuery request, CancellationToken cancellationToken)
+    public async Task<Result<ExtendedOperationModel>> Handle(GetOperationQuery request, CancellationToken cancellationToken)
     {
         var canDisplay = await accessService.CanDisplay(request.UserId, request.OperationId, cancellationToken);
 
@@ -20,7 +20,7 @@ public class DisplayOperationHandler(
         var operation = await repository.GetOperation(request.OperationId, cancellationToken);
 
         if (operation is null)
-            return Result<ExtendedOperationModel>.Failure([DisplayOperationError.OperationNotFound]);
+            return Result<ExtendedOperationModel>.Failure([GetOperationError.OperationNotFound]);
 
         var topicRequest = new SubscribtionTopicRequest
         {
@@ -30,7 +30,7 @@ public class DisplayOperationHandler(
         var topicResponse = await topicRequestClient.GetResponse<SubscribtionTopicResponse>(topicRequest, cancellationToken);
 
         if (topicResponse.Message.IsFailure)
-            return Result<ExtendedOperationModel>.Failure([DisplayOperationError.TopicNotFound]);
+            return Result<ExtendedOperationModel>.Failure([GetOperationError.TopicNotFound]);
 
         var extendedOperation = new ExtendedOperationModel
         {

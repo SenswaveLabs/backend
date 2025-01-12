@@ -20,7 +20,7 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         await PutBrokerForHome(broker, homeId);
         var deviceId = await PostDevice(homeId);
         var operationId = await PostBooleanOperation(deviceId);
-        var response = await client.GetAsync($"{_baseOperationsPath}/{operationId}");
+        var response = await client.GetAsync($"{Paths.OperationsPath}/{operationId}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -39,7 +39,7 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         await PutBrokerForHome(broker, homeId);
         var deviceId = await PostDevice(homeId);
         var operationId = await PostBooleanOperation(deviceId);
-        var response = await client.GetAsync($"{_baseOperationsPath}/{operationId}");
+        var response = await client.GetAsync($"{Paths.OperationsPath}/{operationId}");
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -58,7 +58,7 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         await PutBrokerForHome(broker, homeId);
         var deviceId = await PostDevice(homeId);
         var operationId = await PostBooleanOperation(deviceId);
-        var response = await stealer.GetAsync($"{_baseOperationsPath}/{operationId}");
+        var response = await stealer.GetAsync($"{Paths.OperationsPath}/{operationId}");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -80,7 +80,7 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         await PrepareDeviceSharing(privilege, deviceId);
 
         // Act
-        var response = await friend.GetAsync($"{_baseOperationsPath}/{operationId}");
+        var response = await friend.GetAsync($"{Paths.OperationsPath}/{operationId}");
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

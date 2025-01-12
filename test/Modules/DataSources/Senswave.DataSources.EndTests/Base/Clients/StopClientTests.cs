@@ -16,7 +16,7 @@ public class StopClientTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
 
         // Act
         var brokerId = await PostBroker();
-        var response = await client.DeleteAsync($"{_baseClientsPath}/{brokerId}");
+        var response = await client.DeleteAsync(Paths.ClientsPath(brokerId));
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -32,7 +32,7 @@ public class StopClientTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var brokerId = await PostBroker();
         await AuthorizeClientAsUser(client);
 
-        var stopResponse = await client.DeleteAsync($"{_baseClientsPath}/{brokerId}");
+        var stopResponse = await client.DeleteAsync(Paths.ClientsPath(brokerId));
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, stopResponse.StatusCode);

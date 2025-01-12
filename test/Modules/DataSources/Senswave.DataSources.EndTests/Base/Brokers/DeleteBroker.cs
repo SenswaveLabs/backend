@@ -16,7 +16,7 @@ public class DeleteBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory
         var guid = Guid.NewGuid();
 
         // Act
-        var response = await client.DeleteAsync($"{_baseBrokersPath}/{guid}");
+        var response = await client.DeleteAsync($"{Paths.BrokersPath}/{guid}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -32,8 +32,8 @@ public class DeleteBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory
         await AuthorizeClientAsUser(client);
         var id = await PostBroker();
 
-        var response = await client.DeleteAsync($"{_baseBrokersPath}/{id}");
-        var getResponse = await client.GetAsync($"{_baseBrokersPath}/{id}");
+        var response = await client.DeleteAsync($"{Paths.BrokersPath}/{id}");
+        var getResponse = await client.GetAsync($"{Paths.BrokersPath}/{id}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);

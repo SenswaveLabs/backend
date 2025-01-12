@@ -16,7 +16,7 @@ public class GetBrokerTests(BaseTestEnvironment factory) : BaseFeatureTest(facto
 
         // Act
         var id = await PostBroker();
-        var response = await client.GetAsync($"{_baseBrokersPath}/{id}");
+        var response = await client.GetAsync($"{Paths.BrokersPath}/{id}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -31,7 +31,7 @@ public class GetBrokerTests(BaseTestEnvironment factory) : BaseFeatureTest(facto
         // Act
         await AuthorizeClientAsUser(client);
         var id = await PostBroker();
-        var response = await client.GetAsync($"{_baseBrokersPath}/{id}");
+        var response = await client.GetAsync($"{Paths.BrokersPath}/{id}");
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -48,9 +48,9 @@ public class GetBrokerTests(BaseTestEnvironment factory) : BaseFeatureTest(facto
         // Act
         var id = await PostBroker();
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseBrokersPath}/{id}");
+        var response = await client.GetAsync($"{Paths.BrokersPath}/{id}");
         await AuthorizeClientAsAdmin(stealer);
-        var stealerResponse = await stealer.GetAsync($"{_baseBrokersPath}/{id}");
+        var stealerResponse = await stealer.GetAsync($"{Paths.BrokersPath}/{id}");
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

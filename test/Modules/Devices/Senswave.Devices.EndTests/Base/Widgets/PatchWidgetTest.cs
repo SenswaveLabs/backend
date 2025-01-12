@@ -23,7 +23,7 @@ public class PatchWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var request = CreateRequest(entitiesMap["dashboard"], entitiesMap["operation"]);
 
         // Act
-        var response = await user.PatchAsync($"{_baseWidgetsPath}/{entitiesMap["widget"]}", request.Serialize());
+        var response = await user.PatchAsync($"{Paths.WidgetsPath}/{entitiesMap["widget"]}", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -41,7 +41,7 @@ public class PatchWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var request = CreateRequest(entitiesMap["dashboard"], entitiesMap["operation"]);
 
         // Act
-        var response = await user.PatchAsync($"{_baseWidgetsPath}/{entitiesMap["widget"]}", request.Serialize());
+        var response = await user.PatchAsync($"{Paths.WidgetsPath}/{entitiesMap["widget"]}", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -58,7 +58,7 @@ public class PatchWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
 
         // Act
         await AuthorizeClientAsUser(user);
-        var wrongResponse1 = await user.PatchAsync($"{_baseWidgetsPath}/{entitiesMap["widget"]}", tooLongNameRequest.Serialize());
+        var wrongResponse1 = await user.PatchAsync($"{Paths.WidgetsPath}/{entitiesMap["widget"]}", tooLongNameRequest.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, wrongResponse1.StatusCode);
@@ -75,7 +75,7 @@ public class PatchWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         wrongSwitchConf.WidgetConfiguration = "{\"onVale\": \"on\",\"offValue\": \"off\"sdfg}";
         // Act
         await AuthorizeClientAsUser(user);
-        var wrongResponse2 = await user.PatchAsync($"{_baseWidgetsPath}/{entitiesMap["widget"]}", wrongSwitchConf.Serialize());
+        var wrongResponse2 = await user.PatchAsync($"{Paths.WidgetsPath}/{entitiesMap["widget"]}", wrongSwitchConf.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, wrongResponse2.StatusCode);
@@ -94,7 +94,7 @@ public class PatchWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var request = CreateRequest(entitiesMap["dashboard"], differentEntitiesMap["operation"]);
 
         // Act
-        var response = await user.PatchAsync($"{_baseWidgetsPath}/{entitiesMap["widget"]}", request.Serialize());
+        var response = await user.PatchAsync($"{Paths.WidgetsPath}/{entitiesMap["widget"]}", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
@@ -114,7 +114,7 @@ public class PatchWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         request.Position.X = 2; // pre-created widget will collide with secondWidget
 
         // Act
-        var response = await user.PatchAsync($"{_baseWidgetsPath}/{entitiesMap["widget"]}", request.Serialize());
+        var response = await user.PatchAsync($"{Paths.WidgetsPath}/{entitiesMap["widget"]}", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
@@ -135,7 +135,7 @@ public class PatchWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         await PrepareDeviceSharing(privilege, entitiesMap["device"]);
 
         // Act
-        var response = await friend.PatchAsync($"{_baseWidgetsPath}/{entitiesMap["widget"]}", request.Serialize());
+        var response = await friend.PatchAsync($"{Paths.WidgetsPath}/{entitiesMap["widget"]}", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -156,7 +156,7 @@ public class PatchWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         await PrepareDeviceSharing(privilege, entitiesMap["device"]);
 
         // Act
-        var response = await friend.PatchAsync($"{_baseWidgetsPath}/{entitiesMap["widget"]}", request.Serialize());
+        var response = await friend.PatchAsync($"{Paths.WidgetsPath}/{entitiesMap["widget"]}", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

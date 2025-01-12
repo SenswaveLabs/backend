@@ -28,7 +28,7 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 
         // Act
         var id = await PostBroker();
-        var response = await client.PatchAsync($"{_baseBrokersPath}/{id}", request);
+        var response = await client.PatchAsync($"{Paths.BrokersPath}/{id}", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -51,7 +51,7 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var id = await PostBroker();
 
         await AuthorizeClientAsUser(client);
-        var response = await client.PatchAsync($"{_baseBrokersPath}/{id}", request);
+        var response = await client.PatchAsync($"{Paths.BrokersPath}/{id}", request);
         var content = await response.Content.ReadAsStringAsync();
 
         // Assert
@@ -76,7 +76,7 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var id = await PostBroker();
 
         await AuthorizeClientAsUser(client);
-        var response = await client.PatchAsync($"{_baseBrokersPath}/{id}", request);
+        var response = await client.PatchAsync($"{Paths.BrokersPath}/{id}", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -100,7 +100,7 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var id = await PostBroker();
 
         await AuthorizeClientAsUser(client);
-        var response = await client.PatchAsync($"{_baseBrokersPath}/{id}", request);
+        var response = await client.PatchAsync($"{Paths.BrokersPath}/{id}", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -123,7 +123,7 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         // Act
         var id = await PostBroker();
         await AuthorizeClientAsAdmin(stealer);
-        var stealerResponse = await stealer.PatchAsync($"{_baseBrokersPath}/{id}", request);
+        var stealerResponse = await stealer.PatchAsync($"{Paths.BrokersPath}/{id}", request);
         var content = await stealerResponse.Content.ReadAsStringAsync();
 
         // Assert
@@ -162,14 +162,14 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 
         // Act
         await AuthorizeClientAsUser(client);
-        var userReponse = await client.PostAsync(_baseBrokersPath, request.Serialize());
+        var userReponse = await client.PostAsync(Paths.BrokersPath, request.Serialize());
 
         await AuthorizeClientAsAdmin(client2);
-        var adminResponse = await client2.PostAsync(_baseBrokersPath, request2.Serialize());
+        var adminResponse = await client2.PostAsync(Paths.BrokersPath, request2.Serialize());
         var stringResponse = await adminResponse.Content.ReadAsStringAsync();
         var idResponse = JsonSerializer.Deserialize<IdResponse>(stringResponse);
 
-        var failResponse = await client2.PatchAsync($"{_baseBrokersPath}/{idResponse!.Id}", patchRequest);
+        var failResponse = await client2.PatchAsync($"{Paths.BrokersPath}/{idResponse!.Id}", patchRequest);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, userReponse.StatusCode);

@@ -18,7 +18,7 @@ public class DisplayHomeTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
         await PutBrokerForHome(broker, home);
 
         // Act
-        var response = await client.GetAsync($"{_baseHomesPath}/{home}/display");
+        var response = await client.GetAsync($"{ Paths.HomesPath}/{home}/display");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -35,7 +35,7 @@ public class DisplayHomeTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseHomesPath}/{home}/display");
+        var response = await client.GetAsync($"{ Paths.HomesPath}/{home}/display");
         var responseContent = await response.Content.ReadAsStringAsync();
         var parsingResult = JsonNode.Parse(responseContent)!.AsObject();
 
@@ -55,7 +55,7 @@ public class DisplayHomeTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
 
         // Act
         await AuthorizeClientAsIntruder(client);
-        var response = await client.GetAsync($"{_baseHomesPath}/{home}/display");
+        var response = await client.GetAsync($"{ Paths.HomesPath}/{home}/display");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -74,7 +74,7 @@ public class DisplayHomeTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.GetAsync($"{_baseHomesPath}/{home}/display");
+        var response = await client.GetAsync($"{ Paths.HomesPath}/{home}/display");
         var responseContent = await response.Content.ReadAsStringAsync();
         var parsingResult = JsonNode.Parse(responseContent)!.AsObject();
 

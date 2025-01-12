@@ -2,9 +2,9 @@ using FluentValidation;
 
 namespace Senswave.Devices.Application.Operations.Features.DisplayOperation;
 
-public class DisplayOperationValidator : AbstractValidator<DisplayOperationQuery>
+public class GetOperationValidator : AbstractValidator<GetOperationQuery>
 {
-    public DisplayOperationValidator()
+    public GetOperationValidator()
     {
         RuleFor(x => x.UserId)
             .NotEmpty();

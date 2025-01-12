@@ -3,9 +3,9 @@ using Senswave.Devices.Domain.Dashboards.Entities;
 
 namespace Senswave.Devices.Api.Dashboards.Features.DisplayDashboard;
 
-internal static class DisplayDashboardExtensions
+internal static class GetDashboardExtensions
 {
-    public static DisplayDashboardResponse ToResponse(this Result<Dashboard> result) => new()
+    public static GetDashboardResponse ToResponse(this Result<Dashboard> result) => new()
     {
         Id = result.Data.Id,
         Name = result.Data.Bar.Name,

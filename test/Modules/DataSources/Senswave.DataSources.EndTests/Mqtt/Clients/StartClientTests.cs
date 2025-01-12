@@ -1,13 +1,11 @@
 ﻿using MassTransit.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using Senswave.TestInfrastructure.TestSetup.Models;
-using System.Net;
-using Xunit;
 
 namespace Senswave.DataSources.EndTests.Mqtt.Clients;
-
 
 [Collection("Mqtt E2E Tests Collection")]
 [Trait("Collection", "MqttEndTest")]
@@ -31,19 +29,19 @@ public class StartClientTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
         // Act
         await testHarness.Start();
 
-        var broker = await PostMqttBroker();
+        var brokerId = await PostMqttBroker();
         await AuthorizeClientAsUser(client);
 
-        var response = await client.PostAsync($"{_baseClientsPath}/{broker}", request);
+        var response = await client.PostAsync(Paths.ClientsPath(brokerId), request);
 
-        var getClient = clientService.GetClient(broker);
+        var getClient = clientService.GetClient(brokerId);
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.True(getClient.IsSuccess);
         Assert.True(await testHarness.Published.Any<Integration.DataSource.BrokerConnection.Start.StartClientRequest>());
 
-        await StopBrokerClientInternal(broker);
+        await StopBrokerClientInternal(brokerId);
     }
 
     [Fact]
@@ -64,18 +62,18 @@ public class StartClientTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
         // Act
         await testHarness.Start();
 
-        var broker = await PostMqttBroker();
+        var brokerId = await PostMqttBroker();
         await AuthorizeClientAsUser(client);
 
-        var response = await client.PostAsync($"{_baseClientsPath}/{broker}", request);
+        var response = await client.PostAsync(Paths.ClientsPath(brokerId), request);
 
-        var getClient = clientService.GetClient(broker);
+        var getClient = clientService.GetClient(brokerId);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.True(getClient.IsFailure);
         Assert.True(await testHarness.Published.Any<Integration.DataSource.BrokerConnection.Start.StartClientRequest>());
 
-        await StopBrokerClientInternal(broker);
+        await StopBrokerClientInternal(brokerId);
     }
 }

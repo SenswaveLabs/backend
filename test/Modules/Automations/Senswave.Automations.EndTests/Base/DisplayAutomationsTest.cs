@@ -1,14 +1,11 @@
-using System.Net;
-using System.Text.Json;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
-using Xunit;
 
 namespace Senswave.Automations.EndTests.Base;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
-public class GetAutomationsTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+public class DisplayAutomationsTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
@@ -17,7 +14,7 @@ public class GetAutomationsTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var guids = await BaseGuidsAutomation();
 
         // Act
-        var response = await client.GetAsync($"{_baseAutomationsPath}/display?homeId={guids["home"]}");
+        var response = await client.GetAsync($"{Paths.AutomationPath}/display?homeId={guids["home"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -31,7 +28,7 @@ public class GetAutomationsTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var guids = await BaseGuidsAutomation();
 
         // Act
-        var response = await client.GetAsync($"{_baseAutomationsPath}/display?homeId={guids["home"]}");
+        var response = await client.GetAsync($"{Paths.AutomationPath}/display?homeId={guids["home"]}");
         var idResponses = JsonSerializer.Deserialize<GetAutomationsResponse>(await response.Content.ReadAsStringAsync());
         Assert.NotNull(idResponses);
         var automationIds = idResponses.Items.Select(x => x.Id);
@@ -51,7 +48,7 @@ public class GetAutomationsTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         await PrepareHomeSharingForAdmin(guids["home"], privilege);
 
         // Act
-        var response = await friend.GetAsync($"{_baseAutomationsPath}/display?homeId={guids["home"]}");
+        var response = await friend.GetAsync($"{Paths.AutomationPath}/display?homeId={guids["home"]}");
         var idResponses = JsonSerializer.Deserialize<GetAutomationsResponse>(await response.Content.ReadAsStringAsync());
         Assert.NotNull(idResponses);
         var automationIds = idResponses.Items.Select(x => x.Id);
@@ -69,7 +66,7 @@ public class GetAutomationsTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var guids = await BaseGuidsAutomation();
 
         // Act
-        var response = await malicious.GetAsync($"{_baseAutomationsPath}/display?homeId={guids["home"]}");
+        var response = await malicious.GetAsync($"{Paths.AutomationPath}/display?homeId={guids["home"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

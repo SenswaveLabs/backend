@@ -3,7 +3,7 @@ using Senswave.Abstractions.Commands;
 
 namespace Senswave.Automations.Application.Features.EnableAutomation;
 
-public class EnableAutomationCommand: ICommand
+public class AutomationStateCommand: ICommand
 {
     public Guid AutomationId { get; set; } = Guid.Empty;
 

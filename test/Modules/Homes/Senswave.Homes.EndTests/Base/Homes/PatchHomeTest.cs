@@ -22,7 +22,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
 
         // Act
         var id = await PostHome();
-        var path = $"{_baseHomesPath}/{id}";
+        var path = $"{ Paths.HomesPath}/{id}";
         var response = await client.PatchAsync(path, request);
 
         // Assert
@@ -42,7 +42,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         // Act
         var id = await PostHome();
         await AuthorizeClientAsUser(client);
-        var response = await client.PatchAsync($"{_baseHomesPath}/{id}", request);
+        var response = await client.PatchAsync($"{ Paths.HomesPath}/{id}", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -67,7 +67,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         // Act
         var id = await PostHome();
         await AuthorizeClientAsUser(client);
-        var response = await client.PatchAsync($"{_baseHomesPath}/{id}", serializedRequest);
+        var response = await client.PatchAsync($"{ Paths.HomesPath}/{id}", serializedRequest);
 
         var homeWithLocation = await scope.ServiceProvider
             .GetRequiredService<HomesContext>()
@@ -98,7 +98,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         await AuthorizeClientAsUser(client);
         await AuthorizeClientAsAdmin(fraud);
 
-        var response = await fraud.PatchAsync($"{_baseHomesPath}/{id}", request);
+        var response = await fraud.PatchAsync($"{ Paths.HomesPath}/{id}", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -123,8 +123,8 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var id = await PostHome();
         await AuthorizeClientAsUser(fraud);
         await AuthorizeClientAsAdmin(client);
-        var response1 = await fraud.PatchAsync($"{_baseHomesPath}/{id}", wrongNameRequest);
-        var response2 = await fraud.PatchAsync($"{_baseHomesPath}/{id}", wrongLongitudeRequest);
+        var response1 = await fraud.PatchAsync($"{ Paths.HomesPath}/{id}", wrongNameRequest);
+        var response2 = await fraud.PatchAsync($"{ Paths.HomesPath}/{id}", wrongLongitudeRequest);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response1.StatusCode);
@@ -147,7 +147,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         }.Serialize();
 
         // Act
-        var response = await friend.PatchAsync($"{_baseHomesPath}/{home}", request);
+        var response = await friend.PatchAsync($"{ Paths.HomesPath}/{home}", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -174,7 +174,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         }.Serialize();
 
         // Act
-        var response = await friend.PatchAsync($"{_baseHomesPath}/{home}", request);
+        var response = await friend.PatchAsync($"{ Paths.HomesPath}/{home}", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);

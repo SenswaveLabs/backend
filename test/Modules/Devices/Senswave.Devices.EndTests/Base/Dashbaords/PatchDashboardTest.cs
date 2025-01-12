@@ -26,7 +26,7 @@ public class PatchDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var request = ToRequest(device);
 
         // Act
-        var response = await user.PatchAsync($"{_baseDashboardsPath}/{dashboard}", request.Serialize());
+        var response = await user.PatchAsync($"{Paths.DashboardsPath}/{dashboard}", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -48,7 +48,7 @@ public class PatchDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var request = ToRequest(device);
 
         // Act
-        var response = await user.PatchAsync($"{_baseDashboardsPath}/{dashboard}", request.Serialize());
+        var response = await user.PatchAsync($"{Paths.DashboardsPath}/{dashboard}", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -69,7 +69,7 @@ public class PatchDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var request = ToRequest(device);
 
         // Act
-        var response = await malicious.PatchAsync($"{_baseDashboardsPath}/{dashboard}", request.Serialize());
+        var response = await malicious.PatchAsync($"{Paths.DashboardsPath}/{dashboard}", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -92,8 +92,8 @@ public class PatchDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var request = ToRequest(device);
 
         // Act
-        var response = await user.PatchAsync($"{_baseDashboardsPath}/{dashboard}", request.Serialize());
-        var wrongResponse = await user.PatchAsync($"{_baseDashboardsPath}/{dashboardWithTheSameName}", request.Serialize());
+        var response = await user.PatchAsync($"{Paths.DashboardsPath}/{dashboard}", request.Serialize());
+        var wrongResponse = await user.PatchAsync($"{Paths.DashboardsPath}/{dashboardWithTheSameName}", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -119,7 +119,7 @@ public class PatchDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var request = ToRequest(device);
 
         // Act
-        var response = await friend.PatchAsync($"{_baseDashboardsPath}/{dashboard}", request.Serialize());
+        var response = await friend.PatchAsync($"{Paths.DashboardsPath}/{dashboard}", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -144,7 +144,7 @@ public class PatchDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var request = ToRequest(device);
 
         // Act
-        var response = await friend.PatchAsync($"{_baseDashboardsPath}/{dashboard}", request.Serialize());
+        var response = await friend.PatchAsync($"{Paths.DashboardsPath}/{dashboard}", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

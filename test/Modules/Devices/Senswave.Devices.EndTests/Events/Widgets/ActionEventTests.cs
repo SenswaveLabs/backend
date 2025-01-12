@@ -40,7 +40,7 @@ public class ActionEventTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync($"{_baseWidgetsPath}/{widgetId}/action", action);
+        var response = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
 
         // Assert
         Assert.True(connection.IsSuccess);

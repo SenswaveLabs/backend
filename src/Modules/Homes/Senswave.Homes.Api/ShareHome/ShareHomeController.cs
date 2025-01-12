@@ -1,5 +1,4 @@
-﻿using Senswave.Homes.Api.Homes.Features.DeleteHome;
-using Senswave.Homes.Api.ShareHome.Features.AcceptHomeInvitation;
+﻿using Senswave.Homes.Api.ShareHome.Features.AcceptHomeInvitation;
 using Senswave.Homes.Api.ShareHome.Features.CreateHomeInvitation;
 using Senswave.Homes.Api.ShareHome.Features.DeleteHomeSharing;
 using Senswave.Homes.Api.ShareHome.Features.GetHomeSharings;
@@ -8,7 +7,7 @@ using Senswave.Homes.Application.ShareHomes.Features.GetHomeSharings;
 namespace Senswave.Homes.Api.ShareHome;
 
 [ApiController]
-[Route("api/homes/homes/sharings")]
+[Route("api/homes/sharings")]
 [Authorize(AuthenticationSchemes = "Identity.Bearer")]
 public class ShareHomeController(IMediator mediator, IRequestContext context)
 {

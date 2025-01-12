@@ -19,7 +19,7 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var deviceId = await PostDevice(homeId);
         var operationId = await PostBooleanOperation(deviceId);
 
-        var response = await client.DeleteAsync($"{_baseOperationsPath}/{operationId}");
+        var response = await client.DeleteAsync($"{Paths.OperationsPath}/{operationId}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -39,8 +39,8 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var deviceId = await PostDevice(homeId);
         var operationId = await PostBooleanOperation(deviceId);
 
-        var response = await client.DeleteAsync($"{_baseOperationsPath}/{operationId}");
-        var checkExistenceResponse = await client.GetAsync($"{_baseOperationsPath}/{operationId}");
+        var response = await client.DeleteAsync($"{Paths.OperationsPath}/{operationId}");
+        var checkExistenceResponse = await client.GetAsync($"{Paths.OperationsPath}/{operationId}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -63,8 +63,8 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var dashboardId = await PostDashboard(deviceId);
         await PostSwitchWidget(operationId, dashboardId);
 
-        var response = await client.DeleteAsync($"{_baseOperationsPath}/{operationId}");
-        var checkExistenceResponse = await client.GetAsync($"{_baseOperationsPath}/{operationId}");
+        var response = await client.DeleteAsync($"{Paths.OperationsPath}/{operationId}");
+        var checkExistenceResponse = await client.GetAsync($"{Paths.OperationsPath}/{operationId}");
 
 
         // Assert
@@ -80,7 +80,7 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         await AuthorizeClientAsUser(client);
 
         // Act
-        var response = await client.DeleteAsync($"{_baseOperationsPath}/{Guid.NewGuid()}");
+        var response = await client.DeleteAsync($"{Paths.OperationsPath}/{Guid.NewGuid()}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -102,8 +102,8 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var deviceId = await PostDevice(homeId);
         var operationId = await PostBooleanOperation(deviceId);
 
-        var response = await malicious.DeleteAsync($"{_baseOperationsPath}/{operationId}");
-        var checkExistenceResponse = await client.GetAsync($"{_baseOperationsPath}/{operationId}");
+        var response = await malicious.DeleteAsync($"{Paths.OperationsPath}/{operationId}");
+        var checkExistenceResponse = await client.GetAsync($"{Paths.OperationsPath}/{operationId}");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -127,8 +127,8 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var operationId = await PostBooleanOperation(deviceId);
         await PrepareHomeSharingForAdmin(homeId);
 
-        var response = await friend.DeleteAsync($"{_baseOperationsPath}/{operationId}");
-        var checkExistenceResponse = await client.GetAsync($"{_baseOperationsPath}/{operationId}");
+        var response = await friend.DeleteAsync($"{Paths.OperationsPath}/{operationId}");
+        var checkExistenceResponse = await client.GetAsync($"{Paths.OperationsPath}/{operationId}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -154,8 +154,8 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         await PrepareHomeSharingForAdmin(homeId);
         await PrepareDeviceSharing(privilege, deviceId);
 
-        var response = await friend.DeleteAsync($"{_baseOperationsPath}/{operationId}");
-        var checkExistenceResponse = await client.GetAsync($"{_baseOperationsPath}/{operationId}");
+        var response = await friend.DeleteAsync($"{Paths.OperationsPath}/{operationId}");
+        var checkExistenceResponse = await client.GetAsync($"{Paths.OperationsPath}/{operationId}");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

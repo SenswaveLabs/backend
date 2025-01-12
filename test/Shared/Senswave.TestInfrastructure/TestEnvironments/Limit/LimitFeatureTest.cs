@@ -13,24 +13,6 @@ namespace Senswave.TestInfrastructure.TestEnvironments.Limit;
 
 public class LimitFeatureTest(WebApplicationFactory<Program> factory) : IClassFixture<LimitTestEnvironment>
 {
-    #region Paths
-
-    protected readonly string _baseClientsPath = Paths.ClientsPath;
-    protected readonly string _baseBrokersPath = Paths.BrokersPath;
-    protected readonly string _baseHomesPath = Paths.HomesPath;
-    protected static string BaseRoomsPath(Guid homeId) => Paths.RoomsPath(homeId);
-    protected readonly string _baseDevicesPath = Paths.DevicesPath;
-    protected readonly string _baseOperationsPath = Paths.OperationsPath;
-    protected readonly string _baseDashboardsPath = Paths.DashboardsPath;
-    protected readonly string _baseWidgetsPath = Paths.WidgetsPath;
-    protected readonly string _baseUsersPath = Paths.UsersPath;
-    protected readonly string _baseAutomationsPath = Paths.AutomationPath;
-
-
-    protected static string BaseSessionsPath(Guid brokerId) => Paths.SessionsPath(brokerId);
-
-    #endregion
-
     #region Privileges
 
     public static readonly List<object[]> HomePriviliges =

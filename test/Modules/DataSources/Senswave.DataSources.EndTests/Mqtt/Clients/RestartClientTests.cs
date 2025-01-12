@@ -36,7 +36,7 @@ public class RestartClientTests(MqttTestEnvironment factory) : MqttFeatureTest(f
     //    var stopResult = await clientResult.Data.Stop();
     //    var disconnected = clientResult.Data.IsConnected;
     //    var clientNotRemoved = clientService.GetClient(brokerId);
-    //    var restartResponse = await client.PatchAsync($"{_baseClientsPath}/{brokerId}/restart", null);
+    //    var restartResponse = await client.PatchAsync($"{}/{brokerId}/restart", null);
     //    var currentClient = clientService.GetClient(brokerId);
 
     //    await Task.Delay(1000);

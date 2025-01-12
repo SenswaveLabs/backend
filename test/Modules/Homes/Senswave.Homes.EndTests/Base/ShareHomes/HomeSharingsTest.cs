@@ -18,7 +18,7 @@ public class HomeSharingsTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         await PrepareHomeSharingForAdmin(home);
 
         // Act
-        var response = await user.GetAsync($"{_baseHomesPath}/sharings/{home}");
+        var response = await user.GetAsync($"{ Paths.HomesPath}/sharings/{home}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -35,7 +35,7 @@ public class HomeSharingsTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         await PrepareHomeSharingForAdmin(home);
 
         // Act
-        var response = await user.GetAsync($"{_baseHomesPath}/sharings/{home}");
+        var response = await user.GetAsync($"{ Paths.HomesPath}/sharings/{home}");
         var content = await response.Content.ReadAsStringAsync();
         var jsonResponse = JsonSerializer.Deserialize<HomeSharingResponse>(content);
 

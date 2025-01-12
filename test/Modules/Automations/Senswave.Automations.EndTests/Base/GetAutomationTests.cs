@@ -1,9 +1,5 @@
-using System.Net;
-using System.Text.Json;
-using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
-using Xunit;
 
 namespace Senswave.Automations.EndTests.Base;
 
@@ -20,7 +16,7 @@ public class GetAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var guids = await BaseGuidsAutomation();
 
         // Act
-        var response = await client.GetAsync($"{_baseAutomationsPath}/{guids["automation"]}/display");
+        var response = await client.GetAsync($"{Paths.AutomationPath}/{guids["automation"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -35,7 +31,7 @@ public class GetAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseAutomationsPath}/{guids["automation"]}/display");
+        var response = await client.GetAsync($"{Paths.AutomationPath}/{guids["automation"]}");
         var automationDto = JsonSerializer.Deserialize<IdResponse>(await response.Content.ReadAsStringAsync());
 
         // Assert
@@ -53,7 +49,7 @@ public class GetAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseAutomationsPath}/{Guid.NewGuid()}/display");
+        var response = await client.GetAsync($"{Paths.AutomationPath}/{Guid.NewGuid()}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -68,7 +64,7 @@ public class GetAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         await AuthorizeClientAsIntruder(client);
-        var response = await client.GetAsync($"{_baseAutomationsPath}/{guids["automation"]}/display");
+        var response = await client.GetAsync($"{Paths.AutomationPath}/{guids["automation"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -86,7 +82,7 @@ public class GetAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         // Act
         await PrepareHomeSharingForAdmin(guids["home"], privilege);
         await AuthorizeClientAsAdmin(client);
-        var response = await client.GetAsync($"{_baseAutomationsPath}/{guids["automation"]}/display");
+        var response = await client.GetAsync($"{Paths.AutomationPath}/{guids["automation"]}");
         var automationDto = JsonSerializer.Deserialize<IdResponse>(await response.Content.ReadAsStringAsync());
 
         // Assert

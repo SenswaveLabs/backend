@@ -21,7 +21,7 @@ public class GetDashboardTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var deviceId = await PostDevice(homeId);
         var dashboard = await PostDashboard(deviceId);
 
-        var response = await client.GetAsync($"{_baseDashboardsPath}/{dashboard}");
+        var response = await client.GetAsync($"{Paths.DashboardsPath}/{dashboard}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -41,7 +41,7 @@ public class GetDashboardTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var dashboard = await PostDashboard(deviceId);
 
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseDashboardsPath}/{dashboard}");
+        var response = await client.GetAsync($"{Paths.DashboardsPath}/{dashboard}");
         await response.Content.ReadAsStringAsync();
 
         // Assert
@@ -67,7 +67,7 @@ public class GetDashboardTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
         await PrepareDeviceSharing(privilege, device);
 
         // Act
-        var response = await friend.GetAsync($"{_baseDashboardsPath}/{dashboard}");
+        var response = await friend.GetAsync($"{Paths.DashboardsPath}/{dashboard}");
         await response.Content.ReadAsStringAsync();
 
         // Assert

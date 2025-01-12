@@ -11,7 +11,7 @@ using Senswave.Users.Application.Features.GetUser;
 namespace Senswave.Users.Api.Controllers;
 
 [ApiController]
-[Route("api/user")]
+[Route("api/users")]
 [Authorize(AuthenticationSchemes = "Identity.Bearer")]
 public class UsersController(IMediator mediator, IRequestContext context)
 {

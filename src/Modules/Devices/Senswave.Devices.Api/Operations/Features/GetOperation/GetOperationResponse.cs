@@ -1,6 +1,6 @@
 namespace Senswave.Devices.Api.Operations.Features.DisplayOperation;
 
-public class DisplayOperationResponse
+public class GetOperationResponse
 {
     public Guid Id { get; set; } = Guid.Empty;
 

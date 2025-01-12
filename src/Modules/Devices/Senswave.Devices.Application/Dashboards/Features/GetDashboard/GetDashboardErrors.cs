@@ -1,6 +1,6 @@
 ﻿namespace Senswave.Devices.Application.Dashboards.Features.DisplayDashboard;
 
-internal class DisplayDashboardErrors
+internal class GetDashboardErrors
 {
     public static Error DashboardNotFound => Error.NotFound("DashboardNotFound", "Dashboard not found.");
 }

@@ -14,7 +14,7 @@ public class DeleteDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var guids = await Arrange();
 
         // Act
-        var response = await client.DeleteAsync($"{_baseDashboardsPath}/{guids["dashboard"]}");
+        var response = await client.DeleteAsync($"{Paths.DashboardsPath}/{guids["dashboard"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -29,10 +29,10 @@ public class DeleteDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var guids = await Arrange();
 
         // Act
-        var response = await client.DeleteAsync($"{_baseDashboardsPath}/{guids["dashboard"]}");
-        var getWidgetResponse = await client.GetAsync($"{_baseWidgetsPath}/{guids["widget"]}");
-        var getOperationResponse = await client.GetAsync($"{_baseOperationsPath}/{guids["operation"]}");
-        var getDashboardResponse = await client.GetAsync($"{_baseDashboardsPath}/{guids["dashboard"]}");
+        var response = await client.DeleteAsync($"{Paths.DashboardsPath}/{guids["dashboard"]}");
+        var getWidgetResponse = await client.GetAsync($"{Paths.WidgetsPath}/{guids["widget"]}");
+        var getOperationResponse = await client.GetAsync($"{Paths.OperationsPath}/{guids["operation"]}");
+        var getDashboardResponse = await client.GetAsync($"{Paths.DashboardsPath}/{guids["dashboard"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -50,10 +50,10 @@ public class DeleteDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var guids = await Arrange();
 
         // Act
-        var response = await client.DeleteAsync($"{_baseDashboardsPath}/{Guid.NewGuid()}");
-        var getWidgetResponse = await client.GetAsync($"{_baseWidgetsPath}/{guids["widget"]}");
-        var getOperationResponse = await client.GetAsync($"{_baseOperationsPath}/{guids["operation"]}");
-        var getDashboardResponse = await client.GetAsync($"{_baseDashboardsPath}/{guids["dashboard"]}");
+        var response = await client.DeleteAsync($"{Paths.DashboardsPath}/{Guid.NewGuid()}");
+        var getWidgetResponse = await client.GetAsync($"{Paths.WidgetsPath}/{guids["widget"]}");
+        var getOperationResponse = await client.GetAsync($"{Paths.OperationsPath}/{guids["operation"]}");
+        var getDashboardResponse = await client.GetAsync($"{Paths.DashboardsPath}/{guids["dashboard"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -75,10 +75,10 @@ public class DeleteDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var guids = await Arrange();
 
         // Act
-        var response = await malicious.DeleteAsync($"{_baseDashboardsPath}/{guids["dashboard"]}");
-        var getWidgetResponse = await client.GetAsync($"{_baseWidgetsPath}/{guids["widget"]}");
-        var getOperationResponse = await client.GetAsync($"{_baseOperationsPath}/{guids["operation"]}");
-        var getDashboardResponse = await client.GetAsync($"{_baseDashboardsPath}/{guids["dashboard"]}");
+        var response = await malicious.DeleteAsync($"{Paths.DashboardsPath}/{guids["dashboard"]}");
+        var getWidgetResponse = await client.GetAsync($"{Paths.WidgetsPath}/{guids["widget"]}");
+        var getOperationResponse = await client.GetAsync($"{Paths.OperationsPath}/{guids["operation"]}");
+        var getDashboardResponse = await client.GetAsync($"{Paths.DashboardsPath}/{guids["dashboard"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -97,8 +97,8 @@ public class DeleteDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
         await PrepareHomeSharingForAdmin(guids["home"]);
 
         // Act
-        var response = await client.DeleteAsync($"{_baseDashboardsPath}/{guids["dashboard"]}");
-        var getDashboardResponse = await client.GetAsync($"{_baseDashboardsPath}/{guids["dashboard"]}");
+        var response = await client.DeleteAsync($"{Paths.DashboardsPath}/{guids["dashboard"]}");
+        var getDashboardResponse = await client.GetAsync($"{Paths.DashboardsPath}/{guids["dashboard"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -117,10 +117,10 @@ public class DeleteDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
         await PrepareDeviceSharing(privilege, guids["device"]);
 
         // Act
-        var response = await client.DeleteAsync($"{_baseDashboardsPath}/{Guid.NewGuid()}");
-        var getWidgetResponse = await client.GetAsync($"{_baseWidgetsPath}/{guids["widget"]}");
-        var getOperationResponse = await client.GetAsync($"{_baseOperationsPath}/{guids["operation"]}");
-        var getDashboardResponse = await client.GetAsync($"{_baseDashboardsPath}/{guids["dashboard"]}");
+        var response = await client.DeleteAsync($"{Paths.DashboardsPath}/{Guid.NewGuid()}");
+        var getWidgetResponse = await client.GetAsync($"{Paths.WidgetsPath}/{guids["widget"]}");
+        var getOperationResponse = await client.GetAsync($"{Paths.OperationsPath}/{guids["operation"]}");
+        var getDashboardResponse = await client.GetAsync($"{Paths.DashboardsPath}/{guids["dashboard"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

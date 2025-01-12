@@ -24,7 +24,7 @@ public class PostAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
             guids["resultOperation"]);
 
         // Act
-        var response = await client.PostAsync(_baseAutomationsPath, request.Serialize());
+        var response = await client.PostAsync(Paths.AutomationPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -41,7 +41,7 @@ public class PostAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
             guids["resultOperation"]);
 
         // Act
-        var response = await client.PostAsync(_baseAutomationsPath, request.Serialize());
+        var response = await client.PostAsync(Paths.AutomationPath, request.Serialize());
         var responseDto = JsonSerializer.Deserialize<IdResponse>(await response.Content.ReadAsStringAsync());
         Assert.NotNull(responseDto);
 
@@ -66,8 +66,8 @@ public class PostAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
             guids["resultOperation"]);
 
         // Act
-        var response = await client.PostAsync(_baseAutomationsPath, request.Serialize());
-        var copyPost = await client.PostAsync(_baseAutomationsPath, request.Serialize());
+        var response = await client.PostAsync(Paths.AutomationPath, request.Serialize());
+        var copyPost = await client.PostAsync(Paths.AutomationPath, request.Serialize());
 
         var responseDto = JsonSerializer.Deserialize<IdResponse>(await response.Content.ReadAsStringAsync());
         Assert.NotNull(responseDto);
@@ -97,7 +97,7 @@ public class PostAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         // Act
         var serialized = request.Serialize();
         var str = await serialized.ReadAsStringAsync();
-        var response = await client.PostAsync(_baseAutomationsPath, serialized);
+        var response = await client.PostAsync(Paths.AutomationPath, serialized);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -120,7 +120,7 @@ public class PostAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         request.Conditions[0].ConditionConfiguration = "{\"definitelyWrongConfiguration\" : 25}";
 
         // Act
-        var response = await friend.PostAsync(_baseAutomationsPath, request.Serialize());
+        var response = await friend.PostAsync(Paths.AutomationPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -146,7 +146,7 @@ public class PostAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         request.Conditions[0].ConditionConfiguration = "{\"definitelyWrongConfiguration\" : 25}";
 
         // Act
-        var response = await friend.PostAsync(_baseAutomationsPath, request.Serialize());
+        var response = await friend.PostAsync(Paths.AutomationPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

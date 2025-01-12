@@ -26,7 +26,7 @@ public class TileActionTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
         }.Serialize();
 
         // Act
-        var response = await client.PostAsync($"{_baseDevicesPath}/{deviceId}/tile/action", tileAction);
+        var response = await client.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction);
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -51,7 +51,7 @@ public class TileActionTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync($"{_baseDevicesPath}/{deviceId}/tile/action", tileAction);
+        var response = await client.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -76,7 +76,7 @@ public class TileActionTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.PostAsync($"{_baseDevicesPath}/{deviceId}/tile/action", tileAction);
+        var response = await client.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction);
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

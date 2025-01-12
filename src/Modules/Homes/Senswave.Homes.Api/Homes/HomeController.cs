@@ -6,7 +6,6 @@ using Senswave.Homes.Api.Homes.Features.GetHome;
 using Senswave.Homes.Api.Homes.Features.GetHomes;
 using Senswave.Homes.Api.Homes.Features.SetHomeDataSource;
 using Senswave.Homes.Api.Homes.Features.UpdateHome;
-using Senswave.Homes.Application.Homes.Features.DeleteHomeDataSource;
 using Senswave.Homes.Application.Homes.Features.Display;
 using Senswave.Homes.Application.Homes.Features.GetCurrentHome;
 using Senswave.Homes.Application.Homes.Features.GetHome;
@@ -21,7 +20,7 @@ namespace Senswave.Homes.Api.Homes;
 public class HomeController(IMediator mediator, IRequestContext context)
 {
 
-    [HttpGet("homes")]
+    [HttpGet]
     [ProducesResponseType(typeof(GetHomesResponse), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
@@ -45,7 +44,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
         return Results.Ok(data);
     }
 
-    [HttpGet("homes/current")]
+    [HttpGet("current")]
     [ProducesResponseType(typeof(CurrentHomeResponse), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
@@ -71,7 +70,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
         return Results.Ok(response);
     }
 
-    [HttpGet("homes/{homeId:guid}")]
+    [HttpGet("{homeId:guid}")]
     [ProducesResponseType(typeof(GetHomeResponse), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
@@ -94,7 +93,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
         return Results.Ok(response);
     }
 
-    [HttpGet("homes/{homeId:guid}/display")]
+    [HttpGet("{homeId:guid}/display")]
     [ProducesResponseType(typeof(DisplayHomeModel), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
@@ -117,7 +116,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
         return Results.Ok(response);
     }
 
-    [HttpPost("homes")]
+    [HttpPost]
     [ProducesResponseType(201)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -136,7 +135,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
         return Results.Created($"/{result.Data.Id}", response);
     }
 
-    [HttpDelete("homes/{homeId:guid}")]
+    [HttpDelete("{homeId:guid}")]
     [ProducesResponseType(204)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     public async Task<IResult> DeleteHome([FromRoute] Guid homeId)
@@ -151,7 +150,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
         return Results.NoContent();
     }
 
-    [HttpPatch("homes/{homeId:guid}")]
+    [HttpPatch("{homeId:guid}")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -168,7 +167,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
         return Results.NoContent();
     }
 
-    [HttpPut("homes/{homeId:guid}/datasource")]
+    [HttpPut("{homeId:guid}/datasource")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
@@ -185,7 +184,7 @@ public class HomeController(IMediator mediator, IRequestContext context)
         return Results.NoContent();
     }
 
-    [HttpDelete("homes/{homeId:guid}/datasource")]
+    [HttpDelete("{homeId:guid}/datasource")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]

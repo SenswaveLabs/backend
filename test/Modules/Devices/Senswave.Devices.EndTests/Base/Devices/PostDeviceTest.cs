@@ -20,7 +20,7 @@ public class PostDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
         var request = CreateExampleRequest(homeId, "Freezer300");
 
         // Act
-        var response = await client.PostAsync(_baseDevicesPath, request.Serialize());
+        var response = await client.PostAsync(Paths.DevicesPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -38,7 +38,7 @@ public class PostDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
 
         // Act
         await AuthorizeClientAsAdmin(malicious);
-        var response = await malicious.PostAsync(_baseDevicesPath, request.Serialize());
+        var response = await malicious.PostAsync(Paths.DevicesPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -62,7 +62,7 @@ public class PostDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
 
         // Act
         await AuthorizeClientAsAdmin(friend);
-        var response = await friend.PostAsync(_baseDevicesPath, request);
+        var response = await friend.PostAsync(Paths.DevicesPath, request);
         var content = await response.Content.ReadAsStringAsync();
         var deviceIdResponse = JsonSerializer.Deserialize<IdResponse>(content)!;
 
@@ -96,7 +96,7 @@ public class PostDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(_baseDevicesPath, request.Serialize());
+        var response = await client.PostAsync(Paths.DevicesPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -113,8 +113,8 @@ public class PostDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
 
         // Act
         await AuthorizeClientAsUser(client);
-        var successAdd = await client.PostAsync(_baseDevicesPath, request.Serialize());
-        var refuseToAdd = await client.PostAsync(_baseDevicesPath, request.Serialize());
+        var successAdd = await client.PostAsync(Paths.DevicesPath, request.Serialize());
+        var refuseToAdd = await client.PostAsync(Paths.DevicesPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, successAdd.StatusCode);
@@ -134,7 +134,7 @@ public class PostDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
         var request = CreateExampleRequest(home, "Freezer" + Guid.NewGuid().ToString()[..10]);
 
         // Act
-        var response = await friend.PostAsync(_baseDevicesPath, request.Serialize());
+        var response = await friend.PostAsync(Paths.DevicesPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -153,7 +153,7 @@ public class PostDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
         var request = CreateExampleRequest(home, "Freezer" + Guid.NewGuid().ToString()[..10]);
 
         // Act
-        var response = await friend.PostAsync(_baseDevicesPath, request.Serialize());
+        var response = await friend.PostAsync(Paths.DevicesPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

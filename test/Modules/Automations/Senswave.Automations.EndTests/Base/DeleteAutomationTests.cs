@@ -18,7 +18,7 @@ public class DeleteAutomationTests(BaseTestEnvironment factory) : BaseFeatureTes
         var guids = await BaseGuidsAutomation();
 
         // Act
-        var response = await client.DeleteAsync($"{_baseAutomationsPath}/{guids["automation"]}");
+        var response = await client.DeleteAsync($"{Paths.AutomationPath}/{guids["automation"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -33,7 +33,7 @@ public class DeleteAutomationTests(BaseTestEnvironment factory) : BaseFeatureTes
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.DeleteAsync($"{_baseAutomationsPath}/{guids["automation"]}");
+        var response = await client.DeleteAsync($"{Paths.AutomationPath}/{guids["automation"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -48,7 +48,7 @@ public class DeleteAutomationTests(BaseTestEnvironment factory) : BaseFeatureTes
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.DeleteAsync($"{_baseAutomationsPath}/{Guid.NewGuid()}");
+        var response = await client.DeleteAsync($"{Paths.AutomationPath}/{Guid.NewGuid()}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -68,7 +68,7 @@ public class DeleteAutomationTests(BaseTestEnvironment factory) : BaseFeatureTes
         await AuthorizeClientAsAdmin(notOwner);
         await PrepareHomeSharingForAdmin(guids["home"], privilege);
 
-        var response = await notOwner.DeleteAsync($"{_baseAutomationsPath}/{guids["automation"]}");
+        var response = await notOwner.DeleteAsync($"{Paths.AutomationPath}/{guids["automation"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

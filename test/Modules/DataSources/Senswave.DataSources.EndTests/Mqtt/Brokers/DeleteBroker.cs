@@ -26,7 +26,7 @@ public class DeleteBroker(MqttTestEnvironment factory) : MqttFeatureTest(factory
 
         await AuthorizeClientAsUser(client);
         var firstConnectionResult = connectionService!.GetClient(id);
-        var response = await client.DeleteAsync($"{_baseBrokersPath}/{id}");
+        var response = await client.DeleteAsync($"{Paths.BrokersPath}/{id}");
 
         var secondConnectionResult = connectionService!.GetClient(id);
 

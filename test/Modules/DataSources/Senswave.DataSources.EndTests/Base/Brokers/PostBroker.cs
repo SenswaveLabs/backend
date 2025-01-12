@@ -36,7 +36,7 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
             .Serialize();
 
         // Act
-        var response = await client.PostAsync(_baseBrokersPath, request);
+        var response = await client.PostAsync(Paths.BrokersPath, request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -59,7 +59,7 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(_baseBrokersPath, request);
+        var response = await client.PostAsync(Paths.BrokersPath, request);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -82,7 +82,7 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(_baseBrokersPath, request);
+        var response = await client.PostAsync(Paths.BrokersPath, request);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -104,8 +104,8 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 
         // Act
         await AuthorizeClientAsUser(client);
-        var creationResponse = await client.PostAsync(_baseBrokersPath, request);
-        var response = await client.PostAsync(_baseBrokersPath, request);
+        var creationResponse = await client.PostAsync(Paths.BrokersPath, request);
+        var response = await client.PostAsync(Paths.BrokersPath, request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, creationResponse.StatusCode);
@@ -129,9 +129,9 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(_baseBrokersPath, request);
+        var response = await client.PostAsync(Paths.BrokersPath, request);
         await AuthorizeClientAsAdmin(client2);
-        var response2 = await client2.PostAsync(_baseBrokersPath, request);
+        var response2 = await client2.PostAsync(Paths.BrokersPath, request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -154,7 +154,7 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(_baseBrokersPath, request);
+        var response = await client.PostAsync(Paths.BrokersPath, request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -176,11 +176,11 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(_baseBrokersPath, request.Serialize());
+        var response = await client.PostAsync(Paths.BrokersPath, request.Serialize());
 
         await AuthorizeClientAsAdmin(client);
         request.Name = Guid.NewGuid().ToString();
-        var failResponse = await client.PostAsync(_baseBrokersPath, request.Serialize());
+        var failResponse = await client.PostAsync(Paths.BrokersPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);

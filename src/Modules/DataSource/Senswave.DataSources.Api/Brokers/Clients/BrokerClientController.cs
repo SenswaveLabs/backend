@@ -7,11 +7,11 @@ using Senswave.DataSources.Application.Brokers.Clients.ClientState;
 namespace Senswave.DataSources.Api.Brokers.Clients;
 
 [ApiController]
-[Route("api/datasources/clients")]
+[Route("api/datasources")]
 [Authorize(AuthenticationSchemes = "Identity.Bearer")]
-public class ClientController(IMediator mediator, IRequestContext context)
+public class BrokerClientController(IMediator mediator, IRequestContext context)
 {
-    [HttpPost("{brokerId:guid}")]
+    [HttpPost("brokers/{brokerId:guid}/clients")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
@@ -28,7 +28,7 @@ public class ClientController(IMediator mediator, IRequestContext context)
         return Results.NoContent();
     }
 
-    [HttpDelete("{brokerId:guid}")]
+    [HttpDelete("brokers/{brokerId:guid}/clients")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
@@ -45,7 +45,7 @@ public class ClientController(IMediator mediator, IRequestContext context)
         return Results.NoContent();
     }
 
-    [HttpGet("{brokerId:guid}")]
+    [HttpGet("brokers/{brokerId:guid}/clients")]
     [ProducesResponseType(typeof(GetClientStateResponse), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
@@ -68,7 +68,7 @@ public class ClientController(IMediator mediator, IRequestContext context)
         return Results.Ok(response);
     }
 
-    [HttpPatch("{brokerId:guid}/restart")]
+    [HttpPatch("brokers/{brokerId:guid}/clients/restart")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]

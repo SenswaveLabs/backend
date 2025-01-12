@@ -26,7 +26,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var request = ToRequest(home, room);
 
         // Act
-        var response = await admin.PatchAsync($"{_baseDevicesPath}/{device}", request.Serialize());
+        var response = await admin.PatchAsync($"{Paths.DevicesPath}/{device}", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -51,8 +51,8 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         tooLongIcon.Icon = new string('a', 129);
 
         // Act
-        var response1 = await user.PatchAsync($"{_baseDevicesPath}/{device}", tooLongNameRequest.Serialize());
-        var response2 = await user.PatchAsync($"{_baseDevicesPath}/{device}", tooLongIcon.Serialize());
+        var response1 = await user.PatchAsync($"{Paths.DevicesPath}/{device}", tooLongNameRequest.Serialize());
+        var response2 = await user.PatchAsync($"{Paths.DevicesPath}/{device}", tooLongIcon.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response1.StatusCode);
@@ -75,7 +75,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var request = ToRequest(userHome, userRoom);
 
         // Act
-        var response = await admin.PatchAsync($"{_baseDevicesPath}/{userDevice}", request.Serialize());
+        var response = await admin.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -96,7 +96,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var request = ToRequest(userHome, userRoom);
 
         // Act
-        var response = await user.PatchAsync($"{_baseDevicesPath}/{userDevice}", request.Serialize());
+        var response = await user.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -119,7 +119,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var request = ToRequest(userHome, userRoom);
 
         // Act
-        var response = await user.PatchAsync($"{_baseDevicesPath}/{userDevice}", request.Serialize());
+        var response = await user.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -148,7 +148,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
 
         // Act
-        var response = await user.PatchAsync($"{_baseDevicesPath}/{deviceId}", request.Serialize());
+        var response = await user.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request.Serialize());
         var device = await devicesContext.Devices
             .Include(x => x.Tile)
             .FirstAsync(x => x.Id == deviceId);
@@ -183,8 +183,8 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
 
         // Act
-        var response = await user.PatchAsync($"{_baseDevicesPath}/{deviceId}", request.Serialize());
-        response = await user.PatchAsync($"{_baseDevicesPath}/{deviceId}", request.Serialize());
+        var response = await user.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request.Serialize());
+        response = await user.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request.Serialize());
         var device = await devicesContext.Devices
             .Include(x => x.Tile)
             .FirstAsync(x => x.Id == deviceId);
@@ -216,12 +216,12 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
 
         // Act
-        var response = await user.PatchAsync($"{_baseDevicesPath}/{userDevice}", request.Serialize());
+        var response = await user.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request.Serialize());
 
         request.Type = "None";
         request.OperationId = Guid.Empty;
         request.Configuration = "{}";
-        var response2 = await user.PatchAsync($"{_baseDevicesPath}/{userDevice}", request.Serialize());
+        var response2 = await user.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request.Serialize());
 
         var device = await devicesContext.Devices
             .Include(x => x.Tile)
@@ -251,7 +251,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         await PrepareHomeSharingForAdmin(userHome);
 
         // Act
-        var response = await friend.PatchAsync($"{_baseDevicesPath}/{userDevice}", request.Serialize());
+        var response = await friend.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -275,7 +275,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         await PrepareDeviceSharing(privilege, userDevice);
 
         // Act
-        var response = await friend.PatchAsync($"{_baseDevicesPath}/{userDevice}", request.Serialize());
+        var response = await friend.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -300,7 +300,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         await PrepareDeviceSharing(privilege, userDevice);
 
         // Act
-        var response = await friend.PatchAsync($"{_baseDevicesPath}/{userDevice}", request.Serialize());
+        var response = await friend.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -322,7 +322,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         await PrepareHomeSharingForAdmin(home, _displayPrivilege);
 
         // Act
-        var response = await friend.PatchAsync($"{_baseDevicesPath}/{userDevice}", request.Serialize());
+        var response = await friend.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

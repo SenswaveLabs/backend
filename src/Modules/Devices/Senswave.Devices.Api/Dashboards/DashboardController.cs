@@ -15,7 +15,7 @@ namespace Senswave.Devices.Api.Dashboards;
 [Authorize(AuthenticationSchemes = "Identity.Bearer")]
 public class DashboardController(IMediator mediator, IRequestContext context)
 {
-    [HttpGet]
+    [HttpGet("display")]
     [ProducesResponseType(typeof(DisplayDashboardsResponse), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
@@ -39,13 +39,13 @@ public class DashboardController(IMediator mediator, IRequestContext context)
     }
 
     [HttpGet("{dashboardId:guid}")]
-    [ProducesResponseType(typeof(DisplayDashboardResponse), 200)]
+    [ProducesResponseType(typeof(GetDashboardResponse), 200)]
     [ProducesResponseType(401)]
     [ProducesResponseType(typeof(ProblemDetails), 404)]
     [ProducesResponseType(typeof(ProblemDetails), 400)]
-    public async Task<IResult> DisplayDashboard([FromRoute] Guid dashboardId)
+    public async Task<IResult> GetDashboard([FromRoute] Guid dashboardId)
     {
-        var query = new DisplayDashboardQuery
+        var query = new GetDashboardQuery
         {
             UserId = context.UserId,
             DashboardId = dashboardId,

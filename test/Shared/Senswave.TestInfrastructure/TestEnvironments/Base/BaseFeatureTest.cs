@@ -2,7 +2,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Api;
-using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 using Senswave.DataSources.Infrastructure;
@@ -13,23 +12,6 @@ namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
 public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFixture<BaseTestEnvironment>
 {
-    #region Paths
-
-    protected readonly string _baseClientsPath = Paths.ClientsPath;
-    protected readonly string _baseBrokersPath = Paths.BrokersPath;
-    protected readonly string _baseHomesPath = Paths.HomesPath;
-    protected static string BaseRoomsPath(Guid homeId) => Paths.RoomsPath(homeId);
-    protected readonly string _baseDevicesPath = Paths.DevicesPath;
-    protected readonly string _baseOperationsPath = Paths.OperationsPath;
-    protected readonly string _baseDashboardsPath = Paths.DashboardsPath;
-    protected readonly string _baseWidgetsPath = Paths.WidgetsPath;
-    protected readonly string _baseUsersPath = Paths.UsersPath;
-    protected readonly string _baseAutomationsPath = Paths.AutomationPath;
-
-    
-    protected static string BaseSessionsPath(Guid brokerId) => Paths.SessionsPath(brokerId);
-
-    #endregion
 
     #region Privileges
 

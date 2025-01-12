@@ -19,7 +19,7 @@ public class DisplayHomeMqttTest(MqttTestEnvironment factory) : MqttFeatureTest(
         // Act
         await StartBrokerClient(broker);
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseHomesPath}/{home}/display");
+        var response = await client.GetAsync($"{ Paths.HomesPath}/{home}/display");
         var responseContent = await response.Content.ReadAsStringAsync();
         var parsingResult = JsonNode.Parse(responseContent)!.AsObject();
 

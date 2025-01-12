@@ -1,10 +1,6 @@
-﻿using MassTransit.Testing;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Services;
-using Senswave.Integration.DataSource.BrokerConnection.Stop;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
-using System.Net;
-using Xunit;
 
 namespace Senswave.DataSources.EndTests.Mqtt.Clients;
 
@@ -24,7 +20,7 @@ public class StopClientTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
         await AuthorizeClientAsUser(client);
         await StartBrokerClient(brokerId);
 
-        var stopResponse = await client.DeleteAsync($"{_baseClientsPath}/{brokerId}");
+        var stopResponse = await client.DeleteAsync(Paths.ClientsPath(brokerId));
         var response = await stopResponse.Content.ReadAsStringAsync();
         var currentClient = clientService.GetClient(brokerId);
 
@@ -48,7 +44,7 @@ public class StopClientTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
         await AuthorizeClientAsAdmin(client);
         await StartBrokerClient(brokerId);
 
-        var stopResponse = await client.DeleteAsync($"{_baseClientsPath}/{brokerId}");
+        var stopResponse = await client.DeleteAsync(Paths.ClientsPath(brokerId));
         var currentClient = clientService.GetClient(brokerId);
 
         // Assert

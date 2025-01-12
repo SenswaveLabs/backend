@@ -2,7 +2,7 @@
 
 namespace Senswave.Devices.Application.Dashboards.Features.DisplayDashboard;
 
-public class DisplayDashboardQuery : IQuery<Dashboard>
+public class GetDashboardQuery : IQuery<Dashboard>
 {
     public Guid UserId { get; set; }
     public Guid DashboardId { get; set; }

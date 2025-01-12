@@ -15,7 +15,7 @@ public class PatchUserTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var client = CreateClient();
 
         // Act
-        var response = await client.PatchAsync($"{_baseUsersPath}/settings", new StringContent(""));
+        var response = await client.PatchAsync($"{Paths.UsersPath}/settings", new StringContent(""));
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -35,7 +35,7 @@ public class PatchUserTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PatchAsync($"{_baseUsersPath}/settings", request);
+        var response = await client.PatchAsync($"{Paths.UsersPath}/settings", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -54,7 +54,7 @@ public class PatchUserTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PatchAsync($"{_baseUsersPath}/settings", request);
+        var response = await client.PatchAsync($"{Paths.UsersPath}/settings", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

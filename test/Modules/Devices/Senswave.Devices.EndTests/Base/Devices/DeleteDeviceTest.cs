@@ -14,7 +14,7 @@ public class DeleteDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var items = await Arrange();
 
         // Act
-        var response = await client.DeleteAsync($"{_baseDevicesPath}/{items["device"]}");
+        var response = await client.DeleteAsync($"{Paths.DevicesPath}/{items["device"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -29,8 +29,8 @@ public class DeleteDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var items = await Arrange(postDashboard: false, postOperation: false);
 
         // Act
-        var response = await client.DeleteAsync($"{_baseDevicesPath}/{items["device"]}");
-        var getResponse = await client.GetAsync($"{_baseDevicesPath}/{items["device"]}");
+        var response = await client.DeleteAsync($"{Paths.DevicesPath}/{items["device"]}");
+        var getResponse = await client.GetAsync($"{Paths.DevicesPath}/{items["device"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -46,8 +46,8 @@ public class DeleteDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var items = await Arrange(postDashboard: false, postOperation: true);
 
         // Act
-        var response = await client.DeleteAsync($"{_baseDevicesPath}/{items["device"]}");
-        var getResponse = await client.GetAsync($"{_baseDevicesPath}/{items["device"]}");
+        var response = await client.DeleteAsync($"{Paths.DevicesPath}/{items["device"]}");
+        var getResponse = await client.GetAsync($"{Paths.DevicesPath}/{items["device"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
@@ -63,8 +63,8 @@ public class DeleteDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var items = await Arrange(postDashboard: true, postOperation: false);
 
         // Act
-        var response = await client.DeleteAsync($"{_baseDevicesPath}/{items["device"]}");
-        var getResponse = await client.GetAsync($"{_baseDevicesPath}/{items["device"]}");
+        var response = await client.DeleteAsync($"{Paths.DevicesPath}/{items["device"]}");
+        var getResponse = await client.GetAsync($"{Paths.DevicesPath}/{items["device"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
@@ -83,8 +83,8 @@ public class DeleteDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var items = await Arrange(postDashboard: false, postOperation: false);
 
         // Act
-        var response = await malicious.DeleteAsync($"{_baseDevicesPath}/{items["device"]}");
-        var getResponse = await client.GetAsync($"{_baseDevicesPath}/{items["device"]}");
+        var response = await malicious.DeleteAsync($"{Paths.DevicesPath}/{items["device"]}");
+        var getResponse = await client.GetAsync($"{Paths.DevicesPath}/{items["device"]}");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

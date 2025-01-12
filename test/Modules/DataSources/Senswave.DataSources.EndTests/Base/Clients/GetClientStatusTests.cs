@@ -1,9 +1,6 @@
 ﻿using Senswave.DataSources.Domain.Brokers.Clients.Enums;
 using Senswave.DataSources.EndTests.Models;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using System.Net;
-using System.Text.Json;
-using Xunit;
 
 namespace Senswave.DataSources.EndTests.Base.Clients;
 
@@ -19,7 +16,7 @@ public class GetClientStatusTests(BaseTestEnvironment apiFactory) : BaseFeatureT
 
         // Act
         var brokerId = await PostBroker();
-        var response = await client.GetAsync($"{_baseClientsPath}/{brokerId}");
+        var response = await client.GetAsync(Paths.ClientsPath(brokerId));
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -33,7 +30,7 @@ public class GetClientStatusTests(BaseTestEnvironment apiFactory) : BaseFeatureT
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseClientsPath}/{Guid.NewGuid()}");
+        var response = await client.GetAsync(Paths.ClientsPath(Guid.NewGuid()));
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -48,7 +45,7 @@ public class GetClientStatusTests(BaseTestEnvironment apiFactory) : BaseFeatureT
         // Act
         var brokerId = await PostBroker();
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{_baseClientsPath}/{brokerId}");
+        var response = await client.GetAsync(Paths.ClientsPath(brokerId));
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -72,7 +69,7 @@ public class GetClientStatusTests(BaseTestEnvironment apiFactory) : BaseFeatureT
         var session = await PrepareSessionWithLogs(brokerId);
         await AuthorizeClientAsUser(client);
 
-        var response = await client.GetAsync($"{_baseClientsPath}/{brokerId}");
+        var response = await client.GetAsync(Paths.ClientsPath(brokerId));
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

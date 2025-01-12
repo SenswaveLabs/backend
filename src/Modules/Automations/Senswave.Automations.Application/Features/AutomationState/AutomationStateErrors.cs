@@ -2,7 +2,7 @@ using Senswave.Abstractions.Resulting;
 
 namespace Senswave.Automations.Application.Features.EnableAutomation;
 
-public static class EnableAutomationErrors
+public static class AutomationStateErrors
 {
     public static Error UpdateFailed =>
         Error.Failure("UpdateFailed", "Failed to update automation");

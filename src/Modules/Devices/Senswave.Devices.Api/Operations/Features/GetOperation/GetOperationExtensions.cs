@@ -4,9 +4,9 @@ using Senswave.Devices.Domain.Operations.Extensions;
 
 namespace Senswave.Devices.Api.Operations.Features.DisplayOperation;
 
-internal static class DisplayOperationExtensions
+internal static class GetOperationExtensions
 {
-    internal static DisplayOperationResponse ToOperationResponse(this Result<ExtendedOperationModel> result)
+    internal static GetOperationResponse ToOperationResponse(this Result<ExtendedOperationModel> result)
     {
 
         var operation = result.Data.Operation;
@@ -15,7 +15,7 @@ internal static class DisplayOperationExtensions
         var lastValue = operation.OperationValues.Any() ?
             operation.OperationValues.MaxBy(x => x.ProcessedAtUtc) : null;
 
-        var operationDetails = new DisplayOperationResponse()
+        var operationDetails = new GetOperationResponse()
         {
             Id = operation.Id,
             Name = operation.Name,

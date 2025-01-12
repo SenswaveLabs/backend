@@ -40,7 +40,7 @@ public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync($"{_baseWidgetsPath}/{widgetId}/action", action);
+        var response = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
 
         // Assert
         Assert.True(connection.IsSuccess);
@@ -75,7 +75,7 @@ public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync($"{_baseWidgetsPath}/{widgetId}/action", action);
+        var response = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
         var responseContent = await response.Content.ReadAsStringAsync();
         var widget = JsonNode.Parse(responseContent)!.AsObject();
 
@@ -116,7 +116,7 @@ public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.PostAsync($"{_baseWidgetsPath}/{widgetId}/action", action);
+        var response = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
 
         // Assert
         Assert.True(connection.IsSuccess);
@@ -156,7 +156,7 @@ public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.PostAsync($"{_baseWidgetsPath}/{widgetId}/action", action);
+        var response = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
 
         // Assert
         Assert.True(connection.IsSuccess);

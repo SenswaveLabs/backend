@@ -38,7 +38,7 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync($"{_baseDevicesPath}/{deviceId}/tile/action", tileAction);
+        var response = await client.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction);
 
         // Assert
         Assert.True(connection.IsSuccess);
@@ -72,7 +72,7 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync($"{_baseDevicesPath}/{deviceId}/tile/action", tileAction);
+        var response = await client.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction);
         var responseContent = await response.Content.ReadAsStringAsync();
         var device = JsonNode.Parse(responseContent)!.AsObject();
 
@@ -113,7 +113,7 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.PostAsync($"{_baseDevicesPath}/{deviceId}/tile/action", tileAction);
+        var response = await client.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction);
 
         // Assert
         Assert.True(connection.IsSuccess);
@@ -150,7 +150,7 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.PostAsync($"{_baseDevicesPath}/{deviceId}/tile/action", tileAction);
+        var response = await client.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction);
 
         // Assert
         Assert.True(connection.IsSuccess);
@@ -187,7 +187,7 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.PostAsync($"{_baseDevicesPath}/{deviceId}/tile/action", tileAction);
+        var response = await client.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction);
 
         // Assert
         Assert.True(connection.IsSuccess);
@@ -224,7 +224,7 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.PostAsync($"{_baseDevicesPath}/{deviceId}/tile/action", tileAction);
+        var response = await client.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction);
 
         // Assert
         Assert.True(connection.IsSuccess);
