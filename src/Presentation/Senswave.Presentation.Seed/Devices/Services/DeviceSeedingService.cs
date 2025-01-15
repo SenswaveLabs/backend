@@ -1,8 +1,8 @@
 ﻿using Senswave.Abstractions.Resulting;
-using Senswave.Devices.Api.Dashboards.Features.CreateDashboard;
-using Senswave.Devices.Api.Devices.Features.CreateDevice;
-using Senswave.Devices.Api.Devices.Features.UpdateDevice;
-using Senswave.Devices.Api.Operations.Features.CreateOperation;
+using Senswave.Devices.Api.Dashboards.CreateDashboard;
+using Senswave.Devices.Api.Devices.CreateDevice;
+using Senswave.Devices.Api.Devices.UpdateDevice;
+using Senswave.Devices.Api.Operations.CreateOperation;
 using Senswave.Devices.Api.Widgets.Features.CreateWidget;
 using Senswave.Devices.Api.Widgets.Shared.Position;
 using Senswave.Devices.Domain.Devices.Enums;

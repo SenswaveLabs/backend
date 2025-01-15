@@ -1,5 +1,5 @@
 ﻿using Refit;
-using Senswave.DataSources.Api.Brokers.Clients.Features.StartClient;
+using Senswave.DataSources.Api.Brokers.Clients.StartClient;
 
 namespace Senswave.Presentation.Seed.DataSources.Clients;
 

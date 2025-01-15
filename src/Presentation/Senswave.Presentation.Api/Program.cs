@@ -1,5 +1,4 @@
-using Microsoft.AspNetCore.Mvc.Controllers;
-using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Senswave.Abstractions.Endpoints;
 using Senswave.Infrastructure.Persistence;
 using Serilog;
 
@@ -47,10 +46,9 @@ public class Program
 
     private static void ListAvailableEndpoints(IServiceScope scope, ILogger<Program> logger)
     {
-        var actionDescriptorCollectionProvider = scope.ServiceProvider.GetRequiredService<IActionDescriptorCollectionProvider>();
+        var endpoints = scope.ServiceProvider.GetRequiredService<IEnumerable<IEndpoint>>();
 
-        foreach (var actionDescriptor in actionDescriptorCollectionProvider.ActionDescriptors.Items)
-            if (actionDescriptor is ControllerActionDescriptor controllerActionDescriptor)
-                logger.LogDebug("Controller: {controllerName}, Action: {action}", controllerActionDescriptor.ControllerName, controllerActionDescriptor.ActionName);
+        foreach (var endpoint in endpoints)
+            logger.LogDebug("Action: {action}", endpoint.GetType());
     }
 }

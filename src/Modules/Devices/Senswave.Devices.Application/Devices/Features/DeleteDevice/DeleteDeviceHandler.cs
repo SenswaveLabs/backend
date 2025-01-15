@@ -5,7 +5,6 @@ namespace Senswave.Devices.Application.Devices.Features.DeleteDevice;
 
 public class DeleteDeviceHandler(
     IDeviceAccessService accessService,
-    IDeviceQueryRepository queryRepository,
     IDeviceCommandRepository commandRepository) : ICommandHandler<DeleteDeviceCommand>
 {
     public async Task<Result> Handle(DeleteDeviceCommand request, CancellationToken cancellationToken)

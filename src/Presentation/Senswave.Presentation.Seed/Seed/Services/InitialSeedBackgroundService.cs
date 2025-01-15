@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.Extensions.Options;
 using Refit;
 using Senswave.Abstractions.Resulting;
-using Senswave.DataSources.Api.Brokers.Brokers.Features.CreatedBroker;
+using Senswave.DataSources.Api.Brokers.Brokers.CreateBroker;
 using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Brokers.Extensions;
 using Senswave.Homes.Api.Homes.Features.CreateHome;

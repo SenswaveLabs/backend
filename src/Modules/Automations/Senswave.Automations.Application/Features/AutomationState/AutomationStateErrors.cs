@@ -1,6 +1,6 @@
 using Senswave.Abstractions.Resulting;
 
-namespace Senswave.Automations.Application.Features.EnableAutomation;
+namespace Senswave.Automations.Application.Features.AutomationState;
 
 public static class AutomationStateErrors
 {
@@ -10,6 +10,6 @@ public static class AutomationStateErrors
     public static Error AutomationNotFound =>
         Error.NotFound("AutomationNotFound", "Automation with provided id not found in the database");
 
-    public static Error AccessDenied => 
+    public static Error AccessDenied =>
         Error.Failure("AccessDenied", "User does not have access to this automation");
 }

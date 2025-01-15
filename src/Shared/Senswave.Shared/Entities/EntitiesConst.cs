@@ -1,4 +1,4 @@
-﻿namespace Senswave.Shared.Consts;
+﻿namespace Senswave.Shared.Entities;
 
 public static class EntitiesConst
 {

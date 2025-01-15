@@ -1,8 +1,6 @@
 using MassTransit;
-using Microsoft.Extensions.Options;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Abstractions.Resulting;
-using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.Integration.DataSource.BrokerConnection.Notifications;
 using Senswave.Integration.DataSource.CreateSubscription;
@@ -13,7 +11,6 @@ namespace Senswave.DataSources.Infrastructure.Brokers.Brokers.Features;
 public class CreateSubscriptionConsumer(
     ISubscribtionCommandRepository commandRepository,
     ISubscribtionQueryRepository queryRepository,
-    IOptions<BrokerOptions> options,
     IMessageBus messageBus) : IConsumer<CreateSubscriptionRequest>
 {
     private static CreateSubscriptionResponse FailedToCreateSubscribtion => new()

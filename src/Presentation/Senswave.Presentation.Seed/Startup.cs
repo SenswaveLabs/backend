@@ -2,8 +2,7 @@
 using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.Extensions.Options;
 using Refit;
-using Senswave.DataSources.Api.Brokers.Clients.Features.StartClient;
-using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.DataSources.Api.Brokers.Clients.StartClient;
 using Senswave.DataSources.Infrastructure;
 using Senswave.Infrastructure.Persistence;
 using Senswave.Presentation.Seed.DataSources.Clients;

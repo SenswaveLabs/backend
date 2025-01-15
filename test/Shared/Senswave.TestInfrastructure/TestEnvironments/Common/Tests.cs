@@ -22,7 +22,7 @@ public class Tests
         };
 
         //Act
-        var response = await client.PostAsJsonAsync("/api/auth/login", loginRequest);
+        var response = await client.PostAsJsonAsync("/api/v1/auth/login", loginRequest);
 
         //Assert
         var responseContent = await response.Content.ReadAsStringAsync();

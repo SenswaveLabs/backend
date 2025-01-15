@@ -3,7 +3,7 @@ using Senswave.Users.Domain.Extensions;
 
 namespace Senswave.Users.Api.Features.GetUser;
 
-internal static class GetUserExtensions
+internal static class GetSettingsExtensions
 {
     public static GetUserResponse ToResponse(this User user) => new()
     {

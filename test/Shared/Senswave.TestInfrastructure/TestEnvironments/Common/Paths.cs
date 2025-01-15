@@ -4,32 +4,32 @@ public class Paths
 {
     #region Automations
 
-    public const string AutomationPath = "api/automations";
+    public const string AutomationPath = "api/v1/automations";
 
     #endregion
 
     #region DataSources
 
-    public const string BrokersPath = "api/datasources/brokers";
-    public static string ClientsPath(Guid brokerId) => $"api/datasources/brokers/{brokerId}/clients";
-    public static string SessionsPath(Guid brokerId) => $"api/datasources/brokers/{brokerId}/sessions";
+    public const string BrokersPath = "api/v1/datasources/brokers";
+    public static string ClientsPath(Guid brokerId) => $"api/v1/datasources/brokers/{brokerId}/clients";
+    public static string SessionsPath(Guid brokerId) => $"api/v1/datasources/brokers/{brokerId}/sessions";
 
     #endregion
 
     #region Devices
 
-    public const string DevicesPath = "api/devices";
-    public const string OperationsPath = "api/devices/operations";
-    public const string DashboardsPath = "api/devices/dashboards";
-    public const string WidgetsPath = "api/devices/widgets";
+    public const string DevicesPath = "api/v1/devices";
+    public const string OperationsPath = "api/v1/devices/operations";
+    public const string DashboardsPath = "api/v1/devices/dashboards";
+    public const string WidgetsPath = "api/v1/devices/widgets";
 
     #endregion
 
     #region Homes
 
-    public const string HomesPath = "api/homes";
-    public static string RoomsPath(Guid homeId) => $"api/homes/{homeId}/rooms";
-    public static string HomeSharingsPath(Guid homeId) => $"api/homes/{homeId}/rooms";
+    public const string HomesPath = "api/v1/homes";
+    public static string RoomsPath(Guid homeId) => $"api/v1/homes/{homeId}/rooms";
+    public static string HomeSharingsPath(Guid homeId) => $"api/v1/homes/{homeId}/rooms";
 
     #endregion
 
@@ -41,7 +41,7 @@ public class Paths
 
     #region Users
 
-    public const string UsersPath = "api/users";
+    public const string UsersPath = "api/v1/users";
 
     #endregion
 }

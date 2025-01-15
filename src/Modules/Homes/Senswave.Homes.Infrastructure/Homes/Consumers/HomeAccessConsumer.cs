@@ -1,9 +1,9 @@
 ﻿using MassTransit;
 using Microsoft.Extensions.Logging;
 using Senswave.Homes.Domain.Homes.Services;
-using Senswave.Homes.Domain.ShareHomes.Enums;
-using Senswave.Homes.Domain.ShareHomes.Extensions;
-using Senswave.Homes.Domain.ShareHomes.Repositories;
+using Senswave.Homes.Domain.Sharings.Enums;
+using Senswave.Homes.Domain.Sharings.Extensions;
+using Senswave.Homes.Domain.Sharings.Repositories;
 using Senswave.Integration.Homes.HomeAccess;
 using Senswave.Integration.Shared;
 

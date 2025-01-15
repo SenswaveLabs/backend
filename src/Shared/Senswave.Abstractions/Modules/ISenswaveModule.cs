@@ -8,5 +8,4 @@ public interface ISenswaveModule
 {
     string Name { get; }
     void Register(IServiceCollection services, IConfiguration configuration);
-    void Use(IApplicationBuilder app);
 }

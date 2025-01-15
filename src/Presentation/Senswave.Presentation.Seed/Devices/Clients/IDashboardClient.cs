@@ -1,5 +1,5 @@
 ﻿using Refit;
-using Senswave.Devices.Api.Dashboards.Features.CreateDashboard;
+using Senswave.Devices.Api.Dashboards.CreateDashboard;
 
 namespace Senswave.Presentation.Seed.Devices.Clients;
 

@@ -4,7 +4,7 @@ using Senswave.Abstractions.Resulting;
 using Senswave.Automations.Domain.Repositories;
 using Senswave.Automations.Domain.Services;
 
-namespace Senswave.Automations.Application.Features.EnableAutomation;
+namespace Senswave.Automations.Application.Features.AutomationState;
 
 public class AutomationStateHandler(
     ICommandAutomationRepository commandAutomationRepository,

@@ -1,12 +1,13 @@
-﻿using FluentValidation;
-using Senswave.Abstractions.Modules;
+﻿using Senswave.Abstractions.Modules;
 using System.Reflection;
 using Senswave.Infrastructure.Module;
 using Senswave.Infrastructure;
 using Senswave.Users.Api;
 using Senswave.LiveUpdates.Api;
 using Senswave.Infrastructure.Middlewares;
-using System;
+using Senswave.Infrastructure.Endpoints;
+using Senswave.Abstractions.Endpoints;
+using Asp.Versioning;
 
 namespace Senswave.Api;
 
@@ -30,9 +31,20 @@ public class Startup
 
     public void ConfigureServices(IServiceCollection services)
     {
-        var assembly = typeof(Program).Assembly;
-        services.AddValidatorsFromAssembly(assembly);
-        services.AddMediatR(config => config.RegisterServicesFromAssembly(assembly));
+        services.AddApiVersioning(options =>
+        {
+            options.DefaultApiVersion = new ApiVersion(1);
+            options.ReportApiVersions = true;
+            options.AssumeDefaultVersionWhenUnspecified = true;
+            options.ApiVersionReader = ApiVersionReader.Combine(
+                new UrlSegmentApiVersionReader(),
+                new HeaderApiVersionReader("X-Api-Version"));
+        }).AddApiExplorer(options =>
+        {
+            options.GroupNameFormat = "'v'V";
+            options.SubstituteApiVersionInUrl = true;
+        });
+
         services.AddInfrastructure(_configuration);
 
         foreach (var module in _modules)
@@ -41,14 +53,15 @@ public class Startup
         }
     }
 
-    public void Configure(IApplicationBuilder app, ILogger<Startup> logger)
+    public void Configure(IApplicationBuilder app, IEnumerable<IEndpoint> minimalApiEndpoints, ILogger<Startup> logger)
     {
+        logger.LogInformation("Modules: {modules}", string.Join(", ", _modules.Select(x => x.Name)));
+
         app.UseMiddleware<TimingMiddleware>();
 
         if (_environment.IsDevelopment())
         {
             app.UseDeveloperExceptionPage();
-
             app.UseSwagger();
             app.UseSwaggerUI();
         }
@@ -60,18 +73,20 @@ public class Startup
         app.UseHttpsRedirection();
         app.UseRouting();
 
-        logger.LogInformation("Modules: {modules}", string.Join(", ", _modules.Select(x => x.Name)));
-
-        var modules = _modules.OrderBy(m => m.Name != "User").ToList();
-
-        foreach (var module in modules)
-        {
-            module.Use(app);
-        }
+        app.UseAuthentication();
+        app.UseAuthorization();
 
         app.UseEndpoints(endpoints =>
         {
-            endpoints.MapControllers();
+            var apiVersionSet = endpoints.NewApiVersionSet()
+                .HasApiVersion(new ApiVersion(1))
+                .ReportApiVersions()
+                .Build();
+
+            var defaultGroutBuilder = endpoints.MapGroup("/api/v{version:apiVersion}")
+                .WithApiVersionSet(apiVersionSet);
+
+            defaultGroutBuilder.MapMinimalApiEndpoints(minimalApiEndpoints);
             endpoints.UseAuthEndpoints();
             endpoints.UseLiveUpdates();
         });

@@ -1,8 +1,5 @@
 ﻿using Senswave.DataSources.EndTests.Models;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using System.Net;
-using System.Text.Json;
-using Xunit;
 
 namespace Senswave.DataSources.EndTests.Base.Brokers;
 
@@ -24,7 +21,7 @@ public class GetBrokers(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     }
 
     [Fact]
-    public async Task GetBroker()
+    public async Task GetBrokerList()
     {
         // Arrange
         var client = CreateClient();

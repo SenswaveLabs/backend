@@ -1,8 +1,8 @@
 using Senswave.Abstractions.Entities;
 using Senswave.Homes.Domain.Homes.ValueObjects;
 using Senswave.Homes.Domain.Rooms.Entities;
-using Senswave.Homes.Domain.ShareHomes.Entities;
-using Senswave.Shared.Consts;
+using Senswave.Homes.Domain.Sharings.Entities;
+using Senswave.Shared.Entities;
 using System.ComponentModel.DataAnnotations;
 
 namespace Senswave.Homes.Domain.Homes.Entities;

@@ -1,6 +1,6 @@
-using Senswave.Automations.Application.Features.EnableAutomation;
+using Senswave.Automations.Application.Features.AutomationState;
 
-namespace Senswave.Automations.Api.Features.EnableAutomation;
+namespace Senswave.Automations.Api.Features.AutomationState;
 
 internal static class AutomationStateExtension
 {

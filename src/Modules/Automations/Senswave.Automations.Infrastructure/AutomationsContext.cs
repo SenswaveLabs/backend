@@ -3,7 +3,6 @@ using Microsoft.Extensions.Options;
 using Senswave.Automations.Domain.Entities;
 using Senswave.Infrastructure.Extensions;
 using Senswave.Infrastructure.Persistence;
-using Senswave.Shared.Consts;
 
 namespace Senswave.Automations.Infrastructure;
 

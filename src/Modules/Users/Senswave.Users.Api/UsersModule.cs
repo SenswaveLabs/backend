@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Abstractions.Modules;
 using Senswave.Users.Domain.ValueObjects;
@@ -7,15 +6,25 @@ using Microsoft.Extensions.Configuration;
 using Senswave.Users.Infrastructure;
 using Senswave.Abstractions.Persistence;
 using Senswave.Users.Application;
+using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Users.Api;
 
 public class UsersModule : ISenswaveModule
 {
-    public string Name => "User";
+    public const string ModuleName = "User";
+
+    public const string UserTag = $"{ModuleName} - Users";
+    public const string AuthorizationTag = $"{ModuleName} - Authorization";
+
+    public string Name => ModuleName;
 
     public void Register(IServiceCollection services, IConfiguration configuration)
     {
+        var assembly = typeof(UsersModule).Assembly;
+
+        services.AddMinimalApiEndpoints(assembly);
+
         services.Configure<IdentityOptions>(options =>
         {
             // Password settings.
@@ -61,13 +70,5 @@ public class UsersModule : ISenswaveModule
 
         services.AddUsersApplication()
             .AddUsersInfrastructure(configuration);
-    }
-
-    public void Use(IApplicationBuilder app)
-    {
-        app.UseAuthentication();
-        app.UseAuthorization();
-
-        // Use UseAuthEndpoints
     }
 }

@@ -1,9 +1,8 @@
-
 using Senswave.Abstractions.Commands;
 
-namespace Senswave.Automations.Application.Features.EnableAutomation;
+namespace Senswave.Automations.Application.Features.AutomationState;
 
-public class AutomationStateCommand: ICommand
+public class AutomationStateCommand : ICommand
 {
     public Guid AutomationId { get; set; } = Guid.Empty;
 

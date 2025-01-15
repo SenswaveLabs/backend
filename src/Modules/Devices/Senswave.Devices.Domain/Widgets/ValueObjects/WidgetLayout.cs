@@ -1,5 +1,5 @@
 ﻿using Senswave.Devices.Domain.Widgets.Entities;
-using Senswave.Shared.Consts;
+using Senswave.Shared.Entities;
 using System.ComponentModel.DataAnnotations;
 
 namespace Senswave.Devices.Domain.Widgets.ValueObjects;

@@ -1,26 +1,32 @@
-﻿using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Abstractions.Modules;
 using Senswave.Devices.Application;
 using Senswave.Devices.Domain;
 using Senswave.Devices.Infrastructure;
+using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Devices.Api;
 
 public class DevicesModule : ISenswaveModule
 {
-    public string Name => "Devices";
+    public const string ModuleName = "Devices";
+
+    public const string DevicesTag = $"{ModuleName} - Devices";
+    public const string DashboardsTag = $"{ModuleName} - Dashboards";
+    public const string WidgetsTag = $"{ModuleName} - Widgets";
+    public const string OperationsTag = $"{ModuleName} - Operations";
+    public const string SharingTag = $"{ModuleName} - Sharing";
+
+    public string Name => ModuleName;
 
     public void Register(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddDevicesInfrastructure()
-            .AddDevicesApplication()
-            .AddDevicesDomain(configuration);
-    }
+        var assembly = typeof(DevicesModule).Assembly;
+        services.AddMinimalApiEndpoints(assembly);
 
-    public void Use(IApplicationBuilder app)
-    {
-        
+        services.AddDevicesInfrastructure();
+        services.AddDevicesApplication();
+        services.AddDevicesDomain(configuration);
     }
 }

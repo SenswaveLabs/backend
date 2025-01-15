@@ -1,8 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Senswave.Homes.Domain.Homes.Entities;
+using Senswave.Homes.Domain.Homes.Features.GetCurrentHome;
+using Senswave.Homes.Domain.Sharings.Enums;
 using Senswave.Homes.Infrastructure;
 
-namespace Senswave.Homes.Domain.Homes.Features.GetCurrentHome;
+namespace Senswave.Homes.Infrastructure.Homes.Features.GetCurrentHome;
 
 internal sealed class GetCurrentHomeRepository(HomesContext context) : IGetCurrentHomeRepository
 {
@@ -25,7 +27,7 @@ internal sealed class GetCurrentHomeRepository(HomesContext context) : IGetCurre
 
     private Task<List<Home>> SharedHomes(Guid userId, CancellationToken cancellationToken)
         => context.HomeSharings
-        .Where(x => x.UserId == userId && x.SharingType >= ShareHomes.Enums.HomeSharingType.Display)
+        .Where(x => x.UserId == userId && x.SharingType >= HomeSharingType.Display)
         .Include(x => x.Home)
         .Include(x => x.Home.Location)
         .Select(x => x.Home)

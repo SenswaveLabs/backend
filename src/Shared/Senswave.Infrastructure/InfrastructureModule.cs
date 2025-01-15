@@ -71,8 +71,6 @@ public static class InfrastructureModule
 
         services.AddMessaging(configuration);
 
-        services.AddControllers();
-
         services.AddHttpContextAccessor();
         services.AddScoped<IRequestContext, UserRequestContext>();
     }

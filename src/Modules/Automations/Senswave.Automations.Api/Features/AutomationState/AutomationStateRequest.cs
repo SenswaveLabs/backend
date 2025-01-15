@@ -1,4 +1,4 @@
-namespace Senswave.Automations.Api.Features.EnableAutomation;
+namespace Senswave.Automations.Api.Features.AutomationState;
 
 public class AutomationStateRequest
 {

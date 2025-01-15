@@ -1,5 +1,4 @@
 ﻿using MassTransit.Configuration;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Abstractions.Modules;
@@ -23,10 +22,5 @@ public class LiveUpdatesModule : ISenswaveModule
 
         services.AddScoped<IDevicesUpdateService, DevicesUpdateService>();
         services.AddScoped<IDataSourcesUpdateService, DataSourcesUpdateService>();  
-    }
-
-    public void Use(IApplicationBuilder app)
-    {
-        // Use UseLiveUpdates
     }
 }

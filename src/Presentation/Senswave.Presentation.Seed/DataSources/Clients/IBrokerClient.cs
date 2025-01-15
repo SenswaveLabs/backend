@@ -1,6 +1,6 @@
 ﻿using Refit;
-using Senswave.DataSources.Api.Brokers.Brokers.Features.CreatedBroker;
-using Senswave.DataSources.Api.Brokers.Brokers.Features.GetBrokers;
+using Senswave.DataSources.Api.Brokers.Brokers.CreateBroker;
+using Senswave.DataSources.Api.Brokers.Brokers.GetBrokers;
 
 namespace Senswave.Presentation.Seed.DataSources.Clients;
 

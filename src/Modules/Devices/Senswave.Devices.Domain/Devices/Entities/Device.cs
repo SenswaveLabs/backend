@@ -1,7 +1,7 @@
 ﻿using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.ShareDevices.Entites;
-using Senswave.Shared.Consts;
+using Senswave.Shared.Entities;
 using System.ComponentModel.DataAnnotations;
 
 namespace Senswave.Devices.Domain.Devices.Entities;

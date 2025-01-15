@@ -1,6 +1,4 @@
-﻿using Senswave.TestInfrastructure.Extensions;
-using Senswave.TestInfrastructure.TestEnvironments.Base;
-using System.Net;
+﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
 
 namespace Senswave.Users.EndTests.UserTests.PatchUser;
 
@@ -13,9 +11,14 @@ public class PatchUserTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     {
         // Arrange
         var client = CreateClient();
+        var request = new
+        {
+            Language = "pl",
+            Theme = "dark"
+        }.Serialize();
 
         // Act
-        var response = await client.PatchAsync($"{Paths.UsersPath}/settings", new StringContent(""));
+        var response = await client.PatchAsync($"{Paths.UsersPath}/settings", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);

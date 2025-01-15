@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.Repositories;
-using Senswave.Homes.Domain.ShareHomes.Enums;
+using Senswave.Homes.Domain.Sharings.Enums;
 
 namespace Senswave.Homes.Infrastructure.Homes.Repositories;
 

@@ -8,18 +8,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Dashboards\Extensions\**" />
-    <Compile Remove="Operations\Controllers\**" />
-    <Compile Remove="Operations\Extensions\**" />
-    <EmbeddedResource Remove="Dashboards\Extensions\**" />
-    <EmbeddedResource Remove="Operations\Controllers\**" />
-    <EmbeddedResource Remove="Operations\Extensions\**" />
-    <None Remove="Dashboards\Extensions\**" />
-    <None Remove="Operations\Controllers\**" />
-    <None Remove="Operations\Extensions\**" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\..\..\Shared\Senswave.Abstractions\Senswave.Abstractions.csproj" />
     <ProjectReference Include="..\Senswave.Devices.Application\Senswave.Devices.Application.csproj" />
     <ProjectReference Include="..\Senswave.Devices.Infrastructure\Senswave.Devices.Infrastructure.csproj" />

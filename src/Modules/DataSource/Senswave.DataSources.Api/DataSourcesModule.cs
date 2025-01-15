@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Abstractions.Modules;
 using Senswave.DataSources.Infrastructure;
@@ -8,18 +7,28 @@ using Senswave.DataSources.Application;
 using Senswave.DataSources.BrokerConnection;
 using Microsoft.Extensions.Options;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
+using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.DataSources.Api;
 
 internal class DataSourcesModule : ISenswaveModule
 {
-    public string Name => "Data Sources";
+    public const string ModuleName = "Data Sources";
+    public const string BrokersTag = $"{ModuleName} - Brokers";
+    public const string BrokerClientTag = $"{ModuleName} - Broker Clients";
+    public const string BrokerSessionsTag = $"{ModuleName} - Broker Sessions";
+
+    public string Name => ModuleName;
 
     public void Register(IServiceCollection services, IConfiguration configuration)
     {
         services.AddDataSourcesDomain(configuration)
             .AddDataSourcesInfrastructure()
             .AddDataSourcesApplication(configuration);
+
+        var assembly = typeof(DataSourcesModule).Assembly;
+
+        services.AddMinimalApiEndpoints(assembly);
 
         using var serviceProvider = services.BuildServiceProvider();
 
@@ -31,10 +40,5 @@ internal class DataSourcesModule : ISenswaveModule
         }
 
         services.AddBrokerClientServices(configuration);
-    }
-
-    public void Use(IApplicationBuilder app)
-    {
-       
     }
 }

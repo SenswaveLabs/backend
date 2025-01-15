@@ -1,7 +1,7 @@
 ﻿using Senswave.Abstractions.Entities;
 using Senswave.DataSources.Domain.Brokers.Brokers.ValueObjects;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
-using Senswave.Shared.Consts;
+using Senswave.Shared.Entities;
 using System.ComponentModel.DataAnnotations;
 
 namespace Senswave.DataSources.Domain.Brokers.Brokers.Entities;

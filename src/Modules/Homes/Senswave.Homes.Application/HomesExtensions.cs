@@ -2,10 +2,10 @@ using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Homes.Application.Homes.Services;
 using Senswave.Homes.Application.Rooms.Services;
-using Senswave.Homes.Application.ShareHomes.Services;
+using Senswave.Homes.Application.Sharings.Services;
 using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Homes.Domain.Rooms.Services;
-using Senswave.Homes.Domain.ShareHomes.Services;
+using Senswave.Homes.Domain.Sharings.Services;
 
 namespace Senswave.Homes.Application;
 

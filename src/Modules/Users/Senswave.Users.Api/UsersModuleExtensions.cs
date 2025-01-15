@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Routing;
-using Senswave.Users.Domain.Entity;
+﻿using Senswave.Users.Domain.Entity;
 
 namespace Senswave.Users.Api;
 
@@ -8,8 +6,8 @@ public static class UsersModuleExtensions
 {
     public static IEndpointRouteBuilder UseAuthEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        endpoints
-            .MapGroup("api/auth")
+        endpoints.MapGroup("api/v1/auth")
+            .WithTags(UsersModule.AuthorizationTag)
             .MapIdentityApi<User>();
 
         return endpoints;
