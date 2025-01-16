@@ -40,7 +40,6 @@ public class CreateHomeHandler(
         {
             OwnerId = request.UserId,
             Name = request.Name,
-            Description = request.Description,
             Icon = request.Icon,
 
             Location = location,

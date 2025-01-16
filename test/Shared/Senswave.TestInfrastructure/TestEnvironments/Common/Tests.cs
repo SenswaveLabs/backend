@@ -104,7 +104,6 @@ public class Tests
         var request = new PostHomeRequest
         {
             Name = Guid.NewGuid().ToString()[..27],
-            Description = "To jest testowy domek",
             Icon = "ikonka",
             Latitude = latitude,
             Longitude = longitude
@@ -130,7 +129,6 @@ public class Tests
         var request = new PostHomeRequest
         {
             Name = Guid.NewGuid().ToString()[..27],
-            Description = "To jest testowy domek",
             Icon = "ikonka",
             Latitude = latitude,
             Longitude = longitude
@@ -146,7 +144,6 @@ public class Tests
         var request = new PostHomeRequest
         {
             Name = Guid.NewGuid().ToString()[..27],
-            Description = "To jest testowy domek",
             Icon = "ikonka",
             Latitude = latitude,
             Longitude = longitude
@@ -503,7 +500,6 @@ public class Tests
         {
             HomeId = homeId,
             Name = Guid.NewGuid().ToString()[1..30],
-            Description = "This is test automation",
             Icon = "gear",
             ConditionConnector = "And",
             Conditions = conditions,
@@ -533,7 +529,6 @@ public class Tests
         {
             HomeId = homeId,
             Name = Guid.NewGuid().ToString()[1..29],
-            Description = "This is test automation",
             Icon = "gear",
             ConditionConnector = "And",
             Conditions = conditions,

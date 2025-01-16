@@ -11,8 +11,6 @@ public class UpdateHomeCommand : ICommand<Home>
 
     public string Name { get; set; } = string.Empty;
 
-    public string Description { get; set; } = string.Empty;
-
     public string Icon { get; set; } = string.Empty;
 
     public bool RemoveLocalization { get; set; }

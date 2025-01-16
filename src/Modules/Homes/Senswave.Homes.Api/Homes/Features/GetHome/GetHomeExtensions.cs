@@ -14,7 +14,6 @@ public static class GetHomeExtensionsHomeExtensions
             Id = result.Data.Id,
             Name = result.Data.Name,
             DataSourceId = result.Data.DataSourceId,
-            Description = result.Data.Description,
             Icon = result.Data.Icon
         };
 

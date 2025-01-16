@@ -10,8 +10,6 @@ public class GetHomeResponse
     
     public string Name { get; init; }
     
-    public string Description { get; init; }
-    
     public string Icon { get; init; }
 
     public LocationDto Location { get; set; }

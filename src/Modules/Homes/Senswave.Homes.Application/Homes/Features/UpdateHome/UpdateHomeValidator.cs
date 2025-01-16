@@ -16,9 +16,6 @@ public class UpdateHomeValidator : AbstractValidator<UpdateHomeCommand>
             .Length(3, 64)
             .When(h => !string.IsNullOrEmpty(h.Name));
 
-        RuleFor(h => h.Description)
-            .Length(0, 512);
-
         RuleFor(h => h.Icon)
             .MaximumLength(128)
             .When(h => !string.IsNullOrWhiteSpace(h.Icon));

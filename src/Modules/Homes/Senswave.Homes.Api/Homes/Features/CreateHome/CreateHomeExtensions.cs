@@ -17,7 +17,6 @@ public static class CreateHomeExtensions
         {
             UserId = userId,
             Name = request.Name,
-            Description = request.Description,
             Icon = request.Icon,
         };
 

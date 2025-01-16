@@ -32,9 +32,6 @@ public class UpdateHomeHandler(
             home.Name = request.Name;
         }
 
-        if (!string.IsNullOrEmpty(request.Description))
-            home.Description = request.Description;
-
         if (!string.IsNullOrEmpty(request.Icon))
             home.Icon = request.Icon;
 

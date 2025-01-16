@@ -18,7 +18,7 @@ namespace Senswave.Homes.Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("Homes")
-                .HasAnnotation("ProductVersion", "8.0.4")
+                .HasAnnotation("ProductVersion", "9.0.0")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -34,11 +34,6 @@ namespace Senswave.Homes.Infrastructure.Migrations
 
                     b.Property<Guid?>("DataSourceId")
                         .HasColumnType("uuid");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(512)
-                        .HasColumnType("character varying(512)");
 
                     b.Property<string>("Icon")
                         .IsRequired()
@@ -92,7 +87,7 @@ namespace Senswave.Homes.Infrastructure.Migrations
                     b.ToTable("Rooms", "Homes");
                 });
 
-            modelBuilder.Entity("Senswave.Homes.Domain.ShareHomes.Entities.HomeSharing", b =>
+            modelBuilder.Entity("Senswave.Homes.Domain.Sharings.Entities.HomeSharing", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -124,7 +119,7 @@ namespace Senswave.Homes.Infrastructure.Migrations
                     b.ToTable("HomeSharing", "Homes");
                 });
 
-            modelBuilder.Entity("Senswave.Homes.Domain.ShareHomes.Entities.HomeSharingInvitation", b =>
+            modelBuilder.Entity("Senswave.Homes.Domain.Sharings.Entities.HomeSharingInvitation", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -160,7 +155,7 @@ namespace Senswave.Homes.Infrastructure.Migrations
 
             modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.Home", b =>
                 {
-                    b.OwnsOne("Senswave.Homes.Domain.Homes.Entities.Home.Location#Senswave.Homes.Domain.Homes.ValueObjects.Location", "Location", b1 =>
+                    b.OwnsOne("Senswave.Homes.Domain.Homes.ValueObjects.Location", "Location", b1 =>
                         {
                             b1.Property<Guid>("HomeId")
                                 .HasColumnType("uuid");
@@ -195,7 +190,7 @@ namespace Senswave.Homes.Infrastructure.Migrations
                     b.Navigation("Home");
                 });
 
-            modelBuilder.Entity("Senswave.Homes.Domain.ShareHomes.Entities.HomeSharing", b =>
+            modelBuilder.Entity("Senswave.Homes.Domain.Sharings.Entities.HomeSharing", b =>
                 {
                     b.HasOne("Senswave.Homes.Domain.Homes.Entities.Home", "Home")
                         .WithMany("HomeSharing")

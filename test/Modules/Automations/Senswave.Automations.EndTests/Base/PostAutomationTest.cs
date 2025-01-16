@@ -156,7 +156,6 @@ public class PostAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     {
         HomeId = homeId,
         Name = Guid.NewGuid().ToString()[1..30],
-        Description = "This is test automation",
         Icon = "gear",
         ConditionConnector = "And",
         Conditions = [CreateCondition(conditionOperationId)],

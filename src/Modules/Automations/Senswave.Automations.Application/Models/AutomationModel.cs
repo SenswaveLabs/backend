@@ -9,7 +9,6 @@ public class AutomationModel
     public Guid HomeId { get; set; } = Guid.Empty;
 
     public string Name { get; set; } = string.Empty;
-    public string Description { get; set; } = string.Empty;
     public string Icon { get; set; } = string.Empty;
 
     public string ConditionConnector { get; set; } = string.Empty;

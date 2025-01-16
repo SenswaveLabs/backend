@@ -18,9 +18,6 @@ public class Home : AuditableEntity
     [MaxLength(EntitiesConst.Names.MaxLength)]
     public string Name { get; set; }
 
-    [MaxLength(EntitiesConst.Descriptions.MaxLength)]
-    public string Description { get; set; }
-
     [MaxLength(EntitiesConst.Icons.NameLength)]
     public string Icon { get; set; }
     

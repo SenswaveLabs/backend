@@ -10,9 +10,6 @@ public class CreateHomeValidator : AbstractValidator<CreateHomeCommand>
             .NotEmpty()
             .Length(1, 64);
 
-        RuleFor(x => x.Description)
-            .Length(0, 512);
-
         RuleFor(x => x.UserId)
             .NotEmpty();
 

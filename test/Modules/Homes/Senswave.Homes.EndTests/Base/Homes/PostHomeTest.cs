@@ -34,7 +34,6 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         var request = new PostHomeRequest
         {
             Name = Guid.NewGuid().ToString(),
-            Description = "To jest testowy domek",
             Icon = "ikonka",
             Latitude = 220,
             Longitude = 190
@@ -57,7 +56,6 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         var request = new PostHomeRequest
         {
             Name = "",
-            Description = "To jest testowy domek",
             Icon = "ikonka",
         }.Serialize();
 
@@ -77,7 +75,6 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         var request = new PostHomeRequest
         {
             Name = Guid.NewGuid().ToString(),
-            Description = "To jest testowy domek",
             Icon = "ikonka",
             Latitude = 76,
         }.Serialize();
@@ -98,7 +95,6 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         var request = new PostHomeRequest
         {
             Name = Guid.NewGuid().ToString(),
-            Description = "To jest testowy domek",
             Icon = "ikonka",
         }.Serialize();
 
@@ -118,7 +114,6 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         var request = new PostHomeRequest
         {
             Name = Guid.NewGuid().ToString(),
-            Description = "To jest testowy domek",
             Icon = "ikonka",
             Latitude = 76,
             Longitude = 51
@@ -140,7 +135,6 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         var request = new PostHomeRequest
         {
             Name = Guid.NewGuid().ToString(),
-            Description = "To jest testowy domek",
             Icon = "ikonka",
             Latitude = 76,
             Longitude = 51

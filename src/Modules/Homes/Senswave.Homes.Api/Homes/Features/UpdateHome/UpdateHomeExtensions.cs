@@ -12,7 +12,6 @@ public static class UpdateHomeExtensions
             UserId = userId,
 
             Name = patchHomeDto.Name,
-            Description = patchHomeDto.Description,
             Icon = patchHomeDto.Icon,
         };
 

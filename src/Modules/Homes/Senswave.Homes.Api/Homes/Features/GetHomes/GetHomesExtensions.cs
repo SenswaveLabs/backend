@@ -18,7 +18,6 @@ internal static class GetHomesExtensions
             Id = home.Id,
             DataSourceId = home.DataSourceId,
             Name = home.Name,
-            Description = home.Description,
             Icon = home.Icon,
             IsOwner = home.OwnerId == userId
         };

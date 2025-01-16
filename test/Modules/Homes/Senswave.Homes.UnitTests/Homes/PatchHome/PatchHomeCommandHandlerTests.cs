@@ -148,12 +148,12 @@ public class PatchHomeCommandHandlerTests
     }
 
     [Fact]
-    public async Task UpdatesDescriptionAndIcon()
+    public async Task UpdatesIcon()
     {
         // Arrange
         var userId = Guid.NewGuid();
         var homeId = Guid.NewGuid();
-        var command = new UpdateHomeCommand { UserId = userId, HomeId = homeId, Description = "New description", Icon = "newIcon" };
+        var command = new UpdateHomeCommand { UserId = userId, HomeId = homeId, Icon = "newIcon" };
         var home = new Home { Id = homeId };
         _commandRepository.Setup(r => r.GetHome(command.HomeId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(home);
@@ -166,7 +166,6 @@ public class PatchHomeCommandHandlerTests
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.Equal(command.Description, home.Description);
         Assert.Equal(command.Icon, home.Icon);
     }
 
