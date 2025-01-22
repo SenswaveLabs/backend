@@ -14,7 +14,6 @@ public class UpdateDeviceHandler(
     IRequestClient<RoomAccessRequest> roomAccessClient,
     IDeviceQueryRepository queryRepository,
     IDeviceCommandRepository commandRepository,
-    IDeviceTileValidator deviceTileValidator,
     ILogger<UpdateDeviceHandler> logger) : ICommandHandler<UpdateDeviceCommand>
 {
     public async Task<Result> Handle(UpdateDeviceCommand request, CancellationToken cancellationToken)
@@ -42,32 +41,25 @@ public class UpdateDeviceHandler(
 
         if (request.Type != device.Tile.Type && request.Type != DeviceTileType.Empty)
         {
-            var validationResult = await deviceTileValidator.Validate(request.Type, request.Configuration);
-
-            if (validationResult.IsFailure)
-                return Result.Failure(validationResult.Errors);
-
-            if (request.Type == DeviceTileType.None)
+            if (request.Type == DeviceTileType.Default)
             {
                 device.Tile.Operation = null;
                 device.Tile.OperationId = null;
-                device.Tile.Type = DeviceTileType.None;
-                device.Tile.Configuration = validationResult.Data;
+                device.Tile.Type = DeviceTileType.Default;
             }
             else if (request.Type == DeviceTileType.Switch)
             {
                 var operation = device.Operations.FirstOrDefault(x => x.Id == request.OperationId);
 
                 if (operation == null)
-                    return Result.Failure([UpdateDeviceErrors.OperationNotFound]);
+                    return Result.Failure(UpdateDeviceErrors.OperationNotFound);
 
-                if (operation.OperationType != OperationType.BooleanValue)
-                    return Result.Failure([UpdateDeviceErrors.InvalidOperationType]);
+                if (operation.Type != OperationType.BooleanValue)
+                    return Result.Failure(UpdateDeviceErrors.InvalidOperationType);
 
                 device.Tile.Operation = operation;
                 device.Tile.OperationId = request.OperationId;
                 device.Tile.Type = request.Type;
-                device.Tile.Configuration = validationResult.Data;
             }
         }
 

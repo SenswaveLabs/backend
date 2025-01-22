@@ -12,8 +12,13 @@ internal static class DsiplayDeviceExtensions
         RoomId = model.RoomId,
         Icon = model.Icon,
         Name = model.Name,
-        Display = model.Display,
-        Type = model.Type.FromDeviceTileType(),
+
+        Tile = new DeviceTileDto()
+        {
+            Type = model.Tile.Type.FromDeviceTileType(),
+            Value = model.Tile.Value,
+        },
+
         CreatedAtUtc = model.CreatedAtUtc,
         UpdatedAtUtc = model.UpdatedAtUtc,
     };

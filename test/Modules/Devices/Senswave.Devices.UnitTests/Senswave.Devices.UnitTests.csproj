@@ -35,8 +35,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Widgets\Types\ValueDisplay\" />
-    <Folder Include="Widgets\Types\TextSender\" />
+    <Folder Include="Operations\Types\IntegerOperation\" />
+    <Folder Include="Operations\Types\TextOperation\" />
+    <Folder Include="Operations\Types\NumberOperation\" />
   </ItemGroup>
 
 </Project>

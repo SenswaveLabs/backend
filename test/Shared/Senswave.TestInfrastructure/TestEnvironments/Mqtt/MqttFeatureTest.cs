@@ -21,6 +21,10 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
     #region Sharings
 
+    public static List<object[]> CanActPriviliges => DevicePrivilegeList
+            .Where(privilege => !privilege.Contains(_displayPrivilege))
+            .ToList();
+
     public static IEnumerable<object[]> HomePriviliges => BaseFeatureTest.HomePriviliges;
     public static List<object[]> DevicePrivilegeList => BaseFeatureTest.DevicePrivileges;
 

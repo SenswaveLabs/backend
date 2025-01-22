@@ -1,78 +1,32 @@
-﻿using System.Globalization;
-using System.Text.Json.Serialization;
-using Newtonsoft.Json.Linq;
-using Senswave.Abstractions.Resulting;
+﻿using Senswave.Abstractions.Resulting;
+using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Models;
+using Senswave.Devices.Domain.Operations.ValueObjects;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Operations.Types.Integer;
 
-public class IntegerOperation : BaseOperation
+public class IntegerOperation(
+    Operation operation,
+    IntegerOperationConfiguration configuration) : BaseOperation(configuration)
 {
-    private static readonly Error FailedToParse = Error.Failure("FailedToParseNumber");
-
-    public const string MinimalValueName = "minValue";
-    public const string MaximalValueName = "maxValue";
-    public const string RangedFieldName = "numericTypeCheck";
-
-    [JsonPropertyName(RangedFieldName)]
-    public bool IsRanged { get; set; }
-
-    [JsonPropertyName(MinimalValueName)]
-    public int? Minimal { get; set; }
-
-    [JsonPropertyName(MaximalValueName)]
-    public int? Maximal { get; set; }
-
-    public override Result<OperationAssembledModel> AssembleMessage(string data)
+    public override Result<OperationAssembledModel> Assemble(JsonNode value)
     {
-        var success = int.TryParse(data, out var parsedData);
-
-        if (!success)
-            return Result<OperationAssembledModel>.Failure([FailedToParse]);
-
-        var value = PreprocessValue(parsedData);
-
-        if (!IsJson)
-            return Result<OperationAssembledModel>.Success(new OperationAssembledModel { Payload = value, Value = value.ToString(CultureInfo.InvariantCulture) });
-
-        var payload = PrepareJsonPayload(value);
-
-        return Result<OperationAssembledModel>.Success(new OperationAssembledModel { Payload = payload, Value = value.ToString(CultureInfo.InvariantCulture) });
+        throw new NotImplementedException();
     }
 
-    private int PreprocessValue(int value)
+    public override Result<OperationValue> Process(string payload)
     {
-        if (!IsRanged)
-            return value;
-
-        if (Maximal!.Value < value)
-            return Maximal.Value;
-
-        if (Minimal!.Value > value)
-            return Minimal.Value;
-
-        return value;
+        throw new NotImplementedException();
     }
 
-    public override Result<string> ProcessMessage(string payload)
+    public override JsonObject ToConfiguration()
     {
-        if (!IsJson)
-        {
-            if (!int.TryParse(payload, out var value)) 
-                return Result<string>.Failure([FailedToParse]);
+        throw new NotImplementedException();
+    }
 
-            value = PreprocessValue(value);
-
-            return Result<string>.Success(value.ToString());
-        }
-
-        var data = ReadJsonField(payload);
-
-        if (data.Type != JTokenType.Integer)
-            return Result<string>.Failure([InvalidDataType]);
-
-        int preprocessedValue = PreprocessValue(data.Value<int>());
-
-        return Result<string>.Success(preprocessedValue.ToString());
+    public override Task<Result> Validate()
+    {
+        throw new NotImplementedException();
     }
 }

@@ -16,7 +16,7 @@ public class OperationValueClenaupRepository(DevicesContext context,
         {
             return context.Operations
                 .Where(x => x.Id == operationId)
-                .SelectMany(x => x.OperationValues)
+                .SelectMany(x => x.Values)
                 .OrderByDescending(x => x.ProcessedAtUtc)
                 .Skip(skip)
                 .AsNoTracking()

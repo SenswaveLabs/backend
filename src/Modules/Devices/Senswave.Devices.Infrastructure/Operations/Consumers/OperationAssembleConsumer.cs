@@ -8,14 +8,14 @@ using Senswave.Integration.Shared;
 namespace Senswave.Devices.Infrastructure.Operations.Consumers;
 
 public class OperationAssembleConsumer(
-    IOperationService operationService,
-    IWidgetService widgetService,
-    IDeviceService deviceService)
+    IOperationProcessingService operationService,
+    IWidgetActionService widgetService,
+    IDeviceActionService deviceService)
     : IConsumer<OperationAssembleRequest>
 {
     public async Task Consume(ConsumeContext<OperationAssembleRequest> context)
     {
-        var operationSuccessfullySend = await operationService.AssembleMessageAndSendToDeviceWithProcessedEvent(
+        var operationSuccessfullySend = await operationService.AssembleMessageAndSendToDeviceWithEvent(
             context.Message.OperationId,
             context.Message.Value, 
             context.CancellationToken);
@@ -30,8 +30,8 @@ public class OperationAssembleConsumer(
             return;
         }
 
-        await deviceService.OperationAction([context.Message.OperationId], context.CancellationToken);
-        await widgetService.OperationAction([context.Message.OperationId], context.CancellationToken);
+        await deviceService.DeviceTileActionEvent([context.Message.OperationId], context.CancellationToken);
+        await widgetService.WidgetActionEvent([context.Message.OperationId], context.CancellationToken);
 
         await context.RespondAsync(new OperationAssembleResponse
         {

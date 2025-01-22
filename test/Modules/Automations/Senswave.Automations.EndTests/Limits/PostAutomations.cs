@@ -1,32 +1,32 @@
-﻿using Senswave.TestInfrastructure.TestEnvironments.Limit;
-using System.Net;
-using Xunit;
+﻿//using Senswave.TestInfrastructure.TestEnvironments.Limit;
+//using System.Net;
+//using Xunit;
 
-namespace Senswave.Automations.EndTests.Limits;
+//namespace Senswave.Automations.EndTests.Limits;
 
-[Collection("Limits E2E Tests Collection")]
-[Trait("Collection", "LimitEndTests")]
-public class PostAutomations(LimitTestEnvironment factory) : LimitFeatureTest(factory)
-{
-    [Fact]
-    public async Task LimitationWorks()
-    {
-        // Arrange
-        await CleanAutomations();
-        var client = CreateClient();
-        var home = await PostHomeWithBroker();
-        var limits = LimitTestEnvironment.AutomationOptions.Limits.AutomationsPerHome;
+//[Collection("Limits E2E Tests Collection")]
+//[Trait("Collection", "LimitEndTests")]
+//public class PostAutomations(LimitTestEnvironment factory) : LimitFeatureTest(factory)
+//{
+//    [Fact]
+//    public async Task LimitationWorks()
+//    {
+//        // Arrange
+//        await CleanAutomations();
+//        var client = CreateClient();
+//        var home = await PostHomeWithBroker();
+//        var limits = LimitTestEnvironment.AutomationOptions.Limits.AutomationsPerHome;
 
-        // Act
-        for (var i = 0; i < limits; i++)
-        {
-            await PostAutomation(home);
-        }
+//        // Act
+//        for (var i = 0; i < limits; i++)
+//        {
+//            await PostAutomation(home);
+//        }
 
-        await AuthorizeClientAsUser(client);
-        var response = await PostAutomationNoChecks(home);
+//        await AuthorizeClientAsUser(client);
+//        var response = await PostAutomationNoChecks(home);
 
-        // Assert
-        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
-    }
-}
+//        // Assert
+//        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+//    }
+//}

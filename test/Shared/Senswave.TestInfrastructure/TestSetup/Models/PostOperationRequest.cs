@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+
 namespace Senswave.TestInfrastructure.TestSetup.Models;
 
 public class PostOperationRequest
@@ -8,11 +10,11 @@ public class PostOperationRequest
     [JsonPropertyName("name")]
     public string Name { get; set; } = string.Empty;
 
-    [JsonPropertyName("operationType")]
-    public string OperationType { get; set; } = string.Empty;
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = string.Empty;
 
-    [JsonPropertyName("operationConfiguration")]
-    public string OperationConfiguration { get; set; } = string.Empty;
+    [JsonPropertyName("configuration")]
+    public JsonObject Configuration { get; set; } = [];
 
     [JsonPropertyName("topic")]
     public string Topic { get; set; } = string.Empty;

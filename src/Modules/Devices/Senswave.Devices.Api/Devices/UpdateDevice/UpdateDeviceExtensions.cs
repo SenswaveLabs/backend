@@ -16,7 +16,6 @@ internal static class UpdateDeviceExtensions
         Name = dto.Name,
 
         OperationId = dto.OperationId,
-        Type = dto.Type.ToDeviceTileType(),
-        Configuration = dto.Configuration,
+        Type = dto.Type.ToDeviceTileType()
     };
 }

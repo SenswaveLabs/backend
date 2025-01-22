@@ -1,5 +1,6 @@
 using Senswave.Devices.EndTests.Models;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.EndTests.Base.Operations;
 
@@ -12,42 +13,33 @@ public class DisplayOperationsTest(BaseTestEnvironment factory) : BaseFeatureTes
     {
         // Arrange
         var client = CreateClient();
-        var broker = await PostBroker();
-        var homeId = await PostHome();
-        await PutBrokerForHome(broker, homeId);
-        var deviceId = await PostDevice(homeId);
-        var path = $"{Paths.OperationsPath}/display?deviceId={deviceId}";
+        var (home, device, operation) = await TestInitialize();
 
         // Act
-        var response = await client.GetAsync(path);
+        var response = await client.GetAsync($"{Paths.OperationsPath}/display?deviceId={device}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
-    public async Task UserCanGetDeviceOperations()
+    public async Task OwnerCanDisplayOperations()
     {
         // Arrange
         var client = CreateClient();
+        var (home, device, operation) = await TestInitialize();
+        await PostBooleanOperation(device);
 
         // Act
-        var broker = await PostBroker();
-        var homeId = await PostHome();
-        await PutBrokerForHome(broker, homeId);
-        var deviceId = await PostDevice(homeId);
-        await PostBooleanOperation(deviceId);
         await AuthorizeClientAsUser(client);
-        var path = $"{Paths.OperationsPath}/display?deviceId={deviceId}";
-        var response = await client.GetAsync(path);
+        var response = await client.GetAsync($"{Paths.OperationsPath}/display?deviceId={device}");
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var data = JsonNode.Parse(responseContent);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-
-        var responseContent = await response.Content.ReadAsStringAsync();
-        var data = JsonSerializer.Deserialize<OperationListResponse>(responseContent) ?? new();
         Assert.NotNull(responseContent);
-        Assert.True(data.Operations.Count() == 1);
+        Assert.Equal(2, data!["items"]!.AsArray().Count());
     }
 
     [Fact]
@@ -55,14 +47,11 @@ public class DisplayOperationsTest(BaseTestEnvironment factory) : BaseFeatureTes
     {
         // Arrange
         var client = CreateClient();
+        var (home, device, operation) = await TestInitialize();
 
         // Act
-        var broker = await PostBroker();
-        var homeId = await PostHome();
-        await PutBrokerForHome(broker, homeId);
-        var deviceId = await PostDevice(homeId);
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{Paths.OperationsPath}/display?deviceId={deviceId}&page=2&size=3000");
+        var response = await client.GetAsync($"{Paths.OperationsPath}/display?deviceId={device}&page=2&size=7");
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -70,30 +59,33 @@ public class DisplayOperationsTest(BaseTestEnvironment factory) : BaseFeatureTes
 
     [Theory]
     [MemberData(nameof(GetDevicePrivileges))]
-    public async Task UserWithProperPrivilegeCanGetOperations(string privilege)
+    public async Task FriendCanDisplay(string privilege)
     {
         // Arrange
         var friend = CreateClient();
-        await AuthorizeClientAsAdmin(friend);
-
-        var broker = await PostBroker();
-        var homeId = await PostHome();
-        await PutBrokerForHome(broker, homeId);
-        var deviceId = await PostDevice(homeId);
-        await PostBooleanOperation(deviceId);
-        await PrepareHomeSharingForAdmin(homeId);
-        await PrepareDeviceSharing(privilege, deviceId);
+        var (home, device, operation) = await TestInitialize();
+        await PrepareHomeSharingForAdmin(home);
+        await PrepareDeviceSharing(privilege, device);
 
         // Act
-        var path = $"{Paths.OperationsPath}/display?deviceId={deviceId}";
-        var response = await friend.GetAsync(path);
+        await AuthorizeClientAsAdmin(friend);
+        var response = await friend.GetAsync($"{Paths.OperationsPath}/display?deviceId={device}");
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var data = JsonNode.Parse(responseContent);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(responseContent); 
+        Assert.Single(data!["items"]!.AsArray());
+    }
 
-        var responseContent = await response.Content.ReadAsStringAsync();
-        var data = JsonSerializer.Deserialize<OperationListResponse>(responseContent) ?? new();
-        Assert.NotNull(responseContent);
-        Assert.True(data.Operations.Count() == 1);
+    private async Task<(Guid, Guid, Guid)> TestInitialize()
+    {
+        var brokerId = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(brokerId, homeId);
+        var deviceId = await PostDevice(homeId);
+        var operationId = await PostBooleanOperation(deviceId);
+        return (homeId, deviceId, operationId);
     }
 }

@@ -5,6 +5,7 @@ using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.ShareDevices.Entites;
 using Senswave.Devices.Domain.Widgets.Entities;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Infrastructure;
 
@@ -23,6 +24,7 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
     {
         modelBuilder.HasDefaultSchema("Devices");
 
+        // Devices Entity
         modelBuilder.Entity<Device>(entity =>
         {
             entity.ToTable("Devices");
@@ -53,6 +55,7 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
+        // DeviceTiles Entity
         modelBuilder.Entity<DeviceTile>(entity =>
         {
             entity.ToTable("DeviceTiles");
@@ -64,6 +67,7 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
+        // Dashboards Entity
         modelBuilder.Entity<Dashboard>(entity =>
         {
             entity.ToTable("Dashboards");
@@ -80,6 +84,7 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
                 .ToTable("DashboardBarLayout");
         });
 
+        // Widgets Entity
         modelBuilder.Entity<Widget>(entity =>
         {
             entity.ToTable("Widgets");
@@ -91,11 +96,16 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
                 .ToTable("WidgetPosition");
         });
 
+        // Operations Entity with JsonObject Conversion
         modelBuilder.Entity<Operation>(entity =>
         {
             entity.ToTable("Operations");
 
-            entity.Property(o => o.OperationConfiguration)
+            entity.Property(o => o.Configuration)
+                .HasConversion(
+                    v => v.ToJsonString(null),
+                    v => JsonObject.Parse(v, null, default)!.AsObject()
+                )
                 .HasColumnType("jsonb");
 
             entity.HasOne(o => o.DataReference)
@@ -103,10 +113,20 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
                 .HasForeignKey(o => o.DataReferenceId)
                 .OnDelete(DeleteBehavior.NoAction);
 
-            entity.OwnsMany(o => o.OperationValues)
-                .ToTable("OperationValues");
+            entity.OwnsMany(o => o.Values, values =>
+            {
+                values.ToTable("OperationValues");
+
+                values.Property(v => v.InternalValue)
+                    .HasConversion(
+                        v => v.ToJsonString(null),
+                        v => JsonObject.Parse(v, null, default)!.AsObject()
+                    )
+                    .HasColumnType("jsonb");
+            });
         });
 
+        // DataSourceDataReference Entity
         modelBuilder.Entity<DataSourceDataReference>(entity =>
         {
             entity.ToTable("DataReferences");
@@ -125,6 +145,7 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
                 .IsUnique();
         });
 
+        // DeviceSharing Entity
         modelBuilder.Entity<DeviceSharing>(entity =>
         {
             entity.ToTable("DeviceSharing");
@@ -135,5 +156,4 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
 
         base.OnModelCreating(modelBuilder);
     }
-
 }

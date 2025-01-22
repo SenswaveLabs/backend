@@ -1,6 +1,7 @@
 ﻿using Senswave.Abstractions.Commands;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Application.Operations.Features.CreateOperation;
 
@@ -12,6 +13,6 @@ public class CreateOperationCommand : ICommand<Operation>
     public string Name { get; set; } = string.Empty;
     public string Topic { get; set; } = string.Empty;
 
-    public string OperationConfiguration { get; set; } = "{}";
+    public JsonObject Configuration { get; set; } = [];
     public OperationType Type { get; set; }
 }

@@ -24,9 +24,5 @@ public class UpdateDeviceValidator : AbstractValidator<UpdateDeviceCommand>
 
         RuleFor(x => x.Type)
             .NotEqual(DeviceTileType.Invalid);
-
-        RuleFor(x => x.Configuration)
-            .Length(0, 1024);
-
     }
 }

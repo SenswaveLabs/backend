@@ -1,8 +1,9 @@
-﻿namespace Senswave.Devices.Api.Devices.DisplayDevice;
+﻿using System.Text.Json.Nodes;
+
+namespace Senswave.Devices.Api.Devices.DisplayDevice;
 
 public class DeviceTileDto
 {
     public string Type { get; set; } = string.Empty;
-    public string OperationId { get; set; } = string.Empty;
-    public string Configuration { get; set; } = string.Empty;
+    public JsonNode Value { get; set; }
 }

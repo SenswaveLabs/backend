@@ -10,6 +10,6 @@ public class UpdateDeviceRequest
 
 
     public Guid OperationId { get; set; } = Guid.Empty;
+
     public string Type { get; set; } = string.Empty;
-    public string Configuration { get; set; } = string.Empty;
 }

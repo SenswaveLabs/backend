@@ -1,7 +1,10 @@
-﻿namespace Senswave.Devices.Domain.Operations.Models;
+﻿using Senswave.Devices.Domain.Operations.ValueObjects;
+
+namespace Senswave.Devices.Domain.Operations.Models;
 
 public record OperationAssembledModel
 {
-    public object Payload { get; set; }
-    public string Value { get; set; } = string.Empty;
+    public string Payload { get; set; }
+
+    public OperationValue Value { get; set; }
 }

@@ -6,9 +6,9 @@ namespace Senswave.Presentation.Seed.Homes.Clients;
 
 public interface IHomeClient
 {
-    [Post("/homes/homes")]
+    [Post("/v1/homes")]
     Task<HomeCreatedResponse> CreateHome([Authorize(scheme: "Bearer")] string token, CreateHomeRequest home);
 
-    [Put("/homes/homes/{homeId}/broker")]
+    [Put("/v1/homes/{homeId}/datasource")]
     Task AssignBrokerToHome([Authorize(scheme: "Bearer")] string token, Guid homeId, [Body] AssignHomeDataSourceRequest request);
 }

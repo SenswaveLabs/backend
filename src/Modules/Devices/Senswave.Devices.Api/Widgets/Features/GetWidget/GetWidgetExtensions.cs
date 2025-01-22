@@ -27,15 +27,15 @@ internal static class GetWidgetExtensions
 
     internal static OperationDto ToDto(this Operation operation)
     {
-        var lastOperationValue = operation?.OperationValues
+        var lastOperationValue = operation?.Values
             .OrderBy(x => x.ProcessedAtUtc)
             .LastOrDefault();
 
         return new OperationDto
         {
             Id = operation!.Id,
-            Type = operation.OperationType.FromOperationType(),
-            Value = lastOperationValue?.Value ?? string.Empty,
+            Type = operation.Type.FromOperationType(),
+            //Value = lastOperationValue?.Value ?? null, //TODO: Fix this
             ProcessedAtUtc = lastOperationValue?.ProcessedAtUtc ?? DateTime.MinValue
         };
     }

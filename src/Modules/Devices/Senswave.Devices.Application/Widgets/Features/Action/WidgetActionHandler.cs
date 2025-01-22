@@ -8,7 +8,7 @@ namespace Senswave.Devices.Application.Widgets.Features.Action;
 public sealed class WidgetActionHandler(
     IWidgetAccessService accessService,
     IWidgetQueryRepository repository,
-    IWidgetService service,
+    IWidgetActionService service,
     IWidgetInterpreter interpreter,
     ILogger<WidgetActionHandler> logger) : ICommandHandler<WidgetActionCommand, DisplayWidgetModel>
 {

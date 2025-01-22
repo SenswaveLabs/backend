@@ -5,23 +5,22 @@ using Senswave.Integration.Shared;
 
 namespace Senswave.Devices.Infrastructure.Operations.Consumers;
 
-public class LastOperationValueConsumer(
-    IOperationQueryRepository queryRepository)
-    : IConsumer<LastOperationValueRequest>
+public class LastOperationValueConsumer(IOperationQueryRepository queryRepository) : IConsumer<LastOperationValueRequest>
 {
     public async Task Consume(ConsumeContext<LastOperationValueRequest> context)
     {
         var operation = await queryRepository.GetOperation(context.Message.OperationId, context.CancellationToken);
 
-        if (operation is null || operation.OperationValues.Count == 0)
+        if (operation is null || operation.Values.Count == 0)
         {
             await context.RespondAsync(ErrorResponse());
             return;
         }
 
+        //TODO: Fix this
         var response = new LastOperationValueResponse
         {
-            LastValue = operation!.OperationValues.Last().Value
+            //LastValue = operation!.Values.Last().Value
         };
         
         await context.RespondAsync(response);

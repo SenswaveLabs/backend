@@ -1,6 +1,5 @@
 ﻿using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
-using Senswave.Devices.Domain.Operations.ValueObjects;
 
 namespace Senswave.Devices.IntegrationTests.Utils;
 
@@ -14,14 +13,14 @@ public static class DevicesUtils
             Type = DeviceTileType.Switch,
             Operation = new()
             {
-                OperationValues = new List<OperationValue>
-                {
+                Values =
+                [
                     new()
                     {
-                        Value = "true",
+                        InternalValue = new() {["value"]="true"},
                         ProcessedAtUtc = DateTime.UtcNow
                     }
-                }
+                ]
             },
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow
@@ -33,7 +32,7 @@ public static class DevicesUtils
         Id = Guid.NewGuid(),
         Tile = new DeviceTile
         {
-            Type = DeviceTileType.None,
+            Type = DeviceTileType.Default,
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow
         }

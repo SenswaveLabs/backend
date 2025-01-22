@@ -73,11 +73,6 @@ public class CreateDeviceHandler(
             Icon = request.Icon,
             Name = request.Name,
 
-            Tile = new()
-            {
-                Type = DeviceTileType.None,
-            },
-
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow
         };

@@ -16,9 +16,9 @@ internal static class CreateOperationsExtensions
     {
         DeviceId = request.DeviceId,
         Name = request.Name,
-        OperationConfiguration = request.OperationConfiguration,
+        Configuration = request.Configuration,
         UserId = userId,
         Topic = request.Topic,
-        Type = request.OperationType.ToOperationType()
+        Type = request.Type.ToOperationType()
     };
 }

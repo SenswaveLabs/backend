@@ -10,7 +10,7 @@ internal class WidgetQueryRepository(DevicesContext context) : IWidgetQueryRepos
     public Task<List<Widget>> GetWidgets(Guid dashboardId, CancellationToken cancellationToken) => context.Widgets
         .Where(x => x.Dashboard.Id == dashboardId)
         .Include(x => x.Operation)
-            .ThenInclude(x => x.OperationValues)
+            .ThenInclude(x => x.Values)
         .AsNoTracking()
         .ToListAsync(cancellationToken);
 
@@ -18,7 +18,7 @@ internal class WidgetQueryRepository(DevicesContext context) : IWidgetQueryRepos
         .Where(x => x.Id == widgetId)
         .Include(x => x.Dashboard)
         .Include(x => x.Operation)
-            .ThenInclude(x => x.OperationValues)
+            .ThenInclude(x => x.Values)
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 

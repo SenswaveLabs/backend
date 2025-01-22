@@ -10,9 +10,7 @@ public class DisplayDeviceDto
     public string Name { get; set; } = string.Empty;
     public string Icon { get; set; } = string.Empty;
 
-    public string Type { get; set; }
-
-    public JsonObject Display { get; set; }
+    public DeviceTileDto Tile { get; set; }
 
     public DateTime CreatedAtUtc { get; set; }
 

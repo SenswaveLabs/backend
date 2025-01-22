@@ -5,6 +5,6 @@ namespace Senswave.Presentation.Seed.DataSources.Clients;
 
 public interface IClientsClient
 {
-    [Post("/datasources/clients/{brokerId}")]
+    [Post("/v1/datasources/clients/{brokerId}")]
     Task StartClient([Authorize(scheme: "Bearer")] string token, Guid brokerId, StartClientDto dto);
 }

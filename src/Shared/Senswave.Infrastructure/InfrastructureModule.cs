@@ -1,7 +1,6 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.OpenApi.Models;
 using Senswave.Abstractions.Contexts;
 using Senswave.Infrastructure.Behaviors;
 using Senswave.Infrastructure.Contexts;
@@ -15,61 +14,25 @@ public static class InfrastructureModule
 {
     public static void AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddExceptionHandler<GlobalExceptionHandler>();
-        services.AddScoped<TimingMiddleware>();
+        // Messaging
+        services.AddMessaging(configuration);
 
-        services.AddOptions();
-        services.AddEndpointsApiExplorer();
-        services.AddSwaggerGen(option =>
-        {
-            option.CustomSchemaIds(x => x.FullName);
-            option.SwaggerDoc("v1", new OpenApiInfo
-            {
-                Title = "Modular API",
-                Version = "v1"
-            });
-            option.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-            {
-                Description =
-                     "JWT Authorization header using the Bearer scheme. \r\n\r\n " +
-                     "Enter 'Bearer' [space] and then your token in the text input below.\r\n\r\n" +
-                     "Example: \"Bearer 12345abcdef\"",
-                Name = "Authorization",
-                In = ParameterLocation.Header,
-                Type = SecuritySchemeType.ApiKey,
-                Scheme = "Bearer"
-            });
-            option.AddSecurityRequirement(new OpenApiSecurityRequirement()
-            {
-                {
-                    new OpenApiSecurityScheme
-                    {
-                        Reference = new OpenApiReference
-                        {
-                            Type = ReferenceType.SecurityScheme,
-                            Id = "Bearer"
-                        },
-                        Scheme = "oauth2",
-                        Name = "Bearer",
-                        In = ParameterLocation.Header,
-                    },
-                    new List<string>()
-                }
-            });
-        });
-
-        services.AddProblemDetails();
-
+        // Database
         services.Configure<PostgreSqlOptions>(configuration.GetSection(PostgreSqlOptions.SectionName));
-        services.AddTransient<DatabaseContextInitializer>();
 
+        // Cache
         services.AddDistributedMemoryCache();
+
+        // Http
+        services.AddOptions();
+        services.AddProblemDetails();
 
         services.AddMediatR(config => config.RegisterServicesFromAssembly(typeof(GlobalExceptionHandler).Assembly));
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(LoggingBehaviour<,>));
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehaviour<,>));
 
-        services.AddMessaging(configuration);
+        services.AddExceptionHandler<GlobalExceptionHandler>();
+        services.AddScoped<TimingMiddleware>();
 
         services.AddHttpContextAccessor();
         services.AddScoped<IRequestContext, UserRequestContext>();

@@ -1,5 +1,16 @@
 {
   "profiles": {
+    "docker": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "swagger",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Seed__Instance": "https://localhost:8091/api"
+      },
+      "dotnetRunMessages": true,
+      "applicationUrl": "http://localhost:7070"
+    },
     "http": {
       "commandName": "Project",
       "launchBrowser": true,

@@ -11,12 +11,10 @@ public class PatchDeviceTestDto
     [JsonPropertyName("icon")]
     public string Icon { get; set; } = string.Empty;
 
+
     [JsonPropertyName("operationId")]
     public Guid OperationId { get; set; } = Guid.Empty;
 
     [JsonPropertyName("type")]
     public string Type { get; set; } = string.Empty;
-
-    [JsonPropertyName("configuration")]
-    public string Configuration { get; set; } = string.Empty;
 }

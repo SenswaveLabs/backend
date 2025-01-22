@@ -15,5 +15,4 @@ public class UpdateDeviceCommand : ICommand
 
     public Guid OperationId { get; set; } = Guid.Empty;
     public DeviceTileType Type { get; set; } = DeviceTileType.Empty;
-    public string Configuration { get; set; } = string.Empty;
 }

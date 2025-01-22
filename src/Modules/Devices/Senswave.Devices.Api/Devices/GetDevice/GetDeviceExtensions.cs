@@ -1,5 +1,4 @@
 ﻿using Senswave.Abstractions.Resulting;
-using Senswave.Devices.Api.Devices.DisplayDevice;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Extensions;
 
@@ -14,7 +13,6 @@ internal static class GetDeviceExtensions
         Name = result.Data.Name,
         Tile = new DeviceTileDto
         {
-            Configuration = result.Data.Tile.Configuration,
             Type = result.Data.Tile.Type.FromDeviceTileType(),
             OperationId = result.Data.Tile.OperationId.ToString() ?? string.Empty,
         },

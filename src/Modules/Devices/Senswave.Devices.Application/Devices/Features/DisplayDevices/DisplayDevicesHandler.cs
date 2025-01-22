@@ -9,7 +9,7 @@ namespace Senswave.Devices.Application.Devices.Features.DisplayDevices;
 public sealed class DisplayDevicesHandler(
     IDeviceAccessService accessService,
     IDeviceQueryRepository devicesQueryRepository,
-    IDeviceTileInterpreter interpreter,
+    IDeviceService interpreter,
     ILogger<DisplayDevicesHandler> logger) : IQueryHandler<DisplayDevicesQuery, List<DisplayDeviceModel>>
 {
     public async Task<Result<List<DisplayDeviceModel>>> Handle(DisplayDevicesQuery request, CancellationToken cancellationToken)

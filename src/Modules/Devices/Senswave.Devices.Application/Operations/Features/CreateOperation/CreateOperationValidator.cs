@@ -22,9 +22,5 @@ public class CreateOperationValidator : AbstractValidator<CreateOperationCommand
         RuleFor(x => x.Type)
             .NotEqual(OperationType.Invalid)
             .NotEqual(OperationType.Empty);
-
-        RuleFor(x => x.OperationConfiguration)
-            .NotEmpty()
-            .MaximumLength(4096);
     }
 }

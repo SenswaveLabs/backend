@@ -3,6 +3,7 @@ using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.ValueObjects;
 using Senswave.Shared.Entities;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Operations.Entities;
 
@@ -20,10 +21,9 @@ public class Operation : AuditableEntity
     [MaxLength(EntitiesConst.Names.MaxLength)]
     public string Name { get; set; } = string.Empty;
 
-    public OperationType OperationType { get; set; }
+    public OperationType Type { get; set; }
 
-    [MaxLength(EntitiesConst.Configuration.MaxLenght)]
-    public string OperationConfiguration { get; set; } = string.Empty;
+    public JsonObject Configuration { get; set; } = [];
 
-    public IList<OperationValue> OperationValues { get; set; } = [];
+    public IList<OperationValue> Values { get; set; } = [];
 }

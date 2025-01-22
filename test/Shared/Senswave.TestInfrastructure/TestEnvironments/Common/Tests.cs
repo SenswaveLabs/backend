@@ -4,6 +4,7 @@ using System.Net;
 using System.Text.Json;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestSetup.Models;
+using System.Text.Json.Nodes;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Common;
 
@@ -266,18 +267,19 @@ public class Tests
         return await client.PostAsync(Paths.DevicesPath, request.Serialize());
     }
 
-    public static async Task<Guid> PostBooleanOperation(HttpClient client,
-        Guid deviceId, 
-        string operationType="BooleanValue",
-        string operationConfig="{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"treatAsString\": true}")
+    public static async Task<Guid> PostBooleanOperation(HttpClient client, Guid deviceId)
     {
         // Arrange
         var request = new PostOperationRequest
         {
             DeviceId = deviceId,
             Name = Guid.NewGuid().ToString().Substring(1, 20),
-            OperationType = operationType,
-            OperationConfiguration = operationConfig,
+            Type = "BooleanValue",
+            Configuration = new()
+            {
+                ["jsonNames"] = new JsonArray("value"),
+                ["isJson"] = true
+            },
             Topic = Guid.NewGuid().ToString()
         }.Serialize();
 
@@ -303,8 +305,13 @@ public class Tests
         {
             DeviceId = deviceId,
             Name = Guid.NewGuid().ToString().Substring(1, 30),
-            OperationType = "BooleanValue",
-            OperationConfiguration = "{\"jsonFieldName\": [\"value\"], \"isJson\": true, \"treatAsString\": true}",
+            Type = "BooleanValue",
+            Configuration = new() 
+            {
+                ["jsonNames"] = new JsonArray("value"),
+                ["isJson"] = true,
+                ["treatAsString"] = true
+            },
             Topic = Guid.NewGuid().ToString()
         }.Serialize();
 
@@ -320,8 +327,7 @@ public class Tests
         var request = new AssignOperationToDeviceRequest
         {
             Type = "Switch",
-            OperationId = operationId.ToString(),
-            Configuration = "{}"
+            OperationId = operationId.ToString()
         };
 
         // Act

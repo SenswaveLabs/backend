@@ -18,6 +18,7 @@ using Senswave.Presentation.Seed.Devices.Clients;
 using Senswave.Presentation.Seed.Devices.Interfaces;
 using System;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Presentation.Seed.Devices.Services;
 
@@ -68,9 +69,13 @@ public class DeviceSeedingService(
             {
                 DeviceId = deviceRespnse.Id,
                 Name = "Detector State",
-                OperationType = OperationType.BooleanValue.FromOperationType(),
+                Type = OperationType.BooleanValue.FromOperationType(),
                 Topic = "detector/state",
-                OperationConfiguration = "{\"jsonFieldName\": [\"working\"], \"isJson\": true}"
+                Configuration = new() 
+                {
+                    ["jsonNames"]=new JsonArray("detected"),
+                    ["isJson"]=true
+                }
             };
 
             var dectectorStateOperation = await operationClient.CreateOperation(accessToken, stateOperationRequest);
@@ -78,8 +83,7 @@ public class DeviceSeedingService(
             var updateDeviceRequest = new UpdateDeviceRequest
             {
                 Type = DeviceTileType.Switch.FromDeviceTileType(),
-                OperationId = dectectorStateOperation.Id,
-                Configuration = "{}"
+                OperationId = dectectorStateOperation.Id
             };
 
             await deviceClient.PatchDevice(accessToken, deviceRespnse.Id, updateDeviceRequest);
@@ -88,9 +92,13 @@ public class DeviceSeedingService(
             {
                 DeviceId = deviceRespnse.Id,
                 Name = "Detector State",
-                OperationType = OperationType.BooleanValue.FromOperationType(),
+                Type = OperationType.BooleanValue.FromOperationType(),
                 Topic = "detector/state",
-                OperationConfiguration = "{\"jsonFieldName\": [\"detected\"], \"isJson\": true}"
+                Configuration = new() 
+                {
+                    ["jsonNames"]=new JsonArray("detected"),
+                    ["isJson"]=true
+                }
             };
 
             var detectionOperationResponse = await operationClient.CreateOperation(accessToken, stateOperationRequest);
@@ -135,9 +143,13 @@ public class DeviceSeedingService(
             {
                 DeviceId = deviceRespnse.Id,
                 Name = "Controller State",
-                OperationType = OperationType.BooleanValue.FromOperationType(),
+                Type = OperationType.BooleanValue.FromOperationType(),
                 Topic = "controller",
-                OperationConfiguration = "{\"jsonFieldName\": [\"working\"], \"isJson\": true}"
+                Configuration = new() 
+                { 
+                    ["jsonNames"]=new JsonArray("working"), 
+                    ["isJson"]=true 
+                }
             };
 
             var stateOperation = await operationClient.CreateOperation(accessToken, stateOperationRequest);
@@ -146,7 +158,6 @@ public class DeviceSeedingService(
             {
                 Type = DeviceTileType.Switch.FromDeviceTileType(),
                 OperationId = stateOperation.Id,
-                Configuration = "{}"
             };
 
             await deviceClient.PatchDevice(accessToken, deviceRespnse.Id, updateDeviceRequest);
@@ -157,9 +168,9 @@ public class DeviceSeedingService(
             {
                 DeviceId = deviceRespnse.Id,
                 Name = "Controller Mode",
-                OperationType = OperationType.IntegerValue.FromOperationType(),
+                Type = OperationType.IntegerValue.FromOperationType(),
                 Topic = "controller",
-                OperationConfiguration = "{\"jsonFieldName\": [\"mode\"], \"isJson\": true}"
+                Configuration = new() { ["jsonNames"]=new JsonArray("mode"), ["isJson"]=true }
             };
 
             var modeOperation = await operationClient.CreateOperation(accessToken, modeOperationRequest);
@@ -225,9 +236,16 @@ public class DeviceSeedingService(
             {
                 DeviceId = deviceRespnse.Id,
                 Name = "Controller Brightness",
-                OperationType = OperationType.NumberValue.FromOperationType(),
+                Type = OperationType.NumberValue.FromOperationType(),
                 Topic = "controller",
-                OperationConfiguration = "{\"jsonFieldName\": [\"brightness\"], \"isJson\": true, \"numericTypeCheck\": true, \"minValue\": 0, \"maxValue\": 1}"
+                Configuration = new()
+                {
+                    ["jsonNames"] = new JsonArray("brightness"),
+                    ["isJson"] = true,
+                    ["numericTypeCheck"] = true,
+                    ["minValue"] = 0,
+                    ["maxValue"] = 1
+                }
             };
 
             var brightnessOperation = await operationClient.CreateOperation(accessToken, brightnessOperationRequest);

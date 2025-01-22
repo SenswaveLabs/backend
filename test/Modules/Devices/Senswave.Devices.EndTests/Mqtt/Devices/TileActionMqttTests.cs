@@ -1,7 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Services;
-using Senswave.Devices.EndTests.Models;
-using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using System.Text.Json.Nodes;
 
@@ -11,12 +9,8 @@ namespace Senswave.Devices.EndTests.Mqtt.Devices;
 [Trait("Collection", "MqttEndTest")]
 public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(factory)
 {
-    public static List<object[]> CanActPriviliges => DevicePrivilegeList
-            .Where(privilege => !privilege.Contains(_displayPrivilege))
-            .ToList();
-
     [Fact]
-    public async Task OwnerCanInvokeAction()
+    public async Task OwnerCanInvokeActionAndReturnsRefreshedWidget()
     {
         // Arrange
         var client = CreateClient();
@@ -28,51 +22,17 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
 
         var clients = Services.GetRequiredService<IClientService>();
 
-        var tileAction = new TileActionRequest
+        var tileAction = new JsonObject
         {
-            Value = "true"
-        }.Serialize();
+            ["value"] = true
+        };
 
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction);
-
-        // Assert
-        Assert.True(connection.IsSuccess);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-
-        //Cleanup
-        await StopBrokerClientInternal(broker);
-    }
-
-    [Fact]
-    public async Task InterpretationResultReturnedOnSuccess()
-    {
-        // Arrange
-        var client = CreateClient();
-        var broker = await PostMqttBroker();
-        var home = await PostAndPutBrokerForHome(broker);
-        var deviceId = await PostDevice(home);
-        var operationId = await PostBooleanOperation(deviceId);
-        await PatchDeviceWithSwitchTile(deviceId, operationId);
-
-        var clients = Services.GetRequiredService<IClientService>();
-
-        var tileAction = new TileActionRequest
-        {
-            Value = "true"
-        }.Serialize();
-
-
-        await StartBrokerClient(broker);
-        var connection = clients.GetClient(broker);
-
-        // Act
-        await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction);
+        var response = await client.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction.Serialize());
         var responseContent = await response.Content.ReadAsStringAsync();
         var device = JsonNode.Parse(responseContent)!.AsObject();
 
@@ -81,7 +41,7 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(deviceId.ToString(), device["id"]!.ToString());
 
-        //Cleanup
+        // Cleanup
         await StopBrokerClientInternal(broker);
     }
 
@@ -102,24 +62,23 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
 
         var clients = Services.GetRequiredService<IClientService>();
 
-        var tileAction = new TileActionRequest
+        var tileAction = new JsonObject
         {
-            Value = "true"
-        }.Serialize();
-
+            ["value"] = true
+        };
 
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction);
+        var response = await client.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction.Serialize());
 
         // Assert
         Assert.True(connection.IsSuccess);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        //Cleanup
+        // Cleanup
         await StopBrokerClientInternal(broker);
         await RemoveSharings(home);
     }
@@ -139,24 +98,23 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
 
         var clients = Services.GetRequiredService<IClientService>();
 
-        var tileAction = new TileActionRequest
+        var tileAction = new JsonObject
         {
-            Value = "true"
-        }.Serialize();
-
+            ["value"] = true
+        };
 
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction);
+        var response = await client.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction.Serialize());
 
         // Assert
         Assert.True(connection.IsSuccess);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        //Cleanup
+        // Cleanup
         await StopBrokerClientInternal(broker);
         await RemoveSharings(home);
     }
@@ -176,24 +134,23 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
 
         var clients = Services.GetRequiredService<IClientService>();
 
-        var tileAction = new TileActionRequest
+        var tileAction = new JsonObject
         {
-            Value = "true"
-        }.Serialize();
-
+            ["value"] = true
+        };
 
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction);
+        var response = await client.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction.Serialize());
 
         // Assert
         Assert.True(connection.IsSuccess);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        //Cleanup
+        // Cleanup
         await StopBrokerClientInternal(broker);
     }
 
@@ -213,24 +170,23 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
 
         var clients = Services.GetRequiredService<IClientService>();
 
-        var tileAction = new TileActionRequest
+        var tileAction = new JsonObject
         {
-            Value = "true"
-        }.Serialize();
-
+            ["value"] = true
+        };
 
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction);
+        var response = await client.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction.Serialize());
 
         // Assert
         Assert.True(connection.IsSuccess);
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
 
-        //Cleanup
+        // Cleanup
         await StopBrokerClientInternal(broker);
         await RemoveSharings(home);
     }

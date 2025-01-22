@@ -1,173 +1,110 @@
-﻿using MassTransit;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.Devices.Domain.Devices.Options;
-using Senswave.Devices.Domain.Operations.Extensions;
+﻿using Microsoft.Extensions.Logging;
+using Senswave.Devices.Domain.Operations.Entities;
+using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Models;
-using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
+using Senswave.Devices.Domain.Operations.Types;
+using Senswave.Devices.Domain.Operations.Types.Boolean;
 using Senswave.Devices.Domain.Operations.ValueObjects;
-using Senswave.Integration.DataTransfer.MessageOperationProcessed;
-using Senswave.Integration.DataTransfer.PublishMessageToDevice;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Application.Operations.Services;
 
-public class OperationService(
-    IPublishMessageBus bus,
-    IOperationCommandRepository repository,
-    IOperationQueryRepository queryRepository,
-    IOperationCleanupRepository cleanupRepository,
-    IOperationMessageAssembler assembler,
-    IOperationMessageProcessor processor,
-    IOptions<DevicesOptions> options,
-    IRequestClient<PublishMessageToDeviceRequest> requestClient,
-    ILogger<OperationService> logger) : IOperationService
+public class OperationService(ILogger<IOperationService> logger) : IOperationService
 {
-    #region Error
+    private static readonly Error InvalidType = Error.Failure("InvalidOperationType", "Operation type is not valid");
+    private static readonly Error ParsingFail = Error.Failure("ParsingFail", "Failed to parse configuration.");
+    private static readonly Error ValidationFail = Error.Failure("OperationValidationError", "Failed to validate fields.");
 
-    private readonly static Error AssemblingError = Error.Failure("FailedToAssembleMessage");
-    private readonly static Error FailedToFindOperation = Error.Failure("FailedToFindOperation");
-    private readonly static Error FailedToPublishMessage = Error.Failure("FailedToPublishMessage");
-    private readonly static Error FailedToProcessMessage = Error.Failure("FailedToProcessMessage");
+    private static readonly Error FailedToProcessConfiguration = Error.Failure("FailedToProcessConfiguration");
+    private static readonly Error FailedToAssembleMessage = Error.NotFound("UnexpectedFailPreparingMessage");
+
+    public Result<OperationValue> ProcessMessage(Operation operation, string payload)
+    {
+        try
+        {
+            BaseOperation parsedOperation = GetOperation(operation);
+
+            return parsedOperation.Process(payload);
+        }
+        catch (InvalidCastException ex)
+        {
+            logger.LogError("Failed to interprete operation {operation}: {message}", operation, ex.Message);
+            return Result<OperationValue>.Failure();
+        }
+        catch (FormatException ex)
+        {
+            logger.LogError("Failed to interprete operation {operation}: {message}", operation, ex.Message);
+            return Result<OperationValue>.Failure();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError("Failed to interprete operation {operation}: {message}", operation, ex.Message);
+            return Result<OperationValue>.Failure();
+        }
+    }
+
+    public Result<OperationAssembledModel> AssembleMessage(Operation operation, JsonNode value)
+    {
+        try
+        {
+            BaseOperation parsedOperation = GetOperation(operation);
+
+            return parsedOperation.Assemble(value);
+        }
+        catch (JsonException)
+        {
+            logger.LogError("Failed to parse configuration");
+            return Result<OperationAssembledModel>.Failure(FailedToProcessConfiguration);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError("Failed to prepare message for operation {operation}: {message}", operation, ex.Message);
+            return Result<OperationAssembledModel>.Failure(FailedToAssembleMessage);
+        }
+    }
+
+    public async Task<Result<Operation>> Validate(Operation operation)
+    {
+        try
+        {
+            BaseOperation parsedOperation = GetOperation(operation);
+
+            var validationResult = await parsedOperation.Validate();
+
+            if (validationResult.IsFailure)
+                return Result<Operation>.Failure(ValidationFail, validationResult.Errors);
+
+            operation.Configuration = parsedOperation.ToConfiguration();
+
+            return Result<Operation>.Success(operation);
+        }
+        catch (InvalidOperationException)
+        {
+            logger.LogError("[OperationType: {operationType}] Invalid operation type.", operation.Type);
+            return Result<Operation>.Failure(InvalidType);
+        }
+        catch (JsonException ex)
+        {
+            //TODO: Save invalid configurations ?? 
+            logger.LogError(ex, "[OperationType: {operationType}] Failed to parse configuration", operation.Type);
+            return Result<Operation>.Failure(ParsingFail);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "[OperationType: {operationType}] Unexpected error when parsing configuration.", operation.Type);
+            return Result<Operation>.Failure(ParsingFail);
+        }
+    }
+
+    #region Privates
+
+    private static BaseOperation GetOperation(Operation operation) => operation.Type switch
+    {
+        OperationType.BooleanValue => operation.AsBooleanOperation(),
+        _ => throw new InvalidOperationException("Invalid operation type"),
+    };
 
     #endregion
-
-    private readonly int _maxOperationValues = options.Value.Limits.OperationValuesPerOperation;
-
-    public async Task<Result<List<Guid>>> ProcessOperationWithProcessedEvent(Guid dataSourceSubscribtionReferenceId, string payload, CancellationToken cancellationToken)
-    {
-        var operations = await repository.GetOperationsByReference(dataSourceSubscribtionReferenceId, cancellationToken);
-
-        var processedOperations = new List<MessageOperationProcessedEvent>();
-
-        foreach (var operation in operations)
-        {
-            var result = processor.ProcessMessage(operation, payload);
-
-            if (result.IsSuccess)
-            {
-                var operationValue = new OperationValue
-                {
-                    Operation = operation,
-                    ProcessedAtUtc = DateTime.UtcNow,
-                    Value = result.Data
-                };
-
-                operation.OperationValues.Add(operationValue);
-
-                processedOperations.Add(new MessageOperationProcessedEvent
-                {
-                    HomeId = operation.Device.HomeReferenceId,
-                    OperationId = operation.Id,
-                    OperationType = nameof(operation.OperationType),
-                    Value = result.Data
-                });
-            }
-        }
-
-        var updateSaved = await repository.UpdateOperationsWithValue(operations, cancellationToken);
-
-        if (!updateSaved) 
-        {
-            logger.LogError("[DataSourceReferenceId {dataSourceReferenceId}] Failed to process message.", dataSourceSubscribtionReferenceId);
-            return Result<List<Guid>>.Failure(FailedToProcessMessage);
-        }
-
-        foreach (var value in processedOperations)
-        {
-            await bus.Publish(value, cancellationToken);
-        }
-
-        var operationIds = operations
-            .Select(x => x.Id)
-            .ToList();
-
-        await cleanupRepository
-            .RemoveOperationValues(operationIds, _maxOperationValues, cancellationToken);
-
-        return Result<List<Guid>>.Success(operationIds);
-    }
-
-    public async Task<Result<OperationAssembledModel>> AssembleMessageAndSendToDevice(Guid operationId, string value, CancellationToken cancellationToken)
-    {
-        try
-        {
-            var operation = await repository.GetOperation(operationId, cancellationToken);
-
-            if (operation is null)
-            {
-                logger.LogWarning("[Operation: {operationId}] Failed to load operation.", operationId);
-                return Result<OperationAssembledModel>.Failure(FailedToFindOperation);
-            }
-
-            // Value is validated here
-            var assemblingResult = assembler.AssembleMessage(operation, value);
-
-            if (!assemblingResult)
-            {
-                logger.LogError("[Operation: {operationId}] Failed to assemble message.", operationId);
-                return Result<OperationAssembledModel>.Failure(AssemblingError);
-            }
-
-            var publishMessageEvent = new PublishMessageToDeviceRequest()
-            {
-                DataSourceReferenceId = operation.DataReference.DataSourceDataReferenceId,
-                Payload = assemblingResult.Data.Payload.ToString()!,
-            };
-
-            var published = await requestClient.GetResponse<PublishMessageToDeviceResponse>(publishMessageEvent, cancellationToken);
-
-            if (published.Message.IsFailure)
-                return Result<OperationAssembledModel>.Failure([FailedToPublishMessage, published.Message.Error]);
-
-            await repository.UpdateOperationWithValue(operation, value, cancellationToken);
-
-            await cleanupRepository
-                .RemoveOperationValues(operation.Id, _maxOperationValues, cancellationToken);
-
-            return Result<OperationAssembledModel>.Success(assemblingResult.Data);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "[Operation: {operationId}] Failed to assemble and send message.", operationId);
-            return Result<OperationAssembledModel>.Failure(FailedToPublishMessage);
-        }
-    }
-
-    public async Task<Result<OperationAssembledModel>> AssembleMessageAndSendToDeviceWithProcessedEvent(Guid operationId, string value,  CancellationToken cancellationToken)
-    {
-        var sendingResult = await AssembleMessageAndSendToDevice(operationId, value, cancellationToken);
-
-        if (!sendingResult)
-            return sendingResult;
-   
-        try
-        {
-            var operation = await queryRepository.GetOperation(operationId, cancellationToken);
-
-            if (operation is null)
-            {
-                logger.LogError("[Operation: {operationId}] Failed to send updates however operation was send to device.");
-                return Result<OperationAssembledModel>.Success(sendingResult.Data);
-            }
-
-            var processedEvent = new MessageOperationProcessedEvent
-            {
-                OperationId = operationId,
-                HomeId = operation.Device.HomeReferenceId,
-                OperationType = operation.OperationType.FromOperationType(),
-                Value = value
-            };
-
-            await bus.Publish(processedEvent, cancellationToken);
-
-            return Result<OperationAssembledModel>.Success(sendingResult.Data);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "[Operation: {operationId}] Failed to send updates however operation was send to device.");
-            return Result<OperationAssembledModel>.Success(sendingResult.Data);
-        }
-    }
 }

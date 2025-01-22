@@ -26,42 +26,42 @@ public class RadioButtonWidget : BaseWidget
 
     public override JsonObject ToDisplay(Operation operation)
     {
-        var optionsArray = new JsonArray();
+        //var optionsArray = new JsonArray();
 
-        foreach(var option in Options)
-        {
-            var optionJson = new JsonObject()
-            {
-                ["name"] = option.Name,
-                ["icon"] = option.Icon,
-                ["order"] = JsonValue.Create<int>(option.Order)
-            };
-            optionsArray.Add(optionJson);
-        }
+        //foreach(var option in Options)
+        //{
+        //    var optionJson = new JsonObject()
+        //    {
+        //        ["name"] = option.Name,
+        //        ["icon"] = option.Icon,
+        //        ["order"] = JsonValue.Create<int>(option.Order)
+        //    };
+        //    optionsArray.Add(optionJson);
+        //}
 
-        var lastValue = operation.OperationValues?
-            .OrderByDescending(x => x.ProcessedAtUtc)
-            .FirstOrDefault();
+        //var lastValue = operation.Values?
+        //    .OrderByDescending(x => x.ProcessedAtUtc)
+        //    .FirstOrDefault();
 
-        var currentOption = Options.FirstOrDefault(x => x.Value == lastValue?.Value);
+        //var currentOption = Options.FirstOrDefault(x => x.Value == lastValue?.Value);
 
-        if (currentOption is not null)
-        {
-            return new()
-            {
-                ["options"] = optionsArray,
-                ["current"] = new JsonObject()
-                {
-                    ["name"] = currentOption.Name,
-                    ["icon"] = currentOption.Icon,
-                    ["order"] = JsonValue.Create<int>(currentOption.Order)
-                }
-            };
-        }
+        //if (currentOption is not null)
+        //{
+        //    return new()
+        //    {
+        //        ["options"] = optionsArray,
+        //        ["current"] = new JsonObject()
+        //        {
+        //            ["name"] = currentOption.Name,
+        //            ["icon"] = currentOption.Icon,
+        //            ["order"] = JsonValue.Create<int>(currentOption.Order)
+        //        }
+        //    };
+        //}
 
         return new()
         {
-            ["options"] = optionsArray,
+            //["options"] = optionsArray,
             ["current"] = null
         };
     }

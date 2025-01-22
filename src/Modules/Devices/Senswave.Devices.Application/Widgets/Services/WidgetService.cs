@@ -1,69 +1,136 @@
-﻿using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.Devices.Application.Devices.Services;
-using Senswave.Devices.Domain.Operations.Services;
-using Senswave.Devices.Domain.Widgets.Repositories;
+﻿using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
-using Senswave.Integration.DataTransfer.Action;
+using Senswave.Devices.Domain.Widgets.Enums;
+using System.Text.Json;
+using Microsoft.Extensions.Logging;
+using Senswave.Devices.Domain.Widgets.Types.Button;
+using Senswave.Devices.Domain.Widgets.Entities;
+using Senswave.Devices.Domain.Widgets.Types;
+using Senswave.Devices.Domain.Widgets.Types.Switch;
+using Senswave.Devices.Domain.Widgets.Types.RadioButton;
+using Senswave.Devices.Domain.Widgets.Types.Slider;
+using FluentValidation;
+using Senswave.Devices.Domain.Operations.Enums;
 
 namespace Senswave.Devices.Application.Widgets.Services;
 
 public class WidgetService(
     IWidgetQueryRepository repository,
-    IWidgetActionService assembler,
-    IOperationService operationService,
-    IPublishMessageBus bus,
-    ILogger<DeviceService> logger) : IWidgetService
+    ILogger<WidgetService> logger) : IWidgetService
 {
-    public async Task<Result> Action(Guid deviceId, Guid widgetId, Guid operationId, string value, CancellationToken cancellationToken)
+    private static readonly Error WidgetWasRemovedInProcessingTime = Error.NotFound("WidgetWasRemovedInProcessingTime");
+    private static readonly Error InvalidWidgetType = Error.Failure("InvalidWidgetType");
+    private static readonly Error FailedToCalculateValue = Error.Failure("FailedToCalculateValue");
+
+    public async Task<Result<string>> AssembleValue(Guid widgetId, string value, CancellationToken cancellationToken)
     {
-        var assemblingResult = await assembler.AssembleValue(widgetId, value, cancellationToken);
-
-        if (assemblingResult.IsFailure)
+        try
         {
-            logger.LogError("[Widget: {widgetId}] Failed to assemble widget value.", widgetId);
-            return Result.Failure(assemblingResult.Errors);
-        }
+            var widget = await repository.GetWidget(widgetId, cancellationToken);
 
-        var result = await operationService.AssembleMessageAndSendToDeviceWithProcessedEvent(operationId, assemblingResult.Data, cancellationToken);
+            if (widget is null)
+                return Result<string>.Failure(WidgetWasRemovedInProcessingTime);
 
-        if (result)
-        {
-            var widgetsIds = await repository.GetWidgetsByOperationId(operationId, cancellationToken);
+            var currentValue = "";
 
-            var message = new WidgetActionEvent()
+            if (widget.Operation.Values.Any())
             {
-                DeviceId = deviceId,
-                WidgetIds = widgetsIds
+                ////TODO: FIX THIS
+                //currentValue = widget.Operation.Values
+                //    .OrderByDescending(x => x.ProcessedAtUtc)
+                //    .First().Value!;
+            }
+
+            return widget.Type switch
+            {
+                WidgetType.Button => AssembleValue<ButtonWidget>(widget, value, currentValue),
+                WidgetType.RadioButton => AssembleValue<RadioButtonWidget>(widget, value, currentValue),
+                WidgetType.Switch => AssembleValue<SwitchWidget>(widget, value, currentValue),
+                WidgetType.Slider => AssembleValue<SliderWidget>(widget, value, currentValue),
+                _ => Result<string>.Failure([InvalidWidgetType]),
             };
-
-            await bus.Publish(message, cancellationToken);
-
-            return Result.Success();
         }
-
-        logger.LogError("[Widget: {widgetId}] Failed to send message with widget.", widgetId);
-        return Result.Failure(result.Errors);
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "[Widget: {widgetId}] Failed to calculate wdiget value.", widgetId);
+            return Result<string>.Failure(FailedToCalculateValue);
+        }
     }
 
-    public async Task OperationAction(List<Guid> operationIds, CancellationToken cancellationToken)
+    private Result<string> AssembleValue<T>(Widget entity, string value, string currentValue) where T : BaseWidget
     {
-        if (operationIds.Count == 0)
-            return;
-
-        var deviceId = await repository.GetDeviceIdByOperations(operationIds, cancellationToken);
-
-        if (deviceId == Guid.Empty)
-            return;
-
-        var widgetIds = await repository.GetWidgetsByOperationIds(operationIds, cancellationToken);
-
-        var message = new WidgetActionEvent()
+        try
         {
-            DeviceId = deviceId,
-            WidgetIds = widgetIds
-        };
+            var widget = JsonSerializer.Deserialize<T>(entity.WidgetConfiguration)!;
+            var outValue = widget.AssembleValue(value, currentValue);
+            return Result<string>.Success(outValue);
+        }
+        catch (JsonException ex)
+        {
+            logger.LogCritical(ex, "[Widget: {widgetId}] Failed to load stored configuration for widget.", entity.Id);
+            return Result<string>.Failure(FailedToCalculateValue);
+        }
+    }
 
-        await bus.Publish(message, cancellationToken);
+
+    private static readonly Error InvalidType = Error.Failure("InvalidWidgetType");
+    private static readonly Error ParsingFail = Error.Failure("ParsingFail");
+    private static readonly Error ValidationError = Error.Failure("WidgetValidationError");
+    private static readonly Error FailedToFindValidator = Error.ServerError("FailedToFindValidator");
+
+    public Task<Result<string>> Validate(WidgetType widgetType, string configuration, OperationType operationType) => widgetType switch
+    {
+        WidgetType.Button => Validate<ButtonWidget>(configuration, operationType),
+        WidgetType.RadioButton => Validate<RadioButtonWidget>(configuration, operationType),
+        WidgetType.Switch => Validate<SwitchWidget>(configuration, operationType),
+        WidgetType.Slider => Validate<SliderWidget>(configuration, operationType),
+        _ => Task.FromResult(Result<string>.Failure([InvalidType]) as Result<string>),
+    };
+
+    private async Task<Result<string>> Validate<T>(string configuration, OperationType operationType)
+    {
+        try
+        {
+            var validatorType = AppDomain.CurrentDomain
+                .GetAssemblies()
+                .SelectMany(a => a.GetTypes())
+                .FirstOrDefault(t => typeof(IValidator<T>).IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract);
+
+            if (validatorType == null)
+            {
+                logger.LogError("No validator found for type {Type}", typeof(T));
+                return Result<string>.Failure([FailedToFindValidator]);
+            }
+
+            if (Activator.CreateInstance(validatorType, [operationType]) is not IValidator<T> validator)
+            {
+                logger.LogError("Failed to create an instance of validator for type {Type}", typeof(T));
+                return Result<string>.Failure([FailedToFindValidator]);
+            }
+
+            var operation = JsonSerializer.Deserialize<T>(configuration);
+
+            if (operation == null)
+                return Result<string>.Failure([ParsingFail]);
+
+            var result = await validator.ValidateAsync(operation);
+
+            if (!result.IsValid)
+                return Result<string>.Failure([ValidationError]);
+
+            var validConfiguration = JsonSerializer.Serialize(operation);
+
+            return Result<string>.Success(validConfiguration);
+        }
+        catch (JsonException ex)
+        {
+            logger.LogError("Failed to parse widget configuration: {ex}", ex);
+            return Result<string>.Failure([ParsingFail]);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError("Failed to parse widget configuration: {ex}", ex);
+            return Result<string>.Failure([ParsingFail]);
+        }
     }
 }

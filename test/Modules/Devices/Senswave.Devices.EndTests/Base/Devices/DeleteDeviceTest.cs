@@ -21,7 +21,7 @@ public class DeleteDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     }
 
     [Fact]
-    public async Task ClientCanDeleteDevice()
+    public async Task OwnerCanDeleteDevice()
     {
         // Arrange
         var client = CreateClient();
@@ -38,7 +38,7 @@ public class DeleteDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     }
 
     [Fact]
-    public async Task ClientCanNotDeleteDeviceWhenHasGotOperation()
+    public async Task CannotDeleteDeviceWithOperationDependency()
     {
         // Arrange
         var client = CreateClient();
@@ -55,7 +55,7 @@ public class DeleteDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     }
 
     [Fact]
-    public async Task ClientCanNotDeleteDeviceWhenHasGotDashboard()
+    public async Task CannotDeleteDeviceWithDashboardDependency()
     {
         // Arrange
         var client = CreateClient();
@@ -94,7 +94,14 @@ public class DeleteDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     private async Task<Dictionary<string, Guid>> Arrange(bool postDashboard = true, bool postOperation = true)
     {
         var items = new Dictionary<string, Guid>
-            { { "home", await PostHome() }, { "broker", await PostBroker() } };
+        { 
+            {
+                "home", await PostHome() 
+            }, 
+            { 
+                "broker", await PostBroker() 
+            } 
+        };
 
         await PutBrokerForHome(items["broker"], items["home"]);
         items["device"] = await PostDevice(items["home"]);

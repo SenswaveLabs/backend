@@ -1,64 +1,83 @@
-﻿using Newtonsoft.Json.Linq;
-using Senswave.Abstractions.Resulting;
-using Senswave.Devices.Domain.Operations.Exceptions;
+﻿using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Operations.Models;
-using System.Text.Json.Serialization;
+using Senswave.Devices.Domain.Operations.ValueObjects;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Operations.Types;
 
-public abstract class BaseOperation : IOperation
+public abstract class BaseOperation(BaseOperationConfiguration configuration)
 {
+    protected static readonly Error InvalidPayload = Error.Failure("InvalidPayload");
+    protected static readonly Error InvalidValue = Error.Failure("InvalidValue");
     protected static readonly Error InvalidDataType = Error.Failure("InvalidDataType");
+    protected static readonly Error FailedToParePayload = Error.Failure("FailedToParePayload");
+    protected static readonly Error FailedToReadField = Error.Failure("FailedToReadField");
 
-    public const string JsonNamesArrayName = "jsonFieldName";
-    public const string IsJsonName = "isJson";
+    public abstract Task<Result> Validate();
 
-    [JsonPropertyName(IsJsonName)]
-    public bool IsJson { get; set; }
-
-    [JsonPropertyName(JsonNamesArrayName)]
-    public string[] JsonNames { get; set; } = [];
-
-    public abstract Result<OperationAssembledModel> AssembleMessage(string value);
-    public abstract Result<string> ProcessMessage(string payload);
-
-    protected string PrepareJsonPayload(object endValue)
+    public virtual JsonObject ToConfiguration() => new()
     {
-        JObject? payload = null;
+        ["isJson"] = configuration.IsJson,
+        ["jsonNames"] = new JsonArray(configuration.JsonNames.Select(x => JsonValue.Create(x)).ToArray())
+    };
 
-        for (int i = JsonNames.Length - 1; i >= 0; i--)
+    public abstract Result<OperationValue> Process(string payload);
+    public abstract Result<OperationAssembledModel> Assemble(JsonNode value);
+
+    protected string PrepareJsonPayload(bool endValue)
+    {
+        JsonObject? payload = null;
+
+        var names = configuration.JsonNames;
+
+        for (int i = names.Length - 1; i >= 0; i--)
         {
             if (payload is null)
             {
-                payload = new JObject(new JProperty(JsonNames[i], endValue));
+                payload = new JsonObject 
+                { 
+                    [names[i]] = endValue 
+                };
             }
             else
             {
-                payload = new JObject(new JProperty(JsonNames[i], payload));
+                payload = new JsonObject 
+                { 
+                    [names[i]] = payload 
+                };
             }
         }
 
-        return payload!.ToString();
+        return payload!.ToJsonString();
     }
 
-    protected JToken ReadJsonField(string payload)
+    protected Result<JsonNode> ReadJson(string payload)
     {
         try
         {
-            var jsonPayload = JObject.Parse(payload);
+            var jsonPayload = JsonObject.Parse(payload)!.AsObject()!;
 
-            var last = JsonNames[^1];
+            var last = configuration.JsonNames[^1];
 
-            foreach (var name in JsonNames[..^1])
+            foreach (var name in configuration.JsonNames[..^1])
             {
-                jsonPayload = (JObject)jsonPayload.GetValue(name)!;
+                jsonPayload = jsonPayload![name] as JsonObject;
+
+                if (jsonPayload == null)
+                    Result<JsonNode>.Failure(FailedToReadField);
             }
 
-            return jsonPayload.GetValue(last)!;
+            var result = jsonPayload![last];
+
+            if (result == null)
+                Result<JsonNode>.Failure(FailedToReadField);
+            
+            return Result<JsonNode>.Success(result!);
         }
-        catch (Exception)
+        catch (JsonException)
         {
-            throw new FailedToReadFieldException();
+            return Result<JsonNode>.Failure(FailedToParePayload);
         }
     }
 }

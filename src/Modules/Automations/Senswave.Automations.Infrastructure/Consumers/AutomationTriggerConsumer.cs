@@ -14,6 +14,7 @@ public class AutomationTriggerConsumer(
 {
     public async Task Consume(ConsumeContext<MessageOperationProcessedEvent> context)
     {
+        //todo: fix
         // Get only those automations which may be affected that this operation change
         var operationId = context.Message.OperationId;
         var homeId = context.Message.HomeId;

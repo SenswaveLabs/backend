@@ -6,30 +6,12 @@ namespace Senswave.Devices.Api.Operations.GetOperation;
 
 internal static class GetOperationExtensions
 {
-    internal static GetOperationResponse ToOperationResponse(this Result<ExtendedOperationModel> result)
+    internal static GetOperationResponse ToOperationResponse(this Result<ExtendedOperationModel> result) => new()
     {
-
-        var operation = result.Data.Operation;
-        var topic = result.Data.Topic;
-
-        var lastValue = operation.OperationValues.Any() ?
-            operation.OperationValues.MaxBy(x => x.ProcessedAtUtc) : null;
-
-        var operationDetails = new GetOperationResponse()
-        {
-            Id = operation.Id,
-            Name = operation.Name,
-            OperationConfiguration = operation.OperationConfiguration,
-            OperationType = result.Data.Operation.OperationType.FromOperationType(),
-            Topic = topic
-        };
-
-        if (lastValue != null)
-        {
-            operationDetails.Value = lastValue.Value;
-            operationDetails.ProcessedAtUtc = lastValue.ProcessedAtUtc;
-        }
-
-        return operationDetails;
-    }
+        Id = result.Data.Operation.Id,
+        Name = result.Data.Operation.Name,
+        Configuration = result.Data.Operation.Configuration,
+        Type = result.Data.Operation.Type.FromOperationType(),
+        Topic = result.Data.Topic
+    };
 }

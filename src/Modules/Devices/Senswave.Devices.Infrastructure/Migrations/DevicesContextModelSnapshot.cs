@@ -18,7 +18,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("Devices")
-                .HasAnnotation("ProductVersion", "8.0.4")
+                .HasAnnotation("ProductVersion", "9.0.0")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -87,11 +87,6 @@ namespace Senswave.Devices.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("Configuration")
-                        .IsRequired()
-                        .HasMaxLength(4096)
-                        .HasColumnType("character varying(4096)");
-
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -145,6 +140,10 @@ namespace Senswave.Devices.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Configuration")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -159,12 +158,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
 
-                    b.Property<string>("OperationConfiguration")
-                        .IsRequired()
-                        .HasMaxLength(4096)
-                        .HasColumnType("jsonb");
-
-                    b.Property<int>("OperationType")
+                    b.Property<int>("Type")
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("UpdatedAtUtc")
@@ -354,7 +348,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.OwnsMany("Senswave.Devices.Domain.Operations.ValueObjects.OperationValue", "OperationValues", b1 =>
+                    b.OwnsMany("Senswave.Devices.Domain.Operations.ValueObjects.OperationValue", "Values", b1 =>
                         {
                             b1.Property<Guid>("OperationId")
                                 .HasColumnType("uuid");
@@ -365,12 +359,12 @@ namespace Senswave.Devices.Infrastructure.Migrations
 
                             NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
 
+                            b1.Property<string>("InternalValue")
+                                .IsRequired()
+                                .HasColumnType("jsonb");
+
                             b1.Property<DateTime>("ProcessedAtUtc")
                                 .HasColumnType("timestamp with time zone");
-
-                            b1.Property<string>("Value")
-                                .IsRequired()
-                                .HasColumnType("text");
 
                             b1.HasKey("OperationId", "Id");
 
@@ -386,7 +380,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
 
                     b.Navigation("Device");
 
-                    b.Navigation("OperationValues");
+                    b.Navigation("Values");
                 });
 
             modelBuilder.Entity("Senswave.Devices.Domain.ShareDevices.Entites.DeviceSharing", b =>

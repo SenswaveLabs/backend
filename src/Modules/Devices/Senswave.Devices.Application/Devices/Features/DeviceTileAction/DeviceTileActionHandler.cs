@@ -8,8 +8,8 @@ namespace Senswave.Devices.Application.Devices.Features.DeviceTileAction;
 public sealed class DeviceTileActionHandler(
     IDeviceAccessService accessService,
     IDeviceQueryRepository repository,
-    IDeviceService service,
-    IDeviceTileInterpreter interpreter,
+    IDeviceActionService service,
+    IDeviceService interpreter,
     ILogger<DeviceTileActionHandler> logger) : ICommandHandler<DeviceTileActionCommand, DisplayDeviceModel>
 {
     public async Task<Result<DisplayDeviceModel>> Handle(DeviceTileActionCommand request, CancellationToken cancellationToken)
@@ -27,7 +27,7 @@ public sealed class DeviceTileActionHandler(
         if (device is null)
             return Result<DisplayDeviceModel>.Failure([DeviceTileActionErrors.DeviceNotFound]);
 
-        if (device.Tile is null || !device.Tile.OperationId.HasValue)
+        if (!device.Tile.OperationId.HasValue)
         {
             logger.LogWarning("[Device: {deviceId}] Device has no tile action however tried to act.", request.DeviceId);
             return Result<DisplayDeviceModel>.Failure(DeviceTileActionErrors.DeviceHasNoTile);

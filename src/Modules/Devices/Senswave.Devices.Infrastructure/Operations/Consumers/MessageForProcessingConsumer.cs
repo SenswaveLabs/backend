@@ -7,18 +7,18 @@ using Senswave.Integration.DataTransfer.MessageReceivedFromDevice;
 namespace Senswave.Devices.Infrastructure.Operations.Consumers;
 
 public class MessageForProcessingConsumer(
-    IOperationService operationService,
-    IWidgetService widgetService,
-    IDeviceService deviceService) : IConsumer<MessageReceivedFromDeviceEvent>
+    IOperationProcessingService operationService,
+    IWidgetActionService widgetService,
+    IDeviceActionService deviceService) : IConsumer<MessageReceivedFromDeviceEvent>
 {
     public async Task Consume(ConsumeContext<MessageReceivedFromDeviceEvent> context)
     {
-        var resuly = await operationService.ProcessOperationWithProcessedEvent(
+        var resuly = await operationService.ProcessOperationsWithEvent(
             context.Message.SubscribtionId,
             context.Message.Payload,
             context.CancellationToken);
         
-        await deviceService.OperationAction(resuly.Data, context.CancellationToken);
-        await widgetService.OperationAction(resuly.Data, context.CancellationToken);
+        await deviceService.DeviceTileActionEvent(resuly.Data, context.CancellationToken);
+        await widgetService.WidgetActionEvent(resuly.Data, context.CancellationToken);
     }
 }

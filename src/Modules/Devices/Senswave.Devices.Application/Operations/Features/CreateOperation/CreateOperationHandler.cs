@@ -10,10 +10,10 @@ using Senswave.Integration.Homes.HomeDataSource;
 namespace Senswave.Devices.Application.Operations.Features.CreateOperation;
 
 public class CreateOperationHandler(
+    IOperationService operationService,
     IOperationAccessService accessService,
     IOperationQueryRepository queryRepository,
     IOperationCommandRepository commandRepository,
-    IOperationConfigurationValidator operationValidator,
     IOptions<DevicesOptions> options,
     IRequestClient<HomeDataSourceRequest> defaultBrokerClient,
     IRequestClient<CreateSubscriptionRequest> subscriptionClient) : ICommandHandler<CreateOperationCommand, Operation>
@@ -54,10 +54,17 @@ public class CreateOperationHandler(
         if (subscriptionResponse.Message.IsFailure)
             return Result<Operation>.Failure(CreateOperationErrors.BrokerNotFound);
 
-        var opertationConfigurationValidation = await operationValidator.Validate(request.Type, request.OperationConfiguration);
+        var opertationValidation = await operationService.Validate(new()
+        {
+            Device = device,
+            Name = request.Name,
+            Configuration =  request.Configuration,
+            Type = request.Type,
+            Values = [],
+        });
 
-        if (opertationConfigurationValidation.IsFailure)
-            return Result<Operation>.Failure(opertationConfigurationValidation.Errors);
+        if (opertationValidation.IsFailure)
+            return Result<Operation>.Failure(opertationValidation.Errors);
 
         //TODO: Redis lock for device
 
@@ -66,21 +73,15 @@ public class CreateOperationHandler(
         if (options.Value.Limits.OperationsPerDevice <= operationsCount)
             return Result<Operation>.Failure(CreateOperationErrors.OperationsLimitReached);
 
-        var operation = new Operation
-        {
-            Device = device,
-
-            Name = request.Name,
-            OperationConfiguration = opertationConfigurationValidation.Data,
-            OperationType = request.Type,
-            OperationValues = [],
-        };
-
-        var createResult = await commandRepository.CreateOperation(request.DeviceId, subscriptionResponse.Message.SubscriptionId, operation, cancellationToken);
+        var createResult = await commandRepository.CreateOperation(
+            request.DeviceId, 
+            subscriptionResponse.Message.SubscriptionId, 
+            opertationValidation.Data, 
+            cancellationToken);
 
         if (!createResult)
             return Result<Operation>.Failure(createResult.Errors);
 
-        return Result<Operation>.Success(operation);
+        return Result<Operation>.Success(opertationValidation.Data);
     }
 }

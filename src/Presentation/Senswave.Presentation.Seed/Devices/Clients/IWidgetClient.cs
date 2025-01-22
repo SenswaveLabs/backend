@@ -5,6 +5,6 @@ namespace Senswave.Presentation.Seed.Devices.Clients;
 
 public interface IWidgetClient
 {
-    [Post("/devices/widgets")]
+    [Post("/v1/devices/widgets")]
     Task<WidgetCreatedResponse> CreateWidget([Authorize(scheme: "Bearer")] string token, CreateWidgetRequest home);
 }

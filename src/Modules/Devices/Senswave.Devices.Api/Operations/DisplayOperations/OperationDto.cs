@@ -6,5 +6,5 @@ public class OperationDto
 
     public string Name { get; set; } = string.Empty;
 
-    public string OperationType { get; set; } = string.Empty;
+    public string Type { get; set; } = string.Empty;
 }

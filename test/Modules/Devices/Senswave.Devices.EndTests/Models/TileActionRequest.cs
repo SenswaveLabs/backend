@@ -1,7 +1,9 @@
-﻿namespace Senswave.Devices.EndTests.Models;
+﻿using System.Text.Json.Nodes;
+
+namespace Senswave.Devices.EndTests.Models;
 
 public class TileActionRequest
 {
     [JsonPropertyName("value")]
-    public string Value { get; set; } = string.Empty;
+    public JsonNode Value { get; set; }
 }

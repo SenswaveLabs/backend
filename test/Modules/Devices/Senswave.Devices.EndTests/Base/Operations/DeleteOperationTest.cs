@@ -11,36 +11,26 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     {
         // Arrange
         var client = CreateClient();
+        var (home, device, operation) = await TestInitialize();
 
         // Act
-        var homeId = await PostHome();
-        var brokerId = await PostBroker();
-        await PutBrokerForHome(brokerId, homeId);
-        var deviceId = await PostDevice(homeId);
-        var operationId = await PostBooleanOperation(deviceId);
-
-        var response = await client.DeleteAsync($"{Paths.OperationsPath}/{operationId}");
+        var response = await client.DeleteAsync($"{Paths.OperationsPath}/{operation}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
-    public async Task UserShouldDeleteOperation()
+    public async Task OwnerCanDeleteOperation()
     {
         // Arrange
         var client = CreateClient();
-        await AuthorizeClientAsUser(client);
+        var (home, device, operation) = await TestInitialize();
 
         // Act
-        var homeId = await PostHome();
-        var brokerId = await PostBroker();
-        await PutBrokerForHome(brokerId, homeId);
-        var deviceId = await PostDevice(homeId);
-        var operationId = await PostBooleanOperation(deviceId);
-
-        var response = await client.DeleteAsync($"{Paths.OperationsPath}/{operationId}");
-        var checkExistenceResponse = await client.GetAsync($"{Paths.OperationsPath}/{operationId}");
+        await AuthorizeClientAsUser(client);
+        var response = await client.DeleteAsync($"{Paths.OperationsPath}/{operation}");
+        var checkExistenceResponse = await client.GetAsync($"{Paths.OperationsPath}/{operation}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -48,24 +38,18 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     }
 
     [Fact]
-    public async Task ShouldNotDeleteOperationWhenIsConnectedToWidget()
+    public async Task CannotDeleteOperationWhenUsedByWidget()
     {
         // Arrange
         var client = CreateClient();
-        await AuthorizeClientAsUser(client);
+        var (home, device, operation) = await TestInitialize();
+        var dashboardId = await PostDashboard(device);
+        await PostSwitchWidget(operation, dashboardId);
 
         // Act
-        var homeId = await PostHome();
-        var brokerId = await PostBroker();
-        await PutBrokerForHome(brokerId, homeId);
-        var deviceId = await PostDevice(homeId);
-        var operationId = await PostBooleanOperation(deviceId);
-        var dashboardId = await PostDashboard(deviceId);
-        await PostSwitchWidget(operationId, dashboardId);
-
-        var response = await client.DeleteAsync($"{Paths.OperationsPath}/{operationId}");
-        var checkExistenceResponse = await client.GetAsync($"{Paths.OperationsPath}/{operationId}");
-
+        await AuthorizeClientAsUser(client);
+        var response = await client.DeleteAsync($"{Paths.OperationsPath}/{operation}");
+        var checkExistenceResponse = await client.GetAsync($"{Paths.OperationsPath}/{operation}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
@@ -73,13 +57,13 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     }
 
     [Fact]
-    public async Task ShouldNotDeleteNotExistingOperation()
+    public async Task FailsOnInvalidOperationGuid()
     {
         // Arrange
         var client = CreateClient();
-        await AuthorizeClientAsUser(client);
 
         // Act
+        await AuthorizeClientAsUser(client);
         var response = await client.DeleteAsync($"{Paths.OperationsPath}/{Guid.NewGuid()}");
 
         // Assert
@@ -87,48 +71,39 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     }
 
     [Fact]
-    public async Task MaliciousCanNotDeleteOperation()
+    public async Task MaliciousCanNotOperate()
     {
         // Arrange
         var client = CreateClient();
-        await AuthorizeClientAsUser(client);
         var malicious = CreateClient();
-        await AuthorizeClientAsIntruder(malicious);
+        var (home, device, operation) = await TestInitialize();
 
         // Act
-        var homeId = await PostHome();
-        var brokerId = await PostBroker();
-        await PutBrokerForHome(brokerId, homeId);
-        var deviceId = await PostDevice(homeId);
-        var operationId = await PostBooleanOperation(deviceId);
+        await AuthorizeClientAsIntruder(malicious);
+        var response = await malicious.DeleteAsync($"{Paths.OperationsPath}/{operation}");
 
-        var response = await malicious.DeleteAsync($"{Paths.OperationsPath}/{operationId}");
-        var checkExistenceResponse = await client.GetAsync($"{Paths.OperationsPath}/{operationId}");
+        await AuthorizeClientAsUser(client);
+        var checkExistenceResponse = await client.GetAsync($"{Paths.OperationsPath}/{operation}");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, checkExistenceResponse.StatusCode);
     }
 
-    [Fact]
-    public async Task FriendWithManagePrivilegesCanRemoveOperation()
+    [Theory]
+    [MemberData(nameof(ManageDevicePrivileges))]
+    public async Task FriendCanOperate(string privilege)
     {
         // Arrange
-        var client = CreateClient();
-        await AuthorizeClientAsUser(client);
         var friend = CreateClient();
-        await AuthorizeClientAsAdmin(friend);
+        var (home, device, operation) = await TestInitialize();
 
         // Act
-        var homeId = await PostHome();
-        var brokerId = await PostBroker();
-        await PutBrokerForHome(brokerId, homeId);
-        var deviceId = await PostDevice(homeId);
-        var operationId = await PostBooleanOperation(deviceId);
-        await PrepareHomeSharingForAdmin(homeId);
+        await AuthorizeClientAsAdmin(friend);
+        await PrepareHomeSharingForAdmin(home, privilege);
 
-        var response = await friend.DeleteAsync($"{Paths.OperationsPath}/{operationId}");
-        var checkExistenceResponse = await client.GetAsync($"{Paths.OperationsPath}/{operationId}");
+        var response = await friend.DeleteAsync($"{Paths.OperationsPath}/{operation}");
+        var checkExistenceResponse = await friend.GetAsync($"{Paths.OperationsPath}/{operation}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -137,28 +112,35 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
 
     [Theory]
     [MemberData(nameof(NotManageDevicePrivileges))]
-    public async Task FriendWithoutManagePrivilegesCanNotRemoveOperation(string privilege)
+    public async Task FriendCanNotOperate(string privilege)
     {
         // Arrange
         var client = CreateClient();
-        await AuthorizeClientAsUser(client);
         var friend = CreateClient();
-        await AuthorizeClientAsAdmin(friend);
+        var (home, device, operation) = await TestInitialize();
 
         // Act
-        var homeId = await PostHome();
-        var brokerId = await PostBroker();
-        await PutBrokerForHome(brokerId, homeId);
-        var deviceId = await PostDevice(homeId);
-        var operationId = await PostBooleanOperation(deviceId);
-        await PrepareHomeSharingForAdmin(homeId);
-        await PrepareDeviceSharing(privilege, deviceId);
+        await PrepareHomeSharingForAdmin(home);
+        await PrepareDeviceSharing(privilege, device);
 
-        var response = await friend.DeleteAsync($"{Paths.OperationsPath}/{operationId}");
-        var checkExistenceResponse = await client.GetAsync($"{Paths.OperationsPath}/{operationId}");
+        await AuthorizeClientAsAdmin(friend);
+        var response = await friend.DeleteAsync($"{Paths.OperationsPath}/{operation}");
+
+        await AuthorizeClientAsUser(client);
+        var checkExistenceResponse = await client.GetAsync($"{Paths.OperationsPath}/{operation}");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, checkExistenceResponse.StatusCode);
+    }
+
+    private async Task<(Guid, Guid, Guid)> TestInitialize()
+    {
+        var brokerId = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(brokerId, homeId);
+        var deviceId = await PostDevice(homeId);
+        var operationId = await PostBooleanOperation(deviceId);
+        return (homeId, deviceId, operationId);
     }
 }

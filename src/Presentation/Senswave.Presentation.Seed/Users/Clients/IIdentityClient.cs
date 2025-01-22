@@ -6,9 +6,9 @@ namespace Senswave.Presentation.Seed.Users.Clients;
 
 public interface IIdentityClient
 {
-    [Post("/auth/register")]
+    [Post("/v1/auth/register")]
     Task Register(RegisterRequest request);
 
-    [Post("/auth/login")]
+    [Post("/v1/auth/login")]
     Task<AccessTokenResponse> Login(LoginRequest request);
 }

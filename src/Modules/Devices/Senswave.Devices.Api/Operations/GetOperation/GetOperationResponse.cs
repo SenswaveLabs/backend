@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+
 namespace Senswave.Devices.Api.Operations.GetOperation;
 
 public class GetOperationResponse
@@ -8,11 +10,7 @@ public class GetOperationResponse
 
     public string Name { get; set; } = string.Empty;
 
-    public string OperationType { get; set; } = string.Empty;
+    public string Type { get; set; } = string.Empty;
 
-    public string OperationConfiguration { get; set; } = string.Empty;
-
-    public string Value { get; set; } = string.Empty;
-
-    public DateTime ProcessedAtUtc { get; set; }
+    public JsonObject Configuration { get; set; } = [];
 }

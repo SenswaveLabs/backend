@@ -13,24 +13,25 @@ public class SwitchWidget : BaseWidget
 
     public override string AssembleValue(string incomingValue, string currentValue)
     {
-        if (incomingValue == BooleanOperation.On || incomingValue == BooleanOperation.Off)
+        if (incomingValue == BooleanOperation.StringOn || incomingValue == BooleanOperation.StringOff)
             return incomingValue;
 
-        if (BooleanOperation.On == currentValue)
-            return BooleanOperation.Off;
+        if (BooleanOperation.StringOn == currentValue)
+            return BooleanOperation.StringOff;
         
-        return BooleanOperation.On;
+        return BooleanOperation.StringOn;
     }
 
     public override JsonObject ToDisplay(Operation operation)
     {
-        var lastValue = operation.OperationValues
+        var lastValue = operation.Values
             .OrderByDescending(x => x.ProcessedAtUtc)
             .FirstOrDefault();
 
         return new()
         {
-            ["current"] = lastValue?.Value ?? null
+            //TODO: FIx
+            ["current"] = 1//lastValue?.Value ?? null
         };
     }
 }

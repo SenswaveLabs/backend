@@ -15,6 +15,6 @@ internal static class DisplayOperationsExtensions
     {
         Id = operation.Id,
         Name = operation.Name,
-        OperationType = operation.OperationType.FromOperationType()
+        Type = operation.Type.FromOperationType()
     };
 }

@@ -10,27 +10,27 @@ namespace Senswave.Devices.UnitTests.Devices.Types.Switch;
 [Trait("Collection", "UnitTests")]
 public class InterpreterTests
 {
-    private readonly Mock<ILogger<DeviceTileInterpreter>> _mockLogger;
-    private readonly DeviceTileInterpreter _interpreter;
+    private readonly Mock<ILogger<DeviceService>> _mockLogger;
+    private readonly DeviceService _interpreter;
     private readonly Mock<IDeviceQueryRepository> _repositoryMock;
 
     public InterpreterTests()
     {
-        _mockLogger = new Mock<ILogger<DeviceTileInterpreter>>();
+        _mockLogger = new Mock<ILogger<DeviceService>>();
         _repositoryMock = new();
-        _interpreter = new DeviceTileInterpreter(_repositoryMock.Object, _mockLogger.Object);
+        _interpreter = new DeviceService(_repositoryMock.Object, _mockLogger.Object);
     }
 
     [Fact]
-    public async Task ShouldHandleSwitchTileWithTrueValue()
+    public async Task InterpretedWithTrueValue()
     {
         // Arrange
         var deviceId = Guid.NewGuid();
         var roomId = Guid.NewGuid();
         var operationValues = new List<OperationValue>
         {
-            new() { Value = "true", ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-1) },
-            new() { Value = "false", ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-5) }
+            new() { Value = true, ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-1) },
+            new() { Value = false, ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-5) }
         };
         var device = new Device
         {
@@ -43,7 +43,7 @@ public class InterpreterTests
                 Type = DeviceTileType.Switch,
                 Operation = new Operation
                 {
-                    OperationValues = operationValues
+                    Values = operationValues
                 }
             },
             CreatedAtUtc = DateTime.UtcNow,
@@ -58,20 +58,20 @@ public class InterpreterTests
         Assert.Equal(roomId, model.RoomId);
         Assert.Equal("SwitchDevice", model.Name);
         Assert.Equal("switch-icon.png", model.Icon);
-        Assert.NotNull(model.Display);
-        Assert.Equal("true", model.Display["current"]!.ToString());
+        Assert.NotNull(model.Tile);
+        Assert.Equal(true, model.Tile.Value.GetValue<bool>());
     }
 
     [Fact]
-    public async Task Interprete_ShouldHandleSwitchTileWithFalseValue()
+    public async Task InterpretedWithFalseValue()
     {
         // Arrange
         var deviceId = Guid.NewGuid();
         var roomId = Guid.NewGuid();
         var operationValues = new List<OperationValue>
         {
-            new() { Value = "false", ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-1) },
-            new() { Value = "true", ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-5) }
+            new() { Value = false, ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-1) },
+            new() { Value = true, ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-5) }
         };
         var device = new Device
         {
@@ -84,7 +84,7 @@ public class InterpreterTests
                 Type = DeviceTileType.Switch,
                 Operation = new Operation
                 {
-                    OperationValues = operationValues
+                    Values = operationValues
                 }
             },
             CreatedAtUtc = DateTime.UtcNow,
@@ -99,7 +99,41 @@ public class InterpreterTests
         Assert.Equal(roomId, model.RoomId);
         Assert.Equal("SwitchDevice", model.Name);
         Assert.Equal("switch-icon.png", model.Icon);
-        Assert.NotNull(model.Display);
-        Assert.Equal("false", model.Display["current"]!.ToString());
+        Assert.NotNull(model.Tile);
+        Assert.Equal(false, model.Tile.Value.GetValue<bool>());
+    }
+
+    [Fact]
+    public async Task InterpretedWithNullValue()
+    {
+        // Arrange
+        var deviceId = Guid.NewGuid();
+        var roomId = Guid.NewGuid();
+
+        var device = new Device
+        {
+            Id = deviceId,
+            RoomReferenceId = roomId,
+            Name = "SwitchDevice",
+            Icon = "switch-icon.png",
+            Tile = new DeviceTile
+            {
+                Type = DeviceTileType.Switch,
+                Operation = new Operation()
+            },
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow
+        };
+
+        // Act
+        var model = await _interpreter.Interpret(device);
+
+        // Assert
+        Assert.Equal(deviceId, model.Id);
+        Assert.Equal(roomId, model.RoomId);
+        Assert.Equal("SwitchDevice", model.Name);
+        Assert.Equal("switch-icon.png", model.Icon);
+        Assert.NotNull(model.Tile);
+        Assert.Equal(null, model.Tile.Value);
     }
 }

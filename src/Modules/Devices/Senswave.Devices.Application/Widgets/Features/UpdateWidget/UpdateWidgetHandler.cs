@@ -9,7 +9,7 @@ namespace Senswave.Devices.Application.Widgets.Features.UpdateWidget;
 public class UpdateWidgetHandler(
     IWidgetAccessService widgetAccessService,
     IWidgetCommandRepository repository,
-    IWidgetConfigurationValidator widgetConfigurationValidator) : ICommandHandler<UpdateWidgetCommand>
+    IWidgetService widgetService) : ICommandHandler<UpdateWidgetCommand>
 {
     public async Task<Result> Handle(UpdateWidgetCommand request, CancellationToken cancellationToken)
     {
@@ -40,7 +40,7 @@ public class UpdateWidgetHandler(
             if (operation == null)
                 return Result.Failure([UpdateWidgetErrors.OperationNotFound]);
 
-            if (operation.OperationType != widget.Operation.OperationType)
+            if (operation.Type != widget.Operation.Type)
                 return Result.Failure(UpdateWidgetErrors.OperationTypeConflict);
 
             if (operation.Device.Id != widget.Dashboard.DeviceId)
@@ -115,7 +115,7 @@ public class UpdateWidgetHandler(
 
         if (!string.IsNullOrEmpty(command.WidgetConfiguration))
         {
-            var configurationValidation = await widgetConfigurationValidator.Validate(widget.Type, request.WidgetConfiguration, widget.Operation.OperationType);
+            var configurationValidation = await widgetService.Validate(widget.Type, request.WidgetConfiguration, widget.Operation.Type);
 
             if (!configurationValidation.IsSuccess)
                 return Result<Widget>.Failure(configurationValidation.Errors);

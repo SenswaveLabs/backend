@@ -8,19 +8,19 @@ namespace Senswave.Devices.UnitTests.Devices.Types;
 [Trait("Collection", "UnitTests")]
 public class InterpreterTests
 {
-    private readonly Mock<ILogger<DeviceTileInterpreter>> _mockLogger;
-    private readonly DeviceTileInterpreter _interpreter;
+    private readonly Mock<ILogger<DeviceService>> _mockLogger;
+    private readonly DeviceService _interpreter;
     private readonly Mock<IDeviceQueryRepository> _repositoryMock;
 
     public InterpreterTests()
     {
-        _mockLogger = new Mock<ILogger<DeviceTileInterpreter>>();
+        _mockLogger = new Mock<ILogger<DeviceService>>();
         _repositoryMock = new();
-        _interpreter = new DeviceTileInterpreter(_repositoryMock.Object, _mockLogger.Object);
+        _interpreter = new DeviceService(_repositoryMock.Object, _mockLogger.Object);
     }
 
     [Fact]
-    public async Task ReturnsInvalidTypeWhenFailedToInterprete()
+    public async Task InterpretationFailReturnsInvalidWidget()
     {
         // Arrange
         var deviceId = Guid.NewGuid();
@@ -43,6 +43,6 @@ public class InterpreterTests
         var result = await _interpreter.Interpret(device);
 
         // Assert
-        Assert.Equal(DeviceTileType.Invalid, result.Type);
+        Assert.Equal(DeviceTileType.Invalid, result.Tile.Type);
     }
 }

@@ -22,7 +22,7 @@ public class TileActionTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
 
         var tileAction = new TileActionRequest
         {
-            Value = ""
+            Value = false
         }.Serialize();
 
         // Act
@@ -46,7 +46,7 @@ public class TileActionTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
 
         var tileAction = new TileActionRequest
         {
-            Value = "false"
+            Value = false
         }.Serialize();
 
         // Act
@@ -71,7 +71,7 @@ public class TileActionTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
 
         var tileAction = new TileActionRequest
         {
-            Value = "false"
+            Value = false
         }.Serialize();
 
         // Act

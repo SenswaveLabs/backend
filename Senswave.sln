@@ -150,6 +150,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.LiveUpdates.Api", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Senswave.Presentation.Seed", "src\Presentation\Senswave.Presentation.Seed\Senswave.Presentation.Seed.csproj", "{34A8915D-3AEB-4172-9467-65357EBAE9BE}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Aspire", "Aspire", "{8FD4EE88-2298-408E-96F0-65D67275176C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -480,6 +482,7 @@ Global
 		{35EABE5A-E9C6-478E-BE5E-AB46C5A8EC91} = {D9FD10F1-2AEE-40BF-A8B7-C05F40B6D7CB}
 		{401C4D7B-5212-494E-B96B-1794AC3ECF7D} = {0A839A10-DE7B-4D77-B301-9F10BB1EB578}
 		{34A8915D-3AEB-4172-9467-65357EBAE9BE} = {6BD64009-AF6A-4CFE-9B7E-5029F64050C3}
+		{8FD4EE88-2298-408E-96F0-65D67275176C} = {D9CBA4DC-80FB-4594-946A-BA50D39C55C1}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {C605F8EC-8EEE-4465-89C1-A9170BAC849D}

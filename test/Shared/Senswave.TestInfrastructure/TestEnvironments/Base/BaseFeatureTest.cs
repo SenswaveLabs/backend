@@ -47,7 +47,30 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected WebApplicationFactory<Program> Factory => factory;
 
     protected IServiceProvider Services => Factory.Server.Services;
+
     protected HttpClient CreateClient() => Factory.CreateClient();
+
+    protected async Task<HttpClient> CreateAdmin()
+    {
+        var client = CreateClient();
+        await AuthorizeClientAsAdmin(client);
+        return client;
+    }
+
+    protected async Task<HttpClient> CreateUser()
+    {
+        var client = CreateClient();
+        await AuthorizeClientAsUser(client);
+        return client;
+    }
+
+    protected async Task<HttpClient> CreateIntruder()
+    {
+        var client = CreateClient();
+        await AuthorizeClientAsIntruder(client);
+        return client;
+    }
+
     protected HttpMessageHandler CreateHandler() => Factory.Server.CreateHandler();
 
     #region BaseEntitiesTest

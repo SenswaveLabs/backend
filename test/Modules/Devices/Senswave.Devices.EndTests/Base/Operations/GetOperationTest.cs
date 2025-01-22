@@ -1,6 +1,5 @@
-using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestSetup.Models;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.EndTests.Base.Operations;
 
@@ -13,14 +12,10 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     {
         // Arrange
         var client = CreateClient();
+        var (home, device, operation) = await TestInitialize();
 
         // Act
-        var broker = await PostBroker();
-        var homeId = await PostHome();
-        await PutBrokerForHome(broker, homeId);
-        var deviceId = await PostDevice(homeId);
-        var operationId = await PostBooleanOperation(deviceId);
-        var response = await client.GetAsync($"{Paths.OperationsPath}/{operationId}");
+        var response = await client.GetAsync($"{Paths.OperationsPath}/{operation}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -31,34 +26,30 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     {
         // Arrange
         var client = CreateClient();
+        var (home, device, operation) = await TestInitialize();
 
         // Act
         await AuthorizeClientAsUser(client);
-        var broker = await PostBroker();
-        var homeId = await PostHome();
-        await PutBrokerForHome(broker, homeId);
-        var deviceId = await PostDevice(homeId);
-        var operationId = await PostBooleanOperation(deviceId);
-        var response = await client.GetAsync($"{Paths.OperationsPath}/{operationId}");
+        var response = await client.GetAsync($"{Paths.OperationsPath}/{operation}");
+        var content = await response.Content.ReadAsStringAsync();
+        var data = JsonNode.Parse(content);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(data!["configuration"]);
+        Assert.True(data["configuration"]!["isJson"]!.GetValue<bool>());
     }
 
     [Fact]
-    public async Task UserCanNotGetNotHisOperation()
+    public async Task MaliciousCanNotOperate()
     {
         // Arrange
         var stealer = CreateClient();
+        var (home, device, operation) = await TestInitialize();
 
         // Act
         await AuthorizeClientAsAdmin(stealer);
-        var broker = await PostBroker();
-        var homeId = await PostHome();
-        await PutBrokerForHome(broker, homeId);
-        var deviceId = await PostDevice(homeId);
-        var operationId = await PostBooleanOperation(deviceId);
-        var response = await stealer.GetAsync($"{Paths.OperationsPath}/{operationId}");
+        var response = await stealer.GetAsync($"{Paths.OperationsPath}/{operation}");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -66,24 +57,30 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
 
     [Theory]
     [MemberData(nameof(GetDevicePrivileges))]
-    public async Task UserWithProperPrivilegeCanGetOperation(string privilege)
+    public async Task FriendCanOperate(string privilege)
     {
         // Arrange
         var friend = CreateClient();
-        await AuthorizeClientAsAdmin(friend);
-        var broker = await PostBroker();
-        var home = await PostHome();
-        await PutBrokerForHome(broker, home);
-        var deviceId = await PostDevice(home);
-        var operationId = await PostBooleanOperation(deviceId);
+        var (home, device, operation) = await TestInitialize();
+
         await PrepareHomeSharingForAdmin(home);
-        await PrepareDeviceSharing(privilege, deviceId);
+        await PrepareDeviceSharing(privilege, device);
 
         // Act
-        var response = await friend.GetAsync($"{Paths.OperationsPath}/{operationId}");
+        await AuthorizeClientAsAdmin(friend);
+        var response = await friend.GetAsync($"{Paths.OperationsPath}/{operation}");
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
+    private async Task<(Guid, Guid, Guid)> TestInitialize()
+    {
+        var brokerId = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(brokerId, homeId);
+        var deviceId = await PostDevice(homeId);
+        var operationId = await PostBooleanOperation(deviceId);
+        return (homeId, deviceId, operationId);
+    }
 }

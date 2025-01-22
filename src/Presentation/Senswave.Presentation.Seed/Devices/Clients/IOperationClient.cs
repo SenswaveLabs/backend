@@ -5,6 +5,6 @@ namespace Senswave.Presentation.Seed.Devices.Clients;
 
 public interface IOperationClient
 {
-    [Post("/operations")]
+    [Post("/v1/devices/operations")]
     Task<OperationCreatedResponse> CreateOperation([Authorize(scheme: "Bearer")] string token, CreateOperationRequest home);
 }

@@ -19,25 +19,20 @@ public static class DevicesExtensions
         services.AddMediatR(config => config.RegisterServicesFromAssembly(assembly));
         services.AddValidatorsFromAssembly(assembly);
 
-        services.AddScoped<IOperationMessageAssembler, OperationMessageAssembler>();
-        services.AddScoped<IOperationMessageProcessor, OperationMessageProcessor>();
-        services.AddScoped<IOperationConfigurationValidator, OperationConfigurationValidator>();
-        services.AddScoped<IOperationAccessService, OperationAccessService>();
         services.AddScoped<IOperationService, OperationService>();
+        services.AddScoped<IOperationAccessService, OperationAccessService>();
+        services.AddScoped<IOperationProcessingService, OperationProcessingService>();
 
-        services.AddScoped<IDeviceTileValidator, DeviceTileValidator>();
-        services.AddScoped<IDeviceTileValueAssembler, DeviceTileValueAssembler>();
-        services.AddScoped<IDeviceTileInterpreter, DeviceTileInterpreter>();
-        services.AddScoped<IDeviceAccessService, DeviceAccessService>();
         services.AddScoped<IDeviceService, DeviceService>();
+        services.AddScoped<IDeviceAccessService, DeviceAccessService>();
+        services.AddScoped<IDeviceActionService, DeviceActionService>();
 
         services.AddScoped<IDashboardAccessService, DashboardAccessService>();
 
-        services.AddScoped<IWidgetConfigurationValidator, WidgetConfigurationValidator>();
-        services.AddScoped<IWidgetActionService, WidgetActionService>();
+        services.AddScoped<IWidgetService, WidgetService>();
         services.AddScoped<IWidgetInterpreter, WidgetInterpreter>();
         services.AddScoped<IWidgetAccessService, WidgetAccessService>();
-        services.AddScoped<IWidgetService, WidgetService>();
+        services.AddScoped<IWidgetActionService, WidgetActionService>();
 
         return services;
     }

@@ -9,7 +9,7 @@ namespace Senswave.Devices.Application.Widgets.Features.CreateWidget;
 public class CreateWidgetHandler(
     IWidgetAccessService widgetAccessService,
     IWidgetCommandRepository repository,
-    IWidgetConfigurationValidator widgetConfigurationValidator)
+    IWidgetService widgetService)
     : ICommandHandler<CreateWidgetCommand, Widget>
 {
     public async Task<Result<Widget>> Handle(CreateWidgetCommand request, CancellationToken cancellationToken)
@@ -48,7 +48,7 @@ public class CreateWidgetHandler(
             return Result<Widget>.Failure(CreateWidgetErrors.DashboardOperationConflict);
         }
 
-        var configurationValidation = await widgetConfigurationValidator.Validate(request.WidgetType, request.WidgetConfiguration, operation.OperationType);
+        var configurationValidation = await widgetService.Validate(request.WidgetType, request.WidgetConfiguration, operation.Type);
 
         if (!configurationValidation.IsSuccess)
         {
