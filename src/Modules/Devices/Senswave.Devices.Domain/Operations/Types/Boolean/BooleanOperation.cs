@@ -8,36 +8,34 @@ using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Operations.Types.Boolean;
 
-public class BooleanOperation(
+public sealed class BooleanOperation(
     Operation operation, 
     BooleanOperationConfiguration configuration) : BaseOperation(configuration)
 {
-    // TODO Make it hidden
-    public const string StringOn = "true";
-    public const string StringOff = "false";
+    #region Consts
+
+    private const string StringOn = "true";
+
+    private const string StringOff = "false";
+
+    #endregion
+
+    #region Errors
+
+    private static readonly Error JsonFieldIsNotValidBoolean = Error.Failure("JsonFieldIsNotValidBoolean", "Processed value is not valid type.");
+
+    private static readonly Error PayloadIsNotValidBoolean = Error.Failure("PayloadIsNotValidBoolean", "Processed value is not valid type.");
+
+    #endregion
 
     public BooleanOperationConfiguration Configuration => configuration;
 
-    public override JsonObject ToConfiguration() => base.ToConfiguration();
-
-    public override async Task<Result> Validate()
-    {
-        var validator = new BooleanOperationValidator();
-
-        var validationResult = await validator.ValidateAsync(this);
-
-        if (!validationResult.IsValid)
-            return validationResult.ToResult();
-
-        return Result.Success();
-    }
-
-    public override Result<OperationAssembledModel> Assemble(JsonNode jsonValue)
+    public override Result<OperationAssembledModel> CreatePayload(JsonNode jsonValue)
     {
         var valueKind = jsonValue.GetValueKind();
 
         if (valueKind != JsonValueKind.True && valueKind != JsonValueKind.False)
-            return Result<OperationAssembledModel>.Failure(InvalidValue);
+            return Result<OperationAssembledModel>.Failure(InvalidDataType);
 
         var value = jsonValue.GetValue<bool>();
 
@@ -53,17 +51,17 @@ public class BooleanOperation(
             return Result<OperationAssembledModel>.Success(new OperationAssembledModel { Payload = noJsonPayload, Value = data });
         }
         
-        var payload = PrepareJsonPayload(value);
+        var payload = ToJsonPayload(value);
 
         return Result<OperationAssembledModel>.Success(new OperationAssembledModel { Payload = payload, Value = data });
     }
 
-    public override Result<OperationValue> Process(string payload)
+    public override Result<OperationValue> ProcessPayload(string payload)
     {
         if (!Configuration.IsJson)
         {
             if (payload != StringOn && payload != StringOff)
-                return Result<OperationValue>.Failure(InvalidPayload);
+                return Result<OperationValue>.Failure(PayloadIsNotValidBoolean);
 
             var operationValue = new OperationValue
             {
@@ -78,7 +76,7 @@ public class BooleanOperation(
             return Result<OperationValue>.Success(operationValue);
         }
 
-        var readResult = ReadJson(payload);
+        var readResult = FromJsonPayload(payload);
 
         if (readResult.IsFailure)
             return Result<OperationValue>.Failure(readResult.Errors);
@@ -113,6 +111,20 @@ public class BooleanOperation(
             return Result<OperationValue>.Success(operationValue);
         }
 
-        return Result<OperationValue>.Failure(InvalidValue);
+        return Result<OperationValue>.Failure(JsonFieldIsNotValidBoolean);
+    }
+
+    public override async Task<Result<JsonObject>> ValidateConfiguration()
+    {
+        var validator = new BooleanOperationValidator();
+
+        var validationResult = await validator.ValidateAsync(this);
+
+        if (!validationResult.IsValid)
+            return validationResult.ToResult();
+
+        var configuration = ToConfiguration();
+
+        return Result<JsonObject>.Success(configuration);
     }
 }

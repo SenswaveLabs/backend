@@ -1,32 +1,143 @@
 ﻿using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Operations.Entities;
+using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Models;
 using Senswave.Devices.Domain.Operations.ValueObjects;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Operations.Types.Integer;
 
-public class IntegerOperation(
+public sealed class IntegerOperation(
     Operation operation,
     IntegerOperationConfiguration configuration) : BaseOperation(configuration)
 {
-    public override Result<OperationAssembledModel> Assemble(JsonNode value)
+    #region Errors
+
+    private static readonly Error NumberIsNotInRange = Error.Failure("NumberIsNotInRange", "Number is not matching provided operation range.");
+    private static readonly Error PayloadIsNotValidNumber = Error.Failure("PayloadIsNotValidNumber", "Received payload is not valid number.");
+
+    #endregion
+
+    public IntegerOperationConfiguration Configuration => configuration;
+
+    public override Result<OperationAssembledModel> CreatePayload(JsonNode jsonValue)
     {
-        throw new NotImplementedException();
+        var valueKind = jsonValue.GetValueKind();
+
+        if (valueKind != JsonValueKind.Number)
+            return Result<OperationAssembledModel>.Failure(InvalidDataType);
+
+        var value = jsonValue.GetValue<int>();
+
+        if (Configuration.Ranged && (value < Configuration.Min || value > Configuration.Max))
+            return Result<OperationAssembledModel>.Failure(NumberIsNotInRange);
+        
+        var data = new OperationValue()
+        {
+            Operation = operation,
+            Value = value,
+            ProcessedAtUtc = DateTime.UtcNow,
+        };
+
+        if (!Configuration.IsJson)
+        {
+            var assembled = new OperationAssembledModel 
+            { 
+                Payload = value.ToString(), 
+                Value = data 
+            };
+
+            return Result<OperationAssembledModel>.Success(assembled);
+        }
+
+        var assembledJson = new OperationAssembledModel 
+        { 
+            Payload = ToJsonPayload(value), 
+            Value = data 
+        };
+
+        return Result<OperationAssembledModel>.Success(assembledJson);
     }
 
-    public override Result<OperationValue> Process(string payload)
+    public override Result<OperationValue> ProcessPayload(string payload)
     {
-        throw new NotImplementedException();
+        if (!Configuration.IsJson) 
+        {
+            var result = int.TryParse(payload, out int parsedValue);
+
+            if (!result)
+                return Result<OperationValue>.Failure(PayloadIsNotValidNumber);
+
+            if (Configuration.Ranged && (parsedValue < Configuration.Min || parsedValue > Configuration.Max))
+                return Result<OperationValue>.Failure(NumberIsNotInRange);
+
+            var operationValue = new OperationValue
+            {
+                Operation = operation,
+                Value = parsedValue,
+                ProcessedAtUtc = DateTime.UtcNow
+            };
+
+            return Result<OperationValue>.Success(operationValue);
+        }
+
+        var readResult = FromJsonPayload(payload);
+
+        if (readResult.IsFailure)
+            return Result<OperationValue>.Failure(readResult.Errors);
+
+        var kind = readResult.Data.GetValueKind();
+
+        if (JsonValueKind.Number != kind)
+            return Result<OperationValue>.Failure(PayloadIsNotValidNumber);
+
+        var value = readResult.Data.GetValue<int>();
+
+        if (Configuration.Ranged && (value < Configuration.Min || value > Configuration.Max))
+            return Result<OperationValue>.Failure(NumberIsNotInRange);
+
+        var operationValueFromJson = new OperationValue
+        {
+            Operation = operation,
+            Value = value,
+            ProcessedAtUtc = DateTime.UtcNow
+        };
+
+        return Result<OperationValue>.Success(operationValueFromJson);
     }
 
-    public override JsonObject ToConfiguration()
+    public override async Task<Result<JsonObject>> ValidateConfiguration()
     {
-        throw new NotImplementedException();
+        var validator = new IntegerOperationValidator();
+
+        var validationResult = await validator.ValidateAsync(this);
+
+        if (!validationResult.IsValid)
+            return validationResult.ToResult();
+
+        var configuration = ToConfiguration();
+
+        return Result<JsonObject>.Success(configuration);
     }
 
-    public override Task<Result> Validate()
+
+    #region Protected
+
+    protected override JsonObject ToConfiguration()
     {
-        throw new NotImplementedException();
+        var configuration = base.ToConfiguration();
+
+        configuration["ranged"] = Configuration.Ranged;
+
+        if (Configuration.Ranged)
+        {
+            configuration["min"] = Configuration.Min;
+            configuration["max"] = Configuration.Max;
+        }
+
+        return configuration;
     }
+
+    #endregion
 }

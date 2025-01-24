@@ -8,7 +8,7 @@ namespace Senswave.Devices.Domain.Operations.Services;
 
 public interface IOperationService
 {
-    Task<Result<Operation>> Validate(Operation operation);
-    Result<OperationValue> ProcessMessage(Operation operation, string payload);
-    Result<OperationAssembledModel> AssembleMessage(Operation operation, JsonNode value);
+    Task<Result<Operation>> ValidateConfiguration(Operation operation);
+    Result<OperationValue> ProcessPayload(Operation operation, string payload);
+    Result<OperationAssembledModel> CreatePayload(Operation operation, JsonNode value);
 }

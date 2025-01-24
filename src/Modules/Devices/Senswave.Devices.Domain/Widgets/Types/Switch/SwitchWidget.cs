@@ -13,13 +13,15 @@ public class SwitchWidget : BaseWidget
 
     public override string AssembleValue(string incomingValue, string currentValue)
     {
-        if (incomingValue == BooleanOperation.StringOn || incomingValue == BooleanOperation.StringOff)
-            return incomingValue;
+        //if (incomingValue == BooleanOperation.StringOn || incomingValue == BooleanOperation.StringOff)
+        //    return incomingValue;
 
-        if (BooleanOperation.StringOn == currentValue)
-            return BooleanOperation.StringOff;
+        //if (BooleanOperation.StringOn == currentValue)
+        //    return BooleanOperation.StringOff;
         
-        return BooleanOperation.StringOn;
+        //return BooleanOperation.StringOn;
+
+        return currentValue;
     }
 
     public override JsonObject ToDisplay(Operation operation)

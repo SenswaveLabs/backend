@@ -54,7 +54,7 @@ public class CreateOperationHandler(
         if (subscriptionResponse.Message.IsFailure)
             return Result<Operation>.Failure(CreateOperationErrors.BrokerNotFound);
 
-        var opertationValidation = await operationService.Validate(new()
+        var opertationValidation = await operationService.ValidateConfiguration(new()
         {
             Device = device,
             Name = request.Name,

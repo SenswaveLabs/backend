@@ -1,17 +1,15 @@
-﻿using Senswave.Devices.Domain.Operations.Entities;
-using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Devices.Domain.Operations.ValueObjects;
+﻿using Senswave.Devices.Domain.Operations.ValueObjects;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.UnitTests.Operations.Types.BooleanOperation;
 
 [Trait("Collection", "UnitTests")]
-public class OperationAssemblyTests : BaseBooleanOperationTest
+public class CreatePayloadTests : BaseBooleanTest
 {
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void Assembled(bool input)
+    public void CreatePayload(bool input)
     {
         //Arrange
         var operation = Operation;
@@ -28,7 +26,7 @@ public class OperationAssemblyTests : BaseBooleanOperationTest
         };
 
         //Act
-        var value = processor.AssembleMessage(operation, request["value"]!);
+        var value = service.CreatePayload(operation, request["value"]!);
 
         //Assert
         Assert.True(value.IsSuccess);
@@ -38,28 +36,21 @@ public class OperationAssemblyTests : BaseBooleanOperationTest
 
     [Theory]
     [InlineData("y")]
-    public void FailedToAssemble(string input)
+    [InlineData(1)]
+    [InlineData(0)]
+    [InlineData("1")]
+    public void FailedToCreatePayload(object input)
     {
         //Arrange
-        var operation = new Operation()
-        {
-            Id = Guid.NewGuid(),
-            Configuration = new()
-            {
-                ["isJson"] = false,
-            },
-            Type = OperationType.BooleanValue,
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow,
-        };
+        var operation = Operation;
 
         var request = new JsonObject
         {
-            ["value"]=input
+            ["value"]=JsonValue.Create(input)
         };
 
         //Act
-        var value = processor.AssembleMessage(operation, request["value"]!);
+        var value = service.CreatePayload(operation, request["value"]!);
 
         //Assert
         Assert.True(value.IsFailure);
@@ -68,7 +59,7 @@ public class OperationAssemblyTests : BaseBooleanOperationTest
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void AssembledJson(bool input)
+    public void CreatePayloadJson(bool input)
     {
         //Arrange
         var serializedOutput = JsonSerializer.Serialize(new JsonObject { ["value1234"] = input });
@@ -88,7 +79,7 @@ public class OperationAssemblyTests : BaseBooleanOperationTest
         };
 
         //Act
-        var value = processor.AssembleMessage(operation, request["value"]!);
+        var value = service.CreatePayload(operation, request["value"]!);
 
         // Assert
         Assert.True(value.IsSuccess);
@@ -98,7 +89,7 @@ public class OperationAssemblyTests : BaseBooleanOperationTest
 
     [Theory]
     [InlineData("y")]
-    public void FailedToAssembleJson(string input)
+    public void FailedToCreatePayloadJson(string input)
     {
         //Arrange
         var serializedOutput = JsonSerializer.Serialize(new JsonObject { ["value1234"] = input });
@@ -110,7 +101,7 @@ public class OperationAssemblyTests : BaseBooleanOperationTest
         };
 
         //Act
-        var value = processor.AssembleMessage(operation, request["value"]!);
+        var value = service.CreatePayload(operation, request["value"]!);
 
         //Assert
         Assert.True(value.IsFailure);

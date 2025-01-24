@@ -8,24 +8,28 @@ namespace Senswave.Devices.Domain.Operations.Types;
 
 public abstract class BaseOperation(BaseOperationConfiguration configuration)
 {
-    protected static readonly Error InvalidPayload = Error.Failure("InvalidPayload");
-    protected static readonly Error InvalidValue = Error.Failure("InvalidValue");
-    protected static readonly Error InvalidDataType = Error.Failure("InvalidDataType");
-    protected static readonly Error FailedToParePayload = Error.Failure("FailedToParePayload");
-    protected static readonly Error FailedToReadField = Error.Failure("FailedToReadField");
+    #region Errors
 
-    public abstract Task<Result> Validate();
+    protected static readonly Error InvalidDataType = Error.Failure("InvalidDataType", "Received value is not matching operation type.");
 
-    public virtual JsonObject ToConfiguration() => new()
+    private static readonly Error FailedToReadJson = Error.Failure("FailedToReadJson", "Received payload is not valid json.");
+    private static readonly Error FailedToReadFieldFromJson = Error.Failure("FailedToReadFieldFromJson", "Failed to read proper value from json.");
+
+    #endregion
+
+    public abstract Result<OperationAssembledModel> CreatePayload(JsonNode value);
+    public abstract Result<OperationValue> ProcessPayload(string payload);
+    public abstract Task<Result<JsonObject>> ValidateConfiguration();
+
+    #region Protected
+
+    protected virtual JsonObject ToConfiguration() => new()
     {
         ["isJson"] = configuration.IsJson,
         ["jsonNames"] = new JsonArray(configuration.JsonNames.Select(x => JsonValue.Create(x)).ToArray())
     };
 
-    public abstract Result<OperationValue> Process(string payload);
-    public abstract Result<OperationAssembledModel> Assemble(JsonNode value);
-
-    protected string PrepareJsonPayload(bool endValue)
+    protected string ToJsonPayload(object endValue)
     {
         JsonObject? payload = null;
 
@@ -35,10 +39,26 @@ public abstract class BaseOperation(BaseOperationConfiguration configuration)
         {
             if (payload is null)
             {
-                payload = new JsonObject 
-                { 
-                    [names[i]] = endValue 
-                };
+                if (endValue is bool boolValue)
+                {
+                    payload = new JsonObject { [names[i]] = boolValue };
+                }
+                else if (endValue is string stringValue)
+                {
+                    payload = new JsonObject { [names[i]] = stringValue };
+                }
+                else if (endValue is int intValue)
+                {
+                    payload = new JsonObject { [names[i]] = intValue };
+                }
+                else if (endValue is double doubleValue)
+                {
+                    payload = new JsonObject { [names[i]] = doubleValue };
+                }
+                else
+                {
+                    throw new InvalidOperationException($"Unsupported type for endValue: {endValue.GetType().Name}");
+                }
             }
             else
             {
@@ -52,7 +72,7 @@ public abstract class BaseOperation(BaseOperationConfiguration configuration)
         return payload!.ToJsonString();
     }
 
-    protected Result<JsonNode> ReadJson(string payload)
+    protected Result<JsonNode> FromJsonPayload(string payload)
     {
         try
         {
@@ -65,19 +85,21 @@ public abstract class BaseOperation(BaseOperationConfiguration configuration)
                 jsonPayload = jsonPayload![name] as JsonObject;
 
                 if (jsonPayload == null)
-                    Result<JsonNode>.Failure(FailedToReadField);
+                    Result<JsonNode>.Failure(FailedToReadFieldFromJson);
             }
 
             var result = jsonPayload![last];
 
             if (result == null)
-                Result<JsonNode>.Failure(FailedToReadField);
+                Result<JsonNode>.Failure(FailedToReadFieldFromJson);
             
             return Result<JsonNode>.Success(result!);
         }
         catch (JsonException)
         {
-            return Result<JsonNode>.Failure(FailedToParePayload);
+            return Result<JsonNode>.Failure(FailedToReadJson);
         }
     }
+
+    #endregion
 }

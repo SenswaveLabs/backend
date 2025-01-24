@@ -5,7 +5,7 @@ namespace Senswave.Devices.Domain.Operations.Types.Integer;
 
 public static class IntegerOperationExtenstions
 {
-    public static IntegerOperation AsBooleanOperation(this Operation operation)
+    public static IntegerOperation AsIntegerOperation(this Operation operation)
     {
         var configuration = JsonSerializer
             .Deserialize<IntegerOperationConfiguration>(operation.Configuration)!;

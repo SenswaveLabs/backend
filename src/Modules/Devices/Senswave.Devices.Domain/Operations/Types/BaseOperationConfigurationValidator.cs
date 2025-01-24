@@ -11,7 +11,7 @@ public class BaseOperationConfigurationValidator : AbstractValidator<BaseOperati
             .When(x => !x.IsJson);
 
         RuleFor(x => x.JsonNames)
-            .Must(x => x.Length > 0 && x.Length < 5)
+            .Must(x => x.Length > 0 && x.Length <= 5)
             .When(x => x.IsJson);
 
         RuleForEach(x => x.JsonNames)

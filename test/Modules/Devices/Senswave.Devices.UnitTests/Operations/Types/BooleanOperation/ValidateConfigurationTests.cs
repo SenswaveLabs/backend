@@ -3,32 +3,34 @@
 namespace Senswave.Devices.UnitTests.Operations.Types.BooleanOperation;
 
 [Trait("Collection", "UnitTests")]
-public class OperationValidationTests : BaseBooleanOperationTest
+public class ValidateConfigurationTests : BaseBooleanTest
 {
     [Fact]
-    public async Task ValidateOperation()
+    public async Task ValidateConfiguration()
     {
         // Arrange
         var operation = Operation;
 
         // Act
-        var result = await processor.Validate(operation);
+        var result = await service.ValidateConfiguration(operation);
 
         // Assert
         Assert.True(result.IsSuccess);
+        Assert.False(result.Data.Configuration["isJson"]!.GetValue<bool>());
     }
 
     [Fact]
-    public async Task ValidateJsonOperation()
+    public async Task ValidateConfigurationJson()
     {
         // Arrange
         var operation = JsonOperation;
 
         // Act
-        var result = await processor.Validate(operation);
+        var result = await service.ValidateConfiguration(operation);
 
         // Assert
         Assert.True(result.IsSuccess);
+        Assert.True(result.Data.Configuration["isJson"]!.GetValue<bool>());
     }
 
     [Theory]
@@ -47,7 +49,7 @@ public class OperationValidationTests : BaseBooleanOperationTest
         operation.Configuration = tooLongConfigurationConfiguration;
 
         // Act
-        var result = await processor.Validate(operation);
+        var result = await service.ValidateConfiguration(operation);
 
         // Assert
         Assert.True(result.IsFailure);
@@ -55,7 +57,7 @@ public class OperationValidationTests : BaseBooleanOperationTest
 
 
     [Fact]
-    public async Task ValidateBooleanOperation()
+    public async Task JsonConfigurationRequiresFieldNames()
     {
         // Arange
         var configuration = new JsonObject
@@ -67,7 +69,7 @@ public class OperationValidationTests : BaseBooleanOperationTest
         operation.Configuration = configuration;
 
         //Act
-        var validationResult = await processor.Validate(operation);
+        var validationResult = await service.ValidateConfiguration(operation);
 
         //Assert
         Assert.True(validationResult.IsFailure);
@@ -81,7 +83,7 @@ public class OperationValidationTests : BaseBooleanOperationTest
         operation.Configuration["overflow"] = new JsonArray("values", "true");
 
         //Act
-        var validationResult = await processor.Validate(operation);
+        var validationResult = await service.ValidateConfiguration(operation);
 
         //Assert
         Assert.True(validationResult.IsSuccess);
@@ -96,7 +98,7 @@ public class OperationValidationTests : BaseBooleanOperationTest
         operation.Configuration["jsonNames"] = new JsonArray("values", "true", "true", "true", "true", "true");
 
         //Act
-        var validationResult = await processor.Validate(operation);
+        var validationResult = await service.ValidateConfiguration(operation);
 
         //Assert
         Assert.True(validationResult.IsFailure);
@@ -110,9 +112,10 @@ public class OperationValidationTests : BaseBooleanOperationTest
         operation.Configuration["jsonNames"] = new JsonArray("values", "true", "true", "true", "true");
 
         //Act
-        var validationResult = await processor.Validate(operation);
+        var validationResult = await service.ValidateConfiguration(operation);
 
         //Assert
-        Assert.True(validationResult.IsFailure);
+        Assert.True(validationResult.IsSuccess);
+        Assert.True(validationResult.Data.Configuration["jsonNames"]!.AsArray().Count == 5);
     }
 }

@@ -35,7 +35,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Operations\Types\IntegerOperation\" />
     <Folder Include="Operations\Types\TextOperation\" />
     <Folder Include="Operations\Types\NumberOperation\" />
   </ItemGroup>

@@ -42,7 +42,7 @@ public class OperationProcessingService(
 
         foreach (var operation in operations)
         {
-            var result = operationService.ProcessMessage(operation, payload);
+            var result = operationService.ProcessPayload(operation, payload);
 
             if (result.IsSuccess)
             {
@@ -129,7 +129,7 @@ public class OperationProcessingService(
                 return Result<OperationAssembledModel>.Failure(FailedToFindOperation);
             }
 
-            var assemblingResult = operationService.AssembleMessage(operation, value);
+            var assemblingResult = operationService.CreatePayload(operation, value);
 
             if (!assemblingResult)
             {

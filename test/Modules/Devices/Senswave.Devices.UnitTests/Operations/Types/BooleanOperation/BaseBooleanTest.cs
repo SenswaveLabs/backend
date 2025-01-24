@@ -1,21 +1,11 @@
-﻿using Senswave.Devices.Application.Operations.Services;
-using Senswave.Devices.Domain.Operations.Entities;
+﻿using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Devices.Domain.Operations.Services;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.UnitTests.Operations.Types.BooleanOperation;
 
-public class BaseBooleanOperationTest
+public class BaseBooleanTest : BaseOperationTest
 {
-    protected readonly IOperationService processor;
-
-    public BaseBooleanOperationTest()
-    {
-        var logger = Mock.Of<ILogger<IOperationService>>();
-        processor = new OperationService(logger);
-    }
-
     protected Operation Operation = new()
     {
         Id = Guid.NewGuid(),

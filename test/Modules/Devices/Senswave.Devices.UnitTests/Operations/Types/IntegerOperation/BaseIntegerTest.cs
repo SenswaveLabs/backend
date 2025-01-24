@@ -1,0 +1,64 @@
+﻿using Senswave.Devices.Domain.Operations.Entities;
+using Senswave.Devices.Domain.Operations.Enums;
+using System.Text.Json.Nodes;
+
+namespace Senswave.Devices.UnitTests.Operations.Types.IntegerOperation;
+
+public class BaseIntegerTest : BaseOperationTest
+{
+    protected Operation Operation = new()
+    {
+        Id = Guid.NewGuid(),
+        Configuration = new()
+        {
+            ["isJson"] = false,
+        },
+        Type = OperationType.IntegerValue,
+        CreatedAtUtc = DateTime.UtcNow,
+        UpdatedAtUtc = DateTime.UtcNow,
+    };
+
+    protected Operation RangedOperation = new()
+    {
+        Id = Guid.NewGuid(),
+        Configuration = new()
+        {
+            ["isJson"] = false,
+            ["min"] = -100,
+            ["max"] = 100,
+            ["ranged"] = true
+        },
+        Type = OperationType.IntegerValue,
+        CreatedAtUtc = DateTime.UtcNow,
+        UpdatedAtUtc = DateTime.UtcNow,
+    };
+
+    protected Operation JsonOperation = new()
+    {
+        Id = Guid.NewGuid(),
+        Configuration = new()
+        {
+            ["jsonNames"] = new JsonArray("values"),
+            ["isJson"] = true,
+        },
+        Type = OperationType.IntegerValue,
+        CreatedAtUtc = DateTime.UtcNow,
+        UpdatedAtUtc = DateTime.UtcNow,
+    };
+
+    protected Operation JsonRangedOperation = new()
+    {
+        Id = Guid.NewGuid(),
+        Configuration = new()
+        {
+            ["jsonNames"] = new JsonArray("detection"),
+            ["isJson"] = true,
+            ["min"] = -100,
+            ["max"] = 100,
+            ["ranged"] = true
+        },
+        Type = OperationType.IntegerValue,
+        CreatedAtUtc = DateTime.UtcNow,
+        UpdatedAtUtc = DateTime.UtcNow,
+    };
+}
