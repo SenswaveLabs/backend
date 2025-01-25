@@ -1,12 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Text.Json.Serialization;
 
-namespace Senswave.Devices.Domain.Operations.Types.Number
+namespace Senswave.Devices.Domain.Operations.Types.Number;
+
+public class NumberOperationConfiguration : BaseOperationConfiguration
 {
-    internal class NumberOperationConfiguration
-    {
-    }
+    [JsonPropertyName("decimalSeparator")]
+    public string DecimalSeparator { get; set; } = ".";
+
+    [JsonPropertyName("min")]
+    public double Min { get; set; } = double.MinValue;
+
+    [JsonPropertyName("max")]
+    public double Max { get; set; } = double.MaxValue;
 }

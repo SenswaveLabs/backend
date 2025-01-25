@@ -34,9 +34,4 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Operations\Types\TextOperation\" />
-    <Folder Include="Operations\Types\NumberOperation\" />
-  </ItemGroup>
-
 </Project>

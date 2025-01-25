@@ -1,12 +1,35 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Senswave.Abstractions.Resulting;
+using Senswave.Devices.Domain.Operations.Entities;
+using Senswave.Devices.Domain.Operations.Models;
+using Senswave.Devices.Domain.Operations.ValueObjects;
+using System.Text.Json.Nodes;
 
-namespace Senswave.Devices.Domain.Operations.Types.Text
+namespace Senswave.Devices.Domain.Operations.Types.Text;
+
+public sealed class TextOperation(
+    Operation operation, 
+    TextOperationConfiguration configuration) : BaseOperation(configuration)
 {
-    internal class TextOperation
+    #region Errors
+
+    #endregion
+
+    public override Result<OperationAssembledModel> CreatePayload(JsonNode value)
     {
+        throw new NotImplementedException();
     }
+
+    public override Result<OperationValue> ProcessPayload(string payload)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override Task<Result<JsonObject>> ValidateConfiguration()
+    {
+        throw new NotImplementedException();
+    }
+
+    #region Protected
+
+    #endregion
 }

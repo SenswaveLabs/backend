@@ -28,7 +28,7 @@ public class ProcessPayloadTests : BaseIntegerTest
     public void FailedToProcessPayload(string payload)
     {
         // Arrange
-        var operation = JsonOperation;
+        var operation = Operation;
 
         // Act
         var result = service.ProcessPayload(operation, payload);

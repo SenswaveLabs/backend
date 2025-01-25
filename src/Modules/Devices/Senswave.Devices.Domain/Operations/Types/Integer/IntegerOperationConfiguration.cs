@@ -4,12 +4,9 @@ namespace Senswave.Devices.Domain.Operations.Types.Integer;
 
 public class IntegerOperationConfiguration : BaseOperationConfiguration
 {
-    [JsonPropertyName("ranged")]
-    public bool Ranged { get; set; } = false;
-
     [JsonPropertyName("min")]
-    public int Min { get; set; } = 0;
+    public int Min { get; set; } = int.MinValue;
 
     [JsonPropertyName("max")]
-    public int Max { get; set; } = 0;
+    public int Max { get; set; } = int.MaxValue;
 }

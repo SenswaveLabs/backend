@@ -1,12 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿namespace Senswave.Devices.Domain.Operations.Types.Text;
 
-namespace Senswave.Devices.Domain.Operations.Types.Text
+public class TextOperationConfiguration : BaseOperationConfiguration
 {
-    internal class TextOperationConfiguration
-    {
-    }
 }

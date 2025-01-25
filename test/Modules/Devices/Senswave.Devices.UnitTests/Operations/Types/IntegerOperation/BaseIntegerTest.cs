@@ -26,7 +26,6 @@ public class BaseIntegerTest : BaseOperationTest
             ["isJson"] = false,
             ["min"] = -100,
             ["max"] = 100,
-            ["ranged"] = true
         },
         Type = OperationType.IntegerValue,
         CreatedAtUtc = DateTime.UtcNow,
@@ -55,7 +54,6 @@ public class BaseIntegerTest : BaseOperationTest
             ["isJson"] = true,
             ["min"] = -100,
             ["max"] = 100,
-            ["ranged"] = true
         },
         Type = OperationType.IntegerValue,
         CreatedAtUtc = DateTime.UtcNow,

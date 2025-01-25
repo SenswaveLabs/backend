@@ -13,7 +13,6 @@ public class IntegerOperationValidator : AbstractValidator<IntegerOperation>
             .NotNull();
 
         RuleFor(x => x.Configuration.Min)
-            .LessThanOrEqualTo(x => x.Configuration.Max)
-            .When(x => x.Configuration.Ranged);
+            .LessThanOrEqualTo(x => x.Configuration.Max);
     }
 }

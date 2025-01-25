@@ -31,7 +31,6 @@ public class ValidateConfigurationTests : BaseIntegerTest
         // Assert
         Assert.True(result.IsSuccess);
         Assert.False(result.Data.Configuration["isJson"]!.GetValue<bool>());
-        Assert.True(result.Data.Configuration["ranged"]!.GetValue<bool>());
         Assert.Equal(-100, result.Data.Configuration["min"]!.GetValue<int>());
         Assert.Equal(100, result.Data.Configuration["max"]!.GetValue<int>());
     }
@@ -61,7 +60,6 @@ public class ValidateConfigurationTests : BaseIntegerTest
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.True(result.Data.Configuration["ranged"]!.GetValue<bool>());
         Assert.Equal(-100, result.Data.Configuration["min"]!.GetValue<int>());
         Assert.Equal(100, result.Data.Configuration["max"]!.GetValue<int>());
     }

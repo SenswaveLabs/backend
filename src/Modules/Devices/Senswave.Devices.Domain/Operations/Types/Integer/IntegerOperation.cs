@@ -14,8 +14,8 @@ public sealed class IntegerOperation(
 {
     #region Errors
 
-    private static readonly Error NumberIsNotInRange = Error.Failure("NumberIsNotInRange", "Number is not matching provided operation range.");
-    private static readonly Error PayloadIsNotValidNumber = Error.Failure("PayloadIsNotValidNumber", "Received payload is not valid number.");
+    private static readonly Error IntegerIsNotInRange = Error.Failure("IntegerIsNotInRange", "Integer is not matching provided operation range.");
+    private static readonly Error PayloadIsNotValidInteger = Error.Failure("PayloadIsNotValidInteger", "Received payload is not valid integer.");
 
     #endregion
 
@@ -30,8 +30,8 @@ public sealed class IntegerOperation(
 
         var value = jsonValue.GetValue<int>();
 
-        if (Configuration.Ranged && (value < Configuration.Min || value > Configuration.Max))
-            return Result<OperationAssembledModel>.Failure(NumberIsNotInRange);
+        if (value < Configuration.Min || value > Configuration.Max)
+            return Result<OperationAssembledModel>.Failure(IntegerIsNotInRange);
         
         var data = new OperationValue()
         {
@@ -67,10 +67,10 @@ public sealed class IntegerOperation(
             var result = int.TryParse(payload, out int parsedValue);
 
             if (!result)
-                return Result<OperationValue>.Failure(PayloadIsNotValidNumber);
+                return Result<OperationValue>.Failure(PayloadIsNotValidInteger);
 
-            if (Configuration.Ranged && (parsedValue < Configuration.Min || parsedValue > Configuration.Max))
-                return Result<OperationValue>.Failure(NumberIsNotInRange);
+            if (parsedValue < Configuration.Min || parsedValue > Configuration.Max)
+                return Result<OperationValue>.Failure(IntegerIsNotInRange);
 
             var operationValue = new OperationValue
             {
@@ -90,12 +90,12 @@ public sealed class IntegerOperation(
         var kind = readResult.Data.GetValueKind();
 
         if (JsonValueKind.Number != kind)
-            return Result<OperationValue>.Failure(PayloadIsNotValidNumber);
+            return Result<OperationValue>.Failure(PayloadIsNotValidInteger);
 
         var value = readResult.Data.GetValue<int>();
 
-        if (Configuration.Ranged && (value < Configuration.Min || value > Configuration.Max))
-            return Result<OperationValue>.Failure(NumberIsNotInRange);
+        if (value < Configuration.Min || value > Configuration.Max)
+            return Result<OperationValue>.Failure(IntegerIsNotInRange);
 
         var operationValueFromJson = new OperationValue
         {
@@ -127,15 +127,9 @@ public sealed class IntegerOperation(
     protected override JsonObject ToConfiguration()
     {
         var configuration = base.ToConfiguration();
-
-        configuration["ranged"] = Configuration.Ranged;
-
-        if (Configuration.Ranged)
-        {
-            configuration["min"] = Configuration.Min;
-            configuration["max"] = Configuration.Max;
-        }
-
+        configuration["min"] = Configuration.Min;
+        configuration["max"] = Configuration.Max;
+        
         return configuration;
     }
 

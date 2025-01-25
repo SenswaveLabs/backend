@@ -1,12 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Senswave.Devices.Domain.Operations.Entities;
+using System.Text.Json;
 
-namespace Senswave.Devices.Domain.Operations.Types.Number
+namespace Senswave.Devices.Domain.Operations.Types.Number;
+
+public static class NumberOperationExtensions
 {
-    internal class NumberOperationExtensions
+    public static NumberOperation AsNumberOperation(this Operation operation)
     {
+        var configuration = JsonSerializer
+            .Deserialize<NumberOperationConfiguration>(operation.Configuration)!;
+
+        return new NumberOperation(operation, configuration);
     }
 }
