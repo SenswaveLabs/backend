@@ -1,4 +1,8 @@
+using Docker.DotNet.Models;
+using Senswave.Devices.Domain.Dashboards.Entities;
+using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace Senswave.Devices.EndTests.Base.Dashbaords;
 
@@ -11,10 +15,9 @@ public class DeleteDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     {
         // Arrange
         var client = CreateClient();
-        var guids = await Arrange();
 
         // Act
-        var response = await client.DeleteAsync($"{Paths.DashboardsPath}/{guids["dashboard"]}");
+        var response = await client.DeleteAsync($"{Paths.DashboardsPath}/{Guid.NewGuid()}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -25,41 +28,16 @@ public class DeleteDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     {
         // Arrange
         var client = CreateClient();
-        await AuthorizeClientAsUser(client);
-        var guids = await Arrange();
+        var (_, _, dashboard) = await Arrange();
 
         // Act
-        var response = await client.DeleteAsync($"{Paths.DashboardsPath}/{guids["dashboard"]}");
-        var getWidgetResponse = await client.GetAsync($"{Paths.WidgetsPath}/{guids["widget"]}");
-        var getOperationResponse = await client.GetAsync($"{Paths.OperationsPath}/{guids["operation"]}");
-        var getDashboardResponse = await client.GetAsync($"{Paths.DashboardsPath}/{guids["dashboard"]}");
+        await AuthorizeClientAsUser(client);
+        var response = await client.DeleteAsync($"{Paths.DashboardsPath}/{dashboard}");
+        var getDashboardResponse = await client.GetAsync($"{Paths.DashboardsPath}/{dashboard}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, getDashboardResponse.StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, getWidgetResponse.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, getOperationResponse.StatusCode);
-    }
-
-    [Fact]
-    public async Task UserCanNotDeleteNonExistingDashboard()
-    {
-        // Arrange
-        var client = CreateClient();
-        await AuthorizeClientAsUser(client);
-        var guids = await Arrange();
-
-        // Act
-        var response = await client.DeleteAsync($"{Paths.DashboardsPath}/{Guid.NewGuid()}");
-        var getWidgetResponse = await client.GetAsync($"{Paths.WidgetsPath}/{guids["widget"]}");
-        var getOperationResponse = await client.GetAsync($"{Paths.OperationsPath}/{guids["operation"]}");
-        var getDashboardResponse = await client.GetAsync($"{Paths.DashboardsPath}/{guids["dashboard"]}");
-
-        // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, getDashboardResponse.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, getWidgetResponse.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, getOperationResponse.StatusCode);
     }
 
     [Fact]
@@ -67,24 +45,20 @@ public class DeleteDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     {
         // Arrange
         var malicious = CreateClient();
-        await AuthorizeClientAsAdmin(malicious);
-
         var client = CreateClient();
-        await AuthorizeClientAsUser(client);
 
-        var guids = await Arrange();
+        var (_, _, dashboard) = await Arrange();
 
         // Act
-        var response = await malicious.DeleteAsync($"{Paths.DashboardsPath}/{guids["dashboard"]}");
-        var getWidgetResponse = await client.GetAsync($"{Paths.WidgetsPath}/{guids["widget"]}");
-        var getOperationResponse = await client.GetAsync($"{Paths.OperationsPath}/{guids["operation"]}");
-        var getDashboardResponse = await client.GetAsync($"{Paths.DashboardsPath}/{guids["dashboard"]}");
+        await AuthorizeClientAsAdmin(malicious);
+        var response = await malicious.DeleteAsync($"{Paths.DashboardsPath}/{dashboard}");
+
+        await AuthorizeClientAsUser(client);
+        var getDashboardResponse = await client.GetAsync($"{Paths.DashboardsPath}/{dashboard}");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, getDashboardResponse.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, getWidgetResponse.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, getOperationResponse.StatusCode);
     }
 
     [Fact]
@@ -92,13 +66,14 @@ public class DeleteDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     {
         // Arrange
         var client = CreateClient();
-        await AuthorizeClientAsUser(client);
-        var guids = await Arrange();
-        await PrepareHomeSharingForAdmin(guids["home"]);
+        var (home, device, dashboard) = await Arrange();
+        await PrepareHomeSharingForAdmin(home, _displayPrivilege);
+        await PrepareDeviceSharing(_managePrivilege, device);
 
         // Act
-        var response = await client.DeleteAsync($"{Paths.DashboardsPath}/{guids["dashboard"]}");
-        var getDashboardResponse = await client.GetAsync($"{Paths.DashboardsPath}/{guids["dashboard"]}");
+        await AuthorizeClientAsUser(client);
+        var response = await client.DeleteAsync($"{Paths.DashboardsPath}/{dashboard}");
+        var getDashboardResponse = await client.GetAsync($"{Paths.DashboardsPath}/{dashboard}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -107,41 +82,30 @@ public class DeleteDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
 
     [Theory]
     [MemberData(nameof(NotManageDevicePrivileges))]
-    public async Task FriendCanNotRemoveDashbaords(string privilege)
+    public async Task FriendCanNotDeleteDashbaord(string privilege)
     {
         // Arrange
         var client = CreateClient();
         await AuthorizeClientAsUser(client);
-        var guids = await Arrange();
-        await PrepareHomeSharingForAdmin(guids["home"], _displayPrivilege);
-        await PrepareDeviceSharing(privilege, guids["device"]);
+        var (home, device, dashboard) = await Arrange();
+        await PrepareHomeSharingForAdmin(home, _managePrivilege);
+        await PrepareDeviceSharing(privilege, device);
 
         // Act
         var response = await client.DeleteAsync($"{Paths.DashboardsPath}/{Guid.NewGuid()}");
-        var getWidgetResponse = await client.GetAsync($"{Paths.WidgetsPath}/{guids["widget"]}");
-        var getOperationResponse = await client.GetAsync($"{Paths.OperationsPath}/{guids["operation"]}");
-        var getDashboardResponse = await client.GetAsync($"{Paths.DashboardsPath}/{guids["dashboard"]}");
+        var getDashboardResponse = await client.GetAsync($"{Paths.DashboardsPath}/{dashboard}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, getDashboardResponse.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, getWidgetResponse.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, getOperationResponse.StatusCode);
     }
 
-    private async Task<Dictionary<string, Guid>> Arrange()
+    private async Task<(Guid, Guid, Guid)> Arrange()
     {
-        var home = await PostHome();
-        var broker = await PostBroker();
-        await PutBrokerForHome(broker, home);
+        var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
-        var operation = await PostBooleanOperation(device);
-        var widget = await PostSwitchWidget(operation, dashboard);
 
-        return new Dictionary<string, Guid>
-        {
-            {"dashboard", dashboard}, {"operation", operation}, {"widget", widget}, {"device", device}, {"home", home}
-        };
+        return (home, device, dashboard);
     }
 }

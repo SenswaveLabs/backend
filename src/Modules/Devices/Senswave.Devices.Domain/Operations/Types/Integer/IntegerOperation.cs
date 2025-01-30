@@ -114,7 +114,7 @@ public sealed class IntegerOperation(
         var validationResult = await validator.ValidateAsync(this);
 
         if (!validationResult.IsValid)
-            return validationResult.ToResult();
+            return validationResult.ToResult<JsonObject>();
 
         var configuration = ToConfiguration();
 

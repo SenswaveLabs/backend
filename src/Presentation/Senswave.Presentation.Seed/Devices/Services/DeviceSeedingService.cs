@@ -4,7 +4,6 @@ using Senswave.Devices.Api.Devices.CreateDevice;
 using Senswave.Devices.Api.Devices.UpdateDevice;
 using Senswave.Devices.Api.Operations.CreateOperation;
 using Senswave.Devices.Api.Widgets.Features.CreateWidget;
-using Senswave.Devices.Api.Widgets.Shared.Position;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Extensions;
 using Senswave.Devices.Domain.Operations.Enums;
@@ -12,8 +11,6 @@ using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Widgets.Enums;
 using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Types.Button;
-using Senswave.Devices.Domain.Widgets.Types.RadioButton;
-using Senswave.Devices.Domain.Widgets.Types.Slider;
 using Senswave.Presentation.Seed.Devices.Clients;
 using Senswave.Presentation.Seed.Devices.Interfaces;
 using System;
@@ -131,8 +128,11 @@ public class DeviceSeedingService(
                 DeviceId = deviceRespnse.Id,
                 Name = "Pico Controller",
                 Icon = "radio-outline",
-                Columns = 4,
-                Rows = 6
+                Configuration = new()
+                {
+                    ["columns"] = 4,
+                    ["rows"] = 6
+                }
             };
 
             var dashboardResponse = await dashboardClient.CreateDashboard(accessToken, dashboardRequest);
@@ -175,55 +175,49 @@ public class DeviceSeedingService(
 
             var modeOperation = await operationClient.CreateOperation(accessToken, modeOperationRequest);
 
-            var radioButtonOptions = new RadioButtonWidget
-            {
-                Options =
-                [
-                    new RadioButtonOption()
-                    {
-                        Order = 1,
-                        Icon = "bulb-outline",
-                        Name = "White",
-                        Value = "0",
-                    },
-                    new RadioButtonOption()
-                    {
-                        Order = 2,
-                        Icon = "color-palette-outline",
-                        Name = "Color",
-                        Value = "1",
-                    },
-                    new RadioButtonOption()
-                    {
-                        Order = 3,
-                        Icon = "color-filter-outline",
-                        Name = "RGB",
-                        Value = "2",
-                    },
-                    new RadioButtonOption()
-                    {
-                        Order = 4,
-                        Icon = "flash-outline",
-                        Name = "Party",
-                        Value = "3",
-                    }
-                ]
-            };
+            var radioButtonOptions = new JsonObject();
+            //var radioButtonOptions = new RadioButtonWidget
+            //{
+            //    Options =
+            //    [
+            //        new RadioButtonOption()
+            //        {
+            //            Order = 1,
+            //            Icon = "bulb-outline",
+            //            Name = "White",
+            //            Value = "0",
+            //        },
+            //        new RadioButtonOption()
+            //        {
+            //            Order = 2,
+            //            Icon = "color-palette-outline",
+            //            Name = "Color",
+            //            Value = "1",
+            //        },
+            //        new RadioButtonOption()
+            //        {
+            //            Order = 3,
+            //            Icon = "color-filter-outline",
+            //            Name = "RGB",
+            //            Value = "2",
+            //        },
+            //        new RadioButtonOption()
+            //        {
+            //            Order = 4,
+            //            Icon = "flash-outline",
+            //            Name = "Party",
+            //            Value = "3",
+            //        }
+            //    ]
+            //};
+
+            var radioButtonData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(radioButtonOptions))!;
 
             var createWidgetRequest = new CreateWidgetRequest
             {
-                DashboardId = dashboardResponse.Id,
                 Name = "Controller Mode",
-                Icon = "bulb-outline",
-                WidgetType = WidgetType.RadioButton.FromWidgetType(),
-                WidgetConfiguration = JsonSerializer.Serialize(radioButtonOptions),
-                Position = new PositionDto
-                {
-                    Width = 4,
-                    Height = 1,
-                    X = 0,
-                    Y = 5
-                },
+                Type = WidgetType.RadioButton.FromWidgetType(),
+                Configuration = radioButtonData,
                 OperationId = modeOperation.Id
             };
 
@@ -250,22 +244,15 @@ public class DeviceSeedingService(
 
             var brightnessOperation = await operationClient.CreateOperation(accessToken, brightnessOperationRequest);
 
-            var sliderOptions = new SliderWidget();
+            var sliderOptions = new JsonObject();
+
+            var sliderData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(sliderOptions))!;
 
             var createSliderWidgetRequest = new CreateWidgetRequest
             {
-                DashboardId = dashboardResponse.Id,
                 Name = "Controller Brightness",
-                Icon = "bulb-outline",
-                WidgetType = WidgetType.Slider.FromWidgetType(),
-                WidgetConfiguration = JsonSerializer.Serialize(sliderOptions),
-                Position = new PositionDto
-                {
-                    Width = 4,
-                    Height = 1,
-                    X = 0,
-                    Y = 4
-                },
+                Type = WidgetType.Slider.FromWidgetType(),
+                Configuration = sliderData,
                 OperationId = brightnessOperation.Id
             };
 
@@ -273,25 +260,18 @@ public class DeviceSeedingService(
 
             // Max Light
 
-            var buttonOptions = new ButtonWidget
+            var buttonOptions = new ButtonWidgetConfiguration
             {
-                Value = "1",
+                Value = JsonValue.Create(1)
             };
+
+            var buttonData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(buttonOptions))!;
 
             var createButtonWidgetRequest = new CreateWidgetRequest
             {
-                DashboardId = dashboardResponse.Id,
                 Name = "Max. Light",
-                Icon = "power-outline",
-                WidgetType = WidgetType.Button.FromWidgetType(),
-                WidgetConfiguration = JsonSerializer.Serialize(buttonOptions),
-                Position = new PositionDto
-                {
-                    Width = 2,
-                    Height = 1,
-                    X = 0,
-                    Y = 3
-                },
+                Type = WidgetType.Button.FromWidgetType(),
+                Configuration = buttonData,
                 OperationId = brightnessOperation.Id
             };
 
@@ -299,22 +279,15 @@ public class DeviceSeedingService(
 
             // Half Light
 
-            buttonOptions.Value = "0.5";
+            buttonOptions.Value = JsonValue.Create(0.5);
+
+            var buttonHalfData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(radioButtonOptions))!;
 
             var createHalfButtonWidgetRequest = new CreateWidgetRequest
             {
-                DashboardId = dashboardResponse.Id,
                 Name = "Half Light",
-                Icon = "battery-half-outline",
-                WidgetType = WidgetType.Button.FromWidgetType(),
-                WidgetConfiguration = JsonSerializer.Serialize(buttonOptions),
-                Position = new PositionDto
-                {
-                    Width = 2,
-                    Height = 1,
-                    X = 2,
-                    Y = 3
-                },
+                Type = WidgetType.Button.FromWidgetType(),
+                Configuration = buttonHalfData,
                 OperationId = brightnessOperation.Id
             };
 
@@ -322,22 +295,15 @@ public class DeviceSeedingService(
 
             // Min Light
 
-            buttonOptions.Value = "0.1";
+            buttonOptions.Value = JsonValue.Create(0.1);
+
+            var buttonMinData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(radioButtonOptions))!;
 
             var createDeadButtonWidgetRequest = new CreateWidgetRequest
             {
-                DashboardId = dashboardResponse.Id,
                 Name = "Min. Light",
-                Icon = "battery-dead-outline",
-                WidgetType = WidgetType.Button.FromWidgetType(),
-                WidgetConfiguration = JsonSerializer.Serialize(buttonOptions),
-                Position = new PositionDto
-                {
-                    Width = 2,
-                    Height = 1,
-                    X = 0,
-                    Y = 2
-                },
+                Type = WidgetType.Button.FromWidgetType(),
+                Configuration = buttonMinData,
                 OperationId = brightnessOperation.Id
             };
 

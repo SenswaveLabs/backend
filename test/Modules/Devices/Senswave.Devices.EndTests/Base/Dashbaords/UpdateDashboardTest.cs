@@ -1,0 +1,131 @@
+using Senswave.Devices.EndTests.Models;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
+
+namespace Senswave.Devices.EndTests.Base.Dashbaords;
+
+[Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
+public class UpdateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+{
+    [Fact]
+    public async Task ShouldBeSecuredEndpoint()
+    {
+        // Arrange
+        var user = CreateClient();
+        var request = ToRequest(Guid.NewGuid());
+
+        // Act
+        var response = await user.PatchAsync($"{Paths.DashboardsPath}/{Guid.NewGuid()}", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task OwnerCanUpdateDashboard()
+    {
+        // Arrange
+        var user = CreateClient();
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        var dashboard = await PostDashboard(device);
+        var request = ToRequest(device);
+
+        // Act
+        await AuthorizeClientAsUser(user);
+        var response = await user.PatchAsync($"{Paths.DashboardsPath}/{dashboard}", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task MaliciousUserCanNotUpdateDashboard()
+    {
+        // Arrange
+        var malicious = CreateClient();
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        var dashboard = await PostDashboard(device);
+
+        var request = ToRequest(device);
+
+        // Act
+        await AuthorizeClientAsAdmin(malicious);
+        var response = await malicious.PatchAsync($"{Paths.DashboardsPath}/{dashboard}", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task DuplicateDashboardNameNotAllowed()
+    {
+        // Arrange
+        var user = CreateClient();
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        var dashboard = await PostDashboard(device);
+        var dashboardWithTheSameName = await PostDashboard(device);
+        var request = ToRequest(device);
+
+        // Act
+        await AuthorizeClientAsUser(user);
+        var response = await user.PatchAsync($"{Paths.DashboardsPath}/{dashboard}", request.Serialize());
+        var wrongResponse = await user.PatchAsync($"{Paths.DashboardsPath}/{dashboardWithTheSameName}", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, wrongResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task FriendCanPatchDashboard()
+    {
+        // Arrange
+        var friend = CreateClient();
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        var dashboard = await PostDashboard(device);
+        await PrepareHomeSharingForAdmin(home, _displayPrivilege);
+        await PrepareDeviceSharing(_managePrivilege, device);
+        var request = ToRequest(device);
+
+        // Act
+        await AuthorizeClientAsAdmin(friend);
+        var response = await friend.PatchAsync($"{Paths.DashboardsPath}/{dashboard}", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
+    [Theory]
+    [MemberData(nameof(NotManageDevicePrivileges))]
+    public async Task FriendCanNotPatchDashboard(string privilege)
+    {
+        // Arrange
+        var friend = CreateClient();
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        var dashboard = await PostDashboard(device);
+        await PrepareHomeSharingForAdmin(home, _displayPrivilege);
+        await PrepareDeviceSharing(privilege, device);
+        var request = ToRequest(device);
+
+        // Act
+        await AuthorizeClientAsAdmin(friend);
+        var response = await friend.PatchAsync($"{Paths.DashboardsPath}/{dashboard}", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+
+    private static PatchDashboardTestDto ToRequest(Guid deviceId) => new()
+    {
+        DeviceId = deviceId,
+
+        Name = Guid.NewGuid().ToString(),
+        Icon = Guid.NewGuid().ToString(),
+    };
+}

@@ -44,7 +44,7 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var client = CreateClient();
         var (home, device, operation) = await TestInitialize();
         var dashboardId = await PostDashboard(device);
-        await PostSwitchWidget(operation, dashboardId);
+        await PostButtonWidget(operation);
 
         // Act
         await AuthorizeClientAsUser(client);

@@ -15,6 +15,6 @@ public class DeleteDashboardHandler(
         if (!canManage)
             return Result<Dashboard>.Failure(canManage.Errors);
 
-        return await commandRepository.DeleteDashboardWithWidgets(request.DashboardId, cancellationToken);
+        return await commandRepository.DeleteDashboard(request.DashboardId, cancellationToken);
     }
 }

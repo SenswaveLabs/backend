@@ -1,14 +1,24 @@
 ﻿using FluentValidation;
-using Senswave.Devices.Domain.Operations.Enums;
+using Senswave.Devices.Domain.Widgets.Enums;
 
 namespace Senswave.Devices.Domain.Widgets.Types;
 
 public class BaseWidgetValidator<T> : AbstractValidator<T> where T : BaseWidget
 {
-    public BaseWidgetValidator(OperationType type)
+    public BaseWidgetValidator()
     {
-        RuleFor(x => x.IsOperationTypeSupported(type))
-            .Equal(true)
-            .WithMessage("Operation type is not supported");
+        RuleFor(x => x.OperationId)
+            .NotEmpty();
+
+        RuleFor(x => x.Name)
+            .Length(3, 64);
+
+        RuleFor(x => x.Type)
+            .NotEqual(WidgetType.Invalid)
+            .NotEqual(WidgetType.Empty);
+
+        RuleFor(x => x)
+            .Must(x => x.AllowedOperationTypes.Contains(x.OperationType))
+            .WithMessage("Operation type is not allowed by allowed operation types.");
     }
 }

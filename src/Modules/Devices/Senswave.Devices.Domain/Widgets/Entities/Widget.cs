@@ -1,24 +1,24 @@
-﻿using Senswave.Devices.Domain.Dashboards.Entities;
-using Senswave.Devices.Domain.Operations.Entities;
+﻿using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Widgets.Enums;
-using Senswave.Devices.Domain.Widgets.ValueObjects;
 using Senswave.Shared.Entities;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Widgets.Entities;
 
 public class Widget : AuditableEntity
 {
-    public Guid DashboardId { get; set; }
-    public Dashboard Dashboard { get; set; }
+    public Guid OperationId { get; set; }
+    public Operation Operation { get; set; }
 
-    public bool WidgetEnabled { get; set; }
+    [Required]
+    [MinLength(EntitiesConst.Names.MinLength)]
+    [MaxLength(EntitiesConst.Names.MaxLength)]
+    public string Name { get; set; } = string.Empty;
+
+    public bool Enabled { get; set; }
     public WidgetType Type { get; set; }
 
-    [MaxLength(EntitiesConst.Configuration.MaxLenght)]
-    public string WidgetConfiguration { get; set; }
-
-    public WidgetPosition Position { get; set; }
-    public WidgetLayout Layout { get; set; }
-    public Operation Operation { get; set; }
+    public JsonObject Configuration { get; set; } = [];
 }

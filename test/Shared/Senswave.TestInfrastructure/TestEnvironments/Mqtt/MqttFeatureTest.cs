@@ -13,6 +13,7 @@ using System.Net;
 using System.Text.Json;
 using Senswave.TestInfrastructure.Fixtures.Mqtt;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using System.Text.Json.Nodes;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 
@@ -245,8 +246,8 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     protected async Task<Guid> PostDashboard(Guid deviceId)
         => await Tests.PostDashboard(Factory.CreateClient(), deviceId);
 
-    protected async Task<Guid> PostSwitchWidget(Guid operationId, Guid dashboardId, int x = 0)
-        => await Tests.PostSwitchWidget(Factory.CreateClient(), operationId, dashboardId, x);
+    protected async Task<Guid> PostButtonWidget(Guid operationId, JsonNode? value = null)
+        => await Tests.CreateButtonWidget(Factory.CreateClient(), operationId, value);
 
     #endregion
 
@@ -279,7 +280,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         var resultsOperation = await PostBooleanOperation(deviceId);
         
         var dashboard = await PostDashboard(deviceId);
-        var widgetId = await PostSwitchWidget(conditionOperation, dashboard);
+        var widgetId = await PostButtonWidget(conditionOperation);
 
         return new Dictionary<string, Guid>
         {

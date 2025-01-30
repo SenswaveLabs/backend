@@ -7,7 +7,6 @@ namespace Senswave.Devices.Application.Widgets.Services;
 
 public class WidgetAccessService(
     IWidgetQueryRepository repository,
-    IDashboardAccessService dashboardAccessService,
     IDeviceAccessService deviceAccessService) : IWidgetAccessService
 {
     #region Errors
@@ -36,8 +35,8 @@ public class WidgetAccessService(
         return await deviceAccessService.CanDisplay(userId, deviceId, cancellationToken);
     }
 
-    public Task<Result> CanDisplayDashboard(Guid userId, Guid dashboardId, CancellationToken cancellationToken)
-        => dashboardAccessService.CanDisplay(userId, dashboardId, cancellationToken);
+    public Task<Result> CanDisplayDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken)
+        => deviceAccessService.CanDisplay(userId, deviceId, cancellationToken);
 
     public async Task<Result> CanManage(Guid userId, Guid widgetId, CancellationToken cancellationToken)
     {
@@ -49,8 +48,8 @@ public class WidgetAccessService(
         return await deviceAccessService.CanManage(userId, deviceId, cancellationToken);
     }
 
-    public Task<Result> CanManageDashboard(Guid userId, Guid dashboardId, CancellationToken cancellationToken) 
-        => dashboardAccessService.CanManage(userId, dashboardId, cancellationToken);
+    public Task<Result> CanManageDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken) 
+        => deviceAccessService.CanManage(userId, deviceId, cancellationToken);
 
     public async Task<Result> IsOwner(Guid userId, Guid widgetId, CancellationToken cancellationToken)
     {

@@ -14,70 +14,58 @@ public class DisplayDashboardsTests(BaseTestEnvironment factory) : BaseFeatureTe
         var client = CreateClient();
 
         // Act
-        var broker = await PostBroker();
-        var home = await PostHome();
-        await PutBrokerForHome(broker, home);
-        var deviceId = await PostDevice(home);
-        await PostDashboard(deviceId);
-
-        var response = await client.GetAsync($"{Paths.DashboardsPath}/display?deviceId={deviceId}");
+        var response = await client.GetAsync($"{Paths.DashboardsPath}/display?deviceId={Guid.NewGuid()}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
-    public async Task GetDashboards()
+    public async Task OwnerCanGetDashboards()
     {
         // Arrange
         var client = CreateClient();
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        await PostDashboard(device);
+        await PostDashboard(device);
 
         // Act
-        var broker = await PostBroker();
-        var homeId = await PostHome();
-        await PutBrokerForHome(broker, homeId);
-        var deviceId = await PostDevice(homeId);
-        await PostDashboard(deviceId);
-        await PostDashboard(deviceId);
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{Paths.DashboardsPath}/display?deviceId={deviceId}");
+        var response = await client.GetAsync($"{Paths.DashboardsPath}/display?deviceId={device}");
         var responseContent = await response.Content.ReadAsStringAsync();
+        var items = JsonSerializer.Deserialize<DashboardListDto>(responseContent) ?? new();
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(response.Content);
-
-        var items = JsonSerializer.Deserialize<DashboardListDto>(responseContent) ?? new();
-        Assert.True(items.Dashboards.Count() == 2);
+        Assert.Equal(2, items.Dashboards.Count());
     }
 
     [Theory]
     [MemberData(nameof(GetDevicePrivileges))]
-    public async Task UserWithProperPrivilegeCanGetDashboards(string privilege)
+    public async Task FriendCanDisplayDashboards(string privilege)
     {
         // Arrange
         var friend = CreateClient();
         await AuthorizeClientAsAdmin(friend);
 
-        var broker = await PostBroker();
-        var home = await PostHome();
-        await PutBrokerForHome(broker, home);
-        var deviceId = await PostDevice(home);
-        await PostDashboard(deviceId);
-        await PostDashboard(deviceId);
-        await PrepareHomeSharingForAdmin(home);
-        await PrepareDeviceSharing(privilege, deviceId);
+
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        await PostDashboard(device);
+        await PostDashboard(device);
+        await PrepareHomeSharingForAdmin(home, _displayPrivilege);
+        await PrepareDeviceSharing(privilege, device);
 
         // Act
-        var response = await friend.GetAsync($"{Paths.DashboardsPath}/display?deviceId={deviceId}");
+        var response = await friend.GetAsync($"{Paths.DashboardsPath}/display?deviceId={device}");
         var responseContent = await response.Content.ReadAsStringAsync();
+        var items = JsonSerializer.Deserialize<DashboardListDto>(responseContent) ?? new();
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(response.Content);
-
-        var items = JsonSerializer.Deserialize<DashboardListDto>(responseContent) ?? new();
-        Assert.True(items.Dashboards.Count() == 2);
+        Assert.Equal(2, items.Dashboards.Count());
     }
-
 }

@@ -15,7 +15,7 @@ public class GetWidgetHandler(
         if (!canDisplay.IsSuccess)
             return Result<Widget>.Failure(canDisplay.Errors);
 
-        var widget = await repository.GetWidget(request.WidgetId, cancellationToken);
+        var widget = await repository.GetWidgetWithOperation(request.WidgetId, cancellationToken);
 
         if (widget is null)
             return Result<Widget>.Failure([GetWidgetErrors.WidgetNotFound]);

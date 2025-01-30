@@ -1,5 +1,6 @@
 ﻿using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Dashboards.Entities;
+using Senswave.Devices.Domain.Dashboards.Extensions;
 
 namespace Senswave.Devices.Api.Dashboards.DisplayDashboards;
 
@@ -13,7 +14,8 @@ internal static class DisplayDashboardsExtensions
     public static DashboardDto ToDto(this Dashboard dashboard) => new()
     {
         Id = dashboard.Id,
-        Name = dashboard.Bar.Name,
-        Icon = dashboard.Bar.Icon
+        Name = dashboard.Name,
+        Icon = dashboard.Icon,
+        Type = dashboard.Type.FromDashboardType()
     };
 }

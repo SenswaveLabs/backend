@@ -2,38 +2,41 @@
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Devices.Application.Devices.Services;
 using Senswave.Devices.Domain.Operations.Services;
+using Senswave.Devices.Domain.Widgets.Factory;
 using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
 using Senswave.Integration.DataTransfer.Action;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Application.Widgets.Services;
 
 public class WidgetActionService(
+    WidgetFactory factory,
     IWidgetQueryRepository repository,
-    IWidgetService assembler,
     IOperationProcessingService operationService,
     IPublishMessageBus bus,
     ILogger<DeviceActionService> logger) : IWidgetActionService
 {
-    public async Task<Result> Action(Guid deviceId, Guid widgetId, Guid operationId, string value, CancellationToken cancellationToken)
+    public async Task<Result> Action(Guid widgetId, JsonNode value, CancellationToken cancellationToken)
     {
-        var assemblingResult = await assembler.AssembleValue(widgetId, value, cancellationToken);
+        var widget = await factory.Create(widgetId, cancellationToken);
 
-        if (assemblingResult.IsFailure)
-        {
-            logger.LogError("[Widget: {widgetId}] Failed to assemble widget value.", widgetId);
-            return Result.Failure(assemblingResult.Errors);
-        }
+        if (widget.IsFailure)
+            return Result.Failure(widget.Errors);
+        
+        var preprocessedValui = widget.Data
+            .PreprocesValueForAction(value);
 
-        var result = await operationService.AssembleMessageAndSendToDeviceWithEvent(operationId, assemblingResult.Data, cancellationToken);
+        var result = await operationService
+            .AssembleMessageAndSendToDeviceWithEvent(widget.Data.OperationId, preprocessedValui, cancellationToken);
 
         if (result)
         {
-            var widgetsIds = await repository.GetWidgetsByOperationId(operationId, cancellationToken);
+            var widgetsIds = await repository.GetWidgetsByOperationId(widget.Data.OperationId, cancellationToken);
 
             var message = new WidgetActionEvent()
             {
-                DeviceId = deviceId,
+                DeviceId = widget.Data.DeviceId,
                 WidgetIds = widgetsIds
             };
 

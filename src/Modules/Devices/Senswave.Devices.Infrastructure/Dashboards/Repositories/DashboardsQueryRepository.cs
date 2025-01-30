@@ -18,15 +18,9 @@ internal class DashboardsQueryRepository(DevicesContext context) : IDashboardsQu
 
     public async Task<bool> NameIsUsed(Guid deviceId, string dashboardName, CancellationToken cancellationToken) => await context.Dashboards
         .Where(x => x.Device.Id == deviceId)
-        .Where(x => x.Bar.Name == dashboardName)
+        .Where(x => x.Name == dashboardName)
         .AsNoTracking()
         .AnyAsync(cancellationToken);
-
-    public Task<Dashboard?> GetDashboardWithWidgetsTracked(Guid dashboardId, CancellationToken cancellationToken) => context.Dashboards
-        .Include(x => x.Widgets)
-        .Include(x => x.Device)
-        .AsNoTracking()
-        .FirstOrDefaultAsync(x => x.Id == dashboardId, cancellationToken);
 
     public Task<Guid> GetDeviceIdByDashboardId(Guid dashboardId, CancellationToken cancellationToken) => context.Dashboards
         .Where(x => x.Id == dashboardId)

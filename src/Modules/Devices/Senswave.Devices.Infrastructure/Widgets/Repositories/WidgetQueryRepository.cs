@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Senswave.Devices.Domain.ShareDevices.Enums;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Repositories;
 
@@ -7,16 +6,8 @@ namespace Senswave.Devices.Infrastructure.Widgets.Repositories;
 
 internal class WidgetQueryRepository(DevicesContext context) : IWidgetQueryRepository
 {
-    public Task<List<Widget>> GetWidgets(Guid dashboardId, CancellationToken cancellationToken) => context.Widgets
-        .Where(x => x.Dashboard.Id == dashboardId)
-        .Include(x => x.Operation)
-            .ThenInclude(x => x.Values)
-        .AsNoTracking()
-        .ToListAsync(cancellationToken);
-
-    public Task<Widget?> GetWidget(Guid widgetId, CancellationToken cancellationToken) => context.Widgets
+    public Task<Widget?> GetWidgetWithOperation(Guid widgetId, CancellationToken cancellationToken) => context.Widgets
         .Where(x => x.Id == widgetId)
-        .Include(x => x.Dashboard)
         .Include(x => x.Operation)
             .ThenInclude(x => x.Values)
         .AsNoTracking()

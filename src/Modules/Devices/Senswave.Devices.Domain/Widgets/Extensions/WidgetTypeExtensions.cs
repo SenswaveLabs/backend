@@ -4,19 +4,19 @@ namespace Senswave.Devices.Domain.Widgets.Extensions;
 
 public static class WidgetTypeExtensions
 {
-    public static WidgetType ToWidgetType(this string type) => type switch
+    public static WidgetType ToWidgetType(this string type) => type.ToLowerInvariant() switch
     {
-        "Button" => WidgetType.Button,
-        "ValueDisplay" => WidgetType.ValueDisplay,
-        "TextSender" => WidgetType.TextSender,
-        "RadioButton" => WidgetType.RadioButton,
-        "Switch" => WidgetType.Switch,
-        "Slider" => WidgetType.Slider,
-        "ColorPicker" => WidgetType.ColorPicker,
-        "Chart" => WidgetType.Chart,
-        "Condition" => WidgetType.Condition,
-        "State" => WidgetType.State,
-        "NumberSender" => WidgetType.NumberSender,
+        "button" => WidgetType.Button,
+        "valuedisplay" => WidgetType.ValueDisplay,
+        "textsender" => WidgetType.TextSender,
+        "radiobutton" => WidgetType.RadioButton,
+        "switch" => WidgetType.Switch,
+        "slider" => WidgetType.Slider,
+        "colorpicker" => WidgetType.ColorPicker,
+        "chart" => WidgetType.Chart,
+        "condition" => WidgetType.Condition,
+        "state" => WidgetType.State,
+        "numbersender" => WidgetType.NumberSender,
         "" => WidgetType.Empty,
         _ => WidgetType.Invalid
     };

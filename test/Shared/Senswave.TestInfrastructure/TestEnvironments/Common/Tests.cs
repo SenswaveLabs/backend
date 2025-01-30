@@ -5,6 +5,7 @@ using System.Text.Json;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Text.Json.Nodes;
+using Senswave.Devices.Domain.Operations.Enums;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Common;
 
@@ -343,9 +344,12 @@ public class Tests
         var request = new PostDashboardRequest
         {
             DeviceId = deviceId,
-            Name = Guid.NewGuid().ToString().Substring(1, 20),
-            Columns = 4,
-            Rows = 6,
+            Name = Guid.NewGuid().ToString(),
+            Configuration = new JsonObject
+            {
+                ["rows"] = 6,
+                ["columns"] = 4,
+            },
             Icon = "default-icon"
         }.Serialize();
 
@@ -370,9 +374,12 @@ public class Tests
         var request = new PostDashboardRequest
         {
             DeviceId = deviceId,
-            Name = Guid.NewGuid().ToString().Substring(1, 20),
-            Columns = 4,
-            Rows = 6,
+            Name = Guid.NewGuid().ToString(),
+            Configuration = new JsonObject
+            {
+                ["rows"] = 6,
+                ["columns"] = 4,
+            },
             Icon = "default-icon"
         }.Serialize();
 
@@ -381,31 +388,27 @@ public class Tests
         return await client.PostAsync(Paths.DashboardsPath, request);
     }
 
-    public static async Task<Guid> PostSwitchWidget(HttpClient client, Guid operationId, Guid dashboardId, int x = 0)
+    public static async Task<Guid> CreateButtonWidget(HttpClient client, Guid operationId, JsonNode? value = null)
     {
+        value ??= JsonValue.Create(true);
+
         // Arrange
         var request = new PostWidgetRequest
         {
-            DashboardId = dashboardId,
             OperationId = operationId,
 
-            Icon = "bandage-outline",
             Name = "Widget" + Guid.NewGuid(),
-            WidgetType = "Switch",
-            WidgetConfiguration = "{\"onValue\": \"on\",\"offValue\": \"off\"}",
+            Type = "Button",
 
-            Position = new PositionRequestModel
+            Configuration = new()
             {
-                X = x,
-                Y = 0,
-                Height = 1,
-                Width = 1
+                ["value"] = value,
             }
-        }.Serialize();
+        };
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(Paths.WidgetsPath, request);
+        var response = await client.PostAsync(Paths.WidgetsPath, request.Serialize());
 
         //Assert
         var responseContent = await response.Content.ReadAsStringAsync();

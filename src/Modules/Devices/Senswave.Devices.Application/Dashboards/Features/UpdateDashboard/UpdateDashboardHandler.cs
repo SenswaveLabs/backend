@@ -27,7 +27,7 @@ public class UpdateDashboardHandler(
             return nameChangeStatus;
 
         if (!string.IsNullOrEmpty(request.Icon))
-            dashboard.Bar.Icon = request.Icon;
+            dashboard.Icon = request.Icon;
 
         var result = await commandRepository.UpdateDashboard(dashboard, cancellationToken);
 
@@ -42,7 +42,7 @@ public class UpdateDashboardHandler(
         if (string.IsNullOrEmpty(command.Name))
             return Result.Success();
 
-        if (dashboard.Bar.Name == command.Name)
+        if (dashboard.Name == command.Name)
             return Result.Success();
 
         var dashboardExists = await dashboardsQueryRespository
@@ -51,7 +51,7 @@ public class UpdateDashboardHandler(
         if (dashboardExists)
             return Result.Failure(UpdateDashboardErrors.DashboardNameHasAlreadyExists);
 
-        dashboard.Bar.Name = command.Name;
+        dashboard.Name = command.Name;
         return Result.Success();
     }
 }

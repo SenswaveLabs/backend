@@ -1,5 +1,4 @@
 using Senswave.Abstractions.Resulting;
-using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Widgets.Entities;
 
@@ -14,8 +13,6 @@ public interface IWidgetCommandRepository
     Task<Result> UpdateWidget(Widget widget, CancellationToken cancellationToken);
 
     Task<Result> DeleteWidget(Guid widgetId, CancellationToken cancellationToken);
-
-    Task<Dashboard?> GetDashboard(Guid dashboardId, CancellationToken cancellationToken);
 
     Task<Operation?> GetOperationWithDevice(Guid operationId, CancellationToken cancellationToken);
 }

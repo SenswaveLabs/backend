@@ -6,8 +6,8 @@ namespace Senswave.Devices.Domain.Widgets.Models;
 public class DisplayWidgetModel
 {
     public Guid Id { get; set; }
+
     public string Name { get; set; } = string.Empty;
-    public string Icon { get; set; } = string.Empty;
 
     public WidgetType Type { get; set; }
 

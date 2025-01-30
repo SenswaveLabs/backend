@@ -7,6 +7,7 @@ using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 using Senswave.DataSources.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Common;
 using Senswave.TestInfrastructure.TestSetup.Models;
+using System.Text.Json.Nodes;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
@@ -17,15 +18,15 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     public static readonly List<object[]> HomePriviliges =
     [
-        ["Manage"],
-        ["Display"]
+        [_managePrivilege],
+        [_displayPrivilege]
     ];
 
     public static readonly List<object[]> DevicePrivileges =
     [
-        ["Display"],
-        ["Action"],
-        ["Manage"]
+        [_displayPrivilege],
+        [_actionPrivilege],
+        [_managePrivilege]
     ];
 
     public static IEnumerable<object[]> NotManageDevicePrivileges =>
@@ -236,6 +237,14 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         return await Tests.PutBrokerForHome(Factory.CreateClient(), brokerId, homeId);
     }
 
+    protected async Task<Guid> PostHomeWithBroker()
+    {
+        var brokerId = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(brokerId, homeId);
+        return homeId;
+    }
+
     protected async Task<Guid> PostRoom(Guid homeId)
         => await Tests.PostRoom(Factory.CreateClient(), homeId);
 
@@ -255,8 +264,8 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected async Task<Guid> PostDashboard(Guid deviceId)
         => await Tests.PostDashboard(Factory.CreateClient(), deviceId);
 
-    protected async Task<Guid> PostSwitchWidget(Guid operationId, Guid dashboardId, int x = 0)
-        => await Tests.PostSwitchWidget(Factory.CreateClient(), operationId, dashboardId, x);
+    protected async Task<Guid> PostButtonWidget(Guid operationId, JsonNode? value = null)
+        => await Tests.CreateButtonWidget(Factory.CreateClient(), operationId, value);
     #endregion
     
     #region Sharing

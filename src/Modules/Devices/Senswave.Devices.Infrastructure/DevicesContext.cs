@@ -72,16 +72,12 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
         {
             entity.ToTable("Dashboards");
 
-            entity.HasMany(d => d.Widgets)
-                .WithOne(o => o.Dashboard)
-                .HasForeignKey(o => o.DashboardId)
-                .OnDelete(DeleteBehavior.NoAction);
-
-            entity.OwnsOne(d => d.Layout)
-                .ToTable("DashboardLayout");
-
-            entity.OwnsOne(d => d.Bar)
-                .ToTable("DashboardBarLayout");
+            entity.Property(o => o.Configuration)
+                .HasConversion(
+                    v => v.ToJsonString(null),
+                    v => JsonObject.Parse(v, null, default)!.AsObject()
+                )
+                .HasColumnType("jsonb");
         });
 
         // Widgets Entity
@@ -89,11 +85,17 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
         {
             entity.ToTable("Widgets");
 
-            entity.OwnsOne(w => w.Layout)
-                .ToTable("WidgetLayout");
+            entity.Property(o => o.Configuration)
+                .HasConversion(
+                    v => v.ToJsonString(null),
+                    v => JsonObject.Parse(v, null, default)!.AsObject()
+                )
+                .HasColumnType("jsonb");
 
-            entity.OwnsOne(w => w.Position)
-                .ToTable("WidgetPosition");
+            entity.HasOne(w => w.Operation)
+                .WithMany(o => o.Widgets)
+                .HasForeignKey(w => w.OperationId)
+                .OnDelete(DeleteBehavior.ClientSetNull);
         });
 
         // Operations Entity with JsonObject Conversion
@@ -112,6 +114,11 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
                 .WithMany(x => x.Operations)
                 .HasForeignKey(o => o.DataReferenceId)
                 .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasMany(x => x.Widgets)
+                .WithOne(x => x.Operation)
+                .HasForeignKey(x => x.OperationId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             entity.OwnsMany(o => o.Values, values =>
             {

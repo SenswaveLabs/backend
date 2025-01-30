@@ -19,7 +19,6 @@ internal static class CreateDashboardExtensions
         Name = request.Name,
         Icon = request.Icon,
 
-        Columns = request.Columns,
-        Rows = request.Rows
+        Configuration = request.Configuration
     };
 }

@@ -1,0 +1,93 @@
+﻿using Senswave.Abstractions.Resulting;
+using Senswave.Devices.Domain.Dashboards.Entities;
+using Senswave.Devices.Domain.Operations.Extensions;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace Senswave.Devices.Domain.Dashboards.Types.Gird;
+
+public class GridDashboard(
+    Dashboard dashboard,
+    GridDashboardConfiguration configuration) : BaseDashboard(dashboard), IDashboard
+{
+    public GridDashboardConfiguration Configuration => configuration;
+
+    public override Dashboard ToDashboard()
+    {
+        var widgets = Configuration.PositionedWidgets.Select(pw => new JsonObject
+        {
+            ["widgetId"] = pw.WidgetId,
+            ["row"] = pw.Row,
+            ["column"] = pw.Column,
+            ["rowSpan"] = pw.RowSpan,
+            ["columnSpan"] = pw.ColumnSpan
+        });
+
+        var widgetArray = JsonArray.Parse(JsonSerializer.Serialize(widgets));
+
+        var data = new JsonObject
+        {
+            ["rows"] = Configuration.Rows,
+            ["columns"] = Configuration.Columns,
+            ["positionedWidgets"] = widgetArray
+        };
+
+        _dashboard.Configuration = data;
+
+        return _dashboard;
+    }
+
+    public override async Task<Result> Validate()
+    {
+        var validator = new GridDashboardValidator();
+
+        var result = await validator.ValidateAsync(this);
+
+        if (!result.IsValid)
+            return result.ToResult();
+
+        //TODO: To Fix when creating dashboard no widgets are allowed
+        //todo: fix
+
+        if (Configuration.PositionedWidgets.Count > 0)
+        {
+            var validationResult = ValidateGrid(Configuration.Rows, Configuration.Columns, Configuration.PositionedWidgets);
+
+            if (!validationResult.IsSuccess)
+                return Result.Failure(validationResult.Errors);
+        }
+
+        return Result.Success();
+    }
+
+    private static Result ValidateGrid(int rows, int columns, List<PositionedWidget> widgets)
+    {
+        bool[,] grid = new bool[rows, columns];
+
+        foreach (var widget in widgets)
+        {
+            int startRow = widget.Row;
+            int endRow = widget.Row + widget.RowSpan - 1;
+            int startColumn = widget.Column;
+            int endColumn = widget.Column + widget.ColumnSpan - 1;
+
+            if (startRow < 0 || endRow >= rows || startColumn < 0 || endColumn >= columns)
+                return Result.Failure(Error.Failure("WidgetOutOfDashboardBonds"));
+            
+            for (int i = startRow; i <= endRow; i++)
+            {
+                for (int j = startColumn; j <= endColumn; j++)
+                {
+                    if (grid[i, j])
+                    {
+                        return Result.Failure(Error.Failure("OverlappingWidget"));
+                    }
+
+                    grid[i, j] = true;
+                }
+            }
+        }
+
+        return Result.Success();
+    }
+}

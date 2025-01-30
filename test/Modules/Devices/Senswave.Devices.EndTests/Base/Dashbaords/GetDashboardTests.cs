@@ -1,6 +1,4 @@
-﻿using Senswave.Devices.Domain.Devices.Entities;
-using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestSetup.Models;
+﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
 
 namespace Senswave.Devices.EndTests.Base.Dashbaords;
 
@@ -15,52 +13,40 @@ public class GetDashboardTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var client = CreateClient();
 
         // Act
-        var broker = await PostBroker();
-        var homeId = await PostHome();
-        await PutBrokerForHome(broker, homeId);
-        var deviceId = await PostDevice(homeId);
-        var dashboard = await PostDashboard(deviceId);
-
-        var response = await client.GetAsync($"{Paths.DashboardsPath}/{dashboard}");
+        var response = await client.GetAsync($"{Paths.DashboardsPath}/{Guid.NewGuid()}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
-    public async Task GetDashboard()
+    public async Task OwnerCanGetDashboard()
     {
         // Arrange
         var client = CreateClient();
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        var dashboard = await PostDashboard(device);
 
         // Act
-        var broker = await PostBroker();
-        var homeId = await PostHome();
-        await PutBrokerForHome(broker, homeId);
-        var deviceId = await PostDevice(homeId);
-        var dashboard = await PostDashboard(deviceId);
-
         await AuthorizeClientAsUser(client);
         var response = await client.GetAsync($"{Paths.DashboardsPath}/{dashboard}");
-        await response.Content.ReadAsStringAsync();
+        var content = await response.Content.ReadAsStringAsync();
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.NotNull(response.Content);
+        Assert.NotNull(content);
     }
 
     [Theory]
     [MemberData(nameof(GetDevicePrivileges))]
-    public async Task UserWithProperPrivilegeCanGetDevice(string privilege)
+    public async Task FriendCanGetDashboard(string privilege)
     {
         // Arrange
         var friend = CreateClient();
         await AuthorizeClientAsAdmin(friend);
 
-        var home = await PostHome();
-        var broker = await PostBroker();
-        await PutBrokerForHome(broker, home);
-
+        var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
         await PrepareHomeSharingForAdmin(home);
@@ -68,11 +54,11 @@ public class GetDashboardTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
 
         // Act
         var response = await friend.GetAsync($"{Paths.DashboardsPath}/{dashboard}");
-        await response.Content.ReadAsStringAsync();
+        var content = await response.Content.ReadAsStringAsync();
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.NotNull(response.Content);
+        Assert.NotNull(content);
     }
 
 }

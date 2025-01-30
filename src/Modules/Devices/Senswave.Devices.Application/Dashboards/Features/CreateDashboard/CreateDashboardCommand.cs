@@ -1,5 +1,7 @@
 using Senswave.Abstractions.Commands;
 using Senswave.Devices.Domain.Dashboards.Entities;
+using Senswave.Devices.Domain.Dashboards.Enums;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Application.Dashboards.Features.CreatedDashboard;
 
@@ -13,7 +15,7 @@ public class CreateDashboardCommand : ICommand<Dashboard>
 
     public string Icon { get; set; } = string.Empty;
 
-    public int Columns { get; set; }
+    public DashboardType Type { get; set; } = DashboardType.Grid;
 
-    public int Rows { get; set; }
+    public JsonObject Configuration { get; set; } = [];
 }

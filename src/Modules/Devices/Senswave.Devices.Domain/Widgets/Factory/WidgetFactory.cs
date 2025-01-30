@@ -1,0 +1,119 @@
+﻿using Microsoft.Extensions.Logging;
+using Senswave.Abstractions.Resulting;
+using Senswave.Devices.Domain.Widgets.Types;
+using System.Text.Json.Nodes;
+using Senswave.Devices.Domain.Widgets.Entities;
+using Senswave.Devices.Domain.Widgets.Enums;
+using System.Text.Json;
+using Senswave.Devices.Domain.Widgets.Types.Button;
+using Senswave.Devices.Domain.Operations.Entities;
+using Senswave.Devices.Domain.Widgets.Repositories;
+
+namespace Senswave.Devices.Domain.Widgets.Factory;
+
+public class WidgetFactory( 
+    IWidgetQueryRepository queryRepository,
+    ILogger<WidgetFactory> logger)
+{
+    #region Errors
+
+    private static Error FailedToInitializeWidget => Error.Failure("FailedToInitializeWidget", "Failed to initialize widget.");
+
+    private static Error FailedToCreateWidget => Error.Failure("FailedToCreateWidget", "Failed to create widget.");
+
+    private static Error WidgetValidationFailed => Error.Failure("WidgetValidationFailed", "Failed to validate widget.");
+
+    private static Error WidgetNotFound => Error.Failure("WidgetNotFound", "Widget not found.");
+
+    #endregion
+
+    public async Task<Result<IWidget>> Initialize(Operation operation, string name, WidgetType type, JsonObject configuration)
+    {
+        var widget = new Widget
+        {
+            OperationId = operation.Id,
+            Operation = operation,
+
+            Name = name,
+            Type = type,
+            Enabled = true,
+            Configuration = configuration,
+        };
+
+        var createWidgetResult = Create(widget);
+
+        if (createWidgetResult.IsFailure)
+        {
+            logger.LogError("[Widget Type: {WidgetType}] Failed to initialize new widget.",
+                widget.Type);
+
+            return Result<IWidget>.Failure(FailedToInitializeWidget);
+        }
+
+        var validationResult = await createWidgetResult.Data.Validate(operation);
+
+        if (validationResult.IsFailure)
+        {
+            logger.LogError("[Widget: {widget}] [Widget Type: {WidgetType}] Failed to validate new widget.",
+                widget.Id,
+                widget.Type);
+
+            return Result<IWidget>.Failure(WidgetValidationFailed);
+        }
+
+        return Result<IWidget>.Success(createWidgetResult.Data);
+    }
+
+    public async Task<Result<IWidget>> Create(Guid widgetId, CancellationToken cancellationToken)
+    {
+        var widget = await queryRepository.GetWidgetWithOperation(widgetId, cancellationToken);
+
+        if (widget is null)
+        {
+            logger.LogError("[Widget: {widgetId}] Failed to find widget",
+                widgetId);
+
+            return Result<IWidget>.Failure(WidgetNotFound);
+        }
+
+        return Create(widget);
+    }
+
+    private Result<IWidget> Create(Widget widget)
+    {
+        try
+        {
+            if (widget.Operation is null)
+            {
+                logger.LogError("[Widget: {widget}] [Widget Type: {widgetType}] Operation is null when creating widget.",
+                    widget.Id,
+                    widget.Type);
+
+                return Result<IWidget>.Failure(FailedToCreateWidget);
+            }
+
+            if (widget.Type == WidgetType.Button)
+            {
+                var buttonConfiguration = JsonSerializer.Deserialize<ButtonWidgetConfiguration>(widget.Configuration)!;
+
+                var buttonWidget = new ButtonWidget(widget, buttonConfiguration);
+
+                return Result<IWidget>.Success(buttonWidget);
+            }
+
+            logger.LogError("[Widget: {widget}] [Widget Type: {widgetType}] Unknown widget type when creating.",
+                widget.Id,
+                widget.Type);
+
+            return Result<IWidget>.Failure(Error.Failure("UnknownWidgetType", "Unknown widget type."));
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "[Widget: {widget}] [Widget Type: {widgetType}] Failed to initialize widget.",
+                widget.Id,
+                widget.Type);
+
+            return Result<IWidget>.Failure(FailedToCreateWidget);
+        }
+    }
+}

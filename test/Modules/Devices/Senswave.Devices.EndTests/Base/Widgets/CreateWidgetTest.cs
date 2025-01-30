@@ -1,0 +1,142 @@
+using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestSetup.Models;
+
+namespace Senswave.Devices.EndTests.Base.Widgets;
+
+[Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
+public class CreateWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+{
+    [Fact]
+    public async Task ShouldBeSecuredEndpoint()
+    {
+        // Arrange
+        var client = CreateClient();
+        var request = new PostWidgetRequest();
+
+        // Act
+        var response = await client.PostAsync(Paths.WidgetsPath, request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task OwnerCanCreateWidget()
+    {
+        // Arrange
+        var client = CreateClient();
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        var operation = await PostBooleanOperation(device);
+        var request = CreateRequest(operation);
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.WidgetsPath, request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task UserCanNotPostWidgetWithNotHisOperation()
+    {
+        // Arrange
+        var malicious = CreateClient();
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        var operation = await PostBooleanOperation(device);
+        var request = CreateRequest(operation);
+
+        // Act
+        await AuthorizeClientAsAdmin(malicious);
+        var response = await malicious.PostAsync(Paths.WidgetsPath, request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ValidationWorks()
+    {
+        // Arrange
+        var client = CreateClient();
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        var operation = await PostBooleanOperation(device);
+
+        var badRequest = CreateRequest(operation);
+        badRequest.Type = "WRONG";
+        badRequest.Configuration = [];
+        badRequest.Name = $"{Guid.NewGuid()}{Guid.NewGuid()}{Guid.NewGuid()}{Guid.NewGuid()}";
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var badResponse = await client.PostAsync(Paths.WidgetsPath, badRequest.Serialize());
+        var content = await badResponse.Content.ReadAsStringAsync();
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, badResponse.StatusCode);
+        Assert.NotEmpty(content);
+        //TODO: Fix count errors?
+    }
+
+
+    [Theory]
+    [MemberData(nameof(ManageDevicePrivileges))]
+    public async Task FriendCanCreateWidget(string privilege)
+    {
+        // Arrange
+        var friend = CreateClient();
+
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        var operation = await PostBooleanOperation(device);
+        var request = CreateRequest(operation);
+        await PrepareHomeSharingForAdmin(home);
+        await PrepareDeviceSharing(privilege, device);
+
+        // Act
+        await AuthorizeClientAsAdmin(friend);
+        var response = await friend.PostAsync(Paths.WidgetsPath, request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Theory]
+    [MemberData(nameof(NotManageDevicePrivileges))]
+    public async Task FriednCanNotCreateWidget(string privilege)
+    {
+        // Arrange
+        var friend = CreateClient();
+
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        var operation = await PostBooleanOperation(device);
+        var request = CreateRequest(operation);
+        await PrepareHomeSharingForAdmin(home);
+        await PrepareDeviceSharing(privilege, device);
+
+        // Act
+        await AuthorizeClientAsAdmin(friend);
+        var response = await friend.PostAsync(Paths.WidgetsPath, request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+
+    private static PostWidgetRequest CreateRequest(Guid operationId) => new()
+    {
+        OperationId = operationId,
+
+        Name = "Widget" + Guid.NewGuid(),
+        Type = "Button",
+        Configuration = new() 
+        {
+            ["value"] = true
+        },
+    };
+}

@@ -1,4 +1,5 @@
-﻿using Senswave.Devices.Domain.Widgets.Models;
+﻿using Senswave.Devices.Domain.Widgets.Entities;
+using Senswave.Devices.Domain.Widgets.Models;
 using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
 
@@ -11,12 +12,15 @@ internal sealed class DisplayWidgetsHandler(
 {
     public async Task<Result<List<DisplayWidgetModel>>> Handle(DisplayWidgetsQuery request, CancellationToken cancellationToken)
     {
-        var canDisplay = await accessService.CanDisplayDashboard(request.UserId, request.DashboardId, cancellationToken);
+        var canDisplay = await accessService.CanDisplayDevice(request.UserId, request.DashboardId, cancellationToken);
 
         if (!canDisplay)
             return Result<List<DisplayWidgetModel>>.Failure(canDisplay.Errors);
 
-        var widgets = await repository.GetWidgets(request.DashboardId, cancellationToken);
+        //TODO: To Fix
+        //var widgets = await repository.GetWidgets(request.DashboardId, cancellationToken);
+
+        var widgets = new List<Widget>();
 
         if (widgets.Count == 0)
             return Result<List<DisplayWidgetModel>>.Failure(DisplayWidgetsErrors.WidgetsNotFound);

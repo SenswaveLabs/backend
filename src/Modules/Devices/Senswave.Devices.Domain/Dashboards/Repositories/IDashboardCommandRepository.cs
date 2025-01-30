@@ -7,6 +7,6 @@ public interface IDashboardCommandRepository
 {
     Task<Result> CreateDashboard(Dashboard dashboard, CancellationToken cancellationToken);
     Task<Result> UpdateDashboard(Dashboard dashboard, CancellationToken cancellationToken);
-    Task<Result> DeleteDashboardWithWidgets(Guid dashboardId, CancellationToken cancellationToken);
+    Task<Result> DeleteDashboard(Guid dashboardId, CancellationToken cancellationToken);
     Task<Dashboard?> GetDashboard(Guid dashboardId, CancellationToken cancellationToken);
 }

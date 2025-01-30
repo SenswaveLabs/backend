@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+
 namespace Senswave.Devices.Api.Dashboards.CreateDashboard;
 
 public class CreateDashboardRequest
@@ -8,6 +10,5 @@ public class CreateDashboardRequest
 
     public string Icon { get; set; } = string.Empty;
 
-    public int Columns { get; set; }
-    public int Rows { get; set; }
+    public JsonObject Configuration { get; set; } = [];
 }

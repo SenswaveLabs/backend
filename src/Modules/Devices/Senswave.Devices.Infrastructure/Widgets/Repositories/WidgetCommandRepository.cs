@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Resulting;
-using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Repositories;
@@ -12,12 +11,6 @@ public class WidgetCommandRepository(
     DevicesContext context,
     ILogger<WidgetCommandRepository> logger) : IWidgetCommandRepository
 {
-    public Task<Dashboard?> GetDashboard(Guid dashboardId, CancellationToken cancellationToken) => context.Dashboards
-        .Where(x => x.Id == dashboardId)
-        .Include(x => x.Widgets)
-        .Include(x => x.Device)
-        .FirstOrDefaultAsync(cancellationToken);
-
     public Task<Operation?> GetOperationWithDevice(Guid operationId, CancellationToken cancellationToken) => context.Operations
         .Include(o => o.Device)
         .Where(o => o.Id == operationId)
@@ -25,7 +18,6 @@ public class WidgetCommandRepository(
 
     public Task<Widget?> GetWidget(Guid widgetId, CancellationToken cancellationToken) => context.Widgets
         .Where(x => x.Id == widgetId)
-        .Include(x => x.Dashboard)
         .Include(x => x.Operation)
         .FirstOrDefaultAsync(cancellationToken);
 
@@ -35,11 +27,6 @@ public class WidgetCommandRepository(
 
         try
         {
-            if (widget.Dashboard != null)
-            {
-                context.Dashboards.Attach(widget.Dashboard);
-            }
-
             if (widget.Operation != null)
             {
                 context.Operations.Attach(widget.Operation);

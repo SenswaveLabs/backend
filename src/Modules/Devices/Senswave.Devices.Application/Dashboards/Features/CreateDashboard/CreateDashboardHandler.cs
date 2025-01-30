@@ -1,13 +1,14 @@
 using Microsoft.Extensions.Options;
 using Senswave.Devices.Domain.Dashboards.Entities;
+using Senswave.Devices.Domain.Dashboards.Factories;
 using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Dashboards.Services;
-using Senswave.Devices.Domain.Dashboards.ValueObjects;
 using Senswave.Devices.Domain.Devices.Options;
 
 namespace Senswave.Devices.Application.Dashboards.Features.CreatedDashboard;
 
 public class CreateDashboardHandler(
+    DashboardFactory factory,
     IDashboardAccessService accessService,
     IDashboardsQueryRespository queryRepository,
     IOptions<DevicesOptions> options,
@@ -32,23 +33,13 @@ public class CreateDashboardHandler(
         if (options.Value.Limits.DashboardsPerDevice <= operationsCount)
             return Result<Dashboard>.Failure(CreateDashboardErrors.DashboardsLimitReached);
 
-        var dashboard = new Dashboard
-        {
-            DeviceId = request.DeviceId,
-            Bar = new DashboardBar
-            {
-                Icon = request.Icon,
-                Name = request.Name
-            },
-            Layout = new DashboardLayout
-            {
-                Columns = request.Columns,
-                Rows = request.Rows
-            },
-            Widgets = [],
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow
-        };
+        var initializationResult = await factory.Initialize(request.DeviceId, request.Name, request.Icon, request.Type, request.Configuration);
+
+        if (initializationResult.IsFailure)
+            return Result<Dashboard>.Failure(initializationResult.Errors);
+
+        var dashboard = initializationResult.Data
+            .ToDashboard();
 
         var result = await commandRepository.CreateDashboard(dashboard, cancellationToken);
 

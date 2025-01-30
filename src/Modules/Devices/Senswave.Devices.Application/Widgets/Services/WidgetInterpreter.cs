@@ -6,9 +6,6 @@ using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
 using Senswave.Devices.Domain.Widgets.Types;
 using Senswave.Devices.Domain.Widgets.Types.Button;
-using Senswave.Devices.Domain.Widgets.Types.RadioButton;
-using Senswave.Devices.Domain.Widgets.Types.Slider;
-using Senswave.Devices.Domain.Widgets.Types.Switch;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -26,7 +23,7 @@ public class WidgetInterpreter(
 
     public async Task<Result<DisplayWidgetModel>> Interpret(Guid widgetId, CancellationToken cancellationToken)
     {
-        var device = await repository.GetWidget(widgetId, cancellationToken);
+        var device = await repository.GetWidgetWithOperation(widgetId, cancellationToken);
 
         if (device is null)
             return Result<DisplayWidgetModel>.Failure(FailedToFindWidget);
@@ -44,9 +41,6 @@ public class WidgetInterpreter(
     public Task<DisplayWidgetModel> Interpret(Widget widget) => widget.Type switch
     {
         WidgetType.Button => Task.FromResult(Interpret<ButtonWidget>(widget)),
-        WidgetType.RadioButton => Task.FromResult(Interpret<RadioButtonWidget>(widget)),
-        WidgetType.Switch => Task.FromResult(Interpret<SwitchWidget>(widget)),
-        WidgetType.Slider => Task.FromResult(Interpret<SliderWidget>(widget)),
         _ => Task.FromResult(InvalidWidget(widget)),
     };
 
@@ -55,10 +49,9 @@ public class WidgetInterpreter(
         var model = new DisplayWidgetModel
         {
             Id = widget.Id,
-            Name = widget.Layout.Name,
-            Icon = widget.Layout.Icon,
+            Name = widget.Name,
             Type = WidgetType.Invalid,
-            Enabled = widget.WidgetEnabled,
+            Enabled = widget.Enabled,
             CreatedAtUtc = widget.CreatedAtUtc,
             UpdatedAtUtc = widget.UpdatedAtUtc
         };
@@ -70,27 +63,28 @@ public class WidgetInterpreter(
     {
         var model = new DisplayWidgetModel
         {
-            Id = widget.Id,
-            Name = widget.Layout.Name,
-            Icon = widget.Layout.Icon,
-            Enabled = widget.WidgetEnabled,
-            CreatedAtUtc = widget.CreatedAtUtc,
-            UpdatedAtUtc = widget.UpdatedAtUtc
+            //Id = widget.Id,
+            //Name = widget.Layout.Name,
+            //Icon = widget.Layout.Icon,
+            //Enabled = widget.Enabled,
+            //CreatedAtUtc = widget.CreatedAtUtc,
+            //UpdatedAtUtc = widget.UpdatedAtUtc
         };
 
         try
         {
+            //todo: to fix
             var positionModel = new JsonObject()
             {
-                ["X"] = JsonValue.Create<int>(widget.Position.X),
-                ["Y"] = JsonValue.Create<int>(widget.Position.Y),
-                ["Width"] = JsonValue.Create<int>(widget.Position.Width),
-                ["Height"] = JsonValue.Create<int>(widget.Position.Height)
+                //["X"] = JsonValue.Create<int>(widget.Position.X),
+                //["Y"] = JsonValue.Create<int>(widget.Position.Y),
+                //["Width"] = JsonValue.Create<int>(widget.Position.Width),
+                //["Height"] = JsonValue.Create<int>(widget.Position.Height)
             };
 
             model.Position = positionModel;
 
-            var widgetConfiguration = JsonSerializer.Deserialize<T>(widget.WidgetConfiguration);
+            var widgetConfiguration = JsonSerializer.Deserialize<T>(widget.Configuration);
 
             if (widgetConfiguration == null)
             {

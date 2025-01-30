@@ -5,8 +5,8 @@ namespace Senswave.Devices.Api.Widgets.Features.DisplayWidget;
 public class DisplayWidgetDto
 {
     public Guid Id { get; set; }
+
     public string Name { get; set; } = string.Empty;
-    public string Icon { get; set; } = string.Empty;
 
     public string Type { get; set; }
 

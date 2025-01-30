@@ -1,5 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
-using Senswave.Devices.Domain.Widgets.Models;
+﻿using Senswave.Devices.Domain.Widgets.Models;
 using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
 
@@ -17,7 +16,7 @@ public sealed class DisplayWidgetHandler(
         if (!canDisplay.IsSuccess)
             return Result<DisplayWidgetModel>.Failure(canDisplay.Errors);
 
-        var widget = await queryRepository.GetWidget(request.WidgetId, cancellationToken);
+        var widget = await queryRepository.GetWidgetWithOperation(request.WidgetId, cancellationToken);
 
         if (widget is null)
             return Result<DisplayWidgetModel>.Failure(DisplayWidgetErrors.NotFound);

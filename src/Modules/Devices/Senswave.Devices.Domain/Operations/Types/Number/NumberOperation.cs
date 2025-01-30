@@ -134,7 +134,7 @@ public sealed class NumberOperation(
         var validationResult = await validator.ValidateAsync(this);
 
         if (!validationResult.IsValid)
-            return validationResult.ToResult();
+            return validationResult.ToResult<JsonObject>();
 
         var filteredConfiguration = ToConfiguration();
 

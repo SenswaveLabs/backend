@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+
 namespace Senswave.TestInfrastructure.TestSetup.Models;
 
 public class PostDashboardRequest
@@ -11,9 +13,6 @@ public class PostDashboardRequest
     [JsonPropertyName("icon")]
     public string Icon { get; set; } = string.Empty;
 
-    [JsonPropertyName("columns")]
-    public int Columns { get; set; }
-
-    [JsonPropertyName("rows")]
-    public int Rows { get; set; }
+    [JsonPropertyName("configuration")]
+    public JsonObject Configuration { get; set; } = [];
 }

@@ -10,7 +10,6 @@ internal static class DisplayWidgetExtensions
     {
         Id = model.Id,
         Name = model.Name,
-        Icon = model.Icon,
         Type = model.Type.FromWidgetType(),
         Position = model.Position,
         Display = model.Display,
@@ -23,7 +22,6 @@ internal static class DisplayWidgetExtensions
     {
         Id = result.Data.Id,
         Name = result.Data.Name,
-        Icon = result.Data.Icon,
         Type = result.Data.Type.FromWidgetType(),
         Position = result.Data.Position,
         Display = result.Data.Display,

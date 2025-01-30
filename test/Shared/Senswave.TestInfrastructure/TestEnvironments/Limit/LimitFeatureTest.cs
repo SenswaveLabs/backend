@@ -242,7 +242,6 @@ public class LimitFeatureTest(WebApplicationFactory<Program> factory) : IClassFi
             .Include(x => x.DeviceSharings)
             .Include(x => x.DataReferences)
             .Include(x => x.Dashboards)
-                .ThenInclude(x => x.Widgets)
             .ToListAsync();
 
         foreach (var device in devices)
@@ -253,10 +252,6 @@ public class LimitFeatureTest(WebApplicationFactory<Program> factory) : IClassFi
 
             if (device.Dashboards != null)
             {
-                foreach (var dashboard in device.Dashboards)
-                {
-                    context.Widgets.RemoveRange(dashboard.Widgets);
-                }
                 context.Dashboards.RemoveRange(device.Dashboards);
             }
         }

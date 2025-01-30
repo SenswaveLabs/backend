@@ -1,19 +1,14 @@
-using Senswave.Devices.Api.Widgets.Shared.Position;
-using Senswave.Devices.Domain.Dashboards.ValueObjects;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Api.Widgets.Features.CreateWidget;
 
 public class CreateWidgetRequest
 {
     public Guid OperationId { get; set; } = Guid.Empty;
-    public Guid DashboardId { get; set; } = Guid.Empty;
 
     public string Name { get; set; } = string.Empty;
-    public string Icon { get; set; } = string.Empty;
 
-    public string WidgetType { get; set; } = string.Empty;
-    public string WidgetConfiguration { get; set; } = "{}";
+    public string Type { get; set; } = string.Empty;
 
-    public PositionDto Position { get; set; }
-
+    public JsonObject Configuration { get; set; } = [];
 }
