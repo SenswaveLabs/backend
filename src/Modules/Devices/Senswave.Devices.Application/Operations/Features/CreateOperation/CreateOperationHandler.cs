@@ -2,6 +2,7 @@ using MassTransit;
 using Microsoft.Extensions.Options;
 using Senswave.Devices.Domain.Devices.Options;
 using Senswave.Devices.Domain.Operations.Entities;
+using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Integration.DataSource.CreateSubscription;
@@ -10,7 +11,7 @@ using Senswave.Integration.Homes.HomeDataSource;
 namespace Senswave.Devices.Application.Operations.Features.CreateOperation;
 
 public class CreateOperationHandler(
-    IOperationService operationService,
+    OperationFactory factory,
     IOperationAccessService accessService,
     IOperationQueryRepository queryRepository,
     IOperationCommandRepository commandRepository,
@@ -36,7 +37,8 @@ public class CreateOperationHandler(
             HomeId = device.HomeReferenceId
         };
 
-        var defaultBrokerResponse = await defaultBrokerClient.GetResponse<HomeDataSourceResponse>(dataSourceRequest, cancellationToken);
+        var defaultBrokerResponse = await defaultBrokerClient
+            .GetResponse<HomeDataSourceResponse>(dataSourceRequest, cancellationToken);
 
         if (defaultBrokerResponse.Message.IsFailure)
         {
@@ -49,22 +51,17 @@ public class CreateOperationHandler(
             Topic = request.Topic
         };
 
-        var subscriptionResponse = await subscriptionClient.GetResponse<CreateSubscriptionResponse>(topicRequest, cancellationToken);
+        var subscriptionResponse = await subscriptionClient
+            .GetResponse<CreateSubscriptionResponse>(topicRequest, cancellationToken);
 
         if (subscriptionResponse.Message.IsFailure)
             return Result<Operation>.Failure(CreateOperationErrors.BrokerNotFound);
 
-        var opertationValidation = await operationService.ValidateConfiguration(new()
-        {
-            Device = device,
-            Name = request.Name,
-            Configuration =  request.Configuration,
-            Type = request.Type,
-            Values = [],
-        });
+        var initializationResult = await factory
+            .Initialize(request.DeviceId, subscriptionResponse.Message.SubscriptionId, request.Name, request.Type, request.Configuration, cancellationToken);
 
-        if (opertationValidation.IsFailure)
-            return Result<Operation>.Failure(opertationValidation.Errors);
+        if (initializationResult.IsFailure)
+            return Result<Operation>.Failure(initializationResult.Errors);
 
         //TODO: Redis lock for device
 
@@ -73,15 +70,16 @@ public class CreateOperationHandler(
         if (options.Value.Limits.OperationsPerDevice <= operationsCount)
             return Result<Operation>.Failure(CreateOperationErrors.OperationsLimitReached);
 
+        var operation = initializationResult.Data.ToOperation();
+
         var createResult = await commandRepository.CreateOperation(
-            request.DeviceId, 
-            subscriptionResponse.Message.SubscriptionId, 
-            opertationValidation.Data, 
+            request.DeviceId,
+            operation, 
             cancellationToken);
 
         if (!createResult)
             return Result<Operation>.Failure(createResult.Errors);
 
-        return Result<Operation>.Success(opertationValidation.Data);
+        return Result<Operation>.Success(operation);
     }
 }

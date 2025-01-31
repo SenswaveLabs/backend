@@ -3,34 +3,38 @@
 namespace Senswave.Devices.UnitTests.Operations.Types.BooleanOperation;
 
 [Trait("Collection", "UnitTests")]
-public class ValidateConfigurationTests : BaseBooleanTest
+public class ValidationTests : BaseBooleanTest
 {
     [Fact]
-    public async Task ValidateConfiguration()
+    public async Task Validate()
     {
         // Arrange
         var operation = Operation;
 
         // Act
-        var result = await service.ValidateConfiguration(operation);
+        var implementation = factory.Create(operation).Data;
+        var result = await implementation.Validate();
+        var parsedOperation = implementation.ToOperation();
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.False(result.Data.Configuration["isJson"]!.GetValue<bool>());
+        Assert.False(parsedOperation.Configuration["isJson"]!.GetValue<bool>());
     }
 
     [Fact]
-    public async Task ValidateConfigurationJson()
+    public async Task ValidateJson()
     {
         // Arrange
         var operation = JsonOperation;
 
         // Act
-        var result = await service.ValidateConfiguration(operation);
+        var implementation = factory.Create(operation).Data;
+        var result = await implementation.Validate();
+        var parsedOperation = implementation.ToOperation();
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.True(result.Data.Configuration["isJson"]!.GetValue<bool>());
+        Assert.True(parsedOperation.Configuration["isJson"]!.GetValue<bool>());
     }
 
     [Theory]
@@ -49,7 +53,8 @@ public class ValidateConfigurationTests : BaseBooleanTest
         operation.Configuration = tooLongConfigurationConfiguration;
 
         // Act
-        var result = await service.ValidateConfiguration(operation);
+        var implementation = factory.Create(operation).Data;
+        var result = await implementation.Validate();
 
         // Assert
         Assert.True(result.IsFailure);
@@ -69,10 +74,11 @@ public class ValidateConfigurationTests : BaseBooleanTest
         operation.Configuration = configuration;
 
         //Act
-        var validationResult = await service.ValidateConfiguration(operation);
+        var implementation = factory.Create(operation).Data;
+        var result = await implementation.Validate();
 
         //Assert
-        Assert.True(validationResult.IsFailure);
+        Assert.True(result.IsFailure);
     }
 
     [Fact]
@@ -83,11 +89,13 @@ public class ValidateConfigurationTests : BaseBooleanTest
         operation.Configuration["overflow"] = new JsonArray("values", "true");
 
         //Act
-        var validationResult = await service.ValidateConfiguration(operation);
+        var implementation = factory.Create(operation).Data;
+        var result = await implementation.Validate();
+        var parsedOperation = implementation.ToOperation();
 
         //Assert
-        Assert.True(validationResult.IsSuccess);
-        Assert.False(validationResult.Data.Configuration.ContainsKey("overflow"));
+        Assert.True(result.IsSuccess);
+        Assert.False(parsedOperation.Configuration.ContainsKey("overflow"));
     }
 
     [Fact]
@@ -98,10 +106,11 @@ public class ValidateConfigurationTests : BaseBooleanTest
         operation.Configuration["jsonNames"] = new JsonArray("values", "true", "true", "true", "true", "true");
 
         //Act
-        var validationResult = await service.ValidateConfiguration(operation);
+        var implementation = factory.Create(operation).Data;
+        var result = await implementation.Validate();
 
         //Assert
-        Assert.True(validationResult.IsFailure);
+        Assert.True(result.IsFailure);
     }
 
     [Fact]
@@ -112,10 +121,12 @@ public class ValidateConfigurationTests : BaseBooleanTest
         operation.Configuration["jsonNames"] = new JsonArray("values", "true", "true", "true", "true");
 
         //Act
-        var validationResult = await service.ValidateConfiguration(operation);
+        var implementation = factory.Create(operation).Data;
+        var result = await implementation.Validate();
+        var parsedOperation = implementation.ToOperation();
 
         //Assert
-        Assert.True(validationResult.IsSuccess);
-        Assert.True(validationResult.Data.Configuration["jsonNames"]!.AsArray().Count == 5);
+        Assert.True(result.IsSuccess);
+        Assert.Equal(5, parsedOperation.Configuration["jsonNames"]!.AsArray().Count);
     }
 }

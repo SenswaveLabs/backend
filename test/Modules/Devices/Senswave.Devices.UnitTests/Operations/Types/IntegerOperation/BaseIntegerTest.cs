@@ -8,18 +8,23 @@ public class BaseIntegerTest : BaseOperationTest
 {
     protected Operation Operation = new()
     {
+        DataReferenceId = Guid.NewGuid(),
+        DeviceId = Guid.NewGuid(),
+
         Id = Guid.NewGuid(),
         Configuration = new()
         {
             ["isJson"] = false,
         },
+        Name = "TestOperation",
         Type = OperationType.IntegerValue,
-        CreatedAtUtc = DateTime.UtcNow,
-        UpdatedAtUtc = DateTime.UtcNow,
     };
 
     protected Operation RangedOperation = new()
     {
+        DataReferenceId = Guid.NewGuid(),
+        DeviceId = Guid.NewGuid(),
+
         Id = Guid.NewGuid(),
         Configuration = new()
         {
@@ -27,26 +32,30 @@ public class BaseIntegerTest : BaseOperationTest
             ["min"] = -100,
             ["max"] = 100,
         },
+        Name = "TestOperation",
         Type = OperationType.IntegerValue,
-        CreatedAtUtc = DateTime.UtcNow,
-        UpdatedAtUtc = DateTime.UtcNow,
     };
 
     protected Operation JsonOperation = new()
     {
+        DataReferenceId = Guid.NewGuid(),
+        DeviceId = Guid.NewGuid(),
+
         Id = Guid.NewGuid(),
         Configuration = new()
         {
             ["jsonNames"] = new JsonArray("values"),
             ["isJson"] = true,
         },
+        Name = "TestOperation",
         Type = OperationType.IntegerValue,
-        CreatedAtUtc = DateTime.UtcNow,
-        UpdatedAtUtc = DateTime.UtcNow,
     };
 
     protected Operation JsonRangedOperation = new()
     {
+        DataReferenceId = Guid.NewGuid(),
+        DeviceId = Guid.NewGuid(),
+
         Id = Guid.NewGuid(),
         Configuration = new()
         {
@@ -55,8 +64,7 @@ public class BaseIntegerTest : BaseOperationTest
             ["min"] = -100,
             ["max"] = 100,
         },
+        Name = "TestOperation",
         Type = OperationType.IntegerValue,
-        CreatedAtUtc = DateTime.UtcNow,
-        UpdatedAtUtc = DateTime.UtcNow,
     };
 }

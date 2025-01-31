@@ -6,30 +6,30 @@ using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Operations.Types.Text;
 
-public sealed class TextOperation(
-    Operation operation, 
-    TextOperationConfiguration configuration) : BaseOperation(configuration)
-{
-    #region Errors
+//public sealed class TextOperation(
+//    Operation operation, 
+//    TextOperationConfiguration configuration) : BaseOperation(operation, configuration)
+//{
+//    #region Errors
 
-    #endregion
+//    #endregion
 
-    public override Result<OperationAssembledModel> CreatePayload(JsonNode value)
-    {
-        throw new NotImplementedException();
-    }
+//    public override Result<OperationAssembledModel> CreatePayload(JsonNode value)
+//    {
+//        throw new NotImplementedException();
+//    }
 
-    public override Result<OperationValue> ProcessPayload(string payload)
-    {
-        throw new NotImplementedException();
-    }
+//    public override Result<OperationValue> ProcessPayload(string payload)
+//    {
+//        throw new NotImplementedException();
+//    }
 
-    public override Task<Result<JsonObject>> ValidateConfiguration()
-    {
-        throw new NotImplementedException();
-    }
+//    public override Task<Result<JsonObject>> Validate()
+//    {
+//        throw new NotImplementedException();
+//    }
 
-    #region Protected
+//    #region Protected
 
-    #endregion
-}
+//    #endregion
+//}

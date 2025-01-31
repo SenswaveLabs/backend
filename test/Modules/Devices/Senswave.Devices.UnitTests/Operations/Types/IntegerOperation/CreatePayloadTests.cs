@@ -29,7 +29,8 @@ public class CreatePayloadTests : BaseIntegerTest
         };
 
         //Act
-        var value = service.CreatePayload(operation, request["value"]!);
+        var operatinImplementation = factory.Create(operation);
+        var value = operatinImplementation.Data.CreatePayload(request["value"]!);
 
         //Assert
         Assert.True(value.IsSuccess);
@@ -53,7 +54,8 @@ public class CreatePayloadTests : BaseIntegerTest
         };
 
         //Act
-        var value = service.CreatePayload(operation, request["value"]!);
+        var operatinImplementation = factory.Create(operation);
+        var value = operatinImplementation.Data.CreatePayload(request["value"]!);
 
         //Assert
         Assert.True(value.IsFailure);
@@ -81,7 +83,8 @@ public class CreatePayloadTests : BaseIntegerTest
         };
 
         //Act
-        var value = service.CreatePayload(operation, request["value"]!);
+        var operatinImplementation = factory.Create(operation);
+        var value = operatinImplementation.Data.CreatePayload(request["value"]!);
 
         //Assert
         Assert.True(value.IsSuccess);
@@ -103,7 +106,8 @@ public class CreatePayloadTests : BaseIntegerTest
         };
 
         //Act
-        var value = service.CreatePayload(operation, request["value"]!);
+        var operatinImplementation = factory.Create(operation);
+        var value = operatinImplementation.Data.CreatePayload(request["value"]!);
 
         //Assert
         Assert.True(value.IsFailure);
@@ -132,7 +136,8 @@ public class CreatePayloadTests : BaseIntegerTest
         };
 
         //Act
-        var value = service.CreatePayload(operation, request["value"]!);
+        var operatinImplementation = factory.Create(operation);
+        var value = operatinImplementation.Data.CreatePayload(request["value"]!);
 
         // Assert
         Assert.True(value.IsSuccess);
@@ -154,7 +159,8 @@ public class CreatePayloadTests : BaseIntegerTest
         };
 
         //Act
-        var value = service.CreatePayload(operation, request["value"]!);
+        var operatinImplementation = factory.Create(operation);
+        var value = operatinImplementation.Data.CreatePayload(request["value"]!);
 
         //Assert
         Assert.True(value.IsFailure);
@@ -183,7 +189,8 @@ public class CreatePayloadTests : BaseIntegerTest
         };
 
         //Act
-        var value = service.CreatePayload(operation, request["value"]!);
+        var operatinImplementation = factory.Create(operation);
+        var value = operatinImplementation.Data.CreatePayload(request["value"]!);
 
         // Assert
         Assert.True(value.IsSuccess);
@@ -206,7 +213,8 @@ public class CreatePayloadTests : BaseIntegerTest
         };
 
         //Act
-        var value = service.CreatePayload(operation, request["value"]!);
+        var operatinImplementation = factory.Create(operation);
+        var value = operatinImplementation.Data.CreatePayload(request["value"]!);
 
         //Assert
         Assert.True(value.IsFailure);

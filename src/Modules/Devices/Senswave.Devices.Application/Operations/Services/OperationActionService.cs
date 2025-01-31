@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Devices.Domain.Devices.Options;
 using Senswave.Devices.Domain.Operations.Extensions;
+using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Operations.Models;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
@@ -13,22 +14,27 @@ using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Application.Operations.Services;
 
-public class OperationProcessingService(
+public class OperationActionService(
+    OperationFactory factory,
     IPublishMessageBus bus,
     IOperationCommandRepository repository,
     IOperationQueryRepository queryRepository,
     IOperationCleanupRepository cleanupRepository,
-    IOperationService operationService,
     IOptions<DevicesOptions> options,
     IRequestClient<PublishMessageToDeviceRequest> requestClient,
-    ILogger<OperationProcessingService> logger) : IOperationProcessingService
+    ILogger<OperationActionService> logger) : IOperationActionService
 {
     #region Error
 
     private readonly static Error AssemblingError = Error.Failure("FailedToAssembleMessage");
+
     private readonly static Error FailedToFindOperation = Error.Failure("FailedToFindOperation");
+
     private readonly static Error FailedToPublishMessage = Error.Failure("FailedToPublishMessage");
+
     private readonly static Error FailedToProcessMessage = Error.Failure("FailedToProcessMessage");
+
+    private readonly static Error FailedToCreateOperationForCreatingPayload = Error.ServerError("FailedToCreateOperationForCreatingPayload");
 
     #endregion
 
@@ -42,7 +48,15 @@ public class OperationProcessingService(
 
         foreach (var operation in operations)
         {
-            var result = operationService.ProcessPayload(operation, payload);
+            var operationImplementation = factory.Create(operation);
+
+            if (operationImplementation.IsFailure)
+            {
+                logger.LogCritical("[Operation: {operationId}] Failed to create operation implementation when processing payload.", operation.Id);
+                continue;
+            }
+
+            var result = operationImplementation.Data.ProcessPayload(payload);
 
             if (result.IsSuccess)
             {
@@ -81,7 +95,10 @@ public class OperationProcessingService(
         return Result<List<Guid>>.Success(operationIds);
     }
 
-    public async Task<Result<OperationAssembledModel>> AssembleMessageAndSendToDeviceWithEvent(Guid operationId, JsonNode value,  CancellationToken cancellationToken)
+    public async Task<Result<OperationAssembledModel>> AssembleMessageAndSendToDeviceWithEvent(
+        Guid operationId, 
+        JsonNode value,  
+        CancellationToken cancellationToken)
     {
         var sendingResult = await AssembleMessageAndSendToDevice(operationId, value, cancellationToken);
 
@@ -117,7 +134,10 @@ public class OperationProcessingService(
         }
     }
 
-    private async Task<Result<OperationAssembledModel>> AssembleMessageAndSendToDevice(Guid operationId, JsonNode value, CancellationToken cancellationToken)
+    private async Task<Result<OperationAssembledModel>> AssembleMessageAndSendToDevice(
+        Guid operationId, 
+        JsonNode value, 
+        CancellationToken cancellationToken)
     {
         try
         {
@@ -129,7 +149,15 @@ public class OperationProcessingService(
                 return Result<OperationAssembledModel>.Failure(FailedToFindOperation);
             }
 
-            var assemblingResult = operationService.CreatePayload(operation, value);
+            var operationImplementation = factory.Create(operation);
+
+            if (operationImplementation.IsFailure)
+            {
+                logger.LogCritical("[Operation: {operationId}] Failed to create operation implementation when creating payload.", operationId);
+                return Result<OperationAssembledModel>.Failure(FailedToCreateOperationForCreatingPayload);
+            }
+
+            var assemblingResult = operationImplementation.Data.CreatePayload(value);
 
             if (!assemblingResult)
             {

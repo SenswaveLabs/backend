@@ -3,13 +3,10 @@ using Senswave.Devices.Domain.Operations.Types.Number.DecimalSeparator;
 
 namespace Senswave.Devices.Domain.Operations.Types.Number;
 
-internal class NumberOperationValidator : AbstractValidator<NumberOperation>
+internal class NumberOperationValidator : BaseOperationValidator<NumberOperation>
 {
-    public NumberOperationValidator()
+    public NumberOperationValidator() : base()
     {
-        RuleFor(x => x.Configuration)
-            .SetValidator(new BaseOperationConfigurationValidator());
-
         RuleFor(x => x.Configuration)
             .NotNull();
 
@@ -25,6 +22,5 @@ internal class NumberOperationValidator : AbstractValidator<NumberOperation>
         RuleFor(x => x.Configuration.DecimalSeparator)
             .Must(x => x.ToDecimalSeparator() == DecimalSeparatorType.Dot)
             .When(x => x.Configuration.IsJson);
-            
     }
 }

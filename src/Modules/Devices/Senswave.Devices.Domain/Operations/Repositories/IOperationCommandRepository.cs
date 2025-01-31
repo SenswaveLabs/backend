@@ -15,7 +15,7 @@ public interface IOperationCommandRepository
 
     Task<bool> UpdateOperationWithValue(Operation operation, JsonNode value, CancellationToken cancellationToken);
 
-    Task<Result> CreateOperation(Guid deviceId, Guid dataSourceDataReferenceId, Operation operation, CancellationToken cancellationToken);
+    Task<Result> CreateOperation(Guid deviceId, Operation operation, CancellationToken cancellationToken);
 
     Task<Result> DeleteOperation(Guid operationId, CancellationToken cancellationToken);
 

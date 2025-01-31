@@ -1,12 +1,9 @@
-﻿using FluentValidation;
+﻿namespace Senswave.Devices.Domain.Operations.Types.Boolean;
 
-namespace Senswave.Devices.Domain.Operations.Types.Boolean;
-
-public class BooleanOperationValidator : AbstractValidator<BooleanOperation>
+public class BooleanOperationValidator : BaseOperationValidator<BooleanOperation>
 {
-    public BooleanOperationValidator()
+    public BooleanOperationValidator() : base()
     {
-        RuleFor(x => x.Configuration)
-            .SetValidator(new BaseOperationConfigurationValidator());
+
     }
 }

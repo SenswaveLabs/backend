@@ -1,4 +1,5 @@
-﻿using Senswave.Abstractions.Resulting;
+﻿using Microsoft.Extensions.Logging;
+using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Models;
@@ -10,7 +11,8 @@ namespace Senswave.Devices.Domain.Operations.Types.Boolean;
 
 public sealed class BooleanOperation(
     Operation operation, 
-    BooleanOperationConfiguration configuration) : BaseOperation(configuration)
+    BooleanOperationConfiguration configuration,
+    ILogger<IOperation> logger) : BaseOperation(operation, configuration)
 {
     #region Consts
 
@@ -20,111 +22,129 @@ public sealed class BooleanOperation(
 
     #endregion
 
-    #region Errors
-
-    private static readonly Error JsonFieldIsNotValidBoolean = Error.Failure("JsonFieldIsNotValidBoolean", "Processed value is not valid type.");
-
-    private static readonly Error PayloadIsNotValidBoolean = Error.Failure("PayloadIsNotValidBoolean", "Processed value is not valid type.");
-
-    #endregion
-
-    public BooleanOperationConfiguration Configuration => configuration;
+    public new BooleanOperationConfiguration Configuration => configuration;
 
     public override Result<OperationAssembledModel> CreatePayload(JsonNode jsonValue)
     {
-        var valueKind = jsonValue.GetValueKind();
-
-        if (valueKind != JsonValueKind.True && valueKind != JsonValueKind.False)
-            return Result<OperationAssembledModel>.Failure(InvalidDataType);
-
-        var value = jsonValue.GetValue<bool>();
-
-        var data = new OperationValue()
+        try
         {
-            Value = value,
-            ProcessedAtUtc = DateTime.UtcNow,
-        };
+            var valueKind = jsonValue.GetValueKind();
 
-        if (!Configuration.IsJson)
-        {
-            var noJsonPayload = value ? StringOn : StringOff;
-            return Result<OperationAssembledModel>.Success(new OperationAssembledModel { Payload = noJsonPayload, Value = data });
+            if (valueKind != JsonValueKind.True && valueKind != JsonValueKind.False)
+                return Result<OperationAssembledModel>.Failure(InvalidDataType);
+
+            var value = jsonValue.GetValue<bool>();
+
+            var data = new OperationValue()
+            {
+                Value = value,
+                ProcessedAtUtc = DateTime.UtcNow,
+            };
+
+            if (!Configuration.IsJson)
+            {
+                var noJsonPayload = value ? StringOn : StringOff;
+                return Result<OperationAssembledModel>.Success(new OperationAssembledModel { Payload = noJsonPayload, Value = data });
+            }
+
+            var payload = configuration.ToJsonStringPayload(value);
+
+            return Result<OperationAssembledModel>.Success(new OperationAssembledModel { Payload = payload, Value = data });
         }
-        
-        var payload = ToJsonPayload(value);
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to create boolean payload.",
+                _operation.Id,
+                _operation.Type);
 
-        return Result<OperationAssembledModel>.Success(new OperationAssembledModel { Payload = payload, Value = data });
+            return Result<OperationAssembledModel>.Failure(Error.Failure("FailedToCreatePayload"));
+        }
     }
 
     public override Result<OperationValue> ProcessPayload(string payload)
     {
-        if (!Configuration.IsJson)
+        try
         {
-            if (payload != StringOn && payload != StringOff)
-                return Result<OperationValue>.Failure(PayloadIsNotValidBoolean);
-
-            var operationValue = new OperationValue
+            if (!Configuration.IsJson)
             {
-                Operation = operation,
-                InternalValue = new()
+                if (payload != StringOn && payload != StringOff)
+                    return Result<OperationValue>.Failure(Error.Failure("PayloadIsNotValidBoolean", "Processed value is not valid type."));
+
+                var operationValue = new OperationValue
                 {
-                    ["value"] = payload == StringOn
-                },
-                ProcessedAtUtc = DateTime.UtcNow
-            };
+                    Operation = _operation,
+                    InternalValue = new()
+                    {
+                        ["value"] = payload == StringOn
+                    },
+                    ProcessedAtUtc = DateTime.UtcNow
+                };
 
-            return Result<OperationValue>.Success(operationValue);
+                return Result<OperationValue>.Success(operationValue);
+            }
+
+            var readResult = Configuration.FromJsonStringPayload(payload);
+
+            if (readResult.IsFailure)
+                return Result<OperationValue>.Failure(readResult.Errors);
+
+            var kind = readResult.Data.GetValueKind();
+
+            if (JsonValueKind.True == kind)
+            {
+                var operationValue = new OperationValue
+                {
+                    Operation = _operation,
+                    InternalValue = new()
+                    {
+                        ["value"] = true
+                    },
+                    ProcessedAtUtc = DateTime.UtcNow
+                };
+                return Result<OperationValue>.Success(operationValue);
+            }
+
+            if (JsonValueKind.False == kind)
+            {
+                var operationValue = new OperationValue
+                {
+                    Operation = _operation,
+                    InternalValue = new()
+                    {
+                        ["value"] = false
+                    },
+                    ProcessedAtUtc = DateTime.UtcNow
+                };
+                return Result<OperationValue>.Success(operationValue);
+            }
+
+            return Result<OperationValue>.Failure(Error.Failure("JsonFieldIsNotValidBoolean", "Processed value is not valid type."));
         }
-
-        var readResult = FromJsonPayload(payload);
-
-        if (readResult.IsFailure)
-            return Result<OperationValue>.Failure(readResult.Errors);
-
-        var kind = readResult.Data.GetValueKind();
-
-        if (JsonValueKind.True == kind)
+        catch (Exception ex)
         {
-            var operationValue = new OperationValue
-            {
-                Operation = operation,
-                InternalValue = new()
-                {
-                    ["value"] = true
-                },
-                ProcessedAtUtc = DateTime.UtcNow
-            };
-            return Result<OperationValue>.Success(operationValue);
-        }
+            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to process boolean payload.",
+                _operation.Id,
+                _operation.Type);
 
-        if (JsonValueKind.False == kind)
-        {
-            var operationValue = new OperationValue
-            {
-                Operation = operation,
-                InternalValue = new()
-                {
-                    ["value"] = false
-                },
-                ProcessedAtUtc = DateTime.UtcNow
-            };
-            return Result<OperationValue>.Success(operationValue);
+            return Result<OperationValue>.Failure(Error.Failure("FailedToProcessPayload"));
         }
-
-        return Result<OperationValue>.Failure(JsonFieldIsNotValidBoolean);
     }
 
-    public override async Task<Result<JsonObject>> ValidateConfiguration()
+    public override async Task<Result> Validate(CancellationToken cancellationToken = default)
     {
         var validator = new BooleanOperationValidator();
 
-        var validationResult = await validator.ValidateAsync(this);
+        var validationResult = await validator.ValidateAsync(this, cancellationToken);
 
         if (!validationResult.IsValid)
-            return validationResult.ToResult<JsonObject>();
+            return validationResult.ToResult();
 
-        var configuration = ToConfiguration();
+        return Result.Success();
+    }
 
-        return Result<JsonObject>.Success(configuration);
+    public override Operation ToOperation()
+    {
+        _operation.Configuration = configuration.ToBaseConfiguration();
+        return _operation;
     }
 }

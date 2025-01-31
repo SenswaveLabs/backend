@@ -12,7 +12,8 @@ public class ProcessPayloadTests : BaseBooleanTest
         var operation = Operation;
 
         // Act
-        var result = service.ProcessPayload(operation, payload);
+        var operatinImplementation = factory.Create(operation);
+        var result = operatinImplementation.Data.ProcessPayload(payload);
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -27,10 +28,11 @@ public class ProcessPayloadTests : BaseBooleanTest
     public void FailedToProcessPayload(string payload)
     {
         // Arrange
-        var operation = JsonOperation;
+        var operation = Operation;
 
         // Act
-        var result = service.ProcessPayload(operation, payload);
+        var operatinImplementation = factory.Create(operation);
+        var result = operatinImplementation.Data.ProcessPayload(payload);
 
         // Assert
         Assert.False(result.IsSuccess);
@@ -45,7 +47,8 @@ public class ProcessPayloadTests : BaseBooleanTest
         var operation = JsonOperation;
 
         // Act
-        var result = service.ProcessPayload(operation, jsonPayload);
+        var operatinImplementation = factory.Create(operation);
+        var result = operatinImplementation.Data.ProcessPayload(jsonPayload);
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -63,7 +66,8 @@ public class ProcessPayloadTests : BaseBooleanTest
         var operation = JsonOperation;
 
         // Act
-        var result = service.ProcessPayload(operation, jsonPayload);
+        var operatinImplementation = factory.Create(operation);
+        var result = operatinImplementation.Data.ProcessPayload(jsonPayload);
 
         // Assert
         Assert.False(result.IsSuccess);

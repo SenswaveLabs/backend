@@ -2,7 +2,6 @@
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.Devices.EndTests.Models;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
-using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.EndTests.Mqtt.Widgets;
 

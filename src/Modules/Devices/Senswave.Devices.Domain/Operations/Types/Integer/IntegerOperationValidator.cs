@@ -2,13 +2,10 @@
 
 namespace Senswave.Devices.Domain.Operations.Types.Integer;
 
-public class IntegerOperationValidator : AbstractValidator<IntegerOperation>
+public class IntegerOperationValidator : BaseOperationValidator<IntegerOperation>
 {
-    public IntegerOperationValidator()
+    public IntegerOperationValidator() : base()
     {
-        RuleFor(x => x.Configuration)
-            .SetValidator(new BaseOperationConfigurationValidator());
-
         RuleFor(x => x.Configuration)
             .NotNull();
 

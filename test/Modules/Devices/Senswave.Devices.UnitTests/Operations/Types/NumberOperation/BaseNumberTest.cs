@@ -8,31 +8,38 @@ public class BaseNumberTest : BaseOperationTest
 {
     protected Operation Operation = new()
     {
+        DataReferenceId = Guid.NewGuid(),
+        DeviceId = Guid.NewGuid(),
+
         Id = Guid.NewGuid(),
         Configuration = new()
         {
             ["isJson"] = false,
         },
+        Name = "TestOperation",
         Type = OperationType.NumberValue,
-        CreatedAtUtc = DateTime.UtcNow,
-        UpdatedAtUtc = DateTime.UtcNow,
     };
 
     protected Operation CommaOperation = new()
     {
+        DataReferenceId = Guid.NewGuid(),
+        DeviceId = Guid.NewGuid(),
+
         Id = Guid.NewGuid(),
         Configuration = new()
         {
             ["isJson"] = false,
             ["decimalSeparator"] = ","
         },
+        Name = "TestOperation",
         Type = OperationType.NumberValue,
-        CreatedAtUtc = DateTime.UtcNow,
-        UpdatedAtUtc = DateTime.UtcNow,
     };
 
     protected Operation RangedOperation = new()
     {
+        DataReferenceId = Guid.NewGuid(),
+        DeviceId = Guid.NewGuid(),
+
         Id = Guid.NewGuid(),
         Configuration = new()
         {
@@ -40,13 +47,15 @@ public class BaseNumberTest : BaseOperationTest
             ["min"] = -100,
             ["max"] = 100,
         },
+        Name = "TestOperation",
         Type = OperationType.NumberValue,
-        CreatedAtUtc = DateTime.UtcNow,
-        UpdatedAtUtc = DateTime.UtcNow,
     };
 
     protected Operation JsonOperation = new()
     {
+        DataReferenceId = Guid.NewGuid(),
+        DeviceId = Guid.NewGuid(),
+
         Id = Guid.NewGuid(),
         Configuration = new()
         {
@@ -54,13 +63,15 @@ public class BaseNumberTest : BaseOperationTest
             ["jsonNames"] = new JsonArray("values"),
             ["isJson"] = true,
         },
+        Name = "TestOperation",
         Type = OperationType.NumberValue,
-        CreatedAtUtc = DateTime.UtcNow,
-        UpdatedAtUtc = DateTime.UtcNow,
     };
 
     protected Operation JsonRangedOperation = new()
     {
+        DataReferenceId = Guid.NewGuid(),
+        DeviceId = Guid.NewGuid(),
+
         Id = Guid.NewGuid(),
         Configuration = new()
         {
@@ -69,8 +80,7 @@ public class BaseNumberTest : BaseOperationTest
             ["min"] = -100,
             ["max"] = 100,
         },
+        Name = "TestOperation",
         Type = OperationType.NumberValue,
-        CreatedAtUtc = DateTime.UtcNow,
-        UpdatedAtUtc = DateTime.UtcNow,
     };
 }

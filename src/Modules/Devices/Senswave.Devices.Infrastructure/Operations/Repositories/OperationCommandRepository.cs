@@ -58,13 +58,13 @@ internal class OperationCommandRepository(
         }
     }
 
-    public async Task<Result> CreateOperation(Guid deviceId, Guid dataSourceDataReferenceId, Operation operation, CancellationToken cancellationToken)
+    public async Task<Result> CreateOperation(Guid deviceId, Operation operation, CancellationToken cancellationToken)
     {
         var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
         try
         {
             var dataReference = await context.DataReferences
-                .Where(x => x.DataSourceDataReferenceId == dataSourceDataReferenceId)
+                .Where(x => x.DataSourceDataReferenceId == operation.DataReferenceId)
                 .FirstOrDefaultAsync(cancellationToken);
 
             if (dataReference is null)
@@ -72,7 +72,7 @@ internal class OperationCommandRepository(
                 dataReference = new DataSourceDataReference
                 {
                     DeviceId = deviceId,
-                    DataSourceDataReferenceId = dataSourceDataReferenceId,
+                    DataSourceDataReferenceId = operation.DataReferenceId,
                 };
 
                 await context.DataReferences.AddAsync(dataReference, cancellationToken);

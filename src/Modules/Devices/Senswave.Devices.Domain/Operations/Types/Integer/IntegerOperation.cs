@@ -1,4 +1,5 @@
-﻿using Senswave.Abstractions.Resulting;
+﻿using Microsoft.Extensions.Logging;
+using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Models;
@@ -10,128 +11,143 @@ namespace Senswave.Devices.Domain.Operations.Types.Integer;
 
 public sealed class IntegerOperation(
     Operation operation,
-    IntegerOperationConfiguration configuration) : BaseOperation(configuration)
+    IntegerOperationConfiguration configuration,
+    ILogger<IOperation> logger) : BaseOperation(operation, configuration)
 {
-    #region Errors
-
     private static readonly Error IntegerIsNotInRange = Error.Failure("IntegerIsNotInRange", "Integer is not matching provided operation range.");
+
     private static readonly Error PayloadIsNotValidInteger = Error.Failure("PayloadIsNotValidInteger", "Received payload is not valid integer.");
 
-    #endregion
-
-    public IntegerOperationConfiguration Configuration => configuration;
+    public new IntegerOperationConfiguration Configuration => configuration;
 
     public override Result<OperationAssembledModel> CreatePayload(JsonNode jsonValue)
     {
-        var valueKind = jsonValue.GetValueKind();
-
-        if (valueKind != JsonValueKind.Number)
-            return Result<OperationAssembledModel>.Failure(InvalidDataType);
-
-        var value = jsonValue.GetValue<int>();
-
-        if (value < Configuration.Min || value > Configuration.Max)
-            return Result<OperationAssembledModel>.Failure(IntegerIsNotInRange);
-        
-        var data = new OperationValue()
+        try
         {
-            Operation = operation,
-            Value = value,
-            ProcessedAtUtc = DateTime.UtcNow,
-        };
+            var valueKind = jsonValue.GetValueKind();
 
-        if (!Configuration.IsJson)
-        {
-            var assembled = new OperationAssembledModel 
-            { 
-                Payload = value.ToString(), 
-                Value = data 
+            if (valueKind != JsonValueKind.Number)
+                return Result<OperationAssembledModel>.Failure(InvalidDataType);
+
+            var value = jsonValue.GetValue<int>();
+
+            if (value < Configuration.Min || value > Configuration.Max)
+                return Result<OperationAssembledModel>.Failure(IntegerIsNotInRange);
+
+            var data = new OperationValue()
+            {
+                Operation = _operation,
+                Value = value,
+                ProcessedAtUtc = DateTime.UtcNow,
             };
 
-            return Result<OperationAssembledModel>.Success(assembled);
+            if (!Configuration.IsJson)
+            {
+                var assembled = new OperationAssembledModel
+                {
+                    Payload = value.ToString(),
+                    Value = data
+                };
+
+                return Result<OperationAssembledModel>.Success(assembled);
+            }
+
+            var payload = configuration.ToJsonStringPayload(value);
+
+            var assembledJson = new OperationAssembledModel
+            {
+                Payload = payload,
+                Value = data
+            };
+
+            return Result<OperationAssembledModel>.Success(assembledJson);
         }
+        catch (Exception ex) 
+        {
+            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to create integer payload.",
+                _operation.Id,
+                _operation.Type);
 
-        var assembledJson = new OperationAssembledModel 
-        { 
-            Payload = ToJsonPayload(value), 
-            Value = data 
-        };
-
-        return Result<OperationAssembledModel>.Success(assembledJson);
+            return Result<OperationAssembledModel>.Failure(Error.Failure("FailedToCreatePayload"));
+        }
     }
 
     public override Result<OperationValue> ProcessPayload(string payload)
     {
-        if (!Configuration.IsJson) 
+        try
         {
-            var result = int.TryParse(payload, out int parsedValue);
+            if (!Configuration.IsJson)
+            {
+                var result = int.TryParse(payload, out int parsedValue);
 
-            if (!result)
+                if (!result)
+                    return Result<OperationValue>.Failure(PayloadIsNotValidInteger);
+
+                if (parsedValue < Configuration.Min || parsedValue > Configuration.Max)
+                    return Result<OperationValue>.Failure(IntegerIsNotInRange);
+
+                var operationValue = new OperationValue
+                {
+                    Operation = _operation,
+                    Value = parsedValue,
+                    ProcessedAtUtc = DateTime.UtcNow
+                };
+
+                return Result<OperationValue>.Success(operationValue);
+            }
+
+            var readResult = Configuration.FromJsonStringPayload(payload);
+
+            if (readResult.IsFailure)
+                return Result<OperationValue>.Failure(readResult.Errors);
+
+            var kind = readResult.Data.GetValueKind();
+
+            if (JsonValueKind.Number != kind)
                 return Result<OperationValue>.Failure(PayloadIsNotValidInteger);
 
-            if (parsedValue < Configuration.Min || parsedValue > Configuration.Max)
+            var value = readResult.Data.GetValue<int>();
+
+            if (value < Configuration.Min || value > Configuration.Max)
                 return Result<OperationValue>.Failure(IntegerIsNotInRange);
 
-            var operationValue = new OperationValue
+            var operationValueFromJson = new OperationValue
             {
-                Operation = operation,
-                Value = parsedValue,
+                Operation = _operation,
+                Value = value,
                 ProcessedAtUtc = DateTime.UtcNow
             };
 
-            return Result<OperationValue>.Success(operationValue);
+            return Result<OperationValue>.Success(operationValueFromJson);
         }
-
-        var readResult = FromJsonPayload(payload);
-
-        if (readResult.IsFailure)
-            return Result<OperationValue>.Failure(readResult.Errors);
-
-        var kind = readResult.Data.GetValueKind();
-
-        if (JsonValueKind.Number != kind)
-            return Result<OperationValue>.Failure(PayloadIsNotValidInteger);
-
-        var value = readResult.Data.GetValue<int>();
-
-        if (value < Configuration.Min || value > Configuration.Max)
-            return Result<OperationValue>.Failure(IntegerIsNotInRange);
-
-        var operationValueFromJson = new OperationValue
+        catch (Exception ex)
         {
-            Operation = operation,
-            Value = value,
-            ProcessedAtUtc = DateTime.UtcNow
-        };
+            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to process integer payload.",
+                _operation.Id,
+                _operation.Type);
 
-        return Result<OperationValue>.Success(operationValueFromJson);
+            return Result<OperationValue>.Failure(Error.Failure("FailedToProcessPayload"));
+        }
     }
 
-    public override async Task<Result<JsonObject>> ValidateConfiguration()
+    public override async Task<Result> Validate(CancellationToken cancellationToken = default)
     {
         var validator = new IntegerOperationValidator();
 
-        var validationResult = await validator.ValidateAsync(this);
+        var validationResult = await validator.ValidateAsync(this, cancellationToken);
 
         if (!validationResult.IsValid)
-            return validationResult.ToResult<JsonObject>();
+            return validationResult.ToResult();
 
-        var configuration = ToConfiguration();
-
-        return Result<JsonObject>.Success(configuration);
+        return Result.Success();
     }
 
-
-    #region Protected
-
-    protected override JsonObject ToConfiguration()
+    public override Operation ToOperation()
     {
-        var configuration = base.ToConfiguration();
-        configuration["min"] = Configuration.Min;
-        configuration["max"] = Configuration.Max;
-        
-        return configuration;
+        var preparedConfiguration = configuration.ToBaseConfiguration();
+        preparedConfiguration["min"] = Configuration.Min;
+        preparedConfiguration["max"] = Configuration.Max;
+        _operation.Configuration = preparedConfiguration;
+        return _operation;
     }
-
-    #endregion
 }

@@ -10,12 +10,6 @@ public class CreateOperationValidator : AbstractValidator<CreateOperationCommand
         RuleFor(x => x.UserId)
             .NotEmpty();
 
-        RuleFor(x => x.DeviceId)
-            .NotEmpty();
-
-        RuleFor(x => x.Name)
-            .Length(3, 64);
-
         RuleFor(x => x.Topic)
             .Length(1, 1024);
 

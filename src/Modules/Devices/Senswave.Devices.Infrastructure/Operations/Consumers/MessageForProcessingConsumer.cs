@@ -7,7 +7,7 @@ using Senswave.Integration.DataTransfer.MessageReceivedFromDevice;
 namespace Senswave.Devices.Infrastructure.Operations.Consumers;
 
 public class MessageForProcessingConsumer(
-    IOperationProcessingService operationService,
+    IOperationActionService operationService,
     IWidgetActionService widgetService,
     IDeviceActionService deviceService) : IConsumer<MessageReceivedFromDeviceEvent>
 {

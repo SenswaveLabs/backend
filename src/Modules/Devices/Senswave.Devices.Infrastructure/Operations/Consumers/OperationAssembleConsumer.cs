@@ -8,7 +8,7 @@ using Senswave.Integration.Shared;
 namespace Senswave.Devices.Infrastructure.Operations.Consumers;
 
 public class OperationAssembleConsumer(
-    IOperationProcessingService operationService,
+    IOperationActionService operationService,
     IWidgetActionService widgetService,
     IDeviceActionService deviceService)
     : IConsumer<OperationAssembleRequest>

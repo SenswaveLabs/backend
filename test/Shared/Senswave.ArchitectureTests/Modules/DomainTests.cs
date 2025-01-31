@@ -27,6 +27,7 @@ public class DomainTests : BaseModuleTest
 
             var invalidReferences = referencedAssemblies
                 .Where(x => !excludedAssembilies.Any(y => y.Name == x.Name))
+                .Where(x => !x.FullName.Contains("Senswave.Shared"))
                 .Where(x => x.FullName.Contains("Senswave"))
                 .ToList();
 

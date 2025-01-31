@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Domain.Dashboards.Factories;
 using Senswave.Devices.Domain.Devices.Options;
+using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Widgets.Factory;
 
 namespace Senswave.Devices.Domain;
@@ -12,6 +13,7 @@ public static class DevicesExtensions
     {
         services.Configure<DevicesOptions>(configuration.GetSection(DevicesOptions.SectionName));
 
+        services.AddScoped<OperationFactory>();
         services.AddScoped<DashboardFactory>();
         services.AddScoped<WidgetFactory>();
 

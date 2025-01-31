@@ -19,9 +19,8 @@ public static class DevicesExtensions
         services.AddMediatR(config => config.RegisterServicesFromAssembly(assembly));
         services.AddValidatorsFromAssembly(assembly);
 
-        services.AddScoped<IOperationService, OperationService>();
         services.AddScoped<IOperationAccessService, OperationAccessService>();
-        services.AddScoped<IOperationProcessingService, OperationProcessingService>();
+        services.AddScoped<IOperationActionService, OperationActionService>();
 
         services.AddScoped<IDeviceService, DeviceService>();
         services.AddScoped<IDeviceAccessService, DeviceAccessService>();

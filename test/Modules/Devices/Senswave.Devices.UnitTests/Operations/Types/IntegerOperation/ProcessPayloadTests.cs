@@ -12,7 +12,8 @@ public class ProcessPayloadTests : BaseIntegerTest
         var operation = Operation;
 
         // Act
-        var result = service.ProcessPayload(operation, payload);
+        var operatinImplementation = factory.Create(operation);
+        var result = operatinImplementation.Data.ProcessPayload(payload);
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -31,7 +32,8 @@ public class ProcessPayloadTests : BaseIntegerTest
         var operation = Operation;
 
         // Act
-        var result = service.ProcessPayload(operation, payload);
+        var operatinImplementation = factory.Create(operation);
+        var result = operatinImplementation.Data.ProcessPayload(payload);
 
         // Assert
         Assert.False(result.IsSuccess);
@@ -46,7 +48,8 @@ public class ProcessPayloadTests : BaseIntegerTest
         var operation = RangedOperation;
 
         // Act
-        var result = service.ProcessPayload(operation, payload);
+        var operatinImplementation = factory.Create(operation);
+        var result = operatinImplementation.Data.ProcessPayload(payload);
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -62,7 +65,8 @@ public class ProcessPayloadTests : BaseIntegerTest
         var operation = RangedOperation;
 
         // Act
-        var result = service.ProcessPayload(operation, payload);
+        var operatinImplementation = factory.Create(operation);
+        var result = operatinImplementation.Data.ProcessPayload(payload);
 
         // Assert
         Assert.False(result.IsSuccess);
@@ -77,7 +81,8 @@ public class ProcessPayloadTests : BaseIntegerTest
         var operation = JsonOperation;
 
         // Act
-        var result = service.ProcessPayload(operation, jsonPayload);
+        var operatinImplementation = factory.Create(operation);
+        var result = operatinImplementation.Data.ProcessPayload(jsonPayload);
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -95,7 +100,8 @@ public class ProcessPayloadTests : BaseIntegerTest
         var operation = JsonOperation;
 
         // Act
-        var result = service.ProcessPayload(operation, jsonPayload);
+        var operatinImplementation = factory.Create(operation);
+        var result = operatinImplementation.Data.ProcessPayload(jsonPayload);
 
         // Assert
         Assert.False(result.IsSuccess);
@@ -110,7 +116,8 @@ public class ProcessPayloadTests : BaseIntegerTest
         var operation = JsonRangedOperation;
 
         // Act
-        var result = service.ProcessPayload(operation, jsonPayload);
+        var operatinImplementation = factory.Create(operation);
+        var result = operatinImplementation.Data.ProcessPayload(jsonPayload);
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -127,7 +134,8 @@ public class ProcessPayloadTests : BaseIntegerTest
         var operation = JsonRangedOperation;
 
         // Act
-        var result = service.ProcessPayload(operation, jsonPayload);
+        var operatinImplementation = factory.Create(operation);
+        var result = operatinImplementation.Data.ProcessPayload(jsonPayload);
 
         // Assert
         Assert.False(result.IsSuccess);

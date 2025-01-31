@@ -13,7 +13,7 @@ namespace Senswave.Devices.Application.Widgets.Services;
 public class WidgetActionService(
     WidgetFactory factory,
     IWidgetQueryRepository repository,
-    IOperationProcessingService operationService,
+    IOperationActionService operationService,
     IPublishMessageBus bus,
     ILogger<DeviceActionService> logger) : IWidgetActionService
 {

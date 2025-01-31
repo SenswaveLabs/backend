@@ -11,7 +11,7 @@ namespace Senswave.Devices.Application.Devices.Services;
 public sealed class DeviceActionService(
     IDeviceQueryRepository repository,
     IDeviceService deviceService,
-    IOperationProcessingService operationService,
+    IOperationActionService operationService,
     IPublishMessageBus bus,
     ILogger<DeviceActionService> logger) : IDeviceActionService
 {
