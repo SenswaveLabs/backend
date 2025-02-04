@@ -92,7 +92,7 @@ public class WidgetInterpreter(
                 return model;
             }
 
-            var data = widgetConfiguration.ToDisplay(widget.Operation);
+            var data = widgetConfiguration.ToDisplay();
 
             model.Display = data;
             model.Type = widget.Type;

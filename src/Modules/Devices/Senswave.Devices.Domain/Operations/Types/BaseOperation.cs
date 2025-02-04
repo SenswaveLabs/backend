@@ -31,5 +31,7 @@ public abstract class BaseOperation(
 
     public abstract Task<Result> Validate(CancellationToken cancellationToken = default);
 
+    public abstract Task<Result> IsValueCompliant(JsonNode value);
+
     public abstract Operation ToOperation();
 }

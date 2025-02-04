@@ -8,10 +8,12 @@ using System.Text.Json;
 using Senswave.Devices.Domain.Widgets.Types.Button;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Widgets.Repositories;
+using Senswave.Devices.Domain.Operations.Factory;
 
 namespace Senswave.Devices.Domain.Widgets.Factory;
 
 public class WidgetFactory( 
+    OperationFactory operationFactory,
     IWidgetQueryRepository queryRepository,
     ILogger<WidgetFactory> logger)
 {
@@ -50,7 +52,7 @@ public class WidgetFactory(
             return Result<IWidget>.Failure(FailedToInitializeWidget);
         }
 
-        var validationResult = await createWidgetResult.Data.Validate(operation);
+        var validationResult = await createWidgetResult.Data.Validate();
 
         if (validationResult.IsFailure)
         {
@@ -96,7 +98,7 @@ public class WidgetFactory(
             {
                 var buttonConfiguration = JsonSerializer.Deserialize<ButtonWidgetConfiguration>(widget.Configuration)!;
 
-                var buttonWidget = new ButtonWidget(widget, buttonConfiguration);
+                var buttonWidget = new ButtonWidget(widget, buttonConfiguration, operationFactory);
 
                 return Result<IWidget>.Success(buttonWidget);
             }

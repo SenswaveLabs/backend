@@ -2,6 +2,7 @@
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Extensions;
+using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Widgets.Entities;
 using System.Text.Json.Nodes;
 
@@ -9,20 +10,20 @@ namespace Senswave.Devices.Domain.Widgets.Types.Button;
 
 public sealed class ButtonWidget(
     Widget widget,
-    ButtonWidgetConfiguration configuration) : BaseWidget(widget)
+    ButtonWidgetConfiguration configuration,
+    OperationFactory operationFactory) : BaseWidget(widget)
 {
     public ButtonWidgetConfiguration Configuration => configuration;
 
     public override List<OperationType> AllowedOperationTypes => [
         OperationType.BooleanValue,
         OperationType.IntegerValue,
-        OperationType.TextValue,
         OperationType.NumberValue
     ];
 
-    public override async Task<Result> Validate(Operation operation)
+    public override async Task<Result> Validate()
     {
-        if (!AllowedOperationTypes.Contains(operation.Type))
+        if (!AllowedOperationTypes.Contains(_operation.Type))
             return Result.Failure(OperationTypeNotSupported);
 
         var validator = new ButtonWidgetValidator();
@@ -33,13 +34,23 @@ public sealed class ButtonWidget(
 
         if (!validationResult.IsValid)
             return validationResult.ToResult();
-        
+
+        var factoryResult = operationFactory.Create(_operation);
+
+        if (factoryResult.IsFailure)
+            return Result.Failure(factoryResult.Errors);
+
+        var isValueCompliant = await factoryResult.Data.IsValueCompliant(Configuration.Value);
+
+        if (!isValueCompliant)
+            return Result.Failure(Error.Validation("ProvidedValueIsNotCompliantWithOperationType"));
+
         return Result.Success();
     }
 
     public override JsonNode PreprocesValueForAction(JsonNode value) => configuration.Value;
     
-    public override JsonObject ToDisplay(Operation operation) => [];
+    public override JsonObject ToDisplay() => [];
 
     public override Widget ToWidget()
     {

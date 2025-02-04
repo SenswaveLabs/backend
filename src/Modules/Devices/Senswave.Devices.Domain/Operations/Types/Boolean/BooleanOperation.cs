@@ -142,6 +142,27 @@ public sealed class BooleanOperation(
         return Result.Success();
     }
 
+    public override Task<Result> IsValueCompliant(JsonNode value)
+    {
+        try
+        {
+            var valueKind = value.GetValueKind();
+
+            if (valueKind != JsonValueKind.True && valueKind != JsonValueKind.False)
+                return Task.FromResult(Result.Failure(Error.Validation("ValueNotCompliant")));
+
+            return Task.FromResult(Result.Success());
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to check if value is compliant with boolean operation.",
+                _operation.Id,
+                _operation.Type);
+
+            return Task.FromResult(Result.Failure(Error.Failure("ErroWhenCheckingCompliance")));
+        }
+    }
+
     public override Operation ToOperation()
     {
         _operation.Configuration = configuration.ToBaseConfiguration();

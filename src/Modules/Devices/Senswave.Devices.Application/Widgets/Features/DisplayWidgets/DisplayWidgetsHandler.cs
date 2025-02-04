@@ -12,7 +12,7 @@ internal sealed class DisplayWidgetsHandler(
 {
     public async Task<Result<List<DisplayWidgetModel>>> Handle(DisplayWidgetsQuery request, CancellationToken cancellationToken)
     {
-        var canDisplay = await accessService.CanDisplayDevice(request.UserId, request.DashboardId, cancellationToken);
+        var canDisplay = await accessService.CanDisplayDevice(request.UserId, request.DeviceId, cancellationToken);
 
         if (!canDisplay)
             return Result<List<DisplayWidgetModel>>.Failure(canDisplay.Errors);

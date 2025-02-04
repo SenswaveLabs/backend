@@ -7,6 +7,7 @@ internal sealed class DisplayWidgetsEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapGet("devices/widgets/display", DisplayWidgets)
+            .WithDescription("Display available widgets for device.")
             .WithTags(DevicesModule.WidgetsTag)
             .Produces<DisplayWidgetsResponse>(200)
             .ProducesProblem(401)
@@ -15,12 +16,12 @@ internal sealed class DisplayWidgetsEndpoint : IEndpoint
     }
 
     [Authorize(AuthenticationSchemes = "Identity.Bearer")]
-    private async Task<IResult> DisplayWidgets([FromQuery] Guid dashboardId, IMediator mediator, IRequestContext context)
+    private async Task<IResult> DisplayWidgets([FromQuery] Guid deviceId, IMediator mediator, IRequestContext context)
     {
         var query = new DisplayWidgetsQuery
         {
             UserId = context.UserId,
-            DashboardId = dashboardId
+            DeviceId = deviceId
         };
 
         var result = await mediator.Send(query);

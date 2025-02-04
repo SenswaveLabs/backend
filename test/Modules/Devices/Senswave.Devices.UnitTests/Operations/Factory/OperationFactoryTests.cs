@@ -1,22 +1,12 @@
 ﻿using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Devices.Domain.Operations.Factory;
-using Senswave.Devices.Domain.Operations.Types;
+using Senswave.Devices.UnitTests.Operations.Types;
 
 namespace Senswave.Devices.UnitTests.Operations.Factory;
 
 [Trait("Collection", "UnitTests")]
-public class OperationFactoryTests
+public class OperationFactoryTests : BaseOperationTest
 {
-    private readonly OperationFactory factory;
-
-    public OperationFactoryTests()
-    {
-        var logger = Mock.Of<ILogger<OperationFactory>>();
-        var operationLogger = Mock.Of<ILogger<IOperation>>();
-        factory = new OperationFactory(operationLogger, logger);
-    }
-
     [Fact]
     public void ValidateEmptyType()
     {

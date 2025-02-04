@@ -4,7 +4,6 @@ using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
-using Senswave.Devices.Domain.Operations.Types.Boolean;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 

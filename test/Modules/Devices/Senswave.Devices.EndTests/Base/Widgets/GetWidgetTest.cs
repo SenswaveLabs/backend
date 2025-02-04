@@ -1,4 +1,5 @@
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.EndTests.Base.Widgets;
 
@@ -30,9 +31,12 @@ public class GetWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.GetAsync($"{Paths.WidgetsPath}/{widget}");
+        var content = await response.Content.ReadAsStringAsync();
+        var json = JsonSerializer.Deserialize<JsonObject>(content);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(JsonValueKind.True, json!["configuration"]!["value"]!.GetValueKind());
     }
 
     [Fact]

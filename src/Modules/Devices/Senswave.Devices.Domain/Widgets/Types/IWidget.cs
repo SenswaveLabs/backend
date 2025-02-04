@@ -1,5 +1,4 @@
 ﻿using Senswave.Abstractions.Resulting;
-using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Widgets.Entities;
 using System.Text.Json.Nodes;
@@ -14,11 +13,11 @@ public interface IWidget
 
     List<OperationType> AllowedOperationTypes { get; }
 
-    Task<Result> Validate(Operation operation);
+    Task<Result> Validate();
 
     JsonNode PreprocesValueForAction(JsonNode incomingValue);
 
-    JsonObject ToDisplay(Operation operation);
+    JsonObject ToDisplay();
 
     Widget ToWidget();
 }

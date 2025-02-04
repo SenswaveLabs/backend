@@ -10,34 +10,14 @@ internal static class GetWidgetExtensions
 {
     public static GetWidgetResponse ToResponse(this Result<Widget> result) => new()
     {
-        // TODO: Fix this
-        //Id = result.Data.Id,
-        //DashboardId = result.Data.Dashboard.Id,
-        //Name = result.Data.Layout.Name,
-        //Icon = result.Data.Layout.Icon,
-        //WidgetType = result.Data.Type.FromWidgetType(),
-        //WidgetConfiguration = result.Data.Configuration,
+        Id = result.Data.Id,
 
-        //Width = result.Data.Position.Width,
-        //Height = result.Data.Position.Height,
-        //X = result.Data.Position.X,
-        //Y = result.Data.Position.Y,
-        //IsEnabled = result.Data.Enabled,
-        //Operation = result.Data.Operation.ToDto()
+        DeviceId = result.Data.Operation.DeviceId,
+        OperationId = result.Data.OperationId,
+
+        Name = result.Data.Name,
+        Type = result.Data.Type.FromWidgetType(),
+        Configuration = result.Data.Configuration,
+        Enabled = result.Data.Enabled,
     };
-
-    internal static OperationDto ToDto(this Operation operation)
-    {
-        var lastOperationValue = operation?.Values
-            .OrderBy(x => x.ProcessedAtUtc)
-            .LastOrDefault();
-
-        return new OperationDto
-        {
-            Id = operation!.Id,
-            Type = operation.Type.FromOperationType(),
-            //Value = lastOperationValue?.Value ?? null, //TODO: Fix this
-            ProcessedAtUtc = lastOperationValue?.ProcessedAtUtc ?? DateTime.MinValue
-        };
-    }
 }

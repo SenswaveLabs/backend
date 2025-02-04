@@ -13,4 +13,8 @@
     <ProjectReference Include="..\Senswave.Devices.Infrastructure\Senswave.Devices.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Widgets\Features\GetWidgets\" />
+  </ItemGroup>
+
 </Project>

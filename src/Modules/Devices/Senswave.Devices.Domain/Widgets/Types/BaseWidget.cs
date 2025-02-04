@@ -17,6 +17,8 @@ public abstract class BaseWidget(Widget widget) : IWidget
 
     protected readonly Widget _widget = widget;
 
+    protected readonly Operation _operation = widget.Operation;
+
     public string Name => _widget.Name;
 
     public WidgetType Type => _widget.Type;
@@ -29,11 +31,11 @@ public abstract class BaseWidget(Widget widget) : IWidget
 
     public abstract List<OperationType> AllowedOperationTypes { get; }
 
-    public abstract Task<Result> Validate(Operation operation);
+    public abstract Task<Result> Validate();
 
     public abstract JsonNode PreprocesValueForAction(JsonNode incomingValue);
 
-    public abstract JsonObject ToDisplay(Operation operation);
+    public abstract JsonObject ToDisplay();
 
     public abstract Widget ToWidget();
 }

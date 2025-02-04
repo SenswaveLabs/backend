@@ -1,4 +1,4 @@
-using Senswave.Devices.Api.Widgets.Shared.Position;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Api.Widgets.Features.UpdateWidget;
 
@@ -7,9 +7,6 @@ public class UpdateWidgetRequest
     public Guid OperationId { get; set; } = Guid.Empty;
 
     public string Name { get; set; } = string.Empty;
-    public string Icon { get; set; } = string.Empty;
 
-    public string WidgetConfiguration { get; set; } = "{}";
-
-    public PositionDto Position { get; set; }
+    public JsonObject Configuration { get; set; } = [];
 }

@@ -192,7 +192,7 @@ public class InitialSeedBackgroundService(
             {
                 if (user.Devices.Detector && user.Devices.PicoController)
                 {
-                    //TODO: Seed automations for detector and pico lamp
+                    //TODO: Seed automations for detector and pico lamp #502
                 }
             }
 

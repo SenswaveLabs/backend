@@ -1,5 +1,5 @@
 using Senswave.Abstractions.Commands;
-using Senswave.Devices.Domain.Widgets.ValueObjects;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Application.Widgets.Features.UpdateWidget;
 
@@ -11,9 +11,6 @@ public class UpdateWidgetCommand : ICommand
     public Guid OperationId { get; set; } = Guid.Empty;
 
     public string Name { get; set; } = string.Empty;
-    public string Icon { get; set; } = string.Empty;
 
-    public string WidgetConfiguration { get; set; } = "{}";
-
-    public WidgetPosition Position { get; set; }
+    public JsonObject Configuration { get; set; } = [];
 }

@@ -40,7 +40,7 @@ public class CreateWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     }
 
     [Fact]
-    public async Task UserCanNotPostWidgetWithNotHisOperation()
+    public async Task MalciousCannotCreateWidget()
     {
         // Arrange
         var malicious = CreateClient();
@@ -79,7 +79,6 @@ public class CreateWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, badResponse.StatusCode);
         Assert.NotEmpty(content);
-        //TODO: Fix count errors?
     }
 
 

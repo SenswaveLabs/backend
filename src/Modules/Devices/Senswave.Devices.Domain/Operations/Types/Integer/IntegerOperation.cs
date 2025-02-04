@@ -142,6 +142,30 @@ public sealed class IntegerOperation(
         return Result.Success();
     }
 
+    public override Task<Result> IsValueCompliant(JsonNode value)
+    {
+        try
+        {
+            if (value.GetValueKind() != JsonValueKind.Number)
+                return Task.FromResult(Result.Failure(Error.Validation("ValueNotCompliant")));
+
+            var parsedValue = value.GetValue<int>();
+
+            if (parsedValue < Configuration.Min || parsedValue > Configuration.Max)
+                return Task.FromResult(Result.Failure(Error.Validation("ValueNotInRange")));
+
+            return Task.FromResult(Result.Success());
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to check if value is compliant with integer operation.",
+                _operation.Id,
+                _operation.Type);
+
+            return Task.FromResult(Result.Failure(Error.Failure("ErroWhenCheckingCompliance")));
+        }
+    }
+
     public override Operation ToOperation()
     {
         var preparedConfiguration = configuration.ToBaseConfiguration();

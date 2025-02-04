@@ -25,5 +25,7 @@ public interface IOperation
 
     Task<Result> Validate(CancellationToken cancellationToken = default);
 
+    Task<Result> IsValueCompliant(JsonNode value);
+
     Operation ToOperation();
 }
