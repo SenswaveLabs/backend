@@ -78,6 +78,9 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
                     v => JsonObject.Parse(v, null, default)!.AsObject()
                 )
                 .HasColumnType("jsonb");
+
+            entity.HasIndex(x => new { x.DeviceId, x.Name })
+                .IsUnique();
         });
 
         // Widgets Entity
@@ -96,6 +99,9 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
                 .WithMany(o => o.Widgets)
                 .HasForeignKey(w => w.OperationId)
                 .OnDelete(DeleteBehavior.ClientSetNull);
+
+            entity.HasIndex(x => new { x.OperationId, x.Name })
+                .IsUnique();
         });
 
         // Operations Entity with JsonObject Conversion

@@ -12,8 +12,8 @@ public class CreateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     {
         // Arrange
         var client = CreateClient();
-        var (home, device) = await CreateDeviceForTest();
-        var request = CreateRequest(device);
+        var (home, device) = await Arrange();
+        var request = CreateBooleanOperationRequest(device);
 
         // Act
         var response = await client.PostAsync(Paths.OperationsPath, request.Serialize());
@@ -27,8 +27,8 @@ public class CreateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     {
         // Arrange
         var client = CreateClient();
-        var (home, device) = await CreateDeviceForTest();
-        var emptyNameRequest = CreateRequest(device);
+        var (home, device) = await Arrange();
+        var emptyNameRequest = CreateBooleanOperationRequest(device);
         emptyNameRequest["name"] = "";
 
         // Act
@@ -40,12 +40,99 @@ public class CreateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     }
 
     [Fact]
-    public async Task BooleanOperationCanBeCreatedByOwner()
+    public async Task OwnerCanCreateBooleanOperation()
     {
         // Arrange
         var client = CreateClient();
-        var (home, device) = await CreateDeviceForTest();
-        var request = CreateRequest(device);
+        var (home, device) = await Arrange();
+        var request = CreateBooleanOperationRequest(device);
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.OperationsPath, request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task OwnerCanCreateIntegerOperation()
+    {
+        // Arrange
+        var client = CreateClient();
+        var (home, device) = await Arrange();
+        var request = new JsonObject()
+        {
+            ["deviceId"] = device,
+            ["name"] = Guid.NewGuid().ToString(),
+            ["type"] = "IntegerValue",
+            ["configuration"] = new JsonObject()
+            {
+                ["jsonNames"] = new JsonArray("value"),
+                ["isJson"] = true,
+                ["min"] = 0,
+                ["max"] = 100
+            },
+            ["topic"] = Guid.NewGuid().ToString()
+        };
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.OperationsPath, request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task OwnerCanCreateNumberOperation()
+    {
+        // Arrange
+        var client = CreateClient();
+        var (home, device) = await Arrange();
+        var request = new JsonObject()
+        {
+            ["deviceId"] = device,
+            ["name"] = Guid.NewGuid().ToString(),
+            ["type"] = "NumberValue",
+            ["configuration"] = new JsonObject()
+            {
+                ["jsonNames"] = new JsonArray("value"),
+                ["isJson"] = true,
+                ["min"] = 0.0,
+                ["max"] = 100.0,
+                ["decimalSeparator"] = "."
+            },
+            ["topic"] = Guid.NewGuid().ToString()
+        };
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.OperationsPath, request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task OwnerCanCreateNumberOperationNoJson()
+    {
+        // Arrange
+        var client = CreateClient();
+        var (home, device) = await Arrange();
+        var request = new JsonObject()
+        {
+            ["deviceId"] = device,
+            ["name"] = Guid.NewGuid().ToString(),
+            ["type"] = "NumberValue",
+            ["configuration"] = new JsonObject()
+            {
+                ["min"] = -100.0,
+                ["max"] = 100.0,
+                ["decimalSeparator"] = ","
+            },
+            ["topic"] = Guid.NewGuid().ToString()
+        };
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -60,11 +147,11 @@ public class CreateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     {
         // Arrange
         var client = CreateClient();
-        var (home, device) = await CreateDeviceForTest();
+        var (home, device) = await Arrange();
         var duplicateDevice = await PostDevice(home);
 
-        var request = CreateRequest(device);
-        var duplicateRequest = CreateRequest(duplicateDevice);
+        var request = CreateBooleanOperationRequest(device);
+        var duplicateRequest = CreateBooleanOperationRequest(duplicateDevice);
         duplicateRequest["topic"] = request["topic"]!.GetValue<string>();
 
         // Act
@@ -82,11 +169,11 @@ public class CreateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     {
         // Arrange
         var client = CreateClient();
-        var (home, device) = await CreateDeviceForTest();
+        var (home, device) = await Arrange();
         var duplicateDevice = await PostDevice(home);
 
-        var request = CreateRequest(device);
-        var duplicateRequest = CreateRequest(duplicateDevice);
+        var request = CreateBooleanOperationRequest(device);
+        var duplicateRequest = CreateBooleanOperationRequest(duplicateDevice);
         duplicateRequest["topic"] = request["topic"]!.GetValue<string>();
 
         // Act
@@ -111,8 +198,8 @@ public class CreateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     {
         // Arrange
         var friend = CreateClient();
-        var (home, device) = await CreateDeviceForTest();
-        var request = CreateRequest(device);
+        var (home, device) = await Arrange();
+        var request = CreateBooleanOperationRequest(device);
 
         await PrepareHomeSharingForAdmin(home);
         await PrepareDeviceSharing(privilege, device);
@@ -131,8 +218,8 @@ public class CreateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     {
         // Arrange
         var friend = CreateClient();
-        var (home, device) = await CreateDeviceForTest();
-        var request = CreateRequest(device);
+        var (home, device) = await Arrange();
+        var request = CreateBooleanOperationRequest(device);
 
         await PrepareHomeSharingForAdmin(home);
         await PrepareDeviceSharing(privilege, device);
@@ -145,7 +232,7 @@ public class CreateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
-    private async Task<(Guid, Guid)> CreateDeviceForTest()
+    private async Task<(Guid, Guid)> Arrange()
     {
         var brokerId = await PostBroker();
         var homeId = await PostHome();
@@ -154,10 +241,10 @@ public class CreateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         return (homeId, deviceId);
     }
 
-    private static JsonObject CreateRequest(Guid deviceId) => new()
+    private static JsonObject CreateBooleanOperationRequest(Guid deviceId) => new()
     {
         ["deviceId"] = deviceId,
-        ["name"] = Guid.NewGuid().ToString().Substring(1, 20),
+        ["name"] = Guid.NewGuid().ToString(),
         ["type"] = "BooleanValue",
         ["configuration"] = new JsonObject()
         {

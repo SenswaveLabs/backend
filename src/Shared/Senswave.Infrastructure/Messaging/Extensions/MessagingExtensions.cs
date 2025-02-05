@@ -24,7 +24,7 @@ internal static class MessagingExtensions
         {
             bus.SetKebabCaseEndpointNameFormatter();
 
-            if ( options!.ProviderType == MessagingProviderType.InMemory)
+            if (options!.ProviderType == MessagingProviderType.InMemory)
             {
                 bus.UsingInMemory((context, config) =>
                 {

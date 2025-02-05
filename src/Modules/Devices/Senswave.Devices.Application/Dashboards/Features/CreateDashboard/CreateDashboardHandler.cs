@@ -21,7 +21,7 @@ public class CreateDashboardHandler(
         if (!canManage)
             return Result<Dashboard>.Failure(canManage.Errors);
 
-        var dashboardExists = await queryRepository.NameIsUsed(request.DeviceId, request.Name, cancellationToken);
+        var dashboardExists = await queryRepository.NameUsed(request.DeviceId, request.Name, cancellationToken);
 
         if (dashboardExists)
             return Result<Dashboard>.Failure(CreateDashboardErrors.DashboardAlreadyCreated);

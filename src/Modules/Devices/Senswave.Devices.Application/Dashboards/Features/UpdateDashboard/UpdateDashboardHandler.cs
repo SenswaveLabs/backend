@@ -46,7 +46,7 @@ public class UpdateDashboardHandler(
             return Result.Success();
 
         var dashboardExists = await dashboardsQueryRespository
-            .NameIsUsed(dashboard.DeviceId, command.Name, cancellationToken);
+            .NameUsed(dashboard.DeviceId, command.Name, cancellationToken);
 
         if (dashboardExists)
             return Result.Failure(UpdateDashboardErrors.DashboardNameHasAlreadyExists);

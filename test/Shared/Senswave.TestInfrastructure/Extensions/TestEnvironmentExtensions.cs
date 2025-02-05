@@ -1,6 +1,7 @@
 ﻿using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Senswave.Infrastructure.Messaging.Options;
 using Senswave.Infrastructure.Persistence;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
@@ -9,6 +10,20 @@ namespace Senswave.TestInfrastructure.Extensions;
 
 public static class TestEnvironmentExtensions
 {
+    public static void ReplaceBusToInMemory(this IServiceCollection services)
+    {
+        services.ReplaceOptions<MessageBusOptions>(new MessageBusOptions { Type = "InMemory" });
+
+        //services.AddMassTransitTestHarness(bus =>
+        //{
+        //    bus.SetKebabCaseEndpointNameFormatter();
+        //    bus.UsingInMemory((context, config) =>
+        //    {
+        //        config.ConfigureEndpoints(context);
+        //    });
+        //});
+    }
+
     public static void ReplaceRabbitMqBus(this IServiceCollection services, IMessageBus messageBus)
     {
         services.AddMassTransitTestHarness(bus =>

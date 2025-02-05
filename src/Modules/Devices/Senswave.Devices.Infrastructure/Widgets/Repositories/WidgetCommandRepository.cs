@@ -91,4 +91,9 @@ public class WidgetCommandRepository(
             return Result.Failure(Error.ServerError("TransactionFailed"));
         }
     }
+
+    public Task<bool> WidgetNameUsed(Guid operationId, string name, CancellationToken cancellationToken) => context.Widgets
+        .Where(x => x.OperationId == operationId)
+        .Where(x => x.Name == name)
+        .AnyAsync(cancellationToken);
 }

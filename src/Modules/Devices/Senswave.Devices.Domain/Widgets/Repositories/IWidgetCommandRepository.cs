@@ -15,4 +15,6 @@ public interface IWidgetCommandRepository
     Task<Result> DeleteWidget(Guid widgetId, CancellationToken cancellationToken);
 
     Task<Operation?> GetOperationWithDevice(Guid operationId, CancellationToken cancellationToken);
+
+    Task<bool> WidgetNameUsed(Guid operationId, string name, CancellationToken cancellationToken);
 }

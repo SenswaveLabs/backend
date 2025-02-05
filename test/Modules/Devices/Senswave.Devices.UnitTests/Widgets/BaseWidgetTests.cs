@@ -15,7 +15,7 @@ public abstract class BaseWidgetTests
 {
     public OperationFactory operationFactory;
 
-    public WidgetFactory factory;
+    public WidgetFactory widgetFactory;
 
     public Mock<IWidgetQueryRepository> widgetQueryRepository;
 
@@ -27,7 +27,7 @@ public abstract class BaseWidgetTests
 
         widgetQueryRepository = new Mock<IWidgetQueryRepository>();
         var widgetLogger = new Mock<ILogger<WidgetFactory>>();
-        factory = new WidgetFactory(operationFactory, widgetQueryRepository.Object, widgetLogger.Object);
+        widgetFactory = new WidgetFactory(operationFactory, widgetQueryRepository.Object, widgetLogger.Object);
     }
 
 
@@ -38,7 +38,7 @@ public abstract class BaseWidgetTests
             .ReturnsAsync(widget);
 
         // Act
-        var createdWidget = await factory.Create(widget.Id, default);
+        var createdWidget = await widgetFactory.Create(widget.Id, default);
         var result = await createdWidget.Data.Validate();
 
         return result;

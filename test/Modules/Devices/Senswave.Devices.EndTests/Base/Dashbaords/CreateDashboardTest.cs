@@ -42,6 +42,28 @@ public class CreateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     }
 
     [Fact]
+    public async Task CanNotCreateDashboardWithDuplicateName()
+    {
+        // Arrange
+        var client = CreateClient();
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        var request = CreateRequest(device);
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client
+            .PostAsync(Paths.DashboardsPath, request.Serialize());
+
+        var duplicateResponse = await client
+            .PostAsync(Paths.DashboardsPath, request.Serialize());
+
+        // Arrange
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, duplicateResponse.StatusCode);
+    }
+
+    [Fact]
     public async Task ValidationIsWorking()
     {
         // Arrange

@@ -22,8 +22,13 @@ public class CreateWidgetHandler(
         if (!canManage)
             return Result<Widget>.Failure(canManage.Errors);
 
+        var nameUsed = await repository.WidgetNameUsed(request.OperationId, request.Name, cancellationToken);
+
+        if (nameUsed)
+            return Result<Widget>.Failure(CreateWidgetErrors.WidgetNameAlreadyUsed);
+
         //TODO: Redis lock ?
-        
+
         var widgetResult = await factory.Initialize(operation, request.Name, request.Type, request.Configuration);
 
         if (widgetResult.IsFailure)

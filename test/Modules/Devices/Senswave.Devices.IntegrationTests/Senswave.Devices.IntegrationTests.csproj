@@ -27,6 +27,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\src\Modules\Devices\Senswave.Devices.Application\Senswave.Devices.Application.csproj" />
     <ProjectReference Include="..\..\..\..\src\Modules\Devices\Senswave.Devices.Domain\Senswave.Devices.Domain.csproj" />
+    <ProjectReference Include="..\..\..\Shared\Senswave.TestInfrastructure\Senswave.TestInfrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

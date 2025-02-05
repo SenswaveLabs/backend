@@ -25,7 +25,7 @@ public class WidgetFactoryTests : BaseWidgetTests
         };
 
         // Act
-        var result = await factory.Create(widget.Id, default);
+        var result = await widgetFactory.Create(widget.Id, default);
 
         // Assert
         Assert.True(result.IsFailure);

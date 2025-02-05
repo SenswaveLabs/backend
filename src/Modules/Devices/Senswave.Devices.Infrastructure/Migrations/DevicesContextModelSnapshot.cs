@@ -57,7 +57,8 @@ namespace Senswave.Devices.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DeviceId");
+                    b.HasIndex("DeviceId", "Name")
+                        .IsUnique();
 
                     b.ToTable("Dashboards", "Devices");
                 });
@@ -253,7 +254,8 @@ namespace Senswave.Devices.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OperationId");
+                    b.HasIndex("OperationId", "Name")
+                        .IsUnique();
 
                     b.ToTable("Widgets", "Devices");
                 });
@@ -361,7 +363,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
             modelBuilder.Entity("Senswave.Devices.Domain.Widgets.Entities.Widget", b =>
                 {
                     b.HasOne("Senswave.Devices.Domain.Operations.Entities.Operation", "Operation")
-                        .WithMany()
+                        .WithMany("Widgets")
                         .HasForeignKey("OperationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -386,6 +388,11 @@ namespace Senswave.Devices.Infrastructure.Migrations
             modelBuilder.Entity("Senswave.Devices.Domain.Operations.Entities.DataSourceDataReference", b =>
                 {
                     b.Navigation("Operations");
+                });
+
+            modelBuilder.Entity("Senswave.Devices.Domain.Operations.Entities.Operation", b =>
+                {
+                    b.Navigation("Widgets");
                 });
 #pragma warning restore 612, 618
         }

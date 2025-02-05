@@ -14,6 +14,6 @@ public abstract class BaseDashboardTest : BaseWidgetTests
     {
         dashboardQueryRepository = new();
         var logger = new Mock<ILogger<DashboardFactory>>();
-        dashboardFactory = new DashboardFactory(dashboardQueryRepository.Object, factory, logger.Object);
+        dashboardFactory = new DashboardFactory(dashboardQueryRepository.Object, widgetFactory, logger.Object);
     }
 }

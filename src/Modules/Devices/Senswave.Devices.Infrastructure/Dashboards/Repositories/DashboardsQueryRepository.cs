@@ -16,7 +16,7 @@ internal class DashboardsQueryRepository(DevicesContext context) : IDashboardsQu
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellation);
 
-    public async Task<bool> NameIsUsed(Guid deviceId, string dashboardName, CancellationToken cancellationToken) => await context.Dashboards
+    public async Task<bool> NameUsed(Guid deviceId, string dashboardName, CancellationToken cancellationToken) => await context.Dashboards
         .Where(x => x.Device.Id == deviceId)
         .Where(x => x.Name == dashboardName)
         .AsNoTracking()

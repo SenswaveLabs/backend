@@ -40,6 +40,26 @@ public class CreateWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     }
 
     [Fact]
+    public async Task CanNotCreateWidgetWithDuplicateName()
+    {
+        // Arrange
+        var client = CreateClient();
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        var operation = await PostBooleanOperation(device);
+        var request = CreateRequest(operation);
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.WidgetsPath, request.Serialize());
+        var duplicateResponse = await client.PostAsync(Paths.WidgetsPath, request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, duplicateResponse.StatusCode);
+    }
+
+    [Fact]
     public async Task MalciousCannotCreateWidget()
     {
         // Arrange
@@ -80,7 +100,6 @@ public class CreateWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         Assert.Equal(HttpStatusCode.BadRequest, badResponse.StatusCode);
         Assert.NotEmpty(content);
     }
-
 
     [Theory]
     [MemberData(nameof(ManageDevicePrivileges))]

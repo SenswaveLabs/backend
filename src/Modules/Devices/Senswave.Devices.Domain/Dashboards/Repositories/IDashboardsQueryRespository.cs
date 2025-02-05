@@ -6,7 +6,7 @@ public interface IDashboardsQueryRespository
 {
     Task<List<Dashboard>> GetDashboards(Guid deviceId, CancellationToken cancellation);
     Task<Dashboard?> GetDashboard(Guid dashboardId, CancellationToken cancellation);
-    Task<bool> NameIsUsed(Guid deviceId, string dashboardName, CancellationToken cancellationToken);
+    Task<bool> NameUsed(Guid deviceId, string dashboardName, CancellationToken cancellationToken);
     Task<Guid> GetDeviceIdByDashboardId(Guid dashboardId, CancellationToken cancellationToken);
     Task<int> CountDashboardsByDevice(Guid deviceId, CancellationToken cancellationToken);
 }
