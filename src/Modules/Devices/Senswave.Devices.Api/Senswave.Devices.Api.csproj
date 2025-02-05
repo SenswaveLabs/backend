@@ -8,13 +8,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\Shared\Senswave.Abstractions\Senswave.Abstractions.csproj" />
-    <ProjectReference Include="..\Senswave.Devices.Application\Senswave.Devices.Application.csproj" />
-    <ProjectReference Include="..\Senswave.Devices.Infrastructure\Senswave.Devices.Infrastructure.csproj" />
+    <Compile Remove="Widgets\Features\GetWidgets\**" />
+    <EmbeddedResource Remove="Widgets\Features\GetWidgets\**" />
+    <None Remove="Widgets\Features\GetWidgets\**" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Widgets\Features\GetWidgets\" />
+    <ProjectReference Include="..\..\..\Shared\Senswave.Abstractions\Senswave.Abstractions.csproj" />
+    <ProjectReference Include="..\Senswave.Devices.Application\Senswave.Devices.Application.csproj" />
+    <ProjectReference Include="..\Senswave.Devices.Infrastructure\Senswave.Devices.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

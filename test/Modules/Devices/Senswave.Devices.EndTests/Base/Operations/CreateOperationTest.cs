@@ -55,8 +55,6 @@ public class CreateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
 
-    //TODO: Test per operation type
-
     [Fact]
     public async Task TopicCanNotBeSharedBetweenDevices()
     {

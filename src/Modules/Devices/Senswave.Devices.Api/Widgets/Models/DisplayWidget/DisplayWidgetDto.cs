@@ -1,8 +1,8 @@
 ﻿using System.Text.Json.Nodes;
 
-namespace Senswave.Devices.Api.Widgets.Features.DisplayWidget;
+namespace Senswave.Devices.Api.Widgets.Models.DisplayWidget;
 
-public class DisplayWidgetDto
+internal class DisplayWidgetDto
 {
     public Guid Id { get; set; }
 
@@ -13,8 +13,6 @@ public class DisplayWidgetDto
     public bool Enabled { get; set; }
 
     public JsonObject Display { get; set; }
-
-    public JsonObject Position { get; set; }
 
     public DateTime UpdatedAtUtc { get; set; }
     public DateTime CreatedAtUtc { get; set; }

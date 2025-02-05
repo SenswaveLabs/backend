@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Repositories;
 
@@ -36,4 +37,16 @@ internal class WidgetQueryRepository(DevicesContext context) : IWidgetQueryRepos
         .AsNoTracking()
         .Select(x => x.Operation.Device.Id)
         .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<List<Operation>> GetOperationWithWidgets(Guid deviceId, CancellationToken cancellationToken) => context.Operations
+        .Include(x => x.Widgets)
+        .Where(x => x.DeviceId == deviceId)
+        .AsNoTracking()
+        .ToListAsync(cancellationToken);
+
+    public Task<List<Widget>> GetWidgets(List<Guid> widgetIds, CancellationToken cancellationToken) => context.Widgets
+        .Where(x => widgetIds.Contains(x.Id))
+        .AsNoTracking()
+        .Include(x => x.Operation)
+        .ToListAsync(cancellationToken);
 }

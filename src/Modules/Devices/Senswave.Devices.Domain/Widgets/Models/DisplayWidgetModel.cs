@@ -15,8 +15,7 @@ public class DisplayWidgetModel
 
     public JsonObject Display { get; set; }
 
-    public JsonObject Position { get; set; }
-
     public DateTime UpdatedAtUtc { get; set; }
+
     public DateTime CreatedAtUtc { get; set; }
 }

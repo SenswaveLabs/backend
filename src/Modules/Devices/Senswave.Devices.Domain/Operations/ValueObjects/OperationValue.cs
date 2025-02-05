@@ -16,7 +16,7 @@ public class OperationValue
     [NotMapped]
     public JsonNode Value
     {
-        get => InternalValue["value"] ?? "";
+        get => InternalValue["value"] ?? JsonValue.Create("");
         set => InternalValue["value"] = value;
     }
 

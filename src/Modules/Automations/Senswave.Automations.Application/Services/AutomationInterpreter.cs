@@ -1,5 +1,6 @@
 using System.Net.Mime;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using MassTransit;
 using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Enums;
@@ -47,24 +48,25 @@ public class AutomationInterpreter(
         return true;
     }
 
-    private bool InterpretCondition(AutomationCondition automationCondition, string operationPayload)
+    private bool InterpretCondition(AutomationCondition automationCondition, JsonNode operationPayload)
     {
         BaseCondition condition = ToCondition(automationCondition);
 
-        return condition.Interpret(operationPayload);
+        //TODO: Refactor
+        return false; // condition.Interpret(operationPayload);
     }
 
-    private BaseCondition ToCondition(AutomationCondition automationCondition) => automationCondition.ConditionType switch
-        {
-            // In this situation we know that one of these config maps to ConditionType
-            AutomationConditionType.BooleanCondition =>
-                JsonSerializer.Deserialize<BooleanCondition>(automationCondition.ConditionConfiguration),
+    private static BaseCondition ToCondition(AutomationCondition automationCondition) => automationCondition.ConditionType switch
+    {
+        // In this situation we know that one of these config maps to ConditionType
+        AutomationConditionType.BooleanCondition =>
+            JsonSerializer.Deserialize<BooleanCondition>(automationCondition.ConditionConfiguration),
 
-            AutomationConditionType.NumberCondition =>
-                JsonSerializer.Deserialize<NumericCondition>(automationCondition.ConditionConfiguration),
+        AutomationConditionType.NumberCondition =>
+            JsonSerializer.Deserialize<NumericCondition>(automationCondition.ConditionConfiguration),
 
-            AutomationConditionType.TextCondition => JsonSerializer.Deserialize<TextCondition>(automationCondition.ConditionConfiguration)
-        };
+        AutomationConditionType.TextCondition => JsonSerializer.Deserialize<TextCondition>(automationCondition.ConditionConfiguration)
+    };
 
 
     private static LastOperationValueRequest LastValueRequest(Guid operationId) => new()

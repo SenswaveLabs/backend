@@ -28,7 +28,6 @@ public static class DevicesExtensions
 
         services.AddScoped<IDashboardAccessService, DashboardAccessService>();
 
-        services.AddScoped<IWidgetInterpreter, WidgetInterpreter>();
         services.AddScoped<IWidgetAccessService, WidgetAccessService>();
         services.AddScoped<IWidgetActionService, WidgetActionService>();
 

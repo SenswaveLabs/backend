@@ -7,129 +7,91 @@ namespace Senswave.Devices.EndTests.Base.Widgets;
 [Trait("Collection", "EndTest")]
 public class DisplayWidgetsTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
-    //TODO: Fix
-    ////TODO: Fix
-    //public static List<object[]> CanDisplayPriviliges => DevicePrivileges;
+    public static List<object[]> CanDisplayPriviliges => DevicePrivileges;
 
-    //[Fact]
-    //public async Task ShouldBeSecuredEndpoint()
-    //{
-    //    // Arrange
-    //    var client = CreateClient();
-    //    var (_, _, _, widget) = await Arrange();
+    [Fact]
+    public async Task ShouldBeSecuredEndpoint()
+    {
+        // Arrange
+        var client = CreateClient();
 
-    //    // Act
-    //    var response = await client.GetAsync($"{Paths.WidgetsPath}/display?dashboardId={dashboard}");
+        // Act
+        var response = await client.GetAsync($"{Paths.WidgetsPath}/display?deviceId={Guid.NewGuid()}");
 
-    //    // Assert
-    //    Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-    //}
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
 
-    //[Fact]
-    //public async Task OwnerCanDisplayWidgets()
-    //{
-    //    // Arrange
-    //    var client = CreateClient();
-    //    var home = await PostHome();
-    //    await PutBrokerForHome(home);
-    //    var device = await PostDevice(home);
-    //    var dashboard = await PostDashboard(device);
-    //    var operation = await PostBooleanOperation(device);
-    //    await PostButtonWidget(operation);
+    [Fact]
+    public async Task OwnerCanDisplayWidgets()
+    {
+        // Arrange
+        var client = CreateClient();
+        var (_, device, _, _, _, _) = await Arrange();
 
-    //    // Act
-    //    await AuthorizeClientAsUser(client);
-    //    var response = await client.GetAsync($"{Paths.WidgetsPath}/display?dashboardId={dashboard}");
-    //    var stringResponse = await response.Content.ReadAsStringAsync();
-    //    var json = JsonNode.Parse(stringResponse)!;
-    //    var widgets = json["items"]!.AsArray();
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.GetAsync($"{Paths.WidgetsPath}/display?deviceId={device}");
+        var stringResponse = await response.Content.ReadAsStringAsync();
+        var json = JsonNode.Parse(stringResponse)!;
 
-    //    // Assert
-    //    Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-    //    Assert.Single(widgets);
-    //}
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(2, json["items"]!.AsArray().Count);
+        Assert.Single(json["items"]!.AsArray()![0]!["widgets"]!.AsArray());
+    }
 
-    //[Fact]
-    //public async Task WidgetsFromSingleDashboardAreDisplayed()
-    //{
-    //    // Arrange
-    //    var client = CreateClient();
-    //    var home = await PostHome();
-    //    await PutBrokerForHome(home);
-    //    var device = await PostDevice(home);
-    //    var dashboard = await PostDashboard(device);
-    //    var operation = await PostBooleanOperation(device);
-    //    await PostButtonWidget(operation);
+    [Fact]
+    public async Task WidgetsNotFound()
+    {
+        // Arrange
+        var client = CreateClient();
+        var home = await PostHome();
+        await PutBrokerForHome(home);
+        var device = await PostDevice(home);
 
-    //    var dashboard2 = await PostDashboard(device);
-    //    var operation2 = await PostBooleanOperation(device);
-    //    await PostButtonWidget(operation);
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.GetAsync($"{Paths.WidgetsPath}/display?deviceId={device}");
 
-    //    // Act
-    //    await AuthorizeClientAsUser(client);
-    //    var response = await client.GetAsync($"{Paths.WidgetsPath}/display?dashboardId={dashboard2}");
-    //    var stringResponse = await response.Content.ReadAsStringAsync();
-    //    var json = JsonNode.Parse(stringResponse)!;
-    //    var widgets = json["items"]!.AsArray();
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 
-    //    // Assert
-    //    Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-    //    Assert.Single(widgets);
-    //}
+    [Theory]
+    [MemberData(nameof(DevicePrivileges))]
+    public async Task FriendCanDisplayWidgets(string privilige)
+    {
+        // Arrange
+        var client = CreateClient();
+        var (home, device, _, _, _, _) = await Arrange();
 
-    //[Fact]
-    //public async Task FailsToGetEmptyDashboard()
-    //{
-    //    // Arrange
-    //    var client = CreateClient();
-    //    var home = await PostHome();
-    //    await PutBrokerForHome(home);
-    //    var device = await PostDevice(home);
-    //    var dashboard = await PostDashboard(device);
+        await PrepareHomeSharingForAdmin(home, "Display");
+        await PrepareDeviceSharing(privilige, device);
 
-    //    // Act
-    //    await AuthorizeClientAsUser(client);
-    //    var response = await client.GetAsync($"{Paths.WidgetsPath}/display?dashboardId={dashboard}");
+        // Act
+        await AuthorizeClientAsAdmin(client);
+        var response = await client.GetAsync($"{Paths.WidgetsPath}/display?deviceId={device}");
+        var stringResponse = await response.Content.ReadAsStringAsync();
+        var json = JsonNode.Parse(stringResponse)!;
 
-    //    // Assert
-    //    Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-    //}
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(2, json["items"]!.AsArray().Count);
+        Assert.Single(json["items"]!.AsArray()![0]!["widgets"]!.AsArray());
+    }
 
-    //[Theory]
-    //[MemberData(nameof(CanDisplayPriviliges))]
-    //public async Task FriendCanGetDashboard(string privilige)
-    //{
-    //    // Arrange
-    //    var client = CreateClient();
-    //    var home = await PostHome();
-    //    await PutBrokerForHome(home);
-    //    var device = await PostDevice(home);
-    //    var dashboard = await PostDashboard(device);
-    //    var operation = await PostBooleanOperation(device);
-    //    await PostButtonWidget(operation);
+    private async Task<(Guid, Guid, Guid, Guid, Guid, Guid)> Arrange()
+    {
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
 
-    //    await PrepareHomeSharingForAdmin(home, "Display");
-    //    await PrepareDeviceSharing(privilige, device);
+        var operation = await PostBooleanOperation(device);
+        var widget = await PostButtonWidget(operation);
 
-    //    // Act
-    //    await AuthorizeClientAsAdmin(client);
-    //    var response = await client.GetAsync($"{Paths.WidgetsPath}/display?dashboardId={dashboard}");
-    //    var stringResponse = await response.Content.ReadAsStringAsync();
-    //    var json = JsonNode.Parse(stringResponse)!;
-    //    var widgets = json["items"]!.AsArray();
+        var operation2 = await PostBooleanOperation(device);
+        var widget2 = await PostButtonWidget(operation2);
 
-    //    // Assert
-    //    Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-    //    Assert.Single(widgets);
-    //}
-
-    //private async Task<(Guid, Guid, Guid, Guid)> Arrange()
-    //{
-    //    var home = await PostHomeWithBroker();
-    //    var device = await PostDevice(home);
-    //    var operation = await PostBooleanOperation(device);
-    //    var widget = await PostButtonWidget(operation);
-
-    //    return (home, device, operation, widget);
-    //}
+        return (home, device, operation, widget, operation2, widget2);
+    }
 }

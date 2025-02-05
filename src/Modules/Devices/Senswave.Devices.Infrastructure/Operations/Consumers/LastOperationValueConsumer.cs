@@ -17,10 +17,9 @@ public class LastOperationValueConsumer(IOperationQueryRepository queryRepositor
             return;
         }
 
-        //TODO: Fix this
         var response = new LastOperationValueResponse
         {
-            //LastValue = operation!.Values.Last().Value
+            LastValue = operation!.Values.Last().Value
         };
         
         await context.RespondAsync(response);

@@ -1,6 +1,7 @@
 ﻿using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Widgets.Entities;
+using Senswave.Devices.Domain.Widgets.Models;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Widgets.Types;
@@ -17,7 +18,7 @@ public interface IWidget
 
     JsonNode PreprocesValueForAction(JsonNode incomingValue);
 
-    JsonObject ToDisplay();
+    DisplayWidgetModel ToDisplay();
 
     Widget ToWidget();
 }

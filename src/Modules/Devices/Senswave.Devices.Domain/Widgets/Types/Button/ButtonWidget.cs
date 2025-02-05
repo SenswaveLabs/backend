@@ -4,6 +4,7 @@ using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Widgets.Entities;
+using Senswave.Devices.Domain.Widgets.Models;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Widgets.Types.Button;
@@ -30,8 +31,6 @@ public sealed class ButtonWidget(
 
         var validationResult = await validator.ValidateAsync(this);
 
-        //TODO: Fix - value should be verified with Integer range for example ! ? Inject Implemented value or use AsIntegerValue()??
-
         if (!validationResult.IsValid)
             return validationResult.ToResult();
 
@@ -50,7 +49,19 @@ public sealed class ButtonWidget(
 
     public override JsonNode PreprocesValueForAction(JsonNode value) => configuration.Value;
     
-    public override JsonObject ToDisplay() => [];
+    public override DisplayWidgetModel ToDisplay() => new()
+    {
+        Id = _widget.Id,
+        Name = _widget.Name,
+        Enabled = _widget.Enabled,
+        Type = _widget.Type,
+
+        Display = [],
+
+        CreatedAtUtc = _widget.CreatedAtUtc,
+        UpdatedAtUtc = _widget.UpdatedAtUtc,
+    };
+
 
     public override Widget ToWidget()
     {

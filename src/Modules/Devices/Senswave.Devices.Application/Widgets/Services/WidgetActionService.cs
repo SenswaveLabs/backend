@@ -24,11 +24,11 @@ public class WidgetActionService(
         if (widget.IsFailure)
             return Result.Failure(widget.Errors);
         
-        var preprocessedValui = widget.Data
+        var preprocessedValue = widget.Data
             .PreprocesValueForAction(value);
 
         var result = await operationService
-            .AssembleMessageAndSendToDeviceWithEvent(widget.Data.OperationId, preprocessedValui, cancellationToken);
+            .AssembleMessageAndSendToDeviceWithEvent(widget.Data.OperationId, preprocessedValue, cancellationToken);
 
         if (result)
         {

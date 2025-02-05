@@ -14,11 +14,7 @@ public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
     {
         // Arrange
         var client = CreateClient();
-        var broker = await PostMqttBroker();
-        var home = await PostAndPutBrokerForHome(broker);
-        var deviceId = await PostDevice(home);
-        var operationId = await PostBooleanOperation(deviceId);
-        var widgetId = await PostButtonWidget(operationId);
+        var (broker, _, _, _, widget) = await Arrange();
 
         var clients = Services.GetRequiredService<IClientService>();
 
@@ -27,59 +23,20 @@ public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
             Value = ""
         }.Serialize();
 
-
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
+        var response = await client.PostAsync($"{Paths.WidgetsPath}/{widget}/action", action);
 
         // Assert
         Assert.True(connection.IsSuccess);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 
         //Cleanup
         await StopBrokerClientInternal(broker);
     }
-
-    //TODO: Fix
-    //[Fact]
-    //public async Task InterpretationResultReturnedOnSuccess()
-    //{
-    //    // Arrange
-    //    var client = CreateClient();
-    //    var broker = await PostMqttBroker();
-    //    var home = await PostAndPutBrokerForHome(broker);
-    //    var deviceId = await PostDevice(home);
-    //    var operationId = await PostBooleanOperation(deviceId);
-    //    var widgetId = await PostButtonWidget(operationId);
-
-    //    var clients = Services.GetRequiredService<IClientService>();
-
-    //    var action = new ActionRequest
-    //    {
-    //        Value = ""
-    //    }.Serialize();
-
-
-    //    await StartBrokerClient(broker);
-    //    var connection = clients.GetClient(broker);
-
-    //    // Act
-    //    await AuthorizeClientAsUser(client);
-    //    var response = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
-    //    var responseContent = await response.Content.ReadAsStringAsync();
-    //    var widget = JsonNode.Parse(responseContent)!.AsObject();
-
-    //    // Assert
-    //    Assert.True(connection.IsSuccess);
-    //    Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-    //    Assert.Equal(widgetId.ToString(), widget["id"]!.ToString());
-
-    //    //Cleanup
-    //    await StopBrokerClientInternal(broker);
-    //}
 
     [Theory]
     [MemberData(nameof(CanActPriviliges))]
@@ -87,13 +44,9 @@ public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
     {
         // Arrange
         var client = CreateClient();
-        var broker = await PostMqttBroker();
-        var home = await PostAndPutBrokerForHome(broker);
-        var deviceId = await PostDevice(home);
-        var operationId = await PostBooleanOperation(deviceId);
-        var widgetId = await PostButtonWidget(operationId);
-        await PrepareHomeSharing(home);
-        await PrepareDeviceSharing(privilege, deviceId);
+        var (broker, home, device, _, widget) = await Arrange();
+        await PrepareHomeSharing(home, _displayPrivilege);
+        await PrepareDeviceSharing(privilege, device);
 
         var clients = Services.GetRequiredService<IClientService>();
 
@@ -102,17 +55,16 @@ public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
             Value = ""
         }.Serialize();
 
-
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
+        var response = await client.PostAsync($"{Paths.WidgetsPath}/{widget}/action", action);
 
         // Assert
         Assert.True(connection.IsSuccess);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 
         //Cleanup
         await StopBrokerClientInternal(broker);
@@ -123,16 +75,10 @@ public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
     public async Task FriendCanNotInvokeAction()
     {
         // Arrange
-        var privilege = "Display";
         var client = CreateClient();
-        var broker = await PostMqttBroker();
-        var home = await PostAndPutBrokerForHome(broker);
-        var deviceId = await PostDevice(home);
-        var operationId = await PostBooleanOperation(deviceId);
-        var widgetId = await PostButtonWidget(operationId);
-
-        await PrepareHomeSharing(home);
-        await PrepareDeviceSharing(privilege, deviceId);
+        var (broker, home, device, _, widget) = await Arrange();
+        await PrepareHomeSharing(home, _displayPrivilege);
+        await PrepareDeviceSharing(_displayPrivilege, device);
 
         var clients = Services.GetRequiredService<IClientService>();
 
@@ -141,13 +87,12 @@ public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
             Value = ""
         }.Serialize();
 
-
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var response = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
+        var response = await client.PostAsync($"{Paths.WidgetsPath}/{widget}/action", action);
 
         // Assert
         Assert.True(connection.IsSuccess);
@@ -155,5 +100,16 @@ public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
 
         //Cleanup
         await StopBrokerClientInternal(broker);
+    }
+
+    private async Task<(Guid, Guid, Guid, Guid, Guid)> Arrange()
+    {
+        var broker = await PostMqttBroker();
+        var home = await PostAndPutBrokerForHome(broker);
+        var deviceId = await PostDevice(home);
+        var operationId = await PostBooleanOperation(deviceId);
+        var widgetId = await PostButtonWidget(operationId);
+
+        return (broker, home, deviceId, operationId, widgetId);
     }
 }

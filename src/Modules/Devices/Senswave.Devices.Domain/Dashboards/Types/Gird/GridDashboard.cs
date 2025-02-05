@@ -1,6 +1,8 @@
 ﻿using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Dashboards.Entities;
+using Senswave.Devices.Domain.Dashboards.Models;
 using Senswave.Devices.Domain.Operations.Extensions;
+using Senswave.Devices.Domain.Widgets.Factory;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -8,9 +10,40 @@ namespace Senswave.Devices.Domain.Dashboards.Types.Gird;
 
 public class GridDashboard(
     Dashboard dashboard,
-    GridDashboardConfiguration configuration) : BaseDashboard(dashboard), IDashboard
+    GridDashboardConfiguration configuration,
+    WidgetFactory widgetFactory,
+    bool dashboardInitialization) : BaseDashboard(dashboard), IDashboard
 {
     public GridDashboardConfiguration Configuration => configuration;
+
+    public override async Task<Result<DisplayDashboardModel>> ToDisplay(CancellationToken cancellationToken)
+    {
+        var widgetIds = Configuration.PositionedWidgets.Select(pw => pw.WidgetId).ToList();
+
+        var widgets = await widgetFactory.Create(widgetIds, cancellationToken);
+        var displayWidgets = widgets.Data.Select(w => w.ToDisplay()).ToList();
+        JsonArray calculatedWidgets = JsonNode.Parse(JsonSerializer.Serialize(displayWidgets))?.AsArray() ?? [];
+
+        JsonArray positionetWidgets = JsonNode.Parse(JsonSerializer.Serialize(Configuration.PositionedWidgets))?.AsArray() ?? [];
+
+        var configuration = new JsonObject()
+        {
+            ["rows"] = Configuration.Rows,
+            ["columns"] = Configuration.Columns,
+            ["positionedWidgets"] = positionetWidgets,
+            ["calculatedWidgets"] = calculatedWidgets
+        };
+
+        var displayModel = new DisplayDashboardModel
+        {
+            Id = Id,
+            Name = Name,
+            Type = Type,
+            Configuration = configuration,
+        };
+
+        return Result<DisplayDashboardModel>.Success(displayModel);
+    }
 
     public override Dashboard ToDashboard()
     {
@@ -46,15 +79,20 @@ public class GridDashboard(
         if (!result.IsValid)
             return result.ToResult();
 
-        //TODO: To Fix when creating dashboard no widgets are allowed
-        //todo: fix
-
-        if (Configuration.PositionedWidgets.Count > 0)
+        if (dashboardInitialization) 
         {
-            var validationResult = ValidateGrid(Configuration.Rows, Configuration.Columns, Configuration.PositionedWidgets);
+            if (Configuration.PositionedWidgets.Count != 0)
+                return Result.Failure(Error.Validation("PositionedWidgetsShouldBeEmpty"));
+        }
+        else
+        {
+            if (Configuration.PositionedWidgets.Count > 0)
+            {
+                var validationResult = ValidateGrid(Configuration.Rows, Configuration.Columns, Configuration.PositionedWidgets);
 
-            if (!validationResult.IsSuccess)
-                return Result.Failure(validationResult.Errors);
+                if (!validationResult.IsSuccess)
+                    return Result.Failure(validationResult.Errors);
+            }
         }
 
         return Result.Success();

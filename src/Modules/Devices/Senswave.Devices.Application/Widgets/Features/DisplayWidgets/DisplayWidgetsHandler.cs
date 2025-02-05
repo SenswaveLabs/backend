@@ -1,38 +1,35 @@
-﻿using Senswave.Devices.Domain.Widgets.Entities;
-using Senswave.Devices.Domain.Widgets.Models;
-using Senswave.Devices.Domain.Widgets.Repositories;
+﻿using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
 
 namespace Senswave.Devices.Application.Widgets.Features.DisplayWidgets;
 
 internal sealed class DisplayWidgetsHandler(
     IWidgetAccessService accessService,
-    IWidgetInterpreter interpreter,
-    IWidgetQueryRepository repository) : IQueryHandler<DisplayWidgetsQuery, List<DisplayWidgetModel>>
+    IWidgetQueryRepository repository) : IQueryHandler<DisplayWidgetsQuery, List<DisplayWidgetsGroupModel>>
 {
-    public async Task<Result<List<DisplayWidgetModel>>> Handle(DisplayWidgetsQuery request, CancellationToken cancellationToken)
+    public async Task<Result<List<DisplayWidgetsGroupModel>>> Handle(DisplayWidgetsQuery request, CancellationToken cancellationToken)
     {
         var canDisplay = await accessService.CanDisplayDevice(request.UserId, request.DeviceId, cancellationToken);
 
         if (!canDisplay)
-            return Result<List<DisplayWidgetModel>>.Failure(canDisplay.Errors);
+            return Result<List<DisplayWidgetsGroupModel>>.Failure(canDisplay.Errors);
 
-        //TODO: To Fix
-        //var widgets = await repository.GetWidgets(request.DashboardId, cancellationToken);
+        var operationsWithWidgets = await repository.GetOperationWithWidgets(request.DeviceId, cancellationToken);
 
-        var widgets = new List<Widget>();
+        if (operationsWithWidgets.Count == 0)
+            return Result<List<DisplayWidgetsGroupModel>>.Failure(DisplayWidgetsErrors.WidgetsNotFoundForDevice);
 
-        if (widgets.Count == 0)
-            return Result<List<DisplayWidgetModel>>.Failure(DisplayWidgetsErrors.WidgetsNotFound);
-
-        var widgetDisplayModels = new List<DisplayWidgetModel>();
-
-        foreach (var widget in widgets)
+        var displaysModel = operationsWithWidgets.Select(x => new DisplayWidgetsGroupModel
         {
-            var result = await interpreter.Interpret(widget);
-            widgetDisplayModels.Add(result);
-        }
+            Operation = new()
+            {
+                Id = x.Id,
+                Name = x.Name,
+                Type = x.Type
+            },
+            Widgets = x.Widgets
+        }).ToList();
 
-        return Result<List<DisplayWidgetModel>>.Success(widgetDisplayModels);
+        return Result<List<DisplayWidgetsGroupModel>>.Success(displaysModel);
     }
 }

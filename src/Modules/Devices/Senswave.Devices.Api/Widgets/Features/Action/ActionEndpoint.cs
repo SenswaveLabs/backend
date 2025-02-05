@@ -1,6 +1,4 @@
-﻿using Senswave.Devices.Api.Widgets.Features.DisplayWidget;
-
-namespace Senswave.Devices.Api.Widgets.Features.Action;
+﻿namespace Senswave.Devices.Api.Widgets.Features.Action;
 
 internal sealed class ActionEndpoint : IEndpoint
 {
@@ -8,7 +6,7 @@ internal sealed class ActionEndpoint : IEndpoint
     {
         app.MapPost("devices/widgets/{widgetId:guid}/action", Action)
             .WithTags(DevicesModule.WidgetsTag)
-            .Produces<DisplayWidgetDto>(200)
+            .Produces(204)
             .ProducesProblem(401)
             .Produces<ErrorProblemDetails>(404)
             .Produces<ErrorProblemDetails>(400);
@@ -24,7 +22,6 @@ internal sealed class ActionEndpoint : IEndpoint
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var response = result.ToDto();
-        return Results.Ok(response);
+        return Results.NoContent();
     }
 }

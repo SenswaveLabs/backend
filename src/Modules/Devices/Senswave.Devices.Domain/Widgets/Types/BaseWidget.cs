@@ -3,6 +3,7 @@ using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Enums;
+using Senswave.Devices.Domain.Widgets.Models;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Widgets.Types;
@@ -35,7 +36,7 @@ public abstract class BaseWidget(Widget widget) : IWidget
 
     public abstract JsonNode PreprocesValueForAction(JsonNode incomingValue);
 
-    public abstract JsonObject ToDisplay();
+    public abstract DisplayWidgetModel ToDisplay();
 
     public abstract Widget ToWidget();
 }

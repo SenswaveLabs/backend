@@ -1,6 +1,7 @@
 ﻿using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Enums;
+using Senswave.Devices.Domain.Dashboards.Models;
 
 namespace Senswave.Devices.Domain.Dashboards.Types;
 
@@ -34,6 +35,7 @@ public abstract class BaseDashboard(Dashboard dashboard) : IDashboard
 
     public DateTime CreatedAtUtc => _dashboard.CreatedAtUtc;
 
+    public abstract Task<Result<DisplayDashboardModel>> ToDisplay(CancellationToken cancellationToken);
     public abstract Dashboard ToDashboard();
     public abstract Task<Result> Validate();
 }

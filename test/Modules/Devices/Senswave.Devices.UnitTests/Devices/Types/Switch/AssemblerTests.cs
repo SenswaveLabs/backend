@@ -3,7 +3,6 @@ using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Devices.Domain.Operations.Types.Boolean;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.UnitTests.Devices.Types.Switch;

@@ -21,7 +21,7 @@ public class DisplayDashboardsTests(BaseTestEnvironment factory) : BaseFeatureTe
     }
 
     [Fact]
-    public async Task OwnerCanGetDashboards()
+    public async Task OwnerCanDisplayDashboards()
     {
         // Arrange
         var client = CreateClient();

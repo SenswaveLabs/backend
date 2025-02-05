@@ -5,6 +5,7 @@ using Senswave.Devices.Domain.Dashboards.Enums;
 using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Dashboards.Types;
 using Senswave.Devices.Domain.Dashboards.Types.Gird;
+using Senswave.Devices.Domain.Widgets.Factory;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -13,6 +14,7 @@ namespace Senswave.Devices.Domain.Dashboards.Factories;
 
 public class DashboardFactory(
     IDashboardsQueryRespository queryRespository,
+    WidgetFactory widgetFactory,
     ILogger<DashboardFactory> logger)
 {
     #region Errors
@@ -37,7 +39,7 @@ public class DashboardFactory(
             Configuration = configuration,
         };
 
-        var createDashboardResult = Create(dashboard);
+        var createDashboardResult = Create(dashboard, true);
 
         if (createDashboardResult.IsFailure)
         {
@@ -61,15 +63,28 @@ public class DashboardFactory(
         return Result<IDashboard>.Success(createDashboardResult.Data);
     }
 
-    public async Task<Result<IDashboard>> CreateQueriedDashboard(Guid dashboardId, CancellationToken cancellationToken)
+    public async Task<Result<IDashboard>> Create(Guid dashboardId, CancellationToken cancellationToken)
     {
-        //TODO: Implement
-        var dashboard = queryRespository.GetDashboard(dashboardId, cancellationToken);
+        try
+        {
+            var dashboard = await queryRespository
+                .GetDashboard(dashboardId, cancellationToken);
 
-        return Result<IDashboard>.Failure();
+            if (dashboard is null)
+                return Result<IDashboard>.Failure(Error.NotFound("DashboardNotFound"));
+
+            return Create(dashboard);
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "[Dashboard: {dashboardId}] Failed to create dashboard.",
+                dashboardId);
+
+            return Result<IDashboard>.Failure(FailedToCreateDashboard);
+        }
     }
 
-    public Result<IDashboard> Create(Dashboard dashboard)
+    private Result<IDashboard> Create(Dashboard dashboard, bool initialize=false)
     {
         try
         {
@@ -77,7 +92,7 @@ public class DashboardFactory(
             {
                 var configuration = JsonSerializer.Deserialize<GridDashboardConfiguration>(dashboard.Configuration)!;
 
-                var grid = new GridDashboard(dashboard, configuration);
+                var grid = new GridDashboard(dashboard, configuration, widgetFactory, initialize);
 
                 return Result<IDashboard>.Success(grid);
             }

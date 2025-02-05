@@ -9,6 +9,8 @@ using Senswave.Devices.Domain.Widgets.Types.Button;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Operations.Factory;
+using Senswave.Devices.Domain.Widgets.Types.Empty;
+using Senswave.Devices.Domain.Widgets.Types.Invalid;
 
 namespace Senswave.Devices.Domain.Widgets.Factory;
 
@@ -79,6 +81,44 @@ public class WidgetFactory(
         }
 
         return Create(widget);
+    }
+
+    public async Task<Result<List<IWidget>>> Create(List<Guid> widgetIds, CancellationToken cancellationToken)
+    {
+        if (widgetIds.Count == 0)
+            return Result<List<IWidget>>.Success([]);
+
+        var widgetEntities = await queryRepository.GetWidgets(widgetIds, cancellationToken);
+
+        var returnWidgets = new List<IWidget>();
+
+        foreach (var id in widgetIds)
+        {
+            var widget = widgetEntities.FirstOrDefault(w => w.Id == id);
+
+            if (widget is null)
+            {
+                logger.LogWarning("[Widget: {widgetId}] Failed to find widget", id);
+                returnWidgets.Add(new EmptyWidget());
+            }
+            else
+            {
+                var parsedWidget = Create(widget);
+
+                if (parsedWidget.IsFailure)
+                {
+                    logger.LogError("[Widget: {widget}] [Widget Type: {widgetType}] Failed to create widget.",
+                        widget.Id,
+                        widget.Type);
+
+                    returnWidgets.Add(new InvalidWidget());
+                }
+
+                returnWidgets.Add(parsedWidget.Data);
+            }
+        }
+
+        return Result<List<IWidget>>.Success(returnWidgets);
     }
 
     private Result<IWidget> Create(Widget widget)
