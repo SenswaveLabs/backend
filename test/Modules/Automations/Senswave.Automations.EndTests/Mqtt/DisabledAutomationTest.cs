@@ -53,7 +53,6 @@
 
 //        var automation = await PostAutomation(guids["home"], conditions, results);
 
-//        // TODO: Change it to endpoint aftet implementing patch automation or enable automation
 //        var scope = Factory.Services.CreateScope();
 //        var automationContext = scope.ServiceProvider.GetRequiredService<AutomationsContext>();
 //        var automationObj = await automationContext.Automations

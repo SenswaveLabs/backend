@@ -1,4 +1,3 @@
-//using Newtonsoft.Json.Linq;
 //using Senswave.TestInfrastructure.TestEnvironments.Base;
 //using Senswave.TestInfrastructure.TestSetup.Models;
 

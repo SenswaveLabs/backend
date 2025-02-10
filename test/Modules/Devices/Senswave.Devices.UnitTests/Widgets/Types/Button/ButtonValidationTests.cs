@@ -1,9 +1,5 @@
-﻿using Newtonsoft.Json.Linq;
-using Senswave.Devices.Domain.Operations.Entities;
+﻿using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Devices.Domain.Widgets.Entities;
-using Senswave.Devices.Domain.Widgets.Enums;
-using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.UnitTests.Widgets.Types.Button;
 

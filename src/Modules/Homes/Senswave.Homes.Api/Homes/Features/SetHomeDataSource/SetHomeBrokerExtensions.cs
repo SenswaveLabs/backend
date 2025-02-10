@@ -8,6 +8,6 @@ public static class SetHomeBrokerExtensions
     {
         UserId = userId,
         HomeId = homeId,
-        BrokerId = putHomeBroker.BrokerId
+        DataSourceId = putHomeBroker.BrokerId
     };
 }

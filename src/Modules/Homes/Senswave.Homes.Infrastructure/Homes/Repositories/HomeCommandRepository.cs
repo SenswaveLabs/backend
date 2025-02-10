@@ -91,7 +91,7 @@ internal class HomeCommandRepository(
         .Where(home => home.OwnerId == userId)
         .AnyAsync(home => home.Name == name, cancellationToken);
 
-    public Task<int> GetHomesUsingBroker(Guid brokerId, CancellationToken cancellationToken) => context.Homes
-        .Where(home => home.DataSourceId == brokerId)
+    public Task<int> CountHomeByDataSourceId(Guid dataSourceId, CancellationToken cancellationToken) => context.Homes
+        .Where(home => home.DataSourceId == dataSourceId)
         .CountAsync(cancellationToken);
 }

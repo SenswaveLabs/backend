@@ -27,7 +27,7 @@ internal sealed class HomeAccessConsumer(
         var accessGranted = await repository
             .UserCanReadHome(context.Message.UserId, context.Message.HomeId, accessType, context.CancellationToken);
 
-        var hasBroker = await repository.HomeHasBroker(context.Message.HomeId, context.CancellationToken);
+        var hasBroker = await repository.HomeHasDataSource(context.Message.HomeId, context.CancellationToken);
         
         await context.RespondAsync(Response(hasBroker, accessGranted));
     }

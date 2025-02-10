@@ -1,7 +1,7 @@
 using MassTransit;
 using Senswave.Abstractions.Resulting;
 using Senswave.Automations.Domain.Services;
-using Senswave.Integration.Devices.OperationAccess;
+using Senswave.Integration.Devices.ActionAccessToOperations;
 using Senswave.Integration.Homes.CanDisplayHome;
 using Senswave.Integration.Homes.CanManageHome;
 using Senswave.Integration.Homes.IsHomeOwner;

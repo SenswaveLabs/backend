@@ -10,11 +10,9 @@ namespace Senswave.Devices.Domain.Widgets.Types;
 
 public abstract class BaseWidget(Widget widget) : IWidget
 {
-    #region 
-
     protected static Error OperationTypeNotSupported = Error.Validation("OperationTypeNotSupported", "Operation type is not supported by this widget.");
 
-    #endregion
+    protected static Error OperationIsNotEnabled = Error.Validation("OperationIsNotEnabled", "Operation is not enabled for making actions.");
 
     protected readonly Widget _widget = widget;
 
@@ -34,7 +32,7 @@ public abstract class BaseWidget(Widget widget) : IWidget
 
     public abstract Task<Result> Validate();
 
-    public abstract JsonNode PreprocesValueForAction(JsonNode incomingValue);
+    public abstract Result<JsonNode> PreprocessAction(JsonNode incomingValue);
 
     public abstract DisplayWidgetModel ToDisplay();
 

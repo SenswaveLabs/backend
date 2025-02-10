@@ -54,7 +54,6 @@ public abstract class BaseWidgetTests
         {
             ["value"] = JsonValue.Create(value)
         },
-
         Operation = BoleanOperation,
         OperationId = Guid.NewGuid(),
     };

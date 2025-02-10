@@ -26,19 +26,19 @@ internal class AssignHomeDataSourceHandler(
 
         var request = new BrokerAccessRequest
         {
-            BrokerId = command.BrokerId,
+            BrokerId = command.DataSourceId,
             UserId = command.UserId
         };
 
         var response = await requestClient.GetResponse<BrokerAccessResponse>(request);
 
         if (response.Message.IsFailure)
-            return Result.Failure(AssignHomeDataSourceErrors.NotBrokerOwner);
+            return Result.Failure(AssignHomeDataSourceErrors.DataSourceIsNotOwned);
 
-        var isBrokerAssigned = await repository.GetHomesUsingBroker(command.BrokerId, cancellationToken);
+        var dataSourceUsed = await repository.CountHomeByDataSourceId(command.DataSourceId, cancellationToken);
 
-        if (isBrokerAssigned > 0)
-            return Result.Failure(AssignHomeDataSourceErrors.BrokerAlreadyAssigned);
+        if (dataSourceUsed > 0)
+            return Result.Failure(AssignHomeDataSourceErrors.DataSourceAlreadyUsed);
 
         var responseDevices = await devicesRequestClient.GetResponse<DevicesInHomeResponse>(new DevicesInHomeRequest
         {
@@ -48,7 +48,7 @@ internal class AssignHomeDataSourceHandler(
         if (responseDevices.Message.DevicesCount > 0)
             return Result.Failure(AssignHomeDataSourceErrors.DevicesExist);
 
-        home.DataSourceId = command.BrokerId;
+        home.DataSourceId = command.DataSourceId;
 
         var result = await repository.UpdateHome(home, cancellationToken);
 

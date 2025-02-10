@@ -1,5 +1,4 @@
 ﻿using Senswave.Abstractions.Resulting;
-using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Factory;
@@ -47,7 +46,13 @@ public sealed class ButtonWidget(
         return Result.Success();
     }
 
-    public override JsonNode PreprocesValueForAction(JsonNode value) => configuration.Value;
+    public override Result<JsonNode> PreprocessAction(JsonNode value)
+    {
+        if (!_widget.Enabled)
+            return Result<JsonNode>.Failure(OperationIsNotEnabled);
+
+        return Result<JsonNode>.Success(configuration.Value);
+    }
     
     public override DisplayWidgetModel ToDisplay() => new()
     {

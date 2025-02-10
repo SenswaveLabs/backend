@@ -693,6 +693,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
     public async Task ClientDoesNotReceivesDuplicates(BrokerProtocolVersion brokerProtocolVersion)
     {
         // Arrange
+        await Task.Delay(1000);
         _messages = [];
         var model = BaseClientModel(brokerProtocolVersion);
         var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
@@ -721,8 +722,8 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.True(startResult.IsSuccess);
         Assert.True(client.IsConnected);
         Assert.True(publishResult.IsSuccess);
-        Assert.False(_messages.ContainsKey(nameof(MessageReceivedEvent)));
-        Assert.True(receivedByObserver.Count == 1);
+        Assert.False(_messages.ContainsKey(nameof(MessageReceivedEvent)), $"Messages count: {_messages.Count}, {_messages.First().Key} {_messages.First().Value}");
+        Assert.Single(receivedByObserver);
         Assert.True(receivedByObserver[0].Item2 == payload);
 
         // Cleanup

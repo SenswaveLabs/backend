@@ -45,7 +45,25 @@ public class DisplayHomeTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
     }
 
     [Fact]
-    public async Task IntruderCannotDisplay()
+    public async Task OwnerCanDisplayWithoutDataSource()
+    {
+        // Arrange
+        var client = CreateClient();
+        var home = await PostHome();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.GetAsync($"{Paths.HomesPath}/{home}/display");
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var parsingResult = JsonNode.Parse(responseContent)!.AsObject();
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Null(parsingResult["dataSource"]);
+    }
+
+    [Fact]
+    public async Task MalciousCanNotDisplay()
     {
         // Arrange
         var client = CreateClient();

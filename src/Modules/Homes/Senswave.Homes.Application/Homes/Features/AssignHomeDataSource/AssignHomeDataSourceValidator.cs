@@ -11,7 +11,7 @@ public class AssignHomeDataSourceValidator : AbstractValidator<AssignHomeDataSou
         RuleFor(x => x.HomeId)
             .NotEmpty();
 
-        RuleFor(x => x.BrokerId)
+        RuleFor(x => x.DataSourceId)
             .NotEmpty();
     }
 }

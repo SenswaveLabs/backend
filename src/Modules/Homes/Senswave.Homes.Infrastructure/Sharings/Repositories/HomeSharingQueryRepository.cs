@@ -27,7 +27,7 @@ internal class HomeSharingQueryRepository(HomesContext context) : IHomeSharingQu
         return hasGotPrivileges;
     }
 
-    public Task<bool> HomeHasBroker(Guid homeId, CancellationToken cancellationToken) => context.Homes
+    public Task<bool> HomeHasDataSource(Guid homeId, CancellationToken cancellationToken) => context.Homes
         .Where(x => x.Id == homeId)
         .Where(x => x.DataSourceId != Guid.Empty)
         .AsNoTracking()

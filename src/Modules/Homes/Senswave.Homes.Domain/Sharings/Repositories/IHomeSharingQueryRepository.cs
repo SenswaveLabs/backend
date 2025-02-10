@@ -7,7 +7,7 @@ public interface IHomeSharingQueryRepository
 {
     Task<bool> UserCanReadHome(Guid userId, Guid homeId, HomeSharingType lowestHomeSharingType, CancellationToken cancellationToken);
 
-    Task<bool> HomeHasBroker(Guid homeId, CancellationToken cancellationToken);
+    Task<bool> HomeHasDataSource(Guid homeId, CancellationToken cancellationToken);
 
     Task<HomeSharingInvitation?> GetInvitation(Guid friendId, Guid homeId, CancellationToken cancellationToken);
 

@@ -8,7 +8,7 @@ internal sealed class BrokerUsageConsumer(IHomeCommandRepository repository) : I
 {
     public async Task Consume(ConsumeContext<BrokerUsageRequest> context)
     {
-        var homesUsingBroker = await repository.GetHomesUsingBroker(context.Message.BrokerId, context.CancellationToken);
+        var homesUsingBroker = await repository.CountHomeByDataSourceId(context.Message.BrokerId, context.CancellationToken);
 
         await context.RespondAsync(new BrokerUsageResponse { UsedInHomes = homesUsingBroker });
     }

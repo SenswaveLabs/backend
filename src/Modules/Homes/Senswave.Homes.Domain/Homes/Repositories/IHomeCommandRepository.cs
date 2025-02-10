@@ -13,5 +13,5 @@ public interface IHomeCommandRepository
     
     Task<List<Home>> GetHomes(Guid userId, int page, int size, CancellationToken cancellationToken);
     Task<bool> HomeExists(Guid userId, string name, CancellationToken cancellationToken);
-    Task<int> GetHomesUsingBroker(Guid brokerId, CancellationToken cancellationToken);
+    Task<int> CountHomeByDataSourceId(Guid dataSourceId, CancellationToken cancellationToken);
 }
