@@ -25,7 +25,7 @@ public class EmptyWidget : IWidget
         Type = WidgetType.Empty,
         Enabled = false,
 
-        Display = [],
+        Configuration = [],
         CreatedAtUtc = DateTime.UtcNow,
         UpdatedAtUtc = DateTime.UtcNow
     };

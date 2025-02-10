@@ -35,7 +35,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         [_actionPrivilege],
     ];
 
-    public static IEnumerable<object[]> GetDevicePrivileges => DevicePrivileges.GetRange(0, 3);
+    public static IEnumerable<object[]> DisplayDevicePrivileges => DevicePrivileges.GetRange(0, 3);
     public static IEnumerable<object[]> InvokeDevicePrivileges => DevicePrivileges.GetRange(1, 2);
     public static IEnumerable<object[]> ManageDevicePrivileges => DevicePrivileges.GetRange(2, 1);
     
@@ -266,8 +266,12 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     protected async Task<Guid> PostButtonWidget(Guid operationId, JsonNode? value = null)
         => await Tests.CreateButtonWidget(Factory.CreateClient(), operationId, value);
+
+    protected async Task SetWidgetOnDashboard(Guid dashboardId, Guid widgetId)
+        => await Tests.SetWidgetOnDashboard(Factory.CreateClient(), dashboardId, widgetId);
+
     #endregion
-    
+
     #region Sharing
 
     protected async Task<InviteFriendResponse> InviteFriend(Guid homeId, string friendEmail = "admin@gmail.com", string sharingType = "Manage") => await Tests.InviteFriends(Factory.CreateClient(), new InviteFriendRequest

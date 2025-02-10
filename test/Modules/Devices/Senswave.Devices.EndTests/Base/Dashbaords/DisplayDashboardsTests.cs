@@ -43,7 +43,7 @@ public class DisplayDashboardsTests(BaseTestEnvironment factory) : BaseFeatureTe
     }
 
     [Theory]
-    [MemberData(nameof(GetDevicePrivileges))]
+    [MemberData(nameof(DisplayDevicePrivileges))]
     public async Task FriendCanDisplayDashboards(string privilege)
     {
         // Arrange

@@ -3,7 +3,7 @@ using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Integration.DataSource.SubscribtionTopic;
 
-namespace Senswave.Devices.Application.Operations.Features.DisplayOperation;
+namespace Senswave.Devices.Application.Operations.Features.GetOperation;
 
 public class GetOperationHandler(
     IOperationAccessService accessService,

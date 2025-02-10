@@ -44,9 +44,9 @@ internal class WidgetQueryRepository(DevicesContext context) : IWidgetQueryRepos
         .AsNoTracking()
         .ToListAsync(cancellationToken);
 
-    public Task<List<Widget>> GetWidgets(List<Guid> widgetIds, CancellationToken cancellationToken) => context.Widgets
+    public Task<List<Widget>> GetWidgetsWithOperation(List<Guid> widgetIds, CancellationToken cancellationToken) => context.Widgets
         .Where(x => widgetIds.Contains(x.Id))
-        .AsNoTracking()
         .Include(x => x.Operation)
+        .AsNoTracking()
         .ToListAsync(cancellationToken);
 }

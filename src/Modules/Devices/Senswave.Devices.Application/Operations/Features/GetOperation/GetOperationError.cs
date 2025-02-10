@@ -1,4 +1,4 @@
-namespace Senswave.Devices.Application.Operations.Features.DisplayOperation;
+namespace Senswave.Devices.Application.Operations.Features.GetOperation;
 
 public static class GetOperationError
 {

@@ -58,7 +58,7 @@ public class DisplayOperationsTest(BaseTestEnvironment factory) : BaseFeatureTes
     }
 
     [Theory]
-    [MemberData(nameof(GetDevicePrivileges))]
+    [MemberData(nameof(DisplayDevicePrivileges))]
     public async Task FriendCanDisplay(string privilege)
     {
         // Arrange

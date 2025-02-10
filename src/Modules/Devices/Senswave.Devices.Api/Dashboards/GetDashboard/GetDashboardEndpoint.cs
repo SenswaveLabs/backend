@@ -1,4 +1,4 @@
-﻿using Senswave.Devices.Application.Dashboards.Features.DisplayDashboard;
+﻿using Senswave.Devices.Application.Dashboards.Features.GetDashboard;
 
 namespace Senswave.Devices.Api.Dashboards.GetDashboard;
 

@@ -16,7 +16,7 @@ internal static class DisplayWidgetExtensions
         Name = model.Name,
         Type = model.Type.ToString(),
         Enabled = model.Enabled,
-        Display = model.Display,
+        Display = model.Configuration,
 
         UpdatedAtUtc = model.UpdatedAtUtc,
         CreatedAtUtc = model.CreatedAtUtc

@@ -6,6 +6,7 @@ using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Text.Json.Nodes;
 using Senswave.Devices.Domain.Operations.Enums;
+using Senswave.Devices.Domain.Dashboards.Entities;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Common;
 
@@ -419,6 +420,26 @@ public class Tests
         Assert.False(postResponse!.Id == Guid.Empty);
 
         return postResponse!.Id;
+    }
+
+    public static async Task SetWidgetOnDashboard(HttpClient client, Guid dashboardId, Guid widgetId)
+    {
+        // Arrange
+        var request = new JsonObject()
+        {
+            ["widgetId"] = widgetId,
+            ["row"] = 0,
+            ["rowSpan"] = 1,
+            ["column"] = 0,
+            ["columnSpan"] = 2
+        };
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PutAsync($"{Paths.DashboardsPath}/{dashboardId}/widgets", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 
     #endregion

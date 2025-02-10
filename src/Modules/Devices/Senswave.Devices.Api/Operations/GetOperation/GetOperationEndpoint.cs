@@ -1,4 +1,4 @@
-﻿using Senswave.Devices.Application.Operations.Features.DisplayOperation;
+﻿using Senswave.Devices.Application.Operations.Features.GetOperation;
 
 namespace Senswave.Devices.Api.Operations.GetOperation;
 

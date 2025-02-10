@@ -12,7 +12,6 @@ public class GridDashboardValidationTests : BaseDashboardTest
         // Arrange
         var configuration = new JsonObject
         {
-
             ["rows"] = 3,
             ["columns"] = 3,
         };

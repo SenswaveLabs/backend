@@ -1,4 +1,5 @@
 ﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.EndTests.Base.Dashbaords;
 
@@ -27,42 +28,71 @@ public class DisplayDashboardTests(BaseTestEnvironment factory) : BaseFeatureTes
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
+        var operation = await PostBooleanOperation(device);
+        var widget = await PostButtonWidget(operation);
+        await SetWidgetOnDashboard(dashboard, widget);
 
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.GetAsync($"{Paths.DashboardsPath}/{dashboard}/display");
         var responseContent = await response.Content.ReadAsStringAsync();
+        var data = JsonSerializer.Deserialize<JsonObject>(responseContent);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.NotNull(response.Content);
+        Assert.NotNull(responseContent);
+        Assert.NotNull(data);
+        Assert.True(data["configuration"]!["rows"]!.GetValue<int>() > 0);
+        Assert.True(data["configuration"]!["columns"]!.GetValue<int>() > 0);
+        Assert.Single(data["configuration"]!["positionedWidgets"]!.AsArray());
+        Assert.Single(data["configuration"]!["calculatedWidgets"]!.AsArray());
+        Assert.Equal(widget, data["configuration"]!["positionedWidgets"]!.AsArray()[0]!.AsObject()["widgetId"]!.GetValue<Guid>());
     }
 
-    //TODO: To implement with put widget on grid dashbaord
-    //[Theory]
-    //[MemberData(nameof(GetDevicePrivileges))]
-    //public async Task FriendCanDisplayDashboard(string privilege)
-    //{
-    //    // Arrange
-    //    var friend = CreateClient();
-    //    await AuthorizeClientAsAdmin(friend);
+    [Fact]
+    public async Task MalciousCanNotDisplayDashboard()
+    {
+        // Arrange
+        var client = CreateClient();
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        var dashboard = await PostDashboard(device);
+        var operation = await PostBooleanOperation(device);
+        var widget = await PostButtonWidget(operation);
+        await SetWidgetOnDashboard(dashboard, widget);
+
+        // Act
+        await AuthorizeClientAsAdmin(client);
+        var response = await client.GetAsync($"{Paths.DashboardsPath}/{dashboard}/display");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
 
 
-    //    var home = await PostHomeWithBroker();
-    //    var device = await PostDevice(home);
-    //    await PostDashboard(device);
-    //    await PostDashboard(device);
-    //    await PrepareHomeSharingForAdmin(home, _displayPrivilege);
-    //    await PrepareDeviceSharing(privilege, device);
+    [Theory]
+    [MemberData(nameof(DisplayDevicePrivileges))]
+    public async Task FriendCanDisplayDashboard(string privilege)
+    {
+        // Arrange
+        var friend = CreateClient();
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        var dashboard = await PostDashboard(device);
+        var operation = await PostBooleanOperation(device);
+        var widget = await PostButtonWidget(operation);
+        await SetWidgetOnDashboard(dashboard, widget);
 
-    //    // Act
-    //    var response = await friend.GetAsync($"{Paths.DashboardsPath}/display?deviceId={device}");
-    //    var responseContent = await response.Content.ReadAsStringAsync();
-    //    var items = JsonSerializer.Deserialize<DashboardListDto>(responseContent) ?? new();
+        await PrepareHomeSharingForAdmin(home, _displayPrivilege);
+        await PrepareDeviceSharing(privilege, device);
 
-    //    // Assert
-    //    Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-    //    Assert.NotNull(response.Content);
-    //    Assert.Equal(2, items.Dashboards.Count());
-    //}
+        // Act
+        await AuthorizeClientAsAdmin(friend);
+        var response = await friend.GetAsync($"{Paths.DashboardsPath}/{dashboard}/display");
+        var responseContent = await response.Content.ReadAsStringAsync();
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(responseContent);
+    }
 }

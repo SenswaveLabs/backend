@@ -35,15 +35,18 @@ internal sealed class DashboardCommandRepository(
 
         try
         {
+            context.Dashboards.Attach(dashboard);
             context.Dashboards.Update(dashboard);
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
+
             return Result.Success();
         }
         catch (Exception ex)
         {
             await transaction.RollbackAsync(cancellationToken);
             logger.LogError(ex, "Failed to create dashboard.");
+
             return Result.Failure(Error.ServerError("TransactionFailed"));
         }
     }

@@ -3,7 +3,7 @@ using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Enums;
 using System.Text.Json.Nodes;
 
-namespace Senswave.Devices.Application.Dashboards.Features.CreatedDashboard;
+namespace Senswave.Devices.Application.Dashboards.Features.CreateDashboard;
 
 public class CreateDashboardCommand : ICommand<Dashboard>
 {

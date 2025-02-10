@@ -1,5 +1,5 @@
 ﻿using Senswave.Abstractions.Resulting;
-using Senswave.Devices.Application.Operations.Features.DisplayOperation;
+using Senswave.Devices.Application.Operations.Features.GetOperation;
 using Senswave.Devices.Domain.Operations.Extensions;
 
 namespace Senswave.Devices.Api.Operations.GetOperation;

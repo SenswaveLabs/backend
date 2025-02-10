@@ -1,5 +1,5 @@
 ﻿using Senswave.Abstractions.Resulting;
-using Senswave.Devices.Application.Dashboards.Features.CreatedDashboard;
+using Senswave.Devices.Application.Dashboards.Features.CreateDashboard;
 using Senswave.Devices.Domain.Dashboards.Entities;
 
 namespace Senswave.Devices.Api.Dashboards.CreateDashboard;

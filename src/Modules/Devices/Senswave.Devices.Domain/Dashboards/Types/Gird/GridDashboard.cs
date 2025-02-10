@@ -22,6 +22,7 @@ public class GridDashboard(
 
         var widgets = await widgetFactory.Create(widgetIds, cancellationToken);
         var displayWidgets = widgets.Data.Select(w => w.ToDisplay()).ToList();
+
         JsonArray calculatedWidgets = JsonNode.Parse(JsonSerializer.Serialize(displayWidgets))?.AsArray() ?? [];
 
         JsonArray positionetWidgets = JsonNode.Parse(JsonSerializer.Serialize(Configuration.PositionedWidgets))?.AsArray() ?? [];
@@ -98,6 +99,33 @@ public class GridDashboard(
         return Result.Success();
     }
 
+    public override Result AddWidget(PositionedWidget widget)
+    {
+        if (Configuration.PositionedWidgets.Any(x => x.WidgetId == widget.WidgetId))
+            return Result.Failure(Error.Conflict("WidgetAlreadyFoundOnDasboard"));
+
+        Configuration.PositionedWidgets.Add(widget);
+
+        var validation = ValidateGrid(configuration.Rows, configuration.Columns, configuration.PositionedWidgets);
+
+        if (validation.IsFailure)
+            return Result.Failure(Error.Validation("FailedToSetDashboard"), validation.Errors);
+
+        return Result.Success();
+    }
+
+    public override Result RemoveWidget(Guid widgetId)
+    {
+        if (!Configuration.PositionedWidgets.Any(x => x.WidgetId == widgetId))
+            return Result.Failure(Error.Failure("WidgetNotFoundOnDashboard"));
+
+        Configuration.PositionedWidgets.RemoveAll(x =>  x.WidgetId == widgetId);
+
+        return Result.Success();
+    }
+
+    #region Private
+
     private static Result ValidateGrid(int rows, int columns, List<PositionedWidget> widgets)
     {
         bool[,] grid = new bool[rows, columns];
@@ -111,7 +139,7 @@ public class GridDashboard(
 
             if (startRow < 0 || endRow >= rows || startColumn < 0 || endColumn >= columns)
                 return Result.Failure(Error.Failure("WidgetOutOfDashboardBonds"));
-            
+
             for (int i = startRow; i <= endRow; i++)
             {
                 for (int j = startColumn; j <= endColumn; j++)
@@ -128,4 +156,6 @@ public class GridDashboard(
 
         return Result.Success();
     }
+
+    #endregion
 }

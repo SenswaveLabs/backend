@@ -101,7 +101,7 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         Assert.Equal(DeviceTileType.Switch, deviceResponse.Tile.Type.ToDeviceTileType());
     }
 
-    [MemberData(nameof(GetDevicePrivileges))]
+    [MemberData(nameof(DisplayDevicePrivileges))]
     [Theory]
     public async Task UserWithProperPrivilegeCanGetDevice(string privilege)
     {

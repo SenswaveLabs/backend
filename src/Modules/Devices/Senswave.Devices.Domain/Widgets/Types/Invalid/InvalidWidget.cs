@@ -25,7 +25,7 @@ public class InvalidWidget : IWidget
         Type = WidgetType.Invalid,
         Enabled = false,
 
-        Display = [],
+        Configuration = [],
         CreatedAtUtc = DateTime.UtcNow,
         UpdatedAtUtc = DateTime.UtcNow
     };

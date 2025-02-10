@@ -18,7 +18,7 @@ namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
 
-#if Tests
+#if TESTS
     internal static readonly IDatabase Database = new PostgreSqlFixture("SenswaveEndTests");
     internal static readonly IMessageBus MessageBus = new RabbitMqFixture();
 #else

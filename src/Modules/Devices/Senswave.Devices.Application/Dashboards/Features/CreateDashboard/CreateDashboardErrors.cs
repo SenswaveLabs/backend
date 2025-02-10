@@ -1,4 +1,4 @@
-namespace Senswave.Devices.Application.Dashboards.Features.CreatedDashboard;
+namespace Senswave.Devices.Application.Dashboards.Features.CreateDashboard;
 
 public class CreateDashboardErrors
 {

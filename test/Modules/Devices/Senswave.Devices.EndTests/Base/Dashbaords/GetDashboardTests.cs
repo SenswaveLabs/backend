@@ -39,7 +39,7 @@ public class GetDashboardTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
     }
 
     [Theory]
-    [MemberData(nameof(GetDevicePrivileges))]
+    [MemberData(nameof(DisplayDevicePrivileges))]
     public async Task FriendCanGetDashboard(string privilege)
     {
         // Arrange

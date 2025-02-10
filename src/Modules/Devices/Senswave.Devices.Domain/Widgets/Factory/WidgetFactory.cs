@@ -88,7 +88,7 @@ public class WidgetFactory(
         if (widgetIds.Count == 0)
             return Result<List<IWidget>>.Success([]);
 
-        var widgetEntities = await queryRepository.GetWidgets(widgetIds, cancellationToken);
+        var widgetEntities = await queryRepository.GetWidgetsWithOperation(widgetIds, cancellationToken);
 
         var returnWidgets = new List<IWidget>();
 

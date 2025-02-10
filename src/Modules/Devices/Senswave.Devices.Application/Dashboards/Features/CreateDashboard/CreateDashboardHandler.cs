@@ -5,7 +5,7 @@ using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Dashboards.Services;
 using Senswave.Devices.Domain.Devices.Options;
 
-namespace Senswave.Devices.Application.Dashboards.Features.CreatedDashboard;
+namespace Senswave.Devices.Application.Dashboards.Features.CreateDashboard;
 
 public class CreateDashboardHandler(
     DashboardFactory factory,

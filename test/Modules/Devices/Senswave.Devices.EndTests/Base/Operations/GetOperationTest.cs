@@ -56,7 +56,7 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     }
 
     [Theory]
-    [MemberData(nameof(GetDevicePrivileges))]
+    [MemberData(nameof(DisplayDevicePrivileges))]
     public async Task FriendCanOperate(string privilege)
     {
         // Arrange

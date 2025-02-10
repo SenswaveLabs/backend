@@ -32,4 +32,26 @@ internal class DashboardsQueryRepository(DevicesContext context) : IDashboardsQu
     public Task<int> CountDashboardsByDevice(Guid deviceId, CancellationToken cancellationToken) => context.Dashboards
         .Where(x => x.DeviceId == deviceId)
         .CountAsync(cancellationToken);
+
+    public Task<bool> WidgetExists(Guid widgetId, CancellationToken cancellationToken) => context.Widgets
+        .AsNoTracking()
+        .Where(x => x.Id == widgetId)
+        .AnyAsync(cancellationToken);
+
+    public async Task<bool> ValidateDeviceMembership(Guid widgetId, Guid dashboardId, CancellationToken cancellationToken)
+    {
+        var dashboard = await context.Dashboards
+            .Where(x => x.Id == dashboardId)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (dashboard is null)
+            return false;
+
+        return await context.Widgets
+            .Where(x => x.Operation.DeviceId == dashboard.DeviceId)
+            .Where(x => x.Id == widgetId)
+            .AsNoTracking()
+            .AnyAsync(cancellationToken);
+    }
 }

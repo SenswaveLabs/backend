@@ -2,7 +2,7 @@
 using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Dashboards.Services;
 
-namespace Senswave.Devices.Application.Dashboards.Features.DisplayDashboard;
+namespace Senswave.Devices.Application.Dashboards.Features.GetDashboard;
 
 internal class GetDashboardHandler(
     IDashboardAccessService accessService,
