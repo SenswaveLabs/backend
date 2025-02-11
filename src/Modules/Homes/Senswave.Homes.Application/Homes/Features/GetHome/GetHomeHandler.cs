@@ -4,7 +4,7 @@ using Senswave.Homes.Domain.Homes.Services;
 
 namespace Senswave.Homes.Application.Homes.Features.GetHome;
 
-public class GetHomeQueryHandler(
+public class GetHomeHandler(
     IHomeAccessService accessService,
     IHomeQueryRepository repository) : IQueryHandler<GetHomeQuery, Home>
 {

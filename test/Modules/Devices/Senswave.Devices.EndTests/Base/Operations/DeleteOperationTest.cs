@@ -1,3 +1,6 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 
 namespace Senswave.Devices.EndTests.Base.Operations;
@@ -35,6 +38,27 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, checkExistenceResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task DataReferenceIsRemoved()
+    {
+        // Arrange
+        var client = CreateClient();
+        var (_, _, operation) = await TestInitialize();
+        using var scope = Factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.DeleteAsync($"{Paths.OperationsPath}/{operation}");
+        var checkExistenceResponse = await client.GetAsync($"{Paths.OperationsPath}/{operation}");
+        var dataReferenceExists = await context.DataReferences.AnyAsync(x => x.Operations.Any(x => x.Id == operation), default);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, checkExistenceResponse.StatusCode);
+        Assert.False(dataReferenceExists);
     }
 
     [Fact]

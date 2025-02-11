@@ -24,7 +24,7 @@ internal sealed class HomeDataSourceConsumer(IHomeQueryRepository repository) : 
             return;
         }
 
-        if (!home.DataSourceId.HasValue || home.DataSourceId == default)
+        if (home.DataSourceReference is null)
         {
             var response = new HomeDataSourceResponse
             {
@@ -38,7 +38,7 @@ internal sealed class HomeDataSourceConsumer(IHomeQueryRepository repository) : 
 
         var successResponse = new HomeDataSourceResponse
         {
-            DataSourceId = home.DataSourceId.Value,
+            DataSourceId = home.DataSourceReference.DataSourceId,
             StatusCode = InternalRequestStatus.Success
         };
 

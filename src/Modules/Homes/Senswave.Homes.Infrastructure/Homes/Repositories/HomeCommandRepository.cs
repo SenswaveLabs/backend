@@ -74,24 +74,68 @@ internal class HomeCommandRepository(
         }
     }
 
-    public Task<Home?> GetHome(Guid homeId, CancellationToken cancellationToken) => context.Homes
-         .Where(h => h.Id == homeId)
-         .FirstOrDefaultAsync(cancellationToken);
+    public async Task<Result> AssignDataSourceToHome(Home home, Guid dataSourceId, CancellationToken cancellationToken)
+    {
+        var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
 
-    public Task<List<Home>> GetHomes(Guid userId, int skip, int size, CancellationToken cancellationToken) => context.Homes
-        .Where(home => home.OwnerId == userId)
-        .OrderBy(home => home.Name)
-        .Skip(skip)
-        .Take(size)
-        .Include(home => home.Location)
-        .AsNoTracking()
-        .ToListAsync(cancellationToken);
+        try
+        {
+            var reference = new DataSourceReference()
+            {
+                HomeId = home.Id,
+                Home = home,
+                DataSourceId = dataSourceId,
+            };
+
+            context.Homes.Attach(home);
+            home.DataSourceReference = reference;
+
+            await context.DataSourceReferences.AddAsync(reference, cancellationToken);
+            context.Update(home);
+            await context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+
+            return Result.Success();
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "[Home: {homeId}] Error while assigning data source to home.", home.Id);
+            await transaction.RollbackAsync(cancellationToken);
+            return Result.Failure(Error.ServerError("TransactionFailed"));
+        }
+    }
+
+    public async Task<Result> DeleteDataSourceFromHome(Home home, CancellationToken cancellationToken)
+    {
+        var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+
+        try
+        {
+            context.Remove(home.DataSourceReference!);
+            await context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+
+            return Result.Success();
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "[Home: {homeId}] Error while assigning data source to home.", home.Id);
+            await transaction.RollbackAsync(cancellationToken);
+            return Result.Failure(Error.ServerError("TransactionFailed"));
+        }
+    }
+
+    public Task<Home?> GetHome(Guid homeId, CancellationToken cancellationToken) => context.Homes
+        .Where(h => h.Id == homeId)
+        .Include(x => x.DataSourceReference)
+        .FirstOrDefaultAsync(cancellationToken);
 
     public Task<bool> HomeExists(Guid userId, string name, CancellationToken cancellationToken) => context.Homes
         .Where(home => home.OwnerId == userId)
         .AnyAsync(home => home.Name == name, cancellationToken);
 
     public Task<int> CountHomeByDataSourceId(Guid dataSourceId, CancellationToken cancellationToken) => context.Homes
-        .Where(home => home.DataSourceId == dataSourceId)
+        .Where(home => home.DataSourceReference != null)
+        .Where(home => home.DataSourceReference!.DataSourceId == dataSourceId)
         .CountAsync(cancellationToken);
 }

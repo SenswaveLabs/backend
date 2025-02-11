@@ -20,7 +20,7 @@ internal sealed class HomeConsumer(IHomeQueryRepository repository) : IConsumer<
         var response = new HomeResponse
         {
             StatusCode = InternalRequestStatus.Success,
-            DataSourceId = home.DataSourceId,
+            DataSourceId = home.DataSourceReference?.DataSourceId,
             OwnerId = home.OwnerId,
             AllowedUsers = home.HomeSharing.Select(x => x.UserId).ToList()
         };

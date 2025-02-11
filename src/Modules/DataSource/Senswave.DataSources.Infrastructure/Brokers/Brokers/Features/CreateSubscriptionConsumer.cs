@@ -47,6 +47,8 @@ public class CreateSubscriptionConsumer(
             return;
         }
 
+        var subscribtionsCount = await queryRepository.CountSubscribtions(context.Message.BrokerId, context.CancellationToken);
+
         var existingSubscribtion = await queryRepository.GetSubscribtion(context.Message.BrokerId, context.Message.Topic, context.CancellationToken);
 
         if (existingSubscribtion is not null)

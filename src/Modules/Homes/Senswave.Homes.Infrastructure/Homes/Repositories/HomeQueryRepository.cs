@@ -27,18 +27,21 @@ internal sealed class HomeQueryRepository(HomesContext context) : IHomeQueryRepo
 
     public Task<Home?> GetHome(Guid homeId, CancellationToken cancellationToken) => context.Homes
         .Where(x => x.Id == homeId)
+        .Include(x => x.DataSourceReference)
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 
     public Task<Home?> GetHomeWithSharedUsers(Guid homeId, CancellationToken cancellationToken) => context.Homes
         .Where(x => x.Id == homeId)
         .Include(x => x.HomeSharing)
+        .Include(x => x.DataSourceReference)
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 
     public Task<Home?> GetHomeWithRooms(Guid homeId, CancellationToken cancellationToken) => context.Homes
         .Where(x => x.Id == homeId)
         .Include(x => x.Rooms)
+        .Include(x => x.DataSourceReference)
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 
@@ -64,4 +67,14 @@ internal sealed class HomeQueryRepository(HomesContext context) : IHomeQueryRepo
         .Where(x => x.OwnerId == userId)
         .AsNoTracking()
         .CountAsync(cancellationToken);
+
+    public Task<List<Home>> GetHomes(Guid userId, int skip, int size, CancellationToken cancellationToken) => context.Homes
+        .Where(home => home.OwnerId == userId)
+        .OrderBy(home => home.Name)
+        .Skip(skip)
+        .Take(size)
+        .Include(home => home.Location)
+        .Include(x => x.DataSourceReference)
+        .AsNoTracking()
+        .ToListAsync(cancellationToken);
 }

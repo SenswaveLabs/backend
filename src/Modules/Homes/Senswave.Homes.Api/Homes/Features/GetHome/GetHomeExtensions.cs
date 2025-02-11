@@ -13,7 +13,7 @@ public static class GetHomeExtensionsHomeExtensions
         {
             Id = result.Data.Id,
             Name = result.Data.Name,
-            DataSourceId = result.Data.DataSourceId,
+            DataSourceId = result.Data.DataSourceReference?.DataSourceId,
             Icon = result.Data.Icon
         };
 

@@ -7,7 +7,7 @@ public static class GetCurrentHomeExtensions
     public static CurrentHomeResponse ToResponse(this Home home) => new()
     {
         Id = home.Id,
-        DataSourceId = home.DataSourceId,
+        DataSourceId = home.DataSourceReference?.DataSourceId,
         Icon = home.Icon,
         Name = home.Name
     };

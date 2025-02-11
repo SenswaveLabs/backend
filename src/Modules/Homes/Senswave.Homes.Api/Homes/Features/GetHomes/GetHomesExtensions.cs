@@ -16,7 +16,7 @@ internal static class GetHomesExtensions
         var homeDto = new HomeDto
         {
             Id = home.Id,
-            DataSourceId = home.DataSourceId,
+            DataSourceId = home.DataSourceReference?.DataSourceId,
             Name = home.Name,
             Icon = home.Icon,
             IsOwner = home.OwnerId == userId

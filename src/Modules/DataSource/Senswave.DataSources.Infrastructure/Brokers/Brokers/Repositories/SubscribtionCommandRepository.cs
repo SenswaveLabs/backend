@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using MassTransit.SqlTransport.Topology;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
@@ -45,4 +46,25 @@ internal class SubscribtionCommandRepository(
         .Where(s => s.Broker.Id == brokerId)
         .Where(s => s.Topic == topic)
         .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<Result> DeleteAllSubscribtions(Guid dataSourceId, CancellationToken cancellationToken)
+    {
+        var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+
+        try
+        {
+            var subscribtions = await context.Subscribtions.Where(x => x.BrokerId == dataSourceId).ToListAsync(cancellationToken);
+            context.Subscribtions.RemoveRange(subscribtions);
+            await context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+
+            return Result.Success();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "[Data Source: {brokerId}] Failed to remove all subscribtion for data source.", dataSourceId);
+            await transaction.RollbackAsync(cancellationToken);
+            return Result.Failure(Error.ServerError("TransactionFailed"));
+        }
+    }
 }

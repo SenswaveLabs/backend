@@ -13,10 +13,12 @@ public class HomesContext(IOptions<PostgreSqlOptions> options) : DbContext(optio
     public DbSet<Home> Homes { get; set; }
 
     public DbSet<Room> Rooms { get; set; }
-    
+
     public DbSet<HomeSharing> HomeSharings { get; set; }
-    
+
     public DbSet<HomeSharingInvitation> HomeInvitations { get; set; }
+
+    public DbSet<DataSourceReference> DataSourceReferences { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -27,20 +29,20 @@ public class HomesContext(IOptions<PostgreSqlOptions> options) : DbContext(optio
             entity.ToTable("Homes");
 
             entity.HasIndex(x => new { x.OwnerId, x.Name })
-                  .IsUnique()
-                  .HasDatabaseName("Home_OwnerId_Name");
-
-            entity.HasIndex(x => x.DataSourceId) 
-                  .IsUnique()
-                  .HasDatabaseName("Home_DataSourceId_Unique");
+                .IsUnique()
+                .HasDatabaseName("Home_OwnerId_Name");
 
             entity.OwnsOne(x => x.Location)
-                  .ToTable("Location");
+                 .ToTable("Location");
 
-            entity.HasMany(h => h.Rooms) 
-                  .WithOne(r => r.Home)
-                  .HasForeignKey(r => r.HomeId)
-                  .OnDelete(DeleteBehavior.Cascade);
+            entity.HasMany(h => h.Rooms)
+                .WithOne(r => r.Home)
+                .HasForeignKey(r => r.HomeId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(x => x.DataSourceReference)
+                .WithOne(x => x.Home)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<Room>(entity =>
@@ -68,6 +70,18 @@ public class HomesContext(IOptions<PostgreSqlOptions> options) : DbContext(optio
             entity.HasIndex(x => new { x.HomeId, x.FriendId })
                   .IsUnique()
                   .HasDatabaseName("HomeSharingInvitation_HomeId_FriendId");
+        });
+
+        modelBuilder.Entity<DataSourceReference>(entity =>
+        {
+            entity.ToTable("DataSourceReference");
+
+            entity.HasIndex(x => x.DataSourceId)
+                .IsUnique();
+
+            entity.HasOne(x => x.Home)
+                .WithOne(x => x.DataSourceReference)
+                .OnDelete(DeleteBehavior.NoAction);
         });
 
         base.OnModelCreating(modelBuilder);

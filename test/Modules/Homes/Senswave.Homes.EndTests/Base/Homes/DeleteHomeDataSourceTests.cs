@@ -3,12 +3,14 @@ using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Homes.Infrastructure;
 using Microsoft.EntityFrameworkCore;
+using Senswave.Homes.Domain.Homes.Entities;
+using Senswave.DataSources.Infrastructure;
 
 namespace Senswave.Homes.EndTests.Base.Homes;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
-public class DeleteHomeBrokerTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+public class DeleteHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
@@ -25,7 +27,7 @@ public class DeleteHomeBrokerTests(BaseTestEnvironment factory) : BaseFeatureTes
     }
 
     [Fact]
-    public async Task UserCanDeleteBrokerFromHome()
+    public async Task UserCanDeleteDataSourceFromHome()
     {
         // Arrange
         var client = CreateClient();
@@ -35,14 +37,48 @@ public class DeleteHomeBrokerTests(BaseTestEnvironment factory) : BaseFeatureTes
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.DeleteAsync($"{ Paths.HomesPath}/{homeId}/datasource");
+        var response = await client.DeleteAsync($"{Paths.HomesPath}/{homeId}/datasource");
+        var queryResponse = await client.GetAsync($"{Paths.HomesPath}/{homeId}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, queryResponse.StatusCode);
     }
 
     [Fact]
-    public async Task BrokerDeleteUpdatesHome()
+    public async Task SubscribtionsAreCleared()
+    {
+        // Arrange
+        var client = CreateClient();
+        var broker = await PostBroker();
+        var home = await PostHome();
+        await PutBrokerForHome(broker, home);
+        var device = await PostDevice(home);
+        var operation = await PostBooleanOperation(device);
+        var scope = Factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DataSourcesContext>();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var removeOperation = await client.DeleteAsync($"{Paths.OperationsPath}/{operation}");
+        var removeDevice = await client.DeleteAsync($"{Paths.DevicesPath}/{device}");
+        var removeDataSource = await client.DeleteAsync($"{Paths.HomesPath}/{home}/datasource");
+        var queryResponse = await client.GetAsync($"{Paths.HomesPath}/{home}");
+
+        var subscribtionsCount = await context.Subscribtions
+            .Where(x => x.BrokerId == broker)
+            .CountAsync(default);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, removeOperation.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, removeDevice.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, removeDataSource.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, queryResponse.StatusCode);
+        Assert.Equal(0, subscribtionsCount);
+    }
+
+    [Fact]
+    public async Task DataSourceReferenceIsRemoved()
     {
         // Arrange
         var client = CreateClient();
@@ -63,7 +99,7 @@ public class DeleteHomeBrokerTests(BaseTestEnvironment factory) : BaseFeatureTes
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Null(home.DataSourceId);
+        Assert.Null(home.DataSourceReference);
     }
 
     [Fact]

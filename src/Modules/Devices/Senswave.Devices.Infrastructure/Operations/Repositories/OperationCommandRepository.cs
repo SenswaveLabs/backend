@@ -106,12 +106,27 @@ internal class OperationCommandRepository(
         try
         {
             var operation = await context.Operations
+                .Include(x => x.DataReference)
                 .FirstOrDefaultAsync(x => x.Id == operationId, cancellationToken);
 
             if (operation is null)
                 return Result.Success();
 
-            context.Operations.Remove(operation);
+            var isUsed = await context.Operations
+                .Where(x => x.DataReferenceId == operation.DataReferenceId)
+                .CountAsync(cancellationToken);
+
+            if (isUsed > 1)
+            {
+
+                context.Operations.Remove(operation);
+            }
+            else
+            {
+                context.Operations.Remove(operation);
+                context.DataReferences.Remove(operation.DataReference);
+            }
+
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             return Result.Success();

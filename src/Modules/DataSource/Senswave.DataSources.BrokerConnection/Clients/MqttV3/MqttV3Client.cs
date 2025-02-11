@@ -61,8 +61,6 @@ public class MqttV3Client(
 
             await _client.PublishAsync(BuildMessage(topic, payload), cancellation);
 
-            _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Message published.", BrokerId, SessionId, topic);
-
             if (!_publishedMessages.TryGetValue(topic, out var value))
             {
                 var dict = new ConcurrentDictionary<DateTime, string>();
@@ -71,6 +69,8 @@ public class MqttV3Client(
             }
             else
                 value[DateTime.UtcNow] = payload;
+
+            _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Message published.", BrokerId, SessionId, topic);
 
             return Result.Success();
         }

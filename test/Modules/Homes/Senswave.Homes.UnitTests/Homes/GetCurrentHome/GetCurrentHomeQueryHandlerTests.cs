@@ -11,13 +11,13 @@ namespace Senswave.Homes.UnitTests.Homes.GetCurrentHome;
 public class GetCurrentHomeQueryHandlerTests
 {
     private readonly Mock<IGetCurrentHomeRepository> _homeRepositoryMock = new();
-    private readonly Mock<ILogger<GetCurrentHomeQueryHandler>> _loggerMock = new();
+    private readonly Mock<ILogger<GetCurrentHomeHandler>> _loggerMock = new();
 
-    private readonly GetCurrentHomeQueryHandler _handler;
+    private readonly GetCurrentHomeHandler _handler;
 
     public GetCurrentHomeQueryHandlerTests()
     {
-        _handler = new GetCurrentHomeQueryHandler(
+        _handler = new GetCurrentHomeHandler(
             _homeRepositoryMock.Object,
             _loggerMock.Object);
     }

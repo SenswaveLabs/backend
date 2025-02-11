@@ -30,14 +30,14 @@ public sealed class DisplayHomeHandler(
             return Result<DisplayHomeModel>.Failure(DisplayHomeErrors.HomeNotFound);
         }
 
-        if (!home.DataSourceId.HasValue)
+        if (home.DataSourceReference is null)
         {
             return Result<DisplayHomeModel>.Success(new DisplayHomeModel());
         }
 
         var internalRequest = new DataSourceStateRequest
         {
-            DataSourceReferenceId = home.DataSourceId.Value
+            DataSourceReferenceId = home.DataSourceReference!.DataSourceId
         };
 
         var homeStateResult = await client.GetResponse<DataSourceStateResponse>(internalRequest);
@@ -46,14 +46,13 @@ public sealed class DisplayHomeHandler(
         {
             logger.LogError("[UserId: {userId}][HomeId: {homeId}] Failed to get home state.", request.UserId, request.HomeId);
             return Result<DisplayHomeModel>.Failure(DisplayHomeErrors.FailedToGetHomeState);
-
         }
 
         var homeState = new DisplayHomeModel
         {
             DataSource = new DataSourceStateModel()
             {
-                Id = home.DataSourceId.Value,
+                Id = home.DataSourceReference!.DataSourceId,
                 Name = homeStateResult.Message.Name,
                 State = homeStateResult.Message.State
             }

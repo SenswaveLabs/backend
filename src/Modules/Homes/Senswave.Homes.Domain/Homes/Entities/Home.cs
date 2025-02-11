@@ -11,7 +11,7 @@ public class Home : AuditableEntity
 {
     public Guid OwnerId { get; set; }
     
-    public Guid? DataSourceId { get; set; }
+    public DataSourceReference? DataSourceReference { get; set; }
 
     [Required]
     [MinLength(EntitiesConst.Names.MinLength)]

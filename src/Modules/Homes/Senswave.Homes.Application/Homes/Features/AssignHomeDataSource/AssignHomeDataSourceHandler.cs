@@ -24,6 +24,9 @@ internal class AssignHomeDataSourceHandler(
         if (home is null)
             return Result.Failure(AssignHomeDataSourceErrors.HomeNotFound);
 
+        if (home.DataSourceReference is not null)
+            return Result.Failure(AssignHomeDataSourceErrors.DataSourceAlreadyAssigned);
+
         var request = new BrokerAccessRequest
         {
             BrokerId = command.DataSourceId,
@@ -48,9 +51,7 @@ internal class AssignHomeDataSourceHandler(
         if (responseDevices.Message.DevicesCount > 0)
             return Result.Failure(AssignHomeDataSourceErrors.DevicesExist);
 
-        home.DataSourceId = command.DataSourceId;
-
-        var result = await repository.UpdateHome(home, cancellationToken);
+        var result = await repository.AssignDataSourceToHome(home, command.DataSourceId, cancellationToken);
 
         if (result.IsFailure)
             return Result.Failure(result.Errors);

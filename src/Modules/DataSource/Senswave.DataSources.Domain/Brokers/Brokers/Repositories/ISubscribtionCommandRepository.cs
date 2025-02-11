@@ -7,7 +7,8 @@ public interface ISubscribtionCommandRepository
 {
     Task<Subscribtion?> GetSubscriptionWithBroker(Guid subscriptionId, CancellationToken cancellationToken);
 
-    Task<Subscribtion?> GetSubscriptionByTopic(Guid brokerId, string topic, CancellationToken cancellationToken);
+    Task<Subscribtion?> GetSubscriptionByTopic(Guid dataSourceId, string topic, CancellationToken cancellationToken);
 
-    Task<Result> CreateSubscribtion(Guid brokerId, string topic, CancellationToken cancellationToken);
+    Task<Result> CreateSubscribtion(Guid dataSourceId, string topic, CancellationToken cancellationToken);
+    Task<Result> DeleteAllSubscribtions(Guid dataSourceId, CancellationToken cancellationToken);
 }

@@ -31,8 +31,9 @@ public static class DataSourcesExtensions
 
         services.RegisterConsumer<PublishMessageToDeviceConsumer>();
         services.RegisterConsumer<CreateSubscriptionConsumer>();
+        services.RegisterConsumer<DeleteAllSubscribtionsConsumer>();
         services.RegisterConsumer<BrokerAccessConsumer>();
-        services.RegisterConsumer<TopicConsumer>();
+        services.RegisterConsumer<GetSubscribtionTopicConsumer>();
         services.RegisterConsumer<MessageReceivedConsumer>();
 
         services.RegisterConsumer<ClientConnectedLogHandler>();

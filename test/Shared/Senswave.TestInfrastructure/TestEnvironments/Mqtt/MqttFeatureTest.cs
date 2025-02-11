@@ -173,12 +173,14 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
     #region Homes
 
-    protected async Task<Guid> PostAndPutBrokerForHome(Guid brokerId)
+    protected async Task<Guid> PostAndPutBrokerForHome(Guid dataSourceId)
     {
         using var scope = Factory.Services.CreateScope();
         var homeContext = scope.ServiceProvider.GetRequiredService<HomesContext>();
 
-        var home = await homeContext.Homes.FirstOrDefaultAsync(x => x.DataSourceId == brokerId);
+        var home = await homeContext.Homes
+            .Where(x => x.DataSourceReference != null)
+            .FirstOrDefaultAsync(x => x.DataSourceReference!.DataSourceId == dataSourceId);
 
         if (home != null)
         {
@@ -187,7 +189,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         }
 
         var homeId = await Tests.PostHome(Factory.CreateClient(), 75, 32);
-        await Tests.PutBrokerForHome(Factory.CreateClient(), brokerId, homeId);
+        await Tests.PutBrokerForHome(Factory.CreateClient(), dataSourceId, homeId);
         return homeId;
     }
 

@@ -5,8 +5,8 @@ using Senswave.Homes.Domain.Sharings.Repositories;
 
 namespace Senswave.Homes.Application.Homes.Features.GetHomes;
 
-public class GetHomesQueryHandler(
-    IHomeCommandRepository repository,
+public class GetHomesHandler(
+    IHomeQueryRepository repository,
     IHomeSharingQueryRepository sharingRepository)
     : IQueryHandler<GetHomesQuery, IEnumerable<Home>>
 {

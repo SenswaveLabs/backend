@@ -29,7 +29,7 @@ internal class HomeSharingQueryRepository(HomesContext context) : IHomeSharingQu
 
     public Task<bool> HomeHasDataSource(Guid homeId, CancellationToken cancellationToken) => context.Homes
         .Where(x => x.Id == homeId)
-        .Where(x => x.DataSourceId != Guid.Empty)
+        .Where(x => x.DataSourceReference != null)
         .AsNoTracking()
         .AnyAsync(cancellationToken);
 

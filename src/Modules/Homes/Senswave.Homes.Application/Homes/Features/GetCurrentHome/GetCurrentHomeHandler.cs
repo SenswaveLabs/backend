@@ -4,9 +4,9 @@ using Senswave.Homes.Domain.Homes.Features.GetCurrentHome;
 
 namespace Senswave.Homes.Application.Homes.Features.GetCurrentHome;
 
-public class GetCurrentHomeQueryHandler(
+public class GetCurrentHomeHandler(
     IGetCurrentHomeRepository repository,
-    ILogger<GetCurrentHomeQueryHandler> logger) : IQueryHandler<GetCurrentHomeQuery, Home>
+    ILogger<GetCurrentHomeHandler> logger) : IQueryHandler<GetCurrentHomeQuery, Home>
 {
     public async Task<Result<Home>> Handle(GetCurrentHomeQuery request, CancellationToken cancellationToken)
     {

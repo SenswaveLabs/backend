@@ -15,7 +15,6 @@ using MQTTnet.Formatter;
 using Senswave.Integration.DataSource.BrokerConnection.Events;
 using Senswave.Abstractions.Messaging.Interfaces;
 using System.Text;
-using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 using Senswave.DataSources.BrokerConnection.Factories;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 
@@ -693,7 +692,6 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
     public async Task ClientDoesNotReceivesDuplicates(BrokerProtocolVersion brokerProtocolVersion)
     {
         // Arrange
-        await Task.Delay(1000);
         _messages = [];
         var model = BaseClientModel(brokerProtocolVersion);
         var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
@@ -722,7 +720,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.True(startResult.IsSuccess);
         Assert.True(client.IsConnected);
         Assert.True(publishResult.IsSuccess);
-        Assert.False(_messages.ContainsKey(nameof(MessageReceivedEvent)), $"Messages count: {_messages.Count}, {_messages.First().Key} {_messages.First().Value}");
+        Assert.False(_messages.ContainsKey(nameof(MessageReceivedEvent)), $"Message types count: {_messages.Count}");
         Assert.Single(receivedByObserver);
         Assert.True(receivedByObserver[0].Item2 == payload);
 

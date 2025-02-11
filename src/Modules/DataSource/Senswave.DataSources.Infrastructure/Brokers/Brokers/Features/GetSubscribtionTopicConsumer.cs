@@ -5,7 +5,7 @@ using Senswave.Integration.Shared;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Brokers.Features;
 
-public class TopicConsumer(ISubscribtionQueryRepository repository) : IConsumer<SubscribtionTopicRequest>
+public class GetSubscribtionTopicConsumer(ISubscribtionQueryRepository repository) : IConsumer<SubscribtionTopicRequest>
 {
     public async Task Consume(ConsumeContext<SubscribtionTopicRequest> context)
     {

@@ -23,6 +23,29 @@ namespace Senswave.Homes.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.DataSourceReference", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("DataSourceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("HomeId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DataSourceId")
+                        .IsUnique();
+
+                    b.HasIndex("HomeId")
+                        .IsUnique();
+
+                    b.ToTable("DataSourceReference", "Homes");
+                });
+
             modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.Home", b =>
                 {
                     b.Property<Guid>("Id")
@@ -31,9 +54,6 @@ namespace Senswave.Homes.Infrastructure.Migrations
 
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("DataSourceId")
-                        .HasColumnType("uuid");
 
                     b.Property<string>("Icon")
                         .IsRequired()
@@ -52,10 +72,6 @@ namespace Senswave.Homes.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("DataSourceId")
-                        .IsUnique()
-                        .HasDatabaseName("Home_DataSourceId_Unique");
 
                     b.HasIndex("OwnerId", "Name")
                         .IsUnique()
@@ -153,6 +169,17 @@ namespace Senswave.Homes.Infrastructure.Migrations
                     b.ToTable("HomeSharingInvitation", "Homes");
                 });
 
+            modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.DataSourceReference", b =>
+                {
+                    b.HasOne("Senswave.Homes.Domain.Homes.Entities.Home", "Home")
+                        .WithOne("DataSourceReference")
+                        .HasForeignKey("Senswave.Homes.Domain.Homes.Entities.DataSourceReference", "HomeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Home");
+                });
+
             modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.Home", b =>
                 {
                     b.OwnsOne("Senswave.Homes.Domain.Homes.ValueObjects.Location", "Location", b1 =>
@@ -203,6 +230,8 @@ namespace Senswave.Homes.Infrastructure.Migrations
 
             modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.Home", b =>
                 {
+                    b.Navigation("DataSourceReference");
+
                     b.Navigation("HomeSharing");
 
                     b.Navigation("Rooms");
