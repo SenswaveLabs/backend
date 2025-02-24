@@ -1,6 +1,6 @@
 ﻿using Senswave.DataSources.Domain.Brokers.Clients.Enums;
-using Senswave.DataSources.EndTests.Models;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestSetup.Models.DataSources;
 
 namespace Senswave.DataSources.EndTests.Base.Clients;
 

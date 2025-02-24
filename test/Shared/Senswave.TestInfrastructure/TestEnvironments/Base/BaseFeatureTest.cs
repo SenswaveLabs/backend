@@ -8,6 +8,8 @@ using Senswave.DataSources.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Common;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Text.Json.Nodes;
+using Senswave.TestInfrastructure.TestSetup.Models.Automations;
+using Senswave.TestInfrastructure.TestSetup.Models.Homes;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
@@ -274,12 +276,11 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     #region Sharing
 
-    protected async Task<InviteFriendResponse> InviteFriend(Guid homeId, string friendEmail = "admin@gmail.com", string sharingType = "Manage") => await Tests.InviteFriends(Factory.CreateClient(), new InviteFriendRequest
-    {
-        FriendEmail = friendEmail,
-        SharingType = sharingType,
-        HomeId = homeId
-    });
+    protected async Task<InviteFriendResponse> InviteFriend(Guid homeId, string friendEmail = "admin@gmail.com",
+        string sharingType = "Manage")
+        => await Tests.InviteFriends(
+            Factory.CreateClient(),
+            RequestFactory.CreateFriendInvitation(homeId, friendEmail, sharingType));
 
     protected static async Task AcceptInvitation(HttpClient acceptor, string password)
         => await Tests.AcceptInvitation(acceptor, password);

@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
@@ -12,7 +13,7 @@ public class CreateWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     {
         // Arrange
         var client = CreateClient();
-        var request = new PostWidgetRequest();
+        var request = RequestFactory.CreatePostWidget().Serialize();
 
         // Act
         var response = await client.PostAsync(Paths.WidgetsPath, request.Serialize());
@@ -87,9 +88,9 @@ public class CreateWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var operation = await PostBooleanOperation(device);
 
         var badRequest = CreateRequest(operation);
-        badRequest.Type = "WRONG";
-        badRequest.Configuration = [];
-        badRequest.Name = $"{Guid.NewGuid()}{Guid.NewGuid()}{Guid.NewGuid()}{Guid.NewGuid()}";
+        badRequest["type"]= "WRONG";
+        badRequest["configuration"] = null;
+        badRequest["name"] = $"{Guid.NewGuid()}{Guid.NewGuid()}{Guid.NewGuid()}{Guid.NewGuid()}";
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -146,15 +147,13 @@ public class CreateWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     }
 
 
-    private static PostWidgetRequest CreateRequest(Guid operationId) => new()
-    {
-        OperationId = operationId,
-
-        Name = "Widget" + Guid.NewGuid(),
-        Type = "Button",
-        Configuration = new() 
-        {
-            ["value"] = true
-        },
-    };
+    private static JsonObject CreateRequest(Guid operationId)
+        => RequestFactory.CreatePostWidget(
+            operationId: operationId,
+            type: "Button",
+            name: "Widget" + Guid.NewGuid(),
+            config: new()
+            {
+                ["value"] = true
+            });
 }

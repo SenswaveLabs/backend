@@ -5,6 +5,7 @@ using Senswave.Homes.Infrastructure;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
+using Senswave.TestInfrastructure.TestSetup.Models.Homes;
 
 namespace Senswave.Homes.EndTests.Base.Sharings;
 
@@ -38,12 +39,10 @@ public class PostInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
         context.RemoveRange(context.HomeSharings.ToList());
 
-        var invitation = new InviteFriendRequest
-        {
-            FriendEmail = "admin@gmail.com",
-            SharingType = "Display",
-            HomeId = home
-        }.Serialize();
+        var invitation = RequestFactory.CreateFriendInvitation(
+            homeId: home,
+            friendEmail: "admin@gmail.com",
+            sharingType: "Display").Serialize();
 
         // Act
         var response = await user.PostAsync($"{Paths.HomesPath}/sharings", invitation);
@@ -69,20 +68,21 @@ public class PostInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
         context.RemoveRange(context.HomeSharings.ToList());
 
-        var invitation = new InviteFriendRequest
-        {
-            FriendEmail = "admin@gmail.com",
-            SharingType = _displayPrivilege,
-            HomeId = home
-        };
+        var displayInvitation = RequestFactory.CreateFriendInvitation(
+            homeId: home,
+            friendEmail: "admin@gmail.com",
+            sharingType: _displayPrivilege);
 
         // Act
-        var response = await user.PostAsync($"{Paths.HomesPath}/sharings", invitation.Serialize());
+        var response = await user.PostAsync($"{Paths.HomesPath}/sharings", displayInvitation.Serialize());
         var data = await response.Content.ReadAsStringAsync();
         var jsonResponse = JsonSerializer.Deserialize<InviteFriendResponse>(data);
 
-        invitation.SharingType = _managePrivilege;
-        var duplicateResponse = await user.PostAsync($"{Paths.HomesPath}/sharings", invitation.Serialize());
+        var manageInvitation = RequestFactory.CreateFriendInvitation(
+            homeId: home,
+            friendEmail: "admin@gmail.com",
+            sharingType: _managePrivilege);
+        var duplicateResponse = await user.PostAsync($"{Paths.HomesPath}/sharings", manageInvitation.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -105,12 +105,10 @@ public class PostInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
         context.RemoveRange(context.HomeSharings.ToList());
 
-        var invitation = new InviteFriendRequest
-        {
-            FriendEmail = "Admin@gmail.com",
-            SharingType = "Display",
-            HomeId = home
-        }.Serialize();
+        var invitation = RequestFactory.CreateFriendInvitation(
+            homeId: home,
+            friendEmail: "Admin@gmail.com",
+            sharingType: "Display").Serialize();
 
         // Act
         var response = await user.PostAsync($"{Paths.HomesPath}/sharings", invitation);
@@ -136,12 +134,10 @@ public class PostInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
         context.RemoveRange(context.HomeSharings.ToList());
 
-        var invitation = new InviteFriendRequest
-        {
-            FriendEmail = "admin@gmail.com",
-            SharingType = "",
-            HomeId = home
-        }.Serialize();
+        var invitation = RequestFactory.CreateFriendInvitation(
+            homeId: home,
+            friendEmail: "admin@gmail.com",
+            sharingType: "").Serialize();
 
         // Act
         var response = await user.PostAsync($"{Paths.HomesPath}/sharings", invitation);

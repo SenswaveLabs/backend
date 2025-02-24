@@ -25,11 +25,8 @@ public class AcceptInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest
 
         var passwordResponse = await InviteFriend(home, "admin@gmail.com", "Display");
 
-        var invitation = new AcceptInvitationRequest
-        {
-            Password = passwordResponse.Password,
-        };
-
+        var invitation = RequestFactory.CreateAcceptInvitation(passwordResponse.Password);
+        
         // Act
         var response = await user.PutAsync($"{Paths.HomesPath}/sharings", invitation.Serialize());
 
@@ -50,10 +47,7 @@ public class AcceptInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest
 
         var passwordResponse = await InviteFriend(home, "admin@gmail.com", "Display");
 
-        var invitation = new AcceptInvitationRequest
-        {
-            Password = passwordResponse.Password,
-        };
+        var invitation = RequestFactory.CreateAcceptInvitation(passwordResponse.Password);
 
         // Act
         await AuthorizeClientAsAdmin(user);
@@ -76,10 +70,7 @@ public class AcceptInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest
 
         await InviteFriend(home, "admin@gmail.com", "Display");
 
-        var invitation = new AcceptInvitationRequest
-        {
-            Password = null,
-        };
+        var invitation = RequestFactory.CreateAcceptInvitation(null);
 
         // Act
         await AuthorizeClientAsAdmin(user);

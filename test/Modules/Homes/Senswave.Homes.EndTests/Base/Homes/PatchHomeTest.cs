@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.Homes.EndTests.Models;
 using Senswave.Homes.Infrastructure;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Net;
+using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Homes.EndTests.Base.Homes;
 
@@ -17,8 +17,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     {
         // Arrange
         var client = CreateClient();
-        var request = new PatchHomeRequest()
-            .Serialize();
+        var request = RequestFactory.CreatePatchHome().Serialize();
 
         // Act
         var id = await PostHome();
@@ -34,10 +33,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     {
         // Arrange
         var client = CreateClient();
-        var request = new PatchHomeRequest()
-        {
-            Name = Guid.NewGuid().ToString()
-        }.Serialize();
+        var request = RequestFactory.CreatePatchHome(name: Guid.NewGuid().ToString()).Serialize();
 
         // Act
         var id = await PostHome();
@@ -53,21 +49,20 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     {
         // Arrange
         var client = CreateClient();
-        var request = new PatchHomeRequest()
-        {
-            Name = Guid.NewGuid().ToString(),
-            Longitude = 1,
-            Latitude = 1
-        };
-        var serializedRequest = request.Serialize();
-
+        double longitude = 1;
+        double latitude = 1;
+        var request = RequestFactory.CreatePatchHome(
+            name: Guid.NewGuid().ToString(),
+            longitude: longitude,
+            latitude: latitude).Serialize();
+        
         var serviceProvider = Factory.Server.Services.GetRequiredService<IServiceProvider>();
         using var scope = serviceProvider.CreateScope();
 
         // Act
         var id = await PostHome();
         await AuthorizeClientAsUser(client);
-        var response = await client.PatchAsync($"{ Paths.HomesPath}/{id}", serializedRequest);
+        var response = await client.PatchAsync($"{ Paths.HomesPath}/{id}", request);
 
         var homeWithLocation = await scope.ServiceProvider
             .GetRequiredService<HomesContext>()
@@ -77,8 +72,8 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Equal(homeWithLocation!.Location!.Longitude, request.Longitude);
-        Assert.Equal(homeWithLocation.Location!.Latitude, request.Latitude);
+        Assert.Equal(longitude, homeWithLocation!.Location!.Longitude);
+        Assert.Equal(latitude, homeWithLocation.Location!.Latitude);
     }
 
     [Fact]
@@ -87,10 +82,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         // Arrange
         var client = CreateClient();
         var fraud = CreateClient();
-        var request = new PatchHomeRequest()
-        {
-            Name = Guid.NewGuid().ToString()
-        }.Serialize();
+        var request = RequestFactory.CreatePatchHome(name: Guid.NewGuid().ToString()).Serialize();
 
         // Act
         var id = await PostHome();
@@ -110,14 +102,8 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         // Arrange
         var client = CreateClient();
         var fraud = CreateClient();
-        var wrongNameRequest = new PatchHomeRequest()
-        {
-            Name = "Patch Home Patch Home Patch Home Patch Home Patch Home Patch Home Patch Home"
-        }.Serialize();
-        var wrongLongitudeRequest = new PatchHomeRequest()
-        {
-            Longitude = -181
-        }.Serialize();
+        var wrongNameRequest = RequestFactory.CreatePatchHome(name: new string('a', 120)).Serialize();
+        var wrongLongitudeRequest = RequestFactory.CreatePatchHome(longitude: -181).Serialize();
 
         // Act
         var id = await PostHome();
@@ -141,10 +127,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         await AuthorizeClientAsAdmin(friend);
         await PrepareHomeSharingForAdmin(home, _displayPrivilege);
 
-        var request = new PatchHomeRequest()
-        {
-            Name = Guid.NewGuid().ToString()
-        }.Serialize();
+        var request = RequestFactory.CreatePatchHome(name: Guid.NewGuid().ToString()).Serialize();
 
         // Act
         var response = await friend.PatchAsync($"{ Paths.HomesPath}/{home}", request);
@@ -168,10 +151,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         await AuthorizeClientAsAdmin(friend);
         await PrepareHomeSharingForAdmin(home, privilege);
 
-        var request = new PatchHomeRequest()
-        {
-            Name = Guid.NewGuid().ToString()
-        }.Serialize();
+        var request = RequestFactory.CreatePatchHome(name: Guid.NewGuid().ToString()).Serialize();
 
         // Act
         var response = await friend.PatchAsync($"{ Paths.HomesPath}/{home}", request);

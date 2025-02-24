@@ -12,7 +12,7 @@ public class StartClientTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
     {
         // Arrange
         var client = CreateClient();
-        var request = new StartClientRequest()
+        var request = RequestFactory.CreateStartClient()
             .Serialize();
 
         // Act
@@ -28,11 +28,9 @@ public class StartClientTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
     {
         // Arrange
         var client = CreateClient();
-        var request = new StartClientRequest()
-        {
-            Password = "TestTest123!",
-            Username = "TestTest123!"
-        }.Serialize();
+        var request = RequestFactory.CreateStartClient(
+            username: "TestTest123!",
+            password: "TestTest123!").Serialize();
 
         // Act
         var brokerId = await PostBroker();
@@ -48,8 +46,7 @@ public class StartClientTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
     {
         // Arrange
         var client = CreateClient();
-        var request = new StartClientRequest()
-            .Serialize();
+        var request = RequestFactory.CreateStartClient().Serialize();
 
         // Act
         var brokerId = await PostBroker();

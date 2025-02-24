@@ -1,9 +1,10 @@
+using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Domain.Devices.Enums;
-using Senswave.Devices.EndTests.Models;
 using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.Base.Devices;
 
@@ -22,7 +23,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var room = await PostRoom(home);
         var device = await PostDevice(home);
 
-        var request = ToRequest(home, room);
+        var request = ToRequest(room);
 
         // Act
         var response = await admin.PatchAsync($"{Paths.DevicesPath}/{device}", request.Serialize());
@@ -43,10 +44,11 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var room = await PostRoom(home);
         var device = await PostDevice(home);
 
-        var tooLongNameRequest = ToRequest(home, room);
-        tooLongNameRequest.Name = new string('a', 65);
-        tooLongNameRequest.Icon = new string('a', 129);
-
+        var tooLongNameRequest = ToRequest(
+            roomId: room, 
+            name:new string('a', 65), 
+            icon: new string('a', 65));
+        
         // Act
         var response = await user.PatchAsync($"{Paths.DevicesPath}/{device}", tooLongNameRequest.Serialize());
 
@@ -67,7 +69,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var userRoom = await PostRoom(userHome);
         var userDevice = await PostDevice(userHome);
 
-        var request = ToRequest(userHome, userRoom);
+        var request = ToRequest(userRoom);
 
         // Act
         var response = await admin.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request.Serialize());
@@ -88,7 +90,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var userRoom = await PostRoom(userHome);
         var userDevice = await PostDevice(userHome);
 
-        var request = ToRequest(userHome, userRoom);
+        var request = ToRequest(userRoom);
 
         // Act
         var response = await user.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request.Serialize());
@@ -111,7 +113,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var userRoom = await PostRoom(anotherUserHome);
         var userDevice = await PostDevice(userHome);
 
-        var request = ToRequest(userHome, userRoom);
+        var request = ToRequest(userRoom);
 
         // Act
         var response = await user.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request.Serialize());
@@ -132,11 +134,13 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var userRoom = await PostRoom(userHome);
         var deviceId = await PostDevice(userHome);
         var operation = await PostBooleanOperation(deviceId);
-
-        var request = ToRequest(userHome, userRoom);
-        request.Name = "TestName1234";
-        request.Type = "Switch";
-        request.OperationId = operation;
+        var name = "TestName1234";
+        
+        var request = ToRequest(
+            roomId:userRoom,
+            name: name,
+            type: "Switch",
+            operationId: operation);
 
         var scope = Factory.Server.Services.CreateScope();
         var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
@@ -150,7 +154,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 
-        Assert.Equal(request.Name, device.Name);
+        Assert.Equal(name, device.Name);
         Assert.Equal(DeviceTileType.Switch, device.Tile.Type);
         Assert.Equal(operation, device.Tile.OperationId);
     }
@@ -168,9 +172,10 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var deviceId = await PostDevice(userHome);
         var operation = await PostBooleanOperation(deviceId);
 
-        var request = ToRequest(userHome, userRoom);
-        request.Type = "Switches";
-        request.OperationId = operation;
+        var request = ToRequest(
+            roomId:userRoom,
+            type: "Switches",
+            operationId: operation);
 
         var scope = Factory.Server.Services.CreateScope();
         var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
@@ -199,9 +204,10 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var userDevice = await PostDevice(userHome);
         var operation = await PostBooleanOperation(userDevice);
 
-        var request = ToRequest(userHome, userRoom);
-        request.Type = "Switch";
-        request.OperationId = operation;
+        var request = ToRequest(
+            roomId:userRoom,
+            type: "Switch",
+            operationId: operation);
 
         var scope = Factory.Server.Services.CreateScope();
         var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
@@ -209,9 +215,11 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         // Act
         var response = await user.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request.Serialize());
 
-        request.Type = "Default";
-        request.OperationId = Guid.Empty;
-        var response2 = await user.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request.Serialize());
+        var request2 = ToRequest(
+            roomId:userRoom,
+            type: "Default");
+        
+        var response2 = await user.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request2.Serialize());
 
         var device = await devicesContext.Devices
             .Include(x => x.Tile)
@@ -238,7 +246,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var userRoom = await PostRoom(userHome);
         var userDevice = await PostDevice(userHome);
 
-        var request = ToRequest(userHome, userRoom);
+        var request = ToRequest(userRoom);
         await PrepareHomeSharingForAdmin(userHome);
         await PrepareDeviceSharing(privilege, userDevice);
 
@@ -263,7 +271,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var userRoom = await PostRoom(home);
         var userDevice = await PostDevice(home);
 
-        var request = ToRequest(home, userRoom);
+        var request = ToRequest(userRoom);
         await PrepareHomeSharingForAdmin(home);
         await PrepareDeviceSharing(privilege, userDevice);
 
@@ -286,7 +294,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var userRoom = await PostRoom(userHome);
         var userDevice = await PostDevice(userHome);
 
-        var request = ToRequest(userHome, userRoom);
+        var request = ToRequest(userRoom);
         await PrepareHomeSharingForAdmin(userHome);
 
         // Act
@@ -308,7 +316,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var userRoom = await PostRoom(home);
         var userDevice = await PostDevice(home);
 
-        var request = ToRequest(home, userRoom);
+        var request = ToRequest(userRoom);
         await PrepareHomeSharingForAdmin(home, _displayPrivilege);
 
         // Act
@@ -318,10 +326,11 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
-    private static PatchDeviceTestDto ToRequest(Guid homeId, Guid roomId) => new()
-    {
-        RoomId = roomId,
-        Name = string.Concat("Device", Guid.NewGuid().ToString().AsSpan(1, 20)),
-        Icon = string.Concat("Icon", Guid.NewGuid().ToString().AsSpan(1, 10))
-    };
+    private static JsonObject ToRequest(Guid roomId, string name="", string icon="",
+        string type="", Guid operationId=default) => RequestFactory.CreatePatchDevice(
+        roomId: roomId,
+        name: name,
+        icon: icon,
+        operationId: operationId,
+        type: type);
 }

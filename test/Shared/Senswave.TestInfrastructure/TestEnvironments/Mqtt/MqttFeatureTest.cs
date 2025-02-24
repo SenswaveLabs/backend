@@ -14,6 +14,9 @@ using System.Text.Json;
 using Senswave.TestInfrastructure.Fixtures.Mqtt;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Text.Json.Nodes;
+using Senswave.TestInfrastructure.TestSetup.Models.Automations;
+using Senswave.TestInfrastructure.TestSetup.Models.Common;
+using Senswave.TestInfrastructure.TestSetup.Models.Homes;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 
@@ -91,20 +94,16 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
             return broker.Id;
         }
 
-        var request = new PostBrokerRequest()
-        {
-            Name = "Mqtt Broker",
-            ClientName = "Seed Connection",
-
-            Url = Factory.GetMqttProvider().Hostname,
-            Port = Factory.GetMqttProvider().Port,
-            ProtocolVersion = Factory.GetMqttProvider().Version,
-            UseTls = Factory.GetMqttProvider().UseTls,
-
-            Password = Factory.GetMqttProvider().Password,
-            Username = Factory.GetMqttProvider().Username
-        }.Serialize();
-
+        var request = RequestFactory.CreatePostBrokerRequest(
+            name: "Mqtt Broker",
+            clientName: "Seed Connection",
+            url: Factory.GetMqttProvider().Hostname,
+            port: Factory.GetMqttProvider().Port,
+            protocolVersion: Factory.GetMqttProvider().Version,
+            useTls: Factory.GetMqttProvider().UseTls,
+            password: Factory.GetMqttProvider().Password,
+            username: Factory.GetMqttProvider().Username).Serialize();
+        
         //Act
         await Tests.AuthorizeClientAsUser(client);
         var response = await client.PostAsync(Paths.BrokersPath, request);
@@ -127,12 +126,10 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         var client = CreateClient();
         var clientService = Services.GetRequiredService<IClientService>();
 
-        var request = new StartClientRequest()
-        {
-            Password = Factory.GetMqttProvider().Password,
-            Username = Factory.GetMqttProvider().Username
-        }.Serialize();
-
+        var request = RequestFactory.CreateStartClient(
+            username: Factory.GetMqttProvider().Username,
+            password: Factory.GetMqttProvider().Password).Serialize();
+        
         // Act
         var clientResult = clientService.GetClient(brokerId);
 
@@ -196,13 +193,10 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     protected async Task<Guid> PostRoom(Guid homeId)
         => await Tests.PostRoom(Factory.CreateClient(), homeId);
 
-    protected async Task<InviteFriendResponse> InviteFriend(Guid homeId, string friendEmail = "admin@gmail.com", string sharingType = "Manage")
-    => await Tests.InviteFriends(Factory.CreateClient(), new InviteFriendRequest
-    {
-        FriendEmail = friendEmail,
-        SharingType = sharingType,
-        HomeId = homeId
-    });
+    protected async Task<InviteFriendResponse> InviteFriend(Guid homeId, string friendEmail = "admin@gmail.com",
+        string sharingType = "Manage")
+        => await Tests.InviteFriends(Factory.CreateClient(),
+            RequestFactory.CreateFriendInvitation(homeId, friendEmail, sharingType));
 
     protected static async Task AcceptInvitation(HttpClient acceptor, string password)
         => await Tests.AcceptInvitation(acceptor, password);

@@ -1,5 +1,5 @@
-﻿using Senswave.Devices.EndTests.Models;
-using Senswave.TestInfrastructure.TestEnvironments.Base;
+﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.Base.Widgets;
 
@@ -17,11 +17,8 @@ public class ActionTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var operationId = await PostBooleanOperation(deviceId);
         var widgetId = await PostButtonWidget(operationId);
 
-        var action = new ActionRequest
-        {
-            Value = ""
-        }.Serialize();
-
+        var action = RequestFactory.CreateActionRequest(value: "").Serialize();
+        
         // Act
         var response = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
 
@@ -39,11 +36,8 @@ public class ActionTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var operationId = await PostBooleanOperation(deviceId);
         var widgetId = await PostButtonWidget(operationId);
 
-        var action = new ActionRequest
-        {
-            Value = ""
-        }.Serialize();
-
+        var action = RequestFactory.CreateActionRequest(value: "").Serialize();
+        
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
@@ -62,10 +56,7 @@ public class ActionTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var operationId = await PostBooleanOperation(deviceId);
         var widgetId = await PostButtonWidget(operationId);
 
-        var action = new ActionRequest
-        {
-            Value = ""
-        }.Serialize();
+        var action = RequestFactory.CreateActionRequest(value: "").Serialize();
 
         // Act
         await AuthorizeClientAsAdmin(malcious);

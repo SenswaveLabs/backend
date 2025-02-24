@@ -1,5 +1,6 @@
-using Senswave.Devices.EndTests.Models;
+using System.Text.Json.Nodes;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.Base.Dashbaords;
 
@@ -121,11 +122,7 @@ public class UpdateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     }
 
 
-    private static PatchDashboardTestDto ToRequest(Guid deviceId) => new()
-    {
-        DeviceId = deviceId,
+    private static JsonObject ToRequest(Guid deviceId) =>
+        RequestFactory.CreatePatchDashboard(deviceId, Guid.NewGuid().ToString(), Guid.NewGuid().ToString());
 
-        Name = Guid.NewGuid().ToString(),
-        Icon = Guid.NewGuid().ToString(),
-    };
 }

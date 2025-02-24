@@ -1,4 +1,3 @@
-using Senswave.Devices.EndTests.Models;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Text.Json.Nodes;
 

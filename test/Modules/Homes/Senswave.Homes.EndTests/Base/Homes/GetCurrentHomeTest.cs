@@ -1,9 +1,9 @@
 using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.Homes.EndTests.Models;
 using Senswave.Homes.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestSetup.Models.Homes;
 
 namespace Senswave.Homes.EndTests.Base.Homes;
 
@@ -51,7 +51,7 @@ public class GetCurrentHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         await AuthorizeClientAsUser(client);
         var response = await client.GetAsync($"{ Paths.HomesPath}/current");
         var result = await response.Content.ReadAsStringAsync();
-        var dto = JsonSerializer.Deserialize<CurrentHomeResponse>(result);
+        var dto = JsonSerializer.Deserialize<GetHomeResponse>(result);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -69,7 +69,7 @@ public class GetCurrentHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         await AuthorizeClientAsUser(client);
         var response = await client.GetAsync($"{ Paths.HomesPath}/current?latitude=77");
         var result = await response.Content.ReadAsStringAsync();
-        var dto = JsonSerializer.Deserialize<CurrentHomeResponse>(result);
+        var dto = JsonSerializer.Deserialize<GetHomeResponse>(result);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -106,7 +106,7 @@ public class GetCurrentHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         await AuthorizeClientAsAdmin(client);
         var response = await client.GetAsync($"{ Paths.HomesPath}/current?latitude={latitude}&longitude={longitude}");
         var result = await response.Content.ReadAsStringAsync();
-        var dto = JsonSerializer.Deserialize<CurrentHomeResponse>(result);
+        var dto = JsonSerializer.Deserialize<GetHomeResponse>(result);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -142,7 +142,7 @@ public class GetCurrentHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(f
         await AuthorizeClientAsAdmin(client);
         var response = await client.GetAsync($"{ Paths.HomesPath}/current?latitude={latitude}&longitude={longitude}");
         var result = await response.Content.ReadAsStringAsync();
-        var dto = JsonSerializer.Deserialize<CurrentHomeResponse>(result);
+        var dto = JsonSerializer.Deserialize<GetHomeResponse>(result);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

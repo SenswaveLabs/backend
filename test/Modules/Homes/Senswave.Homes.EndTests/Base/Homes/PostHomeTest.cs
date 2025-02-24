@@ -15,7 +15,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         // Arrange
         var client = CreateClient();
 
-        var request = new PostHomeRequest()
+        var request = RequestFactory.CreatePostHome()
             .Serialize();
 
         // Act
@@ -31,14 +31,12 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         // Arrange
         var client = CreateClient();
 
-        var request = new PostHomeRequest
-        {
-            Name = Guid.NewGuid().ToString(),
-            Icon = "ikonka",
-            Latitude = 220,
-            Longitude = 190
-        }.Serialize();
-
+        var request = RequestFactory.CreatePostHome(
+            name: Guid.NewGuid().ToString(),
+            icon: "ikonka",
+            latitude: 220,
+            longitude: 190).Serialize();
+        
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.PostAsync( Paths.HomesPath, request);
@@ -53,11 +51,9 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         // Arrange
         var client = CreateClient();
 
-        var request = new PostHomeRequest
-        {
-            Name = "",
-            Icon = "ikonka",
-        }.Serialize();
+        var request = RequestFactory.CreatePostHome(
+            name: "",
+            icon: "default-icon").Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -72,12 +68,10 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     {
         // Arrange
         var client = CreateClient();
-        var request = new PostHomeRequest
-        {
-            Name = Guid.NewGuid().ToString(),
-            Icon = "ikonka",
-            Latitude = 76,
-        }.Serialize();
+        var request = RequestFactory.CreatePostHome(
+            name: Guid.NewGuid().ToString(),
+            icon: "default-icon",
+            latitude: 76).Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -92,11 +86,9 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     {
         // Arrange
         var client = CreateClient();
-        var request = new PostHomeRequest
-        {
-            Name = Guid.NewGuid().ToString(),
-            Icon = "ikonka",
-        }.Serialize();
+        var request = RequestFactory.CreatePostHome(
+            name: Guid.NewGuid().ToString(),
+            icon: "default-icon").Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -111,13 +103,11 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     {
         // Arrange
         var client = CreateClient();
-        var request = new PostHomeRequest
-        {
-            Name = Guid.NewGuid().ToString(),
-            Icon = "ikonka",
-            Latitude = 76,
-            Longitude = 51
-        }.Serialize();
+        var request = RequestFactory.CreatePostHome(
+            name: Guid.NewGuid().ToString(),
+            icon: "default-icon",
+            latitude: 81,
+            longitude: 78).Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -132,13 +122,11 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     {
         // Arrange
         var client = CreateClient();
-        var request = new PostHomeRequest
-        {
-            Name = Guid.NewGuid().ToString(),
-            Icon = "ikonka",
-            Latitude = 76,
-            Longitude = 51
-        }.Serialize();
+        var request = RequestFactory.CreatePostHome(
+            name: Guid.NewGuid().ToString(),
+            icon: "ikonka",
+            latitude: 76,
+            longitude: 51).Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);

@@ -1,9 +1,9 @@
 ﻿using MassTransit;
-using Senswave.DataSources.EndTests.Models;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Net;
 using System.Text.Json;
+using Senswave.TestInfrastructure.TestSetup.Models.Common;
 using Xunit;
 
 namespace Senswave.DataSources.EndTests.Base.Brokers;
@@ -17,14 +17,7 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     {
         // Arrange
         var client = CreateClient();
-        var request = new PatchBrokerRequest
-        {
-            ClientName = "clientName",
-            Name = "name",
-            Port = 123,
-            ProtocolVersion = "protocol",
-            Url = "url.com"
-        }.Serialize();
+        var request = RequestFactory.CreatePatchBrokerRequest().Serialize();
 
         // Act
         var id = await PostBroker();
@@ -39,13 +32,8 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     {
         // Arrange
         var client = CreateClient();
-        var request = new PatchBrokerRequest
-        {
-            ClientName = "clientName",
-            Name = Guid.NewGuid().ToString(),
-            Port = 123,
-            ProtocolVersion = "MqttV5"
-        }.Serialize();
+        var request = RequestFactory.CreatePatchBrokerRequest(
+            name: Guid.NewGuid().ToString()).Serialize();
 
         // Act
         var id = await PostBroker();
@@ -63,14 +51,8 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     {
         // Arrange
         var client = CreateClient();
-        var request = new PatchBrokerRequest
-        {
-            ClientName = "clientName",
-            Name = "name",
-            Port = 123,
-            ProtocolVersion = "protocol",
-            Url = "url.com"
-        }.Serialize();
+        var request = RequestFactory.CreatePatchBrokerRequest(
+            protocolVersion: "protocol").Serialize();
 
         // Act
         var id = await PostBroker();
@@ -87,15 +69,10 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     {
         // Arrange
         var client = CreateClient();
-        var request = new PatchBrokerRequest
-        {
-            ClientName = "clientName",
-            Name = "name",
-            Port = 123,
-            ProtocolVersion = "protocol",
-            Url = "4#@#%$$#%#$%#$^#$)(*&^_)#$MJDFG123url.com"
-        }.Serialize();
-
+        var request = RequestFactory.CreatePatchBrokerRequest(
+            protocolVersion: "protocol",
+            url: "4#@#%$$#%#$%#$^#$)(*&^_)#$MJDFG123url.com").Serialize();
+        
         // Act
         var id = await PostBroker();
 
@@ -110,22 +87,16 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task UserCanNotUpdateNotHisBroker()
     {
         // Arrange
-        var request = new PatchBrokerRequest
-        {
-            ClientName = "clientName",
-            Name = Guid.NewGuid().ToString()[..29],
-            Port = 123,
-            ProtocolVersion = "MqttV5"
-        }.Serialize();
-
+        var request = RequestFactory.CreatePatchBrokerRequest(
+            name: Guid.NewGuid().ToString()[..29]).Serialize();
+        
         var stealer = CreateClient();
 
         // Act
         var id = await PostBroker();
         await AuthorizeClientAsAdmin(stealer);
         var stealerResponse = await stealer.PatchAsync($"{Paths.BrokersPath}/{id}", request);
-        var content = await stealerResponse.Content.ReadAsStringAsync();
-
+        
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, stealerResponse.StatusCode);
     }
@@ -135,30 +106,23 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     {
         // Arrange
         var client = CreateClient();
-        var request = new PostBrokerRequest()
-        {
-            ClientName = "clientName",
-            Name = Guid.NewGuid().ToString(),
-            Url = Guid.NewGuid().ToString(),
-            Port = 31777,
-            ProtocolVersion = "MqttV5"
-        };
-
-
+        var url = Guid.NewGuid().ToString();
+        var request = RequestFactory.CreatePostBrokerRequest(
+            name: Guid.NewGuid().ToString(),
+            clientName: "clientName",
+            url: url,
+            port: 31777,
+            protocolVersion: "MqttV5");
+        
         var client2 = CreateClient();
-        var request2 = new PostBrokerRequest()
-        {
-            ClientName = "clientName",
-            Name = Guid.NewGuid().ToString(),
-            Url = Guid.NewGuid().ToString(),
-            Port = 31777,
-            ProtocolVersion = "MqttV5"
-        };
+        var request2 = RequestFactory.CreatePostBrokerRequest(
+            name: Guid.NewGuid().ToString(),
+            clientName: "clientName",
+            url: Guid.NewGuid().ToString(),
+            port: 31777,
+            protocolVersion: "MqttV5");
 
-        var patchRequest = new PatchBrokerRequest
-        {
-            Url = request.Url,
-        }.Serialize();
+        var patchRequest = RequestFactory.CreatePatchBrokerRequest(url: url).Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);

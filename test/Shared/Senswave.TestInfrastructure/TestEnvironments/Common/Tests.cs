@@ -7,6 +7,10 @@ using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Text.Json.Nodes;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Dashboards.Entities;
+using Senswave.TestInfrastructure.TestSetup.Models.Automations;
+using Senswave.TestInfrastructure.TestSetup.Models.Common;
+using Senswave.TestInfrastructure.TestSetup.Models.Devices;
+using Senswave.TestInfrastructure.TestSetup.Models.Homes;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Common;
 
@@ -46,15 +50,13 @@ public class Tests
         Random random = new();
         var placeholder = Guid.NewGuid().ToString();
 
-        var request = new PostBrokerRequest()
-        {
-            Name = placeholder[..29],
-            Url = placeholder,
-            ClientName = Guid.NewGuid().ToString(),
-            Port = (short)random.Next(5000, 10000),
-            ProtocolVersion = "MqttV5"
-        }.Serialize();
-
+        var request = RequestFactory.CreatePostBrokerRequest(
+            name: placeholder[..29],
+            clientName: Guid.NewGuid().ToString(),
+            url: placeholder,
+            port: random.Next(5000, 10000),
+            protocolVersion: "MqttV5").Serialize();
+        
         //Act
         await AuthorizeClientAsUser(client);
 
@@ -76,14 +78,12 @@ public class Tests
         Random random = new();
         var placeholder = Guid.NewGuid().ToString();
 
-        var request = new PostBrokerRequest()
-        {
-            Name = placeholder[..29],
-            Url = placeholder,
-            ClientName = Guid.NewGuid().ToString(),
-            Port = (short)random.Next(5000, 10000),
-            ProtocolVersion = "MqttV5"
-        }.Serialize();
+        var request = RequestFactory.CreatePostBrokerRequest(
+            name: placeholder[..29],
+            clientName: Guid.NewGuid().ToString(),
+            url: placeholder,
+            port: random.Next(5000, 10000),
+            protocolVersion: "MqttV5").Serialize();
 
         await AuthorizeClientAsUser(client);
 
@@ -104,13 +104,11 @@ public class Tests
     public static async Task<Guid> PostHome(HttpClient client, int longitude, int latitude)
     {
         // Arrange
-        var request = new PostHomeRequest
-        {
-            Name = Guid.NewGuid().ToString()[..27],
-            Icon = "ikonka",
-            Latitude = latitude,
-            Longitude = longitude
-        }.Serialize();
+        var request = RequestFactory.CreatePostHome(
+            name: Guid.NewGuid().ToString()[..29],
+            icon: "default-icon",
+            latitude: latitude,
+            longitude: longitude).Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -129,13 +127,11 @@ public class Tests
 
     public static async Task<HttpResponseMessage> PostHomeNoChecks(HttpClient client, int longitude, int latitude)
     {
-        var request = new PostHomeRequest
-        {
-            Name = Guid.NewGuid().ToString()[..27],
-            Icon = "ikonka",
-            Latitude = latitude,
-            Longitude = longitude
-        }.Serialize();
+        var request = RequestFactory.CreatePostHome(
+            name: Guid.NewGuid().ToString()[..29],
+            icon: "default-icon",
+            latitude: latitude,
+            longitude: longitude).Serialize();
 
         await AuthorizeClientAsUser(client);
         return await client.PostAsync(Paths.HomesPath, request);
@@ -144,13 +140,11 @@ public class Tests
     public static async Task<Guid> PostAdminHome(HttpClient client, int longitude, int latitude)
     {
         // Arrange
-        var request = new PostHomeRequest
-        {
-            Name = Guid.NewGuid().ToString()[..27],
-            Icon = "ikonka",
-            Latitude = latitude,
-            Longitude = longitude
-        }.Serialize();
+        var request = RequestFactory.CreatePostHome(
+            name: Guid.NewGuid().ToString()[..29],
+            icon: "default-icon",
+            latitude: latitude,
+            longitude: longitude).Serialize();
 
         // Act
         await AuthorizeClient(client, "admin@gmail.com", "Admin123!");
@@ -170,10 +164,7 @@ public class Tests
     public static async Task<Guid> PutBrokerForHome(HttpClient client, Guid brokerId, Guid homeId)
     {
         // Arrange
-        var request = new PutHomeBrokerRequest
-        {
-            BrokerId = brokerId
-        }.Serialize();
+        var request = RequestFactory.CreatePutHomeBroker(brokerId: brokerId).Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -188,10 +179,7 @@ public class Tests
     public static async Task<Guid> PostRoom(HttpClient client, Guid homeId)
     {
         // Arrange
-        var request = new PostRoomRequest
-        {
-            Name = "Testowy pokój" + Guid.NewGuid().ToString(),
-        }.Serialize();
+        var request = RequestFactory.CreatePostRoom("Testowy room" + Guid.NewGuid()).Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -210,10 +198,7 @@ public class Tests
 
     public static async Task<HttpResponseMessage> PostRoomNoChecks(HttpClient client, Guid homeId)
     {
-        var request = new PostRoomRequest
-        {
-            Name = "Testowy pokój" + Guid.NewGuid().ToString(),
-        }.Serialize();
+        var request = RequestFactory.CreatePostRoom("Testowy pokoj" + Guid.NewGuid()).Serialize();
 
         await AuthorizeClientAsUser(client);
         return await client.PostAsync($"{Paths.HomesPath}/{homeId}/rooms", request);
@@ -228,15 +213,13 @@ public class Tests
         // Arrange
         var uniqueName = RandomExtensions.RandomString(20);
 
-        var request = new PostDeviceRequest
-        {
-            HomeId = homeId,
-            Icon = "default-icon",
-            Name = uniqueName,
-        };
+        var request = RequestFactory.CreatePostDevice(
+            homeId: homeId,
+            icon: "default-icon",
+            name: uniqueName);
 
         if (roomId != Guid.Empty)
-            request.RoomId = roomId;
+            request["roomId"] = roomId;
         
         // Act
         await AuthorizeClientAsUser(client);
@@ -258,12 +241,10 @@ public class Tests
     {
         var uniqueName = RandomExtensions.RandomString(20);
 
-        var request = new PostDeviceRequest
-        {
-            HomeId = homeId,
-            Icon = "default-icon",
-            Name = uniqueName,
-        };
+        var request = RequestFactory.CreatePostDevice(
+            homeId: homeId,
+            icon: "default-icon",
+            name: uniqueName);
 
         await AuthorizeClientAsUser(client);
         return await client.PostAsync(Paths.DevicesPath, request.Serialize());
@@ -272,19 +253,17 @@ public class Tests
     public static async Task<Guid> PostBooleanOperation(HttpClient client, Guid deviceId)
     {
         // Arrange
-        var request = new PostOperationRequest
-        {
-            DeviceId = deviceId,
-            Name = Guid.NewGuid().ToString().Substring(1, 20),
-            Type = "BooleanValue",
-            Configuration = new()
+        var request = RequestFactory.CreatePostOperation(
+            deviceId: deviceId,
+            name: Guid.NewGuid().ToString()[..29],
+            type: "BooleanValue",
+            configuration: new JsonObject
             {
                 ["jsonNames"] = new JsonArray("value"),
                 ["isJson"] = true
             },
-            Topic = Guid.NewGuid().ToString()
-        }.Serialize();
-
+            topic: Guid.NewGuid().ToString()).Serialize();
+        
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.PostAsync(Paths.OperationsPath, request);
@@ -303,19 +282,17 @@ public class Tests
     public static async Task<HttpResponseMessage> PostBooleanOperationNoChecks(HttpClient client, Guid deviceId)
     {
         // Arrange
-        var request = new PostOperationRequest
-        {
-            DeviceId = deviceId,
-            Name = Guid.NewGuid().ToString().Substring(1, 30),
-            Type = "BooleanValue",
-            Configuration = new() 
+        var request = RequestFactory.CreatePostOperation(
+            deviceId: deviceId,
+            name: Guid.NewGuid().ToString()[..29],
+            type: "BooleanValue",
+            configuration: new JsonObject
             {
                 ["jsonNames"] = new JsonArray("value"),
                 ["isJson"] = true,
                 ["treatAsString"] = true
             },
-            Topic = Guid.NewGuid().ToString()
-        }.Serialize();
+            topic: Guid.NewGuid().ToString()).Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -326,11 +303,9 @@ public class Tests
     {
         await AuthorizeClientAsUser(client);
 
-        var request = new AssignOperationToDeviceRequest
-        {
-            Type = "Switch",
-            OperationId = operationId.ToString()
-        };
+        var request = RequestFactory.CreateAssignOperationToDevice(
+            operationId: operationId.ToString(),
+            type: "Switch");
 
         // Act
         var response = await client.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request.Serialize());
@@ -342,18 +317,16 @@ public class Tests
     public static async Task<Guid> PostDashboard(HttpClient client, Guid deviceId)
     {
         // Arrange
-        var request = new PostDashboardRequest
-        {
-            DeviceId = deviceId,
-            Name = Guid.NewGuid().ToString(),
-            Configuration = new JsonObject
+        var request = RequestFactory.CreatePostDashboard(
+            deviceId: deviceId,
+            name: Guid.NewGuid().ToString(),
+            configuration: new JsonObject
             {
                 ["rows"] = 6,
-                ["columns"] = 4,
+                ["columns"] = 4
             },
-            Icon = "default-icon"
-        }.Serialize();
-
+            icon: "default-icon").Serialize();
+        
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.PostAsync(Paths.DashboardsPath, request);
@@ -372,17 +345,15 @@ public class Tests
     public static async Task<HttpResponseMessage> PostDashboardNoChecks(HttpClient client, Guid deviceId)
     {
         // Arrange
-        var request = new PostDashboardRequest
-        {
-            DeviceId = deviceId,
-            Name = Guid.NewGuid().ToString(),
-            Configuration = new JsonObject
+        var request = RequestFactory.CreatePostDashboard(
+            deviceId: deviceId,
+            name: Guid.NewGuid().ToString(),
+            configuration: new JsonObject
             {
                 ["rows"] = 6,
-                ["columns"] = 4,
+                ["columns"] = 4
             },
-            Icon = "default-icon"
-        }.Serialize();
+            icon: "default-icon").Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -394,18 +365,14 @@ public class Tests
         value ??= JsonValue.Create(true);
 
         // Arrange
-        var request = new PostWidgetRequest
-        {
-            OperationId = operationId,
-
-            Name = "Widget" + Guid.NewGuid(),
-            Type = "Button",
-
-            Configuration = new()
+        var request = RequestFactory.CreatePostWidget(
+            operationId: operationId,
+            name: "Widget" + Guid.NewGuid(),
+            type: "Button",
+            config: new()
             {
-                ["value"] = value,
-            }
-        };
+                ["value"] = value
+            });
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -446,7 +413,7 @@ public class Tests
 
     #region Sharing
 
-    public static async Task<InviteFriendResponse> InviteFriends(HttpClient client, InviteFriendRequest request)
+    public static async Task<InviteFriendResponse> InviteFriends(HttpClient client, JsonObject request)
     {
         // Act
         await AuthorizeClientAsUser(client);
@@ -466,7 +433,7 @@ public class Tests
     public static async Task AcceptInvitation(HttpClient acceptor, string password)
     {
         // Arrange
-        var request = new AcceptInvitationRequest { Password = password };
+        var request = RequestFactory.CreateAcceptInvitation(password);
 
         // Act
         var response = await acceptor.PutAsync($"{Paths.HomesPath}/sharings", request.Serialize());
@@ -477,20 +444,18 @@ public class Tests
 
     public static async Task<HttpResponseMessage> AcceptInvitationNoCheck(HttpClient acceptor, string password)
     {
-        var request = new AcceptInvitationRequest { Password = password };
+        var request = RequestFactory.CreateAcceptInvitation(password);
 
         return await acceptor.PutAsync($"{Paths.HomesPath}/sharings", request.Serialize());
     }
 
-    public static async Task PrepareDeviceSharings(HttpClient client, string email, string shraingType, Guid deviceId)
+    public static async Task PrepareDeviceSharings(HttpClient client, string email, string sharingType, Guid deviceId)
     {
         // Arrange
-        var request = new PostDeviceSharingsRequest
-        {
-            FriendEmail = email,
-            SharingType = shraingType,
-            DeviceId = deviceId
-        };
+        var request = RequestFactory.CreatePostDeviceSharing(
+            deviceId: deviceId,
+            friendEmail: email,
+            sharingType: sharingType );
 
         // Act
         await AuthorizeClientAsUser(client);

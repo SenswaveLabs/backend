@@ -14,19 +14,15 @@ public class PostBroker(MqttTestEnvironment factory) : MqttFeatureTest(factory)
     {
         // Arrange
         var client = CreateClient();
-        var request = new PostBrokerRequest()
-        {
-            Name = Guid.NewGuid().ToString(),
-            ClientName = Guid.NewGuid().ToString(),
-
-            Url = Factory.GetMqttProvider().Hostname,
-            Port = Factory.GetMqttProvider().Port,
-            ProtocolVersion = Factory.GetMqttProvider().Version,
-            UseTls = Factory.GetMqttProvider().UseTls,
-
-            Password = Factory.GetMqttProvider().Password,
-            Username = Factory.GetMqttProvider().Username
-        }.Serialize();
+        var request = RequestFactory.CreatePostBrokerRequest(
+            name: Guid.NewGuid().ToString(),
+            clientName: Guid.NewGuid().ToString(),
+            url: Factory.GetMqttProvider().Hostname,
+            port: Factory.GetMqttProvider().Port,
+            protocolVersion: Factory.GetMqttProvider().Version,
+            useTls: Factory.GetMqttProvider().UseTls,
+            password: Factory.GetMqttProvider().Password,
+            username: Factory.GetMqttProvider().Username).Serialize();
 
         // Act
         await DeleteBroker();
@@ -42,19 +38,15 @@ public class PostBroker(MqttTestEnvironment factory) : MqttFeatureTest(factory)
     {
         // Arrange
         var client = CreateClient();
-        var request = new PostBrokerRequest()
-        {
-            Name = Guid.NewGuid().ToString(),
-            ClientName = Guid.NewGuid().ToString(),
-
-            Url = Factory.GetMqttProvider().Hostname,
-            Port = Factory.GetMqttProvider().Port,
-            ProtocolVersion = Factory.GetMqttProvider().Version,
-            UseTls = Factory.GetMqttProvider().UseTls,
-
-            Password = Factory.GetMqttProvider().Password + Factory.GetMqttProvider().Password,
-            Username = Factory.GetMqttProvider().Username
-        }.Serialize();
+        var request = RequestFactory.CreatePostBrokerRequest(
+            name: Guid.NewGuid().ToString(),
+            clientName: Guid.NewGuid().ToString(),
+            url: Factory.GetMqttProvider().Hostname,
+            port: Factory.GetMqttProvider().Port,
+            protocolVersion: Factory.GetMqttProvider().Version,
+            useTls: Factory.GetMqttProvider().UseTls,
+            password: Factory.GetMqttProvider().Password + Factory.GetMqttProvider().Password,
+            username: Factory.GetMqttProvider().Username).Serialize();
 
         // Act
         await DeleteBroker();

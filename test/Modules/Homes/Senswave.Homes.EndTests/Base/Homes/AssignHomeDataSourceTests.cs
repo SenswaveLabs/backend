@@ -2,6 +2,7 @@
 using System.Net;
 using System.Text.Json;
 using Senswave.TestInfrastructure.TestSetup.Models;
+using Senswave.TestInfrastructure.TestSetup.Models.Homes;
 
 namespace Senswave.Homes.EndTests.Base.Homes;
 
@@ -14,10 +15,7 @@ public class AssignHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
     {
         // Arrange
         var client = CreateClient();
-        var request = new PutHomeBrokerRequest()
-        {
-            BrokerId = Guid.NewGuid()
-        }.Serialize();
+        var request = RequestFactory.CreatePutHomeBroker(Guid.NewGuid()).Serialize();
 
         // Act
         var homeId = await PostHome();
@@ -32,10 +30,7 @@ public class AssignHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
     {
         // Arrange
         var client = CreateClient();
-        var request = new PutHomeBrokerRequest()
-        {
-            BrokerId = Guid.NewGuid()
-        }.Serialize();
+        var request = RequestFactory.CreatePutHomeBroker(Guid.NewGuid()).Serialize();
 
         // Act
         var homeId = await PostHome();
@@ -53,11 +48,8 @@ public class AssignHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
         var client = CreateClient();
         var brokerId = await PostBroker();
         var homeId = await PostHome();
-        var request = new PutHomeBrokerRequest()
-        {
-            BrokerId = brokerId
-        }.Serialize();
-
+        var request = RequestFactory.CreatePutHomeBroker(brokerId).Serialize();
+        
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.PutAsync($"{ Paths.HomesPath}/{homeId}/datasource", request);
@@ -80,11 +72,8 @@ public class AssignHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
         // Arrange
         var client = CreateClient();
         var brokerId = await PostBroker();
-        var request = new PutHomeBrokerRequest()
-        {
-            BrokerId = brokerId
-        }.Serialize();
-
+        var request = RequestFactory.CreatePutHomeBroker(brokerId).Serialize();
+        
         // Act
         var homeId = await PostHome();
         await PrepareHomeSharingForAdmin(homeId, "Manage");
@@ -104,10 +93,7 @@ public class AssignHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
         var homeId = await PostHome();
         await PutBrokerForHome(homeId);
         var brokerId = await PostBroker();
-        var request = new PutHomeBrokerRequest()
-        {
-            BrokerId = brokerId
-        }.Serialize();
+        var request = RequestFactory.CreatePutHomeBroker(brokerId).Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -126,17 +112,14 @@ public class AssignHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
         var homeId = await PostHome();
         var broker = await PostBroker();
         var newBroker = await PostBroker();
-        var request = new PutHomeBrokerRequest()
-        {
-            BrokerId = broker
-        };
+        var request = RequestFactory.CreatePutHomeBroker(broker).Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PutAsync($"{Paths.HomesPath}/{homeId}/datasource", request.Serialize());
+        var response = await client.PutAsync($"{Paths.HomesPath}/{homeId}/datasource", request);
 
-        request.BrokerId = newBroker;
-        var overrideResponse = await client.PutAsync($"{Paths.HomesPath}/{homeId}/datasource", request.Serialize());
+        var newBrokerRequest = RequestFactory.CreatePutHomeBroker(newBroker).Serialize();
+        var overrideResponse = await client.PutAsync($"{Paths.HomesPath}/{homeId}/datasource", newBrokerRequest);
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);

@@ -1,10 +1,10 @@
 ﻿using MassTransit.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Services;
-using Senswave.Devices.EndTests.Models;
 using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
 using Senswave.Integration.DataTransfer.PublishMessageToDevice;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
+using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.Events.Widgets;
 
@@ -26,12 +26,8 @@ public class ActionEventTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
         var testHarrness = Factory.Server.Services.GetService<ITestHarness>()!;
         var clients = Services.GetRequiredService<IClientService>();
 
-        var action = new ActionRequest
-        {
-            Value = ""
-        }.Serialize();
-
-
+        var action = RequestFactory.CreateActionRequest(value: "").Serialize();
+        
         await testHarrness.Start();
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);

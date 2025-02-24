@@ -32,7 +32,7 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         // Arrange
         var client = CreateClient();
 
-        var request = new PostBrokerRequest()
+        var request = RequestFactory.CreatePostBrokerRequest()
             .Serialize();
 
         // Act
@@ -47,16 +47,13 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     {
         // Arrange
         var client = CreateClient();
-        var request = new PostBrokerRequest()
-        {
-            Name = "a",
-            Url = "&*((x@#!$@!#%@#5",
-            ClientName = "Seed Connection",
-            Port = 1883,
-            ProtocolVersion = "MqttV5"
-
-        }.Serialize();
-
+        var request = RequestFactory.CreatePostBrokerRequest(
+            name: "a",
+            url: "&*((x@#!$@!#%@#5",
+            clientName: "Seed Connection",
+            port: 1883,
+            protocolVersion: "MqttV5").Serialize();
+        
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.PostAsync(Paths.BrokersPath, request);
@@ -66,19 +63,16 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     }
 
     [Fact]
-    public async Task IsValidationEnabledProtoclVersion()
+    public async Task IsValidationEnabledProtocolVersion()
     {
         // Arrange
         var client = CreateClient();
-        var request = new PostBrokerRequest()
-        {
-            Name = "asdf",
-            Url = "google.com",
-            ClientName = "Seed Connection",
-            Port = 1883,
-            ProtocolVersion = "sdfg"
-
-        }.Serialize();
+        var request = RequestFactory.CreatePostBrokerRequest(
+            name: Guid.NewGuid().ToString(),
+            url: Guid.NewGuid().ToString(),
+            clientName: "Seed Connection",
+            port: 1883,
+            protocolVersion: "sdfg").Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -93,14 +87,12 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     {
         // Arrange
         var client = CreateClient();
-        var request = new PostBrokerRequest()
-        {
-            Name = Guid.NewGuid().ToString(),
-            Url = Guid.NewGuid().ToString(),
-            ClientName = Guid.NewGuid().ToString(),
-            Port = 1883,
-            ProtocolVersion = "MqttV5"
-        }.Serialize();
+        var request = RequestFactory.CreatePostBrokerRequest(
+            name: Guid.NewGuid().ToString(),
+            clientName: "Seed Connection",
+            url: Guid.NewGuid().ToString(),
+            port: 1234,
+            protocolVersion: "MqttV5").Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -118,14 +110,12 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         // Arrange
         var client = CreateClient();
         var client2 = CreateClient();
-        var request = new PostBrokerRequest()
-        {
-            Name = Guid.NewGuid().ToString(),
-            Url = Guid.NewGuid().ToString(),
-            ClientName = Guid.NewGuid().ToString(),
-            Port = 1883,
-            ProtocolVersion = "MqttV5"
-        }.Serialize();
+        var request = RequestFactory.CreatePostBrokerRequest(
+            name: Guid.NewGuid().ToString(),
+            clientName: "Seed Connection",
+            url: Guid.NewGuid().ToString(),
+            port: 1234,
+            protocolVersion: "MqttV5").Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -143,14 +133,12 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     {
         // Arrange
         var client = CreateClient();
-        var request = new PostBrokerRequest()
-        {
-            Name = Guid.NewGuid().ToString(),
-            Url = Guid.NewGuid().ToString(),
-            ClientName = Guid.NewGuid().ToString(),
-            Port = 1883,
-            ProtocolVersion = "MqttV311"
-        }.Serialize();
+        var request = RequestFactory.CreatePostBrokerRequest(
+            name: Guid.NewGuid().ToString(),
+            clientName: "Seed Connection",
+            url: Guid.NewGuid().ToString(),
+            port: 1234,
+            protocolVersion: "MqttV311").Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -165,21 +153,19 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     {
         // Arrange
         var client = CreateClient();
-        var request = new PostBrokerRequest()
-        {
-            Name = Guid.NewGuid().ToString(),
-            Url = Guid.NewGuid().ToString(),
-            ClientName = Guid.NewGuid().ToString(),
-            Port = 2137,
-            ProtocolVersion = "MqttV310"
-        };
+        var request = RequestFactory.CreatePostBrokerRequest(
+            name: Guid.NewGuid().ToString(),
+            clientName: "Seed Connection",
+            url: Guid.NewGuid().ToString(),
+            port: 1234,
+            protocolVersion: "MqttV5");
 
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.PostAsync(Paths.BrokersPath, request.Serialize());
 
         await AuthorizeClientAsAdmin(client);
-        request.Name = Guid.NewGuid().ToString();
+        request["name"] = Guid.NewGuid().ToString();
         var failResponse = await client.PostAsync(Paths.BrokersPath, request.Serialize());
 
         // Assert

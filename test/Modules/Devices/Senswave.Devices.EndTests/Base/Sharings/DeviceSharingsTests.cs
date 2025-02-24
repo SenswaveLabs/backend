@@ -1,5 +1,6 @@
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
+using Senswave.TestInfrastructure.TestSetup.Models.Devices;
 
 namespace Senswave.Devices.EndTests.Base.Sharings;
 

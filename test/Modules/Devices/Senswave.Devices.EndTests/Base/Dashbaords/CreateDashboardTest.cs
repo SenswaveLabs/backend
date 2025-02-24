@@ -13,7 +13,7 @@ public class CreateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     {
         // Arrange
         var client = CreateClient();
-        var request = new PostDashboardRequest().Serialize();
+        var request = RequestFactory.CreatePostDashboard().Serialize();
 
         // Act
         var response = await client
@@ -77,7 +77,7 @@ public class CreateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
         await AuthorizeClientAsUser(admin);
         var createdResponse = await admin.PostAsync(Paths.DashboardsPath, correctRequest.Serialize());
 
-        correctRequest.Configuration = new JsonObject
+        correctRequest["configuration"] = new JsonObject
         {
             ["rows"] = 2,
             ["columns"] = 2,
@@ -149,15 +149,14 @@ public class CreateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
-    private static PostDashboardRequest CreateRequest(Guid deviceId) => new()
-    {
-        DeviceId = deviceId,
-        Name = Guid.NewGuid().ToString(),
-        Icon = "print-outline",
-        Configuration = new JsonObject
-        {
-            ["rows"] = 6,
-            ["columns"] = 4,
-        }
-    };
+    private static JsonObject CreateRequest(Guid deviceId) =>
+        RequestFactory.CreatePostDashboard(
+            deviceId: deviceId,
+            name: Guid.NewGuid().ToString(),
+            icon: "print-outline",
+            configuration: new JsonObject
+            {
+                ["rows"] = 6,
+                ["columns"] = 4
+            });
 }

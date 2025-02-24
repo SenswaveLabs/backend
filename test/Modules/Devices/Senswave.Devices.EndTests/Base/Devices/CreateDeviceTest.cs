@@ -1,8 +1,10 @@
+using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
+using Senswave.TestInfrastructure.TestSetup.Models.Common;
 using Senswave.Users.Infrastructure;
 
 namespace Senswave.Devices.EndTests.Base.Devices;
@@ -158,10 +160,9 @@ public class CreateDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
-    private static PostDeviceRequest CreateExampleRequest(Guid homeId, string name) => new()
-    {
-        HomeId = homeId,
-        Icon = "default-icon",
-        Name = name
-    };
+    private static JsonObject CreateExampleRequest(Guid homeId, string name) =>
+        RequestFactory.CreatePostDevice(
+            homeId: homeId,
+            name: name,
+            icon: "default-icon");
 }

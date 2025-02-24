@@ -6,8 +6,11 @@ using Senswave.Automations.Infrastructure;
 using Senswave.DataSources.Infrastructure;
 using Senswave.Devices.Infrastructure;
 using Senswave.Homes.Infrastructure;
+using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Common;
 using Senswave.TestInfrastructure.TestSetup.Models;
+using Senswave.TestInfrastructure.TestSetup.Models.Automations;
+using Senswave.TestInfrastructure.TestSetup.Models.Homes;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Limit;
 
@@ -118,13 +121,10 @@ public class LimitFeatureTest(WebApplicationFactory<Program> factory) : IClassFi
 
     #region Sharing
 
-    protected async Task<InviteFriendResponse> InviteFriend(Guid homeId, string friendEmail = "admin@gmail.com", string sharingType = "Manage") 
-        => await Tests.InviteFriends(Factory.CreateClient(), new InviteFriendRequest
-        {
-            FriendEmail = friendEmail,
-            SharingType = sharingType,
-            HomeId = homeId
-        });
+    protected async Task<InviteFriendResponse> InviteFriend(Guid homeId, string friendEmail = "admin@gmail.com",
+        string sharingType = "Manage")
+        => await Tests.InviteFriends(Factory.CreateClient(), RequestFactory.CreateFriendInvitation(
+            homeId: homeId, sharingType: sharingType, friendEmail: friendEmail));
 
     protected static async Task AcceptInvitation(HttpClient acceptor, string password)
         => await Tests.AcceptInvitation(acceptor, password);

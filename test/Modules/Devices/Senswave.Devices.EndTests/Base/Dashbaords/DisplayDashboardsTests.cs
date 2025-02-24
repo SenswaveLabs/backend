@@ -1,5 +1,5 @@
-﻿using Senswave.Devices.EndTests.Models;
-using Senswave.TestInfrastructure.TestEnvironments.Base;
+﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestSetup.Models.Devices;
 
 namespace Senswave.Devices.EndTests.Base.Dashbaords;
 

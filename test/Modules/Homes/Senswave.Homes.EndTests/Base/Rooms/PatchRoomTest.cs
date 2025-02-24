@@ -1,7 +1,7 @@
-﻿using Senswave.Homes.EndTests.Models;
-using Senswave.TestInfrastructure.Extensions;
+﻿using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Net;
+using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Homes.EndTests.Base.Rooms;
 
@@ -14,7 +14,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     {
         // Arrange
         var client = CreateClient();
-        var request = new PatchRoomRequest()
+        var request = RequestFactory.CreatePatchRoom()
             .Serialize();
 
         // Act
@@ -31,10 +31,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     {
         // Arrange
         var client = CreateClient();
-        var request = new PatchRoomRequest
-        {
-            Name = "Te",
-        }.Serialize();
+        var request = RequestFactory.CreatePatchRoom(name: "Te").Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -51,10 +48,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     {
         // Arrange
         var client = CreateClient();
-        var request = new PatchRoomRequest
-        {
-            Name = "TestRoom123",
-        }.Serialize();
+        var request = RequestFactory.CreatePatchRoom(name: "TestRoom123").Serialize();
 
         // Act
         var homeId = await PostHome();
@@ -73,10 +67,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     {
         // Arrange
         var client = CreateClient();
-        var request = new PatchRoomRequest
-        {
-            Name = "Test Room",
-        }.Serialize();
+        var request = RequestFactory.CreatePatchRoom(name: "Test Room").Serialize();
 
         // Act
         await AuthorizeClientAsAdmin(client);
@@ -98,10 +89,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         await PrepareHomeSharingForAdmin(homeId, _managePrivilege);
         var roomId = await PostRoom(homeId);
 
-        var request = new PatchRoomRequest
-        {
-            Name = "TestRoom123",
-        }.Serialize();
+        var request = RequestFactory.CreatePatchRoom(name: "TestRoom123").Serialize();
 
         // Act
         var response = await client.PatchAsync($"{ Paths.HomesPath}/{homeId}/rooms/{roomId}", request);
@@ -120,10 +108,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         await PrepareHomeSharingForAdmin(homeId, _displayPrivilege);
         var roomId = await PostRoom(homeId);
 
-        var request = new PatchRoomRequest
-        {
-            Name = "TestRoom123",
-        }.Serialize();
+        var request = RequestFactory.CreatePatchRoom(name: "TestRoom123").Serialize();
 
         // Act
         var response = await client.PatchAsync($"{ Paths.HomesPath}/{homeId}/rooms/{roomId}", request);

@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Services;
-using Senswave.Devices.EndTests.Models;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
+using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.Mqtt.Widgets;
 
@@ -18,10 +18,7 @@ public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
 
         var clients = Services.GetRequiredService<IClientService>();
 
-        var action = new ActionRequest
-        {
-            Value = ""
-        }.Serialize();
+        var action = RequestFactory.CreateActionRequest(value: "").Serialize();
 
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);
@@ -50,11 +47,7 @@ public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
 
         var clients = Services.GetRequiredService<IClientService>();
 
-        var action = new ActionRequest
-        {
-            Value = ""
-        }.Serialize();
-
+        var action = RequestFactory.CreateActionRequest(value: "").Serialize();
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);
 
@@ -82,10 +75,7 @@ public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
 
         var clients = Services.GetRequiredService<IClientService>();
 
-        var action = new ActionRequest
-        {
-            Value = ""
-        }.Serialize();
+        var action = RequestFactory.CreateActionRequest(value: "").Serialize();
 
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);

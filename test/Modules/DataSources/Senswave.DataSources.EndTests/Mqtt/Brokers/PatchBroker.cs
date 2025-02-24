@@ -1,8 +1,9 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Services;
-using Senswave.DataSources.EndTests.Models;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using System.Net;
+using Newtonsoft.Json.Linq;
+using Senswave.TestInfrastructure.TestSetup.Models;
 using Xunit;
 
 namespace Senswave.DataSources.EndTests.Mqtt.Brokers;
@@ -11,19 +12,18 @@ namespace Senswave.DataSources.EndTests.Mqtt.Brokers;
 [Trait("Collection", "MqttEndTest")]
 public class PatchBroker(MqttTestEnvironment factory) : MqttFeatureTest(factory)
 {
+    
     [Fact]
     public async Task PatchBrokerCannotBeInvokedIfWorking()
     {
         // Arrange
         var client = CreateClient();
-        var request = new PatchBrokerRequest
-        {
-            ClientName = "clientName",
-            Name = "name",
-            Port = 123,
-            ProtocolVersion = "MqttV5",
-            Url = "url.com"
-        }.Serialize();
+        var request = RequestFactory.CreatePatchBrokerRequest(
+            name: "name",
+            clientName: "clientName",
+            port: 123,
+            protocolVersion: "MqttV5",
+            url: "url.com").Serialize();
         var connectionService = Services.GetRequiredService<IClientService>();
 
         // Act
@@ -49,14 +49,11 @@ public class PatchBroker(MqttTestEnvironment factory) : MqttFeatureTest(factory)
     {
         // Arrange
         var client = CreateClient();
-        var request = new PatchBrokerRequest
-        {
-            ClientName = Guid.NewGuid().ToString(),
-
-            Password = Factory.GetMqttProvider().Password,
-            Username = Factory.GetMqttProvider().Username
-        }.Serialize();
-
+        var request = RequestFactory.CreatePatchBrokerRequest(
+            clientName: Guid.NewGuid().ToString(),
+            password: Factory.GetMqttProvider().Password,
+            username: Factory.GetMqttProvider().Username).Serialize();
+        
         // Act
         var id = await PostMqttBroker();
         await AuthorizeClientAsUser(client);
@@ -71,13 +68,11 @@ public class PatchBroker(MqttTestEnvironment factory) : MqttFeatureTest(factory)
     {
         // Arrange
         var client = CreateClient();
-        var request = new PatchBrokerRequest
-        {
-            ClientName = Guid.NewGuid().ToString(),
-
-            Password = Factory.GetMqttProvider().Password + Factory.GetMqttProvider().Password,
-            Username = Factory.GetMqttProvider().Username
-        }.Serialize();
+        
+        var request = RequestFactory.CreatePatchBrokerRequest(
+            clientName: Guid.NewGuid().ToString(),
+            password: Factory.GetMqttProvider().Password + Factory.GetMqttProvider().Password,
+            username: Factory.GetMqttProvider().Username).Serialize();
 
         // Act
         var id = await PostMqttBroker();
@@ -87,4 +82,6 @@ public class PatchBroker(MqttTestEnvironment factory) : MqttFeatureTest(factory)
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+    
+    
 }

@@ -1,6 +1,6 @@
-﻿using Senswave.Devices.EndTests.Models;
-using Senswave.TestInfrastructure.Extensions;
+﻿using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.Base.Devices;
 
@@ -20,10 +20,7 @@ public class TileActionTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var operationId = await PostBooleanOperation(deviceId);
         await PatchDeviceWithSwitchTile(deviceId, operationId);
 
-        var tileAction = new TileActionRequest
-        {
-            Value = false
-        }.Serialize();
+        var tileAction = RequestFactory.CreateActionRequest(value: false).Serialize();
 
         // Act
         var response = await client.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction);
@@ -44,10 +41,7 @@ public class TileActionTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var operationId = await PostBooleanOperation(deviceId);
         await PatchDeviceWithSwitchTile(deviceId, operationId);
 
-        var tileAction = new TileActionRequest
-        {
-            Value = false
-        }.Serialize();
+        var tileAction = RequestFactory.CreateActionRequest(value: false).Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -69,10 +63,7 @@ public class TileActionTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var operationId = await PostBooleanOperation(deviceId);
         await PatchDeviceWithSwitchTile(deviceId, operationId);
 
-        var tileAction = new TileActionRequest
-        {
-            Value = false
-        }.Serialize();
+        var tileAction = RequestFactory.CreateActionRequest(value: false).Serialize();
 
         // Act
         await AuthorizeClientAsAdmin(client);

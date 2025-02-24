@@ -20,13 +20,11 @@ public class PutDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTe
         await PutBrokerForHome(broker, home);
         await PrepareHomeSharingForAdmin(home);
         var device = await PostDevice(home);
-        var request = new PostDeviceSharingsRequest
-        {
-            FriendEmail = "admin@gmail.com",
-            SharingType = _displayPrivilege,
-            DeviceId = device
-        };
-
+        var request = RequestFactory.CreatePostDeviceSharing(
+            deviceId: device,
+            friendEmail: "admin@gmail.com",
+            sharingType: _displayPrivilege);
+        
         // Act
         var response = await client.PutAsync($"{Paths.DevicesPath}/sharings", request.Serialize());
 
@@ -45,12 +43,10 @@ public class PutDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTe
         await PutBrokerForHome(broker, home);
         await PrepareHomeSharingForAdmin(home);
         var device = await PostDevice(home);
-        var request = new PostDeviceSharingsRequest
-        {
-            FriendEmail = "admin@gmail.com",
-            SharingType = _displayPrivilege,
-            DeviceId = device
-        };
+        var request = RequestFactory.CreatePostDeviceSharing(
+          deviceId: device,
+          friendEmail: "admin@gmail.com",
+          sharingType: _displayPrivilege);
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -71,12 +67,10 @@ public class PutDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTe
         await PutBrokerForHome(broker, home);
 
         var device = await PostDevice(home);
-        var request = new PostDeviceSharingsRequest
-        {
-            FriendEmail = "admin@gmail.com",
-            SharingType = _displayPrivilege,
-            DeviceId = device
-        };
+        var request = RequestFactory.CreatePostDeviceSharing(
+            deviceId: device,
+            friendEmail: "admin@gmail.com",
+            sharingType: _displayPrivilege);
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -97,12 +91,10 @@ public class PutDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTe
         await PutBrokerForHome(broker, home);
         await PrepareHomeSharingForAdmin(home);
         var device = await PostDevice(home);
-        var request = new PostDeviceSharingsRequest
-        {
-            FriendEmail = "admin@gmail.com",
-            SharingType = _displayPrivilege,
-            DeviceId = device
-        };
+        var request = RequestFactory.CreatePostDeviceSharing(
+            deviceId: device,
+            friendEmail: "admin@gmail.com",
+            sharingType: _displayPrivilege);
 
         // Act
         await AuthorizeClientAsIntruder(client);
@@ -125,12 +117,10 @@ public class PutDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTe
         var device = await PostDevice(home);
         await PrepareDeviceSharing(_managePrivilege, device);
 
-        var request = new PostDeviceSharingsRequest
-        {
-            FriendEmail = "intruder@gmail.com",
-            SharingType = privilages,
-            DeviceId = device
-        };
+        var request = RequestFactory.CreatePostDeviceSharing(
+            deviceId: device,
+            friendEmail: "intruder@gmail.com",
+            sharingType: _displayPrivilege);
 
         // Act
         await AuthorizeClientAsAdmin(client);

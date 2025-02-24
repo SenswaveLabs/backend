@@ -1,6 +1,6 @@
-﻿using Senswave.Homes.EndTests.Models;
-using Senswave.TestInfrastructure.TestEnvironments.Base;
+﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Net;
+using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Homes.EndTests.Base.Rooms;
 
@@ -13,11 +13,10 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
     {
         // Arrange
         var client = CreateClient();
-        var request = new PostRoomRequest()
+        var request = RequestFactory.CreatePostRoom()
             .Serialize();
 
         // Act
-
         var homeId = await PostHome();
         var response = await client.PostAsync($"{ Paths.HomesPath}/{homeId}/rooms", request);
 
@@ -30,10 +29,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
     {
         // Arrange
         var client = CreateClient();
-        var request = new PostRoomRequest
-        {
-            Name = "Te",
-        }.Serialize();
+        var request = RequestFactory.CreatePostRoom(name: "Te").Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -49,10 +45,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
     {
         // Arrange
         var client = CreateClient();
-        var request = new PostRoomRequest
-        {
-            Name = "Testowy pokój",
-        }.Serialize();
+        var request = RequestFactory.CreatePostRoom(name: "Testowy pokój").Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -68,10 +61,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
     {
         // Arrange
         var client = CreateClient();
-        var request = new PostRoomRequest
-        {
-            Name = "Testowy pokój",
-        }.Serialize();
+        var request = RequestFactory.CreatePostRoom(name: "Testowy pokój").Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -90,10 +80,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
         // Arrange
         var client = CreateClient();
 
-        var request = new PostRoomRequest
-        {
-            Name = "Testowy pokój",
-        }.Serialize();
+        var request = RequestFactory.CreatePostRoom(name: "Testowy pokój").Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -112,10 +99,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var homeId = await PostHome();
         await PrepareHomeSharingForAdmin(homeId, _managePrivilege);
 
-        var request = new PostRoomRequest
-        {
-            Name = "Testowy pokój",
-        }.Serialize();
+        var request = RequestFactory.CreatePostRoom(name: "Testowy pokój").Serialize();
 
         // Act
         var response = await client.PostAsync($"{ Paths.HomesPath}/{homeId}/rooms", request);
@@ -133,11 +117,8 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var homeId = await PostHome();
         await PrepareHomeSharingForAdmin(homeId, _displayPrivilege);
 
-        var request = new PostRoomRequest
-        {
-            Name = "Testowy pokój",
-        }.Serialize();
-
+        var request = RequestFactory.CreatePostRoom(name: "Testowy pokój").Serialize();
+        
         // Act
         var response = await client.PostAsync($"{ Paths.HomesPath}/{homeId}/rooms", request);
 
