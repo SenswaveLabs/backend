@@ -75,7 +75,6 @@ public class InitialSeedBackgroundService(
         if (!registerUser)
         {
             logger.LogError("[User: {user}] Error registering user. User probably exists.", user.Email);
-            return Result.Failure();
         }
 
         var loginUser = await LoginUser(user);

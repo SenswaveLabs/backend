@@ -1,5 +1,6 @@
 ﻿using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Api.Dashboards.CreateDashboard;
+using Senswave.Devices.Api.Dashboards.SetWidgetOnDashboard;
 using Senswave.Devices.Api.Devices.CreateDevice;
 using Senswave.Devices.Api.Devices.UpdateDevice;
 using Senswave.Devices.Api.Operations.CreateOperation;
@@ -221,7 +222,7 @@ public class DeviceSeedingService(
                 OperationId = modeOperation.Id
             };
 
-            var widgetResponse = await widgetClient.CreateWidget(accessToken, createWidgetRequest);
+            //var widgetResponse = await widgetClient.CreateWidget(accessToken, createWidgetRequest);
 
 
             // Brightness
@@ -256,7 +257,7 @@ public class DeviceSeedingService(
                 OperationId = brightnessOperation.Id
             };
 
-            var createSliderWidgetResponse = await widgetClient.CreateWidget(accessToken, createSliderWidgetRequest);
+            //var createSliderWidgetResponse = await widgetClient.CreateWidget(accessToken, createSliderWidgetRequest);
 
             // Max Light
 
@@ -277,11 +278,22 @@ public class DeviceSeedingService(
 
             var buttonResponse = await widgetClient.CreateWidget(accessToken, createButtonWidgetRequest);
 
+            var setButtonWidgetOnDashboard = new SetWidgetOnDashboardRequest
+            {
+                Row = 0,
+                Column = 0,
+                RowSpan = 1,
+                ColumnSpan = 2,
+                WidgetId = buttonResponse.Id
+            };
+
+            await dashboardClient.SetWidgetOnDashboard(accessToken, dashboardResponse.Id, setButtonWidgetOnDashboard);
+
             // Half Light
 
             buttonOptions.Value = JsonValue.Create(0.5);
 
-            var buttonHalfData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(radioButtonOptions))!;
+            var buttonHalfData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(buttonOptions))!;
 
             var createHalfButtonWidgetRequest = new CreateWidgetRequest
             {
@@ -293,11 +305,22 @@ public class DeviceSeedingService(
 
             var halfButtonResponse = await widgetClient.CreateWidget(accessToken, createHalfButtonWidgetRequest);
 
+            var setHalfButtonWidgetOnDashboard = new SetWidgetOnDashboardRequest
+            {
+                Row = 1,
+                Column = 1,
+                RowSpan = 1,
+                ColumnSpan = 2,
+                WidgetId = halfButtonResponse.Id
+            };
+
+            await dashboardClient.SetWidgetOnDashboard(accessToken, dashboardResponse.Id, setHalfButtonWidgetOnDashboard);
+
             // Min Light
 
             buttonOptions.Value = JsonValue.Create(0.1);
 
-            var buttonMinData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(radioButtonOptions))!;
+            var buttonMinData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(buttonOptions))!;
 
             var createDeadButtonWidgetRequest = new CreateWidgetRequest
             {
@@ -308,6 +331,18 @@ public class DeviceSeedingService(
             };
 
             var deadButtonResponse = await widgetClient.CreateWidget(accessToken, createDeadButtonWidgetRequest);
+
+            var setDeadButtonWidgetOnDashboard = new SetWidgetOnDashboardRequest
+            {
+                Row = 2,
+                Column = 2,
+                RowSpan = 1,
+                ColumnSpan = 2,
+                WidgetId = deadButtonResponse.Id
+            };
+
+            await dashboardClient.SetWidgetOnDashboard(accessToken, dashboardResponse.Id, setDeadButtonWidgetOnDashboard);
+
 
             return Result.Success();
         }

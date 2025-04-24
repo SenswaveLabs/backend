@@ -15,6 +15,7 @@ public class NumberValuePropertyValidator<T> : PropertyValidator<T, JsonNode> wh
         if (context.InstanceToValidate.OperationType != OperationType.NumberValue)
             return true;
 
+        // TODO: When error thrown here beacuse value is null api reponds 500 :(
         var valueKind = value.GetValueKind();
 
         if (valueKind == JsonValueKind.Number)
