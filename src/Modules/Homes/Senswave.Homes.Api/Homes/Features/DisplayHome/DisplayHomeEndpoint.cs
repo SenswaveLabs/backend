@@ -9,6 +9,7 @@ internal sealed class DisplayHomeEndpoint : IEndpoint
     {
         app.MapGet("homes/{homeId:guid}/display", DisplayHome)
             .WithTags(HomesModule.HomesTag)
+            .WithGroupName(HomesModule.GroupName)
             .Produces<DisplayHomeModel>(200)
             .Produces(401)
             .Produces<ErrorProblemDetails>(404)

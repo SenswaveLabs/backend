@@ -6,6 +6,7 @@ internal sealed class CreateWidgetEndpoint : IEndpoint
     {
         app.MapPost("devices/widgets", CreateWidget)
             .WithTags(DevicesModule.WidgetsTag)
+            .WithGroupName(DevicesModule.GroupName)
             .Produces<WidgetCreatedResponse>(201)
             .ProducesProblem(401)
             .Produces<ErrorProblemDetails>(404)

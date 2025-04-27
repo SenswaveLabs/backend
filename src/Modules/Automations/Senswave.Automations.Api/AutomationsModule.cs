@@ -8,11 +8,13 @@ using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Automations.Api;
 
-internal class AutomationsModule : ISenswaveModule
+public class AutomationsModule : ISenswaveModule
 {
     public const string ModuleName = "Automations";
 
     public const string AutomationsTag = $"{ModuleName} - Automations";
+
+    public static string GroupName => ModuleName.ToLower();
 
     public string Name => "Automations";
 

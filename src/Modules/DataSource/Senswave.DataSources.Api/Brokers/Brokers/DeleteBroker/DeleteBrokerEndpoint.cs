@@ -6,6 +6,7 @@ internal sealed class DeleteBrokerEndpoint : IEndpoint
     {
         app.MapDelete("datasources/brokers/{brokerId:guid}", DeleteBroker)
             .WithTags(DataSourcesModule.BrokersTag)
+            .WithGroupName(DataSourcesModule.GroupName)
             .Produces(204)
             .Produces<ErrorProblemDetails>(404);
     }

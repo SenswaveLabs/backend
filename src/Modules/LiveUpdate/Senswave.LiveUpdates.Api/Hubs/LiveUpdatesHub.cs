@@ -5,12 +5,14 @@ using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Contexts;
 using Senswave.Integration.Devices.Devices;
 using Senswave.Integration.Homes.Home;
+using Senswave.LiveUpdates.Api;
 using Senswave.LiveUpdates.Api.Extensions;
 using Senswave.LiveUpdates.Api.Hubs;
 using SignalRSwaggerGen.Attributes;
+using SignalRSwaggerGen.Enums;
 
-[SignalRHub]
 [Authorize(AuthenticationSchemes = "Identity.Bearer")]
+[SignalRHub(autoDiscover: AutoDiscover.MethodsAndParams, documentNames: [LiveUpdatesModule.GroupName], tag: LiveUpdatesModule.InitializationTag)]
 public class LiveUpdatesHub(
     IRequestContext requestContext,
     IRequestClient<HomeRequest> homeRequestCLient,
@@ -18,6 +20,7 @@ public class LiveUpdatesHub(
     ILogger<LiveUpdatesHub> logger)
     : Hub<ILiveUpdatesHub>
 {
+    [SignalRHidden]
     public override async Task OnConnectedAsync()
     {
         logger.LogInformation("[User: {user}][ConnectionId: {connnectionId}] User connected to live update hub.",
@@ -27,6 +30,7 @@ public class LiveUpdatesHub(
         await base.OnConnectedAsync();
     }
 
+    [SignalRHidden]
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
         logger.LogInformation("[User: {userId}] User disconnected to live update hub with {connnectionId}.",
@@ -43,6 +47,7 @@ public class LiveUpdatesHub(
         await base.OnDisconnectedAsync(exception);
     }
 
+    [SignalRMethod(summary: "Home updates initialization method.", description: "This endpoint should be invoked each time someone switches home in app to receive updates", autoDiscover: AutoDiscover.Params)]
     public async Task Initialize(string homeReferenceId)
     {
         if (!Guid.TryParse(homeReferenceId, out var homeId))

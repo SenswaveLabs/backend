@@ -8,6 +8,7 @@ internal sealed class GetCurrentHomeEndpoint : IEndpoint
     {
         app.MapGet("homes/current", GetCurrentHome)
             .WithTags(HomesModule.HomesTag)
+            .WithGroupName(HomesModule.GroupName)
             .Produces<CurrentHomeResponse>(200)
             .Produces(401)
             .Produces<ErrorProblemDetails>(404)

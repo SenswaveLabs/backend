@@ -6,6 +6,7 @@ internal sealed class DeleteWidgetEndpoint : IEndpoint
     {
         app.MapDelete("devices/widgets/{widgetId:guid}", DeleteWidget)
             .WithTags(DevicesModule.WidgetsTag)
+            .WithGroupName(DevicesModule.GroupName)
             .Produces(204)
             .ProducesProblem(401)
             .Produces<ErrorProblemDetails>(400)

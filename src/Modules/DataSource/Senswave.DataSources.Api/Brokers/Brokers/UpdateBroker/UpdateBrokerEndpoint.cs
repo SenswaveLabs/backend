@@ -6,6 +6,7 @@ internal sealed class UpdateBrokerEndpoint : IEndpoint
     {
         app.MapPatch("datasources/brokers/{brokerId:guid}", UpdateBroker)
             .WithTags(DataSourcesModule.BrokersTag)
+            .WithGroupName(DataSourcesModule.GroupName)
             .Produces(204)
             .Produces(401)
             .Produces<ErrorProblemDetails>(400)

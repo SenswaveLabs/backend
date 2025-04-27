@@ -6,6 +6,7 @@ internal sealed class RestartClientEndpoint : IEndpoint
     {
         app.MapPatch("datasources/brokers/{brokerId:guid}/clients/restart", RestartClient)
             .WithTags(DataSourcesModule.BrokerClientTag)
+            .WithGroupName(DataSourcesModule.GroupName)
             .Produces(204)
             .Produces(401)
             .Produces<ErrorProblemDetails>(400)

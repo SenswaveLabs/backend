@@ -6,6 +6,7 @@ internal sealed class DeleteHomeDataSourceEndpoint : IEndpoint
     {
         app.MapDelete("homes/{homeId:guid}/datasource", DeleteHomeDataSource)
             .WithTags(HomesModule.HomesTag)
+            .WithGroupName(HomesModule.GroupName)
             .Produces(204)
             .Produces(401)
             .Produces<ErrorProblemDetails>(400)

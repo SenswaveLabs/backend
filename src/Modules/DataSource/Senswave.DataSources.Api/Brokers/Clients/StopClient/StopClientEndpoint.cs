@@ -6,6 +6,7 @@ internal sealed class StopClientEndpoint : IEndpoint
     {
         app.MapDelete("datasources/brokers/{brokerId:guid}/clients", StopConnection)
             .WithTags(DataSourcesModule.BrokerClientTag)
+            .WithGroupName(DataSourcesModule.GroupName)
             .Produces(204)
             .Produces(401)
             .Produces<ErrorProblemDetails>(400)

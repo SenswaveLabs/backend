@@ -6,6 +6,7 @@ internal sealed class CreateHomeEndpoint : IEndpoint
     {
         app.MapPost("homes", CreateHome)
             .WithTags(HomesModule.HomesTag)
+            .WithGroupName(HomesModule.GroupName)
             .Produces(201)
             .Produces(401)
             .Produces<ErrorProblemDetails>(400)
@@ -13,6 +14,7 @@ internal sealed class CreateHomeEndpoint : IEndpoint
     }
 
     [Authorize(AuthenticationSchemes = "Identity.Bearer")]
+    [ApiExplorerSettings(GroupName = "home")]
     private async Task<IResult> CreateHome([FromBody] CreateHomeRequest request, IMediator mediator, IRequestContext context)
     {
         var command = request.ToCommand(context.UserId);

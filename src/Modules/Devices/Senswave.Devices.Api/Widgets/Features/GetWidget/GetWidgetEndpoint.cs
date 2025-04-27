@@ -8,6 +8,7 @@ internal sealed class GetWidgetEndpoint : IEndpoint
     {
         app.MapGet("devices/widgets/{widgetId:guid}", GetWidget)
             .WithTags(DevicesModule.WidgetsTag)
+            .WithGroupName(DevicesModule.GroupName)
             .Produces<GetWidgetResponse>(200)
             .ProducesProblem(401)
             .Produces<ErrorProblemDetails>(404)

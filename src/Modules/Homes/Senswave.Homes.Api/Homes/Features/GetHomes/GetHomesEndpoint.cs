@@ -8,6 +8,7 @@ internal sealed class GetHomesEndpoint : IEndpoint
     {
         app.MapGet("homes", GetHomes)
             .WithTags(HomesModule.HomesTag)
+            .WithGroupName(HomesModule.GroupName)
             .Produces<GetHomesResponse>(200)
             .Produces(401)
             .Produces<ErrorProblemDetails>(404)

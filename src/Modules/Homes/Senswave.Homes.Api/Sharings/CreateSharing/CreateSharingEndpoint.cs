@@ -6,6 +6,7 @@ internal sealed class CreateSharingEndpoint : IEndpoint
     {
         app.MapPost("homes/sharings", CreateSharing)
             .WithTags(HomesModule.SharingTag)
+            .WithGroupName(HomesModule.GroupName)
             .Produces<HomeSharingCreatedResponse>(201)
             .Produces(401)
             .Produces<ErrorProblemDetails>(400)

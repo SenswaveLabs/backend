@@ -8,6 +8,7 @@ internal sealed class GetSharingsEndpoint : IEndpoint
     {
         app.MapGet("homes/sharings", GetHomeSharings)
             .WithTags(HomesModule.SharingTag)
+            .WithGroupName(HomesModule.GroupName)
             .Produces<GetShraingsResponse>(200)
             .Produces(401)
             .Produces<ErrorProblemDetails>(404)

@@ -6,6 +6,7 @@ internal sealed class SetHomeDataSourceEndpoint : IEndpoint
     {
         app.MapPut("homes/{homeId:guid}/datasource", AssignHomeDataSource)
             .WithTags(HomesModule.HomesTag)
+            .WithGroupName(HomesModule.GroupName)
             .Produces(204)
             .Produces(401)
             .Produces<ErrorProblemDetails>(400)

@@ -6,6 +6,7 @@ internal sealed class CreateBrokerEndpoint : IEndpoint
     {
         app.MapPost($"datasources/brokers", Create)
             .WithTags(DataSourcesModule.BrokersTag)
+            .WithGroupName(DataSourcesModule.GroupName)
             .Produces<BrokerCreatedResponse>(201)
             .Produces(401)
             .Produces<ErrorProblemDetails>(400)

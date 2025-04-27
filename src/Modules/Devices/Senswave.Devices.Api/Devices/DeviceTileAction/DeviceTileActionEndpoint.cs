@@ -8,6 +8,7 @@ internal sealed class DeviceTileActionEndpoint : IEndpoint
     {
         app.MapPost("devices/{deviceId:guid}/tile/action", DeviceTileAction)
             .WithTags(DevicesModule.DevicesTag)
+            .WithGroupName(DevicesModule.GroupName)
             .Produces<DisplayDeviceDto>(200)
             .Produces(401)
             .Produces<ErrorProblemDetails>(404)

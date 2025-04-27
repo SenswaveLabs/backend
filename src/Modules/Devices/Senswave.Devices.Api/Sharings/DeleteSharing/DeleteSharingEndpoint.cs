@@ -6,6 +6,7 @@ internal sealed class DeleteDeviceSharingEndpoint : IEndpoint
     {
         app.MapDelete("devices/sharings/{deviceSharingId:guid}", DeleteDeviceSharing)
             .WithTags(DevicesModule.SharingTag)
+            .WithGroupName(DevicesModule.GroupName)
             .Produces(204)
             .Produces(401)
             .Produces<ErrorProblemDetails>(400)

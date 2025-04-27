@@ -6,6 +6,7 @@ internal sealed class AcceptSharingEndpoint : IEndpoint
     {
         app.MapPut("homes/sharings", AcceptSharing)
             .WithTags(HomesModule.SharingTag)
+            .WithGroupName(HomesModule.GroupName)
             .Produces(204)
             .Produces(401)
             .Produces<ErrorProblemDetails>(400)

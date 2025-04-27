@@ -8,6 +8,7 @@ internal sealed class GetClientStateEndpoint : IEndpoint
     {
         app.MapGet("datasources/brokers/{brokerId:guid}/clients", GetStatus)
             .WithTags(DataSourcesModule.BrokerClientTag)
+            .WithGroupName(DataSourcesModule.GroupName)
             .Produces<GetClientStateResponse>(200)
             .Produces(401)
             .Produces<ErrorProblemDetails>(400)

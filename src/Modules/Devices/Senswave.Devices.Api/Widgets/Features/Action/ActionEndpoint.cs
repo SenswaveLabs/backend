@@ -6,6 +6,7 @@ internal sealed class ActionEndpoint : IEndpoint
     {
         app.MapPost("devices/widgets/{widgetId:guid}/action", Action)
             .WithTags(DevicesModule.WidgetsTag)
+            .WithGroupName(DevicesModule.GroupName)
             .Produces(204)
             .ProducesProblem(401)
             .Produces<ErrorProblemDetails>(404)

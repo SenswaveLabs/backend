@@ -8,6 +8,7 @@ internal sealed class DisplayDevicesEndpoint : IEndpoint
     {
         app.MapGet("devices/display", DisplayDevices)
             .WithTags(DevicesModule.DevicesTag)
+            .WithGroupName(DevicesModule.GroupName)
             .Produces<DisplayDevicesResponse>(200)
             .Produces(401)
             .Produces<ErrorProblemDetails>(404)

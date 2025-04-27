@@ -8,6 +8,7 @@ internal sealed class GetSessionsEndpoint : IEndpoint
     {
         app.MapGet("datasources/brokers/{brokerId:guid}/sessions", GetSessions)
             .WithTags(DataSourcesModule.BrokerSessionsTag)
+            .WithGroupName(DataSourcesModule.GroupName)
             .Produces<GetSessionsResponse>(200)
             .Produces(401)
             .Produces<ErrorProblemDetails>(400)

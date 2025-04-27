@@ -6,6 +6,7 @@ internal sealed class DeleteSharingEndpoint : IEndpoint
     {
         app.MapDelete("homes/sharings/{homeSharingId:guid}", DeleteSharing)
             .WithTags(HomesModule.SharingTag)
+            .WithGroupName(HomesModule.GroupName)
             .Produces(204)
             .Produces<ErrorProblemDetails>(404);
     }

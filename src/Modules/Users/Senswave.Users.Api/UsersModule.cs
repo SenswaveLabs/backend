@@ -17,6 +17,8 @@ public class UsersModule : ISenswaveModule
     public const string UserTag = $"{ModuleName} - Users";
     public const string AuthorizationTag = $"{ModuleName} - Authorization";
 
+    public static string GroupName => ModuleName.ToLower();
+
     public string Name => ModuleName;
 
     public void Register(IServiceCollection services, IConfiguration configuration)

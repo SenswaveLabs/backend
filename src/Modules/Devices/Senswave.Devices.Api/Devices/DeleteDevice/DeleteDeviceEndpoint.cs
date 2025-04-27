@@ -6,6 +6,7 @@ internal sealed class DeleteDeviceEndpoint : IEndpoint
     {
         app.MapDelete("devices/{deviceId:guid}", DeleteDevice)
             .WithTags(DevicesModule.DevicesTag)
+            .WithGroupName(DevicesModule.GroupName)
             .Produces(204)
             .Produces<ErrorProblemDetails>(401)
             .Produces<ErrorProblemDetails>(400)

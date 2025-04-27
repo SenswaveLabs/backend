@@ -6,6 +6,7 @@ internal sealed class UpdateDeviceEndpoint : IEndpoint
     {
         app.MapPatch("devices/{deviceId:guid}", UpdateDevice)
             .WithTags(DevicesModule.DevicesTag)
+            .WithGroupName(DevicesModule.GroupName)
             .Produces(204)
             .Produces(401)
             .Produces<ErrorProblemDetails>(400)

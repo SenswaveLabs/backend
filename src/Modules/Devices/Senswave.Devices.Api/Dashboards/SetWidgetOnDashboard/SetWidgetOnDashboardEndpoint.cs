@@ -6,6 +6,7 @@ public class SetWidgetOnDashboardEndpoint : IEndpoint
     {
         app.MapPut("devices/dashboards/{dashboardId}/widgets", SetWidgetOnDashboard)
             .WithTags(DevicesModule.DashboardsTag)
+            .WithGroupName(DevicesModule.GroupName)
             .Produces(StatusCodes.Status204NoContent)
             .Produces<ErrorProblemDetails>(StatusCodes.Status400BadRequest)
             .Produces<ErrorProblemDetails>(StatusCodes.Status404NotFound)

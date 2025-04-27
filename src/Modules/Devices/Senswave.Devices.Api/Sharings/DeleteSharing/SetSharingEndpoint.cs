@@ -8,6 +8,7 @@ internal sealed class SetDeviceSharingsEndpoint : IEndpoint
     {
         app.MapPut("devices/sharings", PutDeviceSharings)
             .WithTags(DevicesModule.SharingTag)
+            .WithGroupName(DevicesModule.GroupName)
             .Produces(204)
             .Produces(401)
             .Produces<ErrorProblemDetails>(404)

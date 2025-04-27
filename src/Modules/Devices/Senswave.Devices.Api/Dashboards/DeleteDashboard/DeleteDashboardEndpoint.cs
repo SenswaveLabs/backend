@@ -8,6 +8,7 @@ internal sealed class DeleteDashboardEndpoint : IEndpoint
     {
         app.MapDelete("devices/dashboards/{dashboardId:guid}", DeleteDashboard)
             .WithTags(DevicesModule.DashboardsTag)
+            .WithGroupName(DevicesModule.GroupName)
             .Produces(204)
             .ProducesProblem(401)
             .Produces<ErrorProblemDetails>(400)

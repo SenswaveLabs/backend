@@ -8,6 +8,7 @@ internal sealed class UpdateSettingsEndpoint : IEndpoint
     {
         app.MapPatch("users/settings", UpdateSettings)
             .WithTags(UsersModule.UserTag)
+            .WithGroupName(UsersModule.GroupName)
             .Produces(204)
             .Produces<ErrorProblemDetails>(400)
             .Produces<ErrorProblemDetails>(404)

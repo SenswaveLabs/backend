@@ -10,6 +10,13 @@ using Senswave.Abstractions.Endpoints;
 using Asp.Versioning;
 using Microsoft.OpenApi.Models;
 using Senswave.Infrastructure.Persistence;
+using Microsoft.Extensions.Options;
+using Senswave.Homes.Api;
+using Senswave.Automations.Api;
+using Senswave.DataSources.Api;
+using Senswave.Devices.Api;
+using MassTransit.Configuration;
+using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace Senswave.Api;
 
@@ -48,15 +55,49 @@ public class Startup
         });
 
         services.AddEndpointsApiExplorer();
-        services.AddSwaggerGen(option =>
+        services.AddSwaggerGen(options =>
         {
-            option.CustomSchemaIds(x => x.FullName);
-            option.SwaggerDoc("v1", new OpenApiInfo
+            options.AddSignalRSwaggerGen(ssgOptions => ssgOptions.ScanAssemblies(_senswaveAssemblies.Where(x => x.FullName?.Contains("LiveUpdates") ?? false)));
+
+            options.CustomSchemaIds(x => x.FullName);
+
+            options.SwaggerDoc(AutomationsModule.GroupName, new OpenApiInfo
             {
-                Title = "Modular API",
-                Version = "v1"
+                Title = "Automations REST API",
+                Version =AutomationsModule.GroupName
             });
-            option.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+
+            options.SwaggerDoc(DataSourcesModule.GroupName, new OpenApiInfo
+            {
+                Title = "Data Sources REST API",
+                Version = DataSourcesModule.GroupName
+            });
+
+            options.SwaggerDoc(DevicesModule.GroupName, new OpenApiInfo
+            {
+                Title = "Devices REST API",
+                Version = DevicesModule.GroupName
+            });
+
+            options.SwaggerDoc(HomesModule.GroupName, new OpenApiInfo
+            {
+                Title = "Homes REST API",
+                Version = HomesModule.GroupName
+            });
+
+            options.SwaggerDoc(UsersModule.GroupName, new OpenApiInfo
+            {
+                Title = "User REST API",
+                Version = UsersModule.GroupName
+            });
+
+            options.SwaggerDoc(LiveUpdatesModule.GroupName, new OpenApiInfo
+            {
+                Title = "Live Update REST API",
+                Version = LiveUpdatesModule.GroupName
+            });
+
+            options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
             {
                 Description =
                      "JWT Authorization header using the Bearer scheme. \r\n\r\n " +
@@ -67,7 +108,7 @@ public class Startup
                 Type = SecuritySchemeType.ApiKey,
                 Scheme = "Bearer"
             });
-            option.AddSecurityRequirement(new OpenApiSecurityRequirement()
+            options.AddSecurityRequirement(new OpenApiSecurityRequirement()
             {
                 {
                     new OpenApiSecurityScheme
@@ -83,6 +124,35 @@ public class Startup
                     },
                     new List<string>()
                 }
+            });
+
+            options.DocInclusionPredicate((docName, apiDesc) =>
+            {
+                if (!apiDesc.TryGetMethodInfo(out var methodInfo))
+                    return false;
+
+                var tags = apiDesc.ActionDescriptor.EndpointMetadata
+                    .OfType<TagsAttribute>()
+                    .SelectMany(attr => attr.Tags)
+                    .ToList();
+
+                if (!tags.Any())
+                    return false;
+
+                var prefixByDocument = new Dictionary<string, string>
+                {
+                    { AutomationsModule.GroupName, AutomationsModule.ModuleName },
+                    { HomesModule.GroupName, HomesModule.ModuleName },
+                    { DevicesModule.GroupName, DevicesModule.ModuleName },
+                    { DataSourcesModule.GroupName, DataSourcesModule.ModuleName },
+                    { UsersModule.GroupName, UsersModule.ModuleName },
+                    { LiveUpdatesModule.GroupName, LiveUpdatesModule.ModuleName }
+                };
+
+                if (!prefixByDocument.TryGetValue(docName, out var requiredPrefix))
+                    return false;
+
+                return tags.Any(tag => tag.StartsWith(requiredPrefix, StringComparison.OrdinalIgnoreCase));
             });
         });
 
@@ -106,7 +176,15 @@ public class Startup
         {
             app.UseDeveloperExceptionPage();
             app.UseSwagger();
-            app.UseSwaggerUI();
+            app.UseSwaggerUI(options =>
+            {
+                options.SwaggerEndpoint($"/swagger/{AutomationsModule.GroupName}/swagger.json", $"{AutomationsModule.ModuleName} REST API");
+                options.SwaggerEndpoint($"/swagger/{DataSourcesModule.GroupName}/swagger.json", $"{DataSourcesModule.ModuleName} REST API");
+                options.SwaggerEndpoint($"/swagger/{DevicesModule.GroupName}/swagger.json", $"{DevicesModule.ModuleName} REST API");
+                options.SwaggerEndpoint($"/swagger/{HomesModule.GroupName}/swagger.json", $"{HomesModule.ModuleName} REST API");
+                options.SwaggerEndpoint($"/swagger/{UsersModule.GroupName}/swagger.json", $"{UsersModule.ModuleName} REST API");
+                options.SwaggerEndpoint($"/swagger/{LiveUpdatesModule.GroupName}/swagger.json", $"{LiveUpdatesModule.ModuleName} REST API");
+            });
         }
         else
         {

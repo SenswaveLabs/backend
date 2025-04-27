@@ -6,6 +6,7 @@ internal sealed class CreateDeviceEndpoint : IEndpoint
     {
         app.MapPost("devices", CreateDevice)
             .WithTags(DevicesModule.DevicesTag)
+            .WithGroupName(DevicesModule.GroupName)
             .Produces<DeviceCreatedResponse>(201)
             .Produces(401)
             .Produces<ErrorProblemDetails>(404)

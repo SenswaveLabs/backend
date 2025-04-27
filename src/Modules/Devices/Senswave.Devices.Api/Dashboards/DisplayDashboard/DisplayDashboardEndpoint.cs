@@ -8,6 +8,7 @@ internal class DisplayDashboardEndpoint : IEndpoint
     {
         app.MapGet("devices/dashboards/{dashboardId}/display", DisplayDashboard)
             .WithTags(DevicesModule.DashboardsTag)
+            .WithGroupName(DevicesModule.GroupName)
             .Produces<DisplayDashboardResponse>(200)
             .ProducesProblem(401)
             .Produces<ErrorProblemDetails>(404)

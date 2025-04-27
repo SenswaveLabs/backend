@@ -9,6 +9,7 @@ internal sealed class GetSharingsEndpoint : IEndpoint
     {
         app.MapGet("devices/sharings", DeviceSharings)
             .WithTags(DevicesModule.SharingTag)
+            .WithGroupName(DevicesModule.GroupName)
             .Produces<GetSharingsResponse>(200)
             .Produces(401)
             .Produces<ErrorProblemDetails>(404)

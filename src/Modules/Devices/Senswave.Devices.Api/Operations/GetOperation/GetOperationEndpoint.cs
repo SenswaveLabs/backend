@@ -8,6 +8,7 @@ internal sealed class GetOperationEndpoint : IEndpoint
     {
         app.MapGet("devices/operations/{operationId:guid}", GetOperation)
             .WithTags(DevicesModule.OperationsTag)
+            .WithGroupName(DevicesModule.GroupName)
             .Produces<GetOperationResponse>(200)
             .ProducesProblem(401)
             .Produces<ErrorProblemDetails>(404)

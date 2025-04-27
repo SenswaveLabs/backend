@@ -10,7 +10,14 @@ namespace Senswave.LiveUpdates.Api;
 
 public class LiveUpdatesModule : ISenswaveModule
 {
-    public string Name => "Live Update";
+    public const string ModuleName = "Live Update";
+
+    public const string InitializationTag = $"{ModuleName} - Initialization";
+    public const string LiveUpdatesTag = $"{ModuleName} - Live Updtes";
+
+    public const string GroupName = "live update";
+
+    public string Name => ModuleName;
 
     public void Register(IServiceCollection services, IConfiguration configuration)
     {

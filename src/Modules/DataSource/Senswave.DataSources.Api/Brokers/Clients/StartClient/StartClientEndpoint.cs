@@ -6,6 +6,7 @@ internal sealed class StartClientEndpoint : IEndpoint
     {
         app.MapPost("datasources/brokers/{brokerId:guid}/clients", StartClient)
             .WithTags(DataSourcesModule.BrokerClientTag)
+            .WithGroupName(DataSourcesModule.GroupName)
             .Produces(204)
             .Produces(401)
             .Produces<ErrorProblemDetails>(400)

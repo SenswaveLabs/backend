@@ -8,6 +8,7 @@ internal sealed class GetHomeEndpoint : IEndpoint
     {
         app.MapGet("homes/{homeId:guid}", GetHome)
             .WithTags(HomesModule.HomesTag)
+            .WithGroupName(HomesModule.GroupName)
             .Produces<GetHomeResponse>(200)
             .Produces(401)
             .Produces<ErrorProblemDetails>(404)

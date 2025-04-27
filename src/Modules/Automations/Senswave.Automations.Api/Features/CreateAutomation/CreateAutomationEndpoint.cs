@@ -6,6 +6,7 @@ internal sealed class CreateAutomationEndpoint : IEndpoint
     {
         app.MapPost("automations", CreateAutomation)
             .WithTags(AutomationsModule.AutomationsTag)
+            .WithGroupName(AutomationsModule.GroupName)
             .Produces<AutomationCreatedResponse>(201)
             .Produces(401)
             .Produces<ErrorProblemDetails>(404)

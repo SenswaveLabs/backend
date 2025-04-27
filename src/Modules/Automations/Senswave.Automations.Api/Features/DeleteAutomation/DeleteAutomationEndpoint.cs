@@ -6,6 +6,7 @@ internal sealed class DeleteAutomationEndpoint : IEndpoint
     {
         app.MapDelete("automations/{automationId:guid}", DeleteAutomation)
             .WithTags(AutomationsModule.AutomationsTag)
+            .WithGroupName(AutomationsModule.GroupName)
             .Produces(204)
             .Produces(401)
             .Produces<ErrorProblemDetails>(400)

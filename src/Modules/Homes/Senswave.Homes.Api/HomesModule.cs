@@ -16,6 +16,8 @@ public class HomesModule : ISenswaveModule
     public const string RoomsTag = $"{ModuleName} - Rooms";
     public const string SharingTag = $"{ModuleName} - Sharing";
 
+    public static string GroupName => ModuleName.ToLower();
+
     public string Name => ModuleName;
     
     public void Register(IServiceCollection services, IConfiguration configuration)

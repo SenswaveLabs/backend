@@ -6,6 +6,7 @@ internal sealed class CreateOperationEndpoint : IEndpoint
     {
         app.MapPost("devices/operations", PostOperation)
             .WithTags(DevicesModule.OperationsTag)
+            .WithGroupName(DevicesModule.GroupName)
             .Produces<OperationCreatedResponse>(201)
             .ProducesProblem(401)
             .Produces<ErrorProblemDetails>(404)

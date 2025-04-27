@@ -6,6 +6,7 @@ internal sealed class UpdateHomeEndpoint : IEndpoint
     {
         app.MapPatch("homes/{homeId:guid}", UpdateHome)
             .WithTags(HomesModule.HomesTag)
+            .WithGroupName(HomesModule.GroupName)
             .Produces(204)
             .Produces(401)
             .Produces<ErrorProblemDetails>(400)

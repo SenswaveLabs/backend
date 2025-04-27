@@ -8,6 +8,7 @@ internal sealed class GetDeviceEndpoint : IEndpoint
     {
         app.MapGet("devices/{deviceId:guid}", GetDevice)
             .WithTags(DevicesModule.DevicesTag)
+            .WithGroupName(DevicesModule.GroupName)
             .Produces<DeviceDto>(200)
             .Produces(401)
             .Produces<ErrorProblemDetails>(404)

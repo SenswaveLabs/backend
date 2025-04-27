@@ -8,6 +8,7 @@ internal sealed class DisplayAutomationsEndpoint : IEndpoint
     {
         app.MapGet("automations/display", DisplayAutomations)
             .WithTags(AutomationsModule.AutomationsTag)
+            .WithGroupName(AutomationsModule.GroupName)
             .Produces<DisplayAutomationsResponse>(200)
             .Produces(401)
             .Produces<ErrorProblemDetails>(404)

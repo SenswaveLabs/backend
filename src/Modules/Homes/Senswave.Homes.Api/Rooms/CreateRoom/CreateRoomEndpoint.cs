@@ -6,6 +6,7 @@ internal sealed class CreateRoomEndpoint : IEndpoint
     {
         app.MapPost("homes/{homeId:guid}/rooms", CreateRoom)
             .WithTags(HomesModule.RoomsTag)
+            .WithGroupName(HomesModule.GroupName)
             .Produces(201)
             .Produces(401)
             .Produces<ErrorProblemDetails>(400)

@@ -8,6 +8,7 @@ internal sealed class GetUserEndpoint : IEndpoint
     {
         app.MapGet("users", GetSettings)
             .WithTags(UsersModule.UserTag)
+            .WithGroupName(UsersModule.GroupName)
             .Produces<GetUserResponse>(200)
             .Produces(401)
             .Produces<ErrorProblemDetails>(404);

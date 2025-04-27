@@ -11,12 +11,15 @@ using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.DataSources.Api;
 
-internal class DataSourcesModule : ISenswaveModule
+public class DataSourcesModule : ISenswaveModule
 {
     public const string ModuleName = "Data Sources";
+
     public const string BrokersTag = $"{ModuleName} - Brokers";
     public const string BrokerClientTag = $"{ModuleName} - Broker Clients";
     public const string BrokerSessionsTag = $"{ModuleName} - Broker Sessions";
+
+    public static string GroupName => ModuleName.ToLower();
 
     public string Name => ModuleName;
 

@@ -6,6 +6,7 @@ internal sealed class UpdateDashboardEndpoint : IEndpoint
     {
         app.MapPatch("devices/dashboards/{dashboardId:guid}", PatchDashboard)
             .WithTags(DevicesModule.DashboardsTag)
+            .WithGroupName(DevicesModule.GroupName)
             .Produces(204)
             .ProducesProblem(401)
             .Produces<ErrorProblemDetails>(404)

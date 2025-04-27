@@ -6,6 +6,7 @@ internal sealed class CreateDashboardEndpoint : IEndpoint
     {
         app.MapPost("devices/dashboards", PostDashboard)
             .WithTags(DevicesModule.DashboardsTag)
+            .WithGroupName(DevicesModule.GroupName)
             .Produces<CreateDashboardRequest>(201)
             .ProducesProblem(401)
             .Produces<ErrorProblemDetails>(404)

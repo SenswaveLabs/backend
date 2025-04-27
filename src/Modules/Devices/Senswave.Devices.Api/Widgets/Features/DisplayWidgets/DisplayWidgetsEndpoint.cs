@@ -9,6 +9,7 @@ internal sealed class DisplayWidgetsEndpoint : IEndpoint
         app.MapGet("devices/widgets/display", DisplayWidgets)
             .WithDescription("Display available widgets for device groupped with main operation.")
             .WithTags(DevicesModule.WidgetsTag)
+            .WithGroupName(DevicesModule.GroupName)
             .Produces<DisplayWidgetsResponse>(200)
             .ProducesProblem(401)
             .Produces<ErrorProblemDetails>(404)

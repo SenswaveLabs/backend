@@ -9,6 +9,7 @@ internal sealed class GetAutomationEndpoint : IEndpoint
     {
         app.MapGet("automations/{automationId:guid}", GetAutomation)
             .WithTags(AutomationsModule.AutomationsTag)
+            .WithGroupName(AutomationsModule.GroupName)
             .Produces<AutomationModel>(200)
             .Produces(401)
             .Produces<ErrorProblemDetails>(404)

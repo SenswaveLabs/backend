@@ -6,6 +6,7 @@ internal sealed class DeleteHomeEndpoint : IEndpoint
     {
         app.MapDelete("homes/{homeId:guid}", DeleteHome)
             .WithTags(HomesModule.HomesTag)
+            .WithGroupName(HomesModule.GroupName)
             .Produces(204)
             .Produces<ErrorProblemDetails>(404);
     }
