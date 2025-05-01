@@ -239,11 +239,28 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     protected async Task<Guid> PostBooleanOperation(Guid deviceId) 
         => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId);
 
+    protected async Task<Guid> PostIntegerOperation(Guid deviceId)
+        => await Tests.PostIntegerOperation(Factory.CreateClient(), deviceId);
+
+    protected async Task<Guid> PostNumberOperation(Guid deviceId)
+        => await Tests.PostNumberOperation(Factory.CreateClient(), deviceId);
+    protected async Task<Guid> PostTextOperation(Guid deviceId)
+        => await Tests.PostTextOperation(Factory.CreateClient(), deviceId);
+
     protected async Task<Guid> PostDashboard(Guid deviceId)
         => await Tests.PostDashboard(Factory.CreateClient(), deviceId);
 
-    protected async Task<Guid> PostButtonWidget(Guid operationId, JsonNode? value = null)
-        => await Tests.CreateButtonWidget(Factory.CreateClient(), operationId, value);
+    protected async Task<Guid> PostBooleanButtonWidget(Guid operationId, bool value = true)
+        => await Tests.CreateButtonWidget(Factory.CreateClient(), operationId, new() { ["value"] = value });
+
+    protected async Task<Guid> PostIntegerButtonWidget(Guid operationId, int value = 99)
+        => await Tests.CreateButtonWidget(Factory.CreateClient(), operationId, new() { ["value"] = value });
+
+    protected async Task<Guid> PostNumberButtonWidget(Guid operationId, double value = -99.123) 
+        => await Tests.CreateButtonWidget(Factory.CreateClient(), operationId, new() { ["value"] = value });
+
+    protected async Task<Guid> PostTextButtonWidget(Guid operationId, string value = "#FFFFFF") 
+        => await Tests.CreateButtonWidget(Factory.CreateClient(), operationId, new() { ["value"] = value });
 
     #endregion
 
@@ -276,7 +293,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         var resultsOperation = await PostBooleanOperation(deviceId);
         
         var dashboard = await PostDashboard(deviceId);
-        var widgetId = await PostButtonWidget(conditionOperation);
+        var widgetId = await PostBooleanButtonWidget(conditionOperation);
 
         return new Dictionary<string, Guid>
         {

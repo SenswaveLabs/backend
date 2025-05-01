@@ -19,7 +19,8 @@ public sealed class ButtonWidget(
     public override List<OperationType> AllowedOperationTypes => [
         OperationType.BooleanValue,
         OperationType.IntegerValue,
-        OperationType.NumberValue
+        OperationType.NumberValue,
+        OperationType.TextValue
     ];
 
     public override async Task<Result> Validate()
@@ -42,7 +43,7 @@ public sealed class ButtonWidget(
         var isValueCompliant = await factoryResult.Data.IsValueCompliant(Configuration.Value);
 
         if (!isValueCompliant)
-            return Result.Failure(Error.Validation("ProvidedValueIsNotCompliantWithOperationType"));
+            return Result.Failure(ValueIsNotCompliantWithOperation);
 
         return Result.Success();
     }

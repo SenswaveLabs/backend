@@ -68,7 +68,7 @@ public sealed class IntegerOperation(
                 _operation.Id,
                 _operation.Type);
 
-            return Result<OperationAssembledModel>.Failure(Error.Failure("FailedToCreatePayload"));
+            return Result<OperationAssembledModel>.Failure(FailedToCreatePayload);
         }
     }
 
@@ -126,7 +126,7 @@ public sealed class IntegerOperation(
                 _operation.Id,
                 _operation.Type);
 
-            return Result<OperationValue>.Failure(Error.Failure("FailedToProcessPayload"));
+            return Result<OperationValue>.Failure(FailedToProcessPayload);
         }
     }
 
@@ -147,7 +147,7 @@ public sealed class IntegerOperation(
         try
         {
             if (value.GetValueKind() != JsonValueKind.Number)
-                return Task.FromResult(Result.Failure(Error.Validation("ValueNotCompliant")));
+                return Task.FromResult(Result.Failure(ValueNotCompliant));
 
             var parsedValue = value.GetValue<int>();
 

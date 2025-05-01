@@ -98,7 +98,7 @@ public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
         var home = await PostAndPutBrokerForHome(broker);
         var deviceId = await PostDevice(home);
         var operationId = await PostBooleanOperation(deviceId);
-        var widgetId = await PostButtonWidget(operationId);
+        var widgetId = await PostBooleanButtonWidget(operationId);
 
         return (broker, home, deviceId, operationId, widgetId);
     }

@@ -1,12 +1,19 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Microsoft.Extensions.Logging;
+using Senswave.Devices.Domain.Operations.Entities;
 
-namespace Senswave.Devices.Domain.Operations.Types.Text
+using System.Text.Json;
+
+namespace Senswave.Devices.Domain.Operations.Types.Text;
+
+internal static class TextOperationExtensions
 {
-    internal class TextOperationExtensions
+    internal static TextOperation AsTextOperation(
+        this Operation operation,
+        ILogger<IOperation> logger)
     {
+        var configuration = JsonSerializer
+            .Deserialize<TextOperationConfiguration>(operation.Configuration)!;
+
+        return new TextOperation(operation, configuration, logger);
     }
 }

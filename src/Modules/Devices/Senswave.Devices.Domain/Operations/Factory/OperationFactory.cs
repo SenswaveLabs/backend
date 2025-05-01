@@ -6,6 +6,7 @@ using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Operations.Types.Boolean;
 using Senswave.Devices.Domain.Operations.Types.Integer;
 using Senswave.Devices.Domain.Operations.Types.Number;
+using Senswave.Devices.Domain.Operations.Types.Text;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Operations.Factory;
@@ -68,6 +69,7 @@ public sealed class OperationFactory(
                 OperationType.BooleanValue => Result<IOperation>.Success(operation.AsBooleanOperation(operationLogger)),
                 OperationType.IntegerValue => Result<IOperation>.Success(operation.AsIntegerOperation(operationLogger)),
                 OperationType.NumberValue => Result<IOperation>.Success(operation.AsNumberOperation(operationLogger)),
+                OperationType.TextValue => Result<IOperation>.Success(operation.AsTextOperation(operationLogger)),
                 _ => Result<IOperation>.Failure(Error.Failure("InvalidOperationType", "Cannot create operation implementation.")),
             };
 

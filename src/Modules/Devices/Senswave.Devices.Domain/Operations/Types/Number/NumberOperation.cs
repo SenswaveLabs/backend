@@ -75,7 +75,7 @@ public sealed class NumberOperation(
                 _operation.Id,
                 _operation.Type);
 
-            return Result<OperationAssembledModel>.Failure(Error.Failure("FailedToCreatePayload"));
+            return Result<OperationAssembledModel>.Failure(FailedToCreatePayload);
         }
     }
 
@@ -149,7 +149,7 @@ public sealed class NumberOperation(
                 _operation.Id,
                 _operation.Type);
 
-            return Result<OperationValue>.Failure(Error.Failure("FailedToProcessPayload"));
+            return Result<OperationValue>.Failure(FailedToProcessPayload);
         }
     }
 
@@ -170,7 +170,7 @@ public sealed class NumberOperation(
         try
         {
             if (value.GetValueKind() != JsonValueKind.Number)
-                return Task.FromResult(Result.Failure(Error.Validation("ValueNotCompliant")));
+                return Task.FromResult(Result.Failure(ValueNotCompliant));
 
             var number = value.GetValue<double>();
 

@@ -1,5 +1,4 @@
-﻿using Senswave.Devices.Domain.Widgets.Enums;
-using System.Text.Json.Nodes;
+﻿using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 namespace Senswave.Devices.Domain.Widgets.Models;

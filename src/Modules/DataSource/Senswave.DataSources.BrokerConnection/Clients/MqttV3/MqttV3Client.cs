@@ -59,8 +59,6 @@ public class MqttV3Client(
             if (!enteredSemaphore)
                 return Result.Failure([FailedToSendMessage]);
 
-            await _client.PublishAsync(BuildMessage(topic, payload), cancellation);
-
             if (!_publishedMessages.TryGetValue(topic, out var value))
             {
                 var dict = new ConcurrentDictionary<DateTime, string>();
@@ -69,6 +67,8 @@ public class MqttV3Client(
             }
             else
                 value[DateTime.UtcNow] = payload;
+
+            await _client.PublishAsync(BuildMessage(topic, payload), cancellation);
 
             _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Message published.", BrokerId, SessionId, topic);
 
@@ -102,8 +102,9 @@ public class MqttV3Client(
 
         if (_publishedMessages.TryGetValue(args.ApplicationMessage.Topic, out var dictionary))
         {
-            //remove all items older than MessageTimeout
-            dictionary!.Where(x => x.Key + MessageTimeout < DateTime.UtcNow)
+            //removes all items older than MessageTimeout
+            var now = DateTime.UtcNow;
+            dictionary!.Where(x => x.Key + MessageTimeout < now)
                 .Select(x => x.Key)
                 .ToList()
                 .ForEach(x => dictionary!.TryRemove(x, out _));

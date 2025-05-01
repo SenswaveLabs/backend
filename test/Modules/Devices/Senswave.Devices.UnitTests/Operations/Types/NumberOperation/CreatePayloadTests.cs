@@ -21,14 +21,6 @@ public class CreatePayloadTests : BaseNumberTest
             ["value"] = input
         };
 
-        var operationValue = new OperationValue
-        {
-            InternalValue = new JsonObject()
-            {
-                ["value"] = input
-            }
-        };
-
         //Act
         var operatinImplementation = factory.Create(operation);
         var value = operatinImplementation.Data.CreatePayload(request["value"]!);

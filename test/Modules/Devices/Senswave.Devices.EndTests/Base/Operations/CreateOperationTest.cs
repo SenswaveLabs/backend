@@ -143,6 +143,33 @@ public class CreateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     }
 
     [Fact]
+    public async Task OwnerCanCreateTextOperation()
+    {
+        // Arrange
+        var client = CreateClient();
+        var (home, device) = await Arrange();
+        var request = new JsonObject()
+        {
+            ["deviceId"] = device,
+            ["name"] = Guid.NewGuid().ToString(),
+            ["type"] = "TextValue",
+            ["configuration"] = new JsonObject()
+            {
+                ["jsonNames"] = new JsonArray("value"),
+                ["isJson"] = true,
+            },
+            ["topic"] = Guid.NewGuid().ToString()
+        };
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.OperationsPath, request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Fact]
     public async Task TopicCanNotBeSharedBetweenDevices()
     {
         // Arrange

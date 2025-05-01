@@ -14,6 +14,8 @@ public abstract class BaseWidget(Widget widget) : IWidget
 
     protected static Error OperationIsNotEnabled = Error.Validation("OperationIsNotEnabled", "Operation is not enabled for making actions.");
 
+    protected static Error ValueIsNotCompliantWithOperation = Error.Validation("ValueNotCompliant", "Provided value is not compliant with operation.");
+
     protected readonly Widget _widget = widget;
 
     protected readonly Operation _operation = widget.Operation;

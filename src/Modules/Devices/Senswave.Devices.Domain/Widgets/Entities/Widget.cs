@@ -17,6 +17,7 @@ public class Widget : AuditableEntity
     public string Name { get; set; } = string.Empty;
 
     public bool Enabled { get; set; } = true;
+
     public WidgetType Type { get; set; }
 
     public JsonObject Configuration { get; set; } = [];

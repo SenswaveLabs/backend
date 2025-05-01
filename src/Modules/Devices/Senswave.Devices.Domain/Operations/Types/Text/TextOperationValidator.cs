@@ -1,12 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿namespace Senswave.Devices.Domain.Operations.Types.Text;
 
-namespace Senswave.Devices.Domain.Operations.Types.Text
+internal class TextOperationValidator : BaseOperationValidator<TextOperation>
 {
-    internal class TextOperationValidator
+    public TextOperationValidator() : base()
     {
+        
     }
 }

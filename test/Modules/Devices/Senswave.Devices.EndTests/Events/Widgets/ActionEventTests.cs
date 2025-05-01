@@ -21,7 +21,7 @@ public class ActionEventTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
         var home = await PostAndPutBrokerForHome(broker);
         var deviceId = await PostDevice(home);
         var operationId = await PostBooleanOperation(deviceId);
-        var widgetId = await PostButtonWidget(operationId);
+        var widgetId = await PostBooleanButtonWidget(operationId);
 
         var testHarrness = Factory.Server.Services.GetService<ITestHarness>()!;
         var clients = Services.GetRequiredService<IClientService>();

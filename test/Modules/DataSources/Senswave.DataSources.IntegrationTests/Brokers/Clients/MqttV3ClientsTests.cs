@@ -122,7 +122,7 @@ public class MqttV3ClientsTests : IClassFixture<MosquittoContainerFixture>
         await Task.Delay(2000);
 
         var publishSecondResult = await observer.PublishStringAsync(topic, payload, cancellationToken: cts.Token)!;
-        await Task.Delay(1000);
+        await Task.Delay(2000);
 
         // Assert
         Assert.True(clientResult.IsSuccess);

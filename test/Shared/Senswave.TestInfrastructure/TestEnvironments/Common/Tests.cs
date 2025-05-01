@@ -279,6 +279,97 @@ public class Tests
         return postResponse!.Id;
     }
 
+    public static async Task<Guid> PostIntegerOperation(HttpClient client, Guid deviceId)
+    {
+        // Arrange
+        var request = RequestFactory.CreatePostOperation(
+            deviceId: deviceId,
+            name: Guid.NewGuid().ToString()[..29],
+            type: "IntegerValue",
+            configuration: new JsonObject
+            {
+                ["min"] = -100,
+                ["max"] = 100,
+                ["jsonNames"] = new JsonArray("value"),
+                ["isJson"] = true
+            },
+            topic: Guid.NewGuid().ToString()).Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.OperationsPath, request);
+
+        //Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
+    }
+
+    public static async Task<Guid> PostNumberOperation(HttpClient client, Guid deviceId)
+    {
+        // Arrange
+        var request = RequestFactory.CreatePostOperation(
+            deviceId: deviceId,
+            name: Guid.NewGuid().ToString()[..29],
+            type: "NumberValue",
+            configuration: new JsonObject
+            {
+                ["min"] = -100.1,
+                ["max"] = 100.1,
+                ["jsonNames"] = new JsonArray("value"),
+                ["isJson"] = true
+            },
+            topic: Guid.NewGuid().ToString()).Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.OperationsPath, request);
+
+        //Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
+    }
+
+    public static async Task<Guid> PostTextOperation(HttpClient client, Guid deviceId)
+    {
+        // Arrange
+        var request = RequestFactory.CreatePostOperation(
+            deviceId: deviceId,
+            name: Guid.NewGuid().ToString()[..29],
+            type: "TextValue",
+            configuration: new JsonObject
+            {
+                ["jsonNames"] = new JsonArray("value"),
+                ["isJson"] = true
+            },
+            topic: Guid.NewGuid().ToString()).Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.OperationsPath, request);
+
+        //Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
+    }
+
     public static async Task<HttpResponseMessage> PostBooleanOperationNoChecks(HttpClient client, Guid deviceId)
     {
         // Arrange
@@ -360,19 +451,14 @@ public class Tests
         return await client.PostAsync(Paths.DashboardsPath, request);
     }
 
-    public static async Task<Guid> CreateButtonWidget(HttpClient client, Guid operationId, JsonNode? value = null)
+    public static async Task<Guid> CreateButtonWidget(HttpClient client, Guid operationId, JsonObject config)
     {
-        value ??= JsonValue.Create(true);
-
         // Arrange
         var request = RequestFactory.CreatePostWidget(
             operationId: operationId,
             name: "Widget" + Guid.NewGuid(),
             type: "Button",
-            config: new()
-            {
-                ["value"] = value
-            });
+            config: config);
 
         // Act
         await AuthorizeClientAsUser(client);

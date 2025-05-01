@@ -266,8 +266,8 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected async Task<Guid> PostDashboard(Guid deviceId)
         => await Tests.PostDashboard(Factory.CreateClient(), deviceId);
 
-    protected async Task<Guid> PostButtonWidget(Guid operationId, JsonNode? value = null)
-        => await Tests.CreateButtonWidget(Factory.CreateClient(), operationId, value);
+    protected async Task<Guid> PostButtonWidget(Guid operationId)
+        => await Tests.CreateButtonWidget(Factory.CreateClient(), operationId, new() { ["value"] = true });
 
     protected async Task SetWidgetOnDashboard(Guid dashboardId, Guid widgetId)
         => await Tests.SetWidgetOnDashboard(Factory.CreateClient(), dashboardId, widgetId);
