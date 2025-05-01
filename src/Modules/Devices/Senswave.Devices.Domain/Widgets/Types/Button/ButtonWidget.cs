@@ -3,6 +3,7 @@ using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Widgets.Entities;
+using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Models;
 using System.Text.Json.Nodes;
 
@@ -59,7 +60,7 @@ public sealed class ButtonWidget(
         Id = _widget.Id,
         Name = _widget.Name,
         Enabled = _widget.Enabled,
-        Type = _widget.Type,
+        Type = _widget.Type.FromWidgetType(),
 
         Configuration = [],
 

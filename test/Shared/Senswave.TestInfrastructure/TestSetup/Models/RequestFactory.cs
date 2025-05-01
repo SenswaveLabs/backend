@@ -81,7 +81,7 @@ public static class RequestFactory
         JsonObject? configuration = null)
         => CreateDashboard(deviceId, name, icon, configuration);
 
-    public static JsonObject CreatePatchDevice(Guid roomId = default, string name = "", string icon = "",
+    public static JsonObject CreatePatchDevice(Guid? roomId = default, string name = "", string icon = "",
         Guid operationId = default, string type = "")
         => CreateDevice(roomId, name, icon, operationId, type);
 
@@ -128,7 +128,7 @@ public static class RequestFactory
         };
     
     
-    private static JsonObject CreateDevice(Guid roomId = default, string name = "", 
+    private static JsonObject CreateDevice(Guid? roomId = default, string name = "", 
         string icon = "", Guid operationId = default, string type = "", Guid homeId=default)
         => new JsonObject()
         {

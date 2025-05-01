@@ -1,4 +1,5 @@
 ﻿using Senswave.Abstractions.Resulting;
+using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Models;
 
 namespace Senswave.Devices.Api.Widgets.Models.DisplayWidget;
@@ -14,7 +15,7 @@ internal static class DisplayWidgetExtensions
         Id = model.Id,
 
         Name = model.Name,
-        Type = model.Type.ToString(),
+        Type = model.Type,
         Enabled = model.Enabled,
         Display = model.Configuration,
 

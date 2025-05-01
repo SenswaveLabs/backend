@@ -20,14 +20,14 @@ public class UpdateHomeHandler(
         var home = await repository.GetHome(request.HomeId, cancellationToken);
 
         if (home == null)
-            return Result<Home>.Failure([UpdateHomeError.HomeNotFound]);
+            return Result<Home>.Failure(UpdateHomeError.HomeNotFound);
 
-        if (!string.IsNullOrEmpty(request.Name))
+        if (!string.IsNullOrEmpty(request.Name) && request.Name != home.Name)
         {
             var homeWithNameExists = await repository.HomeExists(request.UserId, request.Name, cancellationToken);
 
             if (homeWithNameExists)
-                return Result<Home>.Failure([UpdateHomeError.HomeNameUsed]);
+                return Result<Home>.Failure(UpdateHomeError.HomeNameUsed);
 
             home.Name = request.Name;
         }

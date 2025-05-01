@@ -2,7 +2,7 @@
 using Senswave.Homes.Application.Sharings.Features.GetSharings;
 using Senswave.Homes.Domain.Sharings.Extensions;
 
-namespace Senswave.Homes.Api.ShareHome.GetSharings;
+namespace Senswave.Homes.Api.Sharings.GetSharings;
 
 internal static class GetSharingsExtenstions
 {

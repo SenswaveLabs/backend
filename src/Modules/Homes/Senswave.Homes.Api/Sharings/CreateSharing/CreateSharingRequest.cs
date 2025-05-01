@@ -1,4 +1,4 @@
-namespace Senswave.Homes.Api.ShareHome.CreateSharing;
+namespace Senswave.Homes.Api.Sharings.CreateSharing;
 
 public class CreateSharingRequest
 {

@@ -7,14 +7,15 @@ namespace Senswave.Homes.Api.Homes.Features.GetHome;
 
 public static class GetHomeExtensionsHomeExtensions
 {
-    public static GetHomeResponse ToResponse(this Result<Home> result)
+    public static GetHomeResponse ToHomeResponse(this Result<Home> result, Guid userId)
     {
         var homeDto = new GetHomeResponse
         {
             Id = result.Data.Id,
             Name = result.Data.Name,
             DataSourceId = result.Data.DataSourceReference?.DataSourceId,
-            Icon = result.Data.Icon
+            Icon = result.Data.Icon,
+            IsOwner = result.Data.OwnerId == userId
         };
 
         if (result.Data.Location != null)

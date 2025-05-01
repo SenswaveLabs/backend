@@ -12,6 +12,8 @@ public class GetHomeResponse
     
     public string Icon { get; init; }
 
+    public bool IsOwner { get; init; }
+
     public LocationDto Location { get; set; }
     
     public ICollection<RoomDto> Rooms { get; set; }

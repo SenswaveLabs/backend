@@ -123,6 +123,64 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     }
 
     [Fact]
+    public async Task CanAssignDeviceToRoom()
+    {
+        var user = CreateClient();
+        await AuthorizeClientAsUser(user);
+
+        var home = await PostHome();
+        var room = await PostRoom(home);
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        var userDevice = await PostDevice(home);
+
+        var request = ToRequest(room);
+
+        // Act
+        var patchResponse = await user.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request.Serialize());
+        var getResponse = await user.GetAsync($"{Paths.DevicesPath}/{userDevice}");
+        var content = await getResponse.Content.ReadAsStringAsync();
+        var data = JsonSerializer.Deserialize<JsonObject>(content);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, patchResponse.StatusCode);
+        Assert.NotNull(data?["roomId"]);
+    }
+
+    [Fact]
+    public async Task CanUnAssignDeviceFromRoom()
+    {
+        var user = CreateClient();
+        await AuthorizeClientAsUser(user);
+
+        var home = await PostHome();
+        var room = await PostRoom(home);
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        var userDevice = await PostDevice(home);
+
+        var request = ToRequest(room);
+        var unassignRequest = RequestFactory.CreatePatchDevice(null);
+
+        // Act
+        var patchResponse = await user.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request.Serialize());
+        var getResponse = await user.GetAsync($"{Paths.DevicesPath}/{userDevice}");
+        var assignContent = await getResponse.Content.ReadAsStringAsync();
+        var assignData = JsonSerializer.Deserialize<JsonObject>(assignContent);
+
+        var unassignResponse = await user.PatchAsync($"{Paths.DevicesPath}/{userDevice}", unassignRequest.Serialize());
+
+        var getUnassignResponse = await user.GetAsync($"{Paths.DevicesPath}/{userDevice}");
+        var unassignContent = await getUnassignResponse.Content.ReadAsStringAsync();
+        var unassignData = JsonSerializer.Deserialize<JsonObject>(unassignContent);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, patchResponse.StatusCode);
+        Assert.NotNull(assignData!["roomId"]);
+        Assert.Null(unassignData!["roomId"]);
+    }
+
+    [Fact]
     public async Task CanChangeDeviceTile()
     {
         var user = CreateClient();

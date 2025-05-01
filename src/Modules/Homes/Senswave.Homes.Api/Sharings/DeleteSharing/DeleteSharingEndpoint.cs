@@ -1,4 +1,4 @@
-﻿namespace Senswave.Homes.Api.ShareHome.DeleteSharing;
+﻿namespace Senswave.Homes.Api.Sharings.DeleteSharing;
 
 internal sealed class DeleteSharingEndpoint : IEndpoint
 {

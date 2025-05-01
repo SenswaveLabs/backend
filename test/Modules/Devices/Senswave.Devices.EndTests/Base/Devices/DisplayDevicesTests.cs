@@ -43,6 +43,21 @@ public class DisplayDevicesTests(BaseTestEnvironment factory) : BaseFeatureTest(
     }
 
     [Fact]
+    public async Task GetDevicesReturnNotFoundIfNoDevicesInHome()
+    {
+        // Arrange
+        var client = CreateClient();
+        var home = await PostHome();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.GetAsync($"{Paths.DevicesPath}/display?homeId={home}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
     public async Task PaginationWorks()
     {
         // Arrange

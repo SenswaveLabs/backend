@@ -2,6 +2,7 @@
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Enums;
+using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Models;
 using System.Text.Json.Nodes;
 
@@ -22,7 +23,7 @@ public class EmptyWidget : IWidget
         Id = Guid.Empty,
 
         Name = "Empty Widget",
-        Type = WidgetType.Empty,
+        Type = WidgetType.Empty.FromWidgetType(),
         Enabled = false,
 
         Configuration = [],

@@ -45,7 +45,7 @@ public sealed class DisplayDevicesHandler(
                 request.UserId,
                 request.HomeReferenceId);
 
-            return Result<List<DisplayDeviceModel>>.Failure(DisplayDevicesErrors.NotFound);
+            return Result<List<DisplayDeviceModel>>.Failure(DisplayDevicesErrors.DevicesNotFound);
         }
 
         var interpreted = new List<DisplayDeviceModel>();

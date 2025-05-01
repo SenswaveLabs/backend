@@ -1,6 +1,6 @@
 ﻿using Senswave.Homes.Application.Sharings.Features.AcceptSharing;
 
-namespace Senswave.Homes.Api.ShareHome.AcceptSharing;
+namespace Senswave.Homes.Api.Sharings.AcceptSharing;
 
 internal static class AcceptSharingExtensions
 {

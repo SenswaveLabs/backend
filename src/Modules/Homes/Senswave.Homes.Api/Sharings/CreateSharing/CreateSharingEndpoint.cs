@@ -1,4 +1,4 @@
-﻿namespace Senswave.Homes.Api.ShareHome.CreateSharing;
+﻿namespace Senswave.Homes.Api.Sharings.CreateSharing;
 
 internal sealed class CreateSharingEndpoint : IEndpoint
 {

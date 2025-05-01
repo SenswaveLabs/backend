@@ -9,7 +9,7 @@ internal sealed class GetCurrentHomeEndpoint : IEndpoint
         app.MapGet("homes/current", GetCurrentHome)
             .WithTags(HomesModule.HomesTag)
             .WithGroupName(HomesModule.GroupName)
-            .Produces<CurrentHomeResponse>(200)
+            .Produces<GetCurrentHomeResponse>(200)
             .Produces(401)
             .Produces<ErrorProblemDetails>(404)
             .Produces<ErrorProblemDetails>(400);
@@ -30,7 +30,7 @@ internal sealed class GetCurrentHomeEndpoint : IEndpoint
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var response = result.Data.ToResponse();
+        var response = result.ToHomeResponse(context.UserId);
         return Results.Ok(response);
     }
 }

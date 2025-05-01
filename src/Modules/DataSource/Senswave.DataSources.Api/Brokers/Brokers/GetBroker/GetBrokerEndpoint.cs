@@ -1,5 +1,4 @@
-﻿using Senswave.DataSources.Api.Brokers.Brokers.GetBrokers;
-using Senswave.DataSources.Application.Brokers.Brokers.Features.GetBroker;
+﻿using Senswave.DataSources.Application.Brokers.Brokers.Features.GetBroker;
 
 namespace Senswave.DataSources.Api.Brokers.Brokers.GetBroker;
 
@@ -10,7 +9,7 @@ internal sealed class GetBrokerEndpoint : IEndpoint
         app.MapGet("datasources/brokers/{brokerId:guid}", GetBroker)
             .WithTags(DataSourcesModule.BrokersTag)
             .WithGroupName(DataSourcesModule.GroupName)
-            .Produces<BrokerDto>(200)
+            .Produces<GetBrokerResponse>(200)
             .Produces(401)
             .Produces<ErrorProblemDetails>(404);
     }

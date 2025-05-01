@@ -29,7 +29,7 @@ internal sealed class GetHomeEndpoint : IEndpoint
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var response = result.ToResponse();
+        var response = result.ToHomeResponse(context.UserId);
         return Results.Ok(response);
     }
 }

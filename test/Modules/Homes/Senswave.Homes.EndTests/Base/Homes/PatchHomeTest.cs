@@ -45,6 +45,27 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     }
 
     [Fact]
+    public async Task UpdateSkipsDuplicateName()
+    {
+        // Arrange
+        var client = CreateClient();
+        var name = Guid.NewGuid().ToString();
+        var request = RequestFactory.CreatePatchHome(name: name).Serialize();
+        var duplicateRequest = RequestFactory.CreatePatchHome(name: name).Serialize();
+
+        var home = await PostHome();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PatchAsync($"{Paths.HomesPath}/{home}", request);
+        var duplicateResponse = await client.PatchAsync($"{Paths.HomesPath}/{home}", request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, duplicateResponse.StatusCode);
+    }
+
+    [Fact]
     public async Task UserMayUpdateLocalization()
     {
         // Arrange

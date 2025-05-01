@@ -1,6 +1,8 @@
+using Senswave.Homes.Api.Homes.Shared;
+
 namespace Senswave.Homes.Api.Homes.Features.GetCurrentHome;
 
-public class CurrentHomeResponse
+public class GetCurrentHomeResponse
 {
     public Guid Id { get; init; }
 
@@ -9,4 +11,8 @@ public class CurrentHomeResponse
     public string Name { get; init; }
 
     public string Icon { get; init; }
+
+    public bool IsOwner { get; init; }
+
+    public LocationDto Location { get; set; }
 }

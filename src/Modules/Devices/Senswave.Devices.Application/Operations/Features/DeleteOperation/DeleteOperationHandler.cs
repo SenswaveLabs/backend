@@ -18,7 +18,12 @@ public class DeleteOperationHandler(
         var hasWidget = await queryRepository.OperationHasWidget(request.OperationId, cancellationToken);
         
         if (hasWidget)
-            return Result.Failure([DeleteOperationErrors.WidgetConflict]);
+            return Result.Failure(DeleteOperationErrors.WidgetConflict);
+
+        var usedInDeviceTile = await queryRepository.OperationHasDeviceTile(request.OperationId, cancellationToken);
+
+        if (usedInDeviceTile)
+            return Result.Failure(DeleteOperationErrors.DeviceTileConfilict);
 
         var result = await commandRepository.DeleteOperation(request.OperationId, cancellationToken);
 

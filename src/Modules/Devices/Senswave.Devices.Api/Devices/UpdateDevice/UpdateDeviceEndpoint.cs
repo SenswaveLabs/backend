@@ -18,6 +18,7 @@ internal sealed class UpdateDeviceEndpoint : IEndpoint
     private async Task<IResult> UpdateDevice([FromRoute] Guid deviceId, [FromBody] UpdateDeviceRequest request, IMediator mediator, IRequestContext context)
     {
         var command = request.ToCommand(context.UserId, deviceId);
+
         var response = await mediator.Send(command);
 
         if (response.IsFailure)

@@ -15,6 +15,8 @@ internal static class GetBrokerExtensions
         ClientName = result.Data.BrokerInfo.ClientName,
         Port = result.Data.BrokerInfo.Port,
         ProtocolVersion = result.Data.BrokerInfo.ProtocolVersion.FromProtocol(),
+        UseTls = result.Data.BrokerInfo.UseTls,
+
         CreatedAt = result.Data.CreatedAtUtc,
         UpdatedAt = result.Data.UpdatedAtUtc
     };

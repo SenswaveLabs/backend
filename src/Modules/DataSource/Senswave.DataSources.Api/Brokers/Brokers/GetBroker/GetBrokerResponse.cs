@@ -9,6 +9,7 @@ public class GetBrokerResponse
     public string ProtocolVersion { get; init; }
     public string ClientName { get; init; }
     public int Port { get; init; }
+    public bool UseTls { get; init; }
 
     public DateTime CreatedAt { get; init; }
     public DateTime UpdatedAt { get; init; }

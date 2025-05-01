@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.Base.Operations;
 
@@ -78,6 +79,46 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, checkExistenceResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task CannotDeleteOperationWhenUsedByDeviceTile()
+    {
+        // Arrange
+        var client = CreateClient();
+        var broker = await PostBroker();
+        var home = await PostHome();
+        await PutBrokerForHome(broker, home);
+        var device = await PostDevice(home);
+        var operation = await PostBooleanOperation(device);
+        await PatchDeviceWithSwitchTile(device, operation);
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.DeleteAsync($"{Paths.OperationsPath}/{operation}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task CannotDeleteOperationWhenUsedByDeviceTileAndWidget()
+    {
+        // Arrange
+        var client = CreateClient();
+        var broker = await PostBroker();
+        var home = await PostHome();
+        await PutBrokerForHome(broker, home);
+        var device = await PostDevice(home);
+        var operation = await PostBooleanOperation(device);
+        await PatchDeviceWithSwitchTile(device, operation);
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.DeleteAsync($"{Paths.OperationsPath}/{operation}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
 
     [Fact]

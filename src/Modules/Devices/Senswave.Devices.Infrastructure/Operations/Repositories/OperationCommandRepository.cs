@@ -118,7 +118,6 @@ internal class OperationCommandRepository(
 
             if (isUsed > 1)
             {
-
                 context.Operations.Remove(operation);
             }
             else

@@ -1,6 +1,6 @@
 ﻿using Senswave.Homes.Application.Sharings.Features.GetSharings;
 
-namespace Senswave.Homes.Api.ShareHome.GetSharings;
+namespace Senswave.Homes.Api.Sharings.GetSharings;
 
 internal sealed class GetSharingsEndpoint : IEndpoint
 {

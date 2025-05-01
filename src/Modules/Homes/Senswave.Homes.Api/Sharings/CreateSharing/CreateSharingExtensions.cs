@@ -3,7 +3,7 @@ using Senswave.Homes.Application.Sharings.Features.CreateSharing;
 using Senswave.Homes.Domain.Sharings.Entities;
 using Senswave.Homes.Domain.Sharings.Extensions;
 
-namespace Senswave.Homes.Api.ShareHome.CreateSharing;
+namespace Senswave.Homes.Api.Sharings.CreateSharing;
 
 internal static class CreateSharingExtensions
 {

@@ -1,4 +1,4 @@
-﻿namespace Senswave.Homes.Api.ShareHome.GetSharings;
+﻿namespace Senswave.Homes.Api.Sharings.GetSharings;
 
 public record SharingDto
 {

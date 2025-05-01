@@ -76,8 +76,14 @@ public class UpdateDeviceHandler(
 
     private async Task<bool> RoomToChange(Device device, UpdateDeviceCommand request, CancellationToken cancellationToken)
     {
-        if (!request.RoomId.HasValue || request.RoomId == Guid.Empty)
+        if (request.RoomId == Guid.Empty)
             return true;
+
+        if (request.RoomId == null)
+        {
+            device.RoomReferenceId = null;
+            return true;
+        }
 
         var roomRequest = new RoomAccessRequest()
         {
