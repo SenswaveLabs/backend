@@ -12,13 +12,15 @@ using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.Homes.Domain.Homes.Options;
 using Senswave.Devices.Domain.Devices.Options;
 using Senswave.Automations.Domain.Options;
+using Senswave.Api.RateLimiters.Anonymous;
+using Senswave.Api.RateLimiters.User;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
 public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
 
-#if TESTS
+#if DEBUG
     internal static readonly IDatabase Database = new PostgreSqlFixture("SenswaveEndTests");
     internal static readonly IMessageBus MessageBus = new RabbitMqFixture();
 #else
@@ -66,6 +68,22 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
         }
     };
 
+    public static readonly AnonymousRateLimiterOptions AnonymousRateLimiterOptions = new()
+    {
+        ReplenishmentPeriodSeconds = 1,
+        TokenLimit = 100,
+        QueueLimit = 0,
+        TokensPerPeriod = 100
+    };
+
+    public static readonly UserRateLimiterOptions UserRateLimiterOptions = new()
+    {
+        ReplenishmentPeriodSeconds = 1,
+        TokenLimit = 100,
+        QueueLimit = 0,
+        TokensPerPeriod = 100
+    };
+
     #endregion
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -74,6 +92,9 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
         {
             services.ReplaceRabbitMqBus(MessageBus);
             services.ReplacePostgreSql(Database);
+
+            services.ReplaceOptions(AnonymousRateLimiterOptions);
+            services.ReplaceOptions(UserRateLimiterOptions);
 
             services.ReplaceOptions(BrokerOptions);
             services.ReplaceOptions(HomeOptions);

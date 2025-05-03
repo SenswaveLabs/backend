@@ -5,8 +5,6 @@ using System.Text.Json;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Text.Json.Nodes;
-using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.TestInfrastructure.TestSetup.Models.Automations;
 using Senswave.TestInfrastructure.TestSetup.Models.Common;
 using Senswave.TestInfrastructure.TestSetup.Models.Devices;
@@ -33,7 +31,7 @@ public class Tests
 
         //Assert
         var responseContent = await response.Content.ReadAsStringAsync();
-        Assert.True(response.IsSuccessStatusCode, responseContent);
+        Assert.True(response.IsSuccessStatusCode, $"Failed to login reason: ({response.StatusCode}) {responseContent}");
         var token = JsonSerializer.Deserialize<AuthResponse>(responseContent) ?? new();
 
         Assert.NotEmpty(token.AccessToken);

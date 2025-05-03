@@ -15,8 +15,10 @@ using Senswave.Homes.Api;
 using Senswave.Automations.Api;
 using Senswave.DataSources.Api;
 using Senswave.Devices.Api;
-using MassTransit.Configuration;
 using Swashbuckle.AspNetCore.SwaggerGen;
+using Senswave.Api.RateLimiters;
+using Senswave.Api.RateLimiters.Anonymous;
+using Senswave.Api.RateLimiters.User;
 
 namespace Senswave.Api;
 
@@ -160,13 +162,19 @@ public class Startup
 
         services.AddTransient<DatabaseContextInitializer>();
 
+        services.AddRateLimiters(_configuration);
+
         foreach (var module in _modules)
         {
             module.Register(services, _configuration);
         }
     }
 
-    public void Configure(IApplicationBuilder app, IEnumerable<IEndpoint> minimalApiEndpoints, ILogger<Startup> logger)
+    public void Configure(
+        IApplicationBuilder app, 
+        IEnumerable<IEndpoint> minimalApiEndpoints, 
+        IOptions<RateLimitersOptions> rateLimitingOptions,
+        ILogger<Startup> logger)
     {
         logger.LogInformation("Modules: {modules}", string.Join(", ", _modules.Select(x => x.Name)));
 
@@ -194,6 +202,9 @@ public class Startup
         app.UseHttpsRedirection();
         app.UseRouting();
 
+        if (rateLimitingOptions.Value.Enabled)
+            app.UseRateLimiter();
+
         app.UseAuthentication();
         app.UseAuthorization();
 
@@ -204,12 +215,17 @@ public class Startup
                 .ReportApiVersions()
                 .Build();
 
-            var defaultGroutBuilder = endpoints.MapGroup("/api/v{version:apiVersion}")
-                .WithApiVersionSet(apiVersionSet);
+            var defaultGroutBuilder = endpoints
+                .MapGroup("/api/v{version:apiVersion}")
+                .WithApiVersionSet(apiVersionSet)
+                .RequireRateLimiting(UserRateLimiter.PolicyName);
 
             defaultGroutBuilder.MapMinimalApiEndpoints(minimalApiEndpoints);
-            endpoints.UseAuthEndpoints();
+
             endpoints.UseLiveUpdates();
+
+            // Separte Rate Limiter
+            endpoints.UseAuthEndpoints(AnonymousRateLimiter.PolicyName);
         });
     }
 }
