@@ -10,11 +10,19 @@ namespace Senswave.Devices.Domain.Widgets.Types;
 
 public abstract class BaseWidget(Widget widget) : IWidget
 {
-    protected static Error OperationTypeNotSupported = Error.Validation("OperationTypeNotSupported", "Operation type is not supported by this widget.");
+    #region Base Errors
 
-    protected static Error OperationIsNotEnabled = Error.Validation("OperationIsNotEnabled", "Operation is not enabled for making actions.");
+    protected Error OperationTypeNotSupported = Error.Validation("OperationTypeNotSupported", "Operation type is not supported by this widget.");
 
-    protected static Error ValueIsNotCompliantWithOperation = Error.Validation("ValueNotCompliant", "Provided value is not compliant with operation.");
+    protected Error OperationIsNotEnabled = Error.Validation("OperationIsNotEnabled", "Operation is not enabled for making actions.");
+
+    protected Error ValueIsNotCompliantWithOperation = Error.Validation("ValueNotCompliant", "Provided value is not compliant with operation.");
+
+    protected Error ActionIsNotSupported = Error.Failure("ActionIsNotSupported", "This widget can not execute any action.");
+
+    #endregion
+
+    #region Properties
 
     protected readonly Widget _widget = widget;
 
@@ -31,6 +39,8 @@ public abstract class BaseWidget(Widget widget) : IWidget
     public OperationType OperationType => _widget.Operation.Type;
 
     public abstract List<OperationType> AllowedOperationTypes { get; }
+
+    #endregion
 
     public abstract Task<Result> Validate();
 

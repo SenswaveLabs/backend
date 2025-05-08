@@ -3,8 +3,8 @@ using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Operations.Types;
+using Senswave.Devices.Domain.Operations.ValueObjects;
 using Senswave.Devices.Domain.Widgets.Entities;
-using Senswave.Devices.Domain.Widgets.Enums;
 using Senswave.Devices.Domain.Widgets.Factory;
 using Senswave.Devices.Domain.Widgets.Repositories;
 using System.Text.Json.Nodes;
@@ -30,7 +30,6 @@ public abstract class BaseWidgetTests
         widgetFactory = new WidgetFactory(operationFactory, widgetQueryRepository.Object, widgetLogger.Object);
     }
 
-
     protected async Task<Result> BaseValidationTest(Widget widget)
     {
         //Arrange
@@ -44,20 +43,6 @@ public abstract class BaseWidgetTests
         return result;
     }
 
-    protected Widget BooleanWidget(object value) => new()
-    {
-        Id = Guid.NewGuid(),
-        Name = "TestWidget",
-        Type = WidgetType.Button,
-        Enabled = true,
-        Configuration = new()
-        {
-            ["value"] = JsonValue.Create(value)
-        },
-        Operation = BoleanOperation,
-        OperationId = Guid.NewGuid(),
-    };
-
     protected Operation BoleanOperation = new()
     {
         DataReferenceId = Guid.NewGuid(),
@@ -70,21 +55,36 @@ public abstract class BaseWidgetTests
             ["isJson"] = true,
         },
         Name = "TestOperation",
-        Type = OperationType.BooleanValue,
-    };
 
-    protected Widget NumberRanngedWidget(object value) => new()
-    {
-        Id = Guid.NewGuid(),
-        Name = "TestWidget",
-        Type = WidgetType.Button,
-        Enabled = true,
-        Configuration = new()
-        {
-            ["value"] = JsonValue.Create(value)
-        },
-        Operation = NumberRangedOperation,
-        OperationId = Guid.NewGuid(),
+        Values =
+        [
+            new OperationValue
+            {
+                InternalValue = new()
+                {
+                    ["value"] = false
+                },
+                ProcessedAtUtc = DateTime.UtcNow.AddSeconds(-2)
+            },
+            new OperationValue
+            {
+                InternalValue = new()
+                {
+                    ["value"] = false
+                },
+                ProcessedAtUtc = DateTime.UtcNow.AddSeconds(-1)
+            },
+            new OperationValue
+            {
+                InternalValue = new()
+                {
+                    ["value"] = true
+                },
+                ProcessedAtUtc = DateTime.UtcNow
+            }
+        ],
+
+        Type = OperationType.BooleanValue,
     };
 
     protected Operation NumberRangedOperation = new()
@@ -101,21 +101,36 @@ public abstract class BaseWidgetTests
             ["max"] = 100.0,
         },
         Name = "TestOperation",
-        Type = OperationType.NumberValue,
-    };
 
-    protected Widget IntegerRangedWidget(object value) => new()
-    {
-        Id = Guid.NewGuid(),
-        Name = "TestWidget",
-        Type = WidgetType.Button,
-        Enabled = true,
-        Configuration = new()
-        {
-            ["value"] = JsonValue.Create(value)
-        },
-        Operation = IntegerRangedOperation,
-        OperationId = IntegerRangedOperation.Id
+        Values =
+        [
+            new OperationValue
+            {
+                InternalValue = new()
+                {
+                    ["value"] = 99.1
+                },
+                ProcessedAtUtc = DateTime.UtcNow.AddSeconds(-2)
+            },
+            new OperationValue
+            {
+                InternalValue = new()
+                {
+                    ["value"] = 98.6
+                },
+                ProcessedAtUtc = DateTime.UtcNow.AddSeconds(-1)
+            },
+            new OperationValue
+            {
+                InternalValue = new()
+                {
+                    ["value"] = -10.9
+                },
+                ProcessedAtUtc = DateTime.UtcNow
+            }
+        ],
+
+        Type = OperationType.NumberValue,
     };
 
     protected Operation IntegerRangedOperation = new()
@@ -132,6 +147,79 @@ public abstract class BaseWidgetTests
             ["max"] = 100,
         },
         Name = "TestOperation",
+
+        Values =
+        [
+            new OperationValue
+            {
+                InternalValue = new()
+                {
+                    ["value"] = 99
+                },
+                ProcessedAtUtc = DateTime.UtcNow.AddSeconds(-2)
+            },
+            new OperationValue
+            {
+                InternalValue = new()
+                {
+                    ["value"] = 44
+                },
+                ProcessedAtUtc = DateTime.UtcNow.AddSeconds(-1)
+            },
+            new OperationValue
+            {
+                InternalValue = new()
+                {
+                    ["value"] = -10
+                },
+                ProcessedAtUtc = DateTime.UtcNow
+            }
+        ],
+
         Type = OperationType.IntegerValue,
+    };
+
+    protected Operation TextOperation = new()
+    {
+        DataReferenceId = Guid.NewGuid(),
+        DeviceId = Guid.NewGuid(),
+
+        Id = Guid.NewGuid(),
+        Configuration = new()
+        {
+            ["jsonNames"] = new JsonArray("slider"),
+            ["isJson"] = true,
+        },
+        Name = "TestOperation",
+
+        Values =
+        [
+            new OperationValue
+            {
+                InternalValue = new()
+                {
+                    ["value"] = "1"
+                },
+                ProcessedAtUtc = DateTime.UtcNow.AddSeconds(-2)
+            },
+            new OperationValue
+            {
+                InternalValue = new()
+                {
+                    ["value"] = "2"
+                },
+                ProcessedAtUtc = DateTime.UtcNow.AddSeconds(-1)
+            },
+            new OperationValue
+            {
+                InternalValue = new()
+                {
+                    ["value"] = "3"
+                },
+                ProcessedAtUtc = DateTime.UtcNow
+            }
+        ],
+
+        Type = OperationType.TextValue,
     };
 }

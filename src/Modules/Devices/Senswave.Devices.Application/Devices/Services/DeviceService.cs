@@ -4,6 +4,7 @@ using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
+using Senswave.Devices.Domain.Operations.Extensions;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -60,14 +61,11 @@ public sealed class DeviceService(
             if (device.Tile.Type == DeviceTileType.Switch)
             {
 
-                if (device.Tile.Operation!.Values.Count > 0)
-                {
-                    var lastValue = device.Tile.Operation!
-                        .Values
-                        .OrderByDescending(x => x.ProcessedAtUtc)
-                        .FirstOrDefault();
+                var lastValueResult = device.Tile.Operation!.GetLatestValue();
 
-                    model.Tile.Value = lastValue!.Value;
+                if (lastValueResult.IsSuccess)
+                {
+                    model.Tile.Value = lastValueResult.Data!.Value;
                 }
 
                 return Task.FromResult(model);

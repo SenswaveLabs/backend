@@ -6,6 +6,11 @@ public enum WidgetType
     Empty = 0,
 
     Button = 1,
+
+    DisplayNumber = 100,
+
+
+    // Old
     ValueDisplay = 2,
     TextSender = 3,
     RadioButton = 4,

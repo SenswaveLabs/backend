@@ -1,10 +1,9 @@
-﻿using Newtonsoft.Json.Linq;
-using System.Text.Json.Nodes;
+﻿using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.UnitTests.Widgets.Types.Button;
 
 [Trait("Collection", "UnitTests")]
-public class ButtonActionTests : BaseWidgetTests
+public class ButtonActionTests : BaseButtonTests
 {
     [Theory]
     [InlineData(false)]

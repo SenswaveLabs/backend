@@ -12,9 +12,9 @@ using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Widgets.Enums;
 using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Types.Button;
+using Senswave.Devices.Domain.Widgets.Types.DisplayNumber;
 using Senswave.Presentation.Seed.Devices.Clients;
 using Senswave.Presentation.Seed.Devices.Interfaces;
-using System;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -176,41 +176,41 @@ public class DeviceSeedingService(
 
             var modeOperation = await operationClient.CreateOperation(accessToken, modeOperationRequest);
 
-            var radioButtonOptions = new JsonObject();
-            //var radioButtonOptions = new RadioButtonWidget
-            //{
-            //    Options =
-            //    [
-            //        new RadioButtonOption()
-            //        {
-            //            Order = 1,
-            //            Icon = "bulb-outline",
-            //            Name = "White",
-            //            Value = "0",
-            //        },
-            //        new RadioButtonOption()
-            //        {
-            //            Order = 2,
-            //            Icon = "color-palette-outline",
-            //            Name = "Color",
-            //            Value = "1",
-            //        },
-            //        new RadioButtonOption()
-            //        {
-            //            Order = 3,
-            //            Icon = "color-filter-outline",
-            //            Name = "RGB",
-            //            Value = "2",
-            //        },
-            //        new RadioButtonOption()
-            //        {
-            //            Order = 4,
-            //            Icon = "flash-outline",
-            //            Name = "Party",
-            //            Value = "3",
-            //        }
-            //    ]
-            //};
+            /* Radio Button
+            var radioButtonOptions = new RadioButtonWidget
+            {
+                Options =
+                [
+                    new RadioButtonOption()
+                    {
+                        Order = 1,
+                        Icon = "bulb-outline",
+                        Name = "White",
+                        Value = "0",
+                    },
+                    new RadioButtonOption()
+                    {
+                        Order = 2,
+                        Icon = "color-palette-outline",
+                        Name = "Color",
+                        Value = "1",
+                    },
+                    new RadioButtonOption()
+                    {
+                        Order = 3,
+                        Icon = "color-filter-outline",
+                        Name = "RGB",
+                        Value = "2",
+                    },
+                    new RadioButtonOption()
+                    {
+                        Order = 4,
+                        Icon = "flash-outline",
+                        Name = "Party",
+                        Value = "3",
+                    }
+                ]
+            };
 
             var radioButtonData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(radioButtonOptions))!;
 
@@ -222,8 +222,35 @@ public class DeviceSeedingService(
                 OperationId = modeOperation.Id
             };
 
-            //var widgetResponse = await widgetClient.CreateWidget(accessToken, createWidgetRequest);
+            var widgetResponse = await widgetClient.CreateWidget(accessToken, createWidgetRequest); */
 
+            var createModeDisplayNumberOptions = new DisplayNumberWidgetConfiguration()
+            {
+                Unit = "mode"
+            };
+
+            var createModeDisplayNumberSerializedData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(createModeDisplayNumberOptions))!;
+
+            var createModeDisplayNumberRequest = new CreateWidgetRequest
+            {
+                Name = "Mode",
+                Type = WidgetType.DisplayNumber.FromWidgetType(),
+                Configuration = createModeDisplayNumberSerializedData,
+                OperationId = modeOperation.Id
+            };
+
+            var createModeDisplayNumberResponse = await widgetClient.CreateWidget(accessToken, createModeDisplayNumberRequest);
+
+            var setModeDisplayNumbertOnDashboard = new SetWidgetOnDashboardRequest
+            {
+                Row = 3,
+                Column = 0,
+                RowSpan = 1,
+                ColumnSpan = 1,
+                WidgetId = createModeDisplayNumberResponse.Id
+            };
+
+            await dashboardClient.SetWidgetOnDashboard(accessToken, dashboardResponse.Id, setModeDisplayNumbertOnDashboard);
 
             // Brightness
 
@@ -245,6 +272,7 @@ public class DeviceSeedingService(
 
             var brightnessOperation = await operationClient.CreateOperation(accessToken, brightnessOperationRequest);
 
+            /* Slider
             var sliderOptions = new JsonObject();
 
             var sliderData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(sliderOptions))!;
@@ -257,7 +285,35 @@ public class DeviceSeedingService(
                 OperationId = brightnessOperation.Id
             };
 
-            //var createSliderWidgetResponse = await widgetClient.CreateWidget(accessToken, createSliderWidgetRequest);
+            var createSliderWidgetResponse = await widgetClient.CreateWidget(accessToken, createSliderWidgetRequest);*/
+
+            var createBrightnessDisplayNumberOptions = new DisplayNumberWidgetConfiguration()
+            {
+                Unit = "%"
+            };
+
+            var createBrightnessDisplayNumberSerializedData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(createBrightnessDisplayNumberOptions))!;
+
+            var createBrightnessDisplayNumberRequest = new CreateWidgetRequest
+            {
+                Name = "Mode",
+                Type = WidgetType.DisplayNumber.FromWidgetType(),
+                Configuration = createBrightnessDisplayNumberSerializedData,
+                OperationId = brightnessOperation.Id
+            };
+
+            var createBrightnessDisplayNumberResponse = await widgetClient.CreateWidget(accessToken, createBrightnessDisplayNumberRequest);
+
+            var setBrightnessDisplayNumberOnDashboard = new SetWidgetOnDashboardRequest
+            {
+                Row = 3,
+                Column = 2,
+                RowSpan = 1,
+                ColumnSpan = 1,
+                WidgetId = createBrightnessDisplayNumberResponse.Id
+            };
+
+            await dashboardClient.SetWidgetOnDashboard(accessToken, dashboardResponse.Id, setBrightnessDisplayNumberOnDashboard);
 
             // Max Light
 

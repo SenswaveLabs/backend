@@ -1,0 +1,57 @@
+﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestSetup.Models;
+using System.Text.Json.Nodes;
+
+namespace Senswave.Devices.EndTests.Base.Widgets.Types;
+
+[Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
+public class DisplayNumberWidgetTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+{
+    [Fact]
+    public async Task CanCreateDisplayNumber()
+    {
+        // Arrange
+        var client = CreateClient();
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        var operation = await PostIntegerOperation(device);
+        var request = CreateRequest(operation);
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.WidgetsPath, request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task InvalidDisplayNumber()
+    {
+        // Arrange
+        var client = CreateClient();
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        var operation = await PostIntegerOperation(device);
+        var request = CreateRequest(operation);
+        request["configuration"]!["unit"] = "/|";
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.WidgetsPath, request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    private static JsonObject CreateRequest(Guid operationId)
+    => RequestFactory.CreatePostWidget(
+        operationId: operationId,
+        type: "DisplayNumber",
+        name: Guid.NewGuid().ToString(),
+        config: new()
+        {
+            ["unit"] = "test"
+        });
+}

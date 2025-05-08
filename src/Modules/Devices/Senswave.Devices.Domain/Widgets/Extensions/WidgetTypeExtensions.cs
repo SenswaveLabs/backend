@@ -7,6 +7,8 @@ public static class WidgetTypeExtensions
     public static WidgetType ToWidgetType(this string type) => type.ToLowerInvariant() switch
     {
         "button" => WidgetType.Button,
+        "displaynumber" => WidgetType.DisplayNumber,
+
         "valuedisplay" => WidgetType.ValueDisplay,
         "textsender" => WidgetType.TextSender,
         "radiobutton" => WidgetType.RadioButton,
@@ -24,6 +26,8 @@ public static class WidgetTypeExtensions
     public static string FromWidgetType(this WidgetType type) => type switch
     {
         WidgetType.Button => "Button",
+        WidgetType.DisplayNumber => "DisplayNumber",
+
         WidgetType.ValueDisplay => "ValueDisplay",
         WidgetType.TextSender => "TextSender",
         WidgetType.RadioButton => "RadioButton",

@@ -22,7 +22,7 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
 
 #if DEBUG
     internal static readonly IDatabase Database = new PostgreSqlFixture("SenswaveEndTests");
-    internal static readonly IMessageBus MessageBus = new RabbitMqFixture();
+    internal static readonly IMessageBus MessageBus = new RabbitMqContainerFixture();
 #else
     internal static readonly IDatabase Database = new PostgreSqlContainerFixture("SenswaveEndTests");
     internal static readonly IMessageBus MessageBus = new RabbitMqContainerFixture();

@@ -2,7 +2,6 @@
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using System.Net;
-using Newtonsoft.Json.Linq;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using Xunit;
 

@@ -2,6 +2,8 @@
 using Senswave.Devices.Domain.Dashboards.Enums;
 using Senswave.Devices.Domain.Dashboards.Factories;
 using Senswave.Devices.Domain.Dashboards.Repositories;
+using Senswave.Devices.Domain.Widgets.Entities;
+using Senswave.Devices.Domain.Widgets.Enums;
 using Senswave.Devices.UnitTests.Widgets;
 using System.Text.Json.Nodes;
 
@@ -19,6 +21,20 @@ public abstract class BaseDashboardTest : BaseWidgetTests
         var logger = new Mock<ILogger<DashboardFactory>>();
         dashboardFactory = new DashboardFactory(dashboardQueryRepository.Object, widgetFactory, logger.Object);
     }
+
+    protected Widget BooleanWidget(object value) => new()
+    {
+        Id = Guid.NewGuid(),
+        Name = "TestWidget",
+        Type = WidgetType.Button,
+        Enabled = true,
+        Configuration = new()
+        {
+            ["value"] = JsonValue.Create(value)
+        },
+        Operation = BoleanOperation,
+        OperationId = Guid.NewGuid(),
+    };
 
     protected Dashboard GridDashboard => new()
     {

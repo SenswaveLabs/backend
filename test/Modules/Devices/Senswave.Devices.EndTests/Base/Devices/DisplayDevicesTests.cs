@@ -1,4 +1,9 @@
-﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Senswave.Devices.Domain.Operations.ValueObjects;
+using Senswave.Devices.Infrastructure;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.EndTests.Base.Devices;
@@ -40,6 +45,78 @@ public class DisplayDevicesTests(BaseTestEnvironment factory) : BaseFeatureTest(
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(responseContent);
         Assert.Equal(4, devices.Count);
+    }
+
+    [Fact]
+    public async Task DeviceTileIsUpdatedOnGetRequest()
+    {
+        var client = CreateClient();
+        await AuthorizeClientAsUser(client);
+
+        var home = await PostHomeWithBroker();
+        var userRoom = await PostRoom(home);
+        var deviceId = await PostDevice(home);
+        var operation = await PostBooleanOperation(deviceId);
+
+        var request = RequestFactory.CreatePatchDevice(
+            roomId: userRoom,
+            name: Guid.NewGuid().ToString(),
+            icon: "icon.png",
+            operationId: operation,
+            type: "Switch");
+
+        var scope = Factory.Server.Services.CreateScope();
+        var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+
+        var tileResponse = await client.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request.Serialize());
+
+        // Act
+        var queriedOperation = await devicesContext.Operations
+            .FirstAsync(x => x.Id == operation);
+
+        var value = new OperationValue
+        {
+            Operation = queriedOperation,
+            InternalValue = new()
+            {
+                ["value"] = true
+            },
+            ProcessedAtUtc = DateTime.UtcNow,
+        };
+
+        queriedOperation.Values.Add(value);
+        await devicesContext.SaveChangesAsync();
+
+        await AuthorizeClientAsUser(client);
+        var response = await client.GetAsync($"{Paths.DevicesPath}/display?homeId={home}");
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var devices = JsonNode.Parse(responseContent)!["items"]!.AsArray();
+
+        var value2 = new OperationValue
+        {
+            Operation = queriedOperation,
+            InternalValue = new()
+            {
+                ["value"] = false
+            },
+            ProcessedAtUtc = DateTime.UtcNow.AddSeconds(1),
+        };
+
+        queriedOperation.Values.Add(value2);
+        await devicesContext.SaveChangesAsync();
+
+        var response2 = await client.GetAsync($"{Paths.DevicesPath}/display?homeId={home}");
+        var responseContent2 = await response2.Content.ReadAsStringAsync();
+        var devices2 = JsonNode.Parse(responseContent2)!["items"]!.AsArray();
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, tileResponse.StatusCode);
+
+        Assert.Single(devices);
+        Assert.True(devices[0]!["tile"]!["value"]!.AsValue()!.GetValue<bool>()!);
+
+        Assert.Single(devices2);
+        Assert.False(devices2[0]!["tile"]!["value"]!.AsValue()!.GetValue<bool>()!);
     }
 
     [Fact]

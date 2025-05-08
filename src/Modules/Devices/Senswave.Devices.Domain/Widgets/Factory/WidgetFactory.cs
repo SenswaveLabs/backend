@@ -11,6 +11,7 @@ using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Widgets.Types.Empty;
 using Senswave.Devices.Domain.Widgets.Types.Invalid;
+using Senswave.Devices.Domain.Widgets.Types.DisplayNumber;
 
 namespace Senswave.Devices.Domain.Widgets.Factory;
 
@@ -141,6 +142,15 @@ public class WidgetFactory(
                 var buttonWidget = new ButtonWidget(widget, buttonConfiguration, operationFactory);
 
                 return Result<IWidget>.Success(buttonWidget);
+            }
+
+            if (widget.Type == WidgetType.DisplayNumber)
+            {
+                var displayNumberConfiguration = JsonSerializer.Deserialize<DisplayNumberWidgetConfiguration>(widget.Configuration)!;
+
+                var displayNumberWidget = new DisplayNumberWidget(widget, displayNumberConfiguration, operationFactory);
+
+                return Result<IWidget>.Success(displayNumberWidget);
             }
 
             logger.LogError("[Widget: {widget}] [Widget Type: {widgetType}] Unknown widget type when creating.",

@@ -18,7 +18,7 @@ public class DisplayWidgetModel
     public bool Enabled { get; set; }
 
     [JsonPropertyName("configuration")]
-    public JsonObject Configuration { get; set; }
+    public JsonObject Configuration { get; set; } = [];
 
     [JsonPropertyName("updatedAtUtc")]
     public DateTime UpdatedAtUtc { get; set; }

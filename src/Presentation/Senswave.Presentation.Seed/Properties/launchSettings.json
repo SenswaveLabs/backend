@@ -18,7 +18,7 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
-      "Seed__Instance": "http://localhost:8080/api",
+      "Seed__Instance": "http://localhost:8090/api",
       "dotnetRunMessages": true,
       "applicationUrl": "http://localhost:7070"
     },

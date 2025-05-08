@@ -4,7 +4,7 @@ using Senswave.Devices.Domain.Operations.Enums;
 namespace Senswave.Devices.UnitTests.Widgets.Types.Button;
 
 [Trait("Collection", "UnitTests")]
-public class ButtonValidationTests : BaseWidgetTests
+public class ButtonValidationTests : BaseButtonTests
 {
     [Theory]
     [InlineData(true)]
@@ -103,17 +103,27 @@ public class ButtonValidationTests : BaseWidgetTests
     }
 
     [Fact]
-    public async Task TextOperationNotAllowed()
+    public async Task ValidTextWidget()
     {
         // Arrange
-        var widget = BooleanWidget(true);
-        widget.Operation = new Operation
-        {
-            Id = widget.OperationId,
+        var widget = TextWidget("123");
 
-            Type = OperationType.TextValue
+        // Act
+        var result = await BaseValidationTest(widget);
 
-        };
+        // Assert
+        Assert.True(result.IsSuccess);
+    }
+
+    [Theory]
+    [InlineData(100.1)]
+    [InlineData(-100.1)]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task InvalidTextWidget(object value)
+    {
+        // Arrange
+        var widget = TextWidget(value);
 
         // Act
         var result = await BaseValidationTest(widget);
