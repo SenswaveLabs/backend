@@ -30,7 +30,8 @@ internal sealed class GetCurrentHomeEndpoint : IEndpoint
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var response = result.ToHomeResponse(context.UserId);
+        var response = result.ToHomeResponse();
+
         return Results.Ok(response);
     }
 }

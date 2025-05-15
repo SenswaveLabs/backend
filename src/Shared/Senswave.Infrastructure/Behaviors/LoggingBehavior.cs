@@ -1,5 +1,4 @@
 ﻿using MediatR;
-using Senswave.Abstractions.Resulting;
 
 namespace Senswave.Infrastructure.Behaviors;
 
@@ -10,17 +9,17 @@ internal sealed class LoggingBehaviour<TRequest, TResponse>(ILogger<IPipelineBeh
 {
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
-        logger.LogInformation("Request: {@RequestPath}. Request Id: {RequestId}. Processing started.");
+        logger.LogInformation("[CorrelationId: {CorrelationId}] [Path: {Path}] Processing started.");
 
         var response = await next();
 
         if (response.IsFailure)
         {
-            logger.LogError("Request: {@RequestPath}. Request Id: {RequestId}. Procesing failed: {@Errors}.", response.Errors);
+            logger.LogError("[CorrelationId: {CorrelationId}] [Path: {Path}] Procesing failed: {Errors}.", response.Errors);
             return response;
         }
 
-        logger.LogInformation("Request: {@RequestPath}. Request Id: {RequestId}. Processing succeded.");
+        logger.LogInformation("[CorrelationId: {CorrelationId}] [Path: {Path}] Processing succeded.");
         return response;
     }
 }

@@ -1,13 +1,11 @@
 ﻿using FluentValidation;
 using MediatR;
-using Senswave.Abstractions.Resulting;
 
 namespace Senswave.Infrastructure.Behaviors;
 
 internal sealed class ValidationBehaviour<TRequest, TResponse>(
     IEnumerable<IValidator<TRequest>> validators, 
-    ILogger<IPipelineBehavior<TRequest, TResponse>> logger)
-    : IPipelineBehavior<TRequest, TResponse>
+    ILogger<IPipelineBehavior<TRequest, TResponse>> logger) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
     where TResponse : Result
 {
@@ -15,11 +13,9 @@ internal sealed class ValidationBehaviour<TRequest, TResponse>(
     {
         if (!validators.Any())
         {
-            logger.LogInformation("Request: {@RequestPath}. Request Id: {RequestId}. Validation skip.");
+            logger.LogInformation("[CorrelationId: {CorrelationId}] [Path: {Path}] Validation skip.");
             return await next();
         }
-
-        logger.LogDebug("Request: {@RequestPath}. Request Id: {RequestId}. Validation start.");
 
         var errors = validators.Select(validator => validator.Validate(request))
             .SelectMany(validationResult => validationResult.Errors)
@@ -30,7 +26,7 @@ internal sealed class ValidationBehaviour<TRequest, TResponse>(
 
         if (errors.Length != 0)
         {
-            logger.LogError("Request: {@RequestPath}. Request Id: {RequestId}. Validation failed: {@errors}.", errors);
+            logger.LogError("[CorrelationId: {CorrelationId}] [Path: {Path}] Validation failed: {@errors}.", errors);
 
             if (typeof(TResponse) == typeof(Result) || typeof(TResponse) == typeof(Result))
                 return (Result.Failure(errors) as TResponse)!;
@@ -51,7 +47,7 @@ internal sealed class ValidationBehaviour<TRequest, TResponse>(
             return (TResponse)result;
         }
 
-        logger.LogInformation("Request: {@RequestPath}. Request Id: {RequestId}. Validation success.");
+        logger.LogInformation("[CorrelationId: {CorrelationId}] [Path: {Path}] Validation success.");
         return await next();
     }
 }

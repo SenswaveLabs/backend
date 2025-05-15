@@ -31,6 +31,7 @@
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" />
     <PackageReference Include="MQTTnet" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="Serilog.Enrichers.Context" />
     <PackageReference Include="SignalRSwaggerGen" />
     <PackageReference Include="Swashbuckle.AspNetCore" />
   </ItemGroup>

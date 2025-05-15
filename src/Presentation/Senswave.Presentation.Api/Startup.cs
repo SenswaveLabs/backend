@@ -4,7 +4,6 @@ using Senswave.Infrastructure.Module;
 using Senswave.Infrastructure;
 using Senswave.Users.Api;
 using Senswave.LiveUpdates.Api;
-using Senswave.Infrastructure.Middlewares;
 using Senswave.Infrastructure.Endpoints;
 using Senswave.Abstractions.Endpoints;
 using Asp.Versioning;
@@ -19,6 +18,9 @@ using Swashbuckle.AspNetCore.SwaggerGen;
 using Senswave.Api.RateLimiters;
 using Senswave.Api.RateLimiters.Anonymous;
 using Senswave.Api.RateLimiters.User;
+using Serilog;
+using Senswave.Api.Service;
+using Senswave.Api.Diagnostic;
 
 namespace Senswave.Api;
 
@@ -164,6 +166,10 @@ public class Startup
 
         services.AddRateLimiters(_configuration);
 
+        services.AddExceptionHandler<GlobalExceptionHandlerService>();
+
+        services.AddDiagnostics();
+
         foreach (var module in _modules)
         {
             module.Register(services, _configuration);
@@ -178,7 +184,7 @@ public class Startup
     {
         logger.LogInformation("Modules: {modules}", string.Join(", ", _modules.Select(x => x.Name)));
 
-        app.UseMiddleware<TimingMiddleware>();
+        app.UseDiagnostics();
 
         if (_environment.IsDevelopment())
         {

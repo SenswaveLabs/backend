@@ -6,13 +6,15 @@ public class GetHomeResponse
 {
     public Guid Id { get; init; }
     
-    public Guid? DataSourceId { get; init; }
     
     public string Name { get; init; }
     
     public string Icon { get; init; }
 
     public bool IsOwner { get; init; }
+
+
+    public DataSourceDto? DataSource { get; set; }
 
     public LocationDto Location { get; set; }
     

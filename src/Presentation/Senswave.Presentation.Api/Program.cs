@@ -39,7 +39,11 @@ public class Program
             {
                 logging.AddAzureWebAppDiagnostics();
             })
-            .UseSerilog((context, configuration) => configuration.ReadFrom.Configuration(context.Configuration));
+            .UseSerilog((context, configuration) =>
+            {
+                configuration.ReadFrom.Configuration(context.Configuration);
+                configuration.Enrich.FromLogContext();
+            });
 
         return builder.Build();
     }

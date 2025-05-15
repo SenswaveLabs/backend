@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using Senswave.TestInfrastructure.TestSetup.Models.Homes;
@@ -40,6 +41,44 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     }
 
     [Fact]
+    public async Task OwnerCanDisplay()
+    {
+        // Arrange
+        var client = CreateClient();
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.GetAsync($"{Paths.HomesPath}/{home}");
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var parsingResult = JsonNode.Parse(responseContent)!.AsObject();
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("NotStarted", parsingResult["dataSource"]!["state"]!.ToString());
+    }
+
+    [Fact]
+    public async Task OwnerCanDisplayWithoutDataSource()
+    {
+        // Arrange
+        var client = CreateClient();
+        var home = await PostHome();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.GetAsync($"{Paths.HomesPath}/{home}");
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var parsingResult = JsonNode.Parse(responseContent)!.AsObject();
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Null(parsingResult["dataSource"]);
+    }
+
+    [Fact]
     public async Task UserCanNotGetAnotherUserHome()
     {
         // Arrange
@@ -72,7 +111,7 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(homeDto);
         Assert.NotEmpty(homeDto.Rooms);
-        Assert.NotEqual(room, homeDto.Rooms.First().RoomId);
+        Assert.NotEqual(room, homeDto.Rooms.First().Id);
     }
 
     [Fact]

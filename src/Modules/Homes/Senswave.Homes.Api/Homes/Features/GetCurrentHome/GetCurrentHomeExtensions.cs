@@ -6,22 +6,8 @@ namespace Senswave.Homes.Api.Homes.Features.GetCurrentHome;
 
 public static class GetCurrentHomeExtensionsHomeExtensions
 {
-    public static GetCurrentHomeResponse ToHomeResponse(this Result<Home> result, Guid userId)
+    public static GetCurrentHomeResponse ToHomeResponse(this Result<Home> result) => new()
     {
-        var homeDto = new GetCurrentHomeResponse
-        {
-            Id = result.Data.Id,
-            Name = result.Data.Name,
-            DataSourceId = result.Data.DataSourceReference?.DataSourceId,
-            Icon = result.Data.Icon,
-            IsOwner = result.Data.OwnerId == userId
-        };
-
-        if (result.Data.Location != null)
-        {
-            homeDto.Location = result.Data.Location.ToDto();
-        }
-
-        return homeDto;
-    }
+        Id = result.Data.Id,
+    };
 }

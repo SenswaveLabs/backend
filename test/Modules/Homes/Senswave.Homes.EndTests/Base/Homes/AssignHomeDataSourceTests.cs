@@ -3,6 +3,7 @@ using System.Net;
 using System.Text.Json;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using Senswave.TestInfrastructure.TestSetup.Models.Homes;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Homes.EndTests.Base.Homes;
 
@@ -60,10 +61,11 @@ public class AssignHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
         Assert.Equal(HttpStatusCode.OK, response1.StatusCode);
 
         var content = await response1.Content.ReadAsStringAsync();
-        var home = JsonSerializer.Deserialize<GetHomeResponse>(content);
+        var home = JsonSerializer.Deserialize<JsonObject>(content);
 
         Assert.NotNull(home);
-        Assert.Equal(brokerId, home!.DataSourceId);
+        Assert.Equal(brokerId.ToString(), home["dataSource"]!["id"]!.ToString());
+        Assert.Equal("NotStarted", home["dataSource"]!["state"]!.ToString());
     }
 
     [Fact]
