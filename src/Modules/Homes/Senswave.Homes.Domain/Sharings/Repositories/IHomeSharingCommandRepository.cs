@@ -13,6 +13,8 @@ public interface IHomeSharingCommandRepository
 
     Task<HomeSharing?> GetHomeSharing(Guid homeSharingId, CancellationToken cancellationToken);
 
+    Task<HomeSharing?> GetHomeSharingForUser(Guid homeId, Guid userId, CancellationToken cancellationToken);
+
     Task<HomeSharingInvitation?> GetInvitationByPassword(Guid userId, string password, CancellationToken cancellationToken);
 
     Task<Result> DeleteSharingInvitation(HomeSharingInvitation invitationAlreadyExists, CancellationToken cancellationToken);

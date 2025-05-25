@@ -48,6 +48,25 @@ internal sealed class RoomCommandRepository(
         }
     }
 
+    public async Task<Result> DeleteRoom(Room room, CancellationToken cancellationToken)
+    {
+        var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+
+        try
+        {
+            context.Remove(room);
+            await context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return Result.Success();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "[Room: {roomId}] Failed to remove room.", room.Id);
+            await transaction.RollbackAsync(cancellationToken);
+            return Result.Failure(Error.ServerError("TransactionFailed"));
+        }
+    }
+
     public Task<Room?> GetRoom(Guid roomId, CancellationToken cancellationToken) => context.Rooms
         .Include(x => x.Home)
         .Where(x => x.Id == roomId)

@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestSetup.Models;
 using Senswave.TestInfrastructure.TestSetup.Models.Homes;
 
 namespace Senswave.Homes.EndTests.Base.Sharings;

@@ -125,6 +125,27 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected static async Task AuthorizeClientAsUser(HttpClient client)
         => await Tests.AuthorizeClientAsUser(client);
 
+    protected async Task<HttpClient> AuthorizedUser()
+    {
+        var client = CreateClient();
+        await AuthorizeClientAsUser(client);
+        return client;
+    }
+
+    protected async Task<HttpClient> AuthorizedAdmin()
+    {
+        var client = CreateClient();
+        await AuthorizeClientAsAdmin(client);
+        return client;
+    }
+
+    protected async Task<HttpClient> AuthorizedIntruder()
+    {
+        var client = CreateClient();
+        await AuthorizeClientAsIntruder(client);
+        return client;
+    }
+
     #endregion
 
     #region DataSource

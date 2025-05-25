@@ -101,6 +101,11 @@ internal sealed class HomeSharingCommandRepository(
         .Where(x => x.Id == homeSharingId)
         .FirstOrDefaultAsync(cancellationToken);
 
+    public Task<HomeSharing?> GetHomeSharingForUser(Guid homeId, Guid userId, CancellationToken cancellationToken) => context.HomeSharings
+        .Where(x => x.HomeId == homeId)
+        .Where(x => x.UserId == userId)
+        .FirstOrDefaultAsync(cancellationToken);
+
     public Task<HomeSharingInvitation?> GetInvitationByPassword(Guid userId, string password, CancellationToken cancellationToken) => context.HomeInvitations
         .Where(x => x.FriendId == userId)
         .Where(x => x.Password == password)

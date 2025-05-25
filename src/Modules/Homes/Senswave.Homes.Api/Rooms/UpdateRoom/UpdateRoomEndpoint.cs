@@ -18,6 +18,7 @@ internal sealed class UpdateRoomEndpoint : IEndpoint
     private async Task<IResult> UpdateRoom([FromBody] UpdateRoomRequest request, [FromRoute] Guid roomId, IMediator mediator, IRequestContext context)
     {
         var command = request.ToCommand(context.UserId, roomId);
+
         var result = await mediator.Send(command);
 
         if (result.IsFailure)

@@ -9,5 +9,7 @@ public interface IRoomCommandRepository
 
     Task<Result> UpdateRoom(Room room, CancellationToken cancellationToken);
 
+    Task<Result> DeleteRoom(Room room, CancellationToken cancellationToken);
+
     Task<Room?> GetRoom(Guid roomId, CancellationToken cancellationToken);
 }
