@@ -1,3 +1,4 @@
+using Senswave.Devices.Domain.Widgets.Types.Base;
 using Senswave.Devices.Domain.Widgets.Types.Validators;
 
 namespace Senswave.Devices.Domain.Widgets.Types.Button;

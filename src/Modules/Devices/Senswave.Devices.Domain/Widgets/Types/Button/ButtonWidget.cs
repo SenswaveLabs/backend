@@ -5,6 +5,7 @@ using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Models;
+using Senswave.Devices.Domain.Widgets.Types.Base;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Widgets.Types.Button;
@@ -14,7 +15,7 @@ public sealed class ButtonWidget(
     ButtonWidgetConfiguration configuration,
     OperationFactory operationFactory) : BaseWidget(widget)
 {
-    public ButtonWidgetConfiguration Configuration => configuration;
+    public override ButtonWidgetConfiguration Configuration => configuration;
 
     public override List<OperationType> AllowedOperationTypes => [
         OperationType.BooleanValue,
@@ -56,18 +57,18 @@ public sealed class ButtonWidget(
         return Result<JsonNode>.Success(configuration.Value);
     }
     
-    public override DisplayWidgetModel ToDisplay() => new()
+    public override Task<DisplayWidgetModel> ToDisplay() => Task.FromResult(new DisplayWidgetModel
     {
         Id = _widget.Id,
         Name = _widget.Name,
         Enabled = _widget.Enabled,
         Type = _widget.Type.FromWidgetType(),
 
-        Configuration = [],
+        Configuration = new JsonObject(),
 
         CreatedAtUtc = _widget.CreatedAtUtc,
         UpdatedAtUtc = _widget.UpdatedAtUtc,
-    };
+    });
 
 
     public override Widget ToWidget()

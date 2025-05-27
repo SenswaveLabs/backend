@@ -12,7 +12,7 @@ using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Widgets.Enums;
 using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Types.Button;
-using Senswave.Devices.Domain.Widgets.Types.DisplayNumber;
+using Senswave.Devices.Domain.Widgets.Types.Display;
 using Senswave.Presentation.Seed.Devices.Clients;
 using Senswave.Presentation.Seed.Devices.Interfaces;
 using System.Text.Json;
@@ -224,33 +224,33 @@ public class DeviceSeedingService(
 
             var widgetResponse = await widgetClient.CreateWidget(accessToken, createWidgetRequest); */
 
-            var createModeDisplayNumberOptions = new DisplayNumberWidgetConfiguration()
+            var createModeDisplayOptions = new DisplayWidgetConfiguration()
             {
                 Unit = "mode"
             };
 
-            var createModeDisplayNumberSerializedData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(createModeDisplayNumberOptions))!;
+            var createModeDisplaySerializedData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(createModeDisplayOptions))!;
 
-            var createModeDisplayNumberRequest = new CreateWidgetRequest
+            var createModeDisplayRequest = new CreateWidgetRequest
             {
                 Name = "Mode",
-                Type = WidgetType.DisplayNumber.FromWidgetType(),
-                Configuration = createModeDisplayNumberSerializedData,
+                Type = WidgetType.Display.FromWidgetType(),
+                Configuration = createModeDisplaySerializedData,
                 OperationId = modeOperation.Id
             };
 
-            var createModeDisplayNumberResponse = await widgetClient.CreateWidget(accessToken, createModeDisplayNumberRequest);
+            var createModeDisplayResponse = await widgetClient.CreateWidget(accessToken, createModeDisplayRequest);
 
-            var setModeDisplayNumbertOnDashboard = new SetWidgetOnDashboardRequest
+            var setModeDisplaytOnDashboard = new SetWidgetOnDashboardRequest
             {
                 Row = 3,
                 Column = 0,
                 RowSpan = 1,
                 ColumnSpan = 1,
-                WidgetId = createModeDisplayNumberResponse.Id
+                WidgetId = createModeDisplayResponse.Id
             };
 
-            await dashboardClient.SetWidgetOnDashboard(accessToken, dashboardResponse.Id, setModeDisplayNumbertOnDashboard);
+            await dashboardClient.SetWidgetOnDashboard(accessToken, dashboardResponse.Id, setModeDisplaytOnDashboard);
 
             // Brightness
 
@@ -287,33 +287,33 @@ public class DeviceSeedingService(
 
             var createSliderWidgetResponse = await widgetClient.CreateWidget(accessToken, createSliderWidgetRequest);*/
 
-            var createBrightnessDisplayNumberOptions = new DisplayNumberWidgetConfiguration()
+            var createBrightnessDisplayOptions = new DisplayWidgetConfiguration()
             {
                 Unit = "%"
             };
 
-            var createBrightnessDisplayNumberSerializedData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(createBrightnessDisplayNumberOptions))!;
+            var createBrightnessDisplaySerializedData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(createBrightnessDisplayOptions))!;
 
-            var createBrightnessDisplayNumberRequest = new CreateWidgetRequest
+            var createBrightnessDisplayRequest = new CreateWidgetRequest
             {
                 Name = "Mode",
-                Type = WidgetType.DisplayNumber.FromWidgetType(),
-                Configuration = createBrightnessDisplayNumberSerializedData,
+                Type = WidgetType.Display.FromWidgetType(),
+                Configuration = createBrightnessDisplaySerializedData,
                 OperationId = brightnessOperation.Id
             };
 
-            var createBrightnessDisplayNumberResponse = await widgetClient.CreateWidget(accessToken, createBrightnessDisplayNumberRequest);
+            var createBrightnessDisplayResponse = await widgetClient.CreateWidget(accessToken, createBrightnessDisplayRequest);
 
-            var setBrightnessDisplayNumberOnDashboard = new SetWidgetOnDashboardRequest
+            var setBrightnessDisplayOnDashboard = new SetWidgetOnDashboardRequest
             {
                 Row = 3,
                 Column = 2,
                 RowSpan = 1,
                 ColumnSpan = 1,
-                WidgetId = createBrightnessDisplayNumberResponse.Id
+                WidgetId = createBrightnessDisplayResponse.Id
             };
 
-            await dashboardClient.SetWidgetOnDashboard(accessToken, dashboardResponse.Id, setBrightnessDisplayNumberOnDashboard);
+            await dashboardClient.SetWidgetOnDashboard(accessToken, dashboardResponse.Id, setBrightnessDisplayOnDashboard);
 
             // Max Light
 

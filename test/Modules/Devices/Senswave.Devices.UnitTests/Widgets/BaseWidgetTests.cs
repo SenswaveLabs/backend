@@ -87,6 +87,50 @@ public abstract class BaseWidgetTests
         Type = OperationType.BooleanValue,
     };
 
+    protected Operation TextOperation = new()
+    {
+        DataReferenceId = Guid.NewGuid(),
+        DeviceId = Guid.NewGuid(),
+
+        Id = Guid.NewGuid(),
+        Configuration = new()
+        {
+            ["jsonNames"] = new JsonArray("slider"),
+            ["isJson"] = true,
+        },
+        Name = "TestOperation",
+
+        Values =
+    [
+        new OperationValue
+            {
+                InternalValue = new()
+                {
+                    ["value"] = "1"
+                },
+                ProcessedAtUtc = DateTime.UtcNow.AddSeconds(-2)
+            },
+            new OperationValue
+            {
+                InternalValue = new()
+                {
+                    ["value"] = "2"
+                },
+                ProcessedAtUtc = DateTime.UtcNow.AddSeconds(-1)
+            },
+            new OperationValue
+            {
+                InternalValue = new()
+                {
+                    ["value"] = "3"
+                },
+                ProcessedAtUtc = DateTime.UtcNow
+            }
+    ],
+
+        Type = OperationType.TextValue,
+    };
+
     protected Operation NumberRangedOperation = new()
     {
         DataReferenceId = Guid.NewGuid(),
@@ -128,6 +172,52 @@ public abstract class BaseWidgetTests
                 },
                 ProcessedAtUtc = DateTime.UtcNow
             }
+        ],
+
+        Type = OperationType.NumberValue,
+    };
+
+    protected Operation NumberOperation = new()
+    {
+        DataReferenceId = Guid.NewGuid(),
+        DeviceId = Guid.NewGuid(),
+
+        Id = Guid.NewGuid(),
+        Configuration = new()
+        {
+            ["jsonNames"] = new JsonArray("slider"),
+            ["isJson"] = true,
+            ["min"] = double.MinValue,
+            ["max"] = double.MaxValue,
+        },
+        Name = "TestOperation",
+
+        Values =
+        [
+            new OperationValue
+                {
+                    InternalValue = new()
+                    {
+                        ["value"] = 99.1
+                    },
+                    ProcessedAtUtc = DateTime.UtcNow.AddSeconds(-2)
+                },
+                new OperationValue
+                {
+                    InternalValue = new()
+                    {
+                        ["value"] = 98.6
+                    },
+                    ProcessedAtUtc = DateTime.UtcNow.AddSeconds(-1)
+                },
+                new OperationValue
+                {
+                    InternalValue = new()
+                    {
+                        ["value"] = -10.9
+                    },
+                    ProcessedAtUtc = DateTime.UtcNow
+                }
         ],
 
         Type = OperationType.NumberValue,
@@ -179,7 +269,7 @@ public abstract class BaseWidgetTests
         Type = OperationType.IntegerValue,
     };
 
-    protected Operation TextOperation = new()
+    protected Operation IntegerOperation = new()
     {
         DataReferenceId = Guid.NewGuid(),
         DeviceId = Guid.NewGuid(),
@@ -189,16 +279,18 @@ public abstract class BaseWidgetTests
         {
             ["jsonNames"] = new JsonArray("slider"),
             ["isJson"] = true,
+            ["min"] = int.MinValue,
+            ["max"] = int.MaxValue,
         },
         Name = "TestOperation",
 
         Values =
-        [
-            new OperationValue
+    [
+        new OperationValue
             {
                 InternalValue = new()
                 {
-                    ["value"] = "1"
+                    ["value"] = 99
                 },
                 ProcessedAtUtc = DateTime.UtcNow.AddSeconds(-2)
             },
@@ -206,7 +298,7 @@ public abstract class BaseWidgetTests
             {
                 InternalValue = new()
                 {
-                    ["value"] = "2"
+                    ["value"] = 44
                 },
                 ProcessedAtUtc = DateTime.UtcNow.AddSeconds(-1)
             },
@@ -214,12 +306,12 @@ public abstract class BaseWidgetTests
             {
                 InternalValue = new()
                 {
-                    ["value"] = "3"
+                    ["value"] = -10
                 },
                 ProcessedAtUtc = DateTime.UtcNow
             }
-        ],
+    ],
 
-        Type = OperationType.TextValue,
+        Type = OperationType.IntegerValue,
     };
 }

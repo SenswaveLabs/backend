@@ -1,6 +1,6 @@
-﻿namespace Senswave.Devices.UnitTests.Widgets.Types.DisplayNumber;
+﻿namespace Senswave.Devices.UnitTests.Widgets.Types.Display;
 
-public class DisplayNumberWidgetDisplayTests : BaseDisplayNumberTests
+public class DisplayWidgetDisplayTests : BaseDisplayTests
 {
     [Fact]
     public async Task LatestValueReturned()
@@ -16,7 +16,7 @@ public class DisplayNumberWidgetDisplayTests : BaseDisplayNumberTests
 
         // Act
         var createdWidget = await widgetFactory.Create(widget.Id, default);
-        var display = createdWidget.Data.ToDisplay();
+        var display = await createdWidget.Data.ToDisplay();
 
         // Assert
         Assert.True(createdWidget.IsSuccess);

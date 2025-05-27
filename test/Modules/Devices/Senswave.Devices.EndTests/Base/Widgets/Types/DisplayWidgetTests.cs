@@ -6,16 +6,16 @@ namespace Senswave.Devices.EndTests.Base.Widgets.Types;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
-public class DisplayNumberWidgetTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+public class DisplayWidgetTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
-    public async Task CanCreateDisplayNumber()
+    public async Task CanCreateDisplay()
     {
         // Arrange
         var client = CreateClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
-        var operation = await PostIntegerOperation(device);
+        var operation = await PostIntegerRangedOperation(device);
         var request = CreateRequest(operation);
 
         // Act
@@ -27,13 +27,13 @@ public class DisplayNumberWidgetTests(BaseTestEnvironment factory) : BaseFeature
     }
 
     [Fact]
-    public async Task InvalidDisplayNumber()
+    public async Task InvalidDisplay()
     {
         // Arrange
         var client = CreateClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
-        var operation = await PostIntegerOperation(device);
+        var operation = await PostIntegerRangedOperation(device);
         var request = CreateRequest(operation);
         request["configuration"]!["unit"] = "/|";
 
@@ -48,7 +48,7 @@ public class DisplayNumberWidgetTests(BaseTestEnvironment factory) : BaseFeature
     private static JsonObject CreateRequest(Guid operationId)
     => RequestFactory.CreatePostWidget(
         operationId: operationId,
-        type: "DisplayNumber",
+        type: "Display",
         name: Guid.NewGuid().ToString(),
         config: new()
         {

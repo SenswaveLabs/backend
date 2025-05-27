@@ -1,12 +1,17 @@
-﻿using Senswave.Abstractions.Resulting;
+﻿using FluentValidation;
+using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
+using Senswave.Devices.Domain.Operations.Extensions;
+using Senswave.Devices.Domain.Operations.Factory;
+using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Enums;
 using Senswave.Devices.Domain.Widgets.Models;
+using System.Linq;
 using System.Text.Json.Nodes;
 
-namespace Senswave.Devices.Domain.Widgets.Types;
+namespace Senswave.Devices.Domain.Widgets.Types.Base;
 
 public abstract class BaseWidget(Widget widget) : IWidget
 {
@@ -38,15 +43,17 @@ public abstract class BaseWidget(Widget widget) : IWidget
 
     public OperationType OperationType => _widget.Operation.Type;
 
+    #endregion
+
     public abstract List<OperationType> AllowedOperationTypes { get; }
 
-    #endregion
+    public abstract IWidgetConfiguration Configuration { get; }
 
     public abstract Task<Result> Validate();
 
     public abstract Result<JsonNode> PreprocessAction(JsonNode incomingValue);
 
-    public abstract DisplayWidgetModel ToDisplay();
+    public abstract Task<DisplayWidgetModel> ToDisplay();
 
     public abstract Widget ToWidget();
 }

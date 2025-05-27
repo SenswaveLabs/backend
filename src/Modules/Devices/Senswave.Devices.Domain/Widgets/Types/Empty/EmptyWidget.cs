@@ -18,7 +18,7 @@ public class EmptyWidget : IWidget
 
     public Result<JsonNode> PreprocessAction(JsonNode incomingValue) => Result<JsonNode>.Failure(Error.Failure("OperationNotImplemented"));
 
-    public DisplayWidgetModel ToDisplay() => new()
+    public Task<DisplayWidgetModel> ToDisplay() => Task.FromResult<DisplayWidgetModel>(new()
     {
         Id = Guid.Empty,
 
@@ -29,7 +29,7 @@ public class EmptyWidget : IWidget
         Configuration = [],
         CreatedAtUtc = DateTime.UtcNow,
         UpdatedAtUtc = DateTime.UtcNow
-    };
+    });
 
     public Widget ToWidget() => new();
 

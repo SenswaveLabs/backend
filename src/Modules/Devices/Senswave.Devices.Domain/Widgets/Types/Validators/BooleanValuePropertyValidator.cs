@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
 using FluentValidation.Validators;
 using Senswave.Devices.Domain.Operations.Enums;
+using Senswave.Devices.Domain.Widgets.Types.Base;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 

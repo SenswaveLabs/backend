@@ -1,9 +1,10 @@
-﻿using System.Text.Json.Nodes;
+﻿using Senswave.Devices.Domain.Widgets.Types.Base;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 namespace Senswave.Devices.Domain.Widgets.Types.Button;
 
-public class ButtonWidgetConfiguration
+public class ButtonWidgetConfiguration : BaseWidgetConfiguration
 {
     [JsonPropertyName("value")]
     public JsonNode Value { get; set; }

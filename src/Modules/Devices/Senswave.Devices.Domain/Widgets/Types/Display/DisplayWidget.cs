@@ -5,20 +5,22 @@ using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Models;
+using Senswave.Devices.Domain.Widgets.Types.Base;
 using System.Text.Json.Nodes;
 
-namespace Senswave.Devices.Domain.Widgets.Types.DisplayNumber;
+namespace Senswave.Devices.Domain.Widgets.Types.Display;
 
-public sealed class DisplayNumberWidget(
+public sealed class DisplayWidget(
     Widget widget,
-    DisplayNumberWidgetConfiguration configuration,
+    DisplayWidgetConfiguration configuration,
     OperationFactory operationFactory) : BaseWidget(widget)
 {
-    public DisplayNumberWidgetConfiguration Configuration => configuration;
+    public override DisplayWidgetConfiguration Configuration => configuration;
 
     public override List<OperationType> AllowedOperationTypes => [
         OperationType.IntegerValue,
-        OperationType.NumberValue
+        OperationType.NumberValue,
+        OperationType.TextValue
     ];
 
     public override Result<JsonNode> PreprocessAction(JsonNode incomingValue)
@@ -26,7 +28,7 @@ public sealed class DisplayNumberWidget(
         return Result<JsonNode>.Failure(ActionIsNotSupported);
     }
 
-    public override DisplayWidgetModel ToDisplay()
+    public override Task<DisplayWidgetModel> ToDisplay()
     {
         var getValueResult = _operation.GetLatestValue();
 
@@ -54,8 +56,7 @@ public sealed class DisplayNumberWidget(
             UpdatedAtUtc = _widget.UpdatedAtUtc,
         };
 
-
-        return displayWidgetModel;
+        return Task.FromResult(displayWidgetModel);
     }
 
     public override Widget ToWidget()
@@ -73,7 +74,7 @@ public sealed class DisplayNumberWidget(
         if (!AllowedOperationTypes.Contains(_operation.Type))
             return Result.Failure(OperationTypeNotSupported);
 
-        var validator = new DisplayNumberWidgetValidator();
+        var validator = new DisplayWidgetValidator();
 
         var validationResult = await validator.ValidateAsync(this);
 

@@ -18,7 +18,7 @@ public interface IWidget
 
     Result<JsonNode> PreprocessAction(JsonNode incomingValue);
 
-    DisplayWidgetModel ToDisplay();
+    Task<DisplayWidgetModel> ToDisplay();
 
     Widget ToWidget();
 }

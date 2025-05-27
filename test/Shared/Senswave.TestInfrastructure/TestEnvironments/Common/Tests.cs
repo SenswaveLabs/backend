@@ -277,7 +277,7 @@ public class Tests
         return postResponse!.Id;
     }
 
-    public static async Task<Guid> PostIntegerOperation(HttpClient client, Guid deviceId)
+    public static async Task<Guid> PostIntegerRangedOperation(HttpClient client, Guid deviceId)
     {
         // Arrange
         var request = RequestFactory.CreatePostOperation(

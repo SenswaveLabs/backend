@@ -281,8 +281,8 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected async Task<Guid> PostBooleanOperation(Guid deviceId)
         => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId);
 
-    protected async Task<Guid> PostIntegerOperation(Guid deviceId)
-        => await Tests.PostIntegerOperation(Factory.CreateClient(), deviceId);
+    protected async Task<Guid> PostIntegerRangedOperation(Guid deviceId)
+        => await Tests.PostIntegerRangedOperation(Factory.CreateClient(), deviceId);
 
     protected async Task PatchDeviceWithSwitchTile(Guid deviceId, Guid operationId)
         => await Tests.AssingSwitchTile(Factory.CreateClient(), deviceId, operationId);

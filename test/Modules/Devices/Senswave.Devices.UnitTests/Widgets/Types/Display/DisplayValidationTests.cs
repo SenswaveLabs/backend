@@ -1,13 +1,39 @@
-﻿namespace Senswave.Devices.UnitTests.Widgets.Types.DisplayNumber;
+﻿namespace Senswave.Devices.UnitTests.Widgets.Types.Display;
 
 [Trait("Collection", "UnitTests")]
-public class DisplayNumberValidationTests : BaseDisplayNumberTests
+public class DisplayValidationTests : BaseDisplayTests
 {
     [Fact]
-    public async Task ValidWidget()
+    public async Task ValidIntegerWidget()
     {
         // Arrange
         var widget = IntegerRangedWidget;
+
+        // Act
+        var result = await BaseValidationTest(widget);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+    }
+
+    [Fact]
+    public async Task ValidNumberWidget()
+    {
+        // Arrange
+        var widget = NumberRangedWidget;
+
+        // Act
+        var result = await BaseValidationTest(widget);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+    }
+
+    [Fact]
+    public async Task ValidTextWidget()
+    {
+        // Arrange
+        var widget = TextWidget;
 
         // Act
         var result = await BaseValidationTest(widget);
@@ -20,6 +46,7 @@ public class DisplayNumberValidationTests : BaseDisplayNumberTests
     [InlineData("aA1±+-")]
     [InlineData("°µΩ‰%?℃℉")]
     [InlineData("")]
+    [InlineData("ms")]
     public async Task ValidUnits(string unit)
     {
         // Arrange
@@ -51,20 +78,6 @@ public class DisplayNumberValidationTests : BaseDisplayNumberTests
 
         // Assert
         Assert.False(result.IsSuccess);
-    }
-
-    [Fact]
-    public async Task TextOperationNotValid()
-    {
-        // Arrange
-        var widget = IntegerRangedWidget;
-        widget.Operation = TextOperation;
-
-        // Act
-        var result = await BaseValidationTest(widget);
-
-        // Assert
-        Assert.True(result.IsFailure);
     }
 
     [Fact]

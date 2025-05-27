@@ -20,8 +20,9 @@ public class GridDashboard(
     {
         var widgetIds = Configuration.PositionedWidgets.Select(pw => pw.WidgetId).ToList();
 
-        var widgets = await widgetFactory.Create(widgetIds, cancellationToken);
-        var displayWidgets = widgets.Data.Select(w => w.ToDisplay()).ToList();
+        var widgets = await widgetFactory.Create(widgetIds, cancellationToken); 
+
+        var displayWidgets = await Task.WhenAll(widgets.Data.Select(w => w.ToDisplay()));
 
         var calculatedWidgets = JsonNode.Parse(JsonSerializer.Serialize(displayWidgets))?.AsArray() ?? [];
 

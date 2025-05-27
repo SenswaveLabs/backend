@@ -7,13 +7,12 @@ public static class WidgetTypeExtensions
     public static WidgetType ToWidgetType(this string type) => type.ToLowerInvariant() switch
     {
         "button" => WidgetType.Button,
-        "displaynumber" => WidgetType.DisplayNumber,
+        "display" => WidgetType.Display,
+        "slider" => WidgetType.Slider,
 
-        "valuedisplay" => WidgetType.ValueDisplay,
         "textsender" => WidgetType.TextSender,
         "radiobutton" => WidgetType.RadioButton,
         "switch" => WidgetType.Switch,
-        "slider" => WidgetType.Slider,
         "colorpicker" => WidgetType.ColorPicker,
         "chart" => WidgetType.Chart,
         "condition" => WidgetType.Condition,
@@ -26,13 +25,12 @@ public static class WidgetTypeExtensions
     public static string FromWidgetType(this WidgetType type) => type switch
     {
         WidgetType.Button => "Button",
-        WidgetType.DisplayNumber => "DisplayNumber",
+        WidgetType.Display => "Display",
+        WidgetType.Slider => "Slider",
 
-        WidgetType.ValueDisplay => "ValueDisplay",
         WidgetType.TextSender => "TextSender",
         WidgetType.RadioButton => "RadioButton",
         WidgetType.Switch => "Switch",
-        WidgetType.Slider => "Slider",
         WidgetType.ColorPicker => "ColorPicker",
         WidgetType.Chart => "Chart",
         WidgetType.Condition => "Condition",

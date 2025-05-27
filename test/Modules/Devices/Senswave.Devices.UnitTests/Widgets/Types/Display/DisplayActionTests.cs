@@ -1,9 +1,9 @@
 ﻿using System.Text.Json.Nodes;
 
-namespace Senswave.Devices.UnitTests.Widgets.Types.DisplayNumber;
+namespace Senswave.Devices.UnitTests.Widgets.Types.Display;
 
 [Trait("Collection", "UnitTests")]
-public class DisplayNumberActionTests : BaseDisplayNumberTests
+public class DisplayActionTests : BaseDisplayTests
 {
     [Fact]
     public async Task ActionIsDisabled()

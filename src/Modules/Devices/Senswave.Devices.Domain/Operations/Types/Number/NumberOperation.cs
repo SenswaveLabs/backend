@@ -3,6 +3,7 @@ using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Models;
+using Senswave.Devices.Domain.Operations.Types.Characteristics.Range;
 using Senswave.Devices.Domain.Operations.Types.Number.DecimalSeparator;
 using Senswave.Devices.Domain.Operations.ValueObjects;
 using System.Globalization;
@@ -14,7 +15,7 @@ namespace Senswave.Devices.Domain.Operations.Types.Number;
 public sealed class NumberOperation(
     Operation operation,
     NumberOperationConfiguration configuration,
-    ILogger<IOperation> logger) : BaseOperation(operation, configuration)
+    ILogger<IOperation> logger) : BaseOperation(operation, configuration), IRangeCharacteristic<double>
 {
     #region Errors
 
@@ -198,6 +199,41 @@ public sealed class NumberOperation(
         _operation.Configuration = preparedConfiguration;
         return _operation;
     }
+
+    #region IRangeCharacteristic
+
+    public Task<Result> ValidateStep(object stepObject)
+    {
+        if (Configuration.Max == double.MaxValue && Configuration.Min == double.MinValue)
+            return Task.FromResult(Result.Failure(RangeCharacteristicErrors.InvalidCharacteristicRange));
+
+        double step;
+
+        if (stepObject is int i)
+            step = i;
+        else if (stepObject is double d)
+            step = d;
+        else
+            return Task.FromResult(Result.Failure(RangeCharacteristicErrors.InvalidCharacteristicStepType));
+        
+        if (step <= 0.0001)
+            return Task.FromResult(Result.Failure(RangeCharacteristicErrors.CharacteristicStepIsTooSmall));
+
+        var sum = Configuration.Min + step;
+
+        if (sum > Configuration.Max)
+            return Task.FromResult(Result.Failure(RangeCharacteristicErrors.CharacteristicStepIsTooBig));
+
+        return Task.FromResult(Result.Success());
+    }
+
+    public Task<Result<JsonObject>> GetDisplayRange() => Task.FromResult(Result<JsonObject>.Success(new JsonObject
+    {
+        ["min"] = Configuration.Min,
+        ["max"] = Configuration.Max,
+    }));
+
+    #endregion
 
     #region Privates
 

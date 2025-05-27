@@ -1,7 +1,7 @@
 ﻿using FluentValidation;
 using Senswave.Devices.Domain.Widgets.Enums;
 
-namespace Senswave.Devices.Domain.Widgets.Types;
+namespace Senswave.Devices.Domain.Widgets.Types.Base;
 
 public class BaseWidgetValidator<T> : AbstractValidator<T> where T : BaseWidget
 {

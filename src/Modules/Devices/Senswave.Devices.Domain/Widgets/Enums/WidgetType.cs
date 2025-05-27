@@ -7,7 +7,7 @@ public enum WidgetType
 
     Button = 1,
 
-    DisplayNumber = 100,
+    Display = 100,
 
 
     // Old

@@ -111,8 +111,7 @@ public static class RequestFactory
         };
 
     public static JsonObject CreatePostWidget(Guid operationId = default, string name = "",
-        string type = "", JsonObject? config=null)
-        => new JsonObject
+        string type = "", JsonObject? config=null) => new()
         {
             ["operationId"] = operationId,
             ["name"] = name,

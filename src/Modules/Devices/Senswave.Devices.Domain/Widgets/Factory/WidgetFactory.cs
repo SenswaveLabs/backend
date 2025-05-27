@@ -11,7 +11,8 @@ using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Widgets.Types.Empty;
 using Senswave.Devices.Domain.Widgets.Types.Invalid;
-using Senswave.Devices.Domain.Widgets.Types.DisplayNumber;
+using Senswave.Devices.Domain.Widgets.Types.Display;
+using Senswave.Devices.Domain.Widgets.Types.Slider;
 
 namespace Senswave.Devices.Domain.Widgets.Factory;
 
@@ -144,13 +145,22 @@ public class WidgetFactory(
                 return Result<IWidget>.Success(buttonWidget);
             }
 
-            if (widget.Type == WidgetType.DisplayNumber)
+            if (widget.Type == WidgetType.Display)
             {
-                var displayNumberConfiguration = JsonSerializer.Deserialize<DisplayNumberWidgetConfiguration>(widget.Configuration)!;
+                var displayConfiguration = JsonSerializer.Deserialize<DisplayWidgetConfiguration>(widget.Configuration)!;
 
-                var displayNumberWidget = new DisplayNumberWidget(widget, displayNumberConfiguration, operationFactory);
+                var displayWidget = new DisplayWidget(widget, displayConfiguration, operationFactory);
 
-                return Result<IWidget>.Success(displayNumberWidget);
+                return Result<IWidget>.Success(displayWidget);
+            }
+
+            if (widget.Type == WidgetType.Slider)
+            {
+                var sliderConfiguration = JsonSerializer.Deserialize<SliderWidgetConfiguration>(widget.Configuration)!;
+
+                var sliderWidget = new SliderWidget(widget, sliderConfiguration, operationFactory);
+
+                return Result<IWidget>.Success(sliderWidget);
             }
 
             logger.LogError("[Widget: {widget}] [Widget Type: {widgetType}] Unknown widget type when creating.",

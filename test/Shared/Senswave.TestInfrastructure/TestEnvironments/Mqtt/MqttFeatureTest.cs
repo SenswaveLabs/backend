@@ -240,7 +240,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId);
 
     protected async Task<Guid> PostIntegerOperation(Guid deviceId)
-        => await Tests.PostIntegerOperation(Factory.CreateClient(), deviceId);
+        => await Tests.PostIntegerRangedOperation(Factory.CreateClient(), deviceId);
 
     protected async Task<Guid> PostNumberOperation(Guid deviceId)
         => await Tests.PostNumberOperation(Factory.CreateClient(), deviceId);

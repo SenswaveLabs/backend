@@ -1,15 +1,15 @@
 ﻿using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Enums;
 
-namespace Senswave.Devices.UnitTests.Widgets.Types.DisplayNumber;
+namespace Senswave.Devices.UnitTests.Widgets.Types.Display;
 
-public abstract class BaseDisplayNumberTests : BaseWidgetTests
+public abstract class BaseDisplayTests : BaseWidgetTests
 {
     protected Widget NumberRangedWidget => new()
     {
         Id = Guid.NewGuid(),
         Name = "TestWidget",
-        Type = WidgetType.DisplayNumber,
+        Type = WidgetType.Display,
         Enabled = true,
         Configuration = new()
         {
@@ -23,7 +23,7 @@ public abstract class BaseDisplayNumberTests : BaseWidgetTests
     {
         Id = Guid.NewGuid(),
         Name = "TestWidget",
-        Type = WidgetType.DisplayNumber,
+        Type = WidgetType.Display,
         Enabled = true,
         Configuration = new()
         {
@@ -31,5 +31,19 @@ public abstract class BaseDisplayNumberTests : BaseWidgetTests
         },
         Operation = IntegerRangedOperation,
         OperationId = IntegerRangedOperation.Id
+    };
+
+    protected Widget TextWidget => new()
+    {
+        Id = Guid.NewGuid(),
+        Name = "TestWidget",
+        Type = WidgetType.Display,
+        Enabled = true,
+        Configuration = new()
+        {
+            ["unit"] = "ms"
+        },
+        Operation = TextOperation,
+        OperationId = TextOperation.Id
     };
 }
