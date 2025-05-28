@@ -17,6 +17,7 @@ using System.Text.Json.Nodes;
 using Senswave.TestInfrastructure.TestSetup.Models.Automations;
 using Senswave.TestInfrastructure.TestSetup.Models.Common;
 using Senswave.TestInfrastructure.TestSetup.Models.Homes;
+using Senswave.Users.Domain.Entity;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 
@@ -52,6 +53,20 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
     protected static async Task AuthorizeClientAsUser(HttpClient client)
         => await Tests.AuthorizeClientAsUser(client);
+
+    protected async Task<HttpClient> CreateAdmin()
+    {
+        var client = CreateClient();
+        await AuthorizeClientAsAdmin(client);
+        return client;
+    }
+
+    protected async Task<HttpClient> CreateUser()
+    {
+        var client = CreateClient();
+        await AuthorizeClientAsUser(client);
+        return client;
+    }
 
     #endregion
 
@@ -239,11 +254,12 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     protected async Task<Guid> PostBooleanOperation(Guid deviceId) 
         => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId);
 
-    protected async Task<Guid> PostIntegerOperation(Guid deviceId)
+    protected async Task<Guid> PostIntegerRangedOperation(Guid deviceId)
         => await Tests.PostIntegerRangedOperation(Factory.CreateClient(), deviceId);
 
-    protected async Task<Guid> PostNumberOperation(Guid deviceId)
-        => await Tests.PostNumberOperation(Factory.CreateClient(), deviceId);
+    protected async Task<Guid> PostNumberRangedOperation(Guid deviceId)
+        => await Tests.PostNumberRangedOperation(Factory.CreateClient(), deviceId);
+
     protected async Task<Guid> PostTextOperation(Guid deviceId)
         => await Tests.PostTextOperation(Factory.CreateClient(), deviceId);
 
@@ -261,6 +277,12 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
     protected async Task<Guid> PostTextButtonWidget(Guid operationId, string value = "#FFFFFF") 
         => await Tests.CreateButtonWidget(Factory.CreateClient(), operationId, new() { ["value"] = value });
+
+    protected Task<Guid> PostSliderWidget(Guid operationId)
+        => Tests.CreateSliderWidget(Factory.CreateClient(), operationId);
+
+    protected Task<Guid> PostSwitchWidget(Guid operationId)
+        => Tests.CreateSwitchWidget(Factory.CreateClient(), operationId);
 
     #endregion
 

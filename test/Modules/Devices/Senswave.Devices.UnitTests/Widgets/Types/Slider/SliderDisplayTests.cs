@@ -1,7 +1,7 @@
 ﻿namespace Senswave.Devices.UnitTests.Widgets.Types.Slider;
 
 [Trait("Collection", "UnitTests")]
-public class SliderWidgetDisplayTests : BaseSliderTests
+public class SliderDisplayTests : BaseSliderTests
 {
     [Fact]
     public async Task DisplayWidget()

@@ -17,7 +17,7 @@ public class WidgetActionService(
     IPublishMessageBus bus,
     ILogger<DeviceActionService> logger) : IWidgetActionService
 {
-    public async Task<Result> Action(Guid widgetId, JsonNode value, CancellationToken cancellationToken)
+    public async Task<Result> Action(Guid widgetId, JsonValue value, CancellationToken cancellationToken)
     {
         var widget = await factory.Create(widgetId, cancellationToken);
 

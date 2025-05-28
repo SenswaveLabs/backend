@@ -9,10 +9,10 @@ public static class WidgetTypeExtensions
         "button" => WidgetType.Button,
         "display" => WidgetType.Display,
         "slider" => WidgetType.Slider,
+        "switch" => WidgetType.Switch,
 
         "textsender" => WidgetType.TextSender,
         "radiobutton" => WidgetType.RadioButton,
-        "switch" => WidgetType.Switch,
         "colorpicker" => WidgetType.ColorPicker,
         "chart" => WidgetType.Chart,
         "condition" => WidgetType.Condition,
@@ -27,10 +27,10 @@ public static class WidgetTypeExtensions
         WidgetType.Button => "Button",
         WidgetType.Display => "Display",
         WidgetType.Slider => "Slider",
+        WidgetType.Switch => "Switch",
 
         WidgetType.TextSender => "TextSender",
         WidgetType.RadioButton => "RadioButton",
-        WidgetType.Switch => "Switch",
         WidgetType.ColorPicker => "ColorPicker",
         WidgetType.Chart => "Chart",
         WidgetType.Condition => "Condition",

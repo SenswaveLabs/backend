@@ -308,7 +308,36 @@ public class Tests
         return postResponse!.Id;
     }
 
-    public static async Task<Guid> PostNumberOperation(HttpClient client, Guid deviceId)
+    public static async Task<Guid> PostIntegerOperation(HttpClient client, Guid deviceId)
+    {
+        // Arrange
+        var request = RequestFactory.CreatePostOperation(
+            deviceId: deviceId,
+            name: Guid.NewGuid().ToString()[..29],
+            type: "IntegerValue",
+            configuration: new JsonObject
+            {
+                ["jsonNames"] = new JsonArray("value"),
+                ["isJson"] = true
+            },
+            topic: Guid.NewGuid().ToString()).Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.OperationsPath, request);
+
+        //Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
+    }
+
+    public static async Task<Guid> PostNumberRangedOperation(HttpClient client, Guid deviceId)
     {
         // Arrange
         var request = RequestFactory.CreatePostOperation(
@@ -319,6 +348,35 @@ public class Tests
             {
                 ["min"] = -100.1,
                 ["max"] = 100.1,
+                ["jsonNames"] = new JsonArray("value"),
+                ["isJson"] = true
+            },
+            topic: Guid.NewGuid().ToString()).Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.OperationsPath, request);
+
+        //Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
+    }
+
+    public static async Task<Guid> PostNumberOperation(HttpClient client, Guid deviceId)
+    {
+        // Arrange
+        var request = RequestFactory.CreatePostOperation(
+            deviceId: deviceId,
+            name: Guid.NewGuid().ToString()[..29],
+            type: "NumberValue",
+            configuration: new JsonObject
+            {
                 ["jsonNames"] = new JsonArray("value"),
                 ["isJson"] = true
             },
@@ -449,6 +507,28 @@ public class Tests
         return await client.PostAsync(Paths.DashboardsPath, request);
     }
 
+    public static async Task SetWidgetOnDashboard(HttpClient client, Guid dashboardId, Guid widgetId)
+    {
+        // Arrange
+        var request = new JsonObject()
+        {
+            ["widgetId"] = widgetId,
+            ["row"] = 0,
+            ["rowSpan"] = 1,
+            ["column"] = 0,
+            ["columnSpan"] = 2
+        };
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PutAsync($"{Paths.DashboardsPath}/{dashboardId}/widgets", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
+    #region Widgets
+
     public static async Task<Guid> CreateButtonWidget(HttpClient client, Guid operationId, JsonObject config)
     {
         // Arrange
@@ -473,25 +553,62 @@ public class Tests
         return postResponse!.Id;
     }
 
-    public static async Task SetWidgetOnDashboard(HttpClient client, Guid dashboardId, Guid widgetId)
+    public static async Task<Guid> CreateSliderWidget(HttpClient client, Guid operationId, JsonObject? config = null)
     {
-        // Arrange
-        var request = new JsonObject()
+        config ??= new JsonObject
         {
-            ["widgetId"] = widgetId,
-            ["row"] = 0,
-            ["rowSpan"] = 1,
-            ["column"] = 0,
-            ["columnSpan"] = 2
+            ["step"] = 1
         };
+
+        // Arrange
+        var request = RequestFactory.CreatePostWidget(
+            operationId: operationId,
+            name: "Widget" + Guid.NewGuid(),
+            type: "Slider",
+            config: config);
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PutAsync($"{Paths.DashboardsPath}/{dashboardId}/widgets", request.Serialize());
+        var response = await client.PostAsync(Paths.WidgetsPath, request.Serialize());
 
-        // Assert
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        //Assert
+        var responseContent = await response.Content.ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
     }
+
+    public static async Task<Guid> CreateSwitchWidget(HttpClient client, Guid operationId, JsonObject? config = null)
+    {
+        config ??= new JsonObject();
+
+        // Arrange
+        var request = RequestFactory.CreatePostWidget(
+            operationId: operationId,
+            name: "Widget" + Guid.NewGuid(),
+            type: "Switch",
+            config: config);
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.WidgetsPath, request.Serialize());
+
+        //Assert
+        var responseContent = await response.Content.ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
+    }
+
+    #endregion
 
     #endregion
 

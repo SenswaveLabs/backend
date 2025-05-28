@@ -1,6 +1,8 @@
-﻿namespace Senswave.Devices.Api.Widgets.Features.Action;
+﻿using System.Text.Json.Nodes;
+
+namespace Senswave.Devices.Api.Widgets.Features.Action;
 
 public class WidgetActionRequest 
 {
-    public string Value { get; set; } = string.Empty;
+    public JsonValue Value { get; set; } = JsonValue.Create("");
 }

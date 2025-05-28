@@ -76,44 +76,6 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     protected HttpMessageHandler CreateHandler() => Factory.Server.CreateHandler();
 
-    #region BaseEntitiesTest
-
-    protected async Task<IDictionary<string, Guid>> BaseGuidsAutomation(bool createAutomation=true)
-    {
-        var home = await PostHome();
-        var broker = await PostBroker();
-        await PutBrokerForHome(broker, home);
-        var device = await PostDevice(home);
-        var conditionOperation = await PostBooleanOperation(device);
-        var resultOperation = await PostBooleanOperation(device);
-        
-        var guids =  new Dictionary<string, Guid>
-        {
-            { "home", home }, { "device", device }, {"conditionOperation", conditionOperation},
-            {"resultOperation", resultOperation}
-        };
-
-        if (createAutomation)
-        {
-            var conditions = new List<PostConditionItemRequest>()
-            {
-                CreateCondition(conditionOperation)
-            };
-
-            var results = new List<PostResultItemRequest>()
-            {
-                CreateResult(resultOperation)
-            };
-            var automation = await PostAutomation(home, conditions, results);
-            guids["automation"] = automation;
-        }
-
-        return guids;
-    }
-
-    #endregion
-    
-    
     #region Authorization
 
     protected static async Task AuthorizeClientAsAdmin(HttpClient client)
@@ -278,23 +240,35 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected async Task<Guid> PostDevice(Guid homeId, Guid roomId=default)
         => await Tests.PostDevice(Factory.CreateClient(), homeId, roomId);
 
-    protected async Task<Guid> PostBooleanOperation(Guid deviceId)
-        => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId);
-
-    protected async Task<Guid> PostIntegerRangedOperation(Guid deviceId)
-        => await Tests.PostIntegerRangedOperation(Factory.CreateClient(), deviceId);
-
     protected async Task PatchDeviceWithSwitchTile(Guid deviceId, Guid operationId)
         => await Tests.AssingSwitchTile(Factory.CreateClient(), deviceId, operationId);
 
     protected async Task<Guid> PostDashboard(Guid deviceId)
         => await Tests.PostDashboard(Factory.CreateClient(), deviceId);
 
-    protected async Task<Guid> PostButtonWidget(Guid operationId)
-        => await Tests.CreateButtonWidget(Factory.CreateClient(), operationId, new() { ["value"] = true });
-
     protected async Task SetWidgetOnDashboard(Guid dashboardId, Guid widgetId)
         => await Tests.SetWidgetOnDashboard(Factory.CreateClient(), dashboardId, widgetId);
+
+    protected async Task<Guid> PostBooleanOperation(Guid deviceId)
+        => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId);
+
+    protected async Task<Guid> PostIntegerOperation(Guid deviceId)
+        => await Tests.PostIntegerOperation(Factory.CreateClient(), deviceId);
+
+    protected async Task<Guid> PostIntegerRangedOperation(Guid deviceId)
+        => await Tests.PostIntegerRangedOperation(Factory.CreateClient(), deviceId);
+
+    protected async Task<Guid> PostNumberOperation(Guid deviceId)
+        => await Tests.PostNumberOperation(Factory.CreateClient(), deviceId);
+
+    protected async Task<Guid> PostNumberRangedOperation(Guid deviceId)
+        => await Tests.PostNumberRangedOperation(Factory.CreateClient(), deviceId);
+
+    protected Task<Guid> PostTextOperation(Guid guid)
+        => Tests.PostTextOperation(Factory.CreateClient(), guid);
+
+    protected async Task<Guid> PostButtonWidget(Guid operationId)
+        => await Tests.CreateButtonWidget(Factory.CreateClient(), operationId, new() { ["value"] = true });
 
     #endregion
 

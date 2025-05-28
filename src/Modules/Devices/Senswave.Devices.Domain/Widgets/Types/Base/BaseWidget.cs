@@ -3,12 +3,9 @@ using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Extensions;
-using Senswave.Devices.Domain.Operations.Factory;
-using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Enums;
 using Senswave.Devices.Domain.Widgets.Models;
-using System.Linq;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Widgets.Types.Base;
@@ -56,4 +53,25 @@ public abstract class BaseWidget(Widget widget) : IWidget
     public abstract Task<DisplayWidgetModel> ToDisplay();
 
     public abstract Widget ToWidget();
+
+    #region Protected
+
+    protected async Task<Result> ValidateInternal<T, TValidator>()
+       where TValidator : AbstractValidator<T>, new()
+       where T : BaseWidget
+    {
+        if (!AllowedOperationTypes.Contains(_operation.Type))
+            return Result.Failure(OperationTypeNotSupported);
+
+        var validator = new TValidator();
+
+        var validationResult = await validator.ValidateAsync((T)this);
+
+        if (!validationResult.IsValid)
+            return validationResult.ToResult();
+
+        return Result.Success();
+    }
+   
+    #endregion
 }

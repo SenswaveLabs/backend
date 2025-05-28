@@ -1,6 +1,6 @@
 ﻿namespace Senswave.Devices.UnitTests.Widgets.Types.Display;
 
-public class DisplayWidgetDisplayTests : BaseDisplayTests
+public class DisplayDisplayTests : BaseDisplayTests
 {
     [Fact]
     public async Task LatestValueReturned()

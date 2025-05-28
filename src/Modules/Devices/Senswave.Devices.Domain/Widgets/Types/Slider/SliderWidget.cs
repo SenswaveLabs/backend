@@ -29,8 +29,6 @@ public class SliderWidget(Widget widget,
 
     public override async Task<DisplayWidgetModel> ToDisplay()
     {
-        var getValueResult = _operation.GetLatestValue();
-
         var configuration = new JsonObject()
         {
             ["step"] = JsonValue.Create(Configuration.Step)
@@ -51,6 +49,8 @@ public class SliderWidget(Widget widget,
 
             configuration["range"] = rangeResult.Data;
         }
+
+        var getValueResult = _operation.GetLatestValue();
 
         if (getValueResult.IsSuccess)
         {
@@ -87,15 +87,10 @@ public class SliderWidget(Widget widget,
 
     public override async Task<Result> Validate()
     {
-        if (!AllowedOperationTypes.Contains(_operation.Type))
-            return Result.Failure(OperationTypeNotSupported);
+        var validationResult = await ValidateInternal<SliderWidget, SliderWidgetValidator>();
 
-        var validator = new SliderWidgetValidator();
-
-        var validationResult = await validator.ValidateAsync(this);
-
-        if (!validationResult.IsValid)
-            return validationResult.ToResult();
+        if (validationResult.IsFailure)
+            return validationResult;
 
         var factoryResult = operationFactory.Create(_operation);
 

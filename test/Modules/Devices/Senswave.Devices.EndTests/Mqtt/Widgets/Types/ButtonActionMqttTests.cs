@@ -3,7 +3,7 @@ using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
-namespace Senswave.Devices.EndTests.Mqtt.Widgets;
+namespace Senswave.Devices.EndTests.Mqtt.Widgets.Types;
 
 [Collection("Mqtt E2E Tests Collection")]
 [Trait("Collection", "MqttEndTest")]
@@ -45,7 +45,7 @@ public class ButtonActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         var client = CreateClient();
         var (broker, _, device) = await Arrange();
 
-        var operation = await PostIntegerOperation(device);
+        var operation = await PostIntegerRangedOperation(device);
         var widget = await PostIntegerButtonWidget(operation);
 
         var clients = Services.GetRequiredService<IClientService>();
@@ -74,7 +74,7 @@ public class ButtonActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         var client = CreateClient();
         var (broker, _, device) = await Arrange();
 
-        var operation = await PostNumberOperation(device);
+        var operation = await PostNumberRangedOperation(device);
         var widget = await PostNumberButtonWidget(operation);
 
         var clients = Services.GetRequiredService<IClientService>();

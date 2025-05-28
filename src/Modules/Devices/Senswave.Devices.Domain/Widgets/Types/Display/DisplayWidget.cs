@@ -1,7 +1,6 @@
 ﻿using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Extensions;
-using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Models;
@@ -12,8 +11,7 @@ namespace Senswave.Devices.Domain.Widgets.Types.Display;
 
 public sealed class DisplayWidget(
     Widget widget,
-    DisplayWidgetConfiguration configuration,
-    OperationFactory operationFactory) : BaseWidget(widget)
+    DisplayWidgetConfiguration configuration) : BaseWidget(widget)
 {
     public override DisplayWidgetConfiguration Configuration => configuration;
 
@@ -69,23 +67,5 @@ public sealed class DisplayWidget(
         return _widget;
     }
 
-    public override async Task<Result> Validate()
-    {
-        if (!AllowedOperationTypes.Contains(_operation.Type))
-            return Result.Failure(OperationTypeNotSupported);
-
-        var validator = new DisplayWidgetValidator();
-
-        var validationResult = await validator.ValidateAsync(this);
-
-        if (!validationResult.IsValid)
-            return validationResult.ToResult();
-
-        var factoryResult = operationFactory.Create(_operation);
-
-        if (factoryResult.IsFailure)
-            return Result.Failure(factoryResult.Errors);
-
-        return Result.Success();
-    }
+    public override Task<Result> Validate() => ValidateInternal<DisplayWidget, DisplayWidgetValidator>();
 }

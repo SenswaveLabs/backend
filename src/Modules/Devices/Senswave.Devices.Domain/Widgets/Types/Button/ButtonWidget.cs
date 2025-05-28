@@ -1,6 +1,5 @@
 ﻿using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Extensions;
@@ -26,15 +25,10 @@ public sealed class ButtonWidget(
 
     public override async Task<Result> Validate()
     {
-        if (!AllowedOperationTypes.Contains(_operation.Type))
-            return Result.Failure(OperationTypeNotSupported);
+        var validationResult = await ValidateInternal<ButtonWidget, ButtonWidgetValidator>();
 
-        var validator = new ButtonWidgetValidator();
-
-        var validationResult = await validator.ValidateAsync(this);
-
-        if (!validationResult.IsValid)
-            return validationResult.ToResult();
+        if (validationResult.IsFailure)
+            return validationResult;
 
         var factoryResult = operationFactory.Create(_operation);
 
