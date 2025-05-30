@@ -14,13 +14,15 @@ using Senswave.Devices.Domain.Widgets.Types.Invalid;
 using Senswave.Devices.Domain.Widgets.Types.Display;
 using Senswave.Devices.Domain.Widgets.Types.Slider;
 using Senswave.Devices.Domain.Widgets.Types.Switch;
+using Senswave.Devices.Domain.Widgets.Types.Radio;
 
 namespace Senswave.Devices.Domain.Widgets.Factory;
 
 public class WidgetFactory( 
     OperationFactory operationFactory,
     IWidgetQueryRepository queryRepository,
-    ILogger<WidgetFactory> logger)
+    ILogger<WidgetFactory> logger,
+    ILogger<IWidget> widgetLogger)
 {
     #region Errors
 
@@ -171,6 +173,13 @@ public class WidgetFactory(
                 var switchWidget = new SwitchWidget(widget, switchConfiguration);
 
                 return Result<IWidget>.Success(switchWidget);
+            }
+
+            if (widget.Type == WidgetType.Radio) 
+            {
+                var radioConfiguration = JsonSerializer.Deserialize<RadioWidgetConfiguration>(widget.Configuration)!;
+                var radioWidget = new RadioWidget(widget, radioConfiguration, operationFactory, widgetLogger);
+                return Result<IWidget>.Success(radioWidget);
             }
 
             logger.LogError("[Widget: {widget}] [Widget Type: {widgetType}] Unknown widget type when creating.",

@@ -6,17 +6,8 @@ public enum WidgetType
     Empty = 0,
 
     Button = 1,
-    Display = 100,
-    Slider = 6,
+    Radio = 4,
     Switch = 5,
-
-    // Old
-    ValueDisplay = 2,
-    TextSender = 3,
-    RadioButton = 4,
-    ColorPicker = 7,
-    Chart = 8,
-    Condition = 9,
-    State = 10,
-    NumberSender = 11,
+    Slider = 6,
+    Display = 100,
 }

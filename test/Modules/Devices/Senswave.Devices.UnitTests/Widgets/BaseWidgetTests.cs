@@ -7,6 +7,7 @@ using Senswave.Devices.Domain.Operations.ValueObjects;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Factory;
 using Senswave.Devices.Domain.Widgets.Repositories;
+using Senswave.Devices.Domain.Widgets.Types;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.UnitTests.Widgets;
@@ -27,7 +28,8 @@ public abstract class BaseWidgetTests
 
         widgetQueryRepository = new Mock<IWidgetQueryRepository>();
         var widgetLogger = new Mock<ILogger<WidgetFactory>>();
-        widgetFactory = new WidgetFactory(operationFactory, widgetQueryRepository.Object, widgetLogger.Object);
+        var widgetInternalLogger = new Mock<ILogger<IWidget>>();
+        widgetFactory = new WidgetFactory(operationFactory, widgetQueryRepository.Object, widgetLogger.Object, widgetInternalLogger.Object);
     }
 
     protected async Task<Result> BaseValidationTest(Widget widget)
@@ -313,5 +315,71 @@ public abstract class BaseWidgetTests
     ],
 
         Type = OperationType.Integer,
+    };
+
+    protected Operation OptionOperation = new()
+    {
+        DataReferenceId = Guid.NewGuid(),
+        DeviceId = Guid.NewGuid(),
+        Id = Guid.NewGuid(),
+
+
+        Configuration = new()
+        {
+            ["jsonNames"] = new JsonArray("radio"),
+            ["isJson"] = true,
+            ["options"] = new JsonArray(
+                new JsonObject
+                {
+                    ["value"] = 1,
+                    ["name"] = "Option1"
+                },
+                new JsonObject
+                {
+                    ["value"] = 2,
+                    ["name"] = "Option2"
+                },
+                new JsonObject
+                {
+                    ["value"] = 3,
+                    ["name"] = "Option3"
+                },
+                new JsonObject
+                {
+                    ["value"] = "test",
+                    ["name"] = "Option4"
+                }
+
+            )
+        },
+        Name = "TestOperation",
+        Type = OperationType.Options,
+        Values =
+        [
+            new OperationValue
+            {
+                InternalValue = new()
+                {
+                    ["value"] = "Option1"
+                },
+                ProcessedAtUtc = DateTime.UtcNow.AddSeconds(-2)
+            },
+            new OperationValue
+            {
+                InternalValue = new()
+                {
+                    ["value"] = "Option2"
+                },
+                ProcessedAtUtc = DateTime.UtcNow.AddSeconds(-1)
+            },
+            new OperationValue
+            {
+                InternalValue = new()
+                {
+                    ["value"] = "Option3"
+                },
+                ProcessedAtUtc = DateTime.UtcNow
+            }
+        ],
     };
 }

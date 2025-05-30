@@ -261,6 +261,9 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected async Task<Guid> PostNumberOperation(Guid deviceId)
         => await Tests.PostNumberOperation(Factory.CreateClient(), deviceId);
 
+    protected async Task<Guid> PostOptionsOperation(Guid deviceId)
+        => await Tests.PostOptionsOperation(Factory.CreateClient(), deviceId);
+
     protected async Task<Guid> PostNumberRangedOperation(Guid deviceId)
         => await Tests.PostNumberRangedOperation(Factory.CreateClient(), deviceId);
 

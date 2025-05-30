@@ -10,14 +10,8 @@ public static class WidgetTypeExtensions
         "display" => WidgetType.Display,
         "slider" => WidgetType.Slider,
         "switch" => WidgetType.Switch,
+        "radio" => WidgetType.Radio,
 
-        "textsender" => WidgetType.TextSender,
-        "radiobutton" => WidgetType.RadioButton,
-        "colorpicker" => WidgetType.ColorPicker,
-        "chart" => WidgetType.Chart,
-        "condition" => WidgetType.Condition,
-        "state" => WidgetType.State,
-        "numbersender" => WidgetType.NumberSender,
         "" => WidgetType.Empty,
         _ => WidgetType.Invalid
     };
@@ -28,14 +22,8 @@ public static class WidgetTypeExtensions
         WidgetType.Display => "Display",
         WidgetType.Slider => "Slider",
         WidgetType.Switch => "Switch",
+        WidgetType.Radio => "Radio",
 
-        WidgetType.TextSender => "TextSender",
-        WidgetType.RadioButton => "RadioButton",
-        WidgetType.ColorPicker => "ColorPicker",
-        WidgetType.Chart => "Chart",
-        WidgetType.Condition => "Condition",
-        WidgetType.State => "State",
-        WidgetType.NumberSender => "NumberSender",
         _ => ""
     };
 }

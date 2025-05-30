@@ -248,6 +248,88 @@ public class Tests
         return await client.PostAsync(Paths.DevicesPath, request.Serialize());
     }
 
+    public static async Task AssingSwitchTile(HttpClient client, Guid deviceId, Guid operationId)
+    {
+        await AuthorizeClientAsUser(client);
+
+        var request = RequestFactory.CreateAssignOperationToDevice(
+            operationId: operationId.ToString(),
+            type: "Switch");
+
+        // Act
+        var response = await client.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
+    public static async Task<Guid> PostDashboard(HttpClient client, Guid deviceId)
+    {
+        // Arrange
+        var request = RequestFactory.CreatePostDashboard(
+            deviceId: deviceId,
+            name: Guid.NewGuid().ToString(),
+            configuration: new JsonObject
+            {
+                ["rows"] = 6,
+                ["columns"] = 4
+            },
+            icon: "default-icon").Serialize();
+        
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.DashboardsPath, request);
+
+        //Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
+    }
+
+    public static async Task<HttpResponseMessage> PostDashboardNoChecks(HttpClient client, Guid deviceId)
+    {
+        // Arrange
+        var request = RequestFactory.CreatePostDashboard(
+            deviceId: deviceId,
+            name: Guid.NewGuid().ToString(),
+            configuration: new JsonObject
+            {
+                ["rows"] = 6,
+                ["columns"] = 4
+            },
+            icon: "default-icon").Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        return await client.PostAsync(Paths.DashboardsPath, request);
+    }
+
+    public static async Task SetWidgetOnDashboard(HttpClient client, Guid dashboardId, Guid widgetId)
+    {
+        // Arrange
+        var request = new JsonObject()
+        {
+            ["widgetId"] = widgetId,
+            ["row"] = 0,
+            ["rowSpan"] = 1,
+            ["column"] = 0,
+            ["columnSpan"] = 2
+        };
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PutAsync($"{Paths.DashboardsPath}/{dashboardId}/widgets", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
+    #region Operations
     public static async Task<Guid> PostBooleanOperation(HttpClient client, Guid deviceId)
     {
         // Arrange
@@ -261,7 +343,7 @@ public class Tests
                 ["isJson"] = true
             },
             topic: Guid.NewGuid().ToString()).Serialize();
-        
+
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.PostAsync(Paths.OperationsPath, request);
@@ -426,10 +508,10 @@ public class Tests
         return postResponse!.Id;
     }
 
-    public static async Task<Guid> PostOptionOperation(HttpClient client, Guid deviceId, JsonArray? options = null)
+    public static async Task<Guid> PostOptionsOperation(HttpClient client, Guid deviceId, JsonArray? options = null)
     {
-        var optionsList = options ?? new JsonArray
-        {
+        var optionsList = options ??
+        [
             new JsonObject
             {
                 ["name"] = "Option1",
@@ -450,13 +532,13 @@ public class Tests
                 ["name"] = "Option4",
                 ["value"] = true
             }
-        };
+        ];
 
         // Arrange
         var request = RequestFactory.CreatePostOperation(
             deviceId: deviceId,
             name: Guid.NewGuid().ToString()[..29],
-            type: "Text",
+            type: "Options",
             configuration: new JsonObject
             {
                 ["jsonNames"] = new JsonArray("value"),
@@ -480,7 +562,6 @@ public class Tests
         return postResponse!.Id;
     }
 
-
     public static async Task<HttpResponseMessage> PostBooleanOperationNoChecks(HttpClient client, Guid deviceId)
     {
         // Arrange
@@ -501,86 +582,7 @@ public class Tests
         return await client.PostAsync(Paths.OperationsPath, request);
     }
 
-    public static async Task AssingSwitchTile(HttpClient client, Guid deviceId, Guid operationId)
-    {
-        await AuthorizeClientAsUser(client);
-
-        var request = RequestFactory.CreateAssignOperationToDevice(
-            operationId: operationId.ToString(),
-            type: "Switch");
-
-        // Act
-        var response = await client.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request.Serialize());
-
-        // Assert
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-    }
-
-    public static async Task<Guid> PostDashboard(HttpClient client, Guid deviceId)
-    {
-        // Arrange
-        var request = RequestFactory.CreatePostDashboard(
-            deviceId: deviceId,
-            name: Guid.NewGuid().ToString(),
-            configuration: new JsonObject
-            {
-                ["rows"] = 6,
-                ["columns"] = 4
-            },
-            icon: "default-icon").Serialize();
-        
-        // Act
-        await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(Paths.DashboardsPath, request);
-
-        //Assert
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-
-        var responseContent = await response.Content.ReadAsStringAsync();
-        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
-        Assert.NotNull(postResponse);
-        Assert.False(postResponse!.Id == Guid.Empty);
-
-        return postResponse!.Id;
-    }
-
-    public static async Task<HttpResponseMessage> PostDashboardNoChecks(HttpClient client, Guid deviceId)
-    {
-        // Arrange
-        var request = RequestFactory.CreatePostDashboard(
-            deviceId: deviceId,
-            name: Guid.NewGuid().ToString(),
-            configuration: new JsonObject
-            {
-                ["rows"] = 6,
-                ["columns"] = 4
-            },
-            icon: "default-icon").Serialize();
-
-        // Act
-        await AuthorizeClientAsUser(client);
-        return await client.PostAsync(Paths.DashboardsPath, request);
-    }
-
-    public static async Task SetWidgetOnDashboard(HttpClient client, Guid dashboardId, Guid widgetId)
-    {
-        // Arrange
-        var request = new JsonObject()
-        {
-            ["widgetId"] = widgetId,
-            ["row"] = 0,
-            ["rowSpan"] = 1,
-            ["column"] = 0,
-            ["columnSpan"] = 2
-        };
-
-        // Act
-        await AuthorizeClientAsUser(client);
-        var response = await client.PutAsync($"{Paths.DashboardsPath}/{dashboardId}/widgets", request.Serialize());
-
-        // Assert
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-    }
+    #endregion
 
     #region Widgets
 
@@ -660,6 +662,39 @@ public class Tests
         Assert.NotNull(postResponse);
         Assert.False(postResponse!.Id == Guid.Empty);
 
+        return postResponse!.Id;
+    }
+
+    public static async Task<Guid> CreateRadioWidget(HttpClient client, Guid operationId, JsonObject? config = null)
+    {
+        config ??= new JsonObject
+        {
+            ["options"] = new JsonArray(
+                new JsonObject { ["displayName"] = "Option 1", ["icon"] = "Icon1", ["optionName"] = "Option1" },
+                new JsonObject { ["displayName"] = "Option 2", ["icon"] = "Icon1", ["optionName"] = "Option2" },
+                new JsonObject { ["displayName"] = "Option 3", ["icon"] = "Icon31", ["optionName"] = "Option3" }
+            )
+        };
+
+        // Arrange
+
+        var request = RequestFactory.CreatePostWidget(
+            operationId: operationId,
+            name: "Widget" + Guid.NewGuid(),
+            type: "Radio",
+            config: config);
+
+        // Act
+
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.WidgetsPath, request.Serialize());
+
+        //Assert
+        var responseContent = await response.Content.ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
         return postResponse!.Id;
     }
 

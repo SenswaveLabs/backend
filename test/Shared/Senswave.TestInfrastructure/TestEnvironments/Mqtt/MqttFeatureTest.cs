@@ -13,11 +13,9 @@ using System.Net;
 using System.Text.Json;
 using Senswave.TestInfrastructure.Fixtures.Mqtt;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using System.Text.Json.Nodes;
 using Senswave.TestInfrastructure.TestSetup.Models.Automations;
 using Senswave.TestInfrastructure.TestSetup.Models.Common;
 using Senswave.TestInfrastructure.TestSetup.Models.Homes;
-using Senswave.Users.Domain.Entity;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 
@@ -263,6 +261,9 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     protected async Task<Guid> PostTextOperation(Guid deviceId)
         => await Tests.PostTextOperation(Factory.CreateClient(), deviceId);
 
+    protected async Task<Guid> PostOptionsOperation(Guid deviceId)
+        => await Tests.PostOptionsOperation(Factory.CreateClient(), deviceId);
+
     protected async Task<Guid> PostDashboard(Guid deviceId)
         => await Tests.PostDashboard(Factory.CreateClient(), deviceId);
 
@@ -283,6 +284,9 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
     protected Task<Guid> PostSwitchWidget(Guid operationId)
         => Tests.CreateSwitchWidget(Factory.CreateClient(), operationId);
+
+    protected Task<Guid> PostRadioWidget(Guid operationId)
+        => Tests.CreateRadioWidget(Factory.CreateClient(), operationId);
 
     #endregion
 

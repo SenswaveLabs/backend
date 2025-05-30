@@ -71,10 +71,3 @@ public class SliderActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         return (broker, home, deviceId);
     }
 }
-
-// todo:
-
-// conditional,
-// conditional action tests,
-// conditional unit tests,
-// conditional tests,

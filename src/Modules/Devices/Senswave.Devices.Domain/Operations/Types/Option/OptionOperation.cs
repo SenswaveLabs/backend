@@ -204,7 +204,7 @@ public class OptionOperation(
     {
         var preparedConfiguration = configuration.ToBaseConfiguration();
 
-        var options = JsonSerializer.Serialize(Configuration.Options);
+        var options = JsonSerializer.SerializeToNode(Configuration.Options);
 
         preparedConfiguration["options"] = options;
 
