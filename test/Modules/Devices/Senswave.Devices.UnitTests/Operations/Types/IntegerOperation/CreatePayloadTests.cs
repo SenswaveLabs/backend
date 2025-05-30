@@ -15,10 +15,7 @@ public class CreatePayloadTests : BaseIntegerTest
         //Arrange
         var operation = Operation;
 
-        var request = new JsonObject
-        {
-            ["value"]=input
-        };
+        var request = JsonValue.Create(input);
 
         var operationValue = new OperationValue
         {
@@ -30,7 +27,7 @@ public class CreatePayloadTests : BaseIntegerTest
 
         //Act
         var operatinImplementation = factory.Create(operation);
-        var value = operatinImplementation.Data.CreatePayload(request["value"]!);
+        var value = operatinImplementation.Data.CreatePayload(request);
 
         //Assert
         Assert.True(value.IsSuccess);
@@ -48,14 +45,11 @@ public class CreatePayloadTests : BaseIntegerTest
         //Arrange
         var operation = Operation;
 
-        var request = new JsonObject
-        {
-            ["value"]=JsonValue.Create(input)
-        };
+        var request = JsonValue.Create(input)!;
 
         //Act
         var operatinImplementation = factory.Create(operation);
-        var value = operatinImplementation.Data.CreatePayload(request["value"]!);
+        var value = operatinImplementation.Data.CreatePayload(request);
 
         //Assert
         Assert.True(value.IsFailure);
@@ -69,10 +63,7 @@ public class CreatePayloadTests : BaseIntegerTest
         //Arrange
         var operation = RangedOperation;
 
-        var request = new JsonObject
-        {
-            ["value"]=input
-        };
+        var request = JsonValue.Create(input);
 
         var operationValue = new OperationValue
         {
@@ -84,7 +75,7 @@ public class CreatePayloadTests : BaseIntegerTest
 
         //Act
         var operatinImplementation = factory.Create(operation);
-        var value = operatinImplementation.Data.CreatePayload(request["value"]!);
+        var value = operatinImplementation.Data.CreatePayload(request);
 
         //Assert
         Assert.True(value.IsSuccess);
@@ -100,14 +91,11 @@ public class CreatePayloadTests : BaseIntegerTest
         //Arrange
         var operation = RangedOperation;
 
-        var request = new JsonObject
-        {
-            ["value"]=JsonValue.Create(input)
-        };
+        var request = JsonValue.Create(input);
 
         //Act
         var operatinImplementation = factory.Create(operation);
-        var value = operatinImplementation.Data.CreatePayload(request["value"]!);
+        var value = operatinImplementation.Data.CreatePayload(request!);
 
         //Assert
         Assert.True(value.IsFailure);
@@ -122,10 +110,7 @@ public class CreatePayloadTests : BaseIntegerTest
         var serializedOutput = JsonSerializer.Serialize(new JsonObject { ["values"] = input });
         var operation = JsonOperation;
 
-        var request = new JsonObject
-        {
-            ["value"]=input
-        };
+        var request = JsonValue.Create(input);
 
         var operationValue = new OperationValue
         {
@@ -137,7 +122,7 @@ public class CreatePayloadTests : BaseIntegerTest
 
         //Act
         var operatinImplementation = factory.Create(operation);
-        var value = operatinImplementation.Data.CreatePayload(request["value"]!);
+        var value = operatinImplementation.Data.CreatePayload(request!);
 
         // Assert
         Assert.True(value.IsSuccess);
@@ -153,14 +138,11 @@ public class CreatePayloadTests : BaseIntegerTest
         //Arrange
         var operation = JsonOperation;
 
-        var request = new JsonObject
-        {
-            ["value"]=JsonValue.Create(input)
-        };
+        var request = JsonValue.Create(input);
 
         //Act
         var operatinImplementation = factory.Create(operation);
-        var value = operatinImplementation.Data.CreatePayload(request["value"]!);
+        var value = operatinImplementation.Data.CreatePayload(request!);
 
         //Assert
         Assert.True(value.IsFailure);
@@ -175,11 +157,7 @@ public class CreatePayloadTests : BaseIntegerTest
         var serializedOutput = JsonSerializer.Serialize(new JsonObject { ["detection"] = input });
         var operation = JsonRangedOperation;
 
-        var request = new JsonObject
-        {
-            ["value"]=input
-        };
-
+        var request = JsonValue.Create(input);
         var operationValue = new OperationValue
         {
             InternalValue = new JsonObject()
@@ -190,7 +168,7 @@ public class CreatePayloadTests : BaseIntegerTest
 
         //Act
         var operatinImplementation = factory.Create(operation);
-        var value = operatinImplementation.Data.CreatePayload(request["value"]!);
+        var value = operatinImplementation.Data.CreatePayload(request!);
 
         // Assert
         Assert.True(value.IsSuccess);
@@ -207,14 +185,11 @@ public class CreatePayloadTests : BaseIntegerTest
         //Arrange
         var operation = JsonRangedOperation;
 
-        var request = new JsonObject
-        {
-            ["value"]=JsonValue.Create(input)
-        };
+        var request = JsonValue.Create(input);
 
         //Act
         var operatinImplementation = factory.Create(operation);
-        var value = operatinImplementation.Data.CreatePayload(request["value"]!);
+        var value = operatinImplementation.Data.CreatePayload(request!);
 
         //Assert
         Assert.True(value.IsFailure);

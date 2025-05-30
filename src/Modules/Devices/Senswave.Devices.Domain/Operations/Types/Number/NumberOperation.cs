@@ -3,6 +3,7 @@ using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Models;
+using Senswave.Devices.Domain.Operations.Types.Base;
 using Senswave.Devices.Domain.Operations.Types.Characteristics.Range;
 using Senswave.Devices.Domain.Operations.Types.Number.DecimalSeparator;
 using Senswave.Devices.Domain.Operations.ValueObjects;
@@ -26,7 +27,7 @@ public sealed class NumberOperation(
 
     public new NumberOperationConfiguration Configuration => configuration;
 
-    public override Result<OperationAssembledModel> CreatePayload(JsonNode jsonValue)
+    public override Result<OperationAssembledModel> CreatePayload(JsonValue jsonValue)
     {
         try
         {
@@ -166,7 +167,7 @@ public sealed class NumberOperation(
         return Result.Success();
     }
 
-    public override Task<Result> IsValueCompliant(JsonNode value)
+    public override Task<Result> IsValueCompliant(JsonValue value)
     {
         try
         {

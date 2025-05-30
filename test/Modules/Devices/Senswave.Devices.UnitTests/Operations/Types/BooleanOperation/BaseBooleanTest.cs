@@ -17,7 +17,7 @@ public class BaseBooleanTest : BaseOperationTest
             ["isJson"] = false,
         },
         Name = "TestOperation",
-        Type = OperationType.BooleanValue,
+        Type = OperationType.Boolean,
     };
 
     protected Operation JsonOperation = new()
@@ -32,6 +32,6 @@ public class BaseBooleanTest : BaseOperationTest
             ["isJson"] = true,
         },
         Name = "TestOperation",
-        Type = OperationType.BooleanValue,
+        Type = OperationType.Boolean,
     };
 }

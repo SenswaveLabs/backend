@@ -13,7 +13,7 @@ public class BooleanValuePropertyValidator<T> : PropertyValidator<T, JsonNode> w
 
     public override bool IsValid(ValidationContext<T> context, JsonNode value)
     {
-        if (context.InstanceToValidate.OperationType != OperationType.BooleanValue)
+        if (context.InstanceToValidate.OperationType != OperationType.Boolean)
             return true;
 
         var valueKind = value.GetValueKind();

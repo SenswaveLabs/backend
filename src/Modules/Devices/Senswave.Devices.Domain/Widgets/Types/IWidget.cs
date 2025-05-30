@@ -16,7 +16,7 @@ public interface IWidget
 
     Task<Result> Validate();
 
-    Result<JsonNode> PreprocessAction(JsonNode incomingValue);
+    Result<JsonValue> PreprocessAction(JsonValue incomingValue);
 
     Task<DisplayWidgetModel> ToDisplay();
 

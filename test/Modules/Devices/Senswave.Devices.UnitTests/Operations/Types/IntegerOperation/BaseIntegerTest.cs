@@ -17,7 +17,7 @@ public class BaseIntegerTest : BaseOperationTest
             ["isJson"] = false,
         },
         Name = "TestOperation",
-        Type = OperationType.IntegerValue,
+        Type = OperationType.Integer,
     };
 
     protected Operation RangedOperation = new()
@@ -33,7 +33,7 @@ public class BaseIntegerTest : BaseOperationTest
             ["max"] = 100,
         },
         Name = "TestOperation",
-        Type = OperationType.IntegerValue,
+        Type = OperationType.Integer,
     };
 
     protected Operation JsonOperation = new()
@@ -48,7 +48,7 @@ public class BaseIntegerTest : BaseOperationTest
             ["isJson"] = true,
         },
         Name = "TestOperation",
-        Type = OperationType.IntegerValue,
+        Type = OperationType.Integer,
     };
 
     protected Operation JsonRangedOperation = new()
@@ -65,6 +65,6 @@ public class BaseIntegerTest : BaseOperationTest
             ["max"] = 100,
         },
         Name = "TestOperation",
-        Type = OperationType.IntegerValue,
+        Type = OperationType.Integer,
     };
 }

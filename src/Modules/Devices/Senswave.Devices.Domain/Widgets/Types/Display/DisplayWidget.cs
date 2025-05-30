@@ -16,15 +16,12 @@ public sealed class DisplayWidget(
     public override DisplayWidgetConfiguration Configuration => configuration;
 
     public override List<OperationType> AllowedOperationTypes => [
-        OperationType.IntegerValue,
-        OperationType.NumberValue,
-        OperationType.TextValue
+        OperationType.Integer,
+        OperationType.Number,
+        OperationType.Text
     ];
 
-    public override Result<JsonNode> PreprocessAction(JsonNode incomingValue)
-    {
-        return Result<JsonNode>.Failure(ActionIsNotSupported);
-    }
+    public override Result<JsonValue> PreprocessAction(JsonValue incomingValue) => Result<JsonValue>.Failure(ActionIsNotSupported);
 
     public override Task<DisplayWidgetModel> ToDisplay()
     {

@@ -9,10 +9,10 @@ public class SliderWidgetValidator : BaseWidgetValidator<SliderWidget>
     {
         RuleFor(x => x.Configuration.Step)
             .NotNull()
-            .When(x => x.OperationType == Operations.Enums.OperationType.IntegerValue);
+            .When(x => x.OperationType == Operations.Enums.OperationType.Integer);
 
         RuleFor(x => x.Configuration.Step)
             .NotNull()
-            .When(x => x.OperationType == Operations.Enums.OperationType.NumberValue);
+            .When(x => x.OperationType == Operations.Enums.OperationType.Number);
     }
 }

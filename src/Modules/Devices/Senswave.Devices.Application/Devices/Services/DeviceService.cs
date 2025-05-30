@@ -84,7 +84,7 @@ public sealed class DeviceService(
         return Task.FromResult(model);
     }
 
-    public async Task<Result<JsonNode>> Assemble(Guid deviceId, JsonNode value, CancellationToken cancellationToken)
+    public async Task<Result<JsonValue>> Assemble(Guid deviceId, JsonValue value, CancellationToken cancellationToken)
     {
         try
         {
@@ -93,7 +93,7 @@ public sealed class DeviceService(
             if (device is null)
             {
                 logger.LogWarning("[Device: {deviceId}] Device was removed.", deviceId);
-                return Result<JsonNode>.Failure(DeviceWasRemoved);
+                return Result<JsonValue>.Failure(DeviceWasRemoved);
             }
 
             if (device.Tile.Type == DeviceTileType.Switch)
@@ -106,33 +106,30 @@ public sealed class DeviceService(
 
                     if (lastValue is not null)
                     {
-                        var jsonObiect = new JsonObject
-                        {
-                            ["value"] = !lastValue.Value.GetValue<bool>()
-                        };
+                        var reverseValue = !lastValue.Value
+                            .GetValue<bool>();
 
-                        return Result<JsonNode>.Success(jsonObiect["value"]!);
+                        var jsonValue = JsonValue.Create(reverseValue);
+
+                        return Result<JsonValue>.Success(jsonValue);
                     }
                     else
                     {
-                        var jsonObiect = new JsonObject
-                        {
-                            ["value"] = true
-                        };
+                        var jsonValue = JsonValue.Create(true);
 
-                        return Result<JsonNode>.Success(jsonObiect["value"]!);
+                        return Result<JsonValue>.Success(jsonValue);
                     }
                 }
 
-                return Result<JsonNode>.Success(value);
+                return Result<JsonValue>.Success(value);
             }
 
-            return Result<JsonNode>.Failure(Error.Failure("InvalidDeviceTileType"));
+            return Result<JsonValue>.Failure(Error.Failure("InvalidDeviceTileType"));
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "[Device: {deviceId}] Failed to calculate device tile value.", deviceId);
-            return Result<JsonNode>.Failure(FailedToCaluclateValueToInvokeOperation);
+            return Result<JsonValue>.Failure(FailedToCaluclateValueToInvokeOperation);
         }
     }
 }

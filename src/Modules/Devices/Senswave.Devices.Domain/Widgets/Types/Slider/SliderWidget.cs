@@ -16,16 +16,13 @@ public class SliderWidget(Widget widget,
     OperationFactory operationFactory) : BaseWidget(widget)
 {
     public override List<OperationType> AllowedOperationTypes => [
-        OperationType.IntegerValue,
-        OperationType.NumberValue
+        OperationType.Integer,
+        OperationType.Number
     ];
 
     public override SliderWidgetConfiguration Configuration => configuration;
 
-    public override Result<JsonNode> PreprocessAction(JsonNode incomingValue)
-    {
-        return Result<JsonNode>.Success(incomingValue);
-    }
+    public override Result<JsonValue> PreprocessAction(JsonValue incomingValue) => Result<JsonValue>.Success(incomingValue);
 
     public override async Task<DisplayWidgetModel> ToDisplay()
     {

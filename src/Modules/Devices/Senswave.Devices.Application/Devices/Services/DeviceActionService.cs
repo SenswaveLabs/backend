@@ -15,7 +15,7 @@ public sealed class DeviceActionService(
     IPublishMessageBus bus,
     ILogger<DeviceActionService> logger) : IDeviceActionService
 {
-    public async Task<Result> TileAction(Guid deviceId, Guid operationId, JsonNode value, CancellationToken cancellationToken)
+    public async Task<Result> TileAction(Guid deviceId, Guid operationId, JsonValue value, CancellationToken cancellationToken)
     {
         var assembingResult = await deviceService.Assemble(deviceId, value, cancellationToken);
 

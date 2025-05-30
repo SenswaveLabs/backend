@@ -16,7 +16,7 @@ public class InvalidWidget : IWidget
 
     public List<OperationType> AllowedOperationTypes => [];
 
-    public Result<JsonNode> PreprocessAction(JsonNode incomingValue) => Result<JsonNode>.Failure(Error.Failure("OperationNotImplemented"));
+    public Result<JsonValue> PreprocessAction(JsonValue incomingValue) => Result<JsonValue>.Failure(Error.Failure("OperationNotImplemented"));
 
     public Task<DisplayWidgetModel> ToDisplay() => Task.FromResult<DisplayWidgetModel>(new()
     {

@@ -4,5 +4,5 @@ namespace Senswave.Devices.Api.Devices.DeviceTileAction;
 
 public class DeviceTileActionRequest
 {
-    public JsonNode Value { get; set; } = string.Empty;
+    public JsonValue Value { get; set; } = JsonValue.Create("");
 }

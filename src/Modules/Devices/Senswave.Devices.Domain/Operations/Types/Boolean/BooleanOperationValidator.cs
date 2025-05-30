@@ -1,4 +1,6 @@
-﻿namespace Senswave.Devices.Domain.Operations.Types.Boolean;
+﻿using Senswave.Devices.Domain.Operations.Types.Base;
+
+namespace Senswave.Devices.Domain.Operations.Types.Boolean;
 
 public class BooleanOperationValidator : BaseOperationValidator<BooleanOperation>
 {

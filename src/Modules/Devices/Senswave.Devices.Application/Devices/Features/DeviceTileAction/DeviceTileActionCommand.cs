@@ -8,5 +8,5 @@ public class DeviceTileActionCommand : ICommand<DisplayDeviceModel>
 {
     public Guid DeviceId { get; set; }
     public Guid UserId { get; set; }
-    public JsonNode Value { get; set; }
+    public JsonValue Value { get; set; }
 }

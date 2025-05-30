@@ -17,10 +17,10 @@ public sealed class ButtonWidget(
     public override ButtonWidgetConfiguration Configuration => configuration;
 
     public override List<OperationType> AllowedOperationTypes => [
-        OperationType.BooleanValue,
-        OperationType.IntegerValue,
-        OperationType.NumberValue,
-        OperationType.TextValue
+        OperationType.Boolean,
+        OperationType.Integer,
+        OperationType.Number,
+        OperationType.Text
     ];
 
     public override async Task<Result> Validate()
@@ -43,12 +43,12 @@ public sealed class ButtonWidget(
         return Result.Success();
     }
 
-    public override Result<JsonNode> PreprocessAction(JsonNode value)
+    public override Result<JsonValue> PreprocessAction(JsonValue value)
     {
         if (!_widget.Enabled)
-            return Result<JsonNode>.Failure(OperationIsNotEnabled);
+            return Result<JsonValue>.Failure(OperationIsNotEnabled);
 
-        return Result<JsonNode>.Success(configuration.Value);
+        return Result<JsonValue>.Success(configuration.Value);
     }
     
     public override Task<DisplayWidgetModel> ToDisplay() => Task.FromResult(new DisplayWidgetModel

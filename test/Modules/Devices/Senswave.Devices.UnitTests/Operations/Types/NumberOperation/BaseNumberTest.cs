@@ -17,7 +17,7 @@ public class BaseNumberTest : BaseOperationTest
             ["isJson"] = false,
         },
         Name = "TestOperation",
-        Type = OperationType.NumberValue,
+        Type = OperationType.Number,
     };
 
     protected Operation CommaOperation = new()
@@ -32,7 +32,7 @@ public class BaseNumberTest : BaseOperationTest
             ["decimalSeparator"] = ","
         },
         Name = "TestOperation",
-        Type = OperationType.NumberValue,
+        Type = OperationType.Number,
     };
 
     protected Operation RangedOperation = new()
@@ -48,7 +48,7 @@ public class BaseNumberTest : BaseOperationTest
             ["max"] = 100,
         },
         Name = "TestOperation",
-        Type = OperationType.NumberValue,
+        Type = OperationType.Number,
     };
 
     protected Operation JsonOperation = new()
@@ -64,7 +64,7 @@ public class BaseNumberTest : BaseOperationTest
             ["isJson"] = true,
         },
         Name = "TestOperation",
-        Type = OperationType.NumberValue,
+        Type = OperationType.Number,
     };
 
     protected Operation JsonRangedOperation = new()
@@ -81,6 +81,6 @@ public class BaseNumberTest : BaseOperationTest
             ["max"] = 100,
         },
         Name = "TestOperation",
-        Type = OperationType.NumberValue,
+        Type = OperationType.Number,
     };
 }

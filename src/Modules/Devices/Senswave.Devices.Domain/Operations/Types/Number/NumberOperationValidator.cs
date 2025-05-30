@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using Senswave.Devices.Domain.Operations.Types.Base;
 using Senswave.Devices.Domain.Operations.Types.Number.DecimalSeparator;
 
 namespace Senswave.Devices.Domain.Operations.Types.Number;

@@ -7,5 +7,5 @@ namespace Senswave.Devices.Domain.Widgets.Types.Button;
 public class ButtonWidgetConfiguration : BaseWidgetConfiguration
 {
     [JsonPropertyName("value")]
-    public JsonNode Value { get; set; }
+    public JsonValue Value { get; set; }
 }

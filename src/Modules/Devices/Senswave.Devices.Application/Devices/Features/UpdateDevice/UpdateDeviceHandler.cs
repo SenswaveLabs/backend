@@ -54,7 +54,7 @@ public class UpdateDeviceHandler(
                 if (operation == null)
                     return Result.Failure(UpdateDeviceErrors.OperationNotFound);
 
-                if (operation.Type != OperationType.BooleanValue)
+                if (operation.Type != OperationType.Boolean)
                     return Result.Failure(UpdateDeviceErrors.InvalidOperationType);
 
                 device.Tile.Operation = operation;

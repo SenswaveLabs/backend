@@ -3,6 +3,7 @@ using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Models;
+using Senswave.Devices.Domain.Operations.Types.Base;
 using Senswave.Devices.Domain.Operations.ValueObjects;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -24,7 +25,7 @@ public sealed class BooleanOperation(
 
     public new BooleanOperationConfiguration Configuration => configuration;
 
-    public override Result<OperationAssembledModel> CreatePayload(JsonNode jsonValue)
+    public override Result<OperationAssembledModel> CreatePayload(JsonValue jsonValue)
     {
         try
         {
@@ -142,7 +143,7 @@ public sealed class BooleanOperation(
         return Result.Success();
     }
 
-    public override Task<Result> IsValueCompliant(JsonNode value)
+    public override Task<Result> IsValueCompliant(JsonValue value)
     {
         try
         {

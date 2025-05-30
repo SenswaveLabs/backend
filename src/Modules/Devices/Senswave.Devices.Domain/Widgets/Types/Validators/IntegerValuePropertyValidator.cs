@@ -13,7 +13,7 @@ public class IntegerValuePropertyValidator<T> : PropertyValidator<T, JsonNode> w
 
     public override bool IsValid(ValidationContext<T> context, JsonNode value)
     {
-        if (context.InstanceToValidate.OperationType != OperationType.IntegerValue)
+        if (context.InstanceToValidate.OperationType != OperationType.Integer)
             return true;
 
         var valueKind = value.GetValueKind();

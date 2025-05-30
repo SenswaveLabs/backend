@@ -48,7 +48,7 @@ public abstract class BaseWidget(Widget widget) : IWidget
 
     public abstract Task<Result> Validate();
 
-    public abstract Result<JsonNode> PreprocessAction(JsonNode incomingValue);
+    public abstract Result<JsonValue> PreprocessAction(JsonValue incomingValue);
 
     public abstract Task<DisplayWidgetModel> ToDisplay();
 

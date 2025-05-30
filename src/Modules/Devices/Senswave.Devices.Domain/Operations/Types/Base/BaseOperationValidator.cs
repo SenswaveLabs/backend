@@ -1,7 +1,7 @@
 ﻿using FluentValidation;
 using Senswave.Devices.Domain.Operations.Enums;
 
-namespace Senswave.Devices.Domain.Operations.Types;
+namespace Senswave.Devices.Domain.Operations.Types.Base;
 
 public class BaseOperationValidator<T> : AbstractValidator<T> where T : BaseOperation
 {

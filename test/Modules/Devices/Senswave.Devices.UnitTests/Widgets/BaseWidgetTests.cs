@@ -84,7 +84,7 @@ public abstract class BaseWidgetTests
             }
         ],
 
-        Type = OperationType.BooleanValue,
+        Type = OperationType.Boolean,
     };
 
     protected Operation TextOperation = new()
@@ -128,7 +128,7 @@ public abstract class BaseWidgetTests
             }
     ],
 
-        Type = OperationType.TextValue,
+        Type = OperationType.Text,
     };
 
     protected Operation NumberRangedOperation = new()
@@ -174,7 +174,7 @@ public abstract class BaseWidgetTests
             }
         ],
 
-        Type = OperationType.NumberValue,
+        Type = OperationType.Number,
     };
 
     protected Operation NumberOperation = new()
@@ -220,7 +220,7 @@ public abstract class BaseWidgetTests
                 }
         ],
 
-        Type = OperationType.NumberValue,
+        Type = OperationType.Number,
     };
 
     protected Operation IntegerRangedOperation = new()
@@ -266,7 +266,7 @@ public abstract class BaseWidgetTests
             }
         ],
 
-        Type = OperationType.IntegerValue,
+        Type = OperationType.Integer,
     };
 
     protected Operation IntegerOperation = new()
@@ -312,6 +312,6 @@ public abstract class BaseWidgetTests
             }
     ],
 
-        Type = OperationType.IntegerValue,
+        Type = OperationType.Integer,
     };
 }

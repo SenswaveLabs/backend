@@ -2,6 +2,7 @@
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Models;
+using Senswave.Devices.Domain.Operations.Types.Base;
 using Senswave.Devices.Domain.Operations.ValueObjects;
 using System.Text.Json.Nodes;
 
@@ -39,7 +40,7 @@ public interface IOperation
     /// </summary>
     /// <param name="value">Value to Send as a jsonNode </param>
     /// <returns></returns>
-    Result<OperationAssembledModel> CreatePayload(JsonNode value);
+    Result<OperationAssembledModel> CreatePayload(JsonValue value);
 
     /// <summary>
     /// Function prcesses payload received from device.
@@ -60,7 +61,7 @@ public interface IOperation
     /// </summary>
     /// <param name="value"></param>
     /// <returns></returns>
-    Task<Result> IsValueCompliant(JsonNode value);
+    Task<Result> IsValueCompliant(JsonValue value);
 
     /// <summary>
     /// Converts data to operation entity.

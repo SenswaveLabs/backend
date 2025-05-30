@@ -254,7 +254,7 @@ public class Tests
         var request = RequestFactory.CreatePostOperation(
             deviceId: deviceId,
             name: Guid.NewGuid().ToString()[..29],
-            type: "BooleanValue",
+            type: "Boolean",
             configuration: new JsonObject
             {
                 ["jsonNames"] = new JsonArray("value"),
@@ -283,7 +283,7 @@ public class Tests
         var request = RequestFactory.CreatePostOperation(
             deviceId: deviceId,
             name: Guid.NewGuid().ToString()[..29],
-            type: "IntegerValue",
+            type: "Integer",
             configuration: new JsonObject
             {
                 ["min"] = -100,
@@ -314,7 +314,7 @@ public class Tests
         var request = RequestFactory.CreatePostOperation(
             deviceId: deviceId,
             name: Guid.NewGuid().ToString()[..29],
-            type: "IntegerValue",
+            type: "Integer",
             configuration: new JsonObject
             {
                 ["jsonNames"] = new JsonArray("value"),
@@ -343,7 +343,7 @@ public class Tests
         var request = RequestFactory.CreatePostOperation(
             deviceId: deviceId,
             name: Guid.NewGuid().ToString()[..29],
-            type: "NumberValue",
+            type: "Number",
             configuration: new JsonObject
             {
                 ["min"] = -100.1,
@@ -374,7 +374,7 @@ public class Tests
         var request = RequestFactory.CreatePostOperation(
             deviceId: deviceId,
             name: Guid.NewGuid().ToString()[..29],
-            type: "NumberValue",
+            type: "Number",
             configuration: new JsonObject
             {
                 ["jsonNames"] = new JsonArray("value"),
@@ -403,7 +403,7 @@ public class Tests
         var request = RequestFactory.CreatePostOperation(
             deviceId: deviceId,
             name: Guid.NewGuid().ToString()[..29],
-            type: "TextValue",
+            type: "Text",
             configuration: new JsonObject
             {
                 ["jsonNames"] = new JsonArray("value"),
@@ -426,13 +426,68 @@ public class Tests
         return postResponse!.Id;
     }
 
+    public static async Task<Guid> PostOptionOperation(HttpClient client, Guid deviceId, JsonArray? options = null)
+    {
+        var optionsList = options ?? new JsonArray
+        {
+            new JsonObject
+            {
+                ["name"] = "Option1",
+                ["value"] = "Value1"
+            },
+            new JsonObject
+            {
+                ["name"] = "Option2",
+                ["value"] = 12.31
+            },
+            new JsonObject
+            {
+                ["name"] = "Option3",
+                ["value"] = 1
+            },
+            new JsonObject
+            {
+                ["name"] = "Option4",
+                ["value"] = true
+            }
+        };
+
+        // Arrange
+        var request = RequestFactory.CreatePostOperation(
+            deviceId: deviceId,
+            name: Guid.NewGuid().ToString()[..29],
+            type: "Text",
+            configuration: new JsonObject
+            {
+                ["jsonNames"] = new JsonArray("value"),
+                ["isJson"] = true,
+                ["options"] = optionsList
+            },
+            topic: Guid.NewGuid().ToString()).Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.OperationsPath, request);
+
+        //Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
+    }
+
+
     public static async Task<HttpResponseMessage> PostBooleanOperationNoChecks(HttpClient client, Guid deviceId)
     {
         // Arrange
         var request = RequestFactory.CreatePostOperation(
             deviceId: deviceId,
             name: Guid.NewGuid().ToString()[..29],
-            type: "BooleanValue",
+            type: "Boolean",
             configuration: new JsonObject
             {
                 ["jsonNames"] = new JsonArray("value"),

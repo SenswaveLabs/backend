@@ -1,9 +1,8 @@
 ﻿using Senswave.Abstractions.Resulting;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using static Senswave.Shared.Entities.EntitiesConst;
 
-namespace Senswave.Devices.Domain.Operations.Types;
+namespace Senswave.Devices.Domain.Operations.Types.Base;
 
 internal static class BaseOperationExtensions
 {
@@ -60,7 +59,7 @@ internal static class BaseOperationExtensions
     {
         try
         {
-            var jsonPayload = JsonObject.Parse(payload)!.AsObject()!;
+            var jsonPayload = JsonNode.Parse(payload)!.AsObject()!;
 
             var last = configuration.JsonNames[^1];
 

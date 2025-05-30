@@ -13,15 +13,12 @@ public class SwitchWidget(
     SwitchWidgetConfiguration configuration) : BaseWidget(widget)
 {
     public override List<OperationType> AllowedOperationTypes => [
-        OperationType.BooleanValue,
+        OperationType.Boolean,
     ];
 
     public override SwitchWidgetConfiguration Configuration => configuration;
 
-    public override Result<JsonNode> PreprocessAction(JsonNode incomingValue)
-    {
-        return Result<JsonNode>.Success(incomingValue);
-    }
+    public override Result<JsonValue> PreprocessAction(JsonValue incomingValue) => Result<JsonValue>.Success(incomingValue);
 
     public override Task<DisplayWidgetModel> ToDisplay()
     {

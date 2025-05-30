@@ -67,7 +67,7 @@ public class DeviceSeedingService(
             {
                 DeviceId = deviceRespnse.Id,
                 Name = "Detector State",
-                Type = OperationType.BooleanValue.FromOperationType(),
+                Type = OperationType.Boolean.FromOperationType(),
                 Topic = "detector/state",
                 Configuration = new() 
                 {
@@ -90,7 +90,7 @@ public class DeviceSeedingService(
             {
                 DeviceId = deviceRespnse.Id,
                 Name = "Detector State",
-                Type = OperationType.BooleanValue.FromOperationType(),
+                Type = OperationType.Boolean.FromOperationType(),
                 Topic = "detector/state",
                 Configuration = new() 
                 {
@@ -144,7 +144,7 @@ public class DeviceSeedingService(
             {
                 DeviceId = deviceRespnse.Id,
                 Name = "Controller State",
-                Type = OperationType.BooleanValue.FromOperationType(),
+                Type = OperationType.Boolean.FromOperationType(),
                 Topic = "controller",
                 Configuration = new() 
                 { 
@@ -169,7 +169,7 @@ public class DeviceSeedingService(
             {
                 DeviceId = deviceRespnse.Id,
                 Name = "Controller Mode",
-                Type = OperationType.IntegerValue.FromOperationType(),
+                Type = OperationType.Integer.FromOperationType(),
                 Topic = "controller",
                 Configuration = new() { ["jsonNames"]=new JsonArray("mode"), ["isJson"]=true }
             };
@@ -258,7 +258,7 @@ public class DeviceSeedingService(
             {
                 DeviceId = deviceRespnse.Id,
                 Name = "Controller Brightness",
-                Type = OperationType.NumberValue.FromOperationType(),
+                Type = OperationType.Number.FromOperationType(),
                 Topic = "controller",
                 Configuration = new()
                 {

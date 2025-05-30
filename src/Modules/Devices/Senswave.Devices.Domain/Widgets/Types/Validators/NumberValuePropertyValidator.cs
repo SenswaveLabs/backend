@@ -13,7 +13,7 @@ public class NumberValuePropertyValidator<T> : PropertyValidator<T, JsonNode> wh
 
     public override bool IsValid(ValidationContext<T> context, JsonNode value)
     {
-        if (context.InstanceToValidate.OperationType != OperationType.NumberValue)
+        if (context.InstanceToValidate.OperationType != OperationType.Number)
             return true;
 
         // TODO: When error thrown here beacuse value is null api reponds 500 :(

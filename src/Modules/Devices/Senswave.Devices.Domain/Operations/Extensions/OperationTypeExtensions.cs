@@ -4,22 +4,26 @@ namespace Senswave.Devices.Domain.Operations.Extensions;
 
 public static class OperationTypeExtensions
 {
-    public static OperationType ToOperationType(this string type) => type switch
+    public static OperationType ToOperationType(this string type) => type.ToLowerInvariant() switch
     {
-        "NumberValue" => OperationType.NumberValue,
-        "BooleanValue" => OperationType.BooleanValue,
-        "TextValue" => OperationType.TextValue,
-        "IntegerValue" => OperationType.IntegerValue,
+        "number" => OperationType.Number,
+        "boolean" => OperationType.Boolean,
+        "text" => OperationType.Text,
+        "integer" => OperationType.Integer,
+        "options" => OperationType.Options,
+
         "" => OperationType.Empty,
         _ => OperationType.Invalid
     };
 
     public static string FromOperationType(this OperationType type) => type switch
     {
-        OperationType.NumberValue => "NumberValue",
-        OperationType.BooleanValue => "BooleanValue",
-        OperationType.TextValue => "TextValue",
-        OperationType.IntegerValue => "IntegerValue",
+        OperationType.Number => "Number",
+        OperationType.Boolean => "Boolean",
+        OperationType.Text => "Text",
+        OperationType.Integer => "Integer",
+        OperationType.Options => "Options",
+
         _ => "",
     };
 

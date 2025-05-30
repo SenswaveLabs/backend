@@ -5,7 +5,7 @@ using Senswave.Devices.Domain.Operations.Models;
 using Senswave.Devices.Domain.Operations.ValueObjects;
 using System.Text.Json.Nodes;
 
-namespace Senswave.Devices.Domain.Operations.Types;
+namespace Senswave.Devices.Domain.Operations.Types.Base;
 
 public abstract class BaseOperation(
     Operation operation,
@@ -31,13 +31,13 @@ public abstract class BaseOperation(
 
     public BaseOperationConfiguration Configuration => configuration;
 
-    public abstract Result<OperationAssembledModel> CreatePayload(JsonNode value);
+    public abstract Result<OperationAssembledModel> CreatePayload(JsonValue value);
 
     public abstract Result<OperationValue> ProcessPayload(string payload);
 
     public abstract Task<Result> Validate(CancellationToken cancellationToken = default);
 
-    public abstract Task<Result> IsValueCompliant(JsonNode value);
+    public abstract Task<Result> IsValueCompliant(JsonValue value);
 
     public abstract Operation ToOperation();
 }

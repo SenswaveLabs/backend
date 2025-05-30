@@ -97,7 +97,7 @@ public class OperationActionService(
 
     public async Task<Result<OperationAssembledModel>> AssembleMessageAndSendToDeviceWithEvent(
         Guid operationId, 
-        JsonNode value,  
+        JsonValue value,  
         CancellationToken cancellationToken)
     {
         var sendingResult = await AssembleMessageAndSendToDevice(operationId, value, cancellationToken);
@@ -136,7 +136,7 @@ public class OperationActionService(
 
     private async Task<Result<OperationAssembledModel>> AssembleMessageAndSendToDevice(
         Guid operationId, 
-        JsonNode value, 
+        JsonValue value, 
         CancellationToken cancellationToken)
     {
         try

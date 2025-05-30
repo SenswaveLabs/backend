@@ -18,7 +18,7 @@ public class BaseTextTest : BaseOperationTest
         },
 
         Name = "TestOperation",
-        Type = OperationType.TextValue,
+        Type = OperationType.Text,
     };
 
     protected Operation JsonOperation = new()
@@ -33,6 +33,6 @@ public class BaseTextTest : BaseOperationTest
             ["isJson"] = true,
         },
         Name = "TestOperation",
-        Type = OperationType.TextValue,
+        Type = OperationType.Text,
     };
 }

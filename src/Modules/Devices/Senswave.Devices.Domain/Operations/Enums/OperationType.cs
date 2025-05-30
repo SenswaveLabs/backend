@@ -4,8 +4,10 @@ public enum OperationType
 {
     Invalid = -1,
     Empty = 0,
-    TextValue = 1,
-    NumberValue = 2,
-    BooleanValue = 3,
-    IntegerValue = 4,
+
+    Text = 1,
+    Number = 2,
+    Boolean = 3,
+    Integer = 4,
+    Options = 5,
 }

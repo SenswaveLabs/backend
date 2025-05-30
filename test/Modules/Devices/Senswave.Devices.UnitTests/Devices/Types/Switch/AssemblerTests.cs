@@ -25,10 +25,7 @@ public class AssemblerTests
     public async Task ReturnsTrueWhenHasNoOperationValue()
     {
         // Arrange
-        var tileAction = new JsonObject
-        {
-            ["value"] = ""
-        };
+        var tileAction = JsonValue.Create("");
 
         var deviceId = Guid.NewGuid();
         var device = new Device
@@ -38,7 +35,7 @@ public class AssemblerTests
                 Type = DeviceTileType.Switch,
                 Operation = new()
                 {
-                    Type = OperationType.BooleanValue,
+                    Type = OperationType.Boolean,
                     Values = []
                 }
             }
@@ -49,7 +46,7 @@ public class AssemblerTests
             .ReturnsAsync(device);
 
         // Act
-        var result = await assembler.Assemble(deviceId, tileAction["value"]!, CancellationToken.None);
+        var result = await assembler.Assemble(deviceId, tileAction!, CancellationToken.None);
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -60,10 +57,7 @@ public class AssemblerTests
     public async Task ReturnsFalseWhenLastValueTrue()
     {
         // Arrange
-        var tileAction = new JsonObject
-        {
-            ["value"] = ""
-        };
+        var tileAction = JsonValue.Create("");
         var deviceId = Guid.NewGuid();
         var device = new Device
         {
@@ -72,7 +66,7 @@ public class AssemblerTests
                 Type = DeviceTileType.Switch,
                 Operation = new()
                 {
-                    Type = OperationType.BooleanValue,
+                    Type = OperationType.Boolean,
                     Values = [
                         new(){ ProcessedAtUtc = DateTime.UtcNow, Value = true },
                         new(){ ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-1), Value = false }
@@ -86,7 +80,7 @@ public class AssemblerTests
             .ReturnsAsync(device);
 
         // Act
-        var result = await assembler.Assemble(deviceId, tileAction["value"]!, CancellationToken.None);
+        var result = await assembler.Assemble(deviceId, tileAction!, CancellationToken.None);
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -97,10 +91,7 @@ public class AssemblerTests
     public async Task ReturnsTrueWhenLastValueFalse()
     {
         // Arrange
-        var tileAction = new JsonObject
-        {
-            ["value"] = ""
-        };
+        var tileAction = JsonValue.Create("");
         var deviceId = Guid.NewGuid();
         var device = new Device
         {
@@ -109,7 +100,7 @@ public class AssemblerTests
                 Type = DeviceTileType.Switch,
                 Operation = new()
                 {
-                    Type = OperationType.BooleanValue,
+                    Type = OperationType.Boolean,
                     Values = [
                         new(){ ProcessedAtUtc = DateTime.UtcNow, Value = false },
                         new(){ ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-1), Value = true }
@@ -123,7 +114,7 @@ public class AssemblerTests
             .ReturnsAsync(device);
 
         // Act
-        var result = await assembler.Assemble(deviceId, tileAction["value"]!, CancellationToken.None);
+        var result = await assembler.Assemble(deviceId, tileAction!, CancellationToken.None);
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -131,13 +122,10 @@ public class AssemblerTests
     }
 
     [Fact]
-    public async Task UsesProvidedTruealue()
+    public async Task UsesProvidedTrueValue()
     {
         // Arrange
-        var tileAction = new JsonObject
-        {
-            ["value"] = true
-        };
+        var tileAction = JsonValue.Create(true);
         var deviceId = Guid.NewGuid();
         var device = new Device
         {
@@ -146,7 +134,7 @@ public class AssemblerTests
                 Type = DeviceTileType.Switch,
                 Operation = new()
                 {
-                    Type = OperationType.BooleanValue,
+                    Type = OperationType.Boolean,
                     Values = [
                         new(){ ProcessedAtUtc = DateTime.UtcNow, Value = false},
                         new(){ ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-1), Value = true}
@@ -160,7 +148,7 @@ public class AssemblerTests
             .ReturnsAsync(device);
 
         // Act
-        var result = await assembler.Assemble(deviceId, tileAction["value"]!, CancellationToken.None);
+        var result = await assembler.Assemble(deviceId, tileAction!, CancellationToken.None);
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -172,10 +160,7 @@ public class AssemblerTests
     {
         // Arrange
         var deviceId = Guid.NewGuid();
-        var tileAction = new JsonObject
-        {
-            ["value"] = false
-        };
+        var tileAction = JsonValue.Create(false);
         var device = new Device
         {
             Tile = new DeviceTile
@@ -183,7 +168,7 @@ public class AssemblerTests
                 Type = DeviceTileType.Switch,
                 Operation = new()
                 {
-                    Type = OperationType.BooleanValue,
+                    Type = OperationType.Boolean,
                     Values = [
                         new(){ ProcessedAtUtc = DateTime.UtcNow, Value = false},
                         new(){ ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-1), Value = true}
@@ -197,7 +182,7 @@ public class AssemblerTests
             .ReturnsAsync(device);
 
         // Act
-        var result = await assembler.Assemble(deviceId, tileAction["value"]!, CancellationToken.None);
+        var result = await assembler.Assemble(deviceId, tileAction!, CancellationToken.None);
 
         // Assert
         Assert.True(result.IsSuccess);

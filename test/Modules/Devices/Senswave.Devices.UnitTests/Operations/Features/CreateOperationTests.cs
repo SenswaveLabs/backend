@@ -18,7 +18,7 @@ public class CreateOperationValidationTests
             UserId = Guid.NewGuid(),
             Name = "Operation",
             Topic = "test",
-            Type = OperationType.BooleanValue,
+            Type = OperationType.Boolean,
             Configuration = []
         };
 
@@ -39,7 +39,7 @@ public class CreateOperationValidationTests
             UserId = Guid.NewGuid(),
             Name = "Operation",
             Topic = new string('a', 10000),
-            Type = OperationType.BooleanValue,
+            Type = OperationType.Boolean,
             Configuration = []
         };
 
