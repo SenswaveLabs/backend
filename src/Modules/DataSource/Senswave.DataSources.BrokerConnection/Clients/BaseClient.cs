@@ -5,10 +5,12 @@ using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Resulting;
 using Senswave.Integration.DataSource.BrokerConnection.Logging;
 using Senswave.Integration.DataSource.BrokerConnection.Events;
-using System.Collections.Concurrent;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.Domain.Brokers.Clients.Entities;
+using Senswave.Abstractions.Collections;
+using System.Collections.Concurrent;
+using Senswave.DataSources.BrokerConnection.RateLimiters;
 
 namespace Senswave.DataSources.BrokerConnection.Clients;
 
@@ -29,16 +31,27 @@ public abstract class BaseClient : IClient
 
     #region Services
 
-    protected readonly ConcurrentDictionary<string, DateTime> _subscribtions;
+    protected readonly ConcurrentHashSet<string> _subscribtions;
+
+    protected readonly ConcurrentBag<(string, DateTime)> _receivedMessages = new();
+
     protected readonly MqttClientOptionsBuilder _optionsBuilder;
+
     protected readonly ClientOptions _options;
+
     protected readonly ILogger<BaseClient> _logger;
+
     protected readonly IMessageBus _bus;
+
     protected readonly IMqttClient _client;
+
+    protected readonly IBrokerRateLimiter _rateLimiter;
 
     #endregion
 
     #region Properties
+
+    public bool AllowReconnecting { get; set; } = false;
 
     public bool IsConnected => _client.IsConnected;
 
@@ -56,6 +69,7 @@ public abstract class BaseClient : IClient
     public DateTime DisconnectedAtUtc { get; private set; } = DateTime.MaxValue;
 
     public Guid BrokerId { get; private set; }
+
     public Guid SessionId { get; private set; }
 
     #endregion
@@ -64,27 +78,29 @@ public abstract class BaseClient : IClient
 
     protected readonly SemaphoreSlim _restartSemaphore = new(1, 1);
 
+    protected readonly SemaphoreSlim _recivedMessagesSemaphore = new(1, 1);
+
     #endregion
 
     protected BaseClient(
         Guid brokerId,
         Guid sessionId,
+        MqttClientOptionsBuilder optionsBuilder,
+        ClientOptions options,
+        IBrokerRateLimiter brokerRateLimiter,
         IList<string> subscribtions,
         IMqttClient client,
-        MqttClientOptionsBuilder optionsBuilder,
         IMessageBus messageBus,
-        ILogger<BaseClient> logger,
-        ClientOptions options)
+        ILogger<BaseClient> logger)
     {
 
         BrokerId = brokerId;
         SessionId = sessionId;
 
+        _rateLimiter = brokerRateLimiter;
         _optionsBuilder = optionsBuilder;
         _options = options;
-        var received = DateTime.UtcNow - TimeSpan.FromMilliseconds(_options.MilisecondSpanBetweenMessagesOnSameTopic);
-        _subscribtions = new(subscribtions.Select(x => KeyValuePair.Create(x, received)));
-
+        _subscribtions = new(subscribtions);
         _bus = messageBus;
         _logger = logger;
 
@@ -235,13 +251,13 @@ public abstract class BaseClient : IClient
     {
         try
         {
-            if (_subscribtions.ContainsKey(topic))
+            if (_subscribtions.Contains(topic))
             {
                 _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Subscribtion already exists.", BrokerId, SessionId, topic);
                 return Result.Success();
             }
 
-            var addResult = _subscribtions.TryAdd(topic, DateTime.UtcNow);
+            var addResult = _subscribtions.Add(topic);
 
             if (!addResult)
             {
@@ -271,7 +287,7 @@ public abstract class BaseClient : IClient
     {
         try
         {
-            var removed = _subscribtions.TryRemove(topic, out _);
+            var removed =  _subscribtions.Remove(topic);
 
             if (!removed)
             {
@@ -313,7 +329,7 @@ public abstract class BaseClient : IClient
         {
             _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client connected.", BrokerId, SessionId);
 
-            foreach (var (topic, _) in _subscribtions)
+            foreach (var topic in _subscribtions)
             {
                 await _client.SubscribeAsync(BuildSubscribtion(topic));
                 _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] Subscribed to topic: {topic}", BrokerId, SessionId, topic);
@@ -358,7 +374,20 @@ public abstract class BaseClient : IClient
                 return;
             }
 
-            await Reconnect(arg.Reason.ToString());
+
+            var reason = arg.Reason.ToString();
+
+            if (AllowReconnecting)
+            {
+                _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client disconnected with reason: {reason}. Reconnecting...", BrokerId, SessionId, reason);
+                await Reconnect(reason);
+            }
+            else
+            {
+                _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client not connected, but reconnecting is not allowed.", BrokerId, SessionId);
+                await _bus.Publish(Disconnected(reason), DefaultCanncellation);
+                Remove = true;
+            }
         }
         catch (OperationCanceledException)
         {
@@ -374,18 +403,21 @@ public abstract class BaseClient : IClient
     {
         try
         {
-            if (!_subscribtions.TryGetValue(topic, out var lastProcessingTime))
+            if (!_subscribtions.Contains(topic))
             {
-                _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] Unsubscribbing to topic that should not be subscribed.",
+                _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Unsubscribbing to topic that should not be subscribed.",
                     BrokerId,
                     SessionId);
+
                 await _client.UnsubscribeAsync(topic);
                 return;
             }
 
-            if (CanProcessMessageOnTopic(lastProcessingTime))
+            var canProcess = await _rateLimiter.CanProcessMessage(BrokerId,SessionId, topic);
+
+            if (!canProcess)
             {
-                _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Message could not be processed. Received message too fast",
+                _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Message could not be processed. Received message too fast",
                     BrokerId,
                     SessionId,
                     topic);
@@ -393,8 +425,6 @@ public abstract class BaseClient : IClient
                 await _bus.Publish(MessageIgnored(topic));
                 return;
             }
-
-            _subscribtions[topic] = DateTime.UtcNow;
 
             var receivedMessage = new MessageReceivedEvent()
             {
@@ -430,7 +460,10 @@ public abstract class BaseClient : IClient
 
             // If no access return
             if (!enteredSemaphore)
+            {
+                _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cannot reconnect, connection is already restarting.", BrokerId, SessionId);
                 return;
+            }
 
             //If reconnecting failed return
             if (Remove)
@@ -496,9 +529,6 @@ public abstract class BaseClient : IClient
         .WithPayload(payload)
         .Build();
 
-    protected virtual bool CanProcessMessageOnTopic(DateTime lastReceived)
-        => DateTime.UtcNow - lastReceived < TimeSpan.FromMilliseconds(_options.MilisecondSpanBetweenMessagesOnSameTopic);
-
     #endregion
 
     #region Messages
@@ -536,9 +566,9 @@ public abstract class BaseClient : IClient
 
     public void Dispose()
     {
-        _client.Dispose();
         _subscribtions.Clear();
         _restartSemaphore.Dispose();
+        _client.Dispose();
         GC.SuppressFinalize(this);
     }
 

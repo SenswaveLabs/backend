@@ -7,6 +7,8 @@ using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.BrokerConnection.Clients;
 using Senswave.DataSources.BrokerConnection.Clients.MqttV3;
 using Senswave.DataSources.BrokerConnection.Features.Start;
+using Senswave.DataSources.BrokerConnection.RateLimiters;
+using Senswave.DataSources.BrokerConnection.RateLimiters.Message;
 using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Brokers.Extensions;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
@@ -18,8 +20,10 @@ namespace Senswave.DataSources.BrokerConnection.Factories;
 public class ClientFactory(
     IMessageBus messageBus,
     IOptions<BrokerOptions> options,
+    IOptionsMonitor<RateLimitersOptions> rateLimiterOptions,
     ILogger<ClientFactory> logger,
     ILogger<BaseClient> baseClientLogger,
+    ILogger<MessageRateLimiter> rateLimiterLogger,
     MqttFactory factory)
 {
     #region Errors
@@ -33,7 +37,10 @@ public class ClientFactory(
     {
         if (!data.ProtocolVersion.IsValidForNetClient())
         {
-            logger.LogError("[BrokerId: {brokerid}][SessionId: {sessionId}] Client has invaid protocol version.", data.BrokerId, data.SessionId);
+            logger.LogError("[BrokerId: {brokerid}][SessionId: {sessionId}] Client has invaid protocol version.", 
+                data.BrokerId, 
+                data.SessionId);
+
             return Result<IClient>.Failure([ClientHasInvalidConfigration]);
         }
 
@@ -51,6 +58,8 @@ public class ClientFactory(
         var clientOptions = options.Value?.Client ?? new ClientOptions();
         var mqttClient = factory.CreateMqttClient();
 
+        var rateLimiter = new MessageRateLimiter(rateLimiterLogger, rateLimiterOptions);
+
         if (data.ProtocolVersion == BrokerProtocolVersion.MqttV5)
         {
             mqttOptionsBuilder
@@ -58,9 +67,21 @@ public class ClientFactory(
                 .WithMaximumPacketSize((uint)clientOptions.MaximalSizeOfMessageInBytes)
                 .WithCleanStart();
 
-            var client = new MqttV5Client(data.BrokerId, data.SessionId, data.Subscribtions, mqttClient, mqttOptionsBuilder, messageBus, baseClientLogger, clientOptions);
+            var client = new MqttV5Client(
+                data.BrokerId, 
+                data.SessionId, 
+                mqttOptionsBuilder, 
+                clientOptions, 
+                rateLimiter, 
+                data.Subscribtions, 
+                mqttClient, 
+                messageBus, 
+                baseClientLogger);
 
-            logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Protocol: {protocol}] Prepared client.", data.BrokerId, data.SessionId, data.ProtocolVersion);
+            logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Protocol: {protocol}] Prepared client.", 
+                data.BrokerId, 
+                data.SessionId, 
+                data.ProtocolVersion);
 
             return Result<IClient>.Success(client);
         }
@@ -69,14 +90,28 @@ public class ClientFactory(
         {
             mqttOptionsBuilder.WithCleanSession();
 
-            var client = new MqttV3Client(data.BrokerId, data.SessionId, data.Subscribtions, mqttClient, mqttOptionsBuilder, messageBus, baseClientLogger, clientOptions);
+            var client = new MqttV3Client(
+                data.BrokerId, 
+                data.SessionId, 
+                mqttOptionsBuilder, 
+                clientOptions, 
+                rateLimiter, 
+                data.Subscribtions, 
+                mqttClient, 
+                messageBus, 
+                baseClientLogger);
 
-            logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Protocol: {protocol}] Prepared client.", data.BrokerId, data.SessionId, data.ProtocolVersion);
+            logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Protocol: {protocol}] Prepared client.", 
+                data.BrokerId, 
+                data.SessionId, 
+                data.ProtocolVersion);
 
             return Result<IClient>.Success(client);
         }
 
-        logger.LogError("[BrokerId: {brokerid}][SessionId: {sessionId}] Failed to create client.", data.BrokerId, data.SessionId);
+        logger.LogError("[BrokerId: {brokerid}][SessionId: {sessionId}] Failed to create client.", 
+            data.BrokerId, 
+            data.SessionId);
 
         return Result<IClient>.Failure([FailedToCreateClient]);
     }

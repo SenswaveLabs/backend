@@ -15,6 +15,8 @@ using Senswave.DataSources.BrokerConnection.Features.Terminate;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.BrokerConnection.Factories;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
+using Senswave.DataSources.BrokerConnection.RateLimiters.Message;
+using Senswave.DataSources.BrokerConnection.RateLimiters;
 
 namespace Senswave.DataSources.IntegrationTests.Brokers.Clients;
 
@@ -36,15 +38,26 @@ public class ClientServiceTests : IClassFixture<MosquittoContainerFixture>
     private readonly IMqttFixture _fixture;
 
     private readonly ClientFactory _clientFactory;
+
     private readonly ClientService _clientService;
+
     private readonly MqttFactory _mqttFactory;
 
     private readonly Mock<IMessageBus> _messageBusMock;
+
     private readonly Mock<IOptions<BrokerOptions>> _brokerOptionsMock;
+
+    private readonly Mock<IOptionsMonitor<RateLimitersOptions>> _rateLimiterOptionsMock;
+
     private readonly Mock<IMediator> _mediatorMock;
+
     private readonly Mock<ILogger<ClientFactory>> _loggerMock;
+
     private readonly Mock<ILogger<BaseClient>> _clientLoggerMock;
+
     private readonly Mock<ILogger<ClientService>> _serviceLoggerMock;
+
+    private readonly Mock<ILogger<MessageRateLimiter>> _rateLimiterLoggerMock;
 
     private Dictionary<string, int> _messages;
 
@@ -58,6 +71,20 @@ public class ClientServiceTests : IClassFixture<MosquittoContainerFixture>
         _clientLoggerMock = new();
         _serviceLoggerMock = new();
         _messageBusMock = new();
+        _rateLimiterLoggerMock = new();
+
+        _rateLimiterOptionsMock = new();
+
+        _rateLimiterOptionsMock
+            .Setup(x => x.CurrentValue)
+            .Returns(new RateLimitersOptions
+            {
+                MessageRateLimiter = new MessageRateLimiterOptions
+                {
+                    TokenLimit = 100,
+                    KeepTokenSeconds = 60
+                }
+            });
 
         _brokerOptionsMock = new();
         _brokerOptionsMock
@@ -74,12 +101,14 @@ public class ClientServiceTests : IClassFixture<MosquittoContainerFixture>
                 IsCluster = false,
             });
 
-        _clientFactory = new ClientFactory(_messageBusMock.Object,
+        _clientFactory = new ClientFactory(
+            _messageBusMock.Object,
             _brokerOptionsMock.Object,
+            _rateLimiterOptionsMock.Object,
             _loggerMock.Object,
             _clientLoggerMock.Object,
+            _rateLimiterLoggerMock.Object,
             _mqttFactory);
-
 
         _mediatorMock = new();
         _mediatorMock.Setup(x => x.Publish(It.IsAny<TerminateEvent>(), default))

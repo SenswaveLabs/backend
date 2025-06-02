@@ -8,6 +8,8 @@ using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.BrokerConnection.Clients;
 using Senswave.DataSources.BrokerConnection.Factories;
 using Senswave.DataSources.BrokerConnection.Features.Start;
+using Senswave.DataSources.BrokerConnection.RateLimiters;
+using Senswave.DataSources.BrokerConnection.RateLimiters.Message;
 using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
@@ -42,6 +44,8 @@ public class MqttV3ClientsTests : IClassFixture<MosquittoContainerFixture>
     private readonly Mock<IOptions<BrokerOptions>> _brokerOptionsMock;
     private readonly Mock<ILogger<ClientFactory>> _loggerMock;
     private readonly Mock<ILogger<BaseClient>> _clientLoggerMock;
+    private readonly Mock<IOptionsMonitor<RateLimitersOptions>> _rateLimiterOptionsMock;
+    private readonly Mock<ILogger<MessageRateLimiter>> _rateLimiterLoggerMock;
 
     private Dictionary<string, int> _messages;
 
@@ -53,6 +57,20 @@ public class MqttV3ClientsTests : IClassFixture<MosquittoContainerFixture>
         _mqttFactory = new();
         _loggerMock = new();
         _clientLoggerMock = new();
+        _rateLimiterOptionsMock = new();
+
+        _rateLimiterOptionsMock
+            .Setup(x => x.CurrentValue)
+            .Returns(new RateLimitersOptions
+            {
+                MessageRateLimiter = new MessageRateLimiterOptions
+                {
+                    TokenLimit = 100,
+                    KeepTokenSeconds = 60
+                }
+            });
+
+        _rateLimiterLoggerMock = new();
 
         _messageBusMock = new();
         _messageBusMock.Setup(x => x.Publish(It.IsAny<object>(), It.IsAny<CancellationToken>()))
@@ -86,10 +104,13 @@ public class MqttV3ClientsTests : IClassFixture<MosquittoContainerFixture>
                 IsCluster = false,
             });
 
-        _clientFactory = new ClientFactory(_messageBusMock.Object,
+        _clientFactory = new ClientFactory(
+            _messageBusMock.Object,
             _brokerOptionsMock.Object,
+            _rateLimiterOptionsMock.Object,
             _loggerMock.Object,
             _clientLoggerMock.Object,
+            _rateLimiterLoggerMock.Object,
             _mqttFactory);
     }
 

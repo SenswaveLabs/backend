@@ -5,19 +5,21 @@ using Senswave.DataSources.Domain.Brokers.Clients.Options;
 using Senswave.Abstractions.Resulting;
 using System.Collections.Concurrent;
 using System.Text;
+using Senswave.DataSources.BrokerConnection.RateLimiters;
 
 namespace Senswave.DataSources.BrokerConnection.Clients.MqttV3;
 
 public class MqttV3Client(
         Guid brokerId,
         Guid sessionId,
+        MqttClientOptionsBuilder optionsBuilder,
+        ClientOptions options,
+        IBrokerRateLimiter rateLimiter,
         IList<string> subscribtions,
         IMqttClient client,
-        MqttClientOptionsBuilder optionsBuilder,
         IMessageBus messageBus,
-        ILogger<BaseClient> logger,
-        ClientOptions options)
-    : BaseClient(brokerId, sessionId, subscribtions, client, optionsBuilder, messageBus, logger, options)
+        ILogger<BaseClient> logger)
+    : BaseClient(brokerId, sessionId, optionsBuilder, options, rateLimiter, subscribtions, client, messageBus, logger)
 {
 
     #region Errors
@@ -28,10 +30,6 @@ public class MqttV3Client(
     #region Properties
 
     protected readonly ConcurrentDictionary<string, ConcurrentDictionary<DateTime, string>> _publishedMessages = new();
-
-    protected readonly int PublishTimeout = options.MqttV3.PublishTimeoutMiliseconds;
-
-    protected readonly TimeSpan MessageTimeout = TimeSpan.FromMilliseconds(options.MqttV3.MessageTimeoutMiliseconds);
 
     #endregion
 
@@ -53,7 +51,9 @@ public class MqttV3Client(
                 return Result.Failure([ClientNotConnected]);
             }
 
-            enteredSemaphore = await _restartSemaphore.WaitAsync(PublishTimeout, cancellation);
+            var semaphorePublishTimeout = _options.MqttV3.PublishTimeoutMiliseconds;
+
+            enteredSemaphore = await _restartSemaphore.WaitAsync(semaphorePublishTimeout, cancellation);
 
             // If no access return
             if (!enteredSemaphore)
@@ -102,9 +102,11 @@ public class MqttV3Client(
 
         if (_publishedMessages.TryGetValue(args.ApplicationMessage.Topic, out var dictionary))
         {
-            //removes all items older than MessageTimeout
+            var messaeTimeout = TimeSpan.FromMilliseconds(_options.MqttV3.MessageTimeoutMiliseconds);
+
             var now = DateTime.UtcNow;
-            dictionary!.Where(x => x.Key + MessageTimeout < now)
+
+            dictionary!.Where(x => x.Key + messaeTimeout < now)
                 .Select(x => x.Key)
                 .ToList()
                 .ForEach(x => dictionary!.TryRemove(x, out _));

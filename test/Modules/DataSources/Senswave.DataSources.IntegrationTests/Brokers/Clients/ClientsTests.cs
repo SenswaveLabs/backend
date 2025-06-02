@@ -17,6 +17,8 @@ using Senswave.Abstractions.Messaging.Interfaces;
 using System.Text;
 using Senswave.DataSources.BrokerConnection.Factories;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
+using Senswave.DataSources.BrokerConnection.RateLimiters;
+using Senswave.DataSources.BrokerConnection.RateLimiters.Message;
 
 namespace Senswave.DataSources.IntegrationTests.Brokers.Clients;
 
@@ -44,6 +46,8 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
     private readonly Mock<IOptions<BrokerOptions>> _brokerOptionsMock;
     private readonly Mock<ILogger<ClientFactory>> _loggerMock;
     private readonly Mock<ILogger<BaseClient>> _clientLoggerMock;
+    private readonly Mock<IOptionsMonitor<RateLimitersOptions>> _rateLimiterOptionsMock;
+    private readonly Mock<ILogger<MessageRateLimiter>> _rateLimiterLoggerMock;
 
     private Dictionary<string, int> _messages;
 
@@ -55,7 +59,20 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         _mqttFactory = new();
         _loggerMock = new();
         _clientLoggerMock = new();
+        _rateLimiterOptionsMock = new();
 
+        _rateLimiterOptionsMock
+            .Setup(x => x.CurrentValue)
+            .Returns(new RateLimitersOptions
+            {
+                MessageRateLimiter = new MessageRateLimiterOptions
+                {
+                    TokenLimit = 100,
+                    KeepTokenSeconds = 60
+                }
+            });
+
+        _rateLimiterLoggerMock = new();
         _messageBusMock = new();
         _messageBusMock.Setup(x => x.Publish(It.IsAny<object>(), It.IsAny<CancellationToken>()))
             .Callback<object, CancellationToken>((message, _) =>
@@ -84,10 +101,13 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
                 IsCluster = false,
             });
 
-        _clientFactory = new ClientFactory(_messageBusMock.Object,
+        _clientFactory = new ClientFactory(
+            _messageBusMock.Object,
             _brokerOptionsMock.Object,
+            _rateLimiterOptionsMock.Object,
             _loggerMock.Object,
             _clientLoggerMock.Object,
+            _rateLimiterLoggerMock.Object,
             _mqttFactory);
     }
 
@@ -625,7 +645,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
 
     [Theory]
     [MemberData(nameof(BrokerData))]
-    public async Task IgnoresTooFastMessages(BrokerProtocolVersion brokerProtocolVersion)
+    public async Task RateLimitingWorks(BrokerProtocolVersion brokerProtocolVersion)
     {
         // Arrange
         _messages = [];
@@ -634,6 +654,16 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         var topic = model.Subscribtions.First();
         var observer = await StartObserverClient(topic, cts.Token);
 
+        _rateLimiterOptionsMock.Setup(x => x.CurrentValue)
+            .Returns(new RateLimitersOptions
+            {
+                MessageRateLimiter = new MessageRateLimiterOptions
+                {
+                    TokenLimit = 2,
+                    KeepTokenSeconds = 60
+                }
+            });
+
         // Act
         var clientResult = _clientFactory.Create(model);
         var client = clientResult.Data!;
@@ -641,6 +671,8 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         var startResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
         var publishedFirst = await observer.PublishStringAsync(topic, "testData", cancellationToken: cts.Token)!;
         var publishedSecond = await observer.PublishStringAsync(topic, "testData", cancellationToken: cts.Token)!;
+        var publishThird = await observer.PublishStringAsync(topic, "testData", cancellationToken: cts.Token)!;
+
         await Task.Delay(1000);
 
         // Assert
@@ -649,11 +681,86 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.True(client.IsConnected);
         Assert.True(publishedFirst.IsSuccess);
         Assert.True(publishedSecond.IsSuccess);
+        Assert.True(publishThird.IsSuccess);
         Assert.True(_messages.ContainsKey(nameof(MessageReceivedEvent)));
-        Assert.Equal(1, _messages[nameof(MessageReceivedEvent)]);
+        Assert.Equal(2, _messages[nameof(MessageReceivedEvent)]);
 
         // Cleanup
         await MqttHelpers.Cleanup(observer, client, cts.Token);
+
+        _rateLimiterOptionsMock.Setup(x => x.CurrentValue)
+            .Returns(new RateLimitersOptions
+            {
+                MessageRateLimiter = new MessageRateLimiterOptions
+                {
+                    TokenLimit = 100,
+                    KeepTokenSeconds = 60
+                }
+            });
+    }
+
+    [Theory]
+    [MemberData(nameof(BrokerData))]
+    public async Task RateLimitingRefreshes(BrokerProtocolVersion brokerProtocolVersion)
+    {
+        // Arrange
+        _messages = [];
+        var model = BaseClientModel(brokerProtocolVersion);
+        var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        var topic = model.Subscribtions.First();
+        var observer = await StartObserverClient(topic, cts.Token);
+
+        _rateLimiterOptionsMock.Setup(x => x.CurrentValue)
+            .Returns(new RateLimitersOptions
+            {
+                MessageRateLimiter = new MessageRateLimiterOptions
+                {
+                    TokenLimit = 2,
+                    KeepTokenSeconds = 1
+                }
+            });
+
+        // Act
+        var clientResult = _clientFactory.Create(model);
+        var client = clientResult.Data!;
+
+        var startResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
+        var publishedFirst = await observer.PublishStringAsync(topic, "testData", cancellationToken: cts.Token)!;
+        var publishedSecond = await observer.PublishStringAsync(topic, "testData", cancellationToken: cts.Token)!;
+        var publishThird = await observer.PublishStringAsync(topic, "testData", cancellationToken: cts.Token)!;
+
+        await Task.Delay(2000);
+
+        var processedMessages = _messages[nameof(MessageReceivedEvent)];
+
+        var publishFourth = await observer.PublishStringAsync(topic, "testData", cancellationToken: cts.Token)!;
+
+        await Task.Delay(2000);
+
+        // Assert
+        Assert.True(clientResult.IsSuccess);
+        Assert.True(startResult.IsSuccess);
+        Assert.True(client.IsConnected);
+        Assert.True(publishedFirst.IsSuccess);
+        Assert.True(publishedSecond.IsSuccess);
+        Assert.True(publishThird.IsSuccess);
+        Assert.True(publishFourth.IsSuccess);
+        Assert.True(_messages.ContainsKey(nameof(MessageReceivedEvent)));
+        Assert.Equal(2, processedMessages);
+        Assert.Equal(3, _messages[nameof(MessageReceivedEvent)]);
+
+        // Cleanup
+        await MqttHelpers.Cleanup(observer, client, cts.Token);
+
+        _rateLimiterOptionsMock.Setup(x => x.CurrentValue)
+            .Returns(new RateLimitersOptions
+            {
+                MessageRateLimiter = new MessageRateLimiterOptions
+                {
+                    TokenLimit = 100,
+                    KeepTokenSeconds = 60
+                }
+            });
     }
 
     [Theory]

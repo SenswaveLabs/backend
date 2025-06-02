@@ -5,11 +5,15 @@ namespace Senswave.DataSources.Domain.Brokers.Clients.Entities;
 public interface IClient : IDisposable
 {
     Guid BrokerId { get; }
+
     Guid SessionId { get; }
 
     bool IsConnected { get; }
 
+    bool AllowReconnecting { get; set; }
+
     bool Remove { get; }
+
     DateTime DisconnectedAtUtc { get; }
 
     Task<Result> Start(string username, string password, CancellationToken cancellation = default);

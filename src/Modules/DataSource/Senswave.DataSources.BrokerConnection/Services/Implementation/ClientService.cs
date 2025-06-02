@@ -46,7 +46,12 @@ public class ClientService(ILogger<ClientService> logger,
         var startResult = await client.Start(model.Username, model.Password, cancellationToken);
 
         if (startResult.IsFailure)
+        {
+            TerminateClient(client);
             return startResult;
+        }
+
+        client.AllowReconnecting = true;
 
         var isAdded = _clients.TryAdd(model.BrokerId, client);
 

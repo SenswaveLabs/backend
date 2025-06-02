@@ -16,6 +16,7 @@ using Senswave.DataSources.BrokerConnection.Factories;
 using Senswave.DataSources.BrokerConnection.Features.Cleanup;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Senswave.DataSources.BrokerConnection.RateLimiters;
 
 namespace Senswave.DataSources.BrokerConnection;
 
@@ -43,6 +44,8 @@ public static class DataSourcesExtensions
         services.AddHostedService<CleanupHostedService>();
 
         services.Configure<ClientCleanupOptions>(configuration.GetSection(ClientCleanupOptions.SectionName));
+
+        services.Configure<RateLimitersOptions>(configuration.GetSection(RateLimitersOptions.SectionName));
 
         return services;
     }
