@@ -252,6 +252,9 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected async Task<Guid> PostBooleanOperation(Guid deviceId)
         => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId);
 
+    protected async Task<Guid> PostHexColorOperation(Guid deviceId)
+        => await Tests.PostHexColorOperation(Factory.CreateClient(), deviceId);
+
     protected async Task<Guid> PostIntegerOperation(Guid deviceId)
         => await Tests.PostIntegerOperation(Factory.CreateClient(), deviceId);
 

@@ -8,7 +8,7 @@ namespace Senswave.Devices.EndTests.Base.Operations.Types;
 public class TextOperationTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
-    public async Task OwnerCanCreateTextOperation()
+    public async Task CanCreateTextOperation()
     {
         // Arrange
         var client = CreateClient();

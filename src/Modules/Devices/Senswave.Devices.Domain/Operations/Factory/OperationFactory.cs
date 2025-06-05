@@ -4,6 +4,7 @@ using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Operations.Types.Boolean;
+using Senswave.Devices.Domain.Operations.Types.HexColor;
 using Senswave.Devices.Domain.Operations.Types.Integer;
 using Senswave.Devices.Domain.Operations.Types.Number;
 using Senswave.Devices.Domain.Operations.Types.Option;
@@ -72,6 +73,7 @@ public sealed class OperationFactory(
                 OperationType.Number => Result<IOperation>.Success(operation.AsNumberOperation(operationLogger)),
                 OperationType.Text => Result<IOperation>.Success(operation.AsTextOperation(operationLogger)),
                 OperationType.Options => Result<IOperation>.Success(operation.AsOptionsOperation(operationLogger)),
+                OperationType.HexColor => Result<IOperation>.Success(operation.AsHexColorOperation(operationLogger)),
                 _ => Result<IOperation>.Failure(Error.Failure("InvalidOperationType", "Cannot create operation implementation.")),
             };
 

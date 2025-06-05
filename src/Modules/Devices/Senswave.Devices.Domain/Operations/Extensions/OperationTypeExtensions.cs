@@ -11,6 +11,7 @@ public static class OperationTypeExtensions
         "text" => OperationType.Text,
         "integer" => OperationType.Integer,
         "options" => OperationType.Options,
+        "hexcolor" => OperationType.HexColor,
 
         "" => OperationType.Empty,
         _ => OperationType.Invalid
@@ -23,6 +24,7 @@ public static class OperationTypeExtensions
         OperationType.Text => "Text",
         OperationType.Integer => "Integer",
         OperationType.Options => "Options",
+        OperationType.HexColor => "HexColor",
 
         _ => "",
     };

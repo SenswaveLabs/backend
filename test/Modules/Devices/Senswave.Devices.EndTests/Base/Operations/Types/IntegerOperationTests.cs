@@ -8,7 +8,7 @@ namespace Senswave.Devices.EndTests.Base.Operations.Types;
 public class IntegerOperationTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
-    public async Task OwnerCanCreateIntegerOperation()
+    public async Task CanCreateIntegerOperation()
     {
         // Arrange
         var client = CreateClient();
@@ -36,5 +36,4 @@ public class IntegerOperationTests(BaseTestEnvironment factory) : BaseFeatureTes
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
-
 }

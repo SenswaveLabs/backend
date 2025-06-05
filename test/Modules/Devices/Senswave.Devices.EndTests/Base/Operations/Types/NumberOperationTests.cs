@@ -8,7 +8,7 @@ namespace Senswave.Devices.EndTests.Base.Operations.Types;
 public class NumberOperationTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
-    public async Task OwnerCanCreateNumberOperation()
+    public async Task CanCreateNumberOperation()
     {
         // Arrange
         var client = CreateClient();
@@ -39,7 +39,7 @@ public class NumberOperationTests(BaseTestEnvironment factory) : BaseFeatureTest
     }
 
     [Fact]
-    public async Task OwnerCanCreateNumberOperationNoJson()
+    public async Task CanCreateNumberOperationNoJson()
     {
         // Arrange
         var client = CreateClient();

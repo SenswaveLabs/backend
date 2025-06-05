@@ -10,4 +10,5 @@ public enum OperationType
     Boolean = 3,
     Integer = 4,
     Options = 5,
+    HexColor = 6,
 }

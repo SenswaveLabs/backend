@@ -252,6 +252,8 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     protected async Task<Guid> PostBooleanOperation(Guid deviceId) 
         => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId);
 
+    protected async Task<Guid> PostHexColorOperation(Guid deviceId)
+        => await Tests.PostHexColorOperation(Factory.CreateClient(), deviceId);
     protected async Task<Guid> PostIntegerRangedOperation(Guid deviceId)
         => await Tests.PostIntegerRangedOperation(Factory.CreateClient(), deviceId);
 

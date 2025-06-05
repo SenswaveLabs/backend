@@ -8,7 +8,7 @@ namespace Senswave.Devices.EndTests.Base.Operations.Types;
 public class OptionsOperationTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
-    public async Task OwnerCanCreateOptionOperation()
+    public async Task CanCreateOptionOperation()
     {
         // Arrange
         var client = CreateClient();

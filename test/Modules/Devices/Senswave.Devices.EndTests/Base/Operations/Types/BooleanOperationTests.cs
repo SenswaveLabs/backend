@@ -8,7 +8,7 @@ namespace Senswave.Devices.EndTests.Base.Operations.Types;
 public class BooleanOperationTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
-    public async Task OwnerCanCreateBooleanOperation()
+    public async Task CanCreateBooleanOperation()
     {
         // Arrange
         var client = CreateClient();

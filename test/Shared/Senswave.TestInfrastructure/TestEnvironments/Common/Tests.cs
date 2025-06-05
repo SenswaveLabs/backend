@@ -359,6 +359,37 @@ public class Tests
         return postResponse!.Id;
     }
 
+    public static async Task<Guid> PostHexColorOperation(HttpClient client, Guid deviceId, JsonObject? configuration = null)
+    {
+        configuration ??= new JsonObject
+        {
+            ["jsonNames"] = new JsonArray("newValue"),
+            ["isJson"] = true
+        };
+
+        // Arrange
+        var request = RequestFactory.CreatePostOperation(
+            deviceId: deviceId,
+            name: Guid.NewGuid().ToString()[..29],
+            type: "Boolean",
+            configuration: configuration,
+            topic: Guid.NewGuid().ToString()).Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.OperationsPath, request);
+
+        //Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
+    }
+
     public static async Task<Guid> PostIntegerRangedOperation(HttpClient client, Guid deviceId)
     {
         // Arrange
