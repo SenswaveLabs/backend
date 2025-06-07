@@ -15,6 +15,7 @@ using Senswave.Devices.Domain.Widgets.Types.Display;
 using Senswave.Devices.Domain.Widgets.Types.Slider;
 using Senswave.Devices.Domain.Widgets.Types.Switch;
 using Senswave.Devices.Domain.Widgets.Types.Radio;
+using Senswave.Devices.Domain.Widgets.Types.Color;
 
 namespace Senswave.Devices.Domain.Widgets.Factory;
 
@@ -182,6 +183,9 @@ public class WidgetFactory(
                 return Result<IWidget>.Success(radioWidget);
             }
 
+            if (widget.Type == WidgetType.Color)
+                return Result<IWidget>.Success(widget.ToColorWidget(widgetLogger));
+            
             logger.LogError("[Widget: {widget}] [Widget Type: {widgetType}] Unknown widget type when creating.",
                 widget.Id,
                 widget.Type);

@@ -11,6 +11,7 @@ public static class WidgetTypeExtensions
         "slider" => WidgetType.Slider,
         "switch" => WidgetType.Switch,
         "radio" => WidgetType.Radio,
+        "color" => WidgetType.Color,
 
         "" => WidgetType.Empty,
         _ => WidgetType.Invalid
@@ -23,6 +24,7 @@ public static class WidgetTypeExtensions
         WidgetType.Slider => "Slider",
         WidgetType.Switch => "Switch",
         WidgetType.Radio => "Radio",
+        WidgetType.Color => "Color",
 
         _ => ""
     };

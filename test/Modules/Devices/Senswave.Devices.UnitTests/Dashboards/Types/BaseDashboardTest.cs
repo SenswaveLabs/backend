@@ -32,7 +32,7 @@ public abstract class BaseDashboardTest : BaseWidgetTests
         {
             ["value"] = JsonValue.Create(value)
         },
-        Operation = BoleanOperation,
+        Operation = BooleanOperation,
         OperationId = Guid.NewGuid(),
     };
 

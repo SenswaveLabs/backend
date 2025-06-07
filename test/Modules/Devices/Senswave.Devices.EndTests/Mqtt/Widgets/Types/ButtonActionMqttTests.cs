@@ -125,6 +125,63 @@ public class ButtonActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         await StopBrokerClientInternal(broker);
     }
 
+    [Fact]
+    public async Task OptionsOperationWorks()
+    {
+        // Arrange
+        var client = CreateClient();
+        var (broker, _, device) = await Arrange();
+
+        var operation = await PostOptionsOperation(device);
+        var widget = await PostOptionOperationWidget(operation);
+
+        var clients = Services.GetRequiredService<IClientService>();
+
+        var action = RequestFactory.CreateActionRequest(value: "").Serialize();
+
+        await StartBrokerClient(broker);
+        var connection = clients.GetClient(broker);
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync($"{Paths.WidgetsPath}/{widget}/action", action);
+
+        // Assert
+        Assert.True(connection.IsSuccess);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        //Cleanup
+        await StopBrokerClientInternal(broker);
+    }
+
+    [Fact]
+    public async Task HexColorOperationWorks()
+    {
+        // Arrange
+        var client = CreateClient();
+        var (broker, _, device) = await Arrange();
+
+        var operation = await PostHexColorOperation(device);
+        var widget = await PostHexColorButtonWidget(operation);
+
+        var clients = Services.GetRequiredService<IClientService>();
+
+        var action = RequestFactory.CreateActionRequest(value: "").Serialize();
+
+        await StartBrokerClient(broker);
+        var connection = clients.GetClient(broker);
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync($"{Paths.WidgetsPath}/{widget}/action", action);
+
+        // Assert
+        Assert.True(connection.IsSuccess);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        //Cleanup
+        await StopBrokerClientInternal(broker);
+    }
 
     [Fact]
     public async Task FailsWhenValueProvided()

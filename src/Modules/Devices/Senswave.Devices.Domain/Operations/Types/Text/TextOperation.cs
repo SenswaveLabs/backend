@@ -169,7 +169,7 @@ public sealed class TextOperation(
 
     private static Result BaseValidateValue(string value)
     {
-        const string pattern = @"^[a-zA-Z0-9#+-_().,]*$";
+        const string pattern = @"^[ a-zA-Z0-9#+-_().,]*$";
 
         if (value.Length > MaxInputLength)
             return Result<OperationAssembledModel>.Failure(Error.Validation("TooLongInput", "Provided value to send is too long."));

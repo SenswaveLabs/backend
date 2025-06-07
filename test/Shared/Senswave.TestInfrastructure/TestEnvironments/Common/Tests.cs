@@ -371,7 +371,7 @@ public class Tests
         var request = RequestFactory.CreatePostOperation(
             deviceId: deviceId,
             name: Guid.NewGuid().ToString()[..29],
-            type: "Boolean",
+            type: "HexColor",
             configuration: configuration,
             topic: Guid.NewGuid().ToString()).Serialize();
 

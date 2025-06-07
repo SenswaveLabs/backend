@@ -10,4 +10,6 @@ public enum WidgetType
     Switch = 5,
     Slider = 6,
     Display = 100,
+
+    Color = 20,
 }

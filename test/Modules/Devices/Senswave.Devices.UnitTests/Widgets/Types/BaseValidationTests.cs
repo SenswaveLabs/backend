@@ -10,7 +10,7 @@ public class BaseValidationTests : BaseWidgetTests
     public async Task TooLongNameForWidget()
     {
         // Arrange
-        var operation = BoleanOperation;
+        var operation = BooleanOperation;
         var widget = new Widget
         {
             Id = Guid.NewGuid(),
@@ -39,7 +39,7 @@ public class BaseValidationTests : BaseWidgetTests
     public async Task TooShortName()
     {
         // Arrange
-        var operation = BoleanOperation;
+        var operation = BooleanOperation;
         var widget = new Widget
         {
             Id = Guid.NewGuid(),
@@ -67,7 +67,7 @@ public class BaseValidationTests : BaseWidgetTests
     public async Task OperationCannotBeEmpty()
     {
         // Arrange
-        var operation = BoleanOperation;
+        var operation = BooleanOperation;
         var widget = new Widget
         {
             Id = Guid.NewGuid(),

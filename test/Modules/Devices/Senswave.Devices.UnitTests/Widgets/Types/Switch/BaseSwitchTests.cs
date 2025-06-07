@@ -12,7 +12,7 @@ public abstract class BaseSwitchTests : BaseWidgetTests
         Type = WidgetType.Switch,
         Enabled = true,
         Configuration = [],
-        Operation = BoleanOperation,
+        Operation = BooleanOperation,
         OperationId = Guid.NewGuid(),
     };
 }

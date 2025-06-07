@@ -45,7 +45,7 @@ public abstract class BaseWidgetTests
         return result;
     }
 
-    protected Operation BoleanOperation = new()
+    protected Operation BooleanOperation = new()
     {
         DataReferenceId = Guid.NewGuid(),
         DeviceId = Guid.NewGuid(),
@@ -103,8 +103,8 @@ public abstract class BaseWidgetTests
         Name = "TestOperation",
 
         Values =
-    [
-        new OperationValue
+        [
+            new OperationValue
             {
                 InternalValue = new()
                 {
@@ -128,7 +128,7 @@ public abstract class BaseWidgetTests
                 },
                 ProcessedAtUtc = DateTime.UtcNow
             }
-    ],
+        ],
 
         Type = OperationType.Text,
     };
@@ -317,7 +317,7 @@ public abstract class BaseWidgetTests
         Type = OperationType.Integer,
     };
 
-    protected Operation OptionOperation = new()
+    protected Operation OptionsOperation = new()
     {
         DataReferenceId = Guid.NewGuid(),
         DeviceId = Guid.NewGuid(),
@@ -381,5 +381,49 @@ public abstract class BaseWidgetTests
                 ProcessedAtUtc = DateTime.UtcNow
             }
         ],
+    };
+
+    protected Operation HexColorOperation = new()
+    {
+        DataReferenceId = Guid.NewGuid(),
+        DeviceId = Guid.NewGuid(),
+        Id = Guid.NewGuid(),
+
+        Configuration = new()
+        {
+            ["jsonNames"] = new JsonArray("color"),
+            ["isJson"] = true,
+        },
+        Name = "TestOperation",
+
+        Values =
+        [
+            new OperationValue
+            {
+                InternalValue = new()
+                {
+                    ["value"] = "#F0F"
+                },
+                ProcessedAtUtc = DateTime.UtcNow.AddSeconds(-2)
+            },
+            new OperationValue
+            {
+                InternalValue = new()
+                {
+                    ["value"] = "#000"
+                },
+                ProcessedAtUtc = DateTime.UtcNow.AddSeconds(-1)
+            },
+            new OperationValue
+            {
+                InternalValue = new()
+                {
+                    ["value"] = "#FFFFFF"
+                },
+                ProcessedAtUtc = DateTime.UtcNow
+            }
+        ],
+
+        Type = OperationType.HexColor,
     };
 }

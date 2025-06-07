@@ -12,13 +12,34 @@ public interface IWidget
 
     Guid DeviceId { get; }
 
+    /// <summary>
+    /// List of allowed Operation Types for this widget.
+    /// </summary>
     List<OperationType> AllowedOperationTypes { get; }
 
+    /// <summary>
+    /// Validates widget and configuration.
+    /// </summary>
+    /// <returns></returns>
     Task<Result> Validate();
 
+    /// <summary>
+    /// Method to preprocess incoming value.
+    /// </summary>
+    /// <param name="incomingValue"></param>
+    /// <returns></returns>
     Result<JsonValue> PreprocessAction(JsonValue incomingValue);
 
+    /// <summary>
+    /// Method to convert the widget to a <see cref="DisplayWidgetModel"/> for display purposes.
+    /// </summary>
+    /// <returns></returns>
     Task<DisplayWidgetModel> ToDisplay();
 
+    /// <summary>
+    /// Method to convert the widget to a <see cref="Widget"/> entity.
+    /// Important! This removes unwanted fields in json configuration!.
+    /// </summary>
+    /// <returns> Widget Entity </returns>
     Widget ToWidget();
 }

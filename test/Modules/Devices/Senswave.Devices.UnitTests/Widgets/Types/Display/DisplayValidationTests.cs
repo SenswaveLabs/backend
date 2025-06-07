@@ -85,7 +85,7 @@ public class DisplayValidationTests : BaseDisplayTests
     {
         // Arrange
         var widget = IntegerRangedWidget;
-        widget.Operation = BoleanOperation;
+        widget.Operation = BooleanOperation;
 
         // Act
         var result = await BaseValidationTest(widget);

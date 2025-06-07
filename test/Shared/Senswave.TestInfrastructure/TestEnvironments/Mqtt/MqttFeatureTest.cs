@@ -281,6 +281,12 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     protected async Task<Guid> PostTextButtonWidget(Guid operationId, string value = "#FFFFFF") 
         => await Tests.CreateButtonWidget(Factory.CreateClient(), operationId, new() { ["value"] = value });
 
+    protected async Task<Guid> PostOptionOperationWidget(Guid operationId, string value = "Option2")
+        => await Tests.CreateButtonWidget(Factory.CreateClient(), operationId, new() { ["value"] = value });
+
+    protected async Task<Guid> PostHexColorButtonWidget(Guid operationId, string value = "#06402B")
+        => await Tests.CreateButtonWidget(Factory.CreateClient(), operationId, new() { ["value"] = value });
+
     protected Task<Guid> PostSliderWidget(Guid operationId)
         => Tests.CreateSliderWidget(Factory.CreateClient(), operationId);
 

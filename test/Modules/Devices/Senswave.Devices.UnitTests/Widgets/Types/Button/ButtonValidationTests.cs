@@ -1,7 +1,4 @@
-﻿using Senswave.Devices.Domain.Operations.Entities;
-using Senswave.Devices.Domain.Operations.Enums;
-
-namespace Senswave.Devices.UnitTests.Widgets.Types.Button;
+﻿namespace Senswave.Devices.UnitTests.Widgets.Types.Button;
 
 [Trait("Collection", "UnitTests")]
 public class ButtonValidationTests : BaseButtonTests
@@ -102,11 +99,13 @@ public class ButtonValidationTests : BaseButtonTests
         Assert.True(result.IsFailure);
     }
 
-    [Fact]
-    public async Task ValidTextWidget()
+    [Theory]
+    [InlineData("123")]
+    [InlineData("Test spaces")]
+    public async Task ValidTextWidget(string text)
     {
         // Arrange
-        var widget = TextWidget("123");
+        var widget = TextWidget(text);
 
         // Act
         var result = await BaseValidationTest(widget);
@@ -124,6 +123,80 @@ public class ButtonValidationTests : BaseButtonTests
     {
         // Arrange
         var widget = TextWidget(value);
+
+        // Act
+        var result = await BaseValidationTest(widget);
+
+        // Assert
+        Assert.True(result.IsFailure);
+    }
+
+    [Fact]
+    public async Task ValidOptionWidet()
+    {
+        // Arrange
+        var widget = OptionWidget("Option1");
+
+        // Act
+        var result = await BaseValidationTest(widget);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+    }
+
+    [Theory]
+    [InlineData("Option34")]
+    [InlineData("1")]
+    [InlineData("test")]
+    public async Task InvalidOptionWidget(string value)
+    {
+        // Arrange
+        var widget = OptionWidget(value);
+
+        // Act
+        var result = await BaseValidationTest(widget);
+
+        // Assert
+        Assert.True(result.IsFailure);
+    }
+
+    [Theory]
+    [InlineData("#FFFFFF")]
+    [InlineData("#000")]
+    public async Task ValidHexColorWidget(string color)
+    {
+        // Arrange
+        var widget = HexColorWidget(color);
+        // Act
+        var result = await BaseValidationTest(widget);
+        // Assert
+        Assert.True(result.IsSuccess);
+    }
+
+    [Theory]
+    [InlineData("#GGGGGG")]
+    [InlineData("#12345")]
+    [InlineData("#1234567")]
+    [InlineData(true)]
+    [InlineData(231.123)]
+    public async Task InvalidHexColorWidget(object value)
+    {
+        // Arrange
+        var widget = HexColorWidget(value);
+
+        // Act
+        var result = await BaseValidationTest(widget);
+
+        // Assert
+        Assert.True(result.IsFailure);
+    }
+
+    [Fact]
+    public async Task TooLongWidgetOption()
+    {
+        // Arrange
+        var tooLongText = new string('a', 1025); // Assuming max length is 255
+        var widget = TextWidget(tooLongText);
 
         // Act
         var result = await BaseValidationTest(widget);

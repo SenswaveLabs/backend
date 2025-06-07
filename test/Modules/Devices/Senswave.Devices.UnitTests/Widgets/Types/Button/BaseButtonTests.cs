@@ -16,7 +16,7 @@ public abstract class BaseButtonTests : BaseWidgetTests
         {
             ["value"] = JsonValue.Create(value)
         },
-        Operation = BoleanOperation,
+        Operation = BooleanOperation,
         OperationId = Guid.NewGuid(),
     };
 
@@ -59,6 +59,34 @@ public abstract class BaseButtonTests : BaseWidgetTests
             ["value"] = JsonValue.Create(value)
         },
         Operation = TextOperation,
+        OperationId = Guid.NewGuid(),
+    };
+
+    protected Widget OptionWidget(string optionName= "Option1") => new()
+    {
+        Id = Guid.NewGuid(),
+        Name = "TestWidget",
+        Type = WidgetType.Button,
+        Enabled = true,
+        Configuration = new()
+        {
+            ["value"] = JsonValue.Create(optionName)
+        },
+        Operation = OptionsOperation,
+        OperationId = Guid.NewGuid(),
+    };
+
+    protected Widget HexColorWidget(object color) => new()
+    {
+        Id = Guid.NewGuid(),
+        Name = "TestWidget",
+        Type = WidgetType.Button,
+        Enabled = true,
+        Configuration = new()
+        {
+            ["value"] = JsonValue.Create(color)
+        },
+        Operation = HexColorOperation,
         OperationId = Guid.NewGuid(),
     };
 }

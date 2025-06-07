@@ -20,7 +20,9 @@ public sealed class ButtonWidget(
         OperationType.Boolean,
         OperationType.Integer,
         OperationType.Number,
-        OperationType.Text
+        OperationType.Text,
+        OperationType.Options,
+        OperationType.HexColor,
     ];
 
     public override async Task<Result> Validate()

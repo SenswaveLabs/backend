@@ -23,8 +23,8 @@ public class BaseRadioTests : BaseWidgetTests
             )
         },
 
-        Operation = OptionOperation,
-        OperationId = OptionOperation.Id,
+        Operation = OptionsOperation,
+        OperationId = OptionsOperation.Id,
 
         CreatedAtUtc = DateTime.UtcNow,
         UpdatedAtUtc = DateTime.UtcNow,
