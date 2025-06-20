@@ -1,4 +1,4 @@
-﻿namespace Senswave.Devices.Domain.Widgets.Types.Validators;
+﻿namespace Senswave.Devices.Domain.Widgets.Types.Utils;
 
 internal class ValidationUtils
 {

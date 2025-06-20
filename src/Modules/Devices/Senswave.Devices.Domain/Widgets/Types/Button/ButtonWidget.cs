@@ -1,4 +1,5 @@
-﻿using Senswave.Abstractions.Resulting;
+﻿using Microsoft.Extensions.Logging;
+using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Widgets.Entities;
@@ -12,7 +13,8 @@ namespace Senswave.Devices.Domain.Widgets.Types.Button;
 public sealed class ButtonWidget(
     Widget widget,
     ButtonWidgetConfiguration configuration,
-    OperationFactory operationFactory) : BaseWidget(widget)
+    OperationFactory operationFactory,
+    ILogger<IWidget> logger) : BaseWidget(widget)
 {
     public override ButtonWidgetConfiguration Configuration => configuration;
 
@@ -30,17 +32,36 @@ public sealed class ButtonWidget(
         var validationResult = await ValidateInternal<ButtonWidget, ButtonWidgetValidator>();
 
         if (validationResult.IsFailure)
+        {
+            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.",
+                _widget.Id,
+                _widget.Type);
+
             return validationResult;
+        }
 
         var factoryResult = operationFactory.Create(_operation);
 
         if (factoryResult.IsFailure)
+        {
+            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Failed to create operation.",
+                _widget.Id,
+                _widget.Type);
+
             return Result.Failure(factoryResult.Errors);
+        }
 
         var isValueCompliant = await factoryResult.Data.IsValueCompliant(Configuration.Value);
 
         if (!isValueCompliant)
-            return Result.Failure(ValueIsNotCompliantWithOperation);
+        {
+            logger.LogError(" [Widget: {widgetId}] [WidgetType: {widgetType}] Value '{value}' is not compliant with operation type '{operationType}'.",
+                _widget.Id,
+                _widget.Type,
+                Configuration.Value);
+
+            return Result.Failure(BaseWidgetErrors.ValueIsNotCompliantWithOperation);
+        }
 
         return Result.Success();
     }
@@ -48,7 +69,10 @@ public sealed class ButtonWidget(
     public override Result<JsonValue> PreprocessAction(JsonValue value)
     {
         if (!_widget.Enabled)
-            return Result<JsonValue>.Failure(OperationIsNotEnabled);
+        {
+            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", _widget.Id);
+            return Result<JsonValue>.Failure(BaseWidgetErrors.WidgetIsNotEnabled);
+        }
 
         return Result<JsonValue>.Success(configuration.Value);
     }

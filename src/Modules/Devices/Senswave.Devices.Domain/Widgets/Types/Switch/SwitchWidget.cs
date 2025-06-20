@@ -1,4 +1,5 @@
-﻿using Senswave.Abstractions.Resulting;
+﻿using Microsoft.Extensions.Logging;
+using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Widgets.Entities;
@@ -10,7 +11,8 @@ namespace Senswave.Devices.Domain.Widgets.Types.Switch;
 
 public class SwitchWidget(
     Widget widget,
-    SwitchWidgetConfiguration configuration) : BaseWidget(widget)
+    SwitchWidgetConfiguration configuration,
+    ILogger<IWidget> logger) : BaseWidget(widget)
 {
     public override List<OperationType> AllowedOperationTypes => [
         OperationType.Boolean,
@@ -18,7 +20,16 @@ public class SwitchWidget(
 
     public override SwitchWidgetConfiguration Configuration => configuration;
 
-    public override Result<JsonValue> PreprocessAction(JsonValue incomingValue) => Result<JsonValue>.Success(incomingValue);
+    public override Result<JsonValue> PreprocessAction(JsonValue incomingValue)
+    {
+        if (!_widget.Enabled)
+        {
+            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", _widget.Id);
+            return Result<JsonValue>.Failure(BaseWidgetErrors.WidgetIsNotEnabled);
+        }
+
+        return Result<JsonValue>.Success(incomingValue);
+    }
 
     public override Task<DisplayWidgetModel> ToDisplay()
     {
@@ -49,5 +60,17 @@ public class SwitchWidget(
 
     public override Widget ToWidget() => _widget;
 
-    public override Task<Result> Validate() => ValidateInternal<SwitchWidget, SwitchWidgetValidator>();
+    public override async Task<Result> Validate()
+    {
+        var result = await ValidateInternal<SwitchWidget, SwitchWidgetValidator>();
+
+        if (result.IsFailure)
+        {
+            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.",
+                _widget.Id,
+                _widget.Type);
+        }
+
+        return result;
+    }
 }

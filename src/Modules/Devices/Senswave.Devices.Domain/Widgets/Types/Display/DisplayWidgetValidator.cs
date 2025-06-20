@@ -1,6 +1,6 @@
 ﻿using FluentValidation;
 using Senswave.Devices.Domain.Widgets.Types.Base;
-using Senswave.Devices.Domain.Widgets.Types.Validators;
+using Senswave.Devices.Domain.Widgets.Types.Utils;
 
 namespace Senswave.Devices.Domain.Widgets.Types.Display;
 

@@ -24,8 +24,16 @@ public class RadioWidget(
 
     public override RadioWidgetConfiguration Configuration => configuration;
 
-    public override Result<JsonValue> PreprocessAction(JsonValue incomingValue) 
-        => Result<JsonValue>.Success(incomingValue);
+    public override Result<JsonValue> PreprocessAction(JsonValue incomingValue)
+    {
+        if (!_widget.Enabled)
+        {
+            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", _widget.Id);
+            return Result<JsonValue>.Failure(BaseWidgetErrors.WidgetIsNotEnabled);
+        }
+
+        return Result<JsonValue>.Success(incomingValue);
+    }
 
     public override Task<DisplayWidgetModel> ToDisplay()
     {
@@ -93,7 +101,7 @@ public class RadioWidget(
                     optionValue,
                     _operation.Type);
 
-                return Result.Failure(ValueIsNotCompliantWithOperation);
+                return Result.Failure(BaseWidgetErrors.ValueIsNotCompliantWithOperation);
 
             }
         }

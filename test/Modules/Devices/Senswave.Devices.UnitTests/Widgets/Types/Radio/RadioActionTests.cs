@@ -23,4 +23,22 @@ public class RadioActionTests : BaseRadioTests
         Assert.True(result.IsSuccess);
         Assert.Equal(jsonValue.ToString(), result.Data.ToString());
     }
+
+    [Fact]
+    public async Task EnabledFlagWorks()
+    {
+        var widget = RadioWidget;
+        widget.Enabled = false;
+        var jsonValue = JsonValue.Create(!false);
+        widgetQueryRepository.Setup(x => x.GetWidgetWithOperation(widget.Id, default))
+            .ReturnsAsync(widget);
+
+        // Act
+        var createdWidget = await widgetFactory.Create(widget.Id, default);
+        var result = createdWidget.Data.PreprocessAction(jsonValue);
+
+        // Assert
+        Assert.True(createdWidget.IsSuccess);
+        Assert.False(result.IsSuccess);
+    }
 }

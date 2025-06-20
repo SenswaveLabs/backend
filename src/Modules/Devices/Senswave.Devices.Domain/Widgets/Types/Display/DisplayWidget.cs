@@ -1,4 +1,5 @@
-﻿using Senswave.Abstractions.Resulting;
+﻿using Microsoft.Extensions.Logging;
+using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Widgets.Entities;
@@ -11,7 +12,8 @@ namespace Senswave.Devices.Domain.Widgets.Types.Display;
 
 public sealed class DisplayWidget(
     Widget widget,
-    DisplayWidgetConfiguration configuration) : BaseWidget(widget)
+    DisplayWidgetConfiguration configuration,
+    ILogger<IWidget> logger) : BaseWidget(widget)
 {
     public override DisplayWidgetConfiguration Configuration => configuration;
 
@@ -21,7 +23,7 @@ public sealed class DisplayWidget(
         OperationType.Text
     ];
 
-    public override Result<JsonValue> PreprocessAction(JsonValue incomingValue) => Result<JsonValue>.Failure(ActionIsNotSupported);
+    public override Result<JsonValue> PreprocessAction(JsonValue incomingValue) => Result<JsonValue>.Failure(BaseWidgetErrors.ActionIsNotSupported);
 
     public override Task<DisplayWidgetModel> ToDisplay()
     {
@@ -64,5 +66,17 @@ public sealed class DisplayWidget(
         return _widget;
     }
 
-    public override Task<Result> Validate() => ValidateInternal<DisplayWidget, DisplayWidgetValidator>();
+    public override async Task<Result> Validate()
+    {
+        var result = await ValidateInternal<DisplayWidget, DisplayWidgetValidator>();
+
+        if (result.IsFailure)
+        {
+            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.",
+                _widget.Id,
+                _widget.Type);
+        }
+
+        return result;
+    }
 }

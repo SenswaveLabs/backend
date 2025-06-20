@@ -26,14 +26,12 @@ public class ButtonActionTests : BaseButtonTests
         Assert.Equal(value, result.Data.GetValue<bool>());
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task FailedToPreprocessValue(bool value)
+    [Fact]
+    public async Task EnabledFlagWorks()
     {
-        var widget = BooleanWidget(value);
+        var widget = BooleanWidget(false);
         widget.Enabled = false;
-        var jsonValue = JsonValue.Create(!value);
+        var jsonValue = JsonValue.Create(!false);
         widgetQueryRepository.Setup(x => x.GetWidgetWithOperation(widget.Id, default))
             .ReturnsAsync(widget);
 

@@ -12,18 +12,6 @@ namespace Senswave.Devices.Domain.Widgets.Types.Base;
 
 public abstract class BaseWidget(Widget widget) : IWidget
 {
-    #region Base Errors
-
-    protected Error OperationTypeNotSupported = Error.Validation("OperationTypeNotSupported", "Operation type is not supported by this widget.");
-
-    protected Error OperationIsNotEnabled = Error.Validation("OperationIsNotEnabled", "Operation is not enabled for making actions.");
-
-    protected Error ValueIsNotCompliantWithOperation = Error.Validation("ValueNotCompliant", "Provided value is not compliant with operation.");
-
-    protected Error ActionIsNotSupported = Error.Failure("ActionIsNotSupported", "This widget can not execute any action.");
-
-    #endregion
-
     #region Properties
 
     protected readonly Widget _widget = widget;
@@ -61,7 +49,7 @@ public abstract class BaseWidget(Widget widget) : IWidget
        where T : BaseWidget
     {
         if (!AllowedOperationTypes.Contains(_operation.Type))
-            return Result.Failure(OperationTypeNotSupported);
+            return Result.Failure(BaseWidgetErrors.OperationTypeNotSupported);
 
         var validator = new TValidator();
 

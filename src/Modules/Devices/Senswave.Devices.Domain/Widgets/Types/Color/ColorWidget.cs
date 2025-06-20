@@ -27,7 +27,7 @@ public class ColorWidget(
         if (!_widget.Enabled)
         {
             logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", _widget.Id);
-            return Result<JsonValue>.Failure(OperationIsNotEnabled);
+            return Result<JsonValue>.Failure(BaseWidgetErrors.WidgetIsNotEnabled);
         }
 
         return Result<JsonValue>.Success(incomingValue);
@@ -67,6 +67,17 @@ public class ColorWidget(
         return _widget;
     }
 
-    public override Task<Result> Validate() 
-        => ValidateInternal<ColorWidget, ColorWidgetValidator>();
+    public override async Task<Result> Validate()
+    {
+        var result = await ValidateInternal<ColorWidget, ColorWidgetValidator>();
+
+        if (result.IsFailure)
+        {
+            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.",
+                _widget.Id,
+                _widget.Type);
+        }
+
+        return result;
+    }
 }

@@ -1,4 +1,5 @@
-﻿using Senswave.Abstractions.Resulting;
+﻿using Microsoft.Extensions.Logging;
+using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Factory;
@@ -13,7 +14,8 @@ namespace Senswave.Devices.Domain.Widgets.Types.Slider;
 
 public class SliderWidget(Widget widget,
     SliderWidgetConfiguration configuration,
-    OperationFactory operationFactory) : BaseWidget(widget)
+    OperationFactory operationFactory,
+    ILogger<IWidget> logger) : BaseWidget(widget)
 {
     public override List<OperationType> AllowedOperationTypes => [
         OperationType.Integer,
@@ -22,7 +24,16 @@ public class SliderWidget(Widget widget,
 
     public override SliderWidgetConfiguration Configuration => configuration;
 
-    public override Result<JsonValue> PreprocessAction(JsonValue incomingValue) => Result<JsonValue>.Success(incomingValue);
+    public override Result<JsonValue> PreprocessAction(JsonValue incomingValue)
+    {
+        if (!_widget.Enabled)
+        {
+            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", _widget.Id);
+            return Result<JsonValue>.Failure(BaseWidgetErrors.WidgetIsNotEnabled);
+        }
+
+        return Result<JsonValue>.Success(incomingValue);
+    }
 
     public override async Task<DisplayWidgetModel> ToDisplay()
     {
@@ -87,17 +98,40 @@ public class SliderWidget(Widget widget,
         var validationResult = await ValidateInternal<SliderWidget, SliderWidgetValidator>();
 
         if (validationResult.IsFailure)
+        {
+            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.",
+                _widget.Id,
+                _widget.Type);
+
             return validationResult;
+        }
 
         var factoryResult = operationFactory.Create(_operation);
 
         if (factoryResult.IsFailure)
+        {
+            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Failed to create operation.",
+                _widget.Id,
+                _widget.Type);
+
             return Result.Failure(factoryResult.Errors);
+        }
 
         var operation = factoryResult.Data;
 
         if (operation is IRangeCharacteristic rangeCharacteristic)
-            return await rangeCharacteristic.ValidateStep(Configuration.Step!);
+        {
+            var characteristicResult = await rangeCharacteristic.ValidateStep(Configuration.Step!);
+
+            if (characteristicResult.IsFailure) 
+            {
+                logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Failed to validate characteristic.",
+                _widget.Id,
+                _widget.Type);
+            }
+
+            return  characteristicResult;
+        }
 
         return Result.Failure(Error.Validation("RangeCharacteristicTypeNotSupported", "Range Characteristic type is not supported"));
     }

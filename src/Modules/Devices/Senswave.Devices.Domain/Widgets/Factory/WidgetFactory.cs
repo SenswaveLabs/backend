@@ -141,48 +141,20 @@ public class WidgetFactory(
             }
 
             if (widget.Type == WidgetType.Button)
-            {
-                var buttonConfiguration = JsonSerializer.Deserialize<ButtonWidgetConfiguration>(widget.Configuration)!;
-
-                var buttonWidget = new ButtonWidget(widget, buttonConfiguration, operationFactory);
-
-                return Result<IWidget>.Success(buttonWidget);
-            }
+                return Result<IWidget>.Success(widget.ToButtonWidget(operationFactory, widgetLogger));
 
             if (widget.Type == WidgetType.Display)
-            {
-                var displayConfiguration = JsonSerializer.Deserialize<DisplayWidgetConfiguration>(widget.Configuration)!;
-
-                var displayWidget = new DisplayWidget(widget, displayConfiguration);
-
-                return Result<IWidget>.Success(displayWidget);
-            }
+                return Result<IWidget>.Success(widget.ToDisplayWidget(widgetLogger));
 
             if (widget.Type == WidgetType.Slider)
-            {
-                var sliderConfiguration = JsonSerializer.Deserialize<SliderWidgetConfiguration>(widget.Configuration)!;
-
-                var sliderWidget = new SliderWidget(widget, sliderConfiguration, operationFactory);
-
-                return Result<IWidget>.Success(sliderWidget);
-            }
-
+                return Result<IWidget>.Success(widget.ToSliderWidget(operationFactory, widgetLogger));
+            
             if (widget.Type == WidgetType.Switch)
-            {
-                var switchConfiguration = JsonSerializer.Deserialize<SwitchWidgetConfiguration>(widget.Configuration)!;
-
-                var switchWidget = new SwitchWidget(widget, switchConfiguration);
-
-                return Result<IWidget>.Success(switchWidget);
-            }
-
+                return Result<IWidget>.Success(widget.ToSwitchWidget(widgetLogger));
+            
             if (widget.Type == WidgetType.Radio) 
-            {
-                var radioConfiguration = JsonSerializer.Deserialize<RadioWidgetConfiguration>(widget.Configuration)!;
-                var radioWidget = new RadioWidget(widget, radioConfiguration, operationFactory, widgetLogger);
-                return Result<IWidget>.Success(radioWidget);
-            }
-
+                return Result<IWidget>.Success(widget.ToRadioWidget(operationFactory, widgetLogger));
+            
             if (widget.Type == WidgetType.Color)
                 return Result<IWidget>.Success(widget.ToColorWidget(widgetLogger));
             

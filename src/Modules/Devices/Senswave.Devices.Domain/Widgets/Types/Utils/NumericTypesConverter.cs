@@ -1,7 +1,7 @@
 ﻿using System.Text.Json.Serialization;
 using System.Text.Json;
 
-namespace Senswave.Devices.Domain.Widgets.Types.Converters;
+namespace Senswave.Devices.Domain.Widgets.Types.Utils;
 
 public class NumericTypesConverter : JsonConverter<object>
 {
