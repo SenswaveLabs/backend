@@ -40,6 +40,9 @@ public class Startup(IConfiguration configuration)
         services.AddRefitClient<IHomeClient>()
             .ConfigureHttpClient(c => c.BaseAddress = new Uri(seedOptions.Instance));
 
+        services.AddRefitClient<IRoomClient>()
+            .ConfigureHttpClient(c => c.BaseAddress = new Uri(seedOptions.Instance));
+
         services.AddRefitClient<IDeviceClient>()
             .ConfigureHttpClient(c => c.BaseAddress = new Uri(seedOptions.Instance));
 

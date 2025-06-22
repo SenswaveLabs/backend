@@ -128,7 +128,9 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docker", "docker", "{ECFF56
 	ProjectSection(SolutionItems) = preProject
 		docker\.env = docker\.env
 		docker\.env.template = docker\.env.template
+		docker\.env.template.https = docker\.env.template.https
 		docker\docker-compose.yml = docker\docker-compose.yml
+		docker\README.md = docker\README.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "github", "github", "{4725E19F-9340-4ECD-A7C0-E10C0351775C}"

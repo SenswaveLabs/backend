@@ -8,6 +8,7 @@ using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Brokers.Extensions;
 using Senswave.Homes.Api.Homes.Features.CreateHome;
 using Senswave.Homes.Api.Homes.Features.SetHomeDataSource;
+using Senswave.Homes.Api.Rooms.CreateRoom;
 using Senswave.Presentation.Seed.DataSources.Clients;
 using Senswave.Presentation.Seed.Devices.Interfaces;
 using Senswave.Presentation.Seed.Homes.Clients;
@@ -25,6 +26,7 @@ public class InitialSeedBackgroundService(
     IIdentityClient identityClient,
     IBrokerClient brokerClient,
     IHomeClient homeClient,
+    IRoomClient roomClient,
     IDeviceSeedingService deviceSeedingService,
     IServiceProvider serviceProvider,
     ILogger<InitialSeedBackgroundService> logger) : BackgroundService
@@ -126,6 +128,13 @@ public class InitialSeedBackgroundService(
 
             var homeCreatedResult =  await homeClient.CreateHome(loginUser.Data.AccessToken, craeteHomeRequest);
 
+            var createRoomRequest = new CreateRoomRequest
+            {
+                Name = "Pokój Łukasza"
+            };
+
+            var roomResponse = await roomClient.CreateRoom(loginUser.Data.AccessToken, homeCreatedResult.Id, createRoomRequest);
+
             logger.LogInformation("[User: {user}] User home seeded.", user.Email);
 
             var putHomeBrokerRequest = new AssignHomeDataSourceRequest
@@ -163,7 +172,7 @@ public class InitialSeedBackgroundService(
 
             if (user.Devices.PicoController)
             {
-                var createDevice = await deviceSeedingService.SeedPicoController(loginUser.Data.AccessToken, homeCreatedResult.Id);
+                var createDevice = await deviceSeedingService.SeedPicoController(loginUser.Data.AccessToken, homeCreatedResult.Id, roomResponse.Id);
 
                 if (!createDevice)
                 {

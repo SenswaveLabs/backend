@@ -24,7 +24,7 @@ public class RadioWidgetValidator : AbstractValidator<RadioWidget>
             option.RuleFor(x => x.DisplayName)
                 .NotEmpty().WithMessage("DisplayName is required.")
                 .Length(1, 12).WithMessage("DisplayName must be 1 to 12 characters.")
-                .Matches(@"^[a-zA-Z0-9 ]+$").WithMessage("DisplayName must contain only a-zA-Z0-9 and spaces.");
+                .Matches(@"^[a-zA-Z0-9 -]+$").WithMessage("DisplayName must contain only a-zA-Z0-9 and spaces.");
 
             // OptionName: a-zA-Z0-9
             option.RuleFor(x => x.OptionName)
@@ -34,7 +34,7 @@ public class RadioWidgetValidator : AbstractValidator<RadioWidget>
             // Icon: max 30 chars, a-zA-Z0-9
             option.RuleFor(x => x.Icon)
                 .MaximumLength(30).WithMessage("Icon must be at most 30 characters.")
-                .Matches(@"^[a-zA-Z0-9]*$").WithMessage("Icon must contain only a-zA-Z0-9.");
+                .Matches(@"^[a-zA-Z0-9-]*$").WithMessage("Icon must contain only a-zA-Z0-9.");
         });
     }
 

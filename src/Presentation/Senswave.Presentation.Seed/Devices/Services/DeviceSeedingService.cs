@@ -1,4 +1,5 @@
-﻿using Senswave.Abstractions.Resulting;
+﻿using Refit;
+using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Api.Dashboards.CreateDashboard;
 using Senswave.Devices.Api.Dashboards.SetWidgetOnDashboard;
 using Senswave.Devices.Api.Devices.CreateDevice;
@@ -12,7 +13,9 @@ using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Widgets.Enums;
 using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Types.Button;
-using Senswave.Devices.Domain.Widgets.Types.Display;
+using Senswave.Devices.Domain.Widgets.Types.Radio;
+using Senswave.Devices.Domain.Widgets.Types.Radio.Model;
+using Senswave.Devices.Domain.Widgets.Types.Slider;
 using Senswave.Presentation.Seed.Devices.Clients;
 using Senswave.Presentation.Seed.Devices.Interfaces;
 using System.Text.Json;
@@ -36,7 +39,6 @@ public class DeviceSeedingService(
                 HomeId = homeId,
                 Name = "Empty Device",
                 Icon = "infinite-outline",
-                
             };
 
             var deviceRespnse = await deviceClient.CreateDevice(accessToken, createDeviceRquest);
@@ -110,7 +112,9 @@ public class DeviceSeedingService(
         }
     }
 
-    public async Task<Result> SeedPicoController(string accessToken, Guid homeId)
+    #region Pico Controller
+
+    public async Task<Result> SeedPicoController(string accessToken, Guid homeId, Guid? roomId)
     {
         try
         {
@@ -121,13 +125,17 @@ public class DeviceSeedingService(
                 Icon = "radio-outline"
             };
 
-            // new DeviceCreatedResponse { Id = Guid.Parse("0179809b-ae58-4c1a-9727-16159a715240") };
+            if (roomId.HasValue)
+            {
+                createDeviceRquest.RoomId = roomId.Value;
+            }
+
             var deviceRespnse = await deviceClient.CreateDevice(accessToken, createDeviceRquest);
 
             var dashboardRequest = new CreateDashboardRequest
             {
                 DeviceId = deviceRespnse.Id,
-                Name = "Pico Controller",
+                Name = "Modes",
                 Icon = "radio-outline",
                 Configuration = new()
                 {
@@ -138,276 +146,324 @@ public class DeviceSeedingService(
 
             var dashboardResponse = await dashboardClient.CreateDashboard(accessToken, dashboardRequest);
 
-            // State
+            var modeOperation = await AddModeToController(accessToken, deviceRespnse.Id, dashboardResponse.Id);
 
-            var stateOperationRequest = new CreateOperationRequest
+            var stateOperation = await AddStateToController(accessToken, deviceRespnse.Id, dashboardResponse.Id);
+
+            var brightnessOperation = await AddBrightnessToController(accessToken, deviceRespnse.Id, dashboardResponse.Id);
+
+            await AddQuickBrightnessActions(accessToken, dashboardResponse.Id, brightnessOperation);
+
+            var quickActionsDashboardRequest = new CreateDashboardRequest
             {
                 DeviceId = deviceRespnse.Id,
-                Name = "Controller State",
-                Type = OperationType.Boolean.FromOperationType(),
-                Topic = "controller",
-                Configuration = new() 
-                { 
-                    ["jsonNames"]=new JsonArray("working"), 
-                    ["isJson"]=true 
-                }
-            };
-
-            var stateOperation = await operationClient.CreateOperation(accessToken, stateOperationRequest);
-
-            var updateDeviceRequest = new UpdateDeviceRequest
-            {
-                Type = DeviceTileType.Switch.FromDeviceTileType(),
-                OperationId = stateOperation.Id,
-            };
-
-            await deviceClient.PatchDevice(accessToken, deviceRespnse.Id, updateDeviceRequest);
-
-            // Mode
-
-            var modeOperationRequest = new CreateOperationRequest
-            {
-                DeviceId = deviceRespnse.Id,
-                Name = "Controller Mode",
-                Type = OperationType.Integer.FromOperationType(),
-                Topic = "controller",
-                Configuration = new() { ["jsonNames"]=new JsonArray("mode"), ["isJson"]=true }
-            };
-
-            var modeOperation = await operationClient.CreateOperation(accessToken, modeOperationRequest);
-
-            /* Radio Button
-            var radioButtonOptions = new RadioButtonWidget
-            {
-                Options =
-                [
-                    new RadioButtonOption()
-                    {
-                        Order = 1,
-                        Icon = "bulb-outline",
-                        Name = "White",
-                        Value = "0",
-                    },
-                    new RadioButtonOption()
-                    {
-                        Order = 2,
-                        Icon = "color-palette-outline",
-                        Name = "Color",
-                        Value = "1",
-                    },
-                    new RadioButtonOption()
-                    {
-                        Order = 3,
-                        Icon = "color-filter-outline",
-                        Name = "RGB",
-                        Value = "2",
-                    },
-                    new RadioButtonOption()
-                    {
-                        Order = 4,
-                        Icon = "flash-outline",
-                        Name = "Party",
-                        Value = "3",
-                    }
-                ]
-            };
-
-            var radioButtonData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(radioButtonOptions))!;
-
-            var createWidgetRequest = new CreateWidgetRequest
-            {
-                Name = "Controller Mode",
-                Type = WidgetType.RadioButton.FromWidgetType(),
-                Configuration = radioButtonData,
-                OperationId = modeOperation.Id
-            };
-
-            var widgetResponse = await widgetClient.CreateWidget(accessToken, createWidgetRequest); */
-
-            var createModeDisplayOptions = new DisplayWidgetConfiguration()
-            {
-                Unit = "mode"
-            };
-
-            var createModeDisplaySerializedData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(createModeDisplayOptions))!;
-
-            var createModeDisplayRequest = new CreateWidgetRequest
-            {
-                Name = "Mode",
-                Type = WidgetType.Display.FromWidgetType(),
-                Configuration = createModeDisplaySerializedData,
-                OperationId = modeOperation.Id
-            };
-
-            var createModeDisplayResponse = await widgetClient.CreateWidget(accessToken, createModeDisplayRequest);
-
-            var setModeDisplaytOnDashboard = new SetWidgetOnDashboardRequest
-            {
-                Row = 3,
-                Column = 0,
-                RowSpan = 1,
-                ColumnSpan = 1,
-                WidgetId = createModeDisplayResponse.Id
-            };
-
-            await dashboardClient.SetWidgetOnDashboard(accessToken, dashboardResponse.Id, setModeDisplaytOnDashboard);
-
-            // Brightness
-
-            var brightnessOperationRequest = new CreateOperationRequest
-            {
-                DeviceId = deviceRespnse.Id,
-                Name = "Controller Brightness",
-                Type = OperationType.Number.FromOperationType(),
-                Topic = "controller",
+                Name = "Quick Actions",
+                Icon = "radio-outline",
                 Configuration = new()
                 {
-                    ["jsonNames"] = new JsonArray("brightness"),
-                    ["isJson"] = true,
-                    ["numericTypeCheck"] = true,
-                    ["minValue"] = 0,
-                    ["maxValue"] = 1
+                    ["columns"] = 4,
+                    ["rows"] = 6
                 }
             };
 
-            var brightnessOperation = await operationClient.CreateOperation(accessToken, brightnessOperationRequest);
+            var quickActionsDashboardResponse = await dashboardClient.CreateDashboard(accessToken, quickActionsDashboardRequest);
 
-            /* Slider
-            var sliderOptions = new JsonObject();
+            await AddStateSwitch(accessToken, quickActionsDashboardResponse.Id, stateOperation);
 
-            var sliderData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(sliderOptions))!;
-
-            var createSliderWidgetRequest = new CreateWidgetRequest
-            {
-                Name = "Controller Brightness",
-                Type = WidgetType.Slider.FromWidgetType(),
-                Configuration = sliderData,
-                OperationId = brightnessOperation.Id
-            };
-
-            var createSliderWidgetResponse = await widgetClient.CreateWidget(accessToken, createSliderWidgetRequest);*/
-
-            var createBrightnessDisplayOptions = new DisplayWidgetConfiguration()
-            {
-                Unit = "%"
-            };
-
-            var createBrightnessDisplaySerializedData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(createBrightnessDisplayOptions))!;
-
-            var createBrightnessDisplayRequest = new CreateWidgetRequest
-            {
-                Name = "Mode",
-                Type = WidgetType.Display.FromWidgetType(),
-                Configuration = createBrightnessDisplaySerializedData,
-                OperationId = brightnessOperation.Id
-            };
-
-            var createBrightnessDisplayResponse = await widgetClient.CreateWidget(accessToken, createBrightnessDisplayRequest);
-
-            var setBrightnessDisplayOnDashboard = new SetWidgetOnDashboardRequest
-            {
-                Row = 3,
-                Column = 2,
-                RowSpan = 1,
-                ColumnSpan = 1,
-                WidgetId = createBrightnessDisplayResponse.Id
-            };
-
-            await dashboardClient.SetWidgetOnDashboard(accessToken, dashboardResponse.Id, setBrightnessDisplayOnDashboard);
-
-            // Max Light
-
-            var buttonOptions = new ButtonWidgetConfiguration
-            {
-                Value = JsonValue.Create(1)
-            };
-
-            var buttonData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(buttonOptions))!;
-
-            var createButtonWidgetRequest = new CreateWidgetRequest
-            {
-                Name = "Max. Light",
-                Type = WidgetType.Button.FromWidgetType(),
-                Configuration = buttonData,
-                OperationId = brightnessOperation.Id
-            };
-
-            var buttonResponse = await widgetClient.CreateWidget(accessToken, createButtonWidgetRequest);
-
-            var setButtonWidgetOnDashboard = new SetWidgetOnDashboardRequest
-            {
-                Row = 0,
-                Column = 0,
-                RowSpan = 1,
-                ColumnSpan = 2,
-                WidgetId = buttonResponse.Id
-            };
-
-            await dashboardClient.SetWidgetOnDashboard(accessToken, dashboardResponse.Id, setButtonWidgetOnDashboard);
-
-            // Half Light
-
-            buttonOptions.Value = JsonValue.Create(0.5);
-
-            var buttonHalfData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(buttonOptions))!;
-
-            var createHalfButtonWidgetRequest = new CreateWidgetRequest
-            {
-                Name = "Half Light",
-                Type = WidgetType.Button.FromWidgetType(),
-                Configuration = buttonHalfData,
-                OperationId = brightnessOperation.Id
-            };
-
-            var halfButtonResponse = await widgetClient.CreateWidget(accessToken, createHalfButtonWidgetRequest);
-
-            var setHalfButtonWidgetOnDashboard = new SetWidgetOnDashboardRequest
-            {
-                Row = 1,
-                Column = 1,
-                RowSpan = 1,
-                ColumnSpan = 2,
-                WidgetId = halfButtonResponse.Id
-            };
-
-            await dashboardClient.SetWidgetOnDashboard(accessToken, dashboardResponse.Id, setHalfButtonWidgetOnDashboard);
-
-            // Min Light
-
-            buttonOptions.Value = JsonValue.Create(0.1);
-
-            var buttonMinData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(buttonOptions))!;
-
-            var createDeadButtonWidgetRequest = new CreateWidgetRequest
-            {
-                Name = "Min. Light",
-                Type = WidgetType.Button.FromWidgetType(),
-                Configuration = buttonMinData,
-                OperationId = brightnessOperation.Id
-            };
-
-            var deadButtonResponse = await widgetClient.CreateWidget(accessToken, createDeadButtonWidgetRequest);
-
-            var setDeadButtonWidgetOnDashboard = new SetWidgetOnDashboardRequest
-            {
-                Row = 2,
-                Column = 2,
-                RowSpan = 1,
-                ColumnSpan = 2,
-                WidgetId = deadButtonResponse.Id
-            };
-
-            await dashboardClient.SetWidgetOnDashboard(accessToken, dashboardResponse.Id, setDeadButtonWidgetOnDashboard);
-
+            await AddBrightnessDisplay(accessToken, quickActionsDashboardResponse.Id, brightnessOperation);
 
             return Result.Success();
         }
-        catch (Exception ex)
+        catch (ApiException ex)
         {
-            logger.LogError(ex, "[Home: {homeId}] Error seeding Pico Controller.");
+            var content = await ex.GetContentAsAsync<JsonObject>()!;
+
+            logger.LogError(ex, "[Home: {homeId}] Error seeding Pico Controller. Content: {content}",
+                homeId, 
+                content);
+
             return Result.Failure();
         }
     }
+
+    private async Task AddBrightnessDisplay(string accessToken, Guid dashboard, Guid operation)
+    {
+        var displayWidgetRequest = new CreateWidgetRequest
+        {
+            Name = "Brightness Display",
+            Type = WidgetType.Display.FromWidgetType(),
+            Configuration = new JsonObject
+            {
+                ["unit"] = "%",
+            },
+            OperationId = operation
+        };
+
+        var displayResponse = await widgetClient.CreateWidget(accessToken, displayWidgetRequest);
+
+        var setDisplayOnDashboardRequest = new SetWidgetOnDashboardRequest
+        {
+            Row = 3,
+            Column = 0,
+            RowSpan = 1,
+            ColumnSpan = 1,
+            WidgetId = displayResponse.Id
+        };
+
+        await dashboardClient.SetWidgetOnDashboard(accessToken, dashboard, setDisplayOnDashboardRequest);
+    }
+
+    private async Task AddStateSwitch(string accessToken, Guid dashboard, Guid operation)
+    {
+        var switchWidgetRequest = new CreateWidgetRequest
+        {
+            Name = "Controller State Switch",
+            Type = WidgetType.Switch.FromWidgetType(),
+            Configuration = [],
+            OperationId = operation
+        };
+
+        var switchResponse = await widgetClient.CreateWidget(accessToken, switchWidgetRequest);
+
+        var setSwitchOnDashboardRequest = new SetWidgetOnDashboardRequest
+        {
+            Row = 2,
+            Column = 2,
+            RowSpan = 1,
+            ColumnSpan = 2,
+            WidgetId = switchResponse.Id
+        };
+
+        await dashboardClient.SetWidgetOnDashboard(accessToken, dashboard, setSwitchOnDashboardRequest);
+    }
+
+    private async Task<Guid> AddModeToController(string accessToken, Guid deviceId, Guid dashboardId)
+    {
+        var modeOperationRequest = new CreateOperationRequest
+        {
+            DeviceId = deviceId,
+            Name = "Controller Mode",
+            Type = OperationType.Options.FromOperationType(),
+            Topic = "controller",
+            Configuration = new()
+            {
+                ["jsonNames"] = new JsonArray("mode"),
+                ["isJson"] = true,
+                ["options"] = new JsonArray()
+                {
+                    new JsonObject
+                    {
+                        ["name"] = "white",
+                        ["value"] = 0
+                    },
+                    new JsonObject
+                    {
+                        ["name"] = "color",
+                        ["value"] = 1
+                    },
+                    new JsonObject
+                    {
+                        ["name"] = "rgb",
+                        ["value"] = 2
+                    },
+                    new JsonObject
+                    {
+                        ["name"] = "loading",
+                        ["value"] = 3
+                    }
+                }
+            }
+        };
+
+        var modeOperation = await operationClient.CreateOperation(accessToken, modeOperationRequest);
+
+        var radioButtonOptions = new RadioWidgetConfiguration
+        {
+            Options =
+            [
+                new RadioOption()
+                {
+                    DisplayName = "White",
+                    OptionName = "white",
+                    Icon = "bulb-outline",
+                },
+                new RadioOption()
+                {
+                    DisplayName = "Color",
+                    OptionName = "color",
+                    Icon = "color-palette-outline",
+                },
+                new RadioOption()
+                {
+                    DisplayName = "RGB",
+                    OptionName = "rgb",
+                    Icon = "color-filter-outline",
+                },
+                new RadioOption()
+                {
+                    DisplayName = "Loading",
+                    OptionName = "loading",
+                    Icon = "flash-outline",
+                }
+            ]
+        };
+
+        var radioButtonData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(radioButtonOptions))!;
+
+        var createWidgetRequest = new CreateWidgetRequest
+        {
+            Name = "Radio Mode",
+            Type = WidgetType.Radio.FromWidgetType(),
+            Configuration = radioButtonData,
+            OperationId = modeOperation.Id
+        };
+
+        var radioResponse = await widgetClient.CreateWidget(accessToken, createWidgetRequest);
+
+        var setRadioOnDashboard = new SetWidgetOnDashboardRequest
+        {
+            Row = 5,
+            Column = 0,
+            RowSpan = 1,
+            ColumnSpan = 4,
+            WidgetId = radioResponse.Id
+        };
+
+        await dashboardClient.SetWidgetOnDashboard(accessToken, dashboardId, setRadioOnDashboard);
+
+        return modeOperation.Id;
+    }
+
+    private async Task<Guid> AddStateToController(string accessToken, Guid deviceId, Guid dashboardId)
+    {
+        var stateOperationRequest = new CreateOperationRequest
+        {
+            DeviceId = deviceId,
+            Name = "Controller State",
+            Type = OperationType.Boolean.FromOperationType(),
+            Topic = "controller",
+            Configuration = new()
+            {
+                ["jsonNames"] = new JsonArray("working"),
+                ["isJson"] = true
+            }
+        };
+
+        var stateOperation = await operationClient.CreateOperation(accessToken, stateOperationRequest);
+
+        var updateDeviceRequest = new UpdateDeviceRequest
+        {
+            Type = DeviceTileType.Switch.FromDeviceTileType(),
+            OperationId = stateOperation.Id,
+        };
+
+        await deviceClient.PatchDevice(accessToken, deviceId, updateDeviceRequest);
+
+        return stateOperation.Id;
+    }
+
+    private async Task<Guid> AddBrightnessToController(string accessToken, Guid deviceId, Guid dashboardId)
+    {
+        var brightnessOperationRequest = new CreateOperationRequest
+        {
+            DeviceId = deviceId,
+            Name = "Controller Brightness",
+            Type = OperationType.Number.FromOperationType(),
+            Topic = "controller",
+            Configuration = new()
+            {
+                ["jsonNames"] = new JsonArray("brightness"),
+                ["isJson"] = true,
+                ["min"] = 0,
+                ["max"] = 1
+            }
+        };
+
+        var brightnessOperation = await operationClient.CreateOperation(accessToken, brightnessOperationRequest);
+
+        var sliderOptions = new SliderWidgetConfiguration 
+        {
+            Step = 0.01,
+        };
+
+        var sliderData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(sliderOptions))!;
+
+        var createSliderWidgetRequest = new CreateWidgetRequest
+        {
+            Name = "Controller Brightness",
+            Type = WidgetType.Slider.FromWidgetType(),
+            Configuration = sliderData,
+            OperationId = brightnessOperation.Id,
+        };
+
+        var widgetId = await widgetClient.CreateWidget(accessToken, createSliderWidgetRequest);
+
+        var setBrightnessOnDashboard = new SetWidgetOnDashboardRequest
+        {
+            Row = 4,
+            Column = 0,
+            RowSpan = 1,
+            ColumnSpan = 4,
+            WidgetId = widgetId.Id
+        };
+
+        await dashboardClient.SetWidgetOnDashboard(accessToken, dashboardId, setBrightnessOnDashboard);
+
+        return brightnessOperation.Id;
+    }
+
+    private async Task AddQuickBrightnessActions(string accessToken, Guid dashboardId, Guid operationId)
+    {
+        await AddButton(accessToken, dashboardId, operationId, 1, 0, 0, 1, 2, "Full");
+
+        await AddButton(accessToken, dashboardId, operationId, 0.40, 0, 2, 1, 2, "Medium");
+
+        await AddButton(accessToken, dashboardId, operationId, 0.15, 1, 0, 1, 2, "Low");
+
+        await AddButton(accessToken, dashboardId, operationId, 0.05, 1, 2, 1, 2, "Min");
+    }
+
+    private async Task AddButton(
+        string accessToken, 
+        Guid dashboardId, 
+        Guid operationId, 
+        double value, 
+        int row, 
+        int col, 
+        int rowSpan, 
+        int colSpan,
+        string name)
+    {
+        var buttonOptions = new ButtonWidgetConfiguration
+        {
+            Value = JsonValue.Create(value)
+        };
+
+        var buttonMinData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(buttonOptions))!;
+
+        var createDeadButtonWidgetRequest = new CreateWidgetRequest
+        {
+            Name = name,
+            Type = WidgetType.Button.FromWidgetType(),
+            Configuration = buttonMinData,
+            OperationId = operationId
+        };
+
+        var deadButtonResponse = await widgetClient.CreateWidget(accessToken, createDeadButtonWidgetRequest);
+
+        var setDeadButtonWidgetOnDashboard = new SetWidgetOnDashboardRequest
+        {
+            Row = row,
+            Column = col,
+            RowSpan = rowSpan,
+            ColumnSpan = colSpan,
+            WidgetId = deadButtonResponse.Id
+        };
+
+        await dashboardClient.SetWidgetOnDashboard(accessToken, dashboardId, setDeadButtonWidgetOnDashboard);
+    }
+
+    #endregion
 
     public async Task<Result> SeedPlantMonitor(string accessToken, Guid homeId)
     {
