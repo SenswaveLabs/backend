@@ -14,7 +14,7 @@ public class SetWidgetOnDashboardTests(BaseTestEnvironment factory) : BaseFeatur
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = Request(Guid.NewGuid());
 
         // Act
@@ -28,7 +28,7 @@ public class SetWidgetOnDashboardTests(BaseTestEnvironment factory) : BaseFeatur
     public async Task OwnerCanSetWidgetOnDashboard()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (_, _, dashboard, widget) = await Arrange();
         var request = Request(widget);
         using var scope = Factory.Server.Services.CreateScope();
@@ -51,7 +51,7 @@ public class SetWidgetOnDashboardTests(BaseTestEnvironment factory) : BaseFeatur
     public async Task WidgetDoesNotExist()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (_, _, dashboard, _) = await Arrange();
         var request = Request(Guid.NewGuid());
 
@@ -67,7 +67,7 @@ public class SetWidgetOnDashboardTests(BaseTestEnvironment factory) : BaseFeatur
     public async Task ValidationWorks()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (_, _, dashboard, _) = await Arrange();
         var request = Request(Guid.NewGuid());
         request["rowSpan"] = 0;
@@ -84,7 +84,7 @@ public class SetWidgetOnDashboardTests(BaseTestEnvironment factory) : BaseFeatur
     public async Task MalciousCanNotAct()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (_, _, dashboard, widget) = await Arrange();
         var request = Request(widget);
 
@@ -101,7 +101,7 @@ public class SetWidgetOnDashboardTests(BaseTestEnvironment factory) : BaseFeatur
     public async Task FriendCanSetWidgetOnDashboard(string privilege)
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (home, device, dashboard, widget) = await Arrange();
         await PrepareHomeSharingForAdmin(home, _displayPrivilege);
         await PrepareDeviceSharing(privilege, device);
@@ -120,7 +120,7 @@ public class SetWidgetOnDashboardTests(BaseTestEnvironment factory) : BaseFeatur
     public async Task FriendCanNotSetWidgetOnDashboard(string privilege)
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (home, device, dashboard, widget) = await Arrange();
         await PrepareHomeSharingForAdmin(home, _displayPrivilege);
         await PrepareDeviceSharing(privilege, device);

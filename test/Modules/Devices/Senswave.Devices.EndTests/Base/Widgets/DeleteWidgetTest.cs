@@ -10,7 +10,7 @@ public class DeleteWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (_, _, _, widget) = await Arrange();
 
         // Act
@@ -24,7 +24,7 @@ public class DeleteWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task OwnerCanDeleteWidget()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (_, _, _, widget) = await Arrange();
 
         // Act
@@ -41,7 +41,7 @@ public class DeleteWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task DeleteWidgetDoesNotAffectOperation()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (_, _, operation, widget) = await Arrange();
 
         // Act
@@ -66,8 +66,8 @@ public class DeleteWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task MaliciousCanNotDeleteWidget()
     {
         // Arrange
-        var client = CreateClient();
-        var malicious = CreateClient();
+        var client = CreateUnauthorizedClient();
+        var malicious = CreateUnauthorizedClient();
         var (_, _, _, widget) = await Arrange();
 
         // Act
@@ -90,8 +90,8 @@ public class DeleteWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task FriendCanDeleteWidget(string privilege)
     {
         // Arrange
-        var client = CreateClient();
-        var friend = CreateClient();
+        var client = CreateUnauthorizedClient();
+        var friend = CreateUnauthorizedClient();
 
         var (home, device, _, widget) = await Arrange();
         await PrepareHomeSharingForAdmin(home);
@@ -113,9 +113,9 @@ public class DeleteWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task FriendCanNotDeleteWidget(string privilege)
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(client);
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(friend);
 
         var (home, device, _, widget) = await Arrange();

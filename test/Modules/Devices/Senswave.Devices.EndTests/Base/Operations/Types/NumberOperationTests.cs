@@ -11,7 +11,7 @@ public class NumberOperationTests(BaseTestEnvironment factory) : BaseFeatureTest
     public async Task CanCreateNumberOperation()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var request = new JsonObject()
@@ -42,7 +42,7 @@ public class NumberOperationTests(BaseTestEnvironment factory) : BaseFeatureTest
     public async Task CanCreateNumberOperationNoJson()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var request = new JsonObject()

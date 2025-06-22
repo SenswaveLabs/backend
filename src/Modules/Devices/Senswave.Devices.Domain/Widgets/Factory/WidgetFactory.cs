@@ -37,7 +37,7 @@ public class WidgetFactory(
 
     #endregion
 
-    public async Task<Result<IWidget>> Initialize(Operation operation, string name, WidgetType type, JsonObject configuration)
+    public async Task<Result<Widget>> TryInitialize(Operation operation, string name, WidgetType type, JsonObject configuration)
     {
         var widget = new Widget
         {
@@ -57,7 +57,7 @@ public class WidgetFactory(
             logger.LogError("[Widget Type: {WidgetType}] Failed to initialize new widget.",
                 widget.Type);
 
-            return Result<IWidget>.Failure(FailedToInitializeWidget);
+            return Result<Widget>.Failure(FailedToInitializeWidget);
         }
 
         var validationResult = await createWidgetResult.Data.Validate();
@@ -68,10 +68,12 @@ public class WidgetFactory(
                 widget.Id,
                 widget.Type);
 
-            return Result<IWidget>.Failure(WidgetValidationFailed);
+            return Result<Widget>.Failure(WidgetValidationFailed);
         }
 
-        return Result<IWidget>.Success(createWidgetResult.Data);
+        var returnWidget = createWidgetResult.Data.ToWidget();
+
+        return Result<Widget>.Success(returnWidget);
     }
 
     public async Task<Result<IWidget>> Create(Guid widgetId, CancellationToken cancellationToken)

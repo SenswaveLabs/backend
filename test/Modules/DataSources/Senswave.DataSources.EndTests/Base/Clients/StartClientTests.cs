@@ -11,7 +11,7 @@ public class StartClientTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreateStartClient()
             .Serialize();
 
@@ -27,7 +27,7 @@ public class StartClientTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task RandomUserCanNotStartConnection()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreateStartClient(
             username: "TestTest123!",
             password: "TestTest123!").Serialize();
@@ -45,7 +45,7 @@ public class StartClientTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task ValidationWorks()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreateStartClient().Serialize();
 
         // Act

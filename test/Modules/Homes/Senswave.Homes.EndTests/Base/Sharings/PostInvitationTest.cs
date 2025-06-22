@@ -17,7 +17,7 @@ public class PostInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         var home = await PostHome();
 
         // Act
@@ -31,7 +31,7 @@ public class PostInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task CanPostInvitation()
     {
         // Arrange
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(user);
         var home = await PostHome();
 
@@ -60,7 +60,7 @@ public class PostInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task CannotPostDuplicateInvitation()
     {
         // Arrange
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(user);
         var home = await PostHome();
 
@@ -97,7 +97,7 @@ public class PostInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task CaseInsensitiveEmail()
     {
         // Arrange
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(user);
         var home = await PostHome();
 
@@ -126,7 +126,7 @@ public class PostInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task ValidationWorks()
     {
         // Arrange
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(user);
         var home = await PostHome();
 

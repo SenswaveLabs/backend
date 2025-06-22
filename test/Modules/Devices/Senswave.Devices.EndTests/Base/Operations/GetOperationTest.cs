@@ -11,7 +11,7 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (home, device, operation) = await TestInitialize();
 
         // Act
@@ -25,7 +25,7 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task UserCanGetHisOperation()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (home, device, operation) = await TestInitialize();
 
         // Act
@@ -44,7 +44,7 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task MaliciousCanNotOperate()
     {
         // Arrange
-        var stealer = CreateClient();
+        var stealer = CreateUnauthorizedClient();
         var (home, device, operation) = await TestInitialize();
 
         // Act
@@ -60,7 +60,7 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task FriendCanOperate(string privilege)
     {
         // Arrange
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
         var (home, device, operation) = await TestInitialize();
 
         await PrepareHomeSharingForAdmin(home);

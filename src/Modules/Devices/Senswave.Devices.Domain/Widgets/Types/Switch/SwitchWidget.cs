@@ -58,7 +58,11 @@ public class SwitchWidget(
         return Task.FromResult(displayWidgetModel);
     }
 
-    public override Widget ToWidget() => _widget;
+    public override Widget ToWidget()
+    {
+        _widget.Configuration = [];
+        return _widget;
+    }
 
     public override async Task<Result> Validate()
     {

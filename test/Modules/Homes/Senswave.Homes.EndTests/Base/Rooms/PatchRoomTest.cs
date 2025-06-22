@@ -13,7 +13,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePatchRoom()
             .Serialize();
 
@@ -30,7 +30,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task IsValidationWorking()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePatchRoom(name: "Te").Serialize();
 
         // Act
@@ -47,7 +47,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task AuthenticatedUserUpdatesRoom()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePatchRoom(name: "TestRoom123").Serialize();
 
         // Act
@@ -66,7 +66,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task CannotPatchToNotHisRoom()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePatchRoom(name: "Test Room").Serialize();
 
         // Act
@@ -83,7 +83,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task UserWithManagePrivilegeCanPatchRoom()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(client);
         var homeId = await PostHome();
         await PrepareHomeSharingForAdmin(homeId, _managePrivilege);
@@ -102,7 +102,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task UserWithGetPrivilegeCanNotPatchRoom()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(client);
         var homeId = await PostHome();
         await PrepareHomeSharingForAdmin(homeId, _displayPrivilege);

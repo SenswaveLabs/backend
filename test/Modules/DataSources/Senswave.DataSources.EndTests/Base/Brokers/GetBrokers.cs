@@ -11,7 +11,7 @@ public class GetBrokers(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var response = await client.GetAsync(Paths.BrokersPath);
@@ -24,7 +24,7 @@ public class GetBrokers(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task GetBrokerList()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         await PostBroker();
 
         // Act
@@ -43,7 +43,7 @@ public class GetBrokers(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task FailsToGetSecondPage()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         await AuthorizeClientAsUser(client);

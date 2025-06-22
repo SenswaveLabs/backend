@@ -13,7 +13,7 @@ public class GetRoomsTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task ShouldBeSecuredEndPoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHome();
         await PostRoom(home);
 
@@ -28,7 +28,7 @@ public class GetRoomsTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task OwnerCanGetRoomsInHome()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHome();
         await PostRoom(home);
         await PostRoom(home);
@@ -52,7 +52,7 @@ public class GetRoomsTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task RoomsCanBeGetWithProperPriviliges(string privilege)
     {
         // Arrange
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
         var home = await PostHome();
         var room = await PostRoom(home);
 

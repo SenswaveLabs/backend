@@ -11,7 +11,7 @@ public class GetWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (_, _, _, widget) = await Arrange();
 
         // Act
@@ -25,7 +25,7 @@ public class GetWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task OwnerCanGetWidget()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (_, _, _, widget) = await Arrange();
 
         // Act
@@ -43,7 +43,7 @@ public class GetWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task MalciousCanNotGetWidget()
     {
         // Arrange
-        var malcious = CreateClient();
+        var malcious = CreateUnauthorizedClient();
         var (_, _, _, widget) = await Arrange();
 
         // Act
@@ -59,7 +59,7 @@ public class GetWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task FriendCanGetWidget(string privilege)
     {
         // Arrange
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
         var (home, device, _, widget) = await Arrange();
         await PrepareHomeSharingForAdmin(home);
         await PrepareDeviceSharing(privilege, device);

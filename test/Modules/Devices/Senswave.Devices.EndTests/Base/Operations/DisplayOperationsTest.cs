@@ -11,7 +11,7 @@ public class DisplayOperationsTest(BaseTestEnvironment factory) : BaseFeatureTes
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (home, device, operation) = await TestInitialize();
 
         // Act
@@ -25,7 +25,7 @@ public class DisplayOperationsTest(BaseTestEnvironment factory) : BaseFeatureTes
     public async Task OwnerCanDisplayOperations()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (home, device, operation) = await TestInitialize();
         await PostBooleanOperation(device);
 
@@ -45,7 +45,7 @@ public class DisplayOperationsTest(BaseTestEnvironment factory) : BaseFeatureTes
     public async Task FailedToGetSecondPage()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (home, device, operation) = await TestInitialize();
 
         // Act
@@ -61,7 +61,7 @@ public class DisplayOperationsTest(BaseTestEnvironment factory) : BaseFeatureTes
     public async Task FriendCanDisplay(string privilege)
     {
         // Arrange
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
         var (home, device, operation) = await TestInitialize();
         await PrepareHomeSharingForAdmin(home);
         await PrepareDeviceSharing(privilege, device);

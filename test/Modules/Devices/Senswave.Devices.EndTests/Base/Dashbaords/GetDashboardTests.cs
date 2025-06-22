@@ -10,7 +10,7 @@ public class GetDashboardTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var response = await client.GetAsync($"{Paths.DashboardsPath}/{Guid.NewGuid()}");
@@ -23,7 +23,7 @@ public class GetDashboardTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
     public async Task OwnerCanGetDashboard()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
@@ -43,7 +43,7 @@ public class GetDashboardTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
     public async Task FriendCanGetDashboard(string privilege)
     {
         // Arrange
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(friend);
 
         var home = await PostHomeWithBroker();

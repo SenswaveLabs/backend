@@ -12,7 +12,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePostRoom()
             .Serialize();
 
@@ -28,7 +28,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task IsValidationWorking()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePostRoom(name: "Te").Serialize();
 
         // Act
@@ -44,7 +44,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task UserCanAddRoom()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePostRoom(name: "Testowy pokój").Serialize();
 
         // Act
@@ -60,7 +60,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task HomeNameAlreadyUsed()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePostRoom(name: "Testowy pokój").Serialize();
 
         // Act
@@ -78,7 +78,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task InvalidHomeForUser()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         var request = RequestFactory.CreatePostRoom(name: "Testowy pokój").Serialize();
 
@@ -94,7 +94,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task UserWithManagePrivilegeCanPostRoom()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(client);
         var homeId = await PostHome();
         await PrepareHomeSharingForAdmin(homeId, _managePrivilege);
@@ -112,7 +112,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task UserWithGetPrivilegeCanNotPostRoom()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(client);
         var homeId = await PostHome();
         await PrepareHomeSharingForAdmin(homeId, _displayPrivilege);

@@ -12,7 +12,7 @@ public class DisplayWidgetTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task CanCreateDisplay()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var operation = await PostIntegerRangedOperation(device);
@@ -30,7 +30,7 @@ public class DisplayWidgetTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task InvalidDisplay()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var operation = await PostIntegerRangedOperation(device);

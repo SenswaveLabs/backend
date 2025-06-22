@@ -11,7 +11,7 @@ public class GetSessionsTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task OwnerCanFetchSessions()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var broker = await PostBroker();
         await PrepareSessionWithLogs(broker);
 
@@ -30,7 +30,7 @@ public class GetSessionsTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task PaginationFailsToGetEmptyPage()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var broker = await PostBroker();
         await PrepareSessionWithLogs(broker);
 
@@ -46,7 +46,7 @@ public class GetSessionsTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task ValidatonWorks()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var broker = await PostBroker();
         await PrepareSessionWithLogs(broker);
 
@@ -62,7 +62,7 @@ public class GetSessionsTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task ReturnsFromLatestToOldest()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var broker = await PostBroker();
 
         for (int i = 0; i < 8; i++)
@@ -89,7 +89,7 @@ public class GetSessionsTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task NotOwnerCannotFetchSessions()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var broker = await PostBroker();
 
         // Act
@@ -104,7 +104,7 @@ public class GetSessionsTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var broker = await PostBroker();
 
         // Act

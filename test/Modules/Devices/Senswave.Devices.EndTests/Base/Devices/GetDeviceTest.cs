@@ -18,7 +18,7 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var home = await PostHome();
@@ -35,7 +35,7 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task UserCanGetHisDevice()
     {
         // Arrange
-        var admin = CreateClient();
+        var admin = CreateUnauthorizedClient();
 
         var home = await PostHome();
         var broker = await PostBroker();
@@ -58,7 +58,7 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task UserCanNotGetNotHisDevice()
     {
         // Arrange
-        var admin = CreateClient();
+        var admin = CreateUnauthorizedClient();
 
         // Act
         var home = await PostHome();
@@ -76,7 +76,7 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task UserCanGetDeviceWithSwitchTile()
     {
         // Arrange
-        var admin = CreateClient();
+        var admin = CreateUnauthorizedClient();
 
         var home = await PostHome();
         var broker = await PostBroker();
@@ -106,7 +106,7 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task UserWithProperPrivilegeCanGetDevice(string privilege)
     {
         // Arrange
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
 
         var home = await PostHome();
         var broker = await PostBroker();

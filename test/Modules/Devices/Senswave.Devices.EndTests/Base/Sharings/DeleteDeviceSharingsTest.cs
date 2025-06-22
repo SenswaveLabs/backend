@@ -10,8 +10,8 @@ public class DeleteDeviceSharingsTest(BaseTestEnvironment factory) : BaseFeature
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
-        var authorizedClient = CreateClient();
+        var client = CreateUnauthorizedClient();
+        var authorizedClient = CreateUnauthorizedClient();
 
         var home = await PostHome();
         var broker = await PostBroker();
@@ -34,7 +34,7 @@ public class DeleteDeviceSharingsTest(BaseTestEnvironment factory) : BaseFeature
     public async Task OwnerCanDeleteDeviceSharing()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);

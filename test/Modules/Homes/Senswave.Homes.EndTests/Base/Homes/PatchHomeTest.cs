@@ -16,7 +16,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePatchHome().Serialize();
 
         // Act
@@ -32,7 +32,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task UserMayUpdateHisHome()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePatchHome(name: Guid.NewGuid().ToString()).Serialize();
 
         // Act
@@ -48,7 +48,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task UpdateSkipsDuplicateName()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var name = Guid.NewGuid().ToString();
         var request = RequestFactory.CreatePatchHome(name: name).Serialize();
         var duplicateRequest = RequestFactory.CreatePatchHome(name: name).Serialize();
@@ -69,7 +69,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task UserMayUpdateLocalization()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         double longitude = 1;
         double latitude = 1;
         var request = RequestFactory.CreatePatchHome(
@@ -101,8 +101,8 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task UserCanNotUpdateNotHisHome()
     {
         // Arrange
-        var client = CreateClient();
-        var fraud = CreateClient();
+        var client = CreateUnauthorizedClient();
+        var fraud = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePatchHome(name: Guid.NewGuid().ToString()).Serialize();
 
         // Act
@@ -121,8 +121,8 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task ValidationWorking()
     {
         // Arrange
-        var client = CreateClient();
-        var fraud = CreateClient();
+        var client = CreateUnauthorizedClient();
+        var fraud = CreateUnauthorizedClient();
         var wrongNameRequest = RequestFactory.CreatePatchHome(name: new string('a', 120)).Serialize();
         var wrongLongitudeRequest = RequestFactory.CreatePatchHome(longitude: -181).Serialize();
 
@@ -142,7 +142,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task FriendWithGetPrivilegeCanNotPatchHome()
     {
         // Arrange
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
         var home = await PostHome();
 
         await AuthorizeClientAsAdmin(friend);
@@ -166,7 +166,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     private async Task PrivilegeTestBody(string privilege)
     {
         // Arrange
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
         var home = await PostHome();
 
         await AuthorizeClientAsAdmin(friend);

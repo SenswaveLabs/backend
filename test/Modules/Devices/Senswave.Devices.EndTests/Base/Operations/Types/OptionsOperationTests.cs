@@ -11,7 +11,7 @@ public class OptionsOperationTests(BaseTestEnvironment factory) : BaseFeatureTes
     public async Task CanCreateOptionOperation()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var request = new JsonObject()
@@ -51,7 +51,7 @@ public class OptionsOperationTests(BaseTestEnvironment factory) : BaseFeatureTes
     public async Task InvalidJsonOperation()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var request = new JsonObject()
@@ -91,7 +91,7 @@ public class OptionsOperationTests(BaseTestEnvironment factory) : BaseFeatureTes
     public async Task InvalidOperation()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var request = new JsonObject()

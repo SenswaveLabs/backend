@@ -16,7 +16,7 @@ public class CreateDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var homeId = await PostHome();
         var request = CreateExampleRequest(homeId, "Freezer300");
 
@@ -31,7 +31,7 @@ public class CreateDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task OwnerCanCreateDevice()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
@@ -49,7 +49,7 @@ public class CreateDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task OwnerOfDeviceIsSetCorrectly()
     {
         // Arrange
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
@@ -88,7 +88,7 @@ public class CreateDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     [Fact]
     public async Task CannotCreateDeviceWithDuplicateName()
     {
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
@@ -108,7 +108,7 @@ public class CreateDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task MaliciousCannotCreateDevice()
     {
         // Arrange
-        var malicious = CreateClient();
+        var malicious = CreateUnauthorizedClient();
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
@@ -126,7 +126,7 @@ public class CreateDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task FriendCanCreateDevice()
     {
         // Arrange
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(friend);
         var home = await PostHome();
         var broker = await PostBroker();
@@ -145,7 +145,7 @@ public class CreateDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task FriendCanNotCreateDevice()
     {
         // Arrange
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(friend);
         var home = await PostHome();
         var broker = await PostBroker();

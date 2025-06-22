@@ -11,7 +11,7 @@ public class GetUserTests(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var response = await client.GetAsync(Paths.UsersPath);
@@ -24,7 +24,7 @@ public class GetUserTests(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task UserCanRetriveBasicInformation()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         await AuthorizeClientAsUser(client);

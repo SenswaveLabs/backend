@@ -17,7 +17,7 @@ public class BaseSignalRFeatureTest(WebApplicationFactory<Program> factory) : Ba
         await PutBrokerForHome(brokerId, homeId);
         var deviceId = await PostDevice(homeId);
 
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var connection = await client.ToSignalR(CreateHandler(), useAdmin: useAdmin);
         connection.On("Initialized", () =>
         {

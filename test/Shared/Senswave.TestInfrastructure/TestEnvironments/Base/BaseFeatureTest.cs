@@ -51,25 +51,25 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     protected IServiceProvider Services => Factory.Server.Services;
 
-    protected HttpClient CreateClient() => Factory.CreateClient();
+    protected HttpClient CreateUnauthorizedClient() => Factory.CreateClient();
 
     protected async Task<HttpClient> CreateAdmin()
     {
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(client);
         return client;
     }
 
     protected async Task<HttpClient> CreateUser()
     {
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(client);
         return client;
     }
 
     protected async Task<HttpClient> CreateIntruder()
     {
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         await AuthorizeClientAsIntruder(client);
         return client;
     }
@@ -89,21 +89,21 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     protected async Task<HttpClient> AuthorizedUser()
     {
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(client);
         return client;
     }
 
     protected async Task<HttpClient> AuthorizedAdmin()
     {
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(client);
         return client;
     }
 
     protected async Task<HttpClient> AuthorizedIntruder()
     {
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         await AuthorizeClientAsIntruder(client);
         return client;
     }
@@ -292,13 +292,13 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected async Task PrepareHomeSharingForAdmin(Guid homeId, string sharingType="Manage")
     {
         var passwordResponse = await InviteFriend(homeId, "admin@gmail.com", sharingType);
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(friend);
         await AcceptInvitation(friend, passwordResponse.Password);
     }
 
     protected async Task PrepareDeviceSharing(string shraingType, Guid deviceId)
-        => await Tests.PrepareDeviceSharings(CreateClient(), "admin@gmail.com", shraingType, deviceId);
+        => await Tests.PrepareDeviceSharings(CreateUnauthorizedClient(), "admin@gmail.com", shraingType, deviceId);
 
     protected static async Task<IList<Guid>> GetDeviceSharings(HttpClient authorizedClient, Guid device)
         => await Tests.GetDeviceSharings(authorizedClient, device);

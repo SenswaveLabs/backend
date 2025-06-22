@@ -12,7 +12,7 @@ public class GetBrokerTests(BaseTestEnvironment factory) : BaseFeatureTest(facto
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var id = await PostBroker();
@@ -26,7 +26,7 @@ public class GetBrokerTests(BaseTestEnvironment factory) : BaseFeatureTest(facto
     public async Task UserCanGetHisBroker()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -41,8 +41,8 @@ public class GetBrokerTests(BaseTestEnvironment factory) : BaseFeatureTest(facto
     public async Task UserCanNotGetNotHisBroker()
     {
         // Arrange
-        var client = CreateClient();
-        var stealer = CreateClient();
+        var client = CreateUnauthorizedClient();
+        var stealer = CreateUnauthorizedClient();
 
 
         // Act

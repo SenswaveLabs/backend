@@ -12,7 +12,7 @@ public class CreateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePostDashboard().Serialize();
 
         // Act
@@ -27,7 +27,7 @@ public class CreateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task OwnerCanCreateDashboard()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var request = CreateRequest(device);
@@ -45,7 +45,7 @@ public class CreateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task CanNotCreateDashboardWithDuplicateName()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var request = CreateRequest(device);
@@ -67,7 +67,7 @@ public class CreateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task ValidationIsWorking()
     {
         // Arrange
-        var admin = CreateClient();
+        var admin = CreateUnauthorizedClient();
 
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
@@ -93,7 +93,7 @@ public class CreateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task MalciousCanNotCreateDevice()
     {
         // Arrange
-        var malicious = CreateClient();
+        var malicious = CreateUnauthorizedClient();
 
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
@@ -112,7 +112,7 @@ public class CreateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task FriendCanCreateDashboard()
     {
         // Arrange
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
 
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
@@ -133,7 +133,7 @@ public class CreateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task FriendCanNotCreateDashboard(string privilege)
     {
         // Arrange
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
 
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);

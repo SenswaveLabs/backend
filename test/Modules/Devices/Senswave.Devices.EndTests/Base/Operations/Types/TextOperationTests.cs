@@ -11,7 +11,7 @@ public class TextOperationTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task CanCreateTextOperation()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var request = new JsonObject()

@@ -16,7 +16,7 @@ public class AcceptInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         var home = await PostHome();
 
         using var scope = Factory.Server.Services.CreateScope();
@@ -38,7 +38,7 @@ public class AcceptInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest
     public async Task CanAcceptInvitation()
     {
         // Arrange
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         var home = await PostHome();
 
         using var scope = Factory.Server.Services.CreateScope();
@@ -61,7 +61,7 @@ public class AcceptInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest
     public async Task ValidationWorks()
     {
         // Arrange
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         var home = await PostHome();
 
         using var scope = Factory.Server.Services.CreateScope();

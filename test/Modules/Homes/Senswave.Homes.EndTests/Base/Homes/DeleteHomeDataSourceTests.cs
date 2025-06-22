@@ -16,7 +16,7 @@ public class DeleteHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var homeId = await PostHome();
@@ -30,7 +30,7 @@ public class DeleteHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
     public async Task UserCanDeleteDataSourceFromHome()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var brokerId = await PostBroker();
         var homeId = await PostHome();
         await PutBrokerForHome(brokerId, homeId);
@@ -49,7 +49,7 @@ public class DeleteHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
     public async Task SubscribtionsAreCleared()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var broker = await PostBroker();
         var home = await PostHome();
         await PutBrokerForHome(broker, home);
@@ -81,7 +81,7 @@ public class DeleteHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
     public async Task DataSourceReferenceIsRemoved()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var brokerId = await PostBroker();
         var homeId = await PostHome();
         await PutBrokerForHome(brokerId, homeId);
@@ -106,7 +106,7 @@ public class DeleteHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
     public async Task FriendCannotDeleteBrokerFromHome()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var brokerId = await PostBroker();
         var homeId = await PostHome();
         await PutBrokerForHome(brokerId, homeId);

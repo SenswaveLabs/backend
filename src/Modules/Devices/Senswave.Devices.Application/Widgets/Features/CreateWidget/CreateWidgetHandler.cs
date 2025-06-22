@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Factory;
 using Senswave.Devices.Domain.Widgets.Repositories;
@@ -8,39 +9,59 @@ namespace Senswave.Devices.Application.Widgets.Features.CreateWidget;
 public class CreateWidgetHandler(
     WidgetFactory factory,
     IWidgetAccessService widgetAccessService,
-    IWidgetCommandRepository repository) : ICommandHandler<CreateWidgetCommand, Widget>
+    IWidgetCommandRepository repository,
+    ILogger<CreateWidgetHandler> logger) : ICommandHandler<CreateWidgetCommand, Widget>
 {
     public async Task<Result<Widget>> Handle(CreateWidgetCommand request, CancellationToken cancellationToken)
     {
         var operation = await repository.GetOperationWithDevice(request.OperationId, cancellationToken);
 
         if (operation == null)
+        {
+            logger.LogError("[Operation:{operation}] Operation not found when creating widget.", request.OperationId);
             return Result<Widget>.Failure(CreateWidgetErrors.OperationNotFound);
+        }
         
         var canManage = await widgetAccessService.CanManageDevice(request.UserId, operation.DeviceId, cancellationToken);
 
         if (!canManage)
+        {
+            logger.LogError("[Device: {device}] User cannot manage device.", operation.DeviceId);
             return Result<Widget>.Failure(canManage.Errors);
+        }
 
         var nameUsed = await repository.WidgetNameUsed(request.OperationId, request.Name, cancellationToken);
 
         if (nameUsed)
+        {
+            logger.LogError("[Device: {device}] Device name is already used.", operation.DeviceId);
             return Result<Widget>.Failure(CreateWidgetErrors.WidgetNameAlreadyUsed);
+        }
 
         //TODO: Redis lock ?
 
-        var widgetResult = await factory.Initialize(operation, request.Name, request.Type, request.Configuration);
+        var widgetResult = await factory.TryInitialize(operation, request.Name, request.Type, request.Configuration);
 
         if (widgetResult.IsFailure)
+        {
+            logger.LogError("[Device: {device}] [Operation: {operation}] Failed to create widget for device.", 
+                operation.DeviceId,
+                operation.Id);
+
             return Result<Widget>.Failure(widgetResult.Errors);
+        }
 
-        var widget = widgetResult.Data.ToWidget();
-
-        var result = await repository.CreateWidget(widget, cancellationToken);
+        var result = await repository.CreateWidget(widgetResult.Data, cancellationToken);
 
         if (!result.IsSuccess)
-            return Result<Widget>.Failure(CreateWidgetErrors.FailedToSaveWidget, result.Errors);
+        {
+            logger.LogError("[Device: {device}] [Operation: {operation}] Failed to save widget.",
+                operation.DeviceId,
+                operation.Id);
 
-        return Result<Widget>.Success(widget);
+            return Result<Widget>.Failure(CreateWidgetErrors.FailedToSaveWidget, result.Errors);
+        }
+
+        return Result<Widget>.Success(widgetResult.Data);
     }
 }

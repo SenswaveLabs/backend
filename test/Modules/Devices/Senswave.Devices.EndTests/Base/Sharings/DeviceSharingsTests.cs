@@ -13,7 +13,7 @@ public class DeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         var home = await PostHome();
         var broker = await PostBroker();
@@ -33,7 +33,7 @@ public class DeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task OwnerCanGetDeviceSharings()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         await AuthorizeClientAsUser(client);
         var home = await PostHome();
@@ -57,7 +57,7 @@ public class DeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task OwnerGetsNotOverridenDeviceSharings()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         await AuthorizeClientAsUser(client);
         var home = await PostHome();
@@ -82,7 +82,7 @@ public class DeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task OwnerGetsCorrectlyOverridenSharing()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         await AuthorizeClientAsUser(client);
         var home = await PostHome();

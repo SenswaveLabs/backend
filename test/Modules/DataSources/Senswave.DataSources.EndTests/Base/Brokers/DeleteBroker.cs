@@ -12,7 +12,7 @@ public class DeleteBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var guid = Guid.NewGuid();
 
         // Act
@@ -26,7 +26,7 @@ public class DeleteBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task UserCanDeleteBroker()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         await AuthorizeClientAsUser(client);

@@ -14,7 +14,7 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (home, device, operation) = await TestInitialize();
 
         // Act
@@ -28,7 +28,7 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task OwnerCanDeleteOperation()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (home, device, operation) = await TestInitialize();
 
         // Act
@@ -45,7 +45,7 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task DataReferenceIsRemoved()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (_, _, operation) = await TestInitialize();
         using var scope = Factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
@@ -66,7 +66,7 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task CannotDeleteOperationWhenUsedByWidget()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (home, device, operation) = await TestInitialize();
         var dashboardId = await PostDashboard(device);
         await PostButtonWidget(operation);
@@ -85,7 +85,7 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task CannotDeleteOperationWhenUsedByDeviceTile()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var broker = await PostBroker();
         var home = await PostHome();
         await PutBrokerForHome(broker, home);
@@ -105,7 +105,7 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task CannotDeleteOperationWhenUsedByDeviceTileAndWidget()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var broker = await PostBroker();
         var home = await PostHome();
         await PutBrokerForHome(broker, home);
@@ -125,7 +125,7 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task FailsOnInvalidOperationGuid()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -139,8 +139,8 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task MaliciousCanNotOperate()
     {
         // Arrange
-        var client = CreateClient();
-        var malicious = CreateClient();
+        var client = CreateUnauthorizedClient();
+        var malicious = CreateUnauthorizedClient();
         var (home, device, operation) = await TestInitialize();
 
         // Act
@@ -160,7 +160,7 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task FriendCanOperate(string privilege)
     {
         // Arrange
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
         var (home, device, operation) = await TestInitialize();
 
         // Act
@@ -180,8 +180,8 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task FriendCanNotOperate(string privilege)
     {
         // Arrange
-        var client = CreateClient();
-        var friend = CreateClient();
+        var client = CreateUnauthorizedClient();
+        var friend = CreateUnauthorizedClient();
         var (home, device, operation) = await TestInitialize();
 
         // Act

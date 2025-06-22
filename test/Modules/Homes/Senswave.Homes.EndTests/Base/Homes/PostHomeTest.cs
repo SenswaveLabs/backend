@@ -13,7 +13,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         var request = RequestFactory.CreatePostHome()
             .Serialize();
@@ -29,7 +29,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task IsValidationWorking()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         var request = RequestFactory.CreatePostHome(
             name: Guid.NewGuid().ToString(),
@@ -49,7 +49,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task IsValidationWorkingWithoutLocalization()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         var request = RequestFactory.CreatePostHome(
             name: "",
@@ -67,7 +67,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task IgnoringPartialLocation()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePostHome(
             name: Guid.NewGuid().ToString(),
             icon: "default-icon",
@@ -85,7 +85,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task UserCanCreateHome()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePostHome(
             name: Guid.NewGuid().ToString(),
             icon: "default-icon").Serialize();
@@ -102,7 +102,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task UserCanAddHomeWithLocalization()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePostHome(
             name: Guid.NewGuid().ToString(),
             icon: "default-icon",
@@ -121,7 +121,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task HomeNameAlreadyUsed()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePostHome(
             name: Guid.NewGuid().ToString(),
             icon: "ikonka",

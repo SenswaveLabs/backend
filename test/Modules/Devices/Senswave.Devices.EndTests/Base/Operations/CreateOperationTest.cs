@@ -11,7 +11,7 @@ public class CreateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var request = CreateBooleanOperationRequest(device);
@@ -27,7 +27,7 @@ public class CreateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task ValidationIsWorking()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var emptyNameRequest = CreateBooleanOperationRequest(device);
@@ -45,7 +45,7 @@ public class CreateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task TopicCanNotBeSharedBetweenDevices()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var duplicateDevice = await PostDevice(home);
@@ -68,7 +68,7 @@ public class CreateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task TopicCanNotBeSharedBetweenDevicesExecutedConcurrently()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var duplicateDevice = await PostDevice(home);
@@ -98,7 +98,7 @@ public class CreateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task FriendCanCreateOperation(string privilege)
     {
         // Arrange
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var request = CreateBooleanOperationRequest(device);
@@ -119,7 +119,7 @@ public class CreateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task FriendCanNotCreateOperation(string privilege)
     {
         // Arrange
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var request = CreateBooleanOperationRequest(device);

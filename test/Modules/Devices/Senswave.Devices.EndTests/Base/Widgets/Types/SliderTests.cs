@@ -12,7 +12,7 @@ public class SliderTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task CanCreateSlider()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var operation = await PostIntegerRangedOperation(device);
@@ -30,7 +30,7 @@ public class SliderTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task InvalidStep()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var operation = await PostIntegerRangedOperation(device);
@@ -49,7 +49,7 @@ public class SliderTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task InvalidIntegerOperation()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var operation = await PostIntegerOperation(device);
@@ -67,7 +67,7 @@ public class SliderTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task InvalidNumberOperation()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var operation = await PostNumberOperation(device);

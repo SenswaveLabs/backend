@@ -12,7 +12,7 @@ public class GetSessionTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
     public async Task OwnerCanFetchSession()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var broker = await PostBroker();
         var session = await PrepareSessionWithLogs(broker);
 
@@ -33,7 +33,7 @@ public class GetSessionTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
     public async Task NotOwnerCannotFetchSession()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var broker = await PostBroker();
         var session = await PrepareSessionWithLogs(broker);
 
@@ -49,7 +49,7 @@ public class GetSessionTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var broker = await PostBroker();
 
         // Act

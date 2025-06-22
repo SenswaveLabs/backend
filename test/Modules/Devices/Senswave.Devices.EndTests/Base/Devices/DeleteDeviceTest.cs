@@ -10,7 +10,7 @@ public class DeleteDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var items = await Arrange();
 
         // Act
@@ -24,7 +24,7 @@ public class DeleteDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task OwnerCanDeleteDevice()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(client);
         var items = await Arrange(postDashboard: false, postOperation: false);
 
@@ -41,7 +41,7 @@ public class DeleteDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task CannotDeleteDeviceWithOperationDependency()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(client);
         var items = await Arrange(postDashboard: false, postOperation: true);
 
@@ -58,7 +58,7 @@ public class DeleteDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task CannotDeleteDeviceWithDashboardDependency()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(client);
         var items = await Arrange(postDashboard: true, postOperation: false);
 
@@ -75,8 +75,8 @@ public class DeleteDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task MaliciousUserCanNotDeleteDevice()
     {
         // Arrange
-        var client = CreateClient();
-        var malicious = CreateClient();
+        var client = CreateUnauthorizedClient();
+        var malicious = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(client);
         await AuthorizeClientAsAdmin(malicious);
 

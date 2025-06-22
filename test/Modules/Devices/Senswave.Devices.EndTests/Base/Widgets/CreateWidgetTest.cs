@@ -12,7 +12,7 @@ public class CreateWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePostWidget().Serialize();
 
         // Act
@@ -26,7 +26,7 @@ public class CreateWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task OwnerCanCreateWidget()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var operation = await PostBooleanOperation(device);
@@ -44,7 +44,7 @@ public class CreateWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task CanNotCreateWidgetWithDuplicateName()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var operation = await PostBooleanOperation(device);
@@ -64,7 +64,7 @@ public class CreateWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task MalciousCannotCreateWidget()
     {
         // Arrange
-        var malicious = CreateClient();
+        var malicious = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var operation = await PostBooleanOperation(device);
@@ -82,7 +82,7 @@ public class CreateWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task ValidationWorks()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var operation = await PostBooleanOperation(device);
@@ -107,7 +107,7 @@ public class CreateWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task FriendCanCreateWidget(string privilege)
     {
         // Arrange
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
 
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
@@ -129,7 +129,7 @@ public class CreateWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task FriednCanNotCreateWidget(string privilege)
     {
         // Arrange
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
 
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);

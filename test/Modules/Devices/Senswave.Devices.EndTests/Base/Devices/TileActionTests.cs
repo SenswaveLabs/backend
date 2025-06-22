@@ -12,7 +12,7 @@ public class TileActionTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var broker = await PostBroker();
         var home = await PostHome();
         await PutBrokerForHome(broker, home);
@@ -33,7 +33,7 @@ public class TileActionTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
     public async Task ActionFailsIfNoWorkingBroker()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var broker = await PostBroker();
         var home = await PostHome();
         await PutBrokerForHome(broker, home);
@@ -55,7 +55,7 @@ public class TileActionTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
     public async Task IfNotOwnerCanNotInvokeAction()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var broker = await PostBroker();
         var home = await PostHome();
         await PutBrokerForHome(broker, home);

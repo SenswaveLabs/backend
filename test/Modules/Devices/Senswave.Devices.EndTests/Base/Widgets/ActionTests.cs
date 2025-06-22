@@ -11,7 +11,7 @@ public class ActionTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var deviceId = await PostDevice(home);
         var operationId = await PostBooleanOperation(deviceId);
@@ -30,7 +30,7 @@ public class ActionTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task BrokerMustBeConnected()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var deviceId = await PostDevice(home);
         var operationId = await PostBooleanOperation(deviceId);
@@ -50,7 +50,7 @@ public class ActionTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task MalciousCannotInvoke()
     {
         // Arrange
-        var malcious = CreateClient();
+        var malcious = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var deviceId = await PostDevice(home);
         var operationId = await PostBooleanOperation(deviceId);

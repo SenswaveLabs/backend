@@ -11,7 +11,7 @@ public class DeleteRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
     public async Task ShouldBeSecuredEndPoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var response = await client.DeleteAsync($"{Paths.RoomsPath(Guid.NewGuid())}/{Guid.NewGuid()}");

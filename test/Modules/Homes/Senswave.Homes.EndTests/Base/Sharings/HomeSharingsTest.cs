@@ -14,7 +14,7 @@ public class HomeSharingsTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         var home = await PostHome();
         await PrepareHomeSharingForAdmin(home);
 
@@ -29,7 +29,7 @@ public class HomeSharingsTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     public async Task UserCanGetSharingForHome()
     {
         // Arrange
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(user);
 
         var home = await PostHome();

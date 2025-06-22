@@ -13,7 +13,7 @@ public class DeleteDashboardWidgetTests(BaseTestEnvironment factory) : BaseFeatu
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var response = await client.DeleteAsync($"{Paths.DashboardsPath}/{Guid.NewGuid()}/widgets/{Guid.NewGuid()}");
@@ -26,7 +26,7 @@ public class DeleteDashboardWidgetTests(BaseTestEnvironment factory) : BaseFeatu
     public async Task OwnerCanDeleteWidgetFromDashboard()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (_, _, dashboard, widget) = await Arrange();
         using var scope = Factory.Server.Services.CreateScope();
         var dashboardContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
@@ -48,7 +48,7 @@ public class DeleteDashboardWidgetTests(BaseTestEnvironment factory) : BaseFeatu
     public async Task MalciousCanNotAct()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (_, _, dashboard, widget) = await Arrange();
 
         // Act
@@ -65,7 +65,7 @@ public class DeleteDashboardWidgetTests(BaseTestEnvironment factory) : BaseFeatu
     public async Task FriendCanDeleteWidgetFromDashboard(string privilege)
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (home, device, dashboard, widget) = await Arrange();
         await PrepareHomeSharingForAdmin(home, _displayPrivilege);
         await PrepareDeviceSharing(privilege, device);
@@ -83,7 +83,7 @@ public class DeleteDashboardWidgetTests(BaseTestEnvironment factory) : BaseFeatu
     public async Task FriendCanNotDeleteWidgetFromDashboard(string privilege)
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (home, device, dashboard, widget) = await Arrange();
         await PrepareHomeSharingForAdmin(home, _displayPrivilege);
         await PrepareDeviceSharing(privilege, device);

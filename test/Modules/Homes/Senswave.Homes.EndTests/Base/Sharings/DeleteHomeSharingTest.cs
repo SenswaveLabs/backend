@@ -16,7 +16,7 @@ public class DeleteSharingTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
 
         // Act 
         var response = await user.DeleteAsync($"{Paths.HomesPath}/sharings/{Guid.NewGuid()}");
@@ -29,7 +29,7 @@ public class DeleteSharingTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
     public async Task UserCanRemoveHomeSharings()
     {
         // Arrange
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(user);
 
         var home = await PostHome();
@@ -57,7 +57,7 @@ public class DeleteSharingTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
     public async Task DevicesSharingsAreRemoved()
     {
         // Arrange
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(user);
 
         var home = await PostHome();

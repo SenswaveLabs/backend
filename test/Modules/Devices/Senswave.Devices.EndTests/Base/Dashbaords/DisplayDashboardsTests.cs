@@ -11,7 +11,7 @@ public class DisplayDashboardsTests(BaseTestEnvironment factory) : BaseFeatureTe
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var response = await client.GetAsync($"{Paths.DashboardsPath}/display?deviceId={Guid.NewGuid()}");
@@ -24,7 +24,7 @@ public class DisplayDashboardsTests(BaseTestEnvironment factory) : BaseFeatureTe
     public async Task OwnerCanDisplayDashboards()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         await PostDashboard(device);
@@ -47,7 +47,7 @@ public class DisplayDashboardsTests(BaseTestEnvironment factory) : BaseFeatureTe
     public async Task FriendCanDisplayDashboards(string privilege)
     {
         // Arrange
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(friend);
 
 

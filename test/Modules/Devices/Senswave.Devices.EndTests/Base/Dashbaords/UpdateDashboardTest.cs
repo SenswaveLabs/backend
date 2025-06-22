@@ -12,7 +12,7 @@ public class UpdateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         var request = ToRequest(Guid.NewGuid());
 
         // Act
@@ -26,7 +26,7 @@ public class UpdateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task OwnerCanUpdateDashboard()
     {
         // Arrange
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
@@ -44,7 +44,7 @@ public class UpdateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task MaliciousUserCanNotUpdateDashboard()
     {
         // Arrange
-        var malicious = CreateClient();
+        var malicious = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
@@ -63,7 +63,7 @@ public class UpdateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task DuplicateDashboardNameNotAllowed()
     {
         // Arrange
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
@@ -84,7 +84,7 @@ public class UpdateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task FriendCanPatchDashboard()
     {
         // Arrange
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
@@ -105,7 +105,7 @@ public class UpdateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task FriendCanNotPatchDashboard(string privilege)
     {
         // Arrange
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);

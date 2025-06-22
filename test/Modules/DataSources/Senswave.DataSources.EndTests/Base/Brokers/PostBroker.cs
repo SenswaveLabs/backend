@@ -30,7 +30,7 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         var request = RequestFactory.CreatePostBrokerRequest()
             .Serialize();
@@ -46,7 +46,7 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task IsValidationEnabled()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePostBrokerRequest(
             name: "a",
             url: "&*((x@#!$@!#%@#5",
@@ -66,7 +66,7 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task IsValidationEnabledProtocolVersion()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePostBrokerRequest(
             name: Guid.NewGuid().ToString(),
             url: Guid.NewGuid().ToString(),
@@ -86,7 +86,7 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task NameAlreadyUsed()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePostBrokerRequest(
             name: Guid.NewGuid().ToString(),
             clientName: "Seed Connection",
@@ -108,8 +108,8 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task UrlAndPortAlreadyUsed()
     {
         // Arrange
-        var client = CreateClient();
-        var client2 = CreateClient();
+        var client = CreateUnauthorizedClient();
+        var client2 = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePostBrokerRequest(
             name: Guid.NewGuid().ToString(),
             clientName: "Seed Connection",
@@ -132,7 +132,7 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task UserCanCreateBroker()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePostBrokerRequest(
             name: Guid.NewGuid().ToString(),
             clientName: "Seed Connection",
@@ -152,7 +152,7 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task CannotCreateDuplicateBroker()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePostBrokerRequest(
             name: Guid.NewGuid().ToString(),
             clientName: "Seed Connection",

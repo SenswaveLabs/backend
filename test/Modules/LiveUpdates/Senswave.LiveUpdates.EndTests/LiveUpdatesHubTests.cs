@@ -16,7 +16,7 @@ public class LiveUpdatesHubTests(BaseTestEnvironment factory) : BaseFeatureTest(
     {
         // Arrange
         Exception? ex = null;
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var connection = await client.ToSignalR(CreateHandler(), useAuthorization: false);
 
         // Act
@@ -39,7 +39,7 @@ public class LiveUpdatesHubTests(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task AutorizedUserCanConnect()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var connection = await client.ToSignalR(CreateHandler());
 
         // Act
@@ -56,7 +56,7 @@ public class LiveUpdatesHubTests(BaseTestEnvironment factory) : BaseFeatureTest(
         var initialized = false;
         var homeId = await PostHome();
 
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var connection = await client.ToSignalR(CreateHandler());
         connection.On("Initialized", () =>
         {
@@ -80,7 +80,7 @@ public class LiveUpdatesHubTests(BaseTestEnvironment factory) : BaseFeatureTest(
         var noAccessToHome = false;
         var homeId = await PostHome();
 
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(client);
         var connection = await client.ToSignalR(CreateHandler(), useAdmin:true);
 
@@ -113,7 +113,7 @@ public class LiveUpdatesHubTests(BaseTestEnvironment factory) : BaseFeatureTest(
         var homeId = await PostHome();
         await PrepareHomeSharingForAdmin(homeId, sharingType);
 
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var connection = await client.ToSignalR(CreateHandler(), useAdmin:true);
         connection.On("Initialized", () =>
         {

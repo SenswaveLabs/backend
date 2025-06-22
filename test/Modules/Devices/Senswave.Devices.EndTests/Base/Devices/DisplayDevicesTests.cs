@@ -18,7 +18,7 @@ public class DisplayDevicesTests(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await Arrange();
 
         // Act
@@ -32,7 +32,7 @@ public class DisplayDevicesTests(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task GetDevices()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await Arrange();
 
         // Act
@@ -50,7 +50,7 @@ public class DisplayDevicesTests(BaseTestEnvironment factory) : BaseFeatureTest(
     [Fact]
     public async Task DeviceTileIsUpdatedOnGetRequest()
     {
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(client);
 
         var home = await PostHomeWithBroker();
@@ -123,7 +123,7 @@ public class DisplayDevicesTests(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task GetDevicesReturnNotFoundIfNoDevicesInHome()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHome();
 
         // Act
@@ -138,7 +138,7 @@ public class DisplayDevicesTests(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task PaginationWorks()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await Arrange();
 
         // Act
@@ -158,7 +158,7 @@ public class DisplayDevicesTests(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task FriendsCanDisplayDevices(string privilege)
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await Arrange();
         await PrepareHomeSharingForAdmin(home, privilege);
 
@@ -178,7 +178,7 @@ public class DisplayDevicesTests(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task IntruderHasNoAccess()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await Arrange();
 
         // Act

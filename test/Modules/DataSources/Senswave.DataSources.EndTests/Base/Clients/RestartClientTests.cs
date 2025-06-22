@@ -15,7 +15,7 @@ public class RestartClientTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var brokerId = await PostBroker();
@@ -29,7 +29,7 @@ public class RestartClientTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task FailsToRestartNotWorkingClient()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var brokerId = await PostBroker();
@@ -45,7 +45,7 @@ public class RestartClientTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task NotOwnerCanRestartConnection()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var clientService = Services.GetRequiredService<IClientService>();
         var testHarness = Services.GetRequiredService<ITestHarness>()!;
 

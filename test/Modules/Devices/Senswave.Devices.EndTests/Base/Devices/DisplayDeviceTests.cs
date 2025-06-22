@@ -13,7 +13,7 @@ public class DisplayDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var device = await Arrange();
 
         // Act
@@ -27,7 +27,7 @@ public class DisplayDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task GetDevice()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var deviceId = await Arrange();
 
         // Act
@@ -46,7 +46,7 @@ public class DisplayDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task FriendCanGetDeviceCreatedAfterSharing()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         var home = await PostHome();
         var broker = await PostBroker();
@@ -72,7 +72,7 @@ public class DisplayDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task FriendsCanDisplayDevices(string privilege)
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         var home = await PostHome();
         var broker = await PostBroker();
@@ -99,7 +99,7 @@ public class DisplayDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task PriviligeIsDeduced(string privilege)
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         var home = await PostHome();
         var broker = await PostBroker();
@@ -124,7 +124,7 @@ public class DisplayDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task IntruderHasNoAccess()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var deviceId = await Arrange();
 
         // Act

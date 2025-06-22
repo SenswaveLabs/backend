@@ -60,9 +60,7 @@ public class ColorWidget(
 
     public override Widget ToWidget()
     {
-        var configuration = JsonSerializer.SerializeToNode(Configuration);
-
-        _widget.Configuration = (configuration as JsonObject)!;
+        _widget.Configuration = [];
 
         return _widget;
     }

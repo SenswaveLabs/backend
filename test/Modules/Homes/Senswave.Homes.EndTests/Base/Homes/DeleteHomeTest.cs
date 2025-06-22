@@ -11,7 +11,7 @@ public class DeleteHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var id = await PostHome();
@@ -26,7 +26,7 @@ public class DeleteHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
     public async Task CanNotDeleteNotExistingHome()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var randomGuid = Guid.NewGuid();
 
         // Act
@@ -42,7 +42,7 @@ public class DeleteHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
     public async Task UserCanDeleteExistingHome()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var id = await PostHome();
@@ -59,8 +59,8 @@ public class DeleteHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
     public async Task UserCanNotDeleteAnotherUserHome()
     {
         // Arrange
-        var admin = CreateClient();
-        var client = CreateClient();
+        var admin = CreateUnauthorizedClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var id = await PostHome();

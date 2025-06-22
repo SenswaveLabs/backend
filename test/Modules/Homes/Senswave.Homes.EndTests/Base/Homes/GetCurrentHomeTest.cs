@@ -15,7 +15,7 @@ public class GetCurrentHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         await PostHome();
 
         // Act
@@ -29,7 +29,7 @@ public class GetCurrentHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task ValidationWorks()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         await PostHome();
 
         // Act
@@ -44,7 +44,7 @@ public class GetCurrentHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task CurrentHomeWithoutLocation()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         await PostHome();
 
         // Act
@@ -62,7 +62,7 @@ public class GetCurrentHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task CurrentHomeWithoutValidLocation()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         await PostHome();
 
         // Act
@@ -92,7 +92,7 @@ public class GetCurrentHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         await context.SaveChangesAsync();
 
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var random = new Random();
 
         var latitude = random.Next(-90, 50);
@@ -130,7 +130,7 @@ public class GetCurrentHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         await context.SaveChangesAsync();
 
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var random = new Random();
 
         var latitude = random.Next(-90, 50);

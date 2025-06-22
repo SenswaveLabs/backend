@@ -16,7 +16,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var admin = CreateClient();
+        var admin = CreateUnauthorizedClient();
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
@@ -35,7 +35,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     [Fact]
     public async Task ValidationWorking()
     {
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(user);
 
         var home = await PostHome();
@@ -60,7 +60,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     public async Task MalciousDoesNotSeeDevice()
     {
         // Arrange
-        var admin = CreateClient();
+        var admin = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(admin);
 
         var userHome = await PostHome();
@@ -81,7 +81,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     [Fact]
     public async Task OwnerCanPatchDevice()
     {
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(user);
 
         var userHome = await PostHome();
@@ -102,7 +102,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     [Fact]
     public async Task RoomShouldBeInHome()
     {
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(user);
 
         var userHome = await PostHome();
@@ -125,7 +125,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     [Fact]
     public async Task CanAssignDeviceToRoom()
     {
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(user);
 
         var home = await PostHome();
@@ -150,7 +150,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     [Fact]
     public async Task CanUnAssignDeviceFromRoom()
     {
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(user);
 
         var home = await PostHome();
@@ -183,7 +183,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     [Fact]
     public async Task CanChangeDeviceTile()
     {
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(user);
 
         var userHome = await PostHome();
@@ -220,7 +220,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     [Fact]
     public async Task ValidatesDeviceTile()
     {
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(user);
 
         var userHome = await PostHome();
@@ -252,7 +252,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     [Fact]
     public async Task CanRevokeDeviceTile()
     {
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(user);
 
         var userHome = await PostHome();
@@ -295,7 +295,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     [MemberData(nameof(ManageDevicePrivileges))]
     public async Task UserWithProperPrivilegeCanPatchDevice(string privilege)
     {
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(friend);
 
         var userHome = await PostHome();
@@ -320,7 +320,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     [InlineData(_actionPrivilege)]
     public async Task UserWithNonProperPrivilegeCanNotPatchDevice(string privilege)
     {
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(friend);
 
         var home = await PostHome();
@@ -343,7 +343,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     [Fact]
     public async Task UserWithProperHomePrivilegeCanPatchDevice()
     {
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(friend);
 
         var userHome = await PostHome();
@@ -365,7 +365,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     [Fact]
     public async Task UserWithNonProperHomePrivilegeCanNotPatchDevice()
     {
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(friend);
 
         var home = await PostHome();

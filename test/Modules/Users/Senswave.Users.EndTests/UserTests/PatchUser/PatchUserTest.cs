@@ -10,7 +10,7 @@ public class PatchUserTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = new
         {
             Language = "pl",
@@ -28,7 +28,7 @@ public class PatchUserTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task UserCanUpdateHisProfile()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = new
         {
             Language = "pl",
@@ -48,7 +48,7 @@ public class PatchUserTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     public async Task ValidationIsWorking()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = new
         {
             Language = "234sd",

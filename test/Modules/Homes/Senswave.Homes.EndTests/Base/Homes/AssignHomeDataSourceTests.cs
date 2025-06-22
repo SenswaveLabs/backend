@@ -15,7 +15,7 @@ public class AssignHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePutHomeBroker(Guid.NewGuid()).Serialize();
 
         // Act
@@ -30,7 +30,7 @@ public class AssignHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
     public async Task ValidationWorks()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePutHomeBroker(Guid.NewGuid()).Serialize();
 
         // Act
@@ -46,7 +46,7 @@ public class AssignHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
     public async Task UserCanPutBrokerForHome()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var brokerId = await PostBroker();
         var homeId = await PostHome();
         var request = RequestFactory.CreatePutHomeBroker(brokerId).Serialize();
@@ -72,7 +72,7 @@ public class AssignHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
     public async Task FriendCannotPutBrokerForHome()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var brokerId = await PostBroker();
         var request = RequestFactory.CreatePutHomeBroker(brokerId).Serialize();
         
@@ -90,7 +90,7 @@ public class AssignHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
     public async Task UserCanNotChangeDataSourceForHomeIfDevicesAvailable()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         var homeId = await PostHome();
         await PutBrokerForHome(homeId);
@@ -109,7 +109,7 @@ public class AssignHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
     public async Task UserCanNotAssignNewDataSourceIfAlreadyAssigned()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         var homeId = await PostHome();
         var broker = await PostBroker();

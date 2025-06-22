@@ -16,7 +16,7 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePatchBrokerRequest().Serialize();
 
         // Act
@@ -31,7 +31,7 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task UserCanUpdateHisBroker()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePatchBrokerRequest(
             name: Guid.NewGuid().ToString()).Serialize();
 
@@ -50,7 +50,7 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task InvalidProtocolForBroker()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePatchBrokerRequest(
             protocolVersion: "protocol").Serialize();
 
@@ -68,7 +68,7 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task ValidationIsWorking()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePatchBrokerRequest(
             protocolVersion: "protocol",
             url: "4#@#%$$#%#$%#$^#$)(*&^_)#$MJDFG123url.com").Serialize();
@@ -90,7 +90,7 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var request = RequestFactory.CreatePatchBrokerRequest(
             name: Guid.NewGuid().ToString()[..29]).Serialize();
         
-        var stealer = CreateClient();
+        var stealer = CreateUnauthorizedClient();
 
         // Act
         var id = await PostBroker();
@@ -105,7 +105,7 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task UsersCannotPatchBrokersWithSameUrlAndPort()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var url = Guid.NewGuid().ToString();
         var request = RequestFactory.CreatePostBrokerRequest(
             name: Guid.NewGuid().ToString(),
@@ -114,7 +114,7 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
             port: 31777,
             protocolVersion: "MqttV5");
         
-        var client2 = CreateClient();
+        var client2 = CreateUnauthorizedClient();
         var request2 = RequestFactory.CreatePostBrokerRequest(
             name: Guid.NewGuid().ToString(),
             clientName: "clientName",

@@ -15,7 +15,7 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var id = await PostHome();
@@ -29,7 +29,7 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task UserMayGetHisHome()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var id = await PostHome();
@@ -44,7 +44,7 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task OwnerCanDisplay()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
@@ -64,7 +64,7 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task OwnerCanDisplayWithoutDataSource()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHome();
 
         // Act
@@ -82,7 +82,7 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task UserCanNotGetAnotherUserHome()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var id = await PostHome();
@@ -97,7 +97,7 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task UserShouldGetListOfRoomsAvailableInHome()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHome();
         var room = await PostRoom(home);
 
@@ -130,7 +130,7 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     private async Task PrivilegeTestBody(string privilege)
     {
         // Arrange
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
         var home = await PostHome();
 
         await PrepareHomeSharingForAdmin(home, privilege);

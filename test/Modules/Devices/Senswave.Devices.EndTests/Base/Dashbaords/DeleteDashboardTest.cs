@@ -14,7 +14,7 @@ public class DeleteDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var response = await client.DeleteAsync($"{Paths.DashboardsPath}/{Guid.NewGuid()}");
@@ -27,7 +27,7 @@ public class DeleteDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task UserCanDeleteDashboard()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (_, _, dashboard) = await Arrange();
 
         // Act
@@ -44,8 +44,8 @@ public class DeleteDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task MaliciousCanNotDeleteDashboard()
     {
         // Arrange
-        var malicious = CreateClient();
-        var client = CreateClient();
+        var malicious = CreateUnauthorizedClient();
+        var client = CreateUnauthorizedClient();
 
         var (_, _, dashboard) = await Arrange();
 
@@ -65,7 +65,7 @@ public class DeleteDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task FriendCanRemoveDashboard()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (home, device, dashboard) = await Arrange();
         await PrepareHomeSharingForAdmin(home, _displayPrivilege);
         await PrepareDeviceSharing(_managePrivilege, device);
@@ -85,7 +85,7 @@ public class DeleteDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task FriendCanNotDeleteDashbaord(string privilege)
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(client);
         var (home, device, dashboard) = await Arrange();
         await PrepareHomeSharingForAdmin(home, _managePrivilege);

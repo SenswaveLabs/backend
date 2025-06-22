@@ -13,7 +13,7 @@ public class PutDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTe
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHome();
         var broker = await PostBroker();
 
@@ -36,7 +36,7 @@ public class PutDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTe
     public async Task OwnerCanOverriderSharing()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHome();
         var broker = await PostBroker();
 
@@ -60,7 +60,7 @@ public class PutDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTe
     public async Task HomeMustBeShared()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHome();
         var broker = await PostBroker();
 
@@ -84,7 +84,7 @@ public class PutDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTe
     public async Task IntruderCannotCreateDeviceSharing()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHome();
         var broker = await PostBroker();
 
@@ -109,7 +109,7 @@ public class PutDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTe
     public async Task FriendCannotCreateDeviceSharing(string privilages)
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);

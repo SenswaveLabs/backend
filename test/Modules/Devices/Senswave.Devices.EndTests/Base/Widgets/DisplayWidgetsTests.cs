@@ -13,7 +13,7 @@ public class DisplayWidgetsTests(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var response = await client.GetAsync($"{Paths.WidgetsPath}/display?deviceId={Guid.NewGuid()}");
@@ -26,7 +26,7 @@ public class DisplayWidgetsTests(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task OwnerCanDisplayWidgets()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (_, device, _, _, _, _) = await Arrange();
 
         // Act
@@ -45,7 +45,7 @@ public class DisplayWidgetsTests(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task WidgetsNotFound()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHome();
         await PutBrokerForHome(home);
         var device = await PostDevice(home);
@@ -63,7 +63,7 @@ public class DisplayWidgetsTests(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task FriendCanDisplayWidgets(string privilige)
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var (home, device, _, _, _, _) = await Arrange();
 
         await PrepareHomeSharingForAdmin(home, "Display");

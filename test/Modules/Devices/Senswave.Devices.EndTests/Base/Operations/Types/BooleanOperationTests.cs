@@ -11,7 +11,7 @@ public class BooleanOperationTests(BaseTestEnvironment factory) : BaseFeatureTes
     public async Task CanCreateBooleanOperation()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var request = new JsonObject()

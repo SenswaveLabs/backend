@@ -12,7 +12,7 @@ public class StopClientTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var brokerId = await PostBroker();
@@ -26,7 +26,7 @@ public class StopClientTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
     public async Task FailsToStopNotWorkingClient()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var brokerId = await PostBroker();

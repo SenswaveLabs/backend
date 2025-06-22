@@ -15,7 +15,7 @@ public class LeaveHomeSharingTest(BaseTestEnvironment factory) : BaseFeatureTest
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
 
         // Act 
         var response = await user.DeleteAsync($"{Paths.HomesPath}/sharings/leave/{Guid.NewGuid()}");
@@ -28,10 +28,10 @@ public class LeaveHomeSharingTest(BaseTestEnvironment factory) : BaseFeatureTest
     public async Task OwnerCanNotLeaveSharing()
     {
         // Arrange
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(user);
 
-        var admin = CreateClient();
+        var admin = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(admin);
 
         var home = await PostHome();
@@ -59,10 +59,10 @@ public class LeaveHomeSharingTest(BaseTestEnvironment factory) : BaseFeatureTest
     public async Task FriendCanLeaveSharing()
     {
         // Arrange
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(user);
 
-        var admin = CreateClient();
+        var admin = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(admin);
 
         var home = await PostHome();
@@ -89,10 +89,10 @@ public class LeaveHomeSharingTest(BaseTestEnvironment factory) : BaseFeatureTest
     public async Task IntruderCannotLeaveHome()
     {
         // Arrange
-        var user = CreateClient();
+        var user = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(user);
 
-        var intruder = CreateClient();
+        var intruder = CreateUnauthorizedClient();
         await AuthorizeClientAsIntruder(intruder);
 
         var home = await PostHome();

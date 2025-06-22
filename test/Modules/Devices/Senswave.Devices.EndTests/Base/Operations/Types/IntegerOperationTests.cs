@@ -11,7 +11,7 @@ public class IntegerOperationTests(BaseTestEnvironment factory) : BaseFeatureTes
     public async Task CanCreateIntegerOperation()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var request = new JsonObject()

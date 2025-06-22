@@ -12,7 +12,7 @@ public class RadioTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task CanCreateRadio()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var operation = await PostOptionsOperation(device);
@@ -30,7 +30,7 @@ public class RadioTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task InvalidOption()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var operation = await PostOptionsOperation(device);
@@ -62,7 +62,7 @@ public class RadioTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task LackOfOptions()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var operation = await PostOptionsOperation(device);

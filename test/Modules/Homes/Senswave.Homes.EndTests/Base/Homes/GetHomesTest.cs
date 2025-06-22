@@ -13,7 +13,7 @@ public class GetHomesTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task ShouldBeSecuredEndPoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var response = await client.GetAsync($"{ Paths.HomesPath}");
@@ -26,7 +26,7 @@ public class GetHomesTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task GetHomes()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         await PostHome();
@@ -47,7 +47,7 @@ public class GetHomesTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     public async Task FailedToGetNextPage()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -64,7 +64,7 @@ public class GetHomesTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         // Arrange
         var home = await PostHome();
         await PrepareHomeSharingForAdmin(home, privilege);
-        var friend = CreateClient();
+        var friend = CreateUnauthorizedClient();
 
         // Act
         await AuthorizeClientAsAdmin(friend);

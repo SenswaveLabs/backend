@@ -12,7 +12,7 @@ public class GetClientStatusTests(BaseTestEnvironment apiFactory) : BaseFeatureT
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var brokerId = await PostBroker();
@@ -26,7 +26,7 @@ public class GetClientStatusTests(BaseTestEnvironment apiFactory) : BaseFeatureT
     public async Task ShouldReturnNotFoundForRandom()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -40,7 +40,7 @@ public class GetClientStatusTests(BaseTestEnvironment apiFactory) : BaseFeatureT
     public async Task CanGetStatus()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var brokerId = await PostBroker();
@@ -61,7 +61,7 @@ public class GetClientStatusTests(BaseTestEnvironment apiFactory) : BaseFeatureT
     public async Task CanGetStatusWithValidSession()
     {
         // Arrange
-        var client = CreateClient();
+        var client = CreateUnauthorizedClient();
 
         // Act
         var brokerId = await PostBroker();
