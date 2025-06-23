@@ -29,6 +29,7 @@ public class Paths
 
     public const string HomesPath = "api/v1/homes";
     public static string RoomsPath(Guid homeId) => $"api/v1/homes/{homeId}/rooms";
+    public static string RoomPath(Guid homeId, Guid roomId) => $"api/v1/homes/{homeId}/rooms/{roomId}";
     public static string HomeSharingsPath(Guid homeId) => $"api/v1/homes/{homeId}/rooms";
 
     #endregion

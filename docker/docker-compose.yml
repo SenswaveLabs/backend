@@ -32,22 +32,22 @@ services:
     #   retries: 15
     #   start_period: 10s
 
-  # senswave.presentation.seed:
-  #   container_name: Senswave.Presentation.Seed
-  #   build:
-  #       context: ../
-  #       dockerfile: src/Presentation/Senswave.Presentation.Seed/Dockerfile
-  #       args:
-  #           BUILD_CONFIGURATION: ${BUILD_CONFIGURATION}
-  #   networks:
-  #       - senswave_network
-  #   env_file: 
-  #       .env
-  #   environment:
-  #     - Seed__Instance=http://senswave.presentation.api:8080/api
-  #   ports:
-  #       - 8093:8080
-  #       - 8094:8081
+  senswave.presentation.seed:
+    container_name: Senswave.Presentation.Seed
+    build:
+        context: ../
+        dockerfile: src/Presentation/Senswave.Presentation.Seed/Dockerfile
+        args:
+            BUILD_CONFIGURATION: ${BUILD_CONFIGURATION}
+    networks:
+        - senswave_network
+    env_file: 
+        .env
+    environment:
+      - Seed__Instance=http://senswave.presentation.api:8080/api
+    ports:
+        - 8093:8080
+        - 8094:8081
   #   depends_on:
   #       senswave.presentation.api:
   #           condition: service_healthy

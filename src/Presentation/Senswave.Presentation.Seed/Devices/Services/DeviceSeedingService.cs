@@ -6,13 +6,17 @@ using Senswave.Devices.Api.Devices.CreateDevice;
 using Senswave.Devices.Api.Devices.UpdateDevice;
 using Senswave.Devices.Api.Operations.CreateOperation;
 using Senswave.Devices.Api.Widgets.Features.CreateWidget;
+using Senswave.Devices.Domain.Dashboards.Entities;
+using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Extensions;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Extensions;
+using Senswave.Devices.Domain.Operations.Types.HexColor;
 using Senswave.Devices.Domain.Widgets.Enums;
 using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Types.Button;
+using Senswave.Devices.Domain.Widgets.Types.Color;
 using Senswave.Devices.Domain.Widgets.Types.Radio;
 using Senswave.Devices.Domain.Widgets.Types.Radio.Model;
 using Senswave.Devices.Domain.Widgets.Types.Slider;
@@ -172,6 +176,8 @@ public class DeviceSeedingService(
 
             await AddBrightnessDisplay(accessToken, quickActionsDashboardResponse.Id, brightnessOperation);
 
+            await AddColorForColorMode(accessToken, deviceRespnse.Id, quickActionsDashboardResponse.Id);
+
             return Result.Success();
         }
         catch (ApiException ex)
@@ -184,6 +190,49 @@ public class DeviceSeedingService(
 
             return Result.Failure();
         }
+    }
+
+    private async Task AddColorForColorMode(string accessToken, Guid deviceId, Guid dashboardId)
+    {
+        var hexColorOperationRequest = new CreateOperationRequest
+        {
+            DeviceId = deviceId,
+            Name = "Controller Brightness",
+            Type = OperationType.HexColor.FromOperationType(),
+            Topic = "controller",
+            Configuration = new()
+            {
+                ["jsonNames"] = new JsonArray("mode_data", "color"),
+                ["isJson"] = true,
+            }
+        };
+
+        var hexColorOperation = await operationClient.CreateOperation(accessToken, hexColorOperationRequest);
+
+        var colorConfiguration = new ColorWidgetConfiguration();
+
+        var colorWidgetData = JsonSerializer.Deserialize<JsonObject>(JsonSerializer.Serialize(colorConfiguration))!;
+
+        var createColorWidget = new CreateWidgetRequest
+        {
+            Name = "Color for color mode",
+            Type = WidgetType.Color.FromWidgetType(),
+            Configuration = colorWidgetData,
+            OperationId = hexColorOperation.Id,
+        };
+
+        var colorWidget = await widgetClient.CreateWidget(accessToken, createColorWidget);
+
+        var setBrightnessOnDashboard = new SetWidgetOnDashboardRequest
+        {
+            Row = 4,
+            Column = 0,
+            RowSpan = 1,
+            ColumnSpan = 4,
+            WidgetId = colorWidget.Id
+        };
+
+        await dashboardClient.SetWidgetOnDashboard(accessToken, dashboardId, setBrightnessOnDashboard);
     }
 
     private async Task AddBrightnessDisplay(string accessToken, Guid dashboard, Guid operation)
