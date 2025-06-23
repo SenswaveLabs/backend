@@ -140,6 +140,7 @@ internal class OperationCommandRepository(
 
     public Task<Device?> GetDevice(Guid deviceId, CancellationToken cancellationToken) => context.Devices
         .Where(x => x.Id == deviceId)
+        .Include(x => x.HomeReference)
         .FirstOrDefaultAsync(cancellationToken);
 
     public Task<DataSourceDataReference?> GetDataSourceDataReference(Guid subscriptionId, CancellationToken cancellationToken) => context.DataReferences

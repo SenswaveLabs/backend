@@ -66,8 +66,6 @@ public class CreateDeviceHandler(
 
         var device = new Device()
         {
-            HomeReferenceId = request.HomeId,
-            HomeOwnerId = homeResponse.Message.OwnerId,
             Dashboards = [],
 
             Icon = request.Icon,
@@ -91,7 +89,11 @@ public class CreateDeviceHandler(
                 device.RoomReferenceId = request.RoomId;
         }
 
-        var result = await commandRepository.CreateDevice(device, cancellationToken);
+        var result = await commandRepository.CreateDevice(
+            request.HomeId,
+            homeResponse.Message.OwnerId,
+            device, 
+            cancellationToken);
 
         if (!result)
         {

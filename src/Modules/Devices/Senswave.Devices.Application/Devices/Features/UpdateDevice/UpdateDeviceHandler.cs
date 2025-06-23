@@ -87,7 +87,7 @@ public class UpdateDeviceHandler(
 
         var roomRequest = new RoomAccessRequest()
         {
-            HomeId = device.HomeReferenceId,
+            HomeId = device.HomeReference.HomeId,
             RoomId = request.RoomId.Value
         };
 
@@ -111,7 +111,7 @@ public class UpdateDeviceHandler(
             return true;
 
         var nameAlreadyUsedBySomeDevice = await queryRepository
-            .GetDeviceByName(device.HomeReferenceId, request.Name, cancellationToken);
+            .GetDeviceByName(device.HomeReference.HomeId, request.Name, cancellationToken);
 
         if (nameAlreadyUsedBySomeDevice != null)
             return false;

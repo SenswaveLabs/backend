@@ -9,13 +9,14 @@ internal sealed class DeviceSharingQueryRepository(DevicesContext context) : IDe
 {
     public Task<Device?> GetDevice(Guid deviceId, CancellationToken cancellationToken) => context.Devices
         .Where(x => x.Id == deviceId)
+        .Include(x => x.HomeReference)
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 
     public Task<Guid> GetHomeReferenceIdByDeviceId(Guid deviceId, CancellationToken cancellationToken) => context.Devices
         .Where(x => x.Id == deviceId)
         .AsNoTracking()
-        .Select(x => x.HomeReferenceId)
+        .Select(x => x.HomeReference.HomeId)
         .FirstOrDefaultAsync(cancellationToken);
 
     public Task<List<DeviceSharing>> GetSharingsByDeviceId(Guid deviceId, CancellationToken cancellationToken) => context.DeviceSharings

@@ -1,3 +1,4 @@
+using MassTransit.NewIdProviders;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Resulting;
@@ -10,12 +11,37 @@ public class DevicesCommandRepository(
     DevicesContext context,
     ILogger<DevicesCommandRepository> logger) : IDeviceCommandRepository
 {
-    public async Task<Result> CreateDevice(Device device, CancellationToken cancellationToken)
+    public async Task<Result> CreateDevice(Guid homeId, Guid homeOwnerId, Device device, CancellationToken cancellationToken)
     {
         var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
 
         try
         {
+            var homeReference = await context.HomeReferences
+                .Where(x => x.HomeId  == homeId)
+                .Where(x => x.OwnerId == homeOwnerId)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (homeReference is not null)
+            {
+                device.HomeReferenceId = homeReference.Id;
+                device.HomeReference = homeReference;
+            }
+            else
+            {
+                var homeRefEntity = new HomeReference()
+                {
+                    HomeId = homeId,
+                    OwnerId = homeOwnerId
+                };
+
+                await context.HomeReferences.AddAsync(homeRefEntity, cancellationToken);
+
+                device.HomeReferenceId = homeRefEntity.Id;
+                device.HomeReference = homeRefEntity;
+            }
+            
+
             await context.Devices.AddAsync(device, cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
@@ -71,6 +97,7 @@ public class DevicesCommandRepository(
 
     public Task<Device?> GetDeviceWithTile(Guid deviceId, CancellationToken cancellationToken) => context.Devices
         .Include(x => x.Operations)
+        .Include(x => x.HomeReference)
         .Include(x => x.Tile)
             .ThenInclude(x => x!.Operation)
         .FirstOrDefaultAsync(x => x.Id == deviceId, cancellationToken);

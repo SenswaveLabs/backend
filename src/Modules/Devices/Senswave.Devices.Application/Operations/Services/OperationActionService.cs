@@ -64,7 +64,7 @@ public class OperationActionService(
 
                 processedOperations.Add(new MessageOperationProcessedEvent
                 {
-                    HomeId = operation.Device.HomeReferenceId,
+                    HomeId = operation.Device.HomeReference.HomeId,
                     OperationId = operation.Id,
                     Type = nameof(operation.Type),
                     Value = result.Data.Value
@@ -118,7 +118,7 @@ public class OperationActionService(
             var processedEvent = new MessageOperationProcessedEvent
             {
                 OperationId = operationId,
-                HomeId = operation.Device.HomeReferenceId,
+                HomeId = operation.Device.HomeReference.HomeId,
                 Type = operation.Type.FromOperationType(),
                 Value = sendingResult.Data.Value.Value
             };

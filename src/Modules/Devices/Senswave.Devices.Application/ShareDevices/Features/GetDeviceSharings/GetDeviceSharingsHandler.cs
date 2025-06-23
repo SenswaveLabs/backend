@@ -28,7 +28,7 @@ public class GetDeviceSharingsHandler(
 
         var usersRequest = new HomeUsersRequest
         {
-            HomeId = device.HomeReferenceId
+            HomeId = device.HomeReference.HomeId
         };
 
         var homeUsers = await homeUsersClient.GetResponse<HomeUsersResponse>(usersRequest, cancellationToken);

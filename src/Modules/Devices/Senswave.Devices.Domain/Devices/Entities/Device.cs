@@ -8,8 +8,11 @@ namespace Senswave.Devices.Domain.Devices.Entities;
 
 public class Device : AuditableEntity
 {
-    public Guid HomeOwnerId { get; set; }
     public Guid HomeReferenceId { get; set; }
+
+    public HomeReference HomeReference { get; set; } = new();
+    
+    // Reference is not needed it is used like a tag
     public Guid? RoomReferenceId { get; set; }
 
     [MaxLength(EntitiesConst.Icons.NameLength)]

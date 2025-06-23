@@ -12,11 +12,18 @@ namespace Senswave.Devices.Infrastructure;
 public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(options.GetPostgresOptions<DevicesContext>())
 {
     public DbSet<DeviceSharing> DeviceSharings { get; set; }
+
     public DbSet<Device> Devices { get; set; }
+
     public DbSet<DeviceTile> DeviceTiles { get; set; }
+
     public DbSet<Dashboard> Dashboards { get; set; }
+
     public DbSet<Widget> Widgets { get; set; }
+
     public DbSet<Operation> Operations { get; set; }
+
+    public DbSet<HomeReference> HomeReferences { get; set; }
 
     public DbSet<DataSourceDataReference> DataReferences { get; set; }
 
@@ -137,6 +144,14 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
                     )
                     .HasColumnType("jsonb");
             });
+        });
+
+        // HomeReference Entity
+        modelBuilder.Entity<HomeReference>(entity =>
+        {
+            entity.ToTable("HomeReferences");
+            entity.HasIndex(hr => new { hr.HomeId, hr.OwnerId })
+                .IsUnique();
         });
 
         // DataSourceDataReference Entity

@@ -68,6 +68,7 @@ public class CreateDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var deviceIdResponse = JsonSerializer.Deserialize<IdResponse>(content)!;
 
         var device = await devicesContext.Devices
+            .Include(x => x.HomeReference)
             .Where(x => x.Id == deviceIdResponse.Id)
             .FirstAsync();
 
@@ -81,8 +82,8 @@ public class CreateDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        Assert.NotEqual(admin.Id, device.HomeOwnerId);
-        Assert.Equal(user.Id, device.HomeOwnerId);
+        Assert.NotEqual(admin.Id, device.HomeReference.OwnerId);
+        Assert.Equal(user.Id, device.HomeReference.OwnerId);
     }
 
     [Fact]

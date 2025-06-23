@@ -8,13 +8,13 @@ namespace Senswave.Devices.Infrastructure.Devices.Repositories;
 internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepository
 {
     public Task<Device?> GetDeviceByName(Guid homeId, string name, CancellationToken cancellationToken) => context.Devices
-        .Where(x => x.HomeReferenceId == homeId)
+        .Where(x => x.HomeReference.HomeId == homeId)
         .Where(x => x.Name == name)
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 
     public Task<int> CountDevicesForHome(Guid homeId, CancellationToken cancellationToken) => context.Devices
-        .Where(x => x.HomeReferenceId == homeId)
+        .Where(x => x.HomeReference.HomeId == homeId)
         .AsNoTracking()
         .CountAsync(cancellationToken);
 
@@ -26,7 +26,7 @@ internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepo
         .FirstOrDefaultAsync(cancellationToken);
 
     public Task<List<Device>> GetDevicesWithTiles(Guid homeId, int page, int size, CancellationToken cancellationToken) => context.Devices
-        .Where(x => x.HomeReferenceId == homeId)
+        .Where(x => x.HomeReference.HomeId == homeId)
         .OrderBy(x => x.Name)
         .Skip((page - 1) * size)
         .Take(size)
@@ -36,7 +36,7 @@ internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepo
         .ToListAsync(cancellationToken);
 
     public Task<List<Device>> GetDevicesWithTiles(Guid homeId, CancellationToken cancellationToken) => context.Devices
-        .Where(x => x.HomeReferenceId == homeId)
+        .Where(x => x.HomeReference.HomeId == homeId)
         .OrderBy(x => x.Name)
         .Include(x => x.Tile)
             .ThenInclude(x => x.Operation)
@@ -44,7 +44,7 @@ internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepo
         .ToListAsync(cancellationToken);
 
     public Task<List<Guid>> GetDevicesByHome(Guid homeId, CancellationToken cancellationToken) => context.Devices
-        .Where(x => x.HomeReferenceId == homeId)
+        .Where(x => x.HomeReference.HomeId == homeId)
         .AsNoTracking()
         .Select(x => x.Id)
         .ToListAsync(cancellationToken);
@@ -59,11 +59,11 @@ internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepo
     public Task<Guid> GetHomeIdByDevice(Guid deviceId, CancellationToken cancellationToken) => context.Devices
         .Where(x => x.Id == deviceId)
         .AsNoTracking()
-        .Select(x => x.HomeReferenceId)
+        .Select(x => x.HomeReference.HomeId)
         .FirstOrDefaultAsync(cancellationToken);
 
     public Task<bool> IsDeviceOwner(Guid userId, Guid deviceId, CancellationToken cancellationToken) => context.Devices
-        .Where(x => x.HomeOwnerId == userId)
+        .Where(x => x.HomeReference.OwnerId == userId)
         .Where(x => x.Id == deviceId)
         .AsNoTracking()
         .AnyAsync(cancellationToken);
@@ -96,7 +96,7 @@ internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepo
         .AnyAsync(cancellationToken);
 
     public Task<bool> DeviceNameUsedInHome(Guid homeId, string name, CancellationToken cancellationToken) => context.Devices
-        .Where(x => x.HomeReferenceId == homeId)
+        .Where(x => x.HomeReference.HomeId == homeId)
         .Where(x => x.Name == name)
         .AsNoTracking()
         .AnyAsync(cancellationToken);

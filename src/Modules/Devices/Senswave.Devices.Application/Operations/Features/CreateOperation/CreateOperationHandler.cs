@@ -34,7 +34,7 @@ public class CreateOperationHandler(
 
         var dataSourceRequest = new HomeDataSourceRequest
         {
-            HomeId = device.HomeReferenceId
+            HomeId = device.HomeReference.HomeId
         };
 
         var defaultBrokerResponse = await defaultBrokerClient

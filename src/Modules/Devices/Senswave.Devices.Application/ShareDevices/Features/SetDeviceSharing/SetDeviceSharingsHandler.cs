@@ -41,7 +41,7 @@ public class SetDeviceSharingsHandler(
         var homeSharedRequest = new HomeSharedRequest
         {
             UserId = friendIdResponse.Message.UserId,
-            HomeId = device.HomeReferenceId
+            HomeId = device.HomeReference.HomeId
         };
 
         var isHomeSharedRequest = await isHomeSharedRequestClient.GetResponse<HomeSharedResponse>(homeSharedRequest, cancellationToken);

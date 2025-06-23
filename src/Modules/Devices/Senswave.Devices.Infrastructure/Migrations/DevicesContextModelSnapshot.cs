@@ -72,9 +72,6 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("HomeOwnerId")
-                        .HasColumnType("uuid");
-
                     b.Property<Guid>("HomeReferenceId")
                         .HasColumnType("uuid");
 
@@ -95,6 +92,8 @@ namespace Senswave.Devices.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("HomeReferenceId");
 
                     b.ToTable("Devices", "Devices");
                 });
@@ -128,6 +127,26 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.HasIndex("OperationId");
 
                     b.ToTable("DeviceTiles", "Devices");
+                });
+
+            modelBuilder.Entity("Senswave.Devices.Domain.Devices.Entities.HomeReference", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("HomeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HomeId", "OwnerId")
+                        .IsUnique();
+
+                    b.ToTable("HomeReferences", "Devices");
                 });
 
             modelBuilder.Entity("Senswave.Devices.Domain.Operations.Entities.DataSourceDataReference", b =>
@@ -271,6 +290,17 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.Navigation("Device");
                 });
 
+            modelBuilder.Entity("Senswave.Devices.Domain.Devices.Entities.Device", b =>
+                {
+                    b.HasOne("Senswave.Devices.Domain.Devices.Entities.HomeReference", "HomeReference")
+                        .WithMany("Devices")
+                        .HasForeignKey("HomeReferenceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("HomeReference");
+                });
+
             modelBuilder.Entity("Senswave.Devices.Domain.Devices.Entities.DeviceTile", b =>
                 {
                     b.HasOne("Senswave.Devices.Domain.Devices.Entities.Device", "Device")
@@ -383,6 +413,11 @@ namespace Senswave.Devices.Infrastructure.Migrations
 
                     b.Navigation("Tile")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Senswave.Devices.Domain.Devices.Entities.HomeReference", b =>
+                {
+                    b.Navigation("Devices");
                 });
 
             modelBuilder.Entity("Senswave.Devices.Domain.Operations.Entities.DataSourceDataReference", b =>
