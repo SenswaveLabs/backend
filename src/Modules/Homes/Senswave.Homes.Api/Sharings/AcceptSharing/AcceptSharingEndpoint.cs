@@ -1,4 +1,6 @@
-﻿namespace Senswave.Homes.Api.Sharings.AcceptSharing;
+﻿using Senswave.Infrastructure.Endpoints;
+
+namespace Senswave.Homes.Api.Sharings.AcceptSharing;
 
 internal sealed class AcceptSharingEndpoint : IEndpoint
 {

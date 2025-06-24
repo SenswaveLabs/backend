@@ -1,4 +1,6 @@
-﻿namespace Senswave.Homes.Api.Rooms.CreateRoom;
+﻿using Senswave.Infrastructure.Endpoints;
+
+namespace Senswave.Homes.Api.Rooms.CreateRoom;
 
 internal sealed class CreateRoomEndpoint : IEndpoint
 {

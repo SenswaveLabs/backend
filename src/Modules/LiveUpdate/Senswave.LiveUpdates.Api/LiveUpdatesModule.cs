@@ -28,6 +28,6 @@ public class LiveUpdatesModule : ISenswaveModule
         services.RegisterConsumer<DataSourceStateConsumer>();
 
         services.AddScoped<IDevicesUpdateService, DevicesUpdateService>();
-        services.AddScoped<IDataSourcesUpdateService, DataSourcesUpdateService>();  
+        services.AddScoped<IDataSourcesUpdateService, DataSourcesUpdateService>();
     }
 }

@@ -1,4 +1,6 @@
-﻿namespace Senswave.Devices.Api.Devices.UpdateDevice;
+﻿using Senswave.Infrastructure.Endpoints;
+
+namespace Senswave.Devices.Api.Devices.UpdateDevice;
 
 internal sealed class UpdateDeviceEndpoint : IEndpoint
 {

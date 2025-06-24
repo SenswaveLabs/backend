@@ -8,4 +8,4 @@ global using Microsoft.AspNetCore.Mvc;
 global using Senswave.Shared.Extensions;
 global using Senswave.Shared.Endpoints;
 global using Senswave.Abstractions.Contexts;
-global using Senswave.Abstractions.Endpoints;
+global using Senswave.Infrastructure.Endpoints;

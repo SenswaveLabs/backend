@@ -1,4 +1,5 @@
 ﻿using Senswave.Devices.Application.Devices.Features.DisplayDevice;
+using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Devices.Api.Devices.DisplayDevice;
 

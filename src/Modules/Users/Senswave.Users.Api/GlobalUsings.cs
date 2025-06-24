@@ -6,6 +6,6 @@ global using Microsoft.AspNetCore.Routing;
 global using MediatR;
 
 global using Senswave.Abstractions.Contexts;
-global using Senswave.Abstractions.Endpoints;
+global using Senswave.Infrastructure.Endpoints;
 global using Senswave.Shared.Endpoints;
 global using Senswave.Shared.Extensions;

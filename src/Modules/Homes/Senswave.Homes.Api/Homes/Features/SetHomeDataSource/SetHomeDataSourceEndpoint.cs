@@ -1,4 +1,6 @@
-﻿namespace Senswave.Homes.Api.Homes.Features.SetHomeDataSource;
+﻿using Senswave.Infrastructure.Endpoints;
+
+namespace Senswave.Homes.Api.Homes.Features.SetHomeDataSource;
 
 internal sealed class SetHomeDataSourceEndpoint : IEndpoint
 {

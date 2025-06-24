@@ -1,4 +1,4 @@
-using Senswave.Abstractions.Endpoints;
+using Senswave.Infrastructure.Endpoints;
 using Senswave.Infrastructure.Persistence;
 using Serilog;
 

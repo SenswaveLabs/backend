@@ -5,7 +5,6 @@ using Senswave.Infrastructure;
 using Senswave.Users.Api;
 using Senswave.LiveUpdates.Api;
 using Senswave.Infrastructure.Endpoints;
-using Senswave.Abstractions.Endpoints;
 using Asp.Versioning;
 using Microsoft.OpenApi.Models;
 using Senswave.Infrastructure.Persistence;
@@ -18,9 +17,10 @@ using Swashbuckle.AspNetCore.SwaggerGen;
 using Senswave.Api.RateLimiters;
 using Senswave.Api.RateLimiters.Anonymous;
 using Senswave.Api.RateLimiters.User;
-using Serilog;
 using Senswave.Api.Service;
 using Senswave.Api.Diagnostic;
+using HealthChecks.UI.Client;
+using Senswave.Api.Health;
 
 namespace Senswave.Api;
 
@@ -101,6 +101,12 @@ public class Startup
                 Version = LiveUpdatesModule.GroupName
             });
 
+            options.SwaggerDoc("diagnostics", new OpenApiInfo
+            {
+                Title = "Diagnostics & Health API",
+                Version = "diagnostics"
+            });
+
             options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
             {
                 Description =
@@ -158,6 +164,9 @@ public class Startup
 
                 return tags.Any(tag => tag.StartsWith(requiredPrefix, StringComparison.OrdinalIgnoreCase));
             });
+
+            options.DocumentFilter<HealthEndpointDocumentFilter>();
+
         });
 
         services.AddInfrastructure(_configuration);
@@ -198,6 +207,7 @@ public class Startup
                 options.SwaggerEndpoint($"/swagger/{HomesModule.GroupName}/swagger.json", $"{HomesModule.ModuleName} REST API");
                 options.SwaggerEndpoint($"/swagger/{UsersModule.GroupName}/swagger.json", $"{UsersModule.ModuleName} REST API");
                 options.SwaggerEndpoint($"/swagger/{LiveUpdatesModule.GroupName}/swagger.json", $"{LiveUpdatesModule.ModuleName} REST API");
+                options.SwaggerEndpoint("/swagger/diagnostics/swagger.json", "Diagnostics & Health API");
             });
         }
         else
@@ -232,6 +242,13 @@ public class Startup
 
             // Separte Rate Limiter
             endpoints.UseAuthEndpoints(AnonymousRateLimiter.PolicyName);
+
+            // Health
+            endpoints.MapHealthChecks("api/health", new()
+            {
+                ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+            })
+            .RequireRateLimiting(AnonymousRateLimiter.PolicyName);
         });
     }
 }

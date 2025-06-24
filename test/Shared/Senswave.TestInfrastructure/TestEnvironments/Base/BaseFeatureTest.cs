@@ -7,7 +7,6 @@ using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 using Senswave.DataSources.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Common;
 using Senswave.TestInfrastructure.TestSetup.Models;
-using System.Text.Json.Nodes;
 using Senswave.TestInfrastructure.TestSetup.Models.Automations;
 using Senswave.TestInfrastructure.TestSetup.Models.Homes;
 

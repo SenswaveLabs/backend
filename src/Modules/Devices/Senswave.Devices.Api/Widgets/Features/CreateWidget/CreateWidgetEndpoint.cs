@@ -1,4 +1,6 @@
-﻿namespace Senswave.Devices.Api.Widgets.Features.CreateWidget;
+﻿using Senswave.Infrastructure.Endpoints;
+
+namespace Senswave.Devices.Api.Widgets.Features.CreateWidget;
 
 internal sealed class CreateWidgetEndpoint : IEndpoint
 {

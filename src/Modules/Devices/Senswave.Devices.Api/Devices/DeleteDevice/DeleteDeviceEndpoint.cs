@@ -1,4 +1,6 @@
-﻿namespace Senswave.Devices.Api.Devices.DeleteDevice;
+﻿using Senswave.Infrastructure.Endpoints;
+
+namespace Senswave.Devices.Api.Devices.DeleteDevice;
 
 internal sealed class DeleteDeviceEndpoint : IEndpoint
 {

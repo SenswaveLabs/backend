@@ -1,4 +1,5 @@
 ﻿using Senswave.Devices.Application.Operations.Features.GetOperation;
+using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Devices.Api.Operations.GetOperation;
 

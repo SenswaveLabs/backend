@@ -1,4 +1,6 @@
-﻿namespace Senswave.Automations.Api.Features.AutomationState;
+﻿using Senswave.Infrastructure.Endpoints;
+
+namespace Senswave.Automations.Api.Features.AutomationState;
 
 internal sealed class AutomationStateEndpoint : IEndpoint
 {

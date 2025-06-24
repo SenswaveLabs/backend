@@ -1,4 +1,6 @@
-﻿namespace Senswave.Homes.Api.Homes.Features.UpdateHome;
+﻿using Senswave.Infrastructure.Endpoints;
+
+namespace Senswave.Homes.Api.Homes.Features.UpdateHome;
 
 internal sealed class UpdateHomeEndpoint : IEndpoint
 {

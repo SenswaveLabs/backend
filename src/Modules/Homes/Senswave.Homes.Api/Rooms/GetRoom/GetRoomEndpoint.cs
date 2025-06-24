@@ -1,5 +1,6 @@
 ﻿using Senswave.Homes.Api.Rooms.DisplayRooms;
 using Senswave.Homes.Application.Rooms.Features.GetRoom;
+using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Homes.Api.Rooms.GetRoom;
 

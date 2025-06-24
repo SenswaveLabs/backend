@@ -1,4 +1,6 @@
-﻿namespace Senswave.Homes.Api.Rooms.UpdateRoom;
+﻿using Senswave.Infrastructure.Endpoints;
+
+namespace Senswave.Homes.Api.Rooms.UpdateRoom;
 
 internal sealed class UpdateRoomEndpoint : IEndpoint
 {

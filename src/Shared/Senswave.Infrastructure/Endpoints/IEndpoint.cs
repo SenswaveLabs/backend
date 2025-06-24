@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Routing;
 
-namespace Senswave.Abstractions.Endpoints;
+namespace Senswave.Infrastructure.Endpoints;
 
 public interface IEndpoint
 {

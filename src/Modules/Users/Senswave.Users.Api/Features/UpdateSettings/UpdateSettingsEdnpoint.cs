@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Users.Api.Features.UpdateSettings;
 

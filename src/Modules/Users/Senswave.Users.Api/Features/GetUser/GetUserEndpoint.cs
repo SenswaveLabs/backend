@@ -1,4 +1,5 @@
-﻿using Senswave.Users.Application.Features.GetUser;
+﻿using Senswave.Infrastructure.Endpoints;
+using Senswave.Users.Application.Features.GetUser;
 
 namespace Senswave.Users.Api.Features.GetUser;
 

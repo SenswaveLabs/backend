@@ -1,4 +1,6 @@
-﻿namespace Senswave.Devices.Api.Dashboards.UpdateDashboard;
+﻿using Senswave.Infrastructure.Endpoints;
+
+namespace Senswave.Devices.Api.Dashboards.UpdateDashboard;
 
 internal sealed class UpdateDashboardEndpoint : IEndpoint
 {

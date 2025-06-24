@@ -1,4 +1,5 @@
 ﻿using Senswave.Homes.Application.Sharings.Features.GetSharings;
+using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Homes.Api.Sharings.GetSharings;
 

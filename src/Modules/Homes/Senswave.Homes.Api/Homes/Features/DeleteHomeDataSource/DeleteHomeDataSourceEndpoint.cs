@@ -1,4 +1,6 @@
-﻿namespace Senswave.Homes.Api.Homes.Features.DeleteHomeDataSource;
+﻿using Senswave.Infrastructure.Endpoints;
+
+namespace Senswave.Homes.Api.Homes.Features.DeleteHomeDataSource;
 
 internal sealed class DeleteHomeDataSourceEndpoint : IEndpoint
 {

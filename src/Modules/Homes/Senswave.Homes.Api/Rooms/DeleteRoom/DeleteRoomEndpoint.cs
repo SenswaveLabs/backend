@@ -1,4 +1,6 @@
-﻿namespace Senswave.Homes.Api.Rooms.DeleteRoom;
+﻿using Senswave.Infrastructure.Endpoints;
+
+namespace Senswave.Homes.Api.Rooms.DeleteRoom;
 
 internal class DeleteRoomEndpoint : IEndpoint
 {

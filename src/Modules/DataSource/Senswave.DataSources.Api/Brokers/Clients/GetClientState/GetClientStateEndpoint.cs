@@ -1,4 +1,5 @@
 ﻿using Senswave.DataSources.Application.Brokers.Clients.ClientState;
+using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.DataSources.Api.Brokers.Clients.GetClientState;
 

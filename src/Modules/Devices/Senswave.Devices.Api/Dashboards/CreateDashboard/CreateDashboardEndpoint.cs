@@ -1,4 +1,6 @@
-﻿namespace Senswave.Devices.Api.Dashboards.CreateDashboard;
+﻿using Senswave.Infrastructure.Endpoints;
+
+namespace Senswave.Devices.Api.Dashboards.CreateDashboard;
 
 internal sealed class CreateDashboardEndpoint : IEndpoint
 {

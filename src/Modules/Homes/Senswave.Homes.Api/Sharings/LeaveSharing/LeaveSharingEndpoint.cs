@@ -1,4 +1,6 @@
-﻿namespace Senswave.Homes.Api.Sharings.LeaveSharing;
+﻿using Senswave.Infrastructure.Endpoints;
+
+namespace Senswave.Homes.Api.Sharings.LeaveSharing;
 
 internal class LeaveSharingEndpoint : IEndpoint
 {

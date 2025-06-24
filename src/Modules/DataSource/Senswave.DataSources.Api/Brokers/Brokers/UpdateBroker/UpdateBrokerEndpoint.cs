@@ -1,4 +1,6 @@
-﻿namespace Senswave.DataSources.Api.Brokers.Brokers.UpdateBroker;
+﻿using Senswave.Infrastructure.Endpoints;
+
+namespace Senswave.DataSources.Api.Brokers.Brokers.UpdateBroker;
 
 internal sealed class UpdateBrokerEndpoint : IEndpoint
 {

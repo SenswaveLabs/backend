@@ -1,4 +1,5 @@
 ﻿using Senswave.Automations.Application.Features.DisplayAutomations;
+using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Automations.Api.Features.DisplayAutomations;
 

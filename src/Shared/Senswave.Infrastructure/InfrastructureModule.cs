@@ -18,6 +18,8 @@ public static class InfrastructureModule
 
         // Database
         services.Configure<PostgreSqlOptions>(configuration.GetSection(PostgreSqlOptions.SectionName));
+        services.AddHealthChecks()
+            .AddCheck<PostgresHealthCheck>("postgres");
 
         // Cache
         services.AddDistributedMemoryCache();

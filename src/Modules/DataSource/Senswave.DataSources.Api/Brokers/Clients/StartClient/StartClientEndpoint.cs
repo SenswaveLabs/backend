@@ -1,4 +1,6 @@
-﻿namespace Senswave.DataSources.Api.Brokers.Clients.StartClient;
+﻿using Senswave.Infrastructure.Endpoints;
+
+namespace Senswave.DataSources.Api.Brokers.Clients.StartClient;
 
 internal sealed class StartClientEndpoint : IEndpoint
 {

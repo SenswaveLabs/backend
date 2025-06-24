@@ -1,4 +1,5 @@
 ﻿using Senswave.Devices.Application.Widgets.Features.DisplayWidgets;
+using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Devices.Api.Widgets.Features.DisplayWidgets;
 

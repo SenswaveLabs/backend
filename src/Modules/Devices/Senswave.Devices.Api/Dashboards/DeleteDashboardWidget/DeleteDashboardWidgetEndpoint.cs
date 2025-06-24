@@ -1,4 +1,5 @@
 ﻿using Senswave.Devices.Application.Dashboards.Features.DeleteDashboardWidget;
+using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Devices.Api.Dashboards.DeleteDashboardWidget;
 

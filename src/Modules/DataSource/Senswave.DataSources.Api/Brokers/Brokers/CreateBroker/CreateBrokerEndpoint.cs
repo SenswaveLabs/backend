@@ -1,4 +1,6 @@
-﻿namespace Senswave.DataSources.Api.Brokers.Brokers.CreateBroker;
+﻿using Senswave.Infrastructure.Endpoints;
+
+namespace Senswave.DataSources.Api.Brokers.Brokers.CreateBroker;
 
 internal sealed class CreateBrokerEndpoint : IEndpoint
 {

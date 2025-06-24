@@ -1,4 +1,6 @@
-﻿namespace Senswave.DataSources.Api.Brokers.Clients.StopClient;
+﻿using Senswave.Infrastructure.Endpoints;
+
+namespace Senswave.DataSources.Api.Brokers.Clients.StopClient;
 
 internal sealed class StopClientEndpoint : IEndpoint
 {

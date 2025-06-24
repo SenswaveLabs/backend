@@ -5,6 +5,7 @@ using Senswave.TestInfrastructure.TestEnvironments.Limit;
 
 namespace Senswave.Presentation.Api.EndTests.RateLimiter;
 
+// TODO: TO limits collection
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class UserRateLimiterTests(LimitTestEnvironment factory) : LimitFeatureTest(factory)

@@ -1,4 +1,6 @@
-﻿namespace Senswave.Automations.Api.Features.DeleteAutomation;
+﻿using Senswave.Infrastructure.Endpoints;
+
+namespace Senswave.Automations.Api.Features.DeleteAutomation;
 
 internal sealed class DeleteAutomationEndpoint : IEndpoint
 {

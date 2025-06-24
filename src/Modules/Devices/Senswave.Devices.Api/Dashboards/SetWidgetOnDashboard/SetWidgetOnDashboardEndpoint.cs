@@ -1,4 +1,6 @@
-﻿namespace Senswave.Devices.Api.Dashboards.SetWidgetOnDashboard;
+﻿using Senswave.Infrastructure.Endpoints;
+
+namespace Senswave.Devices.Api.Dashboards.SetWidgetOnDashboard;
 
 public class SetWidgetOnDashboardEndpoint : IEndpoint
 {

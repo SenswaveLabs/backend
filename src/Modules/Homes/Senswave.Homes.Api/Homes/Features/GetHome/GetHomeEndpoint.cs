@@ -1,4 +1,5 @@
 ﻿using Senswave.Homes.Application.Homes.Features.GetHome;
+using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Homes.Api.Homes.Features.GetHome;
 

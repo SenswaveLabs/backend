@@ -1,4 +1,5 @@
 ﻿using Senswave.DataSources.Application.Brokers.Brokers.Features.GetBrokers;
+using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.DataSources.Api.Brokers.Brokers.GetBrokers;
 
