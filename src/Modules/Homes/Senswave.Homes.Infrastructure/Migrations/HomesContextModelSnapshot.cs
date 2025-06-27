@@ -144,6 +144,9 @@ namespace Senswave.Homes.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime>("ExpirationTimeUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid>("FriendId")
                         .HasColumnType("uuid");
 

@@ -1,10 +1,13 @@
 namespace Senswave.Homes.Application.Sharings.Features.AcceptSharing;
 
-public static class AcceptSharingErrors
+internal static class AcceptSharingErrors
 {
-    public static Error TooManyUsersInHome =>
+    internal static Error TooManyUsersInHome =>
         Error.Conflict("TooManyUsersInHome", "Too many users in the home");
 
-    public static Error InvitationNotFound =>
+    internal static Error InvitationNotFound =>
         Error.NotFound("InvitationNotFound", "Invitation not found in the database");
+
+    internal static Error InvitationExpired =>
+        Error.Validation("InvitationExpired", "Invitation has expired, please request a new one");
 }

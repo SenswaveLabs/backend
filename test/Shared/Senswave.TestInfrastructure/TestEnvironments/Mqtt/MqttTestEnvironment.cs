@@ -10,9 +10,9 @@ using Senswave.TestInfrastructure.Fixtures.Mqtt;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
-using Senswave.Homes.Domain.Homes.Options;
 using Senswave.Devices.Domain.Devices.Options;
 using Senswave.Automations.Domain.Options;
+using Senswave.Homes.Domain;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 
@@ -53,7 +53,7 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
         }
     };
 
-    public static readonly HomeOptions HomeOptions = new()
+    public static readonly HomeModuleOptions HomeOptions = new()
     {
         Limits = new()
         {

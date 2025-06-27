@@ -4,7 +4,7 @@ using Senswave.Abstractions.Resulting;
 using Senswave.Homes.Domain.Sharings.Entities;
 using Senswave.Homes.Domain.Sharings.Repositories;
 
-namespace Senswave.Homes.Infrastructure.ShareHomes.Repositories;
+namespace Senswave.Homes.Infrastructure.Sharings.Repositories;
 
 internal sealed class HomeSharingCommandRepository(
     ILogger<HomeSharingCommandRepository> logger,

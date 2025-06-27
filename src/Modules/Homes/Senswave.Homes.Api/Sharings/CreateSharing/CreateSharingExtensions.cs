@@ -17,8 +17,9 @@ internal static class CreateSharingExtensions
 
     public static HomeSharingCreatedResponse ToResponse(this Result<HomeSharingInvitation> result) => new()
     {
+        InvitationId = result.Data.Id,
         Password = result.Data.Password,
         CreatedUtc = result.Data.CreatedAtUtc,
-        InvitationId = result.Data.Id
+        ExpiresAtUtc = result.Data.ExpirationTimeUtc
     };
 }

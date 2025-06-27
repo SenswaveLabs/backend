@@ -2,7 +2,6 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Homes.Infrastructure;
-using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using Senswave.TestInfrastructure.TestSetup.Models.Homes;
@@ -11,14 +10,13 @@ namespace Senswave.Homes.EndTests.Base.Sharings;
 
 [Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
-public class PostInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+public class CreateSharingTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
         // Arrange
         var user = CreateUnauthorizedClient();
-        var home = await PostHome();
 
         // Act
         var response = await user.PostAsync($"{Paths.HomesPath}/sharings", null);
@@ -138,6 +136,54 @@ public class PostInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest(f
             homeId: home,
             friendEmail: "admin@gmail.com",
             sharingType: "").Serialize();
+
+        // Act
+        var response = await user.PostAsync($"{Paths.HomesPath}/sharings", invitation);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task IntruderCannotCreateInvitation()
+    {
+        // Arrange
+        var user = await CreateIntruder();
+        var home = await PostHome();
+
+        using var scope = Factory.Server.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
+        context.RemoveRange(context.HomeSharings.ToList());
+
+        var invitation = RequestFactory.CreateFriendInvitation(
+            homeId: home,
+            friendEmail: "admin@gmail.com",
+            sharingType: "Display").Serialize();
+
+        // Act
+        var response = await user.PostAsync($"{Paths.HomesPath}/sharings", invitation);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Theory]
+    [MemberData(nameof(HomePriviliges))]
+    public async Task FriendCannotCreateInvitation(string privilege)
+    {
+        // Arrange
+        var user = await CreateAdmin();
+        var home = await PostHome();
+        await PrepareHomeSharingForAdmin(home, privilege);
+
+        using var scope = Factory.Server.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
+        context.RemoveRange(context.HomeSharings.ToList());
+
+        var invitation = RequestFactory.CreateFriendInvitation(
+            homeId: home,
+            friendEmail: "admin@gmail.com",
+            sharingType: "Display").Serialize();
 
         // Act
         var response = await user.PostAsync($"{Paths.HomesPath}/sharings", invitation);

@@ -10,8 +10,8 @@ using Senswave.Homes.Infrastructure.Homes.Repositories;
 using Senswave.Homes.Infrastructure.Rooms.Consumers;
 using Senswave.Homes.Infrastructure.Rooms.Features.GetRooms;
 using Senswave.Homes.Infrastructure.Rooms.Repositories;
-using Senswave.Homes.Infrastructure.ShareHomes.Consumers;
-using Senswave.Homes.Infrastructure.ShareHomes.Repositories;
+using Senswave.Homes.Infrastructure.Sharings.Consumers;
+using Senswave.Homes.Infrastructure.Sharings.Repositories;
 
 namespace Senswave.Homes.Infrastructure;
 

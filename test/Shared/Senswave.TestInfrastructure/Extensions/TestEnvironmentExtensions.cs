@@ -5,10 +5,11 @@ using Senswave.Infrastructure.Messaging.Options;
 using Senswave.Infrastructure.Persistence;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
+using static Senswave.TestInfrastructure.Extensions.TestEnvironmentExtensions;
 
 namespace Senswave.TestInfrastructure.Extensions;
 
-public static class TestEnvironmentExtensions
+public static partial class TestEnvironmentExtensions
 {
     public static void ReplaceBusToInMemory(this IServiceCollection services)
     {
@@ -54,13 +55,18 @@ public static class TestEnvironmentExtensions
         });
     }
 
-    public static void ReplaceOptions<T>(this IServiceCollection services, T options) where T : class
+    public static void ReplaceOptions<T>(this IServiceCollection services, T options) where T : class, new()
     {
         var serviceDescriptor = services.FirstOrDefault(descriptor => descriptor.GetType() == typeof(IOptions<T>));
+        var snapshotServiceDescriptor = services.FirstOrDefault(descriptor => descriptor.GetType() == typeof(IOptionsSnapshot<T>));
 
         if (serviceDescriptor != null)
             services.Remove(serviceDescriptor);
 
+        if (snapshotServiceDescriptor != null)
+            services.Remove(snapshotServiceDescriptor);
+
         services.AddSingleton(Options.Create(options));
+        services.AddSingleton<IOptionsSnapshot<T>>(sp => new StaticOptionsSnapshot<T>(options));
     }
 }

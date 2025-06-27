@@ -15,6 +15,8 @@ public class HomeSharingInvitation : AuditableEntity
     [Required]
     public string Password { get; set; }
 
-    public HomeSharingType Type { get; set; }
+    [Required]
+    public DateTime ExpirationTimeUtc { get; set; }
 
+    public HomeSharingType Type { get; set; }
 }

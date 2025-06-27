@@ -1,4 +1,6 @@
 using MassTransit;
+using Microsoft.Extensions.Options;
+using Senswave.Homes.Domain;
 using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Homes.Domain.Sharings.Entities;
 using Senswave.Homes.Domain.Sharings.Repositories;
@@ -8,6 +10,7 @@ using Senswave.Integration.User;
 namespace Senswave.Homes.Application.Sharings.Features.CreateSharing;
 
 public class CreateSharingHandler(
+    IOptionsSnapshot<HomeModuleOptions> options,
     IHomeAccessService accessService,
     IRequestClient<UserByEmailRequest> userClient,
     IHomeSharingQueryRepository queryRepository,
@@ -20,6 +23,8 @@ public class CreateSharingHandler(
 
         if (!isOwner)
             return Result<HomeSharingInvitation>.Failure(isOwner.Errors);
+
+        // TODO: Max invitations check
 
         var userRequest = new UserByEmailRequest
         {
@@ -53,12 +58,15 @@ public class CreateSharingHandler(
                 return Result<HomeSharingInvitation>.Failure(removeResult.Errors);
         }
 
+        var expirationSeconds = options.Value.Sharings.InvitationExpiresInSeconds;
+
         var invitation = new HomeSharingInvitation
         {
             FriendId = response.Message.UserId,
             HomeId = request.HomeId,
             Password = sharingService.GeneratePassword(),
             Type = request.SharingType,
+            ExpirationTimeUtc = DateTime.UtcNow.AddSeconds(expirationSeconds),
 
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow

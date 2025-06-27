@@ -3,7 +3,7 @@ using Senswave.Homes.Domain.Sharings.Extensions;
 using Senswave.Homes.Domain.Sharings.Repositories;
 using Senswave.Integration.Homes.HomeUsers;
 
-namespace Senswave.Homes.Infrastructure.ShareHomes.Consumers;
+namespace Senswave.Homes.Infrastructure.Sharings.Consumers;
 
 public sealed class HomeUsersConsumer(IHomeSharingQueryRepository repository) : IConsumer<HomeUsersRequest>
 {

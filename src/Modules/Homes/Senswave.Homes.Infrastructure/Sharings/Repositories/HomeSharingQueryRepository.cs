@@ -3,7 +3,7 @@ using Senswave.Homes.Domain.Sharings.Entities;
 using Senswave.Homes.Domain.Sharings.Enums;
 using Senswave.Homes.Domain.Sharings.Repositories;
 
-namespace Senswave.Homes.Infrastructure.ShareHomes.Repositories;
+namespace Senswave.Homes.Infrastructure.Sharings.Repositories;
 
 internal class HomeSharingQueryRepository(HomesContext context) : IHomeSharingQueryRepository
 {

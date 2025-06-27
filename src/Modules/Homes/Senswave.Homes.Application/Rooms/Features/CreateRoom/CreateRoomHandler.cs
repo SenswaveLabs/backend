@@ -1,5 +1,5 @@
 ﻿using Microsoft.Extensions.Options;
-using Senswave.Homes.Domain.Homes.Options;
+using Senswave.Homes.Domain;
 using Senswave.Homes.Domain.Rooms.Entities;
 using Senswave.Homes.Domain.Rooms.Repositories;
 using Senswave.Homes.Domain.Rooms.Services;
@@ -7,7 +7,7 @@ using Senswave.Homes.Domain.Rooms.Services;
 namespace Senswave.Homes.Application.Rooms.Features.CreateRoom;
 
 public sealed class CreateRoomHandler(
-    IOptions<HomeOptions> options,
+    IOptions<HomeModuleOptions> options,
     IRoomAccessService accessService,
     IRoomQueryRepository queryRepository,
     IRoomCommandRepository commandRespository) : ICommandHandler<CreateRoomCommand, Room>

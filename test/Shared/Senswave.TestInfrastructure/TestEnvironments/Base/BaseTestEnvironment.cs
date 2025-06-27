@@ -9,11 +9,11 @@ using Senswave.TestInfrastructure.TestSetup.Initializers;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
-using Senswave.Homes.Domain.Homes.Options;
 using Senswave.Devices.Domain.Devices.Options;
 using Senswave.Automations.Domain.Options;
 using Senswave.Api.RateLimiters.Anonymous;
 using Senswave.Api.RateLimiters.User;
+using Senswave.Homes.Domain;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
@@ -58,13 +58,17 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
         TestConnectionOnChange = false
     };
 
-    public static readonly HomeOptions HomeOptions = new()
+    public static readonly HomeModuleOptions HomeOptions = new()
     {
         Limits = new()
         {
             Homes = 10000,
             RoomsPerHome = 10000,
             UsersPerHome = 10000
+        },
+        Sharings = new()
+        {
+            InvitationExpiresInSeconds = 10
         }
     };
 

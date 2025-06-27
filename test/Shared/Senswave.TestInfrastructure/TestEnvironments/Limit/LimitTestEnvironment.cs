@@ -6,7 +6,7 @@ using Senswave.Api;
 using Senswave.Automations.Domain.Options;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.Devices.Domain.Devices.Options;
-using Senswave.Homes.Domain.Homes.Options;
+using Senswave.Homes.Domain;
 using Senswave.Infrastructure.Persistence;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.Fixtures.Database;
@@ -57,7 +57,7 @@ public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifeti
         TestConnectionOnChange = false
     };
 
-    public static readonly HomeOptions HomeOptions = new()
+    public static readonly HomeModuleOptions HomeOptions = new()
     {
         Limits = new()
         {

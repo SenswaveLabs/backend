@@ -1,6 +1,4 @@
-﻿using Senswave.Homes.Api.Rooms.GetRoom;
-using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestSetup.Models.Homes;
+﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;

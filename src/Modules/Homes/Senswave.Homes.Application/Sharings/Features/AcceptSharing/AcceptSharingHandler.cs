@@ -1,12 +1,12 @@
 using Microsoft.Extensions.Options;
-using Senswave.Homes.Domain.Homes.Options;
+using Senswave.Homes.Domain;
 using Senswave.Homes.Domain.Sharings.Entities;
 using Senswave.Homes.Domain.Sharings.Repositories;
 
 namespace Senswave.Homes.Application.Sharings.Features.AcceptSharing;
 
 public class AcceptSharingHandler(
-    IOptions<HomeOptions> options,
+    IOptionsSnapshot<HomeModuleOptions> options,
     IHomeSharingQueryRepository queryRepository,
     IHomeSharingCommandRepository repository) : ICommandHandler<AcceptSharingCommand>
 {
@@ -16,6 +16,13 @@ public class AcceptSharingHandler(
 
         if (invitation is null || invitation.FriendId != request.UserId)
             return Result.Failure(AcceptSharingErrors.InvitationNotFound);
+
+        if (invitation.ExpirationTimeUtc < DateTime.UtcNow)
+        {
+            await repository.DeleteSharingInvitation(invitation, cancellationToken);
+
+            return Result.Failure(AcceptSharingErrors.InvitationExpired);
+        }
 
         //TODO: Redis Lock per User
 

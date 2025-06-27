@@ -6,5 +6,7 @@ public class HomeSharingCreatedResponse
 
     public string Password { get; set; }
 
+    public DateTime ExpiresAtUtc { get; set; }
+
     public DateTime CreatedUtc { get; set; }
 }
