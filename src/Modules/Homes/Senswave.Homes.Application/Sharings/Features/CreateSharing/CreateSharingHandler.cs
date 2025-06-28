@@ -1,5 +1,6 @@
 using MassTransit;
 using Microsoft.Extensions.Options;
+using Senswave.Abstractions.Cryptography;
 using Senswave.Homes.Domain;
 using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Homes.Domain.Sharings.Entities;
@@ -15,14 +16,15 @@ public class CreateSharingHandler(
     IRequestClient<UserByEmailRequest> userClient,
     IHomeSharingQueryRepository queryRepository,
     IHomeSharingCommandRepository commandRepository,
-    IPasswordGeneratorService sharingService) : ICommandHandler<CreateSharingCommand, HomeSharingInvitation>
+    ISharingPasswordGeneratorService passwordGeneratorService,
+    IPasswordHashingService hashingService) : ICommandHandler<CreateSharingCommand, CreateSharingDto>
 {
-    public async Task<Result<HomeSharingInvitation>> Handle(CreateSharingCommand request, CancellationToken cancellationToken)
+    public async Task<Result<CreateSharingDto>> Handle(CreateSharingCommand request, CancellationToken cancellationToken)
     {
         var isOwner = await accessService.IsOwner(request.OwnerId, request.HomeId, cancellationToken);
 
         if (!isOwner)
-            return Result<HomeSharingInvitation>.Failure(isOwner.Errors);
+            return Result<CreateSharingDto>.Failure(isOwner.Errors);
 
         // TODO: Max invitations check
 
@@ -34,10 +36,10 @@ public class CreateSharingHandler(
         var response = await userClient.GetResponse<UserByEmailResponse>(userRequest, cancellationToken);
 
         if (response.Message.IsFailure || response.Message.UserId == default)
-            return Result<HomeSharingInvitation>.Failure(CreateSharingErrors.UserNotFound);
+            return Result<CreateSharingDto>.Failure(CreateSharingErrors.UserNotFound);
 
         if (response.Message.UserId == request.OwnerId)
-            return Result<HomeSharingInvitation>.Failure(CreateSharingErrors.UserIsOwner);
+            return Result<CreateSharingDto>.Failure(CreateSharingErrors.UserIsOwner);
 
         var invitationAlreadyExists = await queryRepository.GetInvitation(
             response.Message.UserId,
@@ -46,25 +48,22 @@ public class CreateSharingHandler(
 
         if (invitationAlreadyExists is not null)
         {
-            if (invitationAlreadyExists.Type != request.SharingType)
-                return Result<HomeSharingInvitation>.Failure(CreateSharingErrors.InvitationAlreadyExists);
-
-            if (sharingService.IsInvitationValid(invitationAlreadyExists))
-                return Result<HomeSharingInvitation>.Success(invitationAlreadyExists!);
-
             var removeResult = await commandRepository.DeleteSharingInvitation(invitationAlreadyExists, cancellationToken);
 
             if (removeResult.IsFailure)
-                return Result<HomeSharingInvitation>.Failure(removeResult.Errors);
+                return Result<CreateSharingDto>.Failure(removeResult.Errors);
         }
 
         var expirationSeconds = options.Value.Sharings.InvitationExpiresInSeconds;
+
+        var password = passwordGeneratorService.GeneratePassword();
+        var hashedPassword = hashingService.HashPassword(password);
 
         var invitation = new HomeSharingInvitation
         {
             FriendId = response.Message.UserId,
             HomeId = request.HomeId,
-            Password = sharingService.GeneratePassword(),
+            Password = hashedPassword,
             Type = request.SharingType,
             ExpirationTimeUtc = DateTime.UtcNow.AddSeconds(expirationSeconds),
 
@@ -75,8 +74,16 @@ public class CreateSharingHandler(
         var result = await commandRepository.CreateHomeSharingInvitation(invitation, cancellationToken);
 
         if (result.IsFailure)
-            return Result<HomeSharingInvitation>.Failure(result.Errors);
+            return Result<CreateSharingDto>.Failure(result.Errors);
 
-        return Result<HomeSharingInvitation>.Success(invitation);
+        var dto = new CreateSharingDto()
+        {
+            Id = invitation.Id,
+            Password = password,
+            CreatedAtUtc = invitation.CreatedAtUtc,
+            ExpiresAtUtc = invitation.ExpirationTimeUtc
+        };
+
+        return Result<CreateSharingDto>.Success(dto);
     }
 }

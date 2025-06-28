@@ -21,7 +21,7 @@ public static class HomesExtensions
 
         services.AddScoped<IRoomAccessService, RoomAccessService>();
 
-        services.AddScoped<IPasswordGeneratorService, PasswordGeneratorService>();
+        services.AddScoped<ISharingPasswordGeneratorService, PasswordGeneratorService>();
 
         return services;
     }

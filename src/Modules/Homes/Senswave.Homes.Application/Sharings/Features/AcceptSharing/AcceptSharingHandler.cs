@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using Senswave.Abstractions.Cryptography;
 using Senswave.Homes.Domain;
 using Senswave.Homes.Domain.Sharings.Entities;
 using Senswave.Homes.Domain.Sharings.Repositories;
@@ -8,15 +9,29 @@ namespace Senswave.Homes.Application.Sharings.Features.AcceptSharing;
 public class AcceptSharingHandler(
     IOptionsSnapshot<HomeModuleOptions> options,
     IHomeSharingQueryRepository queryRepository,
-    IHomeSharingCommandRepository repository) : ICommandHandler<AcceptSharingCommand>
+    IHomeSharingCommandRepository repository,
+    IPasswordHashingService hashingService) : ICommandHandler<AcceptSharingCommand>
 {
     public async Task<Result> Handle(AcceptSharingCommand request, CancellationToken cancellationToken)
     {
-        var invitation = await repository.GetInvitationByPassword(request.UserId, request.Password, cancellationToken);
+        var invitations = await repository.GetInvitationsByUser(request.UserId, cancellationToken);
 
-        if (invitation is null || invitation.FriendId != request.UserId)
-            return Result.Failure(AcceptSharingErrors.InvitationNotFound);
+        if (invitations.Count == 0)
+            return Result.Failure(AcceptSharingErrors.NoActiveInvitations);
 
+        foreach(var invitation in invitations)
+        {
+            var isValid = hashingService.VerifyPassword(invitation.Password, request.Password);
+
+            if (isValid)
+                return await AcceptInvitation(invitation, cancellationToken);
+        }
+
+        return Result.Failure(AcceptSharingErrors.InvitationNotFound);
+    }
+
+    private async Task<Result> AcceptInvitation(HomeSharingInvitation invitation, CancellationToken cancellationToken)
+    {
         if (invitation.ExpirationTimeUtc < DateTime.UtcNow)
         {
             await repository.DeleteSharingInvitation(invitation, cancellationToken);

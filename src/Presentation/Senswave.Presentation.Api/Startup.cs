@@ -21,6 +21,7 @@ using Senswave.Api.Service;
 using Senswave.Api.Diagnostic;
 using HealthChecks.UI.Client;
 using Senswave.Api.Health;
+using Senswave.Shared;
 
 namespace Senswave.Api;
 
@@ -170,13 +171,11 @@ public class Startup
         });
 
         services.AddInfrastructure(_configuration);
+        services.AddWebInfrastructure();
 
         services.AddTransient<DatabaseContextInitializer>();
-
         services.AddRateLimiters(_configuration);
-
         services.AddExceptionHandler<GlobalExceptionHandlerService>();
-
         services.AddDiagnostics();
 
         foreach (var module in _modules)

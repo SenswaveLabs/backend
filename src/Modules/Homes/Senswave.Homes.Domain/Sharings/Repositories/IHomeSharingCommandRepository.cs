@@ -15,7 +15,7 @@ public interface IHomeSharingCommandRepository
 
     Task<HomeSharing?> GetHomeSharingForUser(Guid homeId, Guid userId, CancellationToken cancellationToken);
 
-    Task<HomeSharingInvitation?> GetInvitationByPassword(Guid userId, string password, CancellationToken cancellationToken);
+    Task<List<HomeSharingInvitation>> GetInvitationsByUser(Guid userId, CancellationToken cancellationToken);
 
     Task<Result> DeleteSharingInvitation(HomeSharingInvitation invitationAlreadyExists, CancellationToken cancellationToken);
 }

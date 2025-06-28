@@ -1,10 +1,9 @@
 using Senswave.Abstractions.Commands;
-using Senswave.Homes.Domain.Sharings.Entities;
 using Senswave.Homes.Domain.Sharings.Enums;
 
 namespace Senswave.Homes.Application.Sharings.Features.CreateSharing;
 
-public class CreateSharingCommand : ICommand<HomeSharingInvitation>
+public class CreateSharingCommand : ICommand<CreateSharingDto>
 {
     public Guid OwnerId { get; set; } = Guid.Empty;
 
