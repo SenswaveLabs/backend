@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using Senswave.Devices.Domain.Widgets.Types.Radio.Model;
+using Senswave.Shared.Entities;
 
 namespace Senswave.Devices.Domain.Widgets.Types.Radio;
 
@@ -22,19 +23,19 @@ public class RadioWidgetValidator : AbstractValidator<RadioWidget>
         {
             // DisplayName: 1-12 chars, unique, a-zA-Z0-9 and spaces
             option.RuleFor(x => x.DisplayName)
-                .NotEmpty().WithMessage("DisplayName is required.")
+                .NotEmpty()
                 .Length(1, 12).WithMessage("DisplayName must be 1 to 12 characters.")
-                .Matches(@"^[a-zA-Z0-9 -]+$").WithMessage("DisplayName must contain only a-zA-Z0-9 and spaces.");
+                .Matches(@"^[\p{L}\p{N}\p{M} -]+$").WithMessage("Value has invalid character.");
 
             // OptionName: a-zA-Z0-9
             option.RuleFor(x => x.OptionName)
-                .NotEmpty().WithMessage("OptionName is required.")
-                .Matches(@"^[a-zA-Z0-9]+$").WithMessage("OptionName must contain only a-zA-Z0-9.");
+                .NotEmpty()
+                .Matches(@"^[\p{L}\p{N}\p{M}]+$").WithMessage("Value has invalid character.");
 
-            // Icon: max 30 chars, a-zA-Z0-9
             option.RuleFor(x => x.Icon)
-                .MaximumLength(30).WithMessage("Icon must be at most 30 characters.")
-                .Matches(@"^[a-zA-Z0-9-]*$").WithMessage("Icon must contain only a-zA-Z0-9.");
+                .MaximumLength(AllowedLengths.Icons.MaxLength)
+                .Matches(@"^[\p{L}\p{N}\p{M}-]+$")
+                .WithMessage("Value has invalid character.");
         });
     }
 

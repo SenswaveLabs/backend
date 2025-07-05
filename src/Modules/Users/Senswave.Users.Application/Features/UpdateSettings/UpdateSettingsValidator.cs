@@ -11,11 +11,11 @@ public class UpdateSettingsValidator : AbstractValidator<UpdateSettingsCommand>
             .NotEmpty();
 
         RuleFor(x => x.Language)
-            .NotEmpty()
-            .NotEqual(Language.Invalid);
+            .NotEqual(Language.Invalid)
+            .NotEqual(Language.Empty);
 
         RuleFor(x => x.Theme)
-            .NotEmpty()
-            .NotEqual(Theme.Invalid);
+            .NotEqual(Theme.Invalid)
+            .NotEqual(Theme.Empty);
     }
 }

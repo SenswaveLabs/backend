@@ -19,8 +19,8 @@ public class Operation : AuditableEntity
     public DataSourceDataReference DataReference { get; set; }
 
     [Required]
-    [MinLength(EntitiesConst.Names.MinLength)]
-    [MaxLength(EntitiesConst.Names.MaxLength)]
+    [MinLength(AllowedLengths.Names.MinLength)]
+    [MaxLength(AllowedLengths.Names.MaxLength)]
     public string Name { get; set; } = string.Empty;
 
     public OperationType Type { get; set; }

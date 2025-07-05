@@ -1,4 +1,6 @@
 using FluentValidation;
+using Senswave.Infrastructure.Validation;
+using Senswave.Shared.Entities;
 
 namespace Senswave.Homes.Application.Homes.Features.UpdateHome;
 
@@ -13,11 +15,13 @@ public class UpdateHomeValidator : AbstractValidator<UpdateHomeCommand>
             .NotEmpty();
 
         RuleFor(h => h.Name)
-            .Length(3, 64)
+            .StandardCharacterSetWithSpace()
+            .Length(AllowedLengths.Names.MinLength, AllowedLengths.Names.MaxLength)
             .When(h => !string.IsNullOrEmpty(h.Name));
 
         RuleFor(h => h.Icon)
-            .MaximumLength(128)
+            .StandardCharacterSetWithSpace()
+            .MaximumLength(AllowedLengths.Icons.MaxLength)
             .When(h => !string.IsNullOrWhiteSpace(h.Icon));
 
         RuleFor(h => h.Longitude)

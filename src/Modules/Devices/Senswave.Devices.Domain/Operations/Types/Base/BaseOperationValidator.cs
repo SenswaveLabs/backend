@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using Senswave.Devices.Domain.Operations.Enums;
+using Senswave.Shared.Entities;
 
 namespace Senswave.Devices.Domain.Operations.Types.Base;
 
@@ -11,7 +12,7 @@ public class BaseOperationValidator<T> : AbstractValidator<T> where T : BaseOper
             .NotEmpty();
 
         RuleFor(x => x.Name)
-            .Length(3, 64);
+            .Length(AllowedLengths.Names.MinLength, AllowedLengths.Names.MaxLength);
 
         RuleFor(x => x.Type)
             .NotEqual(OperationType.Invalid)
@@ -31,7 +32,7 @@ public class BaseOperationValidator<T> : AbstractValidator<T> where T : BaseOper
             {
                 names.RuleFor(name => name)
                      .NotEmpty()
-                     .Length(1, 32);
+                     .Length(1, 64);
             })
             .When(x => x.Configuration.IsJson);
     }

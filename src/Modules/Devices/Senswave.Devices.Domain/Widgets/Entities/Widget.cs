@@ -12,8 +12,8 @@ public class Widget : AuditableEntity
     public Operation Operation { get; set; }
 
     [Required]
-    [MinLength(EntitiesConst.Names.MinLength)]
-    [MaxLength(EntitiesConst.Names.MaxLength)]
+    [MinLength(AllowedLengths.Names.MinLength)]
+    [MaxLength(AllowedLengths.Names.MaxLength)]
     public string Name { get; set; } = string.Empty;
 
     public bool Enabled { get; set; } = true;

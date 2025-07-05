@@ -1,7 +1,6 @@
 ﻿using FluentValidation;
 using Senswave.Devices.Domain.Operations.Types.Base;
 using System.Text.RegularExpressions;
-using System.Text;
 
 namespace Senswave.Devices.Domain.Operations.Types.Option;
 
@@ -17,7 +16,7 @@ public class OptionOperationValidator : BaseOperationValidator<OptionOperation>
         RuleForEach(x => x.Configuration.Options)
             .ChildRules(option =>
             {
-                var alphaNumRegex = new Regex("^[a-zA-Z0-9]+$");
+                var alphaNumRegex = new Regex(@"^[\p{L}\p{N}\p{M}]+$");
 
                 option.RuleFor(o => o.Name)
                     .NotEmpty()
@@ -26,7 +25,7 @@ public class OptionOperationValidator : BaseOperationValidator<OptionOperation>
                     .WithMessage("Option name must be at least 1 character.")
                     .MaximumLength(12)
                     .WithMessage("Option name must be at most 12 characters.")
-                    .Matches(alphaNumRegex)
+                    .Matches(@"^[\p{L}\p{N}\p{M} ]+$")
                     .WithMessage("Option name must contain only letters and numbers.");
 
                 option.RuleFor(o => o.Value)

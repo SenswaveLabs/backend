@@ -11,6 +11,6 @@ public class Log : AuditableEntity
 
     public SessionEventType Type { get; set; } = SessionEventType.Connected;
 
-    [MaxLength(EntitiesConst.Descriptions.MaxLength)]
+    [MaxLength(AllowedLengths.Descriptions.MaxLength)]
     public string Data { get; set; }
 }

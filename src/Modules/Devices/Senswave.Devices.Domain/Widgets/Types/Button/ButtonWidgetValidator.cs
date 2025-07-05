@@ -8,6 +8,6 @@ public class ButtonWidgetValidator : BaseWidgetValidator<ButtonWidget>
     public ButtonWidgetValidator() : base()
     {
         RuleFor(x => x.Configuration.Value)
-            .Must(x => x.ToString().Length <= 1024);
+            .Must(x => x.ToString().Length <= 512);
     }
 }

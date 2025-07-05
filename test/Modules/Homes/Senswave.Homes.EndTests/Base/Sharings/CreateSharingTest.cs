@@ -78,7 +78,7 @@ public class CreateSharingTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var jsonResponse = JsonSerializer.Deserialize<InviteFriendResponse>(data)!;
 
         var invitationEntity = await context.HomeInvitations
-            .Where(x => x.Id == jsonResponse.InvitationId)
+            .Where(x => x.Id == jsonResponse.InvitationId) 
             .FirstAsync();
 
         // Assert

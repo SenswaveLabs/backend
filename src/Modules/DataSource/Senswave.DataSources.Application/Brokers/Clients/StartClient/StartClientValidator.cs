@@ -13,9 +13,11 @@ public class StartClientValidator : AbstractValidator<StartClientCommand>
             .NotEmpty();
 
         RuleFor(x => x.Username)
-            .NotEmpty();
+            .NotEmpty()
+            .MaximumLength(256);
 
         RuleFor(x => x.Password)
-            .NotEmpty();
+            .NotEmpty()
+            .MaximumLength(256);
     }
 }

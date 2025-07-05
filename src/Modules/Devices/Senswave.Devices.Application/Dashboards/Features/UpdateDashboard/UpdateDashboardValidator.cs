@@ -1,4 +1,6 @@
 using FluentValidation;
+using Senswave.Infrastructure.Validation;
+using Senswave.Shared.Entities;
 
 namespace Senswave.Devices.Application.Dashboards.Features.UpdateDashboard;
 
@@ -15,11 +17,13 @@ public class UpdateDashboardValidator : AbstractValidator<UpdateDashboardCommand
         RuleFor(x => x.Name)
             .Empty()
             .When(x => string.IsNullOrWhiteSpace(x.Name))
-            .Length(3, 64)
+            .Length(AllowedLengths.Names.MinLength, AllowedLengths.Names.MaxLength)
+            .StandardCharacterSetWithSpace()
             .When(x => !string.IsNullOrWhiteSpace(x.Name));
 
         RuleFor(x => x.Icon)
-            .Length(0, 128);
+            .StandardCharacterSet()
+            .MaximumLength(AllowedLengths.Icons.MaxLength);
     }
 
 }

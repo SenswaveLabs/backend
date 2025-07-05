@@ -1,4 +1,6 @@
 using FluentValidation;
+using Senswave.Infrastructure.Validation;
+using Senswave.Shared.Entities;
 
 namespace Senswave.Devices.Application.Devices.Features.CreateDevice;
 
@@ -14,10 +16,12 @@ public class CreateDeviceValidator : AbstractValidator<CreateDeviceCommand>
             .NotEmpty();
 
         RuleFor(x => x.Icon)
-            .Length(0, 128);
+            .StandardCharacterSet()
+            .MaximumLength(AllowedLengths.Icons.MaxLength);
 
         RuleFor(x => x.Name)
             .NotEmpty()
-            .Length(3, 64);
+            .StandardCharacterSetWithSpace()
+            .Length(AllowedLengths.Names.MinLength, AllowedLengths.Names.MaxLength);
     }
 }

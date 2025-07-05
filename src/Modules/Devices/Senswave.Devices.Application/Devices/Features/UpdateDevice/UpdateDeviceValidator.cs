@@ -1,5 +1,7 @@
 using FluentValidation;
 using Senswave.Devices.Domain.Devices.Enums;
+using Senswave.Infrastructure.Validation;
+using Senswave.Shared.Entities;
 
 namespace Senswave.Devices.Application.Devices.Features.UpdateDevice;
 
@@ -16,11 +18,13 @@ public class UpdateDeviceValidator : AbstractValidator<UpdateDeviceCommand>
         RuleFor(x => x.Name)
             .Empty()
             .When(x => string.IsNullOrWhiteSpace(x.Name))
-            .Length(3, 64)
+            .Length(AllowedLengths.Names.MinLength, AllowedLengths.Names.MaxLength)
+            .StandardCharacterSetWithSpace()
             .When(x => !string.IsNullOrWhiteSpace(x.Name));
 
         RuleFor(x => x.Icon)
-            .Length(0, 128);
+            .StandardCharacterSet()
+            .MaximumLength(AllowedLengths.Icons.MaxLength);
 
         RuleFor(x => x.Type)
             .NotEqual(DeviceTileType.Invalid);

@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using Senswave.Infrastructure.Validation;
 
 namespace Senswave.Homes.Application.Rooms.Features.UpdateRoom;
 
@@ -10,6 +11,7 @@ public class UpdateRoomValidator : AbstractValidator<UpdateRoomCommand>
             .Empty()
             .When(x => string.IsNullOrWhiteSpace(x.Name))
             .Length(3, 64)
+            .StandardCharacterSetWithSpace()
             .When(x => !string.IsNullOrWhiteSpace(x.Name));
 
         RuleFor(x => x.RoomId)

@@ -15,12 +15,12 @@ public class Device : AuditableEntity
     // Reference is not needed it is used like a tag
     public Guid? RoomReferenceId { get; set; }
 
-    [MaxLength(EntitiesConst.Icons.NameLength)]
+    [MaxLength(AllowedLengths.Icons.MaxLength)]
     public string Icon { get; set; } = string.Empty;
 
     [Required]
-    [MinLength(EntitiesConst.Names.MinLength)]
-    [MaxLength(EntitiesConst.Names.MaxLength)]
+    [MinLength(AllowedLengths.Names.MinLength)]
+    [MaxLength(AllowedLengths.Names.MaxLength)]
     public string Name { get; set; } = string.Empty;
 
     [Required]

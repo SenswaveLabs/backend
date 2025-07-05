@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using Senswave.Devices.Domain.Dashboards.Enums;
+using Senswave.Shared.Entities;
 
 namespace Senswave.Devices.Domain.Dashboards.Types.Gird;
 
@@ -11,10 +12,10 @@ public sealed class GridDashboardValidator : AbstractValidator<GridDashboard>
             .NotEmpty();
 
         RuleFor(x => x.Icon)
-            .Length(0, 128);
+            .MaximumLength(AllowedLengths.Icons.MaxLength);
 
         RuleFor(x => x.Name)
-            .Length(3, 64);
+            .Length(AllowedLengths.Names.MinLength, AllowedLengths.Names.MaxLength);
 
         RuleFor(x => x.Type)
             .NotEqual(DashboardType.Empty)

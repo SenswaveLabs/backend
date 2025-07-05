@@ -1,5 +1,6 @@
 using FluentValidation;
 using Senswave.Automations.Domain.Enums;
+using Senswave.Infrastructure.Validation;
 using Senswave.Shared.Entities;
 
 namespace Senswave.Automations.Application.Features.CreateAutomation;
@@ -12,11 +13,13 @@ public class CreateAutomationValidator : AbstractValidator<CreateAutomationComma
             .NotEmpty();
 
         RuleFor(x => x.Name)
-            .MinimumLength(EntitiesConst.Names.MinLength)
-            .MaximumLength(EntitiesConst.Names.MaxLength);
+            .StandardCharacterSetWithSpace()
+            .MinimumLength(AllowedLengths.Names.MinLength)
+            .MaximumLength(AllowedLengths.Names.MaxLength);
 
         RuleFor(x => x.Icon)
-            .MaximumLength(EntitiesConst.Icons.NameLength);
+            .StandardCharacterSet()
+            .MaximumLength(AllowedLengths.Icons.MaxLength);
 
         RuleFor(x => x.HomeId)
             .NotEmpty();

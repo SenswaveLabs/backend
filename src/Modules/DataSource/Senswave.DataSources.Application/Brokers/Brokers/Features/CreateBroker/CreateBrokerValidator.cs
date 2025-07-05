@@ -2,6 +2,8 @@
 using Microsoft.Extensions.Options;
 using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
+using Senswave.Infrastructure.Validation;
+using Senswave.Shared.Entities;
 
 namespace Senswave.DataSources.Application.Brokers.Brokers.Features.CreateBroker;
 
@@ -11,7 +13,8 @@ public class CreateBrokerValidator : AbstractValidator<CreateBrokerCommand>
     {
         RuleFor(x => x.Name)
             .NotEmpty()
-            .Length(3, 64);
+            .StandardCharacterSetWithSpace()
+            .Length(AllowedLengths.Names.MinLength, AllowedLengths.Names.MaxLength);
 
         RuleFor(x => x.Url)
             .NotEmpty()
@@ -20,6 +23,7 @@ public class CreateBrokerValidator : AbstractValidator<CreateBrokerCommand>
 
         RuleFor(x => x.ClientName)
             .NotEmpty()
+            .StandardCharacterSetWithSpace()
             .Length(1, 256);
 
         RuleFor(x => x.Port)
@@ -28,10 +32,12 @@ public class CreateBrokerValidator : AbstractValidator<CreateBrokerCommand>
         if (options.Value.TestConnectionOnChange)
         {
             RuleFor(x => x.Username)
+                .StandardCharacterSet()
                 .NotEmpty()
                 .Length(1, 256);
 
             RuleFor(x => x.Password)
+                .StandardCharacterSet()
                 .NotEmpty()
                 .Length(1, 256);
         }

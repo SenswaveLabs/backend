@@ -342,11 +342,11 @@ public class Tests
                 ["jsonNames"] = new JsonArray("value"),
                 ["isJson"] = true
             },
-            topic: Guid.NewGuid().ToString()).Serialize();
+            topic: Guid.NewGuid().ToString().Replace("-","/"));
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync(Paths.OperationsPath, request);
+        var response = await client.PostAsync(Paths.OperationsPath, request.Serialize());
 
         //Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);

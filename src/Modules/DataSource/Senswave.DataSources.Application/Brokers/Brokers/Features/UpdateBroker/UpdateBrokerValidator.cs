@@ -2,6 +2,8 @@
 using Microsoft.Extensions.Options;
 using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
+using Senswave.Infrastructure.Validation;
+using Senswave.Shared.Entities;
 
 namespace Senswave.DataSources.Application.Brokers.Brokers.Features.UpdateBroker;
 
@@ -10,7 +12,8 @@ public class UpdateBrokerValidator : AbstractValidator<UpdateBrokerCommand>
     public UpdateBrokerValidator(IOptions<BrokerOptions> options)
     {
         RuleFor(x => x.Name)
-            .Length(3, 64)
+            .StandardCharacterSetWithSpace()
+            .Length(AllowedLengths.Names.MinLength, AllowedLengths.Names.MaxLength)
             .When(x => !string.IsNullOrWhiteSpace(x.Name));
 
         RuleFor(x => x.Url)
@@ -20,7 +23,8 @@ public class UpdateBrokerValidator : AbstractValidator<UpdateBrokerCommand>
             .When(x => !string.IsNullOrWhiteSpace(x.Url));
 
         RuleFor(x => x.ClientName)
-            .Length(3, 256)
+            .StandardCharacterSetWithSpace()
+            .Length(1, 256)
             .When(x => !string.IsNullOrWhiteSpace(x.ClientName));
 
         RuleFor(x => x.Port)
@@ -31,11 +35,13 @@ public class UpdateBrokerValidator : AbstractValidator<UpdateBrokerCommand>
         {
             RuleFor(x => x.Username)
                 .NotEmpty()
+                .StandardCharacterSet()
                 .Length(1, 256)
                 .When(x => !string.IsNullOrWhiteSpace(x.Url) || !string.IsNullOrWhiteSpace(x.ClientName) || x.Port != int.MaxValue);
 
             RuleFor(x => x.Password)
                 .NotEmpty()
+                .StandardCharacterSet()
                 .Length(1, 256)
                 .When(x => !string.IsNullOrWhiteSpace(x.Url) || !string.IsNullOrWhiteSpace(x.ClientName) || x.Port != int.MaxValue);
         }

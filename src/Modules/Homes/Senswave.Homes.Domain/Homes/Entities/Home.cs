@@ -14,11 +14,11 @@ public class Home : AuditableEntity
     public DataSourceReference? DataSourceReference { get; set; }
 
     [Required]
-    [MinLength(EntitiesConst.Names.MinLength)]
-    [MaxLength(EntitiesConst.Names.MaxLength)]
+    [MinLength(AllowedLengths.Names.MinLength)]
+    [MaxLength(AllowedLengths.Names.MaxLength)]
     public string Name { get; set; }
 
-    [MaxLength(EntitiesConst.Icons.NameLength)]
+    [MaxLength(AllowedLengths.Icons.MaxLength)]
     public string Icon { get; set; }
     
     public Location? Location { get; set; }

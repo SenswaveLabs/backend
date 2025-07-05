@@ -1,4 +1,5 @@
 using FluentValidation;
+using Senswave.Infrastructure.Validation;
 
 namespace Senswave.Homes.Application.Sharings.Features.AcceptSharing;
 
@@ -10,6 +11,8 @@ public class AcceptSharingValidator : AbstractValidator<AcceptSharingCommand>
             .NotEmpty();
 
         RuleFor(x => x.Password)
+            .MaximumLength(64)
+            .StandardCharacterSet()
             .NotEmpty();
     }
 }

@@ -11,11 +11,11 @@ public class Automation : AuditableEntity
     public Guid HomesReferenceId { get; set; } = Guid.Empty;
 
     [Required]
-    [MinLength(EntitiesConst.Names.MinLength)]
-    [MaxLength(EntitiesConst.Names.MaxLength)]
+    [MinLength(AllowedLengths.Names.MinLength)]
+    [MaxLength(AllowedLengths.Names.MaxLength)]
     public string Name { get; set; } = string.Empty;
 
-    [MaxLength(EntitiesConst.Icons.NameLength)]
+    [MaxLength(AllowedLengths.Icons.MaxLength)]
     public string Icon { get; set; } = string.Empty;
 
     public bool IsEnabled { get; set; } = true;

@@ -38,7 +38,7 @@ public class ValidateConfigurationTests : BaseTextTest
     }
 
     [Theory]
-    [InlineData("tolongfieldnametopersistindatbaseforoperation")]
+    [InlineData("tolongfieldnametopersistindatbaseforoperationtolongfieldnametopersistindatbaseforoperationtolongfieldnametopersistindatbaseforoperationtolongfieldnametopersistindatbaseforoperation")]
     [InlineData("")]
     public async Task InvalidFieldNameInJsonOperation(string name)
     {

@@ -11,8 +11,8 @@ public class Broker : AuditableEntity
     public Guid OwnerId { get; set; } = Guid.Empty;
 
     [Required]
-    [MaxLength(EntitiesConst.Names.MaxLength)]
-    [MinLength(EntitiesConst.Names.MinLength)]
+    [MaxLength(AllowedLengths.Names.MaxLength)]
+    [MinLength(AllowedLengths.Names.MinLength)]
     public string Name { get; set; } = string.Empty;
 
     [Required]

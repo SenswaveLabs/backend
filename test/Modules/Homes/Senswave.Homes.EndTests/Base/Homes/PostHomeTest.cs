@@ -87,12 +87,12 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         // Arrange
         var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePostHome(
-            name: Guid.NewGuid().ToString(),
-            icon: "default-icon").Serialize();
+            name: $"Home {Guid.NewGuid()}",
+            icon: "default-icon");
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync( Paths.HomesPath, request);
+        var response = await client.PostAsync(Paths.HomesPath, request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);

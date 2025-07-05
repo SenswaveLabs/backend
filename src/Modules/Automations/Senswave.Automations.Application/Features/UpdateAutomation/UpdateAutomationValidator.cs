@@ -17,11 +17,11 @@ public class UpdateAutomationValidator : AbstractValidator<UpdateAutomationComma
         RuleFor(x => x.Name)
             .Empty()
             .When(x => string.IsNullOrWhiteSpace(x.Name))
-            .Length(EntitiesConst.Names.MinLength, EntitiesConst.Names.MaxLength)
+            .Length(AllowedLengths.Names.MinLength, AllowedLengths.Names.MaxLength)
             .When(x => !string.IsNullOrWhiteSpace(x.Name));
 
         RuleFor(x => x.Icon)
-            .MaximumLength(EntitiesConst.Icons.NameLength);
+            .MaximumLength(AllowedLengths.Icons.MaxLength);
 
         RuleFor(x => x.ConditionConnector)
             .NotEqual(AutomationConditionConnector.Invalid);

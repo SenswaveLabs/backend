@@ -11,6 +11,7 @@ public class CreateSharingValidator : AbstractValidator<CreateSharingCommand>
             .NotEmpty();
 
         RuleFor(x => x.FriendEmail)
+            .EmailAddress()
             .NotEmpty();
 
         RuleFor(x => x.HomeId)

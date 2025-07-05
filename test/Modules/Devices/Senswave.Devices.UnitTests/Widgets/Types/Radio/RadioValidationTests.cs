@@ -143,7 +143,7 @@ public class RadioValidationTests : BaseRadioTests
 
     [Theory]
     [InlineData("Invalid!Icon")]
-    [InlineData("ThisIconNameIsWayTooLongToBeAccepted123")]
+    [InlineData("ThisIconNameIsWayTooLongToBeAccepted123ThisIconNameIsWayTooLongToBeAccepted123ThisIconNameIsWayTooLongToBeAccepted123ThisIconNameIsWayTooLongToBeAccepted123")]
     public async Task InvalidIcon(string icon)
     {
         // Arrange

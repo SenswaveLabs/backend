@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using Senswave.Infrastructure.Validation;
 
 namespace Senswave.Homes.Application.Rooms.Features.CreateRoom;
 
@@ -13,7 +14,7 @@ public class CreateRoomValidator : AbstractValidator<CreateRoomCommand>
             .NotEmpty();
 
         RuleFor(x => x.Name)
-            .NotEmpty()
+            .StandardCharacterSetWithSpace()
             .Length(3, 64);
     }
 }

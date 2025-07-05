@@ -92,7 +92,7 @@ public class ValidationTests : BaseNumberTest
     }
 
     [Theory]
-    [InlineData("tolongfieldnametopersistindatbaseforoperation")]
+    [InlineData("tolongfieldnametopersistindatbaseforoperationtolongfieldnametopersistindatbaseforoperationtolongfieldnametopersistindatbaseforoperationtolongfieldnametopersistindatbaseforoperation")]
     [InlineData("")]
     public async Task InvalidFieldNameInJsonOperation(string name)
     {

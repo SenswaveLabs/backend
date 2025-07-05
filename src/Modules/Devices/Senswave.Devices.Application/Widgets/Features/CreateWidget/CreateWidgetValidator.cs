@@ -1,5 +1,7 @@
 using FluentValidation;
 using Senswave.Devices.Domain.Widgets.Enums;
+using Senswave.Infrastructure.Validation;
+using Senswave.Shared.Entities;
 
 namespace Senswave.Devices.Application.Widgets.Features.CreateWidget;
 
@@ -14,7 +16,8 @@ public class CreateWidgetValidator : AbstractValidator<CreateWidgetCommand>
             .NotEmpty();
 
         RuleFor(x => x.Name)
-            .Length(3, 64);
+            .StandardCharacterSetWithSpace()
+            .Length(AllowedLengths.Names.MinLength, AllowedLengths.Names.MaxLength);
 
         RuleFor(x => x.Type)
             .NotEqual(WidgetType.Invalid)

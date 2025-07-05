@@ -1,6 +1,6 @@
 ﻿namespace Senswave.Shared.Entities;
 
-public static class EntitiesConst
+public static class AllowedLengths
 {
     public static class Names
     {
@@ -10,7 +10,7 @@ public static class EntitiesConst
 
     public static class Icons
     {
-        public const int NameLength = 128;
+        public const int MaxLength = 128;
     }
 
     public static class Descriptions
