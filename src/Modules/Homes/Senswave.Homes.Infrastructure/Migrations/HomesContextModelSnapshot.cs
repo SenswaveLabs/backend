@@ -177,7 +177,7 @@ namespace Senswave.Homes.Infrastructure.Migrations
                     b.HasOne("Senswave.Homes.Domain.Homes.Entities.Home", "Home")
                         .WithOne("DataSourceReference")
                         .HasForeignKey("Senswave.Homes.Domain.Homes.Entities.DataSourceReference", "HomeId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Home");

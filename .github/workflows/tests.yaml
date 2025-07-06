@@ -1,4 +1,4 @@
-name: Build and Test Senswave
+name: Base Tests
 
 on:
   workflow_dispatch:

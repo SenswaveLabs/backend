@@ -78,10 +78,6 @@ public class HomesContext(IOptions<PostgreSqlOptions> options) : DbContext(optio
 
             entity.HasIndex(x => x.DataSourceId)
                 .IsUnique();
-
-            entity.HasOne(x => x.Home)
-                .WithOne(x => x.DataSourceReference)
-                .OnDelete(DeleteBehavior.NoAction);
         });
 
         base.OnModelCreating(modelBuilder);

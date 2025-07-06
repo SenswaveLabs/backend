@@ -1,4 +1,4 @@
-name: Build and Test Mqtt Senswave
+name: Complementary Tests
 
 on:
   workflow_dispatch:
@@ -33,3 +33,6 @@ jobs:
 
       - name: Mqtt End Tests
         run: dotnet test ./Senswave.sln --no-build --configuration Release --filter "Collection=MqttEndTest"
+
+      - name: Limits End Tests
+        run: dotnet test ./Senswave.sln --no-build --configuration Release --filter "Collection=LimitEndTests"
