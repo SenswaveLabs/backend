@@ -1,5 +1,7 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
@@ -16,8 +18,9 @@ public class ButtonActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         var client = CreateClient();
         var (broker, _, device) = await Arrange();
 
+        var value = true;
         var operation = await PostBooleanOperation(device);
-        var widget = await PostBooleanButtonWidget(operation);
+        var widget = await PostBooleanButtonWidget(operation, value);
 
         var clients = Services.GetRequiredService<IClientService>();
 
@@ -26,13 +29,22 @@ public class ButtonActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);
 
+        using var scope = Factory.Services.CreateScope();
+        var deviceContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.PostAsync($"{Paths.WidgetsPath}/{widget}/action", action);
 
+        var lastOperationValue = await deviceContext.Operations
+            .Where(x => x.Id == operation)
+            .OrderByDescending(x => x.CreatedAtUtc)
+            .FirstAsync();
+
         // Assert
         Assert.True(connection.IsSuccess);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(value, lastOperationValue.Values.First().Value.GetValue<bool>());
 
         //Cleanup
         await StopBrokerClientInternal(broker);
@@ -45,8 +57,9 @@ public class ButtonActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         var client = CreateClient();
         var (broker, _, device) = await Arrange();
 
+        var value = -89;
         var operation = await PostIntegerRangedOperation(device);
-        var widget = await PostIntegerButtonWidget(operation);
+        var widget = await PostIntegerButtonWidget(operation, value);
 
         var clients = Services.GetRequiredService<IClientService>();
 
@@ -55,13 +68,22 @@ public class ButtonActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);
 
+        using var scope = Factory.Services.CreateScope();
+        var deviceContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.PostAsync($"{Paths.WidgetsPath}/{widget}/action", action);
 
+        var lastOperationValue = await deviceContext.Operations
+            .Where(x => x.Id == operation)
+            .OrderByDescending(x => x.CreatedAtUtc)
+            .FirstAsync();
+
         // Assert
         Assert.True(connection.IsSuccess);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(value, lastOperationValue.Values.First().Value.GetValue<int>());
 
         //Cleanup
         await StopBrokerClientInternal(broker);
@@ -74,8 +96,9 @@ public class ButtonActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         var client = CreateClient();
         var (broker, _, device) = await Arrange();
 
+        var value = 42.42356678;
         var operation = await PostNumberRangedOperation(device);
-        var widget = await PostNumberButtonWidget(operation);
+        var widget = await PostNumberButtonWidget(operation, value);
 
         var clients = Services.GetRequiredService<IClientService>();
 
@@ -84,13 +107,22 @@ public class ButtonActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);
 
+        var scope = Factory.Services.CreateScope();
+        var deviceContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.PostAsync($"{Paths.WidgetsPath}/{widget}/action", action);
 
+        var lastOperationValue = await deviceContext.Operations
+            .Where(x => x.Id == operation)
+            .OrderByDescending(x => x.CreatedAtUtc)
+            .FirstAsync();
+
         // Assert
         Assert.True(connection.IsSuccess);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(value, lastOperationValue.Values.First().Value.GetValue<double>());
 
         //Cleanup
         await StopBrokerClientInternal(broker);
@@ -103,8 +135,9 @@ public class ButtonActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         var client = CreateClient();
         var (broker, _, device) = await Arrange();
 
+        var value = "lolololl";
         var operation = await PostTextOperation(device);
-        var widget = await PostTextButtonWidget(operation);
+        var widget = await PostTextButtonWidget(operation, value);
 
         var clients = Services.GetRequiredService<IClientService>();
 
@@ -113,13 +146,22 @@ public class ButtonActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);
 
+        using var scope = Factory.Services.CreateScope();
+        var deviceContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.PostAsync($"{Paths.WidgetsPath}/{widget}/action", action);
 
+        var lastOperationValue = await deviceContext.Operations
+            .Where(x => x.Id == operation)
+            .OrderByDescending(x => x.CreatedAtUtc)
+            .FirstAsync();
+
         // Assert
         Assert.True(connection.IsSuccess);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(value, lastOperationValue.Values.First().Value.ToString());
 
         //Cleanup
         await StopBrokerClientInternal(broker);
@@ -132,8 +174,9 @@ public class ButtonActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         var client = CreateClient();
         var (broker, _, device) = await Arrange();
 
+        var value = "Option4";
         var operation = await PostOptionsOperation(device);
-        var widget = await PostOptionOperationWidget(operation);
+        var widget = await PostOptionOperationWidget(operation, value);
 
         var clients = Services.GetRequiredService<IClientService>();
 
@@ -142,13 +185,22 @@ public class ButtonActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);
 
+        using var scope = Factory.Services.CreateScope();
+        var deviceContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.PostAsync($"{Paths.WidgetsPath}/{widget}/action", action);
 
+        var lastOperationValue = await deviceContext.Operations
+            .Where(x => x.Id == operation)
+            .OrderByDescending(x => x.CreatedAtUtc)
+            .FirstAsync();
+
         // Assert
         Assert.True(connection.IsSuccess);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(value, lastOperationValue.Values.First().Value.ToString());
 
         //Cleanup
         await StopBrokerClientInternal(broker);
@@ -161,8 +213,9 @@ public class ButtonActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         var client = CreateClient();
         var (broker, _, device) = await Arrange();
 
+        var value = "#FF00FF";
         var operation = await PostHexColorOperation(device);
-        var widget = await PostHexColorButtonWidget(operation);
+        var widget = await PostHexColorButtonWidget(operation, value);
 
         var clients = Services.GetRequiredService<IClientService>();
 
@@ -171,13 +224,22 @@ public class ButtonActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);
 
+        using var scope = Factory.Services.CreateScope();
+        var deviceContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.PostAsync($"{Paths.WidgetsPath}/{widget}/action", action);
 
+        var lastOperationValue = await deviceContext.Operations
+            .Where(x => x.Id == operation)
+            .OrderByDescending(x => x.CreatedAtUtc)
+            .FirstAsync();
+
         // Assert
         Assert.True(connection.IsSuccess);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(value, lastOperationValue.Values.First().Value.ToString());
 
         //Cleanup
         await StopBrokerClientInternal(broker);

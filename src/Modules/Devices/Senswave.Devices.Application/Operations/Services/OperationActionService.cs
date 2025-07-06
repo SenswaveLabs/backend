@@ -111,7 +111,8 @@ public class OperationActionService(
 
             if (operation is null)
             {
-                logger.LogError("[Operation: {operationId}] Failed to send updates however operation was send to device.");
+                logger.LogWarning("[Operation: {operationId}] Failed to send updates however operation was send to device.",
+                    operationId);
                 return Result<OperationAssembledModel>.Success(sendingResult.Data);
             }
 
@@ -129,7 +130,8 @@ public class OperationActionService(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Operation: {operationId}] Failed to send updates however operation was send to device.");
+            logger.LogError(ex, "[Operation: {operationId}] Failed to send updates however operation was send to device.", 
+                operationId);
             return Result<OperationAssembledModel>.Success(sendingResult.Data);
         }
     }
@@ -176,7 +178,7 @@ public class OperationActionService(
             if (published.Message.IsFailure)
                 return Result<OperationAssembledModel>.Failure([FailedToPublishMessage, published.Message.Error]);
 
-            await repository.UpdateOperationWithValue(operation, value, cancellationToken);
+            await repository.UpdateOperationWithValue(operation, assemblingResult.Data.Value, cancellationToken);
 
             await cleanupRepository
                 .RemoveOperationValues(operation.Id, _maxOperationValues, cancellationToken);

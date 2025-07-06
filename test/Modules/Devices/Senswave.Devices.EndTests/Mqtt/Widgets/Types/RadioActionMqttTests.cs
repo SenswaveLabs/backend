@@ -1,5 +1,7 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using System.Text.Json.Nodes;
 
@@ -26,12 +28,21 @@ public class RadioActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest
             ["value"] = "Option1"
         };
 
+        var scope = Factory.Services.CreateScope();
+        var deviceContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+
         // Act
         var response = await user.PostAsync($"{Paths.WidgetsPath}/{widget}/action", value.Serialize());
+
+        var lastOperationValue = await deviceContext.Operations
+            .Where(x => x.Id == operation)
+            .OrderByDescending(x => x.CreatedAtUtc)
+            .FirstAsync();
 
         // Assert
         Assert.True(connection.IsSuccess);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal("Option1", lastOperationValue.Values.First().Value.ToString());
 
         //Cleanup
         await StopBrokerClientInternal(broker);

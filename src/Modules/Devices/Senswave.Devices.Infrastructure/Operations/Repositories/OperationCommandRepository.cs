@@ -31,18 +31,11 @@ internal class OperationCommandRepository(
         }
     }
 
-    public async Task<bool> UpdateOperationWithValue(Operation operation, JsonNode value, CancellationToken cancellationToken)
+    public async Task<bool> UpdateOperationWithValue(Operation operation, OperationValue operationValue, CancellationToken cancellationToken)
     {
         using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
         try
         {
-            var operationValue = new OperationValue
-            {
-                Operation = operation,
-                InternalValue = new() { ["value"] = value },
-                ProcessedAtUtc = DateTime.UtcNow
-            };
-
             operation.Values.Add(operationValue);
 
             await context.SaveChangesAsync(cancellationToken);

@@ -48,21 +48,45 @@ public class TestUsersInitializer(IServiceScope scope)
         }
     }
 
+    private SemaphoreSlim semaphore = new(1, 1);
+
     private async Task AddUser(string email, string password, RoleTypes role)
     {
-        var userExists = await userManager.Users.AnyAsync(x => x.UserName == email);
+        await semaphore.WaitAsync();
 
-        if (userExists)
-            return;
+        try
+        {
+            var userExists = await userManager.Users.AnyAsync(x => x.UserName == email);
 
-        var user = new User
-        { 
-            UserName = email,
-            Email = email,
-            EmailConfirmed = true,
-        };
+            if (userExists)
+                return;
 
-        var result = await userManager.CreateAsync(user, password);
-        await userManager.AddToRoleAsync(user, role.NormalizedName);
+            var user = new User
+            {
+                UserName = email,
+                Email = email,
+                EmailConfirmed = true,
+            };
+
+            var result = await userManager.CreateAsync(user, password);
+            await userManager.AddToRoleAsync(user, role.NormalizedName);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error adding user {email}: {ex.Message}");
+
+
+            var userExists = await userManager.Users.AnyAsync(x => x.UserName == email);
+
+            if (userExists)
+            {
+                Console.WriteLine($"User {email} already exists, skipping creation.");
+            }
+
+        }
+        finally
+        {
+            semaphore.Release();
+        }
     }
 }

@@ -1,5 +1,7 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
@@ -22,14 +24,24 @@ public class SliderActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);
 
-        var action = RequestFactory.CreateActionRequest(value: 50).Serialize();
+        var value = 50;
+        var action = RequestFactory.CreateActionRequest(value: value).Serialize();
+
+        var scope = Factory.Services.CreateScope();
+        var deviceContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
 
         // Act
         var response = await user.PostAsync($"{Paths.WidgetsPath}/{widget}/action", action);
 
+        var lastOperationValue = await deviceContext.Operations
+            .Where(x => x.Id == operation)
+            .OrderByDescending(x => x.CreatedAtUtc)
+            .FirstAsync();
+
         // Assert
         Assert.True(connection.IsSuccess);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(value, lastOperationValue.Values.First().Value.GetValue<int>());
 
         //Cleanup
         await StopBrokerClientInternal(broker);

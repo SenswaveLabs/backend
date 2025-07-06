@@ -1,6 +1,7 @@
 using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Operations.Entities;
+using Senswave.Devices.Domain.Operations.ValueObjects;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Operations.Repositories;
@@ -13,7 +14,7 @@ public interface IOperationCommandRepository
 
     Task<bool> UpdateOperationsWithValue(List<Operation> operations, CancellationToken cancellationToken);
 
-    Task<bool> UpdateOperationWithValue(Operation operation, JsonNode value, CancellationToken cancellationToken);
+    Task<bool> UpdateOperationWithValue(Operation operation, OperationValue value, CancellationToken cancellationToken);
 
     Task<Result> CreateOperation(Guid deviceId, Operation operation, CancellationToken cancellationToken);
 

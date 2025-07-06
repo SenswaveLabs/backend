@@ -1,10 +1,11 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.Mqtt.Widgets.Types;
-
 
 [Collection("Mqtt E2E Tests Collection")]
 [Trait("Collection", "MqttEndTest")]
@@ -38,7 +39,7 @@ public class SwitchActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
     }
 
     [Fact]
-    public async Task BooleanOperationsWorks()
+    public async Task TrueBooleanOperationWorks()
     {
         // Arrange
         var user = await CreateUser();
@@ -51,21 +52,32 @@ public class SwitchActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         var clients = Services.GetRequiredService<IClientService>();
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);
-        var action = RequestFactory.CreateActionRequest(value: true).Serialize();
+
+        var value = true;
+        var action = RequestFactory.CreateActionRequest(value: value).Serialize();
+
+        var scope = Factory.Services.CreateScope();
+        var deviceContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
 
         // Act
         var response = await user.PostAsync($"{Paths.WidgetsPath}/{widget}/action", action);
 
+        var lastOperationValue = await deviceContext.Operations
+            .Where(x => x.Id == operation)
+            .OrderByDescending(x => x.CreatedAtUtc)
+            .FirstAsync();
+
         // Assert
         Assert.True(connection.IsSuccess);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(value, lastOperationValue.Values.First().Value.ToString() == "true");
 
         //Cleanup
         await StopBrokerClientInternal(broker);
     }
 
     [Fact]
-    public async Task BooleanOperationsAlsoWorks()
+    public async Task FalseBooleanOperationWorks()
     {
         // Arrange
         var user = await CreateUser();

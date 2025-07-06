@@ -640,6 +640,34 @@ public class Tests
 
         return postResponse!.Id;
     }
+    
+    public static async Task<Guid> PostColorWidget(HttpClient client, Guid operationId, JsonObject? config = null)
+    {
+        config ??= new JsonObject
+        {
+        };
+
+        // Arrange
+        var request = RequestFactory.CreatePostWidget(
+            operationId: operationId,
+            name: "Widget" + Guid.NewGuid(),
+            type: "Color",
+            config: config);
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.WidgetsPath, request.Serialize());
+
+        //Assert
+        var responseContent = await response.Content.ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
+    }
 
     public static async Task<Guid> CreateSliderWidget(HttpClient client, Guid operationId, JsonObject? config = null)
     {
