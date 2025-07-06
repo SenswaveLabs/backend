@@ -1,7 +1,7 @@
 ﻿using MassTransit;
 using Microsoft.Extensions.Logging;
 using Senswave.Integration.DataTransfer.DataSourceState;
-using Senswave.LiveUpdates.Api.Services;
+using Senswave.LiveUpdates.Api.Services.DataSourcesUpdates;
 
 namespace Senswave.LiveUpdates.Api.Consumers;
 

@@ -28,4 +28,7 @@ public record Error
         => new(code, ErrorType.Failure, description);
     public static Error ServerError(string code, string? description = null)
         => new(code, ErrorType.ServerFail, description);
+
+    public override string ToString() =>
+        $"Error Code: {Code}, Type: {Type}, Description: {Description}";
 }

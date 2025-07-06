@@ -12,7 +12,6 @@ public class MessageRateLimiter(
 
     private readonly Lock _cleanLock = new();
 
-
     private readonly Lock _writeLock = new();
 
     public Task<bool> CanProcessMessage(Guid brokerId, Guid sessionId, string topic)

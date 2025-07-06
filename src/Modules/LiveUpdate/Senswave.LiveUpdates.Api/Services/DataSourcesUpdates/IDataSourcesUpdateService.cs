@@ -1,5 +1,4 @@
-﻿
-namespace Senswave.LiveUpdates.Api.Services;
+﻿namespace Senswave.LiveUpdates.Api.Services.DataSourcesUpdates;
 
 public interface IDataSourcesUpdateService
 {

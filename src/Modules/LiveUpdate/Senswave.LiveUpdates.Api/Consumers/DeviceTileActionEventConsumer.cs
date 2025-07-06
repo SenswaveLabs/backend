@@ -1,7 +1,7 @@
 ﻿using MassTransit;
 using Microsoft.Extensions.Logging;
 using Senswave.Integration.DataTransfer.Action;
-using Senswave.LiveUpdates.Api.Services;
+using Senswave.LiveUpdates.Api.Services.DevicesUpdates;
 
 namespace Senswave.LiveUpdates.Api.Consumers;
 

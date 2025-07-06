@@ -1,4 +1,4 @@
-﻿namespace Senswave.LiveUpdates.Api.Services;
+﻿namespace Senswave.LiveUpdates.Api.Services.DevicesUpdates;
 
 public interface IDevicesUpdateService
 {

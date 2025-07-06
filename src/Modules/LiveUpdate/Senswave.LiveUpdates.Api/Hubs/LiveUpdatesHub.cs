@@ -8,6 +8,7 @@ using Senswave.Integration.Homes.Home;
 using Senswave.LiveUpdates.Api;
 using Senswave.LiveUpdates.Api.Extensions;
 using Senswave.LiveUpdates.Api.Hubs;
+using Senswave.LiveUpdates.Api.Services.RateLimiter;
 using SignalRSwaggerGen.Attributes;
 using SignalRSwaggerGen.Enums;
 
@@ -17,6 +18,7 @@ public class LiveUpdatesHub(
     IRequestContext requestContext,
     IRequestClient<HomeRequest> homeRequestCLient,
     IRequestClient<DevicesRequest> devicesRequestClient,
+    IRateLimiterService rateLimiterService,
     ILogger<LiveUpdatesHub> logger)
     : Hub<ILiveUpdatesHub>
 {
@@ -50,6 +52,23 @@ public class LiveUpdatesHub(
     [SignalRMethod(summary: "Home updates initialization method.", description: "This endpoint should be invoked each time someone switches home in app to receive updates", autoDiscover: AutoDiscover.Params)]
     public async Task Initialize(string homeReferenceId)
     {
+        var rateLimiting = await rateLimiterService.RateLimitingAllowsToWork(Context.ConnectionId);
+
+        if (rateLimiting.IsFailure)
+        {
+            var errorMessage = rateLimiting.Errors.FirstOrDefault()?.ToString() ?? "Rate limiting error occurred.";
+
+            logger.LogWarning("[User: {userId}][ConnectionId: {connectionId}] Rate limiting prevents to work: {error}",
+                requestContext.UserId,
+                Context.ConnectionId, 
+                errorMessage);
+
+            await Clients.Caller.FailedToInitialize(errorMessage);
+
+            return;
+        }
+
+
         if (!Guid.TryParse(homeReferenceId, out var homeId))
         {
             logger.LogWarning("[User: {userId}] Argument is not valid home guid: {homeReferenceId}",

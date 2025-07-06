@@ -3,7 +3,7 @@ using Senswave.LiveUpdates.Api.Extensions;
 using Senswave.LiveUpdates.Api.Hubs;
 using System.Text.Json.Nodes;
 
-namespace Senswave.LiveUpdates.Api.Services.Implementations;
+namespace Senswave.LiveUpdates.Api.Services.DataSourcesUpdates;
 
 internal sealed class DataSourcesUpdateService(
     IHubContext<LiveUpdatesHub, ILiveUpdatesHub> context) : IDataSourcesUpdateService
