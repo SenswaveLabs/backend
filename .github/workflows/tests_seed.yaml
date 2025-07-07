@@ -1,0 +1,82 @@
+﻿name: Seed Tests
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v1
+        with:
+          dotnet-version: '9.x'
+
+      - name: Create env file
+        run: cp docker/.env.template docker/.env
+
+      - name: Drop volumes (clean environment)
+        run: |
+          echo "🧹 Dropping Docker volumes..."
+          docker volume prune -f
+
+      - name: Build images
+        run: docker compose -f docker/docker-compose.yml build --no-cache
+
+      - name: Start containers
+        run: docker compose -f docker/docker-compose.yml up -d
+
+      - name: Wait for seed to complete
+        run: |
+          echo "⏳ Waiting for 'Initial seed' log message..."
+          timeout=60
+          interval=5
+          elapsed=0
+
+          while true; do
+            logs=$(docker logs Senswave.Presentation.Seed 2>&1)
+
+            if echo "$logs" | grep -q "Initial seed finished successfully."; then
+              echo "✅ Initial seed finished successfully."
+              break
+            elif echo "$logs" | grep -E "Initial seed finished with"; then
+              echo "❌ Initial seed finished with errors."
+              exit 1
+            fi
+
+            sleep $interval
+            elapsed=$((elapsed + interval))
+
+            if [ "$elapsed" -ge "$timeout" ]; then
+              echo "❌ Timed out waiting for seed to complete."
+              echo "🔍 Final logs:"
+              echo "$logs"
+              exit 1
+            fi
+          done
+
+      - name: Show Presentation.Api logs
+        if: always()
+        run: |
+          echo "📜 Logs from Senswave.Presentation.Api:"
+          docker logs Senswave.Presentation.Api || true
+
+      - name: Show Presentation.Seed logs
+        if: always()
+        run: |
+          echo "📜 Logs from Senswave.Presentation.Seed:"
+          docker logs Senswave.Presentation.Seed || true
+
+      - name: Teardown containers
+        if: always()
+        run: docker compose -f docker/docker-compose.yml down --volumes
