@@ -19,12 +19,6 @@ public class CreateSubscriptionConsumer(
         Error = Error.ServerError("SubscribtionNotCreaded", "Failed to create subscription.")
     };
 
-    private static CreateSubscriptionResponse TooManySubscribtions => new()
-    {
-        StatusCode = InternalRequestStatus.Failure,
-        Error = Error.Failure("TooManySubscribtions", "Failed to create subscription. Too many already created. ")
-    };
-
     private static CreateSubscriptionResponse FailedToFindBroker => new()
     {
         StatusCode = InternalRequestStatus.Failure,
@@ -46,8 +40,6 @@ public class CreateSubscriptionConsumer(
             await context.RespondAsync(FailedToFindBroker);
             return;
         }
-
-        var subscribtionsCount = await queryRepository.CountSubscribtions(context.Message.BrokerId, context.CancellationToken);
 
         var existingSubscribtion = await queryRepository.GetSubscribtion(context.Message.BrokerId, context.Message.Topic, context.CancellationToken);
 

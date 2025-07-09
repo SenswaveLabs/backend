@@ -253,26 +253,20 @@ public abstract class BaseClient : IClient
         {
             if (_subscribtions.Contains(topic))
             {
-                _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Subscribtion already exists.", BrokerId, SessionId, topic);
+                _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Subscribtion already exists.", BrokerId, SessionId, topic);
                 return Result.Success();
             }
 
-            var addResult = _subscribtions.Add(topic);
+            _subscribtions.Add(topic);
 
-            if (!addResult)
-            {
-                _logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Failed to add subscribtion.", BrokerId, SessionId, topic);
-                return Result.Failure([FailedToAddSubscribtion]);
-            }
-
-            _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Subscribtion added.", BrokerId, SessionId, topic);
+            _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Subscribtion added.", BrokerId, SessionId, topic);
 
             if (!_client.IsConnected)
                 return Result.Success();
 
             await _client.SubscribeAsync(BuildSubscribtion(topic), cancellationToken);
 
-            _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Subscribtion added to working client.", BrokerId, SessionId, topic);
+            _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Subscribtion added to working client.", BrokerId, SessionId, topic);
 
             return Result.Success();
         }
