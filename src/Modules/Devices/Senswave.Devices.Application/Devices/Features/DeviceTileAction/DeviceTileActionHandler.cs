@@ -2,13 +2,14 @@
 using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
+using Senswave.Devices.Domain.Services;
 
 namespace Senswave.Devices.Application.Devices.Features.DeviceTileAction;
 
 public sealed class DeviceTileActionHandler(
     IDeviceAccessService accessService,
     IDeviceQueryRepository repository,
-    IDeviceActionService service,
+    IActionService actionService,
     IDeviceService interpreter,
     ILogger<DeviceTileActionHandler> logger) : ICommandHandler<DeviceTileActionCommand, DisplayDeviceModel>
 {
@@ -18,7 +19,7 @@ public sealed class DeviceTileActionHandler(
 
         if (!canAct)
         {
-            logger.LogWarning("[UserId: {UserId}][DeviceId: {DeviceId}] User has no access to device.", request.UserId, request.DeviceId);
+            logger.LogError("[UserId: {UserId}][DeviceId: {DeviceId}] User has no access to device.", request.UserId, request.DeviceId);
             return Result<DisplayDeviceModel>.Failure(DeviceTileActionErrors.NoAccess, canAct.Errors);
         }
 
@@ -29,18 +30,19 @@ public sealed class DeviceTileActionHandler(
 
         if (!device.Tile.OperationId.HasValue)
         {
-            logger.LogWarning("[Device: {deviceId}] Device has no tile action however tried to act.", request.DeviceId);
+            logger.LogError("[Device: {deviceId}] Device has no tile action however tried to act.", request.DeviceId);
             return Result<DisplayDeviceModel>.Failure(DeviceTileActionErrors.DeviceHasNoTile);
         }
 
-        var sendingResult = await service.TileAction(device.Id, device.Tile.OperationId!.Value, request.Value, cancellationToken);
+        var sendingResult = await actionService.TileAction(device.Id, device.Tile.OperationId!.Value, request.Value, cancellationToken);
 
         if (!sendingResult)
         {
-            logger.LogWarning("[Device: {deviceId}] Failed to send information to device.", request.DeviceId);
+            logger.LogError("[Device: {deviceId}] Failed to send information to device.", request.DeviceId);
             return Result<DisplayDeviceModel>.Failure(sendingResult.Errors);
         }
 
+        logger.LogInformation("[Device: {deviceId}] Successfully send information to device.", request.DeviceId);
         return await interpreter.Interpret(device.Id, cancellationToken);
     }
 }

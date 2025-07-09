@@ -42,7 +42,10 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     protected IMqttFixture MqttFixture => factory.GetMqttProvider();
 
     protected IServiceProvider Services => Factory.Server.Services;
+
     protected HttpClient CreateClient() => Factory.CreateClient();
+
+    protected HttpMessageHandler CreateHandler() => Factory.Server.CreateHandler();
 
     #region Authorization
 
@@ -97,14 +100,15 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         var dataSourceContext = scope.ServiceProvider.GetRequiredService<DataSourcesContext>();
 
         var broker = await dataSourceContext.Brokers
-            .Where(x => x.BrokerInfo.Port == MqttFixture.Port)
             .Where(x => x.BrokerInfo.Url == MqttFixture.Hostname)
             .FirstOrDefaultAsync();
 
         if (broker is not null)
         {
             await StopBrokerClientInternal(broker.Id);
-            return broker.Id;
+
+            dataSourceContext.Brokers.Remove(broker);
+            await dataSourceContext.SaveChangesAsync();
         }
 
         var request = RequestFactory.CreatePostBrokerRequest(
@@ -344,7 +348,22 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
     #region Mqtt 
 
-    protected async Task<IMqttClient> StartObserverClient(string topic, CancellationToken cancellationToken)
+    protected async Task<IMqttClient> StartSepareateBrokerClient(string topic)
+    {
+        // Arrange
+        var mqttClient = await StartSepareateBrokerClient();
+
+        var topicBuilder = new MqttTopicFilterBuilder()
+            .WithAtMostOnceQoS()
+            .WithTopic(topic);
+
+        // Act
+        await mqttClient.SubscribeAsync(topicBuilder.Build(), default);
+
+        return mqttClient;
+    }
+
+    protected async Task<IMqttClient> StartSepareateBrokerClient()
     {
         // Arrange
         var mqttClient = new MqttFactory().CreateMqttClient();
@@ -360,13 +379,8 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
                 UseTls = MqttFixture.UseTls
             });
 
-        var topicBuilder = new MqttTopicFilterBuilder()
-            .WithAtMostOnceQoS()
-            .WithTopic(topic);
-
         // Act
-        await mqttClient.ConnectAsync(mqttOptionsBuilder.Build(), cancellationToken);
-        await mqttClient.SubscribeAsync(topicBuilder.Build(), cancellationToken);
+        await mqttClient.ConnectAsync(mqttOptionsBuilder.Build(), default);
 
         // Assert
         Assert.True(mqttClient.IsConnected);

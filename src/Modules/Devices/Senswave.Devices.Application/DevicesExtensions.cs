@@ -3,10 +3,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Application.Dashboards.Services;
 using Senswave.Devices.Application.Devices.Services;
 using Senswave.Devices.Application.Operations.Services;
+using Senswave.Devices.Application.Services;
 using Senswave.Devices.Application.Widgets.Services;
 using Senswave.Devices.Domain.Dashboards.Services;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Services;
+using Senswave.Devices.Domain.Services;
 using Senswave.Devices.Domain.Widgets.Services;
 
 namespace Senswave.Devices.Application;
@@ -30,6 +32,8 @@ public static class DevicesExtensions
 
         services.AddScoped<IWidgetAccessService, WidgetAccessService>();
         services.AddScoped<IWidgetActionService, WidgetActionService>();
+
+        services.AddScoped<IActionService, ActionService>();
 
         return services;
     }

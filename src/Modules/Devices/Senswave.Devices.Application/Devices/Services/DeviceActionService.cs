@@ -20,25 +20,21 @@ public sealed class DeviceActionService(
         var assembingResult = await deviceService.Assemble(deviceId, value, cancellationToken);
 
         if (!assembingResult)
+        {
+            logger.LogError("[Device: {deviceId}][Operation: {operationId}] Failed to assemble device.", deviceId, operationId);
             return Result.Failure(assembingResult.Errors);
+        }
 
         var result = await operationService.AssembleMessageAndSendToDeviceWithEvent(operationId, assembingResult.Data, cancellationToken);
 
-        if (result)
+        if (!result)
         {
-            var message = new DeviceTileActionEvent()
-            {
-                DeviceId = deviceId
-            };
-
-            await bus.Publish(message, cancellationToken);
-
-            return Result.Success();
+            logger.LogError("[Device: {deviceId}][Operation: {operationId}] Failed to send message to device.", deviceId, operationId);
+            return Result.Failure(result.Errors);
         }
 
-        logger.LogError("Failed to send message");
-
-        return Result.Failure(result.Errors);
+        await PublishEvent(deviceId, cancellationToken);
+        return Result.Success();
     }
 
     public async Task DeviceTileActionEvent(List<Guid> operationIds, CancellationToken cancellationToken)
@@ -51,11 +47,16 @@ public sealed class DeviceActionService(
         if (device is null)
             return;
 
+        await PublishEvent(device.Id, cancellationToken);
+    }
+
+    private Task PublishEvent(Guid deviceId, CancellationToken cancellationToken)
+    {
         var message = new DeviceTileActionEvent()
         {
-            DeviceId = device.Id
+            DeviceId = deviceId
         };
 
-        await bus.Publish(message, cancellationToken);
+        return bus.Publish(message, cancellationToken);
     }
 }

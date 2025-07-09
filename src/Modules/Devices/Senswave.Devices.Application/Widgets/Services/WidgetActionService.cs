@@ -17,39 +17,45 @@ public class WidgetActionService(
     IPublishMessageBus bus,
     ILogger<DeviceActionService> logger) : IWidgetActionService
 {
-    public async Task<Result> Action(Guid widgetId, JsonValue value, CancellationToken cancellationToken)
+    public async Task<Result<Guid>> WidgetAction(Guid widgetId, JsonValue value, CancellationToken cancellationToken)
     {
         var widget = await factory.Create(widgetId, cancellationToken);
 
         if (widget.IsFailure)
-            return Result.Failure(widget.Errors);
+        {
+            logger.LogCritical("[Widget: {widgetId}] Failed to create widget.", widgetId);
+            return Result<Guid>.Failure(widget.Errors);
+        }
 
         var preprocessingResult = widget.Data
             .PreprocessAction(value);
 
         if (preprocessingResult.IsFailure)
-            return Result.Failure(preprocessingResult.Errors);
+        {
+            logger.LogError("[Widget: {widgetId}] Failed to preprocess value for widget.", widgetId);
+            return Result<Guid>.Failure(preprocessingResult.Errors);
+        }
 
         var result = await operationService
             .AssembleMessageAndSendToDeviceWithEvent(widget.Data.OperationId, preprocessingResult.Data, cancellationToken);
 
-        if (result)
+        if (!result)
         {
-            var widgetsIds = await repository.GetWidgetsByOperationId(widget.Data.OperationId, cancellationToken);
-
-            var message = new WidgetActionEvent()
-            {
-                DeviceId = widget.Data.DeviceId,
-                WidgetIds = widgetsIds
-            };
-
-            await bus.Publish(message, cancellationToken);
-
-            return Result.Success();
+            logger.LogError("[Widget: {widgetId}] Failed to send message with widget.", widgetId);
+            return Result<Guid>.Failure(result.Errors);
         }
 
-        logger.LogError("[Widget: {widgetId}] Failed to send message with widget.", widgetId);
-        return Result.Failure(result.Errors);
+        var widgetsIds = await repository.GetWidgetsByOperationId(widget.Data.OperationId, cancellationToken);
+
+        var message = new WidgetActionEvent()
+        {
+            DeviceId = widget.Data.DeviceId,
+            WidgetIds = widgetsIds
+        };
+
+        await bus.Publish(message, cancellationToken);
+
+        return Result<Guid>.Success(widget.Data.OperationId);
     }
 
     public async Task WidgetActionEvent(List<Guid> operationIds, CancellationToken cancellationToken)

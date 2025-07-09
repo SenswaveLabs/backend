@@ -103,7 +103,10 @@ public class OperationActionService(
         var sendingResult = await AssembleMessageAndSendToDevice(operationId, value, cancellationToken);
 
         if (!sendingResult)
+        {
+            logger.LogError("[Operation: {operationId}] Failed to send message to device", operationId);
             return sendingResult;
+        }
    
         try
         {
@@ -176,7 +179,10 @@ public class OperationActionService(
             var published = await requestClient.GetResponse<PublishMessageToDeviceResponse>(publishMessageEvent, cancellationToken);
 
             if (published.Message.IsFailure)
-                return Result<OperationAssembledModel>.Failure([FailedToPublishMessage, published.Message.Error]);
+            {
+                logger.LogError("[Operation: {operationId}] Failed to send message to device.", operationId);
+                return Result<OperationAssembledModel>.Failure(FailedToPublishMessage, [published.Message.Error]);
+            }
 
             await repository.UpdateOperationWithValue(operation, assemblingResult.Data.Value, cancellationToken);
 
