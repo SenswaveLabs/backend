@@ -1,6 +1,6 @@
-﻿using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Moq;
-using Senswave.Abstractions.Resulting;
 using Senswave.LiveUpdates.Api;
 using Senswave.LiveUpdates.Api.Options;
 using Senswave.LiveUpdates.Api.Services.RateLimiter;
@@ -13,11 +13,11 @@ public class RateLimiterServiceTests
     private const int Tokens = 5;
     private const int PeriodSeconds = 10;
 
-    private readonly IRateLimiterService rateLimiterService;
+    private readonly RateLimitingService rateLimiterService;
 
     public RateLimiterServiceTests()
     {
-
+        var loggerMock = new Mock<ILogger<RateLimitingService>>();
         var optionsMock = new Mock<IOptions<LiveUpdatesOptions>>();
         var options = new LiveUpdatesOptions
         {
@@ -30,7 +30,7 @@ public class RateLimiterServiceTests
 
         optionsMock.Setup(o => o.Value).Returns(options);
 
-        rateLimiterService = new RateLimitingService(optionsMock.Object);
+        rateLimiterService = new RateLimitingService(optionsMock.Object, loggerMock.Object);
     }
 
     [Fact]

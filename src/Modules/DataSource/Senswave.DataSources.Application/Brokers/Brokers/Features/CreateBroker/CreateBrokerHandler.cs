@@ -19,24 +19,37 @@ public class PostBrokerConnectionHandler(
         var nameExists = await queryRepository.BrokerNameUsedByUser(request.Name, request.UserId, cancellationToken);
 
         if (nameExists)
+        {
+            logger.LogWarning("[User: {userId}] Broker name '{brokerName}' already used.", request.UserId, request.Name);
             return Result<Broker>.Failure(CreateBrokerErrors.NameAlreadyUsed);
+        }
 
         var brokerExists = await queryRepository.BrokerExists(request.Url, request.Port, cancellationToken);
 
         if (brokerExists)
+        {
+            logger.LogWarning("[User: {userId}] Broker with URL '{url}' and Port '{port}' already used by someone.", request.UserId, request.Url, request.Port);
             return Result<Broker>.Failure(CreateBrokerErrors.BrokerAlreadyUsed);
+        }
 
         var clientNameIsUsed = await queryRepository.ClientNameIsUsedForBroker(request.ClientName, request.Url, request.Port, cancellationToken);
 
         if (clientNameIsUsed)
+        {
+            logger.LogWarning("[User: {userId}] Client name '{clientName}' already used for broker with URL '{url}' and Port '{port}'.", 
+                request.UserId, request.ClientName, request.Url, request.Port);
             return Result<Broker>.Failure(CreateBrokerErrors.ClientNameUsed);
+        }
 
         //TODO: Redis Lock per User
 
         var currentBrokers = await queryRepository.CountBrokersForUser(request.UserId, cancellationToken);
 
         if (options.Value.Limits.Brokers <= currentBrokers)
+        {
+            logger.LogWarning("[User: {userId}] Maximum number of brokers reached: {maxBrokers}.", request.UserId, options.Value.Limits.Brokers);
             return Result<Broker>.Failure(CreateBrokerErrors.MaximalNumberOfBrokers);
+        }
 
         if (options.Value.TestConnectionOnChange)
         {
@@ -51,7 +64,10 @@ public class PostBrokerConnectionHandler(
                 cancellationToken);
 
             if (connectionTest.IsFailure)
+            {
+                logger.LogWarning("[User: {userId}] Broker connection test failed.", request.UserId);
                 return Result<Broker>.Failure(connectionTest.Errors);
+            }
         }
 
         var broker = new Broker
@@ -72,7 +88,10 @@ public class PostBrokerConnectionHandler(
         var result = await commandRepository.CreateBroker(broker, cancellationToken);
 
         if (result.IsFailure)
+        {
+            logger.LogError("[User: {userId}] Failed to create broker.", request.UserId);
             return Result<Broker>.Failure(CreateBrokerErrors.CreationFailed, result.Errors);
+        }
 
         logger.LogInformation("[Broker: {brokerId}] Broker sucessfully created.", broker.Id);
 

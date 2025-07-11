@@ -16,6 +16,8 @@ public class DeviceTileActionEventConsumer(
             logger.LogInformation("[Device: {deviceID}] Device update", context.Message.DeviceId);
 
             await service.UpdateDeviceTile(context.Message.DeviceId);
+
+            logger.LogInformation("[Device: {deviceID}] Device tile update sent successfully", context.Message.DeviceId);
         }
         catch (Exception ex)
         {

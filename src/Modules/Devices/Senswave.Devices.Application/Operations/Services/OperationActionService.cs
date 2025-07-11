@@ -92,6 +92,8 @@ public class OperationActionService(
         await cleanupRepository
             .RemoveOperationValues(operationIds, _maxOperationValues, cancellationToken);
 
+        logger.LogInformation("[DataSourceReferenceId {dataSourceReferenceId}] Successfully processed message for {Count} operations.",
+            dataSourceSubscribtionReferenceId, operationIds.Count);
         return Result<List<Guid>>.Success(operationIds);
     }
 
@@ -128,6 +130,7 @@ public class OperationActionService(
             };
 
             await bus.Publish(processedEvent, cancellationToken);
+            logger.LogInformation("[Operation: {operationId}] Successfully sent updates to device.", operationId);
 
             return Result<OperationAssembledModel>.Success(sendingResult.Data);
         }
@@ -189,6 +192,7 @@ public class OperationActionService(
             await cleanupRepository
                 .RemoveOperationValues(operation.Id, _maxOperationValues, cancellationToken);
 
+            logger.LogInformation("[Operation: {operationId}] Successfully assembled and sent message to device.", operationId);
             return Result<OperationAssembledModel>.Success(assemblingResult.Data);
         }
         catch (Exception ex)

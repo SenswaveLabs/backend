@@ -31,6 +31,7 @@ internal sealed class UpdateSettingsHandler(
             return Result.Failure(updateResult.Errors);
         }
 
+        logger.LogInformation("[User: {userId}] User settings updated successfully", request.UserId);
         return Result.Success();
     }
 }

@@ -2,6 +2,6 @@
 
 public class GetClientStateResponse
 {
-    public string ConnectionStatus { get; set; }
+    public string ConnectionStatus { get; set; } = string.Empty;
     public Guid LatestSessionId { get; set; }
 }

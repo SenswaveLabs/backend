@@ -5,7 +5,9 @@ using Senswave.Integration.Shared;
 
 namespace Senswave.Devices.Infrastructure.ShareDevices.Consumers;
 
-public class RemoveDeviceSharingConsumer(IDeviceSharingCommandRepository repository) : IConsumer<RemoveDeviceSharingsRequest>
+public class RemoveDeviceSharingConsumer(
+    IDeviceSharingCommandRepository repository,
+    ILogger<RemoveDeviceSharingConsumer> logger) : IConsumer<RemoveDeviceSharingsRequest>
 {
     public async Task Consume(ConsumeContext<RemoveDeviceSharingsRequest> context)
     {
@@ -14,7 +16,18 @@ public class RemoveDeviceSharingConsumer(IDeviceSharingCommandRepository reposit
         var response = BaseInternalResponse.Success();
 
         if (result.IsFailure)
+        {
+            logger.LogError(
+                "[UserId: {UserId}] Error while removing device sharings.", context.Message.UserId);
             response = BaseInternalResponse.Failure();
+        }
+        else 
+        {
+            logger.LogInformation(
+                "[UserId: {UserId}] Device sharings removed successfully.",
+                context.Message.UserId);
+        }
+        
 
         await context.RespondAsync<RemoveDeviceSharingsResponse>(response); 
     }

@@ -21,10 +21,10 @@ namespace Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
 #if DEBUG
-    internal static readonly IDatabase Database = new PostgreSqlFixture("SenswaveEndTests");
+    internal static readonly IDatabase Database = new PostgreSqlFixture("SenswaveMqttEndTests");
     internal static readonly IMessageBus MessageBus = new RabbitMqFixture();
 #else
-    internal static readonly IDatabase Database = new PostgreSqlContainerFixture("SenswaveEndTests");
+    internal static readonly IDatabase Database = new PostgreSqlContainerFixture("SenswaveMqttEndTests");
     internal static readonly IMessageBus MessageBus = new RabbitMqContainerFixture();
 #endif
     internal static readonly IMqttFixture MqttFixture = new MosquittoContainerFixture();

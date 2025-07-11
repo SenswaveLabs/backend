@@ -20,14 +20,20 @@ public class UpdateHomeHandler(
         var home = await repository.GetHome(request.HomeId, cancellationToken);
 
         if (home == null)
+        {
+            logger.LogError("[User: {UserId}] [Home: {HomeId}] Home not found.", request.UserId, request.HomeId);
             return Result<Home>.Failure(UpdateHomeError.HomeNotFound);
+        }
 
         if (!string.IsNullOrEmpty(request.Name) && request.Name != home.Name)
         {
             var homeWithNameExists = await repository.HomeExists(request.UserId, request.Name, cancellationToken);
 
             if (homeWithNameExists)
+            {
+                logger.LogWarning("[User: {UserId}] [Home: {HomeId}] Home with name '{Name}' already exists.", request.UserId, request.HomeId, request.Name);
                 return Result<Home>.Failure(UpdateHomeError.HomeNameUsed);
+            }
 
             home.Name = request.Name;
         }
@@ -40,8 +46,12 @@ public class UpdateHomeHandler(
         var result = await repository.UpdateHome(home, cancellationToken);
 
         if (result.IsFailure)
+        {
+            logger.LogError("[User: {UserId}] [Home: {HomeId}] Failed to update home.", request.UserId, request.HomeId);
             return Result<Home>.Failure(result.Errors);
+        }
 
+        logger.LogInformation("[User: {UserId}] [Home: {HomeId}] Home updated successfully.", request.UserId, request.HomeId);
         return Result<Home>.Success(home);
     }
 

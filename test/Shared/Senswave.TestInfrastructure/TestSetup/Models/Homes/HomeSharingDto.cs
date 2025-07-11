@@ -6,8 +6,8 @@ public record HomeSharingDto
     public Guid SharingId { get; set; }
 
     [JsonPropertyName("friendEmail")]
-    public string FriendEmail { get; set; }
+    public string FriendEmail { get; set; } = string.Empty;
 
     [JsonPropertyName("sharingType")]
-    public string SharingType { get; set; }
+    public string SharingType { get; set; } = string.Empty;
 }

@@ -14,6 +14,9 @@ public class CreateDeviceError
     public static Error AccessDeniedToHome
         => Error.Failure("AccessDeniedToHome");
 
+    public static Error HomeNotFound
+        => Error.Failure("HomeNotFound");
+
     public static Error NameAlreadyUsed
         => Error.Conflict("NameAlreadyUsed", "Device with provided name has already exists in this home");
 }

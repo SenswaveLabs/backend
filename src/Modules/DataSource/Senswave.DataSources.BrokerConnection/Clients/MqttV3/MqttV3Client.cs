@@ -94,7 +94,11 @@ public class MqttV3Client(
 
         if (payloadLength > _options.MaximalSizeOfMessageInBytes)
         {
-            _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Message is too long ignoring message.");
+            _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Message is too long ignoring message.", 
+                BrokerId, 
+                SessionId, 
+                args.ApplicationMessage.Topic);
+
             return;
         }
 
@@ -114,7 +118,10 @@ public class MqttV3Client(
             if (dictionary!.Any(x => x.Value == message))
             {
                 dictionary!.TryRemove(dictionary.First(x => x.Value == message).Key, out _);
-                _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Ignoring duplicate message.");
+                _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Ignoring duplicate message.",
+                BrokerId,
+                SessionId,
+                args.ApplicationMessage.Topic);
                 return;
             }
         }

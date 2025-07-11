@@ -26,7 +26,6 @@ public class CreateWidgetHandler(
 
         if (!canManage)
         {
-            logger.LogError("[Device: {device}] User cannot manage device.", operation.DeviceId);
             return Result<Widget>.Failure(canManage.Errors);
         }
 
@@ -62,6 +61,9 @@ public class CreateWidgetHandler(
             return Result<Widget>.Failure(CreateWidgetErrors.FailedToSaveWidget, result.Errors);
         }
 
+        logger.LogInformation("[Device: {device}] [Operation: {operation}] Widget created successfully.",
+            operation.DeviceId,
+            operation.Id);
         return Result<Widget>.Success(widgetResult.Data);
     }
 }

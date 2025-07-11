@@ -34,6 +34,7 @@ public sealed class DeviceActionService(
         }
 
         await PublishEvent(deviceId, cancellationToken);
+        logger.LogInformation("[Device: {deviceId}][Operation: {operationId}] Successfully sent message to device.", deviceId, operationId);
         return Result.Success();
     }
 

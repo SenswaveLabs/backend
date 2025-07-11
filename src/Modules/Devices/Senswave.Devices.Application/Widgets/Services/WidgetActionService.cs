@@ -55,6 +55,7 @@ public class WidgetActionService(
 
         await bus.Publish(message, cancellationToken);
 
+        logger.LogInformation("[Widget: {widgetId}] Successfully sent action to device.", widgetId);
         return Result<Guid>.Success(widget.Data.OperationId);
     }
 
@@ -76,6 +77,7 @@ public class WidgetActionService(
             WidgetIds = widgetIds
         };
 
+        logger.LogInformation("[Device: {deviceId}] Publishing widget action event for {Count} operations.", deviceId, operationIds.Count);
         await bus.Publish(message, cancellationToken);
     }
 }

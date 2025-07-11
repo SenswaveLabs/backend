@@ -17,7 +17,7 @@ public class ClientStateConsumer(IClientService clientService, ILogger<ClientSta
 
         var response = GetResponseMessage(clientResult);
 
-        logger.LogDebug("[BrokerId: {brokerId}] Deduced client state: {state}", context.Message.BrokerId, response.ClientState);
+        logger.LogInformation("[BrokerId: {brokerId}] Deduced client state: {state}", context.Message.BrokerId, response.ClientState);
 
         await context.RespondAsync(response);
     }

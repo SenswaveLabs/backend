@@ -6,7 +6,8 @@ namespace Senswave.Devices.Application.Operations.Features.DisplayOperations;
 
 public class DisplayOperationsHandler(
     IOperationAccessService accessService,
-    IOperationQueryRepository repository) : IQueryHandler<DisplayOperationsQuery, IEnumerable<Operation>>
+    IOperationQueryRepository repository,
+    ILogger<DisplayOperationsHandler> logger) : IQueryHandler<DisplayOperationsQuery, IEnumerable<Operation>>
 {
     public async Task<Result<IEnumerable<Operation>>> Handle(DisplayOperationsQuery request, CancellationToken cancellationToken)
     {
@@ -18,8 +19,17 @@ public class DisplayOperationsHandler(
         var operations = await repository.GetOperations(request.DeviceId, request.Page, request.Size, cancellationToken);
 
         if (operations.Count == 0)
-            return Result<IEnumerable<Operation>>.Failure([DisplayOperationsErrors.OperationsNotFound]);
+        {
+            logger.LogWarning("[User: {UserId}] No operations found for device: {DeviceId}.", 
+                request.UserId, 
+                request.DeviceId);
+            return Result<IEnumerable<Operation>>.Failure(DisplayOperationsErrors.OperationsNotFound);
+        }
 
+        logger.LogInformation("[User: {UserId}] Retrieved {Count} operations for device: {DeviceId}.", 
+            request.UserId, 
+            operations.Count, 
+            request.DeviceId);
         return Result<IEnumerable<Operation>>.Success(operations);
     }
 }

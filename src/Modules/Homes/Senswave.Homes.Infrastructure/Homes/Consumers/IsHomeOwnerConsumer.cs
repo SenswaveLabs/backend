@@ -5,7 +5,9 @@ using Senswave.Integration.Shared;
 
 namespace Senswave.Homes.Infrastructure.Homes.Consumers;
 
-public class IsHomeOwnerConsumer(IHomeQueryRepository queryRepository)
+public class IsHomeOwnerConsumer(
+    IHomeQueryRepository queryRepository,
+    ILogger<IsHomeOwnerConsumer> logger)
     : IConsumer<IsHomeOwnerRequest>
 {
     public async Task Consume(ConsumeContext<IsHomeOwnerRequest> context)
@@ -16,7 +18,16 @@ public class IsHomeOwnerConsumer(IHomeQueryRepository queryRepository)
         var response = new IsHomeOwnerResponse {StatusCode = InternalRequestStatus.Failure};
 
         if (homeOwnership)
+        {
+            logger.LogInformation("[Home: {homeId}][User: {userId}] User is the owner of the home.",
+                context.Message.HomeId, context.Message.UserId);
             response.StatusCode = InternalRequestStatus.Success;
+        }
+        else
+        {
+            logger.LogWarning("[Home: {homeId}][User: {userId}] User is not the owner of the home.",
+                context.Message.HomeId, context.Message.UserId);
+        }
 
         await context.RespondAsync(response);
     }

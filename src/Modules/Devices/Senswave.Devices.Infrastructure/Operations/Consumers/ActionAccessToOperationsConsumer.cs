@@ -6,7 +6,9 @@ using Senswave.Integration.Shared;
 
 namespace Senswave.Devices.Infrastructure.Operations.Consumers;
 
-public class ActionAccessToOperationsConsumer(IOperationQueryRepository queryRepository) : IConsumer<ActionAccessToOperationsRequest>
+public class ActionAccessToOperationsConsumer(
+    IOperationQueryRepository queryRepository,
+    ILogger<ActionAccessToOperationsConsumer> logger) : IConsumer<ActionAccessToOperationsRequest>
 {
     /// <summary>
     /// Consumer assumes that user has at least display access to home (Action for devices). 
@@ -31,6 +33,9 @@ public class ActionAccessToOperationsConsumer(IOperationQueryRepository queryRep
             }
         }
 
+        logger.LogInformation(
+            "[UserId: {UserId}] Action access to operations request processed successfully.",
+            context.Message.UserId);
         await context.RespondAsync<ActionAccessToOperationsResponse>(BaseInternalResponse.Success());
     }
 }

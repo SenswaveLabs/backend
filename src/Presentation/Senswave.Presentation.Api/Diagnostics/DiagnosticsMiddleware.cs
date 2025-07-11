@@ -2,7 +2,7 @@
 using Serilog.Context;
 using System.Diagnostics;
 
-namespace Senswave.Api.Diagnostic;
+namespace Senswave.Api.Diagnostics;
 
 public class DiagnosticsMiddleware(ILogger<DiagnosticsMiddleware> logger) : IMiddleware
 {

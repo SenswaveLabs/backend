@@ -7,7 +7,8 @@ namespace Senswave.Devices.Application.Dashboards.Features.UpdateDashboard;
 public class UpdateDashboardHandler(
     IDashboardAccessService accessService,
     IDashboardsQueryRespository dashboardsQueryRespository,
-    IDashboardCommandRepository commandRepository) : ICommandHandler<UpdateDashboardCommand>
+    IDashboardCommandRepository commandRepository,
+    ILogger<UpdateDashboardHandler> logger) : ICommandHandler<UpdateDashboardCommand>
 {
     public async Task<Result> Handle(UpdateDashboardCommand request, CancellationToken cancellationToken)
     {
@@ -19,12 +20,20 @@ public class UpdateDashboardHandler(
         var dashboard = await commandRepository.GetDashboard(request.DashboardId, cancellationToken);
 
         if (dashboard is null)
+        {
+            logger.LogWarning("[UserId: {UserId}][DashboardId: {DashboardId}] Dashboard not found for update.", request.UserId, request.DashboardId);
             return Result.Failure(UpdateDashboardErrors.DashboardNotFound);
+        }
 
         var nameChangeStatus = await NameToChange(dashboard, request, cancellationToken);
 
         if (nameChangeStatus.IsFailure)
+        {
+            logger.LogWarning("[UserId: {UserId}][DashboardId: {DashboardId}] Failed to update dashboard name:", 
+                request.UserId, 
+                request.DashboardId);
             return nameChangeStatus;
+        }
 
         if (!string.IsNullOrEmpty(request.Icon))
             dashboard.Icon = request.Icon;
@@ -32,8 +41,16 @@ public class UpdateDashboardHandler(
         var result = await commandRepository.UpdateDashboard(dashboard, cancellationToken);
 
         if (result.IsFailure)
+        {
+            logger.LogError("[UserId: {UserId}][DashboardId: {DashboardId}] Failed to update dashboard", 
+                request.UserId, 
+                request.DashboardId);
             return Result.Failure(result.Errors);
+        }
 
+        logger.LogInformation("[UserId: {UserId}][DashboardId: {DashboardId}] Dashboard updated successfully.", 
+            request.UserId, 
+            request.DashboardId);
         return Result.Success();
     }
 

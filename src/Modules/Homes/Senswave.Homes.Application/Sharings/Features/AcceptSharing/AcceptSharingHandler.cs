@@ -10,14 +10,18 @@ public class AcceptSharingHandler(
     IOptionsSnapshot<HomeModuleOptions> options,
     IHomeSharingQueryRepository queryRepository,
     IHomeSharingCommandRepository repository,
-    IPasswordHashingService hashingService) : ICommandHandler<AcceptSharingCommand>
+    IPasswordHashingService hashingService,
+    ILogger<AcceptSharingHandler> logger) : ICommandHandler<AcceptSharingCommand>
 {
     public async Task<Result> Handle(AcceptSharingCommand request, CancellationToken cancellationToken)
     {
         var invitations = await repository.GetInvitationsByUser(request.UserId, cancellationToken);
 
         if (invitations.Count == 0)
+        {
+            logger.LogWarning("[User: {UserId}] No active invitations.", request.UserId);
             return Result.Failure(AcceptSharingErrors.NoActiveInvitations);
+        }
 
         foreach(var invitation in invitations)
         {
@@ -35,7 +39,7 @@ public class AcceptSharingHandler(
         if (invitation.ExpirationTimeUtc < DateTime.UtcNow)
         {
             await repository.DeleteSharingInvitation(invitation, cancellationToken);
-
+            logger.LogError("[Invitation: {InvitationId}] Invitation expired.", invitation.Id);
             return Result.Failure(AcceptSharingErrors.InvitationExpired);
         }
 
@@ -59,8 +63,12 @@ public class AcceptSharingHandler(
         var result = await repository.CreateHomeSharing(homeSharing, cancellationToken);
 
         if (result.IsFailure)
+        {
+            logger.LogError("[User: {userId}] [Home: {homeId}] Failed to create home sharing.", invitation.FriendId, invitation.HomeId);
             return Result.Failure(result.Errors);
+        }
 
+        logger.LogInformation("[HomeSharing: {HomeSharingId}] Home sharing created successfully.", homeSharing.Id);
         return Result.Success();
     }
 }

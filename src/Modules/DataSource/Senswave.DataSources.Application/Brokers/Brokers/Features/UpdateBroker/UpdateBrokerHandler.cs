@@ -21,12 +21,18 @@ public class UpdateBrokerHandler(
         var broker = await commandRepository.GetBroker(request.BrokerId, request.UserId, cancellationToken);
 
         if (broker is null)
+        {
+            logger.LogWarning("[User: {userId}] Broker with id = {brokerId} not found.", request.UserId, request.BrokerId);
             return Result.Failure(UpdateBrokerErrors.NotFound);
+        }
 
         var exists = await clienProxy.ClientExists(request.BrokerId, cancellationToken);
 
         if (exists.IsSuccess)
+        {
+            logger.LogWarning("[User: {userId}] [Broker: {brokerId}] Broker has an active client.", request.UserId, request.BrokerId);
             return Result<Broker>.Failure(UpdateBrokerErrors.ClientExists);
+        }
 
         bool testConnection = false;
 
@@ -38,7 +44,10 @@ public class UpdateBrokerHandler(
             var brokerExists = await queryRepository.BrokerExists(url, port, cancellationToken);
 
             if (brokerExists)
+            {
+                logger.LogWarning("[User: {userId}] Broker with URL '{url}' and Port '{port}' already used by someone.", request.UserId, url, port);
                 return Result<Broker>.Failure(UpdateBrokerErrors.BrokerAlreadyUsed);
+            }
 
             if (request.Port > 0)
                 broker.BrokerInfo.Port = request.Port;
@@ -54,7 +63,11 @@ public class UpdateBrokerHandler(
             var clientUsed = await queryRepository.ClientNameIsUsedForBroker(request.ClientName, broker.BrokerInfo.Url, broker.BrokerInfo.Port, cancellationToken);
 
             if (clientUsed)
+            {
+                logger.LogWarning("[User: {userId}] Client name '{clientName}' already used for broker with URL '{url}' and Port '{port}'.",
+                    request.UserId, request.ClientName, broker.BrokerInfo.Url, broker.BrokerInfo.Port);
                 return Result<Broker>.Failure(UpdateBrokerErrors.ClientNameUsed);
+            }
 
             if (!clientUsed)
                 broker.BrokerInfo.ClientName = request.ClientName;
@@ -67,7 +80,10 @@ public class UpdateBrokerHandler(
             var nameUsed = await queryRepository.BrokerNameUsedByUser(request.Name, request.UserId, cancellationToken);
 
             if (nameUsed)
+            {
+                logger.LogWarning("[User: {userId}] Broker name '{brokerName}' already used.", request.UserId, request.Name);
                 return Result<Broker>.Failure(UpdateBrokerErrors.BrokerNameUsed);
+            }
 
             broker.Name = request.Name;
         }
@@ -97,16 +113,21 @@ public class UpdateBrokerHandler(
                 cancellationToken);
 
             if (connectionTest.IsFailure)
+            {
+                logger.LogWarning("[User: {userId}] Broker connection test failed.", request.UserId);
                 return Result<Broker>.Failure(connectionTest.Errors);
+            }
         }
 
         var result = await commandRepository.UpdateBroker(broker, cancellationToken);
 
         if (!result)
+        {
+            logger.LogError("[User: {userId}] [Broker: {brokerId}] Failed to update broker.", request.UserId, request.BrokerId);
             return Result.Failure(UpdateBrokerErrors.UpdateFailed, result.Errors);
+        }
 
-        logger.LogInformation("[Broker: {brokerId}] Broker sucessfully updated.", broker.Id);
-
+        logger.LogInformation("[User: {userId}] [Broker: {brokerId}] Broker sucessfully updated.", request.UserId, broker.Id);
         return Result.Success();
     }
 }

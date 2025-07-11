@@ -6,7 +6,8 @@ using Senswave.Integration.Shared;
 namespace Senswave.Homes.Infrastructure.Homes.Consumers;
 
 internal sealed class HomeSharedConsumer(
-    IHomeQueryRepository repository) : IConsumer<HomeSharedRequest>
+    IHomeQueryRepository repository,
+    ILogger<HomeSharedConsumer> logger) : IConsumer<HomeSharedRequest>
 {
     public async Task Consume(ConsumeContext<HomeSharedRequest> context)
     {
@@ -15,8 +16,18 @@ internal sealed class HomeSharedConsumer(
         var response = BaseInternalResponse.Failure();
 
         if (isHomeShared)
+        {
+            logger.LogInformation("[Home: {homeId}] User {userId} has access to the home.",
+                context.Message.HomeId, context.Message.UserId);
             response = BaseInternalResponse.Success();
+        }
+        else 
+        {
+            logger.LogWarning("[Home: {homeId}] User {userId} does not have access to the home.",
+                context.Message.HomeId, context.Message.UserId);
 
+        }
+        
         await context.RespondAsync<HomeSharedResponse>(response);
     }
 }

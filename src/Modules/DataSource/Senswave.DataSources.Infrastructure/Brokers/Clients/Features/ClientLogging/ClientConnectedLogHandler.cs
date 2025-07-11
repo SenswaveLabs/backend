@@ -21,6 +21,8 @@ public class ClientConnectedLogHandler(
 
         if (result)
             logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client connection stored.", context.Message.BrokerId, context.Message.SessionId);
+        else
+            logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] Failed to store client connection log.", context.Message.BrokerId, context.Message.SessionId);
 
         var internalEvent = new DataSourceStateEvent
         {

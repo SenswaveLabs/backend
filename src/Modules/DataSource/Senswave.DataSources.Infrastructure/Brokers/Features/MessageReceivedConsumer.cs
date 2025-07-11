@@ -43,6 +43,9 @@ internal class MessageReceivedConsumer(IPublishMessageBus messageBus,
             Payload = context.Message.Payload
         };
 
+        logger.LogInformation("[Broker: {brokerId}] [Topic: {topic}] Publishing message to subscribers.",
+            context.Message.BrokerId,
+            context.Message.Topic);
         await messageBus.Publish(message, context.CancellationToken);
     }
 

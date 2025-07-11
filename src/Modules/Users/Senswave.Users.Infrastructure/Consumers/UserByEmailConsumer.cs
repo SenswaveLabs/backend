@@ -5,7 +5,9 @@ using Senswave.Users.Domain.Repositories;
 
 namespace Senswave.Users.Infrastructure.Consumers;
 
-public class UserByEmailConsumer(IQueryUserRepository queryUserRepository) : IConsumer<UserByEmailRequest>
+public class UserByEmailConsumer(
+    IQueryUserRepository queryUserRepository,
+    ILogger<UserByEmailConsumer> logger) : IConsumer<UserByEmailRequest>
 {
     public async Task Consume(ConsumeContext<UserByEmailRequest> context)
     {
@@ -13,6 +15,7 @@ public class UserByEmailConsumer(IQueryUserRepository queryUserRepository) : ICo
 
         if (user is null)
         {
+            logger.LogWarning("User not found by email: {Email}", context.Message.Email);
             await context.RespondAsync<UserByEmailResponse>(BaseInternalResponse.Failure());
             return;
         }
@@ -23,6 +26,7 @@ public class UserByEmailConsumer(IQueryUserRepository queryUserRepository) : ICo
             StatusCode = InternalRequestStatus.Success
         };
 
+        logger.LogInformation("User found by email: {Email}, UserId: {UserId}", context.Message.Email, user.Id);
         await context.RespondAsync(success);
     }
 }

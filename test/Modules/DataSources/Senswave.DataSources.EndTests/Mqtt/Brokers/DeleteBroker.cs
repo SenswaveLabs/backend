@@ -31,8 +31,8 @@ public class DeleteBroker(MqttTestEnvironment factory) : MqttFeatureTest(factory
         var secondConnectionResult = connectionService!.GetClient(id);
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.True(firstConnectionResult.IsSuccess);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.True(secondConnectionResult.IsSuccess);
 
         await StopBrokerClientInternal(id);

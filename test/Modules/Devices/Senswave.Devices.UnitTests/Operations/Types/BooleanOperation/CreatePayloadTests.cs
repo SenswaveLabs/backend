@@ -85,7 +85,6 @@ public class CreatePayloadTests : BaseBooleanTest
     public void FailedToCreatePayloadJson(string input)
     {
         //Arrange
-        var serializedOutput = JsonSerializer.Serialize(new JsonObject { ["value1234"] = input });
         var operation = JsonOperation;
 
         var request = JsonValue.Create(input);

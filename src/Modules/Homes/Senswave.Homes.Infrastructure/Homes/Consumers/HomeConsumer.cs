@@ -5,7 +5,9 @@ using Senswave.Integration.Shared;
 
 namespace Senswave.Homes.Infrastructure.Homes.Consumers;
 
-internal sealed class HomeConsumer(IHomeQueryRepository repository) : IConsumer<HomeRequest>
+internal sealed class HomeConsumer(
+    IHomeQueryRepository repository,
+    ILogger<HomeConsumer> logger) : IConsumer<HomeRequest>
 {
     public async Task Consume(ConsumeContext<HomeRequest> context)
     {
@@ -13,6 +15,7 @@ internal sealed class HomeConsumer(IHomeQueryRepository repository) : IConsumer<
 
         if (home is null)
         {
+            logger.LogWarning("[Home: {homeId}] Home not found.", context.Message.HomeId);
             await context.RespondAsync<HomeResponse>(BaseInternalResponse.Failure());
             return;
         }
@@ -25,6 +28,8 @@ internal sealed class HomeConsumer(IHomeQueryRepository repository) : IConsumer<
             AllowedUsers = home.HomeSharing.Select(x => x.UserId).ToList()
         };
 
+        logger.LogInformation("[Home: {homeId}] Home found with {allowedUsersCount} allowed users.",
+            context.Message.HomeId, response.AllowedUsers.Count);
         await context.RespondAsync(response);
     }
 }

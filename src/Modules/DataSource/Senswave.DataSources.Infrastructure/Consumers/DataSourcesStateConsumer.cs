@@ -1,4 +1,5 @@
 ﻿using MassTransit;
+using Microsoft.Extensions.Logging;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.Clients.Enums;
 using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
@@ -9,7 +10,8 @@ namespace Senswave.DataSources.Infrastructure.Consumers;
 
 internal sealed class DataSourcesStateConsumer(
     IBrokerQueryRepository repository,
-    IClientProxy clientProxy) : IConsumer<DataSourceStateRequest>
+    IClientProxy clientProxy,
+    ILogger<DataSourcesStateConsumer> logger) : IConsumer<DataSourceStateRequest>
 {
     public async Task Consume(ConsumeContext<DataSourceStateRequest> context)
     {
@@ -21,6 +23,8 @@ internal sealed class DataSourcesStateConsumer(
             {
                 StatusCode = InternalRequestStatus.Failure
             };
+
+            logger.LogWarning("[DataSource: {dataSourceId}] Failed to find data source by id.", context.Message.DataSourceReferenceId);
             await context.RespondAsync(badResponse);
             return;
         }
@@ -35,6 +39,7 @@ internal sealed class DataSourcesStateConsumer(
                 Name = dataSource.Name,
                 State = ClientState.NotStarted.ToString()
             };
+            logger.LogInformation("[DataSource: {dataSourceId}] Failed to get client state for data source.", context.Message.DataSourceReferenceId);
             await context.RespondAsync(clientFailureRepsonse);
 
             return;
@@ -47,6 +52,7 @@ internal sealed class DataSourcesStateConsumer(
             State = client.Data.ToString()
         };
 
+        logger.LogInformation("[DataSource: {dataSourceId}] Deduced data source state: {state}", context.Message.DataSourceReferenceId, response.State);
         await context.RespondAsync(response);
     }
 }

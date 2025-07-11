@@ -28,7 +28,10 @@ public class MessageForProcessingConsumer(
                 context.Message.SubscribtionId);
             return;
         }
-
+        
+        logger.LogInformation("[Subscribtion: {subscribtionId}] Message from data source module processed successfully. " +
+                             "Operation IDs: {operationIds}", 
+            context.Message.SubscribtionId, string.Join(", ", result.Data));
         await actionService.SendEventsByOperationIds(result.Data, context.CancellationToken);
     }
 }

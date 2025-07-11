@@ -6,12 +6,12 @@ namespace Senswave.TestInfrastructure.Fixtures.Mqtt;
 
 public class MosquittoContainerFixture : IMqttFixture
 {
-    private IContainer _container;
-    private IFutureDockerImage _image;
+    private IContainer? _container;
+    private IFutureDockerImage? _image;
 
     public string Hostname => "localhost";
 
-    public int Port => _container.GetMappedPublicPort(1883);
+    public int Port => _container!.GetMappedPublicPort(1883);
 
     public bool UseTls => false;
 
@@ -49,9 +49,9 @@ public class MosquittoContainerFixture : IMqttFixture
         {
             await _container.StopAsync();
             await _container.DisposeAsync();
-            await _image.DeleteAsync();
+            await _image!.DeleteAsync();
         }
     }
 
-    public bool IsWorking() => _container.State == TestcontainersStates.Running;
+    public bool IsWorking() => _container!.State == TestcontainersStates.Running;
 }

@@ -33,7 +33,7 @@ public abstract class BaseClient : IClient
 
     protected readonly ConcurrentHashSet<string> _subscribtions;
 
-    protected readonly ConcurrentBag<(string, DateTime)> _receivedMessages = new();
+    protected readonly ConcurrentBag<(string, DateTime)> _receivedMessages = [];
 
     protected readonly MqttClientOptionsBuilder _optionsBuilder;
 

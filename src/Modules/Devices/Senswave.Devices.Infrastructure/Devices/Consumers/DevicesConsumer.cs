@@ -21,6 +21,7 @@ public class DevicesConsumer(
                 Devices = devices
             };
 
+            logger.LogInformation("[Home: {homeId}] Devices request processed successfully.", context.Message.HomeId);
             await context.RespondAsync(response);
         }
         catch (Exception ex)

@@ -10,7 +10,8 @@ internal class AssignHomeDataSourceHandler(
     IHomeAccessService accessService,
     IHomeCommandRepository repository,
     IRequestClient<BrokerAccessRequest> requestClient,
-    IRequestClient<DevicesInHomeRequest> devicesRequestClient) : ICommandHandler<AssignHomeDataSourceCommand>
+    IRequestClient<DevicesInHomeRequest> devicesRequestClient,
+    ILogger<AssignHomeDataSourceHandler> logger) : ICommandHandler<AssignHomeDataSourceCommand>
 {
     public async Task<Result> Handle(AssignHomeDataSourceCommand command, CancellationToken cancellationToken)
     {
@@ -22,10 +23,16 @@ internal class AssignHomeDataSourceHandler(
         var home = await repository.GetHome(command.HomeId, cancellationToken);
 
         if (home is null)
+        {
+            logger.LogWarning("[User: {UserId}] [Home: {HomeId}] Home not found.", command.UserId, command.HomeId);
             return Result.Failure(AssignHomeDataSourceErrors.HomeNotFound);
+        }
 
         if (home.DataSourceReference is not null)
+        {
+            logger.LogInformation("[User: {UserId}] [Home: {HomeId}] Home already has a data source assigned.", command.UserId, command.HomeId);
             return Result.Failure(AssignHomeDataSourceErrors.DataSourceAlreadyAssigned);
+        }
 
         var request = new BrokerAccessRequest
         {
@@ -36,12 +43,18 @@ internal class AssignHomeDataSourceHandler(
         var response = await requestClient.GetResponse<BrokerAccessResponse>(request);
 
         if (response.Message.IsFailure)
+        {
+            logger.LogError("[User: {UserId}] [Home: {HomeId}] Failed to access data source.", command.UserId, command.HomeId);
             return Result.Failure(AssignHomeDataSourceErrors.DataSourceIsNotOwned);
+        }
 
         var dataSourceUsed = await repository.CountHomeByDataSourceId(command.DataSourceId, cancellationToken);
 
         if (dataSourceUsed > 0)
+        {
+            logger.LogWarning("[User: {UserId}] [Home: {HomeId}] Data source is already assigned to another home.", command.UserId, command.HomeId);
             return Result.Failure(AssignHomeDataSourceErrors.DataSourceAlreadyUsed);
+        }
 
         var responseDevices = await devicesRequestClient.GetResponse<DevicesInHomeResponse>(new DevicesInHomeRequest
         {
@@ -49,13 +62,20 @@ internal class AssignHomeDataSourceHandler(
         });
 
         if (responseDevices.Message.DevicesCount > 0)
+        {
+            logger.LogWarning("[User: {UserId}] [Home: {HomeId}] Home has devices assigned, cannot assign data source.", command.UserId, command.HomeId);
             return Result.Failure(AssignHomeDataSourceErrors.DevicesExist);
+        }
 
         var result = await repository.AssignDataSourceToHome(home, command.DataSourceId, cancellationToken);
 
         if (result.IsFailure)
+        {
+            logger.LogError("[User: {UserId}] [Home: {HomeId}] Failed to assign data source to home.", command.UserId, command.HomeId);
             return Result.Failure(result.Errors);
+        }
 
+        logger.LogInformation("[User: {UserId}] [Home: {HomeId}] Data source assigned successfully.", command.UserId, command.HomeId);
         return Result.Success();
     }
 }

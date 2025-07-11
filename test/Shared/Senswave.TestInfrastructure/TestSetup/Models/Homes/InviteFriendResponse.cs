@@ -6,7 +6,7 @@ public class InviteFriendResponse
     public Guid InvitationId { get; set; }
     
     [JsonPropertyName("password")]
-    public string Password { get; set; }
+    public string Password { get; set; } = string.Empty;
 
     [JsonPropertyName("createdUtc")]
     public DateTime CreatedUtc { get; set; }

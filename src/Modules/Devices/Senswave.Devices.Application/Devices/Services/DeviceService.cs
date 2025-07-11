@@ -30,10 +30,14 @@ public sealed class DeviceService(
         var device = await devicesQueryRepository.GetDeviceWithTile(deviceId, cancellationToken);
 
         if (device is null)
+        {
+            logger.LogWarning("[Device: {deviceId}] Device not found.", deviceId);
             return Result<DisplayDeviceModel>.Failure(FailedToFindDevice);
+        }
 
         var interpreted = await Interpret(device);
 
+        logger.LogInformation("[Device: {deviceId}] Successfully interpreted device tile.", deviceId);
         return Result<DisplayDeviceModel>.Success(interpreted);
     }
 
@@ -77,7 +81,6 @@ public sealed class DeviceService(
         catch (Exception ex)
         {
             logger.LogCritical(ex, "[Device: {deviceId}] Error while assembling device tile data.", device.Id); 
-
         }
 
         model.Tile.Type = DeviceTileType.Invalid;
@@ -111,12 +114,13 @@ public sealed class DeviceService(
 
                         var jsonValue = JsonValue.Create(reverseValue);
 
+                        logger.LogWarning("[Device: {deviceId}] No value provided for switch tile, using last value: {lastValue}.", deviceId, lastValue.Value);
                         return Result<JsonValue>.Success(jsonValue);
                     }
                     else
                     {
                         var jsonValue = JsonValue.Create(true);
-
+                        logger.LogWarning("[Device: {deviceId}] No last value found for switch tile, defaulting to true.", deviceId);
                         return Result<JsonValue>.Success(jsonValue);
                     }
                 }
@@ -124,6 +128,7 @@ public sealed class DeviceService(
                 return Result<JsonValue>.Success(value);
             }
 
+            logger.LogWarning("[Device: {deviceId}] Unsupported device tile type: {tileType}.", deviceId, device.Tile.Type);
             return Result<JsonValue>.Failure(Error.Failure("InvalidDeviceTileType"));
         }
         catch (Exception ex)

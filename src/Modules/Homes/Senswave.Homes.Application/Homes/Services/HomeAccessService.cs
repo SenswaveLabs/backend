@@ -3,7 +3,8 @@ using Senswave.Homes.Domain.Homes.Services;
 
 namespace Senswave.Homes.Application.Homes.Services;
 
-public class HomeAccessService(IHomeQueryRepository queryRepository) : IHomeAccessService
+public class HomeAccessService(IHomeQueryRepository queryRepository,
+    ILogger<HomeAccessService> logger) : IHomeAccessService
 {
     #region Error    
     
@@ -15,9 +16,12 @@ public class HomeAccessService(IHomeQueryRepository queryRepository) : IHomeAcce
     {
         var isOwner = await queryRepository.IsHomeOwner(userId, homeId, cancellationToken);
 
-        if (isOwner)
+        if (isOwner){
+            logger.LogInformation("[Home: {HomeId}] User {UserId} is the owner.", homeId, userId);
             return Result.Success();
+        }
 
+        logger.LogWarning("[Home: {HomeId}] User {UserId} is not the owner.", homeId, userId);
         return Result.Failure(UserHasNoAccess);
     }
 
@@ -26,13 +30,20 @@ public class HomeAccessService(IHomeQueryRepository queryRepository) : IHomeAcce
         var isOwner = await queryRepository.IsHomeOwner(userId, homeId, cancellationToken);
 
         if (isOwner)
+        {
+            logger.LogInformation("[Home: {HomeId}] User {UserId} has display access as owner.", homeId, userId);
             return Result.Success();
+        }
 
         var hasAccess = await queryRepository.HasDisplayAccessToHome(userId, homeId, cancellationToken);
 
         if (!hasAccess)
+        {
+            logger.LogWarning("[Home: {HomeId}] User {UserId} has no display access.", homeId, userId);
             return Result.Failure(UserHasNoAccess);
+        }
 
+        logger.LogInformation("[Home: {HomeId}] User {UserId} has display access.", homeId, userId);
         return Result.Success();
     }
 
@@ -41,13 +52,20 @@ public class HomeAccessService(IHomeQueryRepository queryRepository) : IHomeAcce
         var isOwner = await queryRepository.IsHomeOwner(userId, homeId, cancellationToken);
 
         if (isOwner)
+        {
+            logger.LogInformation("[Home: {HomeId}] User {UserId} has manage access as owner.", homeId, userId);
             return Result.Success();
+        }
 
         var hasAccess = await queryRepository.HasManageAccessToHome(userId, homeId, cancellationToken);
 
         if (!hasAccess)
+        {
+            logger.LogWarning("[Home: {HomeId}] User {UserId} has no manage access.", homeId, userId);
             return Result.Failure(UserHasNoAccess);
+        }
 
+        logger.LogInformation("[Home: {HomeId}] User {UserId} has manage access.", homeId, userId);
         return Result.Success();
     }
 }

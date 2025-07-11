@@ -9,7 +9,7 @@ public class UpdateDeviceValidator : AbstractValidator<UpdateDeviceCommand>
 {
     public UpdateDeviceValidator()
     {
-        RuleFor(x => x.OwnerId)
+        RuleFor(x => x.UserId)
             .NotEmpty();
 
         RuleFor(x => x.DeviceId)

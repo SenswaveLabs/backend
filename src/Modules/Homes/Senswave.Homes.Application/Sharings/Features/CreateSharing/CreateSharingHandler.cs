@@ -17,7 +17,8 @@ public class CreateSharingHandler(
     IHomeSharingQueryRepository queryRepository,
     IHomeSharingCommandRepository commandRepository,
     ISharingPasswordGeneratorService passwordGeneratorService,
-    IPasswordHashingService hashingService) : ICommandHandler<CreateSharingCommand, CreateSharingDto>
+    IPasswordHashingService hashingService,
+    ILogger<CreateSharingHandler> logger) : ICommandHandler<CreateSharingCommand, CreateSharingDto>
 {
     public async Task<Result<CreateSharingDto>> Handle(CreateSharingCommand request, CancellationToken cancellationToken)
     {
@@ -36,10 +37,16 @@ public class CreateSharingHandler(
         var response = await userClient.GetResponse<UserByEmailResponse>(userRequest, cancellationToken);
 
         if (response.Message.IsFailure || response.Message.UserId == default)
+        {
+            logger.LogError("[User: {UserId}] User not found.", request.FriendEmail);
             return Result<CreateSharingDto>.Failure(CreateSharingErrors.UserNotFound);
+        }
 
-        if (response.Message.UserId == request.OwnerId)
+        if (response.Message.UserId == request.OwnerId) 
+        {
+            logger.LogWarning("[User: {UserId}] User is the owner.", request.FriendEmail);
             return Result<CreateSharingDto>.Failure(CreateSharingErrors.UserIsOwner);
+        }
 
         var invitationAlreadyExists = await queryRepository.GetInvitation(
             response.Message.UserId,
@@ -51,7 +58,10 @@ public class CreateSharingHandler(
             var removeResult = await commandRepository.DeleteSharingInvitation(invitationAlreadyExists, cancellationToken);
 
             if (removeResult.IsFailure)
+            {
+                logger.LogError("[User: {UserId}] Failed to remove existing invitation.", response.Message.UserId);
                 return Result<CreateSharingDto>.Failure(removeResult.Errors);
+            }
         }
 
         var expirationSeconds = options.Value.Sharings.InvitationExpiresInSeconds;
@@ -74,7 +84,10 @@ public class CreateSharingHandler(
         var result = await commandRepository.CreateHomeSharingInvitation(invitation, cancellationToken);
 
         if (result.IsFailure)
+        {
+            logger.LogError("[User: {UserId}] [Home: {HomeId}] Failed to create home sharing invitation.", request.FriendEmail, request.HomeId);
             return Result<CreateSharingDto>.Failure(result.Errors);
+        }
 
         var dto = new CreateSharingDto()
         {
@@ -84,6 +97,7 @@ public class CreateSharingHandler(
             ExpiresAtUtc = invitation.ExpirationTimeUtc
         };
 
+        logger.LogInformation("[Invitation: {InvitationId}] Home sharing invitation created successfully.", dto.Id);
         return Result<CreateSharingDto>.Success(dto);
     }
 }

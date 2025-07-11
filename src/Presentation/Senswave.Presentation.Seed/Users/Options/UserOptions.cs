@@ -8,14 +8,14 @@ namespace Senswave.Presentation.Seed.Users.Options;
 
 public class UserOptions
 {
-    public string Password { get; set; }
-    public string Email { get; set; }
+    public string Password { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
     public RoleTypes UserRole => Role switch
     {
         "admin" => RoleTypes.Admin,
         _ => RoleTypes.User
     };
-    public string Role { get; set; }
+    public string Role { get; set; } = string.Empty;
 
     public AutomationOptions Automations { get; set; } = new();
     public BrokerOptions Broker { get; set; } = new();

@@ -3,7 +3,7 @@
 public class GetClientResponse
 {
     [JsonPropertyName("connectionStatus")]
-    public string ConnectionStatus { get; set; }
+    public string ConnectionStatus { get; set; } = string.Empty;
     [JsonPropertyName("latestSessionId")]
     public Guid LatestSessionId { get; set; }
 }

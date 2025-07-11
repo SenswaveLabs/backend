@@ -20,6 +20,10 @@ public class MessageIgnoredLogHandler(
             logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Stored information about ignoring receive message.", 
                 context.Message.BrokerId, 
                 context.Message.SessionId);
+        else
+            logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] Failed to store information about ignoring receive message.",
+                context.Message.BrokerId,
+                context.Message.SessionId);
 
     }
 

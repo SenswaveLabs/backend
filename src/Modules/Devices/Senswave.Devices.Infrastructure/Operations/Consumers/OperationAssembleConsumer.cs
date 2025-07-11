@@ -4,10 +4,11 @@ using Senswave.Integration.Shared;
 
 namespace Senswave.Devices.Infrastructure.Operations.Consumers;
 
-public class OperationAssembleConsumer : IConsumer<OperationAssembleRequest>
+public class OperationAssembleConsumer(ILogger<OperationAssembleConsumer> logger) : IConsumer<OperationAssembleRequest>
 {
     public async Task Consume(ConsumeContext<OperationAssembleRequest> context)
     {
+        logger.LogError("[OperationId: {OperationId}] Received operation assemble request. But consumer disabled", context.Message.OperationId);
 
         await context.RespondAsync(new OperationAssembleResponse
         {

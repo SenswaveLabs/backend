@@ -11,14 +11,14 @@ public class GetHomeResponse
     public Guid? DataSourceId { get; init; }
     
     [JsonPropertyName("name")]
-    public string Name { get; init; }
-    
+    public string Name { get; init; } = string.Empty;
+
     [JsonPropertyName("icon")]
-    public string Icon { get; init; }
+    public string Icon { get; init; } = string.Empty;
 
     [JsonPropertyName("location")]
-    public LocationTestDto Location { get; set; }
-    
+    public LocationTestDto Location { get; set; } = new LocationTestDto();
+
     [JsonPropertyName("rooms")]
-    public ICollection<RoomDto> Rooms { get; set; }
+    public ICollection<RoomDto> Rooms { get; set; } = [];
 }

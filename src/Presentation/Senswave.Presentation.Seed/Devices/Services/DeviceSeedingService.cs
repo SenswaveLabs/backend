@@ -51,7 +51,7 @@ public class DeviceSeedingService(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Home: {homeId}] Error seeding Empty Device.");
+            logger.LogError(ex, "[Home: {homeId}] Error seeding Empty Device.", homeId);
             return Result.Failure();
         }
     }
@@ -111,7 +111,7 @@ public class DeviceSeedingService(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Home: {homeId}] Error seeding Detector.");
+            logger.LogError(ex, "[Home: {homeId}] Error seeding Detector.", homeId);
             return Result.Failure();
         }
     }
@@ -152,7 +152,7 @@ public class DeviceSeedingService(
 
             var modeOperation = await AddModeToController(accessToken, deviceRespnse.Id, dashboardResponse.Id);
 
-            var stateOperation = await AddStateToController(accessToken, deviceRespnse.Id, dashboardResponse.Id);
+            var stateOperation = await AddStateToController(accessToken, deviceRespnse.Id);
 
             var brightnessOperation = await AddBrightnessToController(accessToken, deviceRespnse.Id, dashboardResponse.Id);
 
@@ -383,7 +383,7 @@ public class DeviceSeedingService(
         return modeOperation.Id;
     }
 
-    private async Task<Guid> AddStateToController(string accessToken, Guid deviceId, Guid dashboardId)
+    private async Task<Guid> AddStateToController(string accessToken, Guid deviceId)
     {
         var stateOperationRequest = new CreateOperationRequest
         {
@@ -531,7 +531,7 @@ public class DeviceSeedingService(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Home: {homeId}] Error seeding Plant Monitor.");
+            logger.LogError(ex, "[Home: {homeId}] Error seeding Plant Monitor.", homeId);
             return Result.Failure();
         }
     }

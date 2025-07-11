@@ -22,7 +22,10 @@ public class GetHomeHandler(
         var home = await repository.GetHomeWithRooms(request.HomeId, cancellationToken);
 
         if (home is null)
+        {
+            logger.LogWarning("[User: {UserId}] [Home: {HomeId}] Home not found.", request.UserId, request.HomeId);
             return Result<GetHomeModel>.Failure(GetHomeErrors.HomeNotFound);
+        }
 
         var model = new GetHomeModel
         {
@@ -58,6 +61,7 @@ public class GetHomeHandler(
             }
         }
         
+        logger.LogInformation("[User: {UserId}] Retrieved home {HomeId} details.", request.UserId, request.HomeId);
         return Result<GetHomeModel>.Success(model);
     }
 }

@@ -7,7 +7,15 @@ public class TerminateHandler(ILogger<TerminateHandler> logger) : IModuleEventHa
 {
     public async Task Handle(TerminateEvent notification, CancellationToken cancellationToken)
     {
-        logger.LogInformation("[BrokerId: {brokerId}][SessionId: {sessionId}] Terminating Session.",
+        if (notification.Client is null)
+        {
+            logger.LogWarning("[BrokerId: {brokerId}][SessionId: {sessionId}] Client is null, cannot terminate session.",
+                notification.Client?.BrokerId,
+                notification.Client?.SessionId);
+            return;
+        }
+
+        logger.LogInformation("[BrokerId: {brokerId}][SessionId: {sessionId}] Terminating session.",
             notification.Client.BrokerId,
             notification.Client.SessionId);
 
@@ -15,5 +23,9 @@ public class TerminateHandler(ILogger<TerminateHandler> logger) : IModuleEventHa
         await Task.Delay(60000, CancellationToken.None);
         await notification.Client.Stop(CancellationToken.None);
         notification.Client.Dispose();
+
+        logger.LogInformation("[BrokerId: {brokerId}][SessionId: {sessionId}] Session terminated.",
+            notification.Client.BrokerId,
+            notification.Client.SessionId);
     }
 }

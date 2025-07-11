@@ -9,7 +9,8 @@ namespace Senswave.Homes.Application.Sharings.Features.GetSharings;
 public class GetSharingsHandler(
     IHomeAccessService accessService,
     IHomeSharingQueryRepository sharingRepository,
-    IRequestClient<EmailRequest> userClient) : IQueryHandler<GetSharingsQuery, IList<SharingModel>>
+    IRequestClient<EmailRequest> userClient,
+    ILogger<GetSharingsHandler> logger) : IQueryHandler<GetSharingsQuery, IList<SharingModel>>
 {
     public async Task<Result<IList<SharingModel>>> Handle(GetSharingsQuery request, CancellationToken cancellationToken)
     {
@@ -50,6 +51,7 @@ public class GetSharingsHandler(
             });
         }
 
+        logger.LogInformation("[Home: {HomeId}] Retrieved {Count} sharings.", request.HomeId, homeSharingDtos.Count);
         return Result<IList<SharingModel>>.Success(homeSharingDtos);
     }
 }

@@ -6,13 +6,13 @@ public class GetDeviceResponse
     public Guid Id { get; set; }
 
     [JsonPropertyName("name")]
-    public string Name { get; set; }
+    public string Name { get; set; } = string.Empty;
 
     [JsonPropertyName("icon")]
-    public string Icon { get; set; }
+    public string Icon { get; set; } = string.Empty;
 
     [JsonPropertyName("tile")]
-    public DeviceTileResponse Tile { get; set; }
+    public DeviceTileResponse Tile { get; set; } = new();
 
     [JsonPropertyName("roomId")]
     public Guid? RoomId { get; set; }

@@ -47,6 +47,8 @@ public sealed class DevicesUpdateService(
             ["items"] = items
         };
 
+        logger.LogInformation("[Device: {deviceId}] Device update for widgets: {widgetCount} widgets.", deviceId, widgets.Count);
+
         return context.Clients
             .Group(groupName)
             .Update("widgetsActionUpdate", message);

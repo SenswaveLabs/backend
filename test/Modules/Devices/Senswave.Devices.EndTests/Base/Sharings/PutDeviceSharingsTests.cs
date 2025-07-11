@@ -106,7 +106,7 @@ public class PutDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTe
 
     [Theory]
     [MemberData(nameof(DevicePrivileges))]
-    public async Task FriendCannotCreateDeviceSharing(string privilages)
+    public async Task FriendCannotCreateDeviceSharing(string privilage)
     {
         // Arrange
         var client = CreateUnauthorizedClient();
@@ -115,7 +115,7 @@ public class PutDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTe
         await PutBrokerForHome(broker, home);
         await PrepareHomeSharingForAdmin(home);
         var device = await PostDevice(home);
-        await PrepareDeviceSharing(_managePrivilege, device);
+        await PrepareDeviceSharing(privilage, device);
 
         var request = RequestFactory.CreatePostDeviceSharing(
             deviceId: device,

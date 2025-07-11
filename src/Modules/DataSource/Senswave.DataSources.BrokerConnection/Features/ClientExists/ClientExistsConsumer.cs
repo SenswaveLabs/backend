@@ -1,11 +1,14 @@
 ﻿using MassTransit;
+using Microsoft.Extensions.Logging;
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.Integration.DataSource.BrokerConnection.ClientExists;
 using Senswave.Integration.Shared;
 
 namespace Senswave.DataSources.BrokerConnection.Features.ClientExists;
 
-public class ClientExistsConsumer(IClientService clientService) : IConsumer<ClientExistsRequest>
+public class ClientExistsConsumer(
+    IClientService clientService,
+    ILogger<ClientExistsConsumer> logger) : IConsumer<ClientExistsRequest>
 {
     #region Message
 
@@ -27,6 +30,15 @@ public class ClientExistsConsumer(IClientService clientService) : IConsumer<Clie
 
         var response = client.IsSuccess ? ClientExist : ClientDoesNotExist;
 
+        if (client.IsSuccess)
+        {
+            logger.LogInformation("[Broker: {brokerId}] Client exists.", context.Message.BrokerId);
+        }
+        else
+        {
+            logger.LogWarning("[Broker: {brokerId}] Client does not exist.", context.Message.BrokerId);
+        }
+        
         await context.RespondAsync(response);
     }
 }

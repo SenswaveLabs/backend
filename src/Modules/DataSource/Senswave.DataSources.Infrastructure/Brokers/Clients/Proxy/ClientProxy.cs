@@ -10,6 +10,7 @@ using Senswave.Integration.DataSource.BrokerConnection.Stop;
 using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
 using Senswave.DataSources.Domain.Brokers.Clients.Enums;
 using Senswave.Integration.DataSource.BrokerConnection.ClientState;
+using Microsoft.Extensions.Logging;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Clients.Proxy;
 
@@ -19,7 +20,8 @@ internal sealed class ClientProxy(
     IRequestClient<StartClientRequest> startRequestClient,
     IRequestClient<RestartClientRequest> restartRequestClient,
     IRequestClient<ClientStateRequest> clientStateRequestClient,
-    IRequestClient<PublishMessageRequest> publishMessageRequestClient) 
+    IRequestClient<PublishMessageRequest> publishMessageRequestClient,
+    ILogger<ClientProxy> logger) 
     : IClientProxy
 {
     public async Task<Result> PublishMessage(Guid brokerId,string payload, string topic, CancellationToken cancellationToken)
@@ -33,9 +35,12 @@ internal sealed class ClientProxy(
 
         var response = await publishMessageRequestClient.GetResponse<PublishMessageResponse>(request, cancellationToken);
 
-        if (response.Message.IsSuccess)
+        if (response.Message.IsSuccess){
+            logger.LogInformation("[Broker: {brokerId}] Message published successfully to topic: {topic}.", brokerId, topic);
             return Result.Success();
+        }
 
+        logger.LogError("[Broker: {brokerId}] Failed to publish message to topic: {topic}. Error: {error}", brokerId, topic, response.Message.Error);
         return Result.Failure([]);
     }
 
@@ -49,8 +54,12 @@ internal sealed class ClientProxy(
         var response = await clientStateRequestClient.GetResponse<ClientStateResponse>(request, cancellationToken);
 
         if (response.Message.IsSuccess)
+        {
+            logger.LogInformation("[Broker: {brokerId}] Client state retrieved successfully.", brokerId);
             return Result<ClientState>.Success((ClientState) response.Message.ClientState);
+        }
 
+        logger.LogError("[Broker: {brokerId}] Failed to retrieve client state. Error: {error}", brokerId, response.Message.Error);
         return Result<ClientState>.Failure([]);
     }
 
@@ -64,8 +73,12 @@ internal sealed class ClientProxy(
         var response = await clientExistsRequestClient.GetResponse<ClientExistsResponse>(request, cancellationToken);
 
         if (response.Message.IsSuccess)
+        {
+            logger.LogInformation("[Broker: {brokerId}] Client exists.", brokerId);
             return Result.Success();
+        }
 
+        logger.LogWarning("[Broker: {brokerId}] Client does not exist.", brokerId);
         return Result.Failure([]);
     }
 
@@ -79,8 +92,12 @@ internal sealed class ClientProxy(
         var response = await restartRequestClient.GetResponse<RestartClientResponse>(request, cancellationToken);
 
         if (response.Message.IsSuccess)
+        {
+            logger.LogInformation("[Broker: {brokerId}] Client restarted successfully.", brokerId);
             return Result.Success();
+        }
 
+        logger.LogError("[Broker: {brokerId}] Failed to restart client. Error: {error}", brokerId, response.Message.Error);
         return Result.Failure([response.Message.Error]);
     }
 
@@ -106,8 +123,12 @@ internal sealed class ClientProxy(
         var response = await startRequestClient.GetResponse<StartClientResponse>(request, cancellationToken);
 
         if (response.Message.IsSuccess)
+        {
+            logger.LogInformation("[Broker: {brokerId}] Client started successfully with session ID: {sessionId}.", broker.Id, sessionId);
             return Result.Success();
+        }
 
+        logger.LogError("[Broker: {brokerId}] Failed to start client. Error: {error}", broker.Id, response.Message.Error);
         return Result.Failure([]);
     }
 
@@ -121,8 +142,12 @@ internal sealed class ClientProxy(
         var response = await stopRequestClient.GetResponse<StopClientResponse>(request, cancellationToken);
 
         if (response.Message.IsSuccess)
+        {
+            logger.LogInformation("[Broker: {brokerId}] Client stopped successfully with session ID: {sessionId}.", brokerId, response.Message.SessionId);
             return Result<Guid>.Success(response.Message.SessionId);
+        }
 
+        logger.LogError("[Broker: {brokerId}] Failed to stop client. Error: {error}", brokerId, response.Message.Error);
         return Result<Guid>.Failure([]);
     }
 }

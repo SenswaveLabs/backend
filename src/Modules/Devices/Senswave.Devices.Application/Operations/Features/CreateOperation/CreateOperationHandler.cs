@@ -17,7 +17,8 @@ public class CreateOperationHandler(
     IOperationCommandRepository commandRepository,
     IOptions<DevicesOptions> options,
     IRequestClient<HomeDataSourceRequest> defaultBrokerClient,
-    IRequestClient<CreateSubscriptionRequest> subscriptionClient) : ICommandHandler<CreateOperationCommand, Operation>
+    IRequestClient<CreateSubscriptionRequest> subscriptionClient,
+    ILogger<CreateOperationHandler> logger) : ICommandHandler<CreateOperationCommand, Operation>
 {
 
     public async Task<Result<Operation>> Handle(CreateOperationCommand request, CancellationToken cancellationToken)
@@ -30,7 +31,10 @@ public class CreateOperationHandler(
         var device = await commandRepository.GetDevice(request.DeviceId, cancellationToken);
 
         if (device is null)
+        {
+            logger.LogWarning("[User: {UserId}] Device not found: {DeviceId}.", request.UserId, request.DeviceId);
             return Result<Operation>.Failure(CreateOperationErrors.DeviceNotFound);
+        }
 
         var dataSourceRequest = new HomeDataSourceRequest
         {
@@ -42,6 +46,7 @@ public class CreateOperationHandler(
 
         if (defaultBrokerResponse.Message.IsFailure)
         {
+            logger.LogWarning("[User: {UserId}] Default broker not found for home: {HomeId}.", request.UserId, device.HomeReference.HomeId);
             return Result<Operation>.Failure(CreateOperationErrors.BrokerNotFound);
         }
 
@@ -55,20 +60,29 @@ public class CreateOperationHandler(
             .GetResponse<CreateSubscriptionResponse>(topicRequest, cancellationToken);
 
         if (subscriptionResponse.Message.IsFailure)
+        {
+            logger.LogWarning("[User: {UserId}] Failed to create subscription for device: {DeviceId}.", request.UserId, request.DeviceId);
             return Result<Operation>.Failure(CreateOperationErrors.BrokerNotFound);
+        }
 
         var initializationResult = await factory
             .Initialize(request.DeviceId, subscriptionResponse.Message.SubscriptionId, request.Name, request.Type, request.Configuration, cancellationToken);
 
         if (initializationResult.IsFailure)
+        {
+            logger.LogWarning("[User: {UserId}] Failed to initialize operation for device: {DeviceId}.", request.UserId, request.DeviceId);
             return Result<Operation>.Failure(initializationResult.Errors);
+        }
 
         //TODO: Redis lock for device
 
         var operationsCount = await queryRepository.CountOperationsByDevice(request.DeviceId, cancellationToken);
 
         if (options.Value.Limits.OperationsPerDevice <= operationsCount)
+        {
+            logger.LogWarning("[User: {UserId}] Operations limit reached for device: {DeviceId}.", request.UserId, request.DeviceId);
             return Result<Operation>.Failure(CreateOperationErrors.OperationsLimitReached);
+        }
 
         var operation = initializationResult.Data.ToOperation();
 
@@ -78,8 +92,12 @@ public class CreateOperationHandler(
             cancellationToken);
 
         if (!createResult)
+        {
+            logger.LogError("[User: {UserId}] Failed to create operation for device: {DeviceId}.", request.UserId, request.DeviceId);
             return Result<Operation>.Failure(createResult.Errors);
+        }
 
+        logger.LogInformation("[User: {UserId}] Successfully created operation for device: {DeviceId}.", request.UserId, request.DeviceId);
         return Result<Operation>.Success(operation);
     }
 }

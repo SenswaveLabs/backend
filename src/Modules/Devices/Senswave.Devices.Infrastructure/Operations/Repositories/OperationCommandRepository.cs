@@ -46,7 +46,7 @@ internal class OperationCommandRepository(
         catch (Exception ex)
         {
             await transaction.RollbackAsync(cancellationToken);
-            logger.LogError(ex, "[Operation: {operationId}] Failed to commit changes.");
+            logger.LogError(ex, "[Operation: {operationId}] Failed to commit changes.", operation.Id);
             return false;
         }
     }
@@ -88,7 +88,7 @@ internal class OperationCommandRepository(
         catch (Exception ex)
         {
             await transaction.RollbackAsync(cancellationToken);
-            logger.LogError(ex, "[Operation: {operationId}] Failed to commit changes.");
+            logger.LogError(ex, "[Device: {deviceId}] Failed to commit changes for new operation.", deviceId);
             return Result.Failure(Error.ServerError("TransactionError"));
         }
     }
@@ -126,7 +126,7 @@ internal class OperationCommandRepository(
         catch (Exception ex)
         {
             await transaction.RollbackAsync(cancellationToken);
-            logger.LogError(ex, "[Operation: {operationId}] Failed to commit changes.");
+            logger.LogError(ex, "[Operation: {operationId}] Failed to commit changes.", operationId);
             return Result.Failure(Error.ServerError("TransactionError"));
         }
     }

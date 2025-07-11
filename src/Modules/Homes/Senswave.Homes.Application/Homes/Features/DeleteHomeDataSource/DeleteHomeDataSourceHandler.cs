@@ -10,7 +10,8 @@ internal class DeleteHomeDataSourceHandler(
     IHomeAccessService accessService,
     IHomeCommandRepository repository,
     IRequestClient<DeleteAllSubscribtionsRequest> deleteAllSubscribtionsRequestClient,
-    IRequestClient<DevicesInHomeRequest> devicesRequestClient) : ICommandHandler<DeleteHomeDataSourceCommand>
+    IRequestClient<DevicesInHomeRequest> devicesRequestClient,
+    ILogger<DeleteHomeDataSourceHandler> logger) : ICommandHandler<DeleteHomeDataSourceCommand>
 {
     public async Task<Result> Handle(DeleteHomeDataSourceCommand command, CancellationToken cancellationToken)
     {
@@ -22,10 +23,10 @@ internal class DeleteHomeDataSourceHandler(
         var home = await repository.GetHome(command.HomeId, cancellationToken);
 
         if (home is null)
-            return Result.Failure([DeleteHomeDataSourceErrors.HomeNotFound]);
-
-        if (home.DataSourceReference is null)
-            return Result.Success();
+        {
+            logger.LogWarning("[User: {UserId}] [Home: {HomeId}] Home not found.", command.UserId, command.HomeId);
+            return Result.Failure(DeleteHomeDataSourceErrors.HomeNotFound);
+        }
 
         var devicesInHomeRequest = new DevicesInHomeRequest
         {
@@ -35,23 +36,36 @@ internal class DeleteHomeDataSourceHandler(
         var responseDevices = await devicesRequestClient.GetResponse<DevicesInHomeResponse>(devicesInHomeRequest, cancellationToken);
 
         if (responseDevices.Message.DevicesCount > 0)
-            return Result.Failure([DeleteHomeDataSourceErrors.DevicesExist]);
-
-        var deleteAllSubscribtionsRequest = new DeleteAllSubscribtionsRequest
         {
-            DataSourceId = home.DataSourceReference.DataSourceId
-        };
+            logger.LogWarning("[User: {UserId}] [Home: {HomeId}] Home has devices assigned, cannot delete data source.", command.UserId, command.HomeId);
+            return Result.Failure(DeleteHomeDataSourceErrors.DevicesExist);
+        }
 
-        var removeSubscribtions = await deleteAllSubscribtionsRequestClient.GetResponse<DeleteAllSubscribtionsResponse>(deleteAllSubscribtionsRequest, cancellationToken);
+        if (home.DataSourceReference is not null)
+        {
+            var deleteAllSubscribtionsRequest = new DeleteAllSubscribtionsRequest
+            {
+                DataSourceId = home.DataSourceReference.DataSourceId
+            };
 
-        if (removeSubscribtions.Message.IsFailure)
-            return Result.Failure(DeleteHomeDataSourceErrors.FailedToCleanSubscribtionsForDataSource);
+            var removeSubscribtions = await deleteAllSubscribtionsRequestClient.GetResponse<DeleteAllSubscribtionsResponse>(deleteAllSubscribtionsRequest, cancellationToken);
+
+            if (removeSubscribtions.Message.IsFailure)
+            {
+                logger.LogError("[User: {UserId}] [Home: {HomeId}] Failed to remove data source subscriptions.", command.UserId, command.HomeId);
+                return Result.Failure(DeleteHomeDataSourceErrors.FailedToCleanSubscribtionsForDataSource);
+            }
+        }
 
         var result = await repository.DeleteDataSourceFromHome(home, cancellationToken);
 
         if (result.IsFailure)
+        {
+            logger.LogError("[User: {UserId}] [Home: {HomeId}] Failed to delete data source from home.", command.UserId, command.HomeId);
             return Result.Failure(result.Errors);
+        }
 
+        logger.LogInformation("[User: {UserId}] [Home: {HomeId}] Data source deleted successfully.", command.UserId, command.HomeId);
         return Result.Success();
     }
 }

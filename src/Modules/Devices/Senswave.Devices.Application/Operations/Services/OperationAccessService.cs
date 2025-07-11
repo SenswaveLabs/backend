@@ -6,7 +6,8 @@ namespace Senswave.Devices.Application.Operations.Services;
 
 public class OperationAccessService(
     IOperationQueryRepository repository,
-    IDeviceAccessService deviceAccessService) : IOperationAccessService
+    IDeviceAccessService deviceAccessService,
+    ILogger<OperationAccessService> logger) : IOperationAccessService
 {
     #region Errors
 
@@ -19,7 +20,10 @@ public class OperationAccessService(
         var deviceId = await repository.GetDeviceIdByOperationId(operationId, cancellationToken);
 
         if (deviceId == default)
+        {
+            logger.LogWarning("[User: {userId}] [Operation: {operationId}] Device not found for operation.", userId, operationId);
             return Result.Failure(OperationNotFound);
+        }
 
         return await deviceAccessService.CanDisplay(userId, deviceId, cancellationToken);
     }
@@ -32,7 +36,10 @@ public class OperationAccessService(
         var deviceId = await repository.GetDeviceIdByOperationId(operationId, cancellationToken);
 
         if (deviceId == default)
+        {
+            logger.LogWarning("[User: {userId}] [Operation: {operationId}] Device not found for operation.", userId, operationId);
             return Result.Failure(OperationNotFound);
+        }
 
         return await deviceAccessService.CanManage(userId, deviceId, cancellationToken);
     }

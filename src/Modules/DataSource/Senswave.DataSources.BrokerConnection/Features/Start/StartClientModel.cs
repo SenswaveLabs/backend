@@ -16,5 +16,5 @@ public class StartClientModel
     public string Username { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;
 
-    public IList<string> Subscribtions { get; set; }
+    public IList<string> Subscribtions { get; set; } = [];
 }

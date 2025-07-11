@@ -13,10 +13,14 @@ public class GetCurrentHomeHandler(
         var homes = await repository.GetHomes(request.UserId, cancellationToken);
 
         if (homes.Count == 0)
-            return Result<Home>.Failure([GetCurrentHomeErrors.HomeNotFound]);
+        {
+            logger.LogWarning("[User: {UserId}] No homes found.", request.UserId);
+            return Result<Home>.Failure(GetCurrentHomeErrors.HomeNotFound);
+        }
 
         var currentHome = GetCurrentHome(homes, request.UserId, request.Longitude, request.Latitude);
 
+        logger.LogInformation("[User: {UserId}] Retrieved current home {HomeId}.", request.UserId, currentHome.Id);
         return Result<Home>.Success(currentHome);
     }
 

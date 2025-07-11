@@ -1,4 +1,5 @@
 using MassTransit;
+using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
@@ -11,7 +12,8 @@ namespace Senswave.DataSources.Infrastructure.Brokers.Brokers.Features;
 public class CreateSubscriptionConsumer(
     ISubscribtionCommandRepository commandRepository,
     ISubscribtionQueryRepository queryRepository,
-    IMessageBus messageBus) : IConsumer<CreateSubscriptionRequest>
+    IMessageBus messageBus,
+    ILogger<CreateSubscriptionConsumer> logger) : IConsumer<CreateSubscriptionRequest>
 {
     private static CreateSubscriptionResponse FailedToCreateSubscribtion => new()
     {
@@ -37,6 +39,7 @@ public class CreateSubscriptionConsumer(
 
         if (!brokerExists)
         {
+            logger.LogWarning("[Broker: {brokerId}] Failed to find broker for subscription creation.", context.Message.BrokerId);
             await context.RespondAsync(FailedToFindBroker);
             return;
         }
@@ -45,6 +48,7 @@ public class CreateSubscriptionConsumer(
 
         if (existingSubscribtion is not null)
         {
+            logger.LogInformation("[Broker: {brokerId}] Subscription already exists for topic: {topic}.", context.Message.BrokerId, context.Message.Topic);
             await context.RespondAsync(SubscribtionExists(existingSubscribtion.Id));
             return;
         }
@@ -55,6 +59,7 @@ public class CreateSubscriptionConsumer(
 
         if (createdSubscribtion is null)
         {
+            logger.LogError("[Broker: {brokerId}] Failed to create subscription for topic: {topic}.", context.Message.BrokerId, context.Message.Topic);
             await context.RespondAsync(FailedToCreateSubscribtion);
             return;
         }
@@ -67,6 +72,7 @@ public class CreateSubscriptionConsumer(
 
         await messageBus.Publish(message);
 
+        logger.LogInformation("[Broker: {brokerId}] Created subscription for topic: {topic}.", context.Message.BrokerId, context.Message.Topic);
         await context.RespondAsync(SubscribtionExists(createdSubscribtion!.Id));
     }
 }

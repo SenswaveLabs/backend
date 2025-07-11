@@ -44,10 +44,15 @@ public class PublishMessageToDeviceConsumer(
                 logger.LogError("[Subscribtion: {subscriptionId}] Failed to publish message to broker for subscription.", context.Message.DataSourceReferenceId);
                 response = FailedToSendMessage;
             }
+            else
+            {
+                logger.LogInformation("[Subscribtion: {subscriptionId}] Message published successfully to broker for subscription.", context.Message.DataSourceReferenceId);
+            }
 
             var log = CreateLog(publishResponse.IsSuccess, subscribtion.Topic);
             await sessionRepository.CreateSessionLogForCurrentSession(subscribtion.Broker.Id, log, context.CancellationToken);
 
+            
             await context.RespondAsync(response);
         }
         catch (Exception ex)

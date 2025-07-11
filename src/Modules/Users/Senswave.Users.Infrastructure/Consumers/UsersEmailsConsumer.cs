@@ -4,7 +4,9 @@ using Senswave.Users.Domain.Repositories;
 
 namespace Senswave.Users.Infrastructure.Consumers;
 
-public class UsersEmailsConsumer(IQueryUserRepository queryUserRepository) : IConsumer<EmailRequest>
+public class UsersEmailsConsumer(
+    IQueryUserRepository queryUserRepository,
+    ILogger<UsersEmailsConsumer> logger) : IConsumer<EmailRequest>
 {
     public async Task Consume(ConsumeContext<EmailRequest> context)
     {
@@ -17,7 +19,8 @@ public class UsersEmailsConsumer(IQueryUserRepository queryUserRepository) : ICo
         {
             idToEmail.Add(user.Id, user.Email ?? string.Empty);
         }
-            
+        
+        logger.LogInformation("Responding with emails for {count} users", idToEmail.Count);
         await context.RespondAsync<EmailResponse>(new EmailResponse { UserEmails = idToEmail });
 
     }

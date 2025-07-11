@@ -15,7 +15,7 @@ internal sealed class LoggingBehaviour<TRequest, TResponse>(ILogger<IPipelineBeh
 
         if (response.IsFailure)
         {
-            logger.LogError("[CorrelationId: {CorrelationId}] [Path: {Path}] Procesing failed: {Errors}.", response.Errors);
+            logger.LogError("[CorrelationId: {CorrelationId}] [Path: {Path}] Procesing failed.");
             return response;
         }
 

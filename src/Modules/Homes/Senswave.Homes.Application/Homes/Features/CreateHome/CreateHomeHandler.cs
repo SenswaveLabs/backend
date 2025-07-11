@@ -9,14 +9,18 @@ namespace Senswave.Homes.Application.Homes.Features.CreateHome;
 public class CreateHomeHandler(
     IOptions<HomeModuleOptions> options,
     IHomeQueryRepository queryRepository,
-    IHomeCommandRepository repository) : ICommandHandler<CreateHomeCommand, Home>
+    IHomeCommandRepository repository,
+    ILogger<CreateHomeHandler> logger) : ICommandHandler<CreateHomeCommand, Home>
 {
     public async Task<Result<Home>> Handle(CreateHomeCommand request, CancellationToken cancellationToken)
     {
         var exists = await repository.HomeExists(request.UserId, request.Name, cancellationToken);
 
         if (exists)
-            return Result<Home>.Failure([CreateHomeErrors.NameAlreadyUsed]);
+        {
+            logger.LogWarning("[User: {UserId}] Home with name '{Name}' already exists.", request.UserId, request.Name);
+            return Result<Home>.Failure(CreateHomeErrors.NameAlreadyUsed);
+        }
 
         Location? location = null;
 
@@ -34,7 +38,10 @@ public class CreateHomeHandler(
         var currentUserHomes = await queryRepository.CountOwnedHomesByUser(request.UserId, cancellationToken);
 
         if (options.Value.Limits.Homes <= currentUserHomes)
+        {
+            logger.LogError("[User: {UserId}] Cannot create home, limit reached: {Limit}.", request.UserId, options.Value.Limits.Homes);
             return Result<Home>.Failure(CreateHomeErrors.LimitOfHomesReached);
+        }
 
         var home = new Home
         {
@@ -51,7 +58,10 @@ public class CreateHomeHandler(
         var result = await repository.CreateHome(home, cancellationToken);
 
         if (result.IsFailure)
+        {
+            logger.LogError("[User: {UserId}] Failed to create home.", request.UserId);
             return Result<Home>.Failure(result.Errors);
+        }
 
         return Result<Home>.Success(home);
     }

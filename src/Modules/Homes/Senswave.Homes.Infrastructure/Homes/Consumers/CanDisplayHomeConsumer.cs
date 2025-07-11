@@ -18,6 +18,9 @@ internal sealed class CanDisplayHomeConsumer(
 
             if (isOwner)
             {
+                logger.LogInformation("[Home: {homeId}][User: {userId}] User is the owner of the home, can display home.",
+                    context.Message.HomeId,
+                    context.Message.UserId);
                 await context.RespondAsync<CanDisplayHomeResponse>(BaseInternalResponse.Success());
                 return;
             }
@@ -26,10 +29,16 @@ internal sealed class CanDisplayHomeConsumer(
 
             if (canDisplay) 
             {
+                logger.LogInformation("[Home: {homeId}][User: {userId}] User can display the home.",
+                    context.Message.HomeId,
+                    context.Message.UserId);
                 await context.RespondAsync<CanDisplayHomeResponse>(BaseInternalResponse.Success());
                 return;
             }
 
+            logger.LogWarning("[Home: {homeId}][User: {userId}] User cannot display the home.",
+                context.Message.HomeId,
+                context.Message.UserId);
             await context.RespondAsync<CanDisplayHomeResponse>(BaseInternalResponse.Failure());
         }
         catch (Exception ex)

@@ -4,7 +4,9 @@ using System.Collections.Concurrent;
 
 namespace Senswave.LiveUpdates.Api.Services.RateLimiter;
 
-public class RateLimitingService(IOptions<LiveUpdatesOptions> options) : IRateLimiterService
+public class RateLimitingService(
+    IOptions<LiveUpdatesOptions> options,
+    ILogger<RateLimitingService> logger) : IRateLimiterService
 {
     private Dictionary<string, ConcurrentQueue<DateTime>> Connections { get; } = [];
 
@@ -28,7 +30,10 @@ public class RateLimitingService(IOptions<LiveUpdatesOptions> options) : IRateLi
         }
 
         if(!Connections.TryGetValue(connectionId, out var timestamps))
+        {
+            logger.LogWarning("[Connection: {connectionId}] Rate limiter not found for connection.", connectionId);
             return Task.FromResult(Result.Failure(RateLimiterErrors.ConnectionNotFound));
+        }
         
         while (timestamps.TryPeek(out var timestamp) && (now - timestamp) > timeWindow)
             timestamps.TryDequeue(out _);
@@ -37,6 +42,8 @@ public class RateLimitingService(IOptions<LiveUpdatesOptions> options) : IRateLi
         {
             if (timestamps.Count >= maxTokens)
             {
+                logger.LogWarning("[Connection: {connectionId}] Rate limit exceeded. Current tokens: {currentTokens}, Max tokens: {maxTokens}",
+                    connectionId, timestamps.Count, maxTokens);
                 return Task.FromResult(Result.Failure(RateLimiterErrors.TooManyRequests));
             }
 

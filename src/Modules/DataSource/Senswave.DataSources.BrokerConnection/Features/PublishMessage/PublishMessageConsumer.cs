@@ -1,4 +1,5 @@
 ﻿using MassTransit;
+using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
@@ -6,7 +7,9 @@ using Senswave.Integration.Shared;
 
 namespace Senswave.DataSources.BrokerConnection.Features.PublishMessage;
 
-public class PublishMessageConsumer(IClientService clientService) : IConsumer<PublishMessageRequest>
+public class PublishMessageConsumer(
+    IClientService clientService,
+    ILogger<PublishMessageConsumer> logger) : IConsumer<PublishMessageRequest>
 {
     public async Task Consume(ConsumeContext<PublishMessageRequest> context)
     {
@@ -14,6 +17,15 @@ public class PublishMessageConsumer(IClientService clientService) : IConsumer<Pu
 
         var status = result.IsSuccess ? Success() : Failure(result.Errors);
 
+        if (result.IsSuccess)
+        {
+            logger.LogInformation("[Broker: {brokerId}] Message published to topic: {topic}.", context.Message.BrokerId, context.Message.Topic);
+        }
+        else
+        {
+            logger.LogError("[Broker: {brokerId}] Failed to publish message to topic: {topic}.", context.Message.BrokerId, context.Message.Topic);
+        }
+        
         await context.RespondAsync(status);
     }
 

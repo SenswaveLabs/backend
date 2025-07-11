@@ -12,9 +12,11 @@ internal sealed class EmailSender : IEmailSender
 {
     private readonly ILogger<EmailSender> _logger;
     private readonly EmailSenderOptions _options;
-    private readonly SmtpClient _smtpClient;
+    private readonly SmtpClient? _smtpClient;
 
-    public EmailSender(ILogger<EmailSender> logger, IOptions<EmailSenderOptions> options)
+    public EmailSender(
+        ILogger<EmailSender> logger, 
+        IOptions<EmailSenderOptions> options)
     {
         _logger = logger;
         _options = options.Value ?? throw new InvalidDataException("Missing email sender options.");
@@ -49,7 +51,8 @@ internal sealed class EmailSender : IEmailSender
         try
         {
             var mail = Message(email, subject, htmlMessage);
-            _smtpClient.SendAsync(mail, email);
+            _smtpClient?.SendAsync(mail, email);
+            _logger.LogInformation("Sending account confirmation token. (Email: {email})", email);
         }
         catch (Exception ex)
         {

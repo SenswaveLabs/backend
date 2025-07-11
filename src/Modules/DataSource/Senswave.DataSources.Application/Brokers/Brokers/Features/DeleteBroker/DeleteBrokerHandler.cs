@@ -7,11 +7,11 @@ using Senswave.DataSources.Application.Brokers.Brokers.Features.UpdateBroker;
 
 namespace Senswave.DataSources.Application.Brokers.Brokers.Features.DeleteBroker;
 
-public class DeleteBrokerConnectionHandler(
+public class DeleteBrokerHandler(
     IClientProxy clienProxy,
     IBrokerCommandRepository repository,
     IRequestClient<BrokerUsageRequest> requestClient,
-    ILogger<DeleteBrokerConnectionHandler> logger) : ICommandHandler<DeleteBrokerCommand>
+    ILogger<DeleteBrokerHandler> logger) : ICommandHandler<DeleteBrokerCommand>
 {
 
     public async Task<Result> Handle(DeleteBrokerCommand request, CancellationToken cancellationToken)
@@ -19,25 +19,36 @@ public class DeleteBrokerConnectionHandler(
         var broker = await repository.GetBroker(request.BrokerId, request.UserId, cancellationToken);
 
         if (broker == null)
+        {
+            logger.LogWarning("[User: {userId}] Broker with id = {brokerId} not found.", request.UserId, request.BrokerId);
             return Result.Failure(DeleteBrokerConnectionErrors.BrokerNotFound);
+        }
 
         var isUsed = await requestClient.GetResponse<BrokerUsageResponse>(new BrokerUsageRequest { BrokerId = request.BrokerId }, cancellationToken);
 
         if (isUsed.Message.UsedInHomes > 0)
+        {
+            logger.LogWarning("[User: {userId}] [Broker: {brokerId} ] Broker is used in {homes} homes.", request.UserId, request.BrokerId, isUsed.Message.UsedInHomes);
             return Result.Failure(DeleteBrokerConnectionErrors.BrokerIsUsed);
+        }
 
         var exists = await clienProxy.ClientExists(request.BrokerId, cancellationToken);
 
         if (exists.IsSuccess)
-            return Result<Broker>.Failure([UpdateBrokerErrors.ClientExists]);
+        {
+            logger.LogWarning("[User: {userId}] [Broker: {brokerId}] Broker has an active client.", request.UserId, request.BrokerId);
+            return Result<Broker>.Failure(UpdateBrokerErrors.ClientExists);
+        }
 
         var removeResult = await repository.DeleteBroker(broker, cancellationToken);
 
         if (removeResult.IsFailure)
+        {
+            logger.LogError("[User: {userId}] [Broker: {brokerId}] Failed to remove broker.", request.UserId, request.BrokerId);
             return Result.Failure(DeleteBrokerConnectionErrors.FailedToRemoveBroker);
+        }
 
-        logger.LogInformation("BrokerConnection with id = {} has been removed.", request.UserId);
-
+        logger.LogInformation("[User: {userId}] [Broker: {brokerId}] Broker was removed.", request.UserId, request.BrokerId);
         return Result.Success();
     }
 }

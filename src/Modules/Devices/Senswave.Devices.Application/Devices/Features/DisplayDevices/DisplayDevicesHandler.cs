@@ -56,6 +56,10 @@ public sealed class DisplayDevicesHandler(
             interpreted.Add(result);
         }
 
+        logger.LogInformation("[UserId: {UserId}][HomeReferenceId: {HomeReferenceId}] Successfully retrieved {Count} devices.",
+            request.UserId,
+            request.HomeReferenceId,
+            interpreted.Count);
         return Result<List<DisplayDeviceModel>>.Success(interpreted);
     }
 }

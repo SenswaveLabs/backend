@@ -6,7 +6,8 @@ namespace Senswave.Devices.Application.Widgets.Features.GetWidget;
 
 public class GetWidgetHandler(
     IWidgetAccessService accessService,
-    IWidgetQueryRepository repository) : IQueryHandler<GetWidgetQuery, Widget>
+    IWidgetQueryRepository repository,
+    ILogger<GetWidgetHandler> logger) : IQueryHandler<GetWidgetQuery, Widget>
 {
     public async Task<Result<Widget>> Handle(GetWidgetQuery request, CancellationToken cancellationToken)
     {
@@ -18,8 +19,16 @@ public class GetWidgetHandler(
         var widget = await repository.GetWidgetWithOperation(request.WidgetId, cancellationToken);
 
         if (widget is null)
-            return Result<Widget>.Failure([GetWidgetErrors.WidgetNotFound]);
+        {
+            logger.LogWarning("[User: {userId}] [Widget: {widgetId}] Widget not found or user does not have access to it.",
+                request.UserId,
+                request.WidgetId);
+            return Result<Widget>.Failure(GetWidgetErrors.WidgetNotFound);
+        }
 
+        logger.LogInformation("[User: {userId}] [Widget: {widgetId}] Widget retrieved successfully.",
+            request.UserId,
+            request.WidgetId);
         return Result<Widget>.Success(widget);
     }
 }

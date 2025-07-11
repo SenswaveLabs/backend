@@ -25,6 +25,7 @@ public class LeaveSharingHandler(
             return Result.Failure(result.Errors);
         }
 
+        logger.LogInformation("[Home Sharing] User {userId} left home {homeId} sharing.", request.UserId, request.HomeId);
         return Result.Success();
     }
 }

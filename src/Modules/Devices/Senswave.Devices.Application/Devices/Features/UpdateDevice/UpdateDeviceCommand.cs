@@ -5,7 +5,7 @@ namespace Senswave.Devices.Application.Devices.Features.UpdateDevice;
 
 public class UpdateDeviceCommand : ICommand
 {
-    public Guid OwnerId { get; set; } = Guid.Empty;
+    public Guid UserId { get; set; } = Guid.Empty;
     public Guid DeviceId { get; set; } = Guid.Empty;
     public Guid? RoomId { get; set; } = Guid.Empty;
 

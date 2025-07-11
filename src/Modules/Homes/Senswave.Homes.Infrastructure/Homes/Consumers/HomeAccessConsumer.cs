@@ -29,6 +29,18 @@ internal sealed class HomeAccessConsumer(
 
         var hasBroker = await repository.HomeHasDataSource(context.Message.HomeId, context.CancellationToken);
         
+        if (hasBroker)
+        {
+            logger.LogInformation("[Home: {homeId}][User: {userId}] User has access to the home with broker.",
+                context.Message.HomeId,
+                context.Message.UserId);
+        }
+        else
+        {
+            logger.LogWarning("[Home: {homeId}][User: {userId}] User does not have access to the home with broker.",
+                context.Message.HomeId,
+                context.Message.UserId);
+        }
         await context.RespondAsync(Response(hasBroker, accessGranted));
     }
 

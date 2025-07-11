@@ -6,7 +6,9 @@ using Senswave.Integration.Shared;
 
 namespace Senswave.Homes.Infrastructure.Homes.Consumers;
 
-internal sealed class HomeDataSourceConsumer(IHomeQueryRepository repository) : IConsumer<HomeDataSourceRequest>
+internal sealed class HomeDataSourceConsumer(
+    IHomeQueryRepository repository,
+    ILogger<HomeDataSourceConsumer> logger) : IConsumer<HomeDataSourceRequest>
 {
     public async Task Consume(ConsumeContext<HomeDataSourceRequest> context)
     {
@@ -20,6 +22,7 @@ internal sealed class HomeDataSourceConsumer(IHomeQueryRepository repository) : 
                 Error = Error.NotFound("HomeNotFound")
             };
 
+            logger.LogWarning("[Home: {homeId}] Home not found.", context.Message.HomeId);
             await context.RespondAsync(response);
             return;
         }
@@ -32,6 +35,7 @@ internal sealed class HomeDataSourceConsumer(IHomeQueryRepository repository) : 
                 Error = Error.Conflict("DataSourceNotSet")
             };
 
+            logger.LogWarning("[Home: {homeId}] Home does not have a data source set.", context.Message.HomeId);
             await context.RespondAsync(response);
             return;
         }
@@ -42,6 +46,8 @@ internal sealed class HomeDataSourceConsumer(IHomeQueryRepository repository) : 
             StatusCode = InternalRequestStatus.Success
         };
 
+        logger.LogInformation("[Home: {homeId}] Home data source found with ID: {dataSourceId}.",
+            context.Message.HomeId, home.DataSourceReference.DataSourceId);
         await context.RespondAsync(successResponse);
     }
 }

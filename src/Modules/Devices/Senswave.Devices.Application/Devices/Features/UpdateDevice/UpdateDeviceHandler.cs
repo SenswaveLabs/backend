@@ -18,7 +18,7 @@ public class UpdateDeviceHandler(
 {
     public async Task<Result> Handle(UpdateDeviceCommand request, CancellationToken cancellationToken)
     {
-        var canManage = await deviceAccessService.CanManage(request.OwnerId, request.DeviceId, cancellationToken);
+        var canManage = await deviceAccessService.CanManage(request.UserId, request.DeviceId, cancellationToken);
 
         if (!canManage)
             return Result.Failure(UpdateDeviceErrors.DeviceNotFound, canManage.Errors);
@@ -26,17 +26,24 @@ public class UpdateDeviceHandler(
         var device = await commandRepository.GetDeviceWithTile(request.DeviceId, cancellationToken);
 
         if (device is null)
+        {
+            logger.LogWarning("[User: {userId}] [Device: {deviceId}] Device not found.", request.UserId, request.DeviceId);
             return Result.Failure(UpdateDeviceErrors.DeviceNotFound);
+        }
 
         if (!await NameToChange(device, request, cancellationToken))
-            return Result.Failure([UpdateDeviceErrors.NameAlreadyUsed]);
+        {
+            logger.LogWarning("[User: {userId}] [Device: {deviceId}] Device name already used.", request.UserId, request.DeviceId);
+            return Result.Failure(UpdateDeviceErrors.NameAlreadyUsed);
+        }
 
         IconToChange(device, request.Icon);
 
         var roomToChangeSuccess = await RoomToChange(device, request, cancellationToken);
         if (!roomToChangeSuccess)
         {
-            return Result.Failure([UpdateDeviceErrors.RoomNotFound]);
+            logger.LogWarning("[User: {userId}] [Device: {deviceId}] Room not found or access denied.", request.UserId, request.DeviceId);
+            return Result.Failure(UpdateDeviceErrors.RoomNotFound);
         }
 
         if (request.Type != device.Tile.Type && request.Type != DeviceTileType.Empty)
@@ -52,10 +59,16 @@ public class UpdateDeviceHandler(
                 var operation = device.Operations.FirstOrDefault(x => x.Id == request.OperationId);
 
                 if (operation == null)
+                {
+                    logger.LogWarning("[User: {userId}] [Device: {deviceId}] Operation not found for switch tile.", request.UserId, request.DeviceId);
                     return Result.Failure(UpdateDeviceErrors.OperationNotFound);
+                }
 
                 if (operation.Type != OperationType.Boolean)
+                {
+                    logger.LogWarning("[User: {userId}] [Device: {deviceId}] Invalid operation type for switch tile.", request.UserId, request.DeviceId);
                     return Result.Failure(UpdateDeviceErrors.InvalidOperationType);
+                }
 
                 device.Tile.Operation = operation;
                 device.Tile.OperationId = request.OperationId;
@@ -71,6 +84,7 @@ public class UpdateDeviceHandler(
             return Result.Failure(UpdateDeviceErrors.FailedToUpdate, result.Errors);
         }
 
+        logger.LogInformation("[User: {userId}] [Device: {deviceId}] Device updated successfully.", request.UserId, request.DeviceId);
         return Result.Success();
     }
 

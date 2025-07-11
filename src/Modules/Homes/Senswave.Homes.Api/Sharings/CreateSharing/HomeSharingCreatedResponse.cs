@@ -4,7 +4,7 @@ public class HomeSharingCreatedResponse
 {
     public Guid InvitationId { get; set; }
 
-    public string Password { get; set; }
+    public string Password { get; set; } = string.Empty;
 
     public DateTime ExpiresAtUtc { get; set; }
 

@@ -12,7 +12,8 @@ public class GetDeviceSharingsHandler(
     IDeviceAccessService accessService,
     IDeviceSharingQueryRepository repository,
     IRequestClient<EmailRequest> userClient,
-    IRequestClient<HomeUsersRequest> homeUsersClient) : IQueryHandler<GetDeviceSharingsQuery, List<DeviceSharingModel>>
+    IRequestClient<HomeUsersRequest> homeUsersClient,
+    ILogger<GetDeviceSharingsHandler> logger) : IQueryHandler<GetDeviceSharingsQuery, List<DeviceSharingModel>>
 {
     public async Task<Result<List<DeviceSharingModel>>> Handle(GetDeviceSharingsQuery request, CancellationToken cancellationToken)
     {
@@ -24,7 +25,10 @@ public class GetDeviceSharingsHandler(
         var device = await repository.GetDevice(request.DeviceId, cancellationToken);
 
         if (device is null)
+        {
+            logger.LogWarning("[User: {UserId}] Device not found: {DeviceId}", request.UserId, request.DeviceId);
             return Result<List<DeviceSharingModel>>.Failure(SetDeviceSharingsErrors.DeviceNotFound);
+        }
 
         var usersRequest = new HomeUsersRequest
         {
@@ -34,10 +38,16 @@ public class GetDeviceSharingsHandler(
         var homeUsers = await homeUsersClient.GetResponse<HomeUsersResponse>(usersRequest, cancellationToken);
 
         if (homeUsers.Message.IsFailure)
+        {
+            logger.LogWarning("[User: {UserId}] Failed to get home users for home: {HomeId}", request.UserId, device.HomeReference.HomeId);
             return Result<List<DeviceSharingModel>>.Failure(SetDeviceSharingsErrors.FailedToGetHomeUsers);
+        }
 
         if (homeUsers.Message.Users.Count == 0)
+        {
+            logger.LogWarning("[User: {UserId}] Home not shared: {HomeId}", request.UserId, device.HomeReference.HomeId);
             return Result<List<DeviceSharingModel>>.Failure(SetDeviceSharingsErrors.HomeNotShared);
+        }
 
         var emailsRequest = new EmailRequest
         {
@@ -77,6 +87,11 @@ public class GetDeviceSharingsHandler(
             });
         }
 
+        logger.LogInformation("[User: {UserId}] Retrieved {Count} device sharings for device: {DeviceId}",
+            request.UserId, 
+            deviceSharingDtos.Count, 
+            request.DeviceId);
+            
         return Result<List<DeviceSharingModel>>.Success(deviceSharingDtos);
     }
 

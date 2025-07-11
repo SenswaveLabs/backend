@@ -6,7 +6,8 @@ namespace Senswave.Homes.Application.Rooms.Services;
 
 public class RoomAccessService(
     IHomeAccessService accessService,
-    IRoomQueryRepository queryRepository) : IRoomAccessService
+    IRoomQueryRepository queryRepository,
+    ILogger<RoomAccessService> logger) : IRoomAccessService
 {
     #region Errors
 
@@ -19,7 +20,10 @@ public class RoomAccessService(
         var homeId = await queryRepository.GetHomeIdByRoomId(roomId, cancellationToken);
 
         if (homeId == default)
+        {
+            logger.LogWarning("[Room: {roomId}] Home not found for room.", roomId);
             return Result.Failure(HomeNotFound);
+        }
 
         return await accessService.CanManage(userId, homeId, cancellationToken);
     }

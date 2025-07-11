@@ -29,6 +29,7 @@ public class GetDeviceHandler(
             return Result<Device>.Failure(GetDeviceErrors.NotFound);
         }
 
+        logger.LogInformation("[UserId: {UserId}][DeviceId: {DeviceId}] Device retrieved successfully.", request.UserId, request.DeviceId);
         return Result<Device>.Success(device);
     }
 }

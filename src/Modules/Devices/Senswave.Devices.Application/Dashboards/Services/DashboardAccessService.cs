@@ -6,7 +6,8 @@ namespace Senswave.Devices.Application.Dashboards.Services;
 
 public class DashboardAccessService(
     IDashboardsQueryRespository respository,
-    IDeviceAccessService deviceAccessService) : IDashboardAccessService
+    IDeviceAccessService deviceAccessService,
+    ILogger<DashboardAccessService> logger) : IDashboardAccessService
 {
     #region Errors
 
@@ -19,7 +20,10 @@ public class DashboardAccessService(
         var deviceId = await respository.GetDeviceIdByDashboardId(dashboardId, cancellationToken);
 
         if (deviceId == default)
+        {
+            logger.LogWarning("[User: {UserId}] attempted to access non-existing dashboard: {DashboardId}.", userId, dashboardId);
             return Result.Failure(DashboardNotFound);
+        }
 
         return await deviceAccessService.CanDisplay(userId, deviceId, cancellationToken);
     }
@@ -32,7 +36,10 @@ public class DashboardAccessService(
         var deviceId = await respository.GetDeviceIdByDashboardId(dashboardId, cancellationToken);
 
         if (deviceId == default)
+        {
+            logger.LogWarning("[User: {UserId}] attempted to manage non-existing dashboard: {DashboardId}.", userId, dashboardId);
             return Result.Failure(DashboardNotFound);
+        }
 
         return await deviceAccessService.CanManage(userId, deviceId, cancellationToken);
     }
@@ -45,7 +52,10 @@ public class DashboardAccessService(
         var deviceId = await respository.GetDeviceIdByDashboardId(dashboardId, cancellationToken);
 
         if (deviceId == default)
+        {
+            logger.LogWarning("[User: {UserId}] attempted to check ownership of non-existing dashboard: {DashboardId}.", userId, dashboardId);
             return Result.Failure(DashboardNotFound);
+        }
 
         return await deviceAccessService.IsOwner(userId, deviceId, cancellationToken);
     }

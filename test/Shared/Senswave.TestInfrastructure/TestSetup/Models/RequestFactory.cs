@@ -37,7 +37,7 @@ public static class RequestFactory
     ) => CreateBrokerRequest(name, url, clientName, port, useTls, protocolVersion, username, password);
 
     public static JsonObject CreateStartClient(string username = "", string password = "")
-        => new JsonObject
+        => new()
         {
             ["username"] = username,
             ["password"] = password
@@ -52,7 +52,7 @@ public static class RequestFactory
         string protocolVersion="", 
         string username="", 
         string password=""
-    ) => new JsonObject
+    ) => new()
     {
         ["name"] = name,
         ["url"] = url,
@@ -68,11 +68,10 @@ public static class RequestFactory
     
     #region Devices
     
-    public static JsonObject CreateActionRequest(JsonNode value)
-        => new JsonObject
-        {
-            ["value"] = value
-        };
+    public static JsonObject CreateActionRequest(JsonNode? value) => new()
+    {
+        ["value"] = value
+    };
 
     public static JsonObject CreatePatchDashboard(Guid deviceId, string name = "", string icon = "")
         => CreateDashboard(deviceId, name, icon);
@@ -92,7 +91,7 @@ public static class RequestFactory
 
     public static JsonObject CreatePostDeviceSharing(Guid deviceId = default, string sharingType = "",
         string friendEmail = "")
-        => new JsonObject
+        => new()
         {
             ["deviceId"] = deviceId,
             ["sharingType"] = sharingType,
@@ -101,7 +100,7 @@ public static class RequestFactory
 
     public static JsonObject CreatePostOperation(Guid deviceId = default, string name = "", string type = "",
         JsonObject? configuration = null, string topic = "")
-        => new JsonObject
+        => new()
         {
             ["deviceId"] = deviceId,
             ["name"] = name,
@@ -120,7 +119,7 @@ public static class RequestFactory
         };
     
     public static JsonObject CreateAssignOperationToDevice(string operationId = "", string type = "")
-        => new JsonObject
+        => new()
         {
             ["operationId"] = operationId,
             ["type"] = type
@@ -129,7 +128,7 @@ public static class RequestFactory
     
     private static JsonObject CreateDevice(Guid? roomId = default, string name = "", 
         string icon = "", Guid operationId = default, string type = "", Guid homeId=default)
-        => new JsonObject()
+        => new()
         {
             ["homeId"] = homeId,
             ["roomId"] = roomId,
@@ -141,7 +140,7 @@ public static class RequestFactory
     
     private static JsonObject CreateDashboard(Guid deviceId = default, string name = "", string icon = "",
         JsonObject? configuration = null)
-        => new JsonObject
+        => new()
         {
             ["deviceId"] = deviceId,
             ["name"] = name,
@@ -168,20 +167,20 @@ public static class RequestFactory
         => ApplyNameAttribute(name);
 
     public static JsonObject CreatePutHomeBroker(Guid brokerId = default)
-        => new JsonObject
+        => new()
         {
             ["brokerId"] = brokerId
         };
     
     public static JsonObject CreateAcceptInvitation(string? password = "")
-        => new JsonObject
+        => new()
         {
             ["password"] = password
         };
     
     public static JsonObject CreateFriendInvitation(Guid homeId = default, string friendEmail = "",
         string sharingType = "")
-        => new JsonObject
+        => new()
         {
             ["homeId"] = homeId,
             ["friendEmail"] = friendEmail,
@@ -189,14 +188,14 @@ public static class RequestFactory
         };
 
     private static JsonObject ApplyNameAttribute(string name = "")
-        => new JsonObject
+        => new()
         {
             ["name"] = name
         };
     
     private static JsonObject CreateHome(string name = "", string icon = "", double latitude = 0.0,
         double longitude = 0.0)
-        => new JsonObject
+        => new()
         {
             ["name"] = name,
             ["icon"] = icon,

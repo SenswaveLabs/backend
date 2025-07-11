@@ -106,7 +106,7 @@ public class AssignHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
     }
 
     [Fact]
-    public async Task UserCanNotAssignNewDataSourceIfAlreadyAssigned()
+    public async Task UserCanNotReassignNewDataSourceIfAlreadyAssigned()
     {
         // Arrange
         var client = CreateUnauthorizedClient();

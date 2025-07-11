@@ -5,7 +5,9 @@ using Senswave.Integration.Homes.HomeUsers;
 
 namespace Senswave.Homes.Infrastructure.Sharings.Consumers;
 
-public sealed class HomeUsersConsumer(IHomeSharingQueryRepository repository) : IConsumer<HomeUsersRequest>
+public sealed class HomeUsersConsumer(
+    IHomeSharingQueryRepository repository,
+    ILogger<HomeUsersConsumer> logger) : IConsumer<HomeUsersRequest>
 {
     public async Task Consume(ConsumeContext<HomeUsersRequest> context)
     {
@@ -20,6 +22,8 @@ public sealed class HomeUsersConsumer(IHomeSharingQueryRepository repository) : 
             }).ToList()
         };
 
+        logger.LogInformation("[Home: {homeId}] Found {usersCount} users sharing this home.",
+            context.Message.HomeId, response.Users.Count);
         await context.RespondAsync(response);
     }
 }

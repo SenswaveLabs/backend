@@ -7,7 +7,8 @@ namespace Senswave.Homes.Application.Homes.Features.GetHomes;
 
 public class GetHomesHandler(
     IHomeQueryRepository repository,
-    IHomeSharingQueryRepository sharingRepository)
+    IHomeSharingQueryRepository sharingRepository,
+    ILogger<GetHomesHandler> logger)
     : IQueryHandler<GetHomesQuery, IEnumerable<Home>>
 {
     public async Task<Result<IEnumerable<Home>>> Handle(GetHomesQuery request, CancellationToken cancellationToken)
@@ -25,13 +26,17 @@ public class GetHomesHandler(
             .ToList();
         
         if (homes.Count == 0 && sharedHomes.Count == 0)
-            return Result<IEnumerable<Home>>.Failure([GetHomesErrors.HomesNotFound]);
+        {
+            logger.LogWarning("[User: {UserId}] No homes found.", request.UserId);
+            return Result<IEnumerable<Home>>.Failure(GetHomesErrors.HomesNotFound);
+        }
 
         var allHomesToReturn = homes
             .Concat(sharedHomes)
             .DistinctBy(x => x.Id)
             .ToList();
         
+        logger.LogInformation("[User: {UserId}] Retrieved {Count} homes.", request.UserId, allHomesToReturn.Count);
         return Result<IEnumerable<Home>>.Success(allHomesToReturn);
     }       
 }

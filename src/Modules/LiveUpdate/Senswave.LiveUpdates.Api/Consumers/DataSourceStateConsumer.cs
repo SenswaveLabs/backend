@@ -17,6 +17,9 @@ internal sealed class DataSourceStateConsumer(
             var state = context.Message.State;
 
             await service.UpdateDataSourceState(dataSourceId, state, context.CancellationToken);
+
+            logger.LogInformation("[DataSource: {deviceID}] Device update for data source state: {state}", 
+                dataSourceId, state);
         }
         catch (Exception ex)
         {

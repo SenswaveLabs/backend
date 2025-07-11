@@ -16,9 +16,14 @@ public class GetSessionHandler(
             cancellationToken);
 
         if (session is null)
-            return Result<Session>.Failure([GetSessionErrors.SessionNotFound]);
+        {
+            logger.LogWarning("[User: {userId}] [Session: {sessionId}] Session not found for user.", 
+                request.UserId, 
+                request.SessionId);
+            return Result<Session>.Failure(GetSessionErrors.SessionNotFound);
+        }
 
-        logger.LogDebug("[User: {userId}][Session: {sessionId}] Session found for user.", 
+        logger.LogInformation("[User: {userId}][Session: {sessionId}] Session found for user.", 
             request.UserId, 
             request.SessionId);
 

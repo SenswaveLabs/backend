@@ -21,10 +21,12 @@ public class BrokerAccessConsumer(
 
             if (broker is null)
             {
+                logger.LogWarning("[Broker: {brokerId}] Failed to find broker for user: {userId}.", context.Message.BrokerId, context.Message.UserId);
                 await context.RespondAsync<BrokerAccessResponse>(BaseInternalResponse.Failure(BrokerNotFound));
                 return;
             }
 
+            logger.LogInformation("[Broker: {brokerId}] Broker access granted for user: {userId}.", context.Message.BrokerId, context.Message.UserId);
             await context.RespondAsync<BrokerAccessResponse>(BaseInternalResponse.Success());
         }
         catch (Exception ex) 

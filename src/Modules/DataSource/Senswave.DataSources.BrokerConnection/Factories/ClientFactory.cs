@@ -78,7 +78,7 @@ public class ClientFactory(
                 messageBus, 
                 baseClientLogger);
 
-            logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Protocol: {protocol}] Prepared client.", 
+            logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Protocol: {protocol}] Prepared V5 client.", 
                 data.BrokerId, 
                 data.SessionId, 
                 data.ProtocolVersion);
@@ -101,7 +101,7 @@ public class ClientFactory(
                 messageBus, 
                 baseClientLogger);
 
-            logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Protocol: {protocol}] Prepared client.", 
+            logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Protocol: {protocol}] Prepared V3 client.", 
                 data.BrokerId, 
                 data.SessionId, 
                 data.ProtocolVersion);

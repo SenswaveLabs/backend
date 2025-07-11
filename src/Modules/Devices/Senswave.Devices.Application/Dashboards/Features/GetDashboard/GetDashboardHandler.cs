@@ -6,7 +6,8 @@ namespace Senswave.Devices.Application.Dashboards.Features.GetDashboard;
 
 internal class GetDashboardHandler(
     IDashboardAccessService accessService,
-    IDashboardsQueryRespository repository) : IQueryHandler<GetDashboardQuery, Dashboard>
+    IDashboardsQueryRespository repository, 
+    ILogger<GetDashboardHandler> logger) : IQueryHandler<GetDashboardQuery, Dashboard>
 {
     public async Task<Result<Dashboard>> Handle(GetDashboardQuery request, CancellationToken cancellationToken)
     {
@@ -18,8 +19,12 @@ internal class GetDashboardHandler(
         var dashboard = await repository.GetDashboard(request.DashboardId, cancellationToken);
 
         if (dashboard is null)
+        {
+            logger.LogWarning("[UserId: {UserId}][DashboardId: {DashboardId}] Dashboard not found.", request.UserId, request.DashboardId);
             return Result<Dashboard>.Failure(GetDashboardErrors.DashboardNotFound);
+        }
 
+        logger.LogInformation("[UserId: {UserId}][DashboardId: {DashboardId}] Dashboard retrieved successfully.", request.UserId, request.DashboardId);
         return Result<Dashboard>.Success(dashboard);
     }
 }

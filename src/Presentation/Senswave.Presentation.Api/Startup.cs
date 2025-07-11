@@ -18,7 +18,7 @@ using Senswave.Api.RateLimiters;
 using Senswave.Api.RateLimiters.Anonymous;
 using Senswave.Api.RateLimiters.User;
 using Senswave.Api.Service;
-using Senswave.Api.Diagnostic;
+using Senswave.Api.Diagnostics;
 using HealthChecks.UI.Client;
 using Senswave.Api.Health;
 using Senswave.Shared;
@@ -147,7 +147,7 @@ public class Startup
                     .SelectMany(attr => attr.Tags)
                     .ToList();
 
-                if (!tags.Any())
+                if (tags.Count==0)
                     return false;
 
                 var prefixByDocument = new Dictionary<string, string>

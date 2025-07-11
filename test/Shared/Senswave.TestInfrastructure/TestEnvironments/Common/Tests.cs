@@ -643,9 +643,7 @@ public class Tests
     
     public static async Task<Guid> PostColorWidget(HttpClient client, Guid operationId, JsonObject? config = null)
     {
-        config ??= new JsonObject
-        {
-        };
+        config ??= [];
 
         // Arrange
         var request = RequestFactory.CreatePostWidget(
@@ -700,7 +698,7 @@ public class Tests
 
     public static async Task<Guid> CreateSwitchWidget(HttpClient client, Guid operationId, JsonObject? config = null)
     {
-        config ??= new JsonObject();
+        config ??= [];
 
         // Arrange
         var request = RequestFactory.CreatePostWidget(

@@ -56,10 +56,12 @@ internal sealed class BrokerService(
 
             if (result.ResultCode == MqttClientConnectResultCode.Success)
             {
+                logger.LogInformation("[Broker url: {brokerUrl}][Port: {port}] Broker connection test successful.", url, port);
                 await mqttClient.DisconnectAsync(disconnectOptions, cancellationToken);
                 return Result.Success();
             }
 
+            logger.LogWarning("[Broker url: {brokerUrl}][Port: {port}] Broker connection test failed with result code: {resultCode}", url, port, result.ResultCode);
             return Result.Failure(FailedToConnectWithServer);
         }
         catch (MqttConnectingFailedException ex)

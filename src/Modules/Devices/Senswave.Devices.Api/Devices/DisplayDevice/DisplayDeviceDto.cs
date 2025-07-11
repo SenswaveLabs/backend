@@ -1,6 +1,4 @@
-﻿using System.Text.Json.Nodes;
-
-namespace Senswave.Devices.Api.Devices.DisplayDevice;
+﻿namespace Senswave.Devices.Api.Devices.DisplayDevice;
 
 public class DisplayDeviceDto
 {
@@ -10,7 +8,7 @@ public class DisplayDeviceDto
     public string Name { get; set; } = string.Empty;
     public string Icon { get; set; } = string.Empty;
 
-    public DeviceTileDto Tile { get; set; }
+    public DeviceTileDto Tile { get; set; } = new();
 
     public DateTime CreatedAtUtc { get; set; }
 

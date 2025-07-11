@@ -8,7 +8,8 @@ namespace Senswave.Devices.Application.Operations.Features.GetOperation;
 public class GetOperationHandler(
     IOperationAccessService accessService,
     IOperationQueryRepository repository,
-    IRequestClient<SubscribtionTopicRequest> topicRequestClient) : IQueryHandler<GetOperationQuery, ExtendedOperationModel>
+    IRequestClient<SubscribtionTopicRequest> topicRequestClient,
+    ILogger<GetOperationHandler> logger) : IQueryHandler<GetOperationQuery, ExtendedOperationModel>
 {
     public async Task<Result<ExtendedOperationModel>> Handle(GetOperationQuery request, CancellationToken cancellationToken)
     {
@@ -20,7 +21,12 @@ public class GetOperationHandler(
         var operation = await repository.GetOperation(request.OperationId, cancellationToken);
 
         if (operation is null)
-            return Result<ExtendedOperationModel>.Failure([GetOperationError.OperationNotFound]);
+        {
+            logger.LogWarning("[User: {UserId}] Operation not found: {OperationId}.", 
+                request.UserId, 
+                request.OperationId);
+            return Result<ExtendedOperationModel>.Failure(GetOperationError.OperationNotFound);
+        }
 
         var topicRequest = new SubscribtionTopicRequest
         {
@@ -30,7 +36,12 @@ public class GetOperationHandler(
         var topicResponse = await topicRequestClient.GetResponse<SubscribtionTopicResponse>(topicRequest, cancellationToken);
 
         if (topicResponse.Message.IsFailure)
-            return Result<ExtendedOperationModel>.Failure([GetOperationError.TopicNotFound]);
+        {
+            logger.LogWarning("[User: {UserId}] Failed to retrieve topic for operation: {OperationId}.", 
+                request.UserId, 
+                request.OperationId);
+            return Result<ExtendedOperationModel>.Failure(GetOperationError.TopicNotFound);
+        }
 
         var extendedOperation = new ExtendedOperationModel
         {
@@ -38,6 +49,9 @@ public class GetOperationHandler(
             Topic = topicResponse.Message.Topic
         };
 
+        logger.LogInformation("[User: {UserId}] Retrieved operation details for operation: {OperationId}", 
+            request.UserId, 
+            request.OperationId);
         return Result<ExtendedOperationModel>.Success(extendedOperation);
     }
 }

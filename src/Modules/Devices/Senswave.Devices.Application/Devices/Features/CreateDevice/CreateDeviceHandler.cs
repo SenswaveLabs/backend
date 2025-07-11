@@ -40,7 +40,7 @@ public class CreateDeviceHandler(
         if (homeResponse.Message.IsFailure)
         {
             logger.LogInformation("[Home: {homeId}] Home data source not found.", request.HomeId);
-            return Result<Device>.Failure(homeResponse.Message.Error);
+            return Result<Device>.Failure(CreateDeviceError.HomeNotFound);
         }
 
         if (homeResponse.Message.DataSourceId is null || homeResponse.Message.DataSourceId == default)
@@ -101,6 +101,7 @@ public class CreateDeviceHandler(
             return Result<Device>.Failure(CreateDeviceError.FailedToCreate, result.Errors);
         }
 
+        logger.LogInformation("[User: {userId}][Home: {homeId}] Device created successfully.", request.UserId, request.HomeId);
         return Result<Device>.Success(device);
     }
 }

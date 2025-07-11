@@ -9,7 +9,7 @@ internal static class UpdateDeviceExtensions
     public static UpdateDeviceCommand ToCommand(this UpdateDeviceRequest dto, Guid userId, Guid deviceID) => new()
     {
         DeviceId = deviceID,
-        OwnerId = userId,
+        UserId = userId,
         RoomId = dto.RoomId,
 
         Icon = dto.Icon,

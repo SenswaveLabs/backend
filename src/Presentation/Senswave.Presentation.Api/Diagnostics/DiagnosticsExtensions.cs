@@ -1,4 +1,4 @@
-﻿namespace Senswave.Api.Diagnostic;
+﻿namespace Senswave.Api.Diagnostics;
 
 public static class DiagnosticsExtensions
 {

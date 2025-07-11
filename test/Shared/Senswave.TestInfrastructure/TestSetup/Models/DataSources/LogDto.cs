@@ -5,7 +5,7 @@ public class LogDto
     [JsonPropertyName("id")]
     public Guid Id { get; set; }
     [JsonPropertyName("eventType")]
-    public string EventType { get; set; }
+    public string EventType { get; set; } = string.Empty;
     [JsonPropertyName("data")]
-    public string Data { get; set; }
+    public string Data { get; set; } = string.Empty;
 }

@@ -47,6 +47,8 @@ public class StateHandler(
             return Result.Failure(StateErrors.FailedToUpdateWidget, saveResult.Errors);
         }
 
+        logger.LogInformation("[Widget: {widgetId}] Widget state updated successfully.", 
+            request.WidgetId);
         return Result.Success();
     }
 }
