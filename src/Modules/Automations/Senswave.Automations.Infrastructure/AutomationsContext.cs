@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Senswave.Automations.Domain.Entities;
 using Senswave.Infrastructure.Extensions;
@@ -9,20 +10,28 @@ namespace Senswave.Automations.Infrastructure;
 public class AutomationsContext(IOptions<PostgreSqlOptions> options) : DbContext(options.GetPostgresOptions<AutomationsContext>())
 {
     public DbSet<Automation> Automations { get; set; }
+    public DbSet<AutomationCondition> AutomationConditions { get; set; }
+    public DbSet<AutomationResult> AutomationResults { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.HasDefaultSchema("Automations");
+        modelBuilder.Entity<AutomationCondition>()
+            .Property(c => c.ConditionConfiguration)
+            .HasConversion(v => v.ToJsonString(null), 
+                v => JsonObject.Parse(v, null, default)!.AsObject());
+        
+        modelBuilder.Entity<Automation>()
+            .HasMany(a => a.Results)
+            .WithOne(r => r.Automation)
+            .OnDelete(DeleteBehavior.Cascade);
 
-        modelBuilder
-            .Entity<Automation>()
-            .OwnsMany(x => x.Results);
-
-        modelBuilder
-            .Entity<Automation>()
-            .OwnsMany(x => x.Conditions);
+        modelBuilder.Entity<Automation>()
+            .HasMany(a => a.Conditions)
+            .WithOne(c => c.Automation)
+            .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder
             .Entity<Automation>()

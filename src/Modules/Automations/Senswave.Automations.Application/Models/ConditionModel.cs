@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
+using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Enums;
-using Senswave.Automations.Domain.ValueObjects;
 
 namespace Senswave.Automations.Application.Models;
 
@@ -18,6 +18,6 @@ public class ConditionModel
         OperationId = condition.OperationId,
         OperationName = operationIdToOperationName[condition.OperationId],
         ConditionType = condition.ConditionType.ToString(),
-        ConditionConfiguration = (JsonObject)JsonNode.Parse(condition.ConditionConfiguration.RootElement.GetRawText())!
+        ConditionConfiguration = condition.ConditionConfiguration
     };
 }

@@ -1,14 +1,15 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using FluentValidation;
 using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Resulting;
+using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Enums;
 using Senswave.Automations.Domain.Services;
 using Senswave.Automations.Domain.Types.Condition;
 using Senswave.Automations.Domain.Types.Condition.BooleanCondition;
 using Senswave.Automations.Domain.Types.Condition.NumericCondition;
 using Senswave.Automations.Domain.Types.Condition.TextCondition;
-using Senswave.Automations.Domain.ValueObjects;
 
 namespace Senswave.Automations.Application.Services;
 
@@ -46,7 +47,7 @@ public class AutomationConditionValidator(ILogger<AutomationConditionValidator> 
             _ => Result<string>.Failure([InvalidType])
         };
 
-    private async Task<Result<string>> Validate<T>(JsonDocument config, Guid operationId, IValidator<T> validator)
+    private async Task<Result<string>> Validate<T>(JsonObject config, Guid operationId, IValidator<T> validator)
     where T: BaseCondition
     {
         try

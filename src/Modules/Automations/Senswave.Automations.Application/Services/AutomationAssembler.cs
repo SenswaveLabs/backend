@@ -1,7 +1,6 @@
 using MassTransit;
 using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Services;
-using Senswave.Automations.Domain.ValueObjects;
 using Senswave.Integration.Devices.OperationAssemble;
 
 namespace Senswave.Automations.Application.Services;

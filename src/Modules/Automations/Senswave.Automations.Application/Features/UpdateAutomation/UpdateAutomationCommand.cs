@@ -1,6 +1,6 @@
 using Senswave.Abstractions.Commands;
+using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Enums;
-using Senswave.Automations.Domain.ValueObjects;
 
 namespace Senswave.Automations.Application.Features.UpdateAutomation;
 

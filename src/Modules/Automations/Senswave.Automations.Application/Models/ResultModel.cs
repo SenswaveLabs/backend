@@ -1,4 +1,4 @@
-using Senswave.Automations.Domain.ValueObjects;
+using Senswave.Automations.Domain.Entities;
 
 namespace Senswave.Automations.Application.Models;
 

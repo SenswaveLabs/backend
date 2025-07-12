@@ -5,7 +5,6 @@ using Senswave.Automations.Domain.Repositories;
 using Senswave.Integration.Homes.HomeAccess;
 using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Services;
-using Senswave.Automations.Domain.ValueObjects;
 using Senswave.Integration.Devices.OperationNameById;
 
 namespace Senswave.Automations.Application.Features.DisplayAutomations;

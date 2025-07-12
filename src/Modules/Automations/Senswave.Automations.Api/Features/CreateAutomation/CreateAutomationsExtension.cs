@@ -1,9 +1,7 @@
-using System.Text.Json;
 using Senswave.Abstractions.Resulting;
 using Senswave.Automations.Application.Features.CreateAutomation;
 using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Extensions;
-using Senswave.Automations.Domain.ValueObjects;
 
 namespace Senswave.Automations.Api.Features.CreateAutomation;
 
@@ -30,7 +28,7 @@ internal static class CreateAutomationsExtension
     public static AutomationCondition ToCondition(this ConditionDto conditionItemDto) => new()
     {
         OperationId = conditionItemDto.OperationId,
-        ConditionConfiguration = JsonDocument.Parse(conditionItemDto.ConditionConfiguration),
+        ConditionConfiguration = conditionItemDto.ConditionConfiguration,
         ConditionType = conditionItemDto.ConditionType.ToAutomationConditionType()
     };
 

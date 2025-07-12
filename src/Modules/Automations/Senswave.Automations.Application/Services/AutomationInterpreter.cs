@@ -9,7 +9,6 @@ using Senswave.Automations.Domain.Types.Condition;
 using Senswave.Automations.Domain.Types.Condition.BooleanCondition;
 using Senswave.Automations.Domain.Types.Condition.NumericCondition;
 using Senswave.Automations.Domain.Types.Condition.TextCondition;
-using Senswave.Automations.Domain.ValueObjects;
 using Senswave.Integration.Devices.LastOperationValue;
 
 namespace Senswave.Automations.Application.Services;
