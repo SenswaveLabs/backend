@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+
 namespace Senswave.TestInfrastructure.TestSetup.Models.Automations;
 
 public class PostConditionItemRequest
@@ -9,5 +11,5 @@ public class PostConditionItemRequest
     public string ConditionType { get; set; } = string.Empty;
 
     [JsonPropertyName("conditionConfiguration")]
-    public string ConditionConfiguration { get; set; } = string.Empty;
+    public JsonObject ConditionConfiguration { get; set; }
 }

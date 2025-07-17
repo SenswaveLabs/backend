@@ -18,7 +18,7 @@ public class GetAutomationHandler(
     {
         var automation = await queryAutomationRepository.GetAutomation(request.AutomationId, cancellationToken);
 
-        if (automation == null)
+        if (automation is null)
             return Result<Models.AutomationModel>.Failure([GetAutomationErrors.AutomationNotFound]);
 
         var canDisplay = await accessService.CanDisplayHome(automation.HomesReferenceId, request.UserId, cancellationToken);

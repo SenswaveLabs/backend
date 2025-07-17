@@ -1,6 +1,6 @@
 namespace Senswave.TestInfrastructure.TestSetup.Models.Automations;
 
-public class PostAutomationRequest
+public class CreateAutomationRequest
 {
     [JsonPropertyName("name")]
     public string Name { get; set; } = string.Empty;

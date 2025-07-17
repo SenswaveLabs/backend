@@ -1,118 +1,116 @@
-//using System.Net;
-//using Senswave.TestInfrastructure.Extensions;
-//using Senswave.TestInfrastructure.TestEnvironments.Base;
-//using Senswave.TestInfrastructure.TestSetup.Models;
-//using Xunit;
+using Newtonsoft.Json.Linq;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestSetup.Models.Automations;
 
-//namespace Senswave.Automations.EndTests.Base;
 
-//[Collection("Base E2E Tests Collection")]
-//[Trait("Collection", "EndTest")]
-//public class PatchAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
-//{
-//    [Fact]
-//    public async Task ShouldBeSecuredEndpoint()
-//    {
-//        // Arrange
-//        var automationName = "New-Automation-Name";
-//        var client = CreateClient();
-//        var guids = await BaseGuidsAutomation();
+namespace Senswave.Automations.EndTests.Base;
 
-//        // Act
-//        var request = Request(automationName);
-//        var response = await client.PatchAsync($"{Paths.AutomationPath}/{guids["automation"]}", request.Serialize());
+[Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
+public class PatchAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+{
+    [Fact]
+    public async Task ShouldBeSecuredEndpoint()
+    {
+        // Arrange
+        var automationName = "New-Automation-Name";
+        var client = CreateUnauthorizedClient();
+        var entities = await SetUpTestEntities();
 
-//        // Assert
-//        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-//    }
+        // Act
+        var request = Request(automationName);
+        var response = await client.PatchAsync($"{Paths.AutomationPath}/{entities.AutomationId}", request.Serialize());
 
-//    [Fact]
-//    public async Task UserCanPatchAutomation()
-//    {
-//        // Arrange
-//        var automationName = "New-Automation-Name";
-//        var client = CreateClient();
-//        var guids = await BaseGuidsAutomation();
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
 
-//        // Act
-//        await AuthorizeClientAsUser(client);
-//        var request = Request(automationName);
-//        var response = await client.PatchAsync($"{Paths.AutomationPath}/{guids["automation"]}", request.Serialize());
-//        var getResponse = await client.GetAsync($"{Paths.AutomationPath}/{guids["automation"]}");
+    [Fact]
+    public async Task UserCanPatchAutomation()
+    {
+        // Arrange
+        var automationName = "New-Automation-Name";
+        var client = await CreateUser();
+        var entities = await SetUpTestEntities();
 
-//        // Assert
-//        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-//        await AssertNameChanged(getResponse, guids["automation"], automationName);
-//    }
+        // Act
+        var request = Request(automationName);
+        var response = await client.PatchAsync($"{Paths.AutomationPath}/{entities.AutomationId}", request.Serialize());
+        var getResponse = await client.GetAsync($"{Paths.AutomationPath}/{entities.AutomationId}");
 
-//    [Fact]
-//    public async Task MaliciousCanNotPatchAutomation()
-//    {
-//        // Arrange
-//        var client = CreateClient();
-//        var malicious = CreateClient();
-//        var guids = await BaseGuidsAutomation();
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        await AssertNameChanged(getResponse, entities.AutomationId, automationName);
+    }
 
-//        // Act
-//        await AuthorizeClientAsUser(client);
-//        await AuthorizeClientAsIntruder(malicious);
-//        var request = Request("automationName");
-//        var response = await malicious.PatchAsync($"{Paths.AutomationPath}/{guids["automation"]}", request.Serialize());
+    [Fact]
+    public async Task MaliciousCanNotPatchAutomation()
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
+        var malicious = CreateUnauthorizedClient();
+        var entities = await SetUpTestEntities();
 
-//        // Assert
-//        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-//    }
+        // Act
+        await AuthorizeClientAsUser(client);
+        await AuthorizeClientAsIntruder(malicious);
+        var request = Request("automationName");
+        var response = await malicious.PatchAsync($"{Paths.AutomationPath}/{entities.AutomationId}", request.Serialize());
 
-//    [Fact]
-//    public async Task UserWithoutPrivilegesCannotPatchAutomation()
-//    {
-//        // Arrange
-//        var automationName = "New-Automation-Name";
-//        var client = CreateClient();
-//        var guids = await BaseGuidsAutomation();
-//        await PrepareHomeSharingForAdmin(guids["home"], _displayPrivilege);
-//        var request = Request(automationName);
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
 
-//        // Act
-//        await AuthorizeClientAsAdmin(client);
-//        var patch = await client.PatchAsync($"{Paths.AutomationPath}/{guids["automation"]}", request.Serialize());
+    [Fact]
+    public async Task UserWithoutPrivilegesCannotPatchAutomation()
+    {
+        // Arrange
+        var automationName = "New-Automation-Name";
+        var client = CreateUnauthorizedClient();
+        var entities = await SetUpTestEntities();
+        await PrepareHomeSharingForAdmin(entities.HomeId, _displayPrivilege);
+        var request = Request(automationName);
 
-//        // Assert
-//        Assert.Equal(HttpStatusCode.BadRequest, patch.StatusCode);
-//    }
+        // Act
+        await AuthorizeClientAsAdmin(client);
+        var patch = await client.PatchAsync($"{Paths.AutomationPath}/{entities.AutomationId}", request.Serialize());
 
-//    [Fact]
-//    public async Task FriendWithProperPrivilegeCanPatchAutomation()
-//    {
-//        // Arrange
-//        var automationName = "New-Automation-Name";
-//        var client = CreateClient();
-//        var guids = await BaseGuidsAutomation();
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, patch.StatusCode);
+    }
 
-//        // Act
-//        await AuthorizeClientAsAdmin(client);
-//        await PrepareHomeSharingForAdmin(guids["home"], _managePrivilege);
-//        var request = Request(automationName);
-//        var successPatch = await client.PatchAsync($"{Paths.AutomationPath}/{guids["automation"]}", request.Serialize());
-//        var getResponse = await client.GetAsync($"{Paths.AutomationPath}/{guids["automation"]}");
+    [Fact]
+    public async Task FriendWithProperPrivilegeCanPatchAutomation()
+    {
+        // Arrange
+        var automationName = "New-Automation-Name";
+        var client = CreateUnauthorizedClient();
+        var entities = await SetUpTestEntities();
 
-//        // Assert
-//        Assert.Equal(HttpStatusCode.NoContent, successPatch.StatusCode);
-//        await AssertNameChanged(getResponse, guids["automation"], automationName);
-//    }
+        // Act
+        await AuthorizeClientAsAdmin(client);
+        await PrepareHomeSharingForAdmin(entities.HomeId, _managePrivilege);
+        var request = Request(automationName);
+        var successPatch = await client.PatchAsync($"{Paths.AutomationPath}/{entities.AutomationId}", request.Serialize());
+        var getResponse = await client.GetAsync($"{Paths.AutomationPath}/{entities.AutomationId}");
 
-//    private static async Task AssertNameChanged(HttpResponseMessage getResponse, Guid automationId, string newName)
-//    {
-//        var jsonObj = JObject.Parse(await getResponse.Content.ReadAsStringAsync());
-//        var id = jsonObj["id"]?.ToString();
-//        var name = jsonObj["name"]?.ToString();
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, successPatch.StatusCode);
+        await AssertNameChanged(getResponse, entities.AutomationId, automationName);
+    }
 
-//        Assert.Equal(automationId.ToString(), id);
-//        Assert.Equal(newName, name);
-//    }
+    private static async Task AssertNameChanged(HttpResponseMessage getResponse, Guid automationId, string newName)
+    {
+        var jsonObj = JObject.Parse(await getResponse.Content.ReadAsStringAsync());
+        var id = jsonObj["id"]?.ToString();
+        var name = jsonObj["name"]?.ToString();
 
-//    private static PatchAutomationRequest Request(string name) => new()
-//    {
-//        Name = name
-//    };
-//}
+        Assert.Equal(automationId.ToString(), id);
+        Assert.Equal(newName, name);
+    }
+
+    private static PatchAutomationRequest Request(string name) => new()
+    {
+        Name = name
+    };
+}

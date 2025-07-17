@@ -13,7 +13,6 @@ public static class AutomationsExtensions
         
         services.AddTransient<IAutomationInterpreter, AutomationInterpreter>();
         services.AddTransient<IAutomationAssembler, AutomationAssembler>();
-        services.AddTransient<IAutomationConditionValidator, AutomationConditionValidator>();
         services.AddTransient<IAutomationAccessService, AutomationAccessService>();    
         
         services.AddMediatR(config => config.RegisterServicesFromAssembly(assembly));

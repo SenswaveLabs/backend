@@ -1,4 +1,6 @@
-﻿using System.Text.Json.Serialization;
+﻿using Senswave.Abstractions.Resulting;
+using Senswave.Automations.Domain.Extensions;
+using System.Text.Json.Serialization;
 
 namespace Senswave.Automations.Domain.Types.Condition.BooleanCondition;
 
@@ -11,7 +13,7 @@ public class BooleanCondition: BaseCondition
     private static readonly string On = "true";
     private static readonly string Off = "false";
     
-    public override bool Interpret(string operationPayload)
+    public override bool CheckCondition(string operationPayload)
     {
         // In this stage it should not be null. It just another bullet-prof
         if (IsOn == null)
@@ -24,6 +26,17 @@ public class BooleanCondition: BaseCondition
             return true;
 
         return false;
+    }
+    public override async Task<Result> Validate(CancellationToken cancellationToken)
+    {
+        var validator = new BooleanConditionValidator();
+        
+        var validationResult = await validator.ValidateAsync(this, cancellationToken);
+        
+        if (!validationResult.IsValid)
+            return validationResult.ToResult();
+
+        return Result.Success();
     }
     
 }

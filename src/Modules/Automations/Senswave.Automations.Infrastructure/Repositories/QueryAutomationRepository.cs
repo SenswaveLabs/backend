@@ -17,10 +17,14 @@ internal sealed class QueryAutomationRepository(AutomationsContext context) : IQ
 
     public Task<List<Automation>> GetAutomationByHomeId(Guid homeId, CancellationToken cancellationToken) => context.Automations
         .Where(x => x.HomesReferenceId == homeId)
+        .Include(a => a.Conditions)
+        .Include(a => a.Results)
         .ToListAsync(cancellationToken);
 
     public Task<Automation?> GetAutomation(Guid automationId, CancellationToken cancellationToken) => context.Automations
         .Where(x => x.Id == automationId)
+        .Include(a => a.Conditions)
+        .Include(a => a.Results)
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 

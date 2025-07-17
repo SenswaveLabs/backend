@@ -9,6 +9,7 @@ using Senswave.TestInfrastructure.TestEnvironments.Common;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using Senswave.TestInfrastructure.TestSetup.Models.Automations;
 using Senswave.TestInfrastructure.TestSetup.Models.Homes;
+using System.Text.Json.Nodes;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
@@ -309,12 +310,20 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected async Task<Guid> PostAutomation(Guid homeId, IList<PostConditionItemRequest> conditions, IList<PostResultItemRequest> results) 
         => await Tests.PostAutomation(Factory.CreateClient(), homeId, conditions, results);
 
-    protected PostConditionItemRequest CreateCondition(Guid operationId, string conditionType="BooleanCondition", string conditionConfig="{\"isOn\":  true}") => new()
+    protected PostConditionItemRequest CreateCondition(Guid operationId, string conditionType = "BooleanCondition",
+        JsonObject? conditionConfig = null)
     {
-        OperationId = operationId,
-        ConditionType = conditionType,
-        ConditionConfiguration = conditionConfig
-    };
+        if (conditionConfig is null)
+            conditionConfig = new JsonObject { ["isOn"] = true };
+
+        return new PostConditionItemRequest
+        {
+            OperationId = operationId, 
+            ConditionType = conditionType, 
+            ConditionConfiguration = conditionConfig
+        };
+
+    }
 
     protected PostResultItemRequest CreateResult(Guid operationId, string valueToSend="1") => new()
     {
@@ -322,5 +331,33 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         ValueToSend = valueToSend
     };
     
+    #endregion
+
+    #region SetUp
+
+    protected async Task<BaseUserEntities> SetUpTestEntities()
+    {
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        var device = await PostDevice(home);
+        var conditionOperation = await PostBooleanOperation(device);
+        var resultOperation = await PostNumberOperation(device);
+        var automation = await PostAutomation(
+            home,[CreateCondition(conditionOperation)],[CreateResult(resultOperation)]);
+        
+        return new BaseUserEntities
+        {
+            HomeId = home,
+            BrokerId = broker,
+            DeviceId = device,
+            OperationId1 = conditionOperation,
+            OperationId2 = resultOperation,
+            AutomationId = automation
+        };
+    }
+        
+    
+
     #endregion
 }

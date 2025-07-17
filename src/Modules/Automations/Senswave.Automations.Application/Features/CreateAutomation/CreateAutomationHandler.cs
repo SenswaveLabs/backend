@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using Senswave.Abstractions.Handlers;
 using Senswave.Abstractions.Resulting;
 using Senswave.Automations.Domain.Entities;
+using Senswave.Automations.Domain.Factory;
 using Senswave.Automations.Domain.Options;
 using Senswave.Automations.Domain.Repositories;
 using Senswave.Automations.Domain.Services;
@@ -12,7 +13,7 @@ namespace Senswave.Automations.Application.Features.CreateAutomation;
 public class CreateAutomationHandler(
     IOptions<AutomationOptions> options,
     IAutomationAccessService automationAccessService,
-    IAutomationConditionValidator conditionValidator,
+    ConditionFactory conditionFactory,
     IQueryAutomationRepository queryRepository,
     ICommandAutomationRepository commandRepository,
     ILogger<CreateAutomationHandler> logger) : ICommandHandler<CreateAutomationCommand, Automation>
@@ -21,13 +22,11 @@ public class CreateAutomationHandler(
     {
         if (!await CheckPrivilege(request, cancellationToken))
             return Result<Automation>.Failure(CreateAutomationErrors.AccessDenied);
-
-        var isValidationOk = await conditionValidator
-            .Validate(request.Conditions, cancellationToken);
-
-        if (isValidationOk.IsFailure)
+        
+        var conditions = await conditionFactory.Create(request.Conditions, cancellationToken);
+        if (conditions.Any(c => c.IsFailure))
             return Result<Automation>.Failure(CreateAutomationErrors.ConditionConfigurationValidationError);
-
+        
         var automationWithTheSameName = await queryRepository
             .GetAutomationByName(request.HomeId, request.Name, cancellationToken);
 

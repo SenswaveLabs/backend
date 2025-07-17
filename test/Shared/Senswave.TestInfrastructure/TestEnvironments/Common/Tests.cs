@@ -839,7 +839,7 @@ public class Tests
     {
         await AuthorizeClientAsUser(client);
 
-        var request = new PostAutomationRequest
+        var request = new CreateAutomationRequest
         {
             HomeId = homeId,
             Name = Guid.NewGuid().ToString()[1..30],
@@ -868,7 +868,7 @@ public class Tests
     {
         await AuthorizeClientAsUser(client);
 
-        var request = new PostAutomationRequest
+        var request = new CreateAutomationRequest
         {
             HomeId = homeId,
             Name = Guid.NewGuid().ToString()[1..29],

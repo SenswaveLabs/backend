@@ -16,6 +16,7 @@ using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models.Automations;
 using Senswave.TestInfrastructure.TestSetup.Models.Common;
 using Senswave.TestInfrastructure.TestSetup.Models.Homes;
+using System.Text.Json.Nodes;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 
@@ -306,15 +307,20 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     #endregion
 
     #region Automations
-    protected PostConditionItemRequest CreateCondition(
-        Guid operationId, 
-        string conditionType="BooleanCondition",
-        string conditionConfig="{\"isOn\":  true}") => new()
+    protected PostConditionItemRequest CreateCondition(Guid operationId, string conditionType = "BooleanCondition",
+        JsonObject? conditionConfig = null)
     {
-        OperationId = operationId,
-        ConditionType = conditionType,
-        ConditionConfiguration = conditionConfig
-    };
+        if (conditionConfig is null)
+            conditionConfig = new JsonObject { ["isOn"] = true };
+
+        return new PostConditionItemRequest
+        {
+            OperationId = operationId, 
+            ConditionType = conditionType, 
+            ConditionConfiguration = conditionConfig
+        };
+
+    }
 
     protected PostResultItemRequest CreateResult(Guid operationId, string valueToSend="1") => new()
     {

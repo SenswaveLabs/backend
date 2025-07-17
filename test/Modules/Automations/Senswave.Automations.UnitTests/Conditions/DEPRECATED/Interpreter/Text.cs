@@ -27,3 +27,5 @@
 //        Assert.False(interpret2);
 //    }
 //}
+
+namespace Senswave.Automations.UnitTests.Conditions.DEPRECATED.Interpreter;

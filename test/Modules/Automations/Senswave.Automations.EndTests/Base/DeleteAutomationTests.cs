@@ -1,76 +1,98 @@
-//using System.Net;
-//using Senswave.TestInfrastructure.TestEnvironments.Base;
-//using Senswave.TestInfrastructure.TestSetup.Models;
-//using Xunit;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Senswave.Automations.Infrastructure;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
 
-//namespace Senswave.Automations.EndTests.Base;
+namespace Senswave.Automations.EndTests.Base;
 
-//[Collection("Base E2E Tests Collection")]
-//[Trait("Collection", "EndTest")]
-//public class DeleteAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
-//{
+[Collection("Base E2E Tests Collection")]
+[Trait("Collection", "EndTest")]
+public class DeleteAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+{
 
-//    [Fact]
-//    public async Task ShouldBeSecuredEndpoint()
-//    {
-//        // Arrange
-//        var client = CreateClient();
-//        var guids = await BaseGuidsAutomation();
+    [Fact]
+    public async Task ShouldBeSecuredEndpoint()
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
+        var entities = await SetUpTestEntities();
 
-//        // Act
-//        var response = await client.DeleteAsync($"{Paths.AutomationPath}/{guids["automation"]}");
+        // Act
+        var response = await client.DeleteAsync($"{Paths.AutomationPath}/{entities.AutomationId}");
 
-//        // Assert
-//        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-//    }
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
 
-//    [Fact]
-//    public async Task OwnerCanDeleteAutomation()
-//    {
-//        // Arrange
-//        var client = CreateClient();
-//        var guids = await BaseGuidsAutomation();
+    [Fact]
+    public async Task OwnerCanDeleteAutomation()
+    {
+        // Arrange
+        var client = await CreateUser();
+        var entities = await SetUpTestEntities();
 
-//        // Act
-//        await AuthorizeClientAsUser(client);
-//        var response = await client.DeleteAsync($"{Paths.AutomationPath}/{guids["automation"]}");
+        // Act
+        var response = await client.DeleteAsync($"{Paths.AutomationPath}/{entities.AutomationId}");
 
-//        // Assert
-//        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-//    }
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
 
-//    [Fact]
-//    public async Task CanNotDeleteNotExistingAutomation()
-//    {
-//        // Arrange
-//        var client = CreateClient();
-//        var guids = await BaseGuidsAutomation();
+    [Fact]
+    public async Task CanNotDeleteNotExistingAutomation()
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
 
-//        // Act
-//        await AuthorizeClientAsUser(client);
-//        var response = await client.DeleteAsync($"{Paths.AutomationPath}/{Guid.NewGuid()}");
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.DeleteAsync($"{Paths.AutomationPath}/{Guid.NewGuid()}");
 
-//        // Assert
-//        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-//    }
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 
 
-//    [Theory]
-//    [MemberData(nameof(HomePriviliges))]
-//    public async Task HomeUsersWithPrivilegesCanNotDeleteAutomation(string privilege)
-//    {
-//        // Arrange
-//        var notOwner = CreateClient();
+    [Theory]
+    [MemberData(nameof(HomePriviliges))]
+    public async Task HomeUsersWithPrivilegesCanNotDeleteAutomation(string privilege)
+    {
+        // Arrange
+        var notOwner = CreateUnauthorizedClient();
 
-//        var guids = await BaseGuidsAutomation();
+        var entities = await SetUpTestEntities();
 
-//        // Act
-//        await AuthorizeClientAsAdmin(notOwner);
-//        await PrepareHomeSharingForAdmin(guids["home"], privilege);
+        // Act
+        await AuthorizeClientAsAdmin(notOwner);
+        await PrepareHomeSharingForAdmin(entities.HomeId, privilege);
 
-//        var response = await notOwner.DeleteAsync($"{Paths.AutomationPath}/{guids["automation"]}");
+        var response = await notOwner.DeleteAsync($"{Paths.AutomationPath}/{entities.AutomationId}");
 
-//        // Assert
-//        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-//    }
-//}
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task DeleteAutomationShouldCascadeDeleteResultsAndConditionsThatBelongsToAutomation()
+    {
+        // Arrange
+        var client = await CreateUser();
+        var entities = await SetUpTestEntities();
+
+        // Act
+        var response = await client.DeleteAsync($"{Paths.AutomationPath}/{entities.AutomationId}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        
+        var scope = Factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<AutomationsContext>();
+        var condition = await context.AutomationConditions
+            .FirstOrDefaultAsync(x => x.Id == entities.OperationId1);
+        var result = await context.AutomationConditions
+            .FirstOrDefaultAsync(x => x.Id == entities.OperationId2);
+        
+        Assert.Null(condition);
+        Assert.Null(result);
+    }
+}

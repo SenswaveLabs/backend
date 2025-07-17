@@ -2,15 +2,16 @@ using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Handlers;
 using Senswave.Abstractions.Resulting;
 using Senswave.Automations.Domain.Enums;
+using Senswave.Automations.Domain.Factory;
 using Senswave.Automations.Domain.Repositories;
 using Senswave.Automations.Domain.Services;
 
 namespace Senswave.Automations.Application.Features.UpdateAutomation;
 
 public class UpdateAutomationHandler(
-    IAutomationConditionValidator conditionValidator,
     ICommandAutomationRepository commandAutomationRepository,
     IAutomationAccessService accessService,
+    ConditionFactory conditionFactory,
     ILogger<UpdateAutomationHandler> logger) : ICommandHandler<UpdateAutomationCommand>
 {
     public async Task<Result> Handle(UpdateAutomationCommand request, CancellationToken cancellationToken)
@@ -48,8 +49,8 @@ public class UpdateAutomationHandler(
 
         if (request.Conditions.Count != 0)
         {
-            var isOk = await conditionValidator.Validate(request.Conditions, cancellationToken);
-            if (isOk.IsFailure)
+            var conditions = await conditionFactory.Create(request.Conditions, cancellationToken);
+            if (conditions.Any(x => x.IsFailure))
                 return Result.Failure(UpdateAutomationErrors.ConditionConfigurationValidationError);
 
             automation.Conditions = request.Conditions;
