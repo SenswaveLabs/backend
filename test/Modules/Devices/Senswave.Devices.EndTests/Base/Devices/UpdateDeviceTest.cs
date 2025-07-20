@@ -218,6 +218,52 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     }
 
     [Fact]
+    public async Task CanChangeOperationForSwitchTile()
+    {
+        // Arrange 
+        var user = CreateUnauthorizedClient();
+        await AuthorizeClientAsUser(user);
+
+        var userHome = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, userHome);
+
+        var userRoom = await PostRoom(userHome);
+        var deviceId = await PostDevice(userHome);
+        var operation = await PostBooleanOperation(deviceId);
+        var operation2 = await PostBooleanOperation(deviceId);
+        var name = "TestName1234";
+
+        var request = ToRequest(
+            roomId: userRoom,
+            name: name,
+            type: "Switch",
+            operationId: operation);
+
+        var request2 = ToRequest(
+            type: "Switch",
+            operationId: operation2);
+
+        var scope = Factory.Server.Services.CreateScope();
+        var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+
+        // Act
+        var response = await user.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request.Serialize());
+        var response2 = await user.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request2.Serialize());
+
+        var device = await devicesContext.Devices
+            .Include(x => x.Tile)
+            .FirstAsync(x => x.Id == deviceId);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, response2.StatusCode);
+        Assert.Equal(name, device.Name);
+        Assert.Equal(DeviceTileType.Switch, device.Tile.Type);
+        Assert.Equal(operation2, device.Tile.OperationId);
+    }
+
+    [Fact]
     public async Task ValidatesDeviceTile()
     {
         var user = CreateUnauthorizedClient();
@@ -384,7 +430,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
-    private static JsonObject ToRequest(Guid roomId, string name="", string icon="",
+    private static JsonObject ToRequest(Guid? roomId = default, string name="", string icon="",
         string type="", Guid operationId=default) => RequestFactory.CreatePatchDevice(
         roomId: roomId,
         name: name,

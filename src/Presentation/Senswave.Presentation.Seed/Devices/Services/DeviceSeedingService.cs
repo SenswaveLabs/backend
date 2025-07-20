@@ -197,7 +197,7 @@ public class DeviceSeedingService(
         var hexColorOperationRequest = new CreateOperationRequest
         {
             DeviceId = deviceId,
-            Name = "Controller Brightness",
+            Name = "Color in Color Mode",
             Type = OperationType.HexColor.FromOperationType(),
             Topic = "controller",
             Configuration = new()
@@ -439,7 +439,7 @@ public class DeviceSeedingService(
 
         var createSliderWidgetRequest = new CreateWidgetRequest
         {
-            Name = "Controller Brightness",
+            Name = "Controller Brightness Slider",
             Type = WidgetType.Slider.FromWidgetType(),
             Configuration = sliderData,
             OperationId = brightnessOperation.Id,

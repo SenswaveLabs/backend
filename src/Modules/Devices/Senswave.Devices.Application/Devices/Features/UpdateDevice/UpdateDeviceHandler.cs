@@ -46,36 +46,34 @@ public class UpdateDeviceHandler(
             return Result.Failure(UpdateDeviceErrors.RoomNotFound);
         }
 
-        if (request.Type != device.Tile.Type && request.Type != DeviceTileType.Empty)
+
+        if (request.Type == DeviceTileType.Default)
         {
-            if (request.Type == DeviceTileType.Default)
-            {
-                device.Tile.Operation = null;
-                device.Tile.OperationId = null;
-                device.Tile.Type = DeviceTileType.Default;
-            }
-            else if (request.Type == DeviceTileType.Switch)
-            {
-                var operation = device.Operations.FirstOrDefault(x => x.Id == request.OperationId);
-
-                if (operation == null)
-                {
-                    logger.LogWarning("[User: {userId}] [Device: {deviceId}] Operation not found for switch tile.", request.UserId, request.DeviceId);
-                    return Result.Failure(UpdateDeviceErrors.OperationNotFound);
-                }
-
-                if (operation.Type != OperationType.Boolean)
-                {
-                    logger.LogWarning("[User: {userId}] [Device: {deviceId}] Invalid operation type for switch tile.", request.UserId, request.DeviceId);
-                    return Result.Failure(UpdateDeviceErrors.InvalidOperationType);
-                }
-
-                device.Tile.Operation = operation;
-                device.Tile.OperationId = request.OperationId;
-                device.Tile.Type = request.Type;
-            }
+            device.Tile.Operation = null;
+            device.Tile.OperationId = null;
+            device.Tile.Type = DeviceTileType.Default;
         }
+        else if (request.Type == DeviceTileType.Switch)
+        {
+            var operation = device.Operations.FirstOrDefault(x => x.Id == request.OperationId);
 
+            if (operation == null)
+            {
+                logger.LogWarning("[User: {userId}] [Device: {deviceId}] Operation not found for switch tile.", request.UserId, request.DeviceId);
+                return Result.Failure(UpdateDeviceErrors.OperationNotFound);
+            }
+
+            if (operation.Type != OperationType.Boolean)
+            {
+                logger.LogWarning("[User: {userId}] [Device: {deviceId}] Invalid operation type for switch tile.", request.UserId, request.DeviceId);
+                return Result.Failure(UpdateDeviceErrors.InvalidOperationType);
+            }
+
+            device.Tile.Operation = operation;
+            device.Tile.OperationId = request.OperationId;
+            device.Tile.Type = request.Type;
+        }
+        
         var result = await commandRepository.UpdateDevice(device, cancellationToken);
 
         if (!result)
