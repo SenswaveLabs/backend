@@ -1,88 +1,77 @@
-//using System.Net;
-//using System.Text.Json;
-//using MassTransit.Testing;
-//using Microsoft.EntityFrameworkCore;
-//using Microsoft.Extensions.DependencyInjection;
-//using Senswave.Automations.Infrastructure;
-//using Senswave.DataSources.BrokerConnection.Services;
-//using Senswave.Devices.EndTests.Models;
-//using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
-//using Senswave.Integration.DataTransfer.PublishMessageToDevice;
-//using Senswave.TestInfrastructure.Extensions;
-//using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
-//using Senswave.TestInfrastructure.TestSetup.Models;
-//using Xunit;
-
-//namespace Senswave.Automations.EndTests.Mqtt;
-
-//[Collection("Mqtt E2E Tests Collection")]
-//[Trait("Collection", "MqttEndTest")]
-//public class DisabledAutomationTest(MqttTestEnvironment factory) : MqttFeatureTest(factory)
-//{
-//    [Fact]
-//    public async Task DisabledAutomationCanNotBeTriggered()
-//    {
-//        // Arrange
-//        var resultValue = "false";
-//        var client = CreateClient();
-
-//        var guids = await BaseAutomationGuids();
-
-//        var testHarrness = Factory.Server.Services.GetService<ITestHarness>()!;
-//        var clients = Services.GetRequiredService<IClientService>();
-
-//        var conditionAction = new ActionRequest
-//        {
-//            Value = "true"
-//        }.Serialize();
-
-//        var resultAction = new ActionRequest
-//        {
-//            Value = resultValue
-//        }.Serialize();
-//        var resultWidget = await PostSwitchWidget(guids["result"], guids["dashboard"]);
+using MassTransit.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Senswave.Automations.Infrastructure;
+using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.Devices.Api.Operations.GetOperation;
+using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
+using Senswave.Integration.DataTransfer.PublishMessageToDevice;
+using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
+using Senswave.TestInfrastructure.TestSetup.Models;
+using Senswave.TestInfrastructure.TestSetup.Models.Automations;
+using System.Text.Json.Nodes;
 
 
-//        await testHarrness.Start();
-//        await StartBrokerClient(guids["broker"]);
-//        var connection = clients.GetClient(guids["broker"]);
+namespace Senswave.Automations.EndTests.Mqtt;
 
-//        var conditions = new List<PostConditionItemRequest>() { CreateCondition(guids["condition"]) };
+[Collection("Mqtt E2E Tests Collection")]
+[Trait("Collection", "MqttEndTest")]
+public class DisabledAutomationTest(MqttTestEnvironment factory) : MqttFeatureTest(factory)
+{
+    [Fact]
+    public async Task DisabledAutomationCanNotBeTriggered()
+    {
+        // Arrange
+        const bool expectedResultValue = false;
+        var client = CreateClient();
 
-//        var results = new List<PostResultItemRequest>() { CreateResult(guids["result"], "true") };
+        var guids = await BaseAutomationGuids();
 
-//        var automation = await PostAutomation(guids["home"], conditions, results);
+        var testHarrness = Factory.Server.Services.GetService<ITestHarness>()!;
+        var clients = Services.GetRequiredService<IClientService>();
 
-//        var scope = Factory.Services.CreateScope();
-//        var automationContext = scope.ServiceProvider.GetRequiredService<AutomationsContext>();
-//        var automationObj = await automationContext.Automations
-//            .Where(x => x.Id == automation)
-//            .FirstOrDefaultAsync();
-//        automationObj!.IsEnabled = false;
-//        await automationContext.SaveChangesAsync();
+        var conditionAction = RequestFactory.CreateActionRequest(value: true).Serialize();
 
-//        // Act
-//        await AuthorizeClientAsUser(client);
-//        var resultResponse = await client.PostAsync($"{Paths.WidgetsPath}/{resultWidget}/action", resultAction);
-//        var conditionResponse = await client.PostAsync($"{Paths.WidgetsPath}/{guids["widget"]}/action", conditionAction);
+        var resultAction = RequestFactory.CreateActionRequest(value: expectedResultValue).Serialize();
+        var resultWidget = await PostSwitchWidget(guids["result"]);
 
-//        // Take time for automation service
-//        Thread.Sleep(2000);
-//        var resultOperationConfirm = await client.GetAsync($"{Paths.OperationsPath}/{guids["result"]}");
-//        var operationValueDto =
-//            JsonSerializer.Deserialize<GetOperationResponse>(await resultOperationConfirm.Content.ReadAsStringAsync());
+        await testHarrness.Start();
+        await StartBrokerClient(guids["broker"]);
+        var connection = clients.GetClient(guids["broker"]);
 
-//        // Assert
-//        Assert.True(connection.IsSuccess);
-//        Assert.Equal(HttpStatusCode.OK, conditionResponse.StatusCode);
-//        Assert.Equal(HttpStatusCode.OK, resultResponse.StatusCode);
-//        Assert.True(testHarrness.Consumed.Select<PublishMessageToDeviceRequest>().Any());
-//        Assert.True(testHarrness.Consumed.Select<PublishMessageRequest>().Any());
-//        Assert.NotNull(operationValueDto);
-//        Assert.Equal(resultValue, operationValueDto.Value);
+        var conditions = new List<PostConditionItemRequest>() { CreateCondition(guids["condition"]) };
 
-//        //Cleanup
-//        await StopBrokerClientInternal(guids["broker"]);
-//        await testHarrness.Stop();
-//    }
-//}
+        var results = new List<PostResultItemRequest>() { CreateResult(guids["result"], JsonValue.Create(true)) };
+
+        var automationId = await PostAutomation(guids["home"], conditions, results);
+        await AuthorizeClientAsUser(client);
+        await DisableAutomation(client, automationId);
+
+        // Act
+        var resultResponse = await client.PostAsync($"{Paths.WidgetsPath}/{resultWidget}/action", resultAction);
+        var conditionResponse = await client.PostAsync($"{Paths.WidgetsPath}/{guids["widget"]}/action", conditionAction);
+        Assert.Equal(HttpStatusCode.NoContent, conditionResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, resultResponse.StatusCode);
+        
+        // Take time for automation service
+        Thread.Sleep(2000);
+
+        // Assert
+        await CheckIfBooleanAutomationResultSaved(guids["result"], expectedResultValue);
+        Assert.True(connection.IsSuccess);
+        Assert.True(testHarrness.Consumed.Select<PublishMessageToDeviceRequest>().Any());
+        Assert.True(testHarrness.Consumed.Select<PublishMessageRequest>().Any());
+
+        //Cleanup
+        await StopBrokerClientInternal(guids["broker"]);
+        await testHarrness.Stop();
+    }
+
+    private async Task DisableAutomation(HttpClient client, Guid automationId)
+    {
+        var request = new JsonObject {["isEnabled"] = false};
+
+        var response = await client.PutAsync($"{Paths.AutomationPath}/{automationId}/state", request.Serialize());
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+}

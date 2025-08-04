@@ -1,5 +1,7 @@
 ﻿using Senswave.Abstractions.Resulting;
 using Senswave.Automations.Domain.Extensions;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 namespace Senswave.Automations.Domain.Types.Condition.BooleanCondition;
@@ -9,22 +11,21 @@ public class BooleanCondition: BaseCondition
     // IsOn value tells if operation should be on or off
     [JsonPropertyName("isOn")]
     public bool? IsOn { get; set; }
-
-    private static readonly string On = "true";
-    private static readonly string Off = "false";
     
-    public override bool CheckCondition(string operationPayload)
+    public override bool CheckCondition(JsonValue operationPayload)
     {
         // In this stage it should not be null. It just another bullet-prof
         if (IsOn == null)
             return false;
+
+        if (operationPayload.GetValueKind() != JsonValueKind.True 
+            && operationPayload.GetValueKind() != JsonValueKind.False)
+            return false;
+
+        var operationValue = operationPayload.GetValue<bool>();
+        if (operationValue == IsOn.Value)
+            return true;
         
-        if (operationPayload == On && IsOn.Value)
-            return true;
-
-        if (operationPayload == Off && !IsOn.Value)
-            return true;
-
         return false;
     }
     public override async Task<Result> Validate(CancellationToken cancellationToken)

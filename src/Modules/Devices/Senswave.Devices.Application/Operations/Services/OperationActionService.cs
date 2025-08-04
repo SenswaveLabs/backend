@@ -8,6 +8,7 @@ using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Operations.Models;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
+using Senswave.Devices.Domain.Operations.ValueObjects;
 using Senswave.Integration.DataTransfer.MessageOperationProcessed;
 using Senswave.Integration.DataTransfer.PublishMessageToDevice;
 using System.Text.Json.Nodes;
@@ -17,7 +18,7 @@ namespace Senswave.Devices.Application.Operations.Services;
 public class OperationActionService(
     OperationFactory factory,
     IPublishMessageBus bus,
-    IOperationCommandRepository repository,
+    IOperationCommandRepository commandRepository,
     IOperationQueryRepository queryRepository,
     IOperationCleanupRepository cleanupRepository,
     IOptions<DevicesOptions> options,
@@ -29,6 +30,8 @@ public class OperationActionService(
     private readonly static Error AssemblingError = Error.Failure("FailedToAssembleMessage");
 
     private readonly static Error FailedToFindOperation = Error.Failure("FailedToFindOperation");
+
+    private readonly static Error FailedToUpdateOperationValue = Error.Failure("FailedToUpdateOperationValue");
 
     private readonly static Error FailedToPublishMessage = Error.Failure("FailedToPublishMessage");
 
@@ -42,7 +45,7 @@ public class OperationActionService(
 
     public async Task<Result<List<Guid>>> ProcessOperationsWithEvent(Guid dataSourceSubscribtionReferenceId, string payload, CancellationToken cancellationToken)
     {
-        var operations = await repository.GetOperationsByReference(dataSourceSubscribtionReferenceId, cancellationToken);
+        var operations = await commandRepository.GetOperationsByReference(dataSourceSubscribtionReferenceId, cancellationToken);
 
         var processedOperations = new List<MessageOperationProcessedEvent>();
 
@@ -66,13 +69,11 @@ public class OperationActionService(
                 {
                     HomeId = operation.Device.HomeReference.HomeId,
                     OperationId = operation.Id,
-                    Type = nameof(operation.Type),
-                    Value = result.Data.Value
                 });
             }
         }
 
-        var updateSaved = await repository.UpdateOperationsWithValue(operations, cancellationToken);
+        var updateSaved = await commandRepository.UpdateOperationsWithValue(operations, cancellationToken);
 
         if (!updateSaved) 
         {
@@ -125,8 +126,6 @@ public class OperationActionService(
             {
                 OperationId = operationId,
                 HomeId = operation.Device.HomeReference.HomeId,
-                Type = operation.Type.FromOperationType(),
-                Value = sendingResult.Data.Value.Value
             };
 
             await bus.Publish(processedEvent, cancellationToken);
@@ -149,7 +148,7 @@ public class OperationActionService(
     {
         try
         {
-            var operation = await repository.GetOperation(operationId, cancellationToken);
+            var operation = await commandRepository.GetOperation(operationId, cancellationToken);
 
             if (operation is null)
             {
@@ -164,7 +163,7 @@ public class OperationActionService(
                 logger.LogCritical("[Operation: {operationId}] Failed to create operation implementation when creating payload.", operationId);
                 return Result<OperationAssembledModel>.Failure(FailedToCreateOperationForCreatingPayload);
             }
-
+            
             var assemblingResult = operationImplementation.Data.CreatePayload(value);
 
             if (!assemblingResult)
@@ -187,7 +186,7 @@ public class OperationActionService(
                 return Result<OperationAssembledModel>.Failure(FailedToPublishMessage, [published.Message.Error]);
             }
 
-            await repository.UpdateOperationWithValue(operation, assemblingResult.Data.Value, cancellationToken);
+            await commandRepository.UpdateOperationWithValue(operation, assemblingResult.Data.Value, cancellationToken);
 
             await cleanupRepository
                 .RemoveOperationValues(operation.Id, _maxOperationValues, cancellationToken);

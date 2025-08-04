@@ -6,6 +6,6 @@ public record MessageOperationProcessedEvent
 {
     public Guid HomeId { get; set; }
     public Guid OperationId { get; set; }
-    public string Type { get; set; } = string.Empty;
-    public JsonNode Value { get; set; } = string.Empty;
+    // public string Type { get; set; } = string.Empty;
+    // public JsonObject Value { get; set; } = new JsonObject();
 }

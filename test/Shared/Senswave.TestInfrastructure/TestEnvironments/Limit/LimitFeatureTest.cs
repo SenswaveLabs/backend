@@ -198,10 +198,10 @@ public class LimitFeatureTest(WebApplicationFactory<Program> factory) : IClassFi
 
     }
 
-    protected PostResultItemRequest CreateResult(Guid operationId, string valueToSend = "1") => new()
+    protected PostResultItemRequest CreateResult(Guid operationId, JsonValue? valueToSend=null) => new()
     {
         OperationId = operationId,
-        ValueToSend = valueToSend
+        ValueToSend = valueToSend ?? JsonValue.Create(string.Empty)
     };
 
     #endregion

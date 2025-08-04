@@ -13,8 +13,6 @@ public class TextConditionValidator: AbstractValidator<TextCondition>
         }).SetValidator(new BaseValidator());
 
         RuleFor(x => x.RequiredValue)
-            .NotNull()
-            .NotEmpty()
-            .MaximumLength(2048);
+            .NotEmpty();
     }
 }

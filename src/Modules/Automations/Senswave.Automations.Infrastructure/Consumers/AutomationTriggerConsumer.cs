@@ -1,5 +1,5 @@
 using MassTransit;
-using Senswave.Automations.Domain.Entities;
+using Microsoft.Extensions.Logging;
 using Senswave.Automations.Domain.Repositories;
 using Senswave.Automations.Domain.Services;
 using Senswave.Integration.DataTransfer.MessageOperationProcessed;
@@ -7,34 +7,24 @@ using Senswave.Integration.DataTransfer.MessageOperationProcessed;
 namespace Senswave.Automations.Infrastructure.Consumers;
 
 public class AutomationTriggerConsumer(
+    ILogger<AutomationTriggerConsumer> logger,
     IQueryAutomationRepository automationRepository,
-    IAutomationInterpreter interpreter,
-    IAutomationAssembler assembler
+    IAutomationActionService automationActionService
     ) : IConsumer<MessageOperationProcessedEvent>
 {
     public async Task Consume(ConsumeContext<MessageOperationProcessedEvent> context)
     {
         var operationId = context.Message.OperationId;
         var homeId = context.Message.HomeId;
-
-        var automationsToCheck = await 
-            automationRepository.GetAutomationsByHomeIdAndCondition(homeId, operationId, context.CancellationToken);
         
-        foreach(var automation in automationsToCheck)
-        {
-            if (automation.IsEnabled)
-                await InterpretAutomation(automation);
-        }
-    }
-    
-    private async Task InterpretAutomation(Automation automation)
-    {
-        var isConditionMet = await interpreter.Interpret(automation);
+        logger.LogDebug("[Debug] Received MessageOperationProcessedEvent for operationId: {OperationId}, homeId: {HomeId}",
+            operationId, homeId);
+        
+        var automationsToCheck = await
+            automationRepository.GetAutomationsByHomeIdAndCondition(homeId, operationId, context.CancellationToken);
 
-        if (!isConditionMet)
-            return;
+        await automationActionService.ProcessAutomationWithEvent(automationsToCheck, context.CancellationToken);
 
-        await assembler.AssembleResults(automation);
     }
-    
+
 }

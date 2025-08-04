@@ -12,8 +12,8 @@ public static class AutomationsExtensions
         var assembly = typeof(AutomationsExtensions).Assembly;
         
         services.AddTransient<IAutomationInterpreter, AutomationInterpreter>();
-        services.AddTransient<IAutomationAssembler, AutomationAssembler>();
-        services.AddTransient<IAutomationAccessService, AutomationAccessService>();    
+        services.AddTransient<IAutomationAccessService, AutomationAccessService>();
+        services.AddTransient<IAutomationActionService, AutomationActionService>();
         
         services.AddMediatR(config => config.RegisterServicesFromAssembly(assembly));
         services.AddValidatorsFromAssembly(assembly);

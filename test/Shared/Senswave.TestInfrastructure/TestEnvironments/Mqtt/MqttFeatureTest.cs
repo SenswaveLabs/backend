@@ -5,6 +5,7 @@ using MQTTnet.Formatter;
 using MQTTnet;
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.DataSources.Infrastructure;
+using Senswave.Devices.Infrastructure;
 using Senswave.Homes.Infrastructure;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Common;
@@ -322,10 +323,10 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
     }
 
-    protected PostResultItemRequest CreateResult(Guid operationId, string valueToSend="1") => new()
+    protected PostResultItemRequest CreateResult(Guid operationId, JsonValue? valueToSend) => new()
     {
         OperationId = operationId,
-        ValueToSend = valueToSend
+        ValueToSend = valueToSend ?? JsonValue.Create(string.Empty)
     };
     
     protected async Task<Guid> PostAutomation(Guid homeId, IList<PostConditionItemRequest> conditions, IList<PostResultItemRequest> results)
@@ -353,7 +354,6 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     #endregion
 
     #region Mqtt 
-
     protected async Task<IMqttClient> StartSepareateBrokerClient(string topic)
     {
         // Arrange
@@ -392,6 +392,24 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         Assert.True(mqttClient.IsConnected);
 
         return mqttClient;
+    }
+
+    #endregion
+
+    #region DatabaseHelper
+
+    protected async Task CheckIfBooleanAutomationResultSaved(Guid resultOperationId, bool expectedResult)
+    {
+        var scope = Factory.Services.CreateScope();
+        var operationContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+        var resultOperation = await operationContext.Operations
+            .Include(o => o.Values)
+            .FirstOrDefaultAsync(o => o.Id == resultOperationId);
+        
+        Assert.NotNull(resultOperation);
+        var resultValue1 = resultOperation.Values.First().Value.GetValue<bool>();
+        Assert.Equal(expectedResult, resultValue1);
+
     }
 
     #endregion

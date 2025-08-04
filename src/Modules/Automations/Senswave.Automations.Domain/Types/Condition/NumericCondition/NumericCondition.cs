@@ -1,5 +1,7 @@
 ﻿using Senswave.Abstractions.Resulting;
 using Senswave.Automations.Domain.Extensions;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 namespace Senswave.Automations.Domain.Types.Condition.NumericCondition;
@@ -12,7 +14,7 @@ public class NumericCondition: BaseCondition
     [JsonPropertyName("maxValue")]
     public double? Max { get; set; }
 
-    public override bool CheckCondition(string operationPayload)
+    public override bool CheckCondition(JsonValue operationPayload)
     {
         if (!Min.HasValue)
             Min = Double.NegativeInfinity;
@@ -20,13 +22,13 @@ public class NumericCondition: BaseCondition
         if (!Max.HasValue)
             Max = Double.PositiveInfinity;
         
-        if (double.TryParse(operationPayload, out double result))
-        {
-            if (Min > result || Max < result)
-                return false;
-            
+        if(operationPayload.GetValueKind() != JsonValueKind.Number)
+            return false;
+        
+        var result = operationPayload.GetValue<double>();
+
+        if (Min <= result && result <= Max)
             return true;
-        }
 
         return false;
     }

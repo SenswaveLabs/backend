@@ -1,41 +1,27 @@
 using MassTransit;
-using Senswave.Integration.Devices.OperationAssemble;
-using Senswave.Integration.Shared;
+using Senswave.Devices.Domain.Operations.Services;
+using Senswave.Integration.Automations.TriggerOperationEvent;
 
 namespace Senswave.Devices.Infrastructure.Operations.Consumers;
 
-public class OperationAssembleConsumer(ILogger<OperationAssembleConsumer> logger) : IConsumer<OperationAssembleRequest>
+public class OperationAssembleConsumer(
+    ILogger<OperationAssembleConsumer> logger,
+    IOperationActionService operationActionService) 
+    : IConsumer<TriggerOperationByAutomationRequest>
 {
-    public async Task Consume(ConsumeContext<OperationAssembleRequest> context)
+    public async Task Consume(ConsumeContext<TriggerOperationByAutomationRequest> context)
     {
-        logger.LogError("[OperationId: {OperationId}] Received operation assemble request. But consumer disabled", context.Message.OperationId);
-
-        await context.RespondAsync(new OperationAssembleResponse
+        logger.LogDebug("[Debug] Received trigger for operation assemble made by automations");
+        
+        var request = context.Message;
+        
+        foreach (var operationWithValue in request.OperationsWithValues)
         {
-            StatusCode = InternalRequestStatus.Failure
-        });
-
-        //var operationSuccessfullySend = await operationService.AssembleMessageAndSendToDeviceWithEvent(
-        //    context.Message.OperationId,
-        //    context.Message.Value, 
-        //    context.CancellationToken);
-
-        //if (operationSuccessfullySend.IsFailure)
-        //{
-        //    await context.RespondAsync(new OperationAssembleResponse
-        //    {
-        //        StatusCode = InternalRequestStatus.Failure
-        //    });
-
-        //    return;
-        //}
-
-        //await deviceService.DeviceTileActionEvent([context.Message.OperationId], context.CancellationToken);
-        //await widgetService.WidgetActionEvent([context.Message.OperationId], context.CancellationToken);
-
-        //await context.RespondAsync(new OperationAssembleResponse
-        //{
-        //    StatusCode = InternalRequestStatus.Success
-        //});
+            logger.LogDebug("[Debug] Assembling operation with id: {OperationId} and value: {Value}",
+                operationWithValue.OperationId, operationWithValue.Value);
+            await operationActionService.AssembleMessageAndSendToDeviceWithEvent(operationWithValue.OperationId,
+                operationWithValue.Value, context.CancellationToken);
+        }
     }
+    
 }

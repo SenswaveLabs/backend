@@ -44,7 +44,7 @@ public class WidgetActionService(
             logger.LogError("[Widget: {widgetId}] Failed to send message with widget.", widgetId);
             return Result<Guid>.Failure(result.Errors);
         }
-
+        
         var widgetsIds = await repository.GetWidgetsByOperationId(widget.Data.OperationId, cancellationToken);
 
         var message = new WidgetActionEvent()

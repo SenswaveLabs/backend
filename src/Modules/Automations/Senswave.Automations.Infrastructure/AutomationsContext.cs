@@ -22,6 +22,11 @@ public class AutomationsContext(IOptions<PostgreSqlOptions> options) : DbContext
             .Property(c => c.ConditionConfiguration)
             .HasConversion(v => v.ToJsonString(null), 
                 v => JsonObject.Parse(v, null, default)!.AsObject());
+
+        modelBuilder.Entity<AutomationResult>()
+            .Property(r => r.ValueToSend)
+            .HasConversion(v => v.ToJsonString(null),
+                v => JsonNode.Parse(v, null, default)!.AsValue());
         
         modelBuilder.Entity<Automation>()
             .HasMany(a => a.Results)

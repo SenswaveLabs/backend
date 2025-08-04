@@ -1,81 +1,72 @@
-//using System.Net;
-//using System.Text.Json;
-//using MassTransit.Testing;
-//using Microsoft.Extensions.DependencyInjection;
-//using Senswave.DataSources.BrokerConnection.Services;
-//using Senswave.Devices.EndTests.Models;
-//using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
-//using Senswave.Integration.DataTransfer.PublishMessageToDevice;
-//using Senswave.TestInfrastructure.Extensions;
-//using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
-//using Senswave.TestInfrastructure.TestSetup.Models;
-//using Xunit;
+using MassTransit.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.Devices.Api.Operations.GetOperation;
+using Senswave.Devices.Infrastructure;
+using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
+using Senswave.Integration.DataTransfer.PublishMessageToDevice;
+using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
+using Senswave.TestInfrastructure.TestSetup.Models;
+using Senswave.TestInfrastructure.TestSetup.Models.Automations;
+using System.Text.Json.Nodes;
 
-//namespace Senswave.Automations.EndTests.Mqtt;
 
-//[Collection("Mqtt E2E Tests Collection")]
-//[Trait("Collection", "MqttEndTest")]
-//public class TriggerAutomationFromAutomationTest(MqttTestEnvironment factory) : MqttFeatureTest(factory)
-//{
-//    [Fact]
-//    public async Task AutomationTriggerOtherAutomation()
-//    {
-//        // Arrange
-//        var resultValue = "true";
-//        var client = CreateClient();
+namespace Senswave.Automations.EndTests.Mqtt;
 
-//        var guids = await BaseAutomationGuids();
+[Collection("Mqtt E2E Tests Collection")]
+[Trait("Collection", "MqttEndTest")]
+public class TriggerAutomationFromAutomationTest(MqttTestEnvironment factory) : MqttFeatureTest(factory)
+{
+    [Fact]
+    public async Task AutomationTriggerOtherAutomation()
+    {
+        // Arrange
+        const bool expectedResult = true;
+        var client = CreateClient();
 
-//        var testHarrness = Factory.Server.Services.GetService<ITestHarness>()!;
-//        var clients = Services.GetRequiredService<IClientService>();
+        var guids = await BaseAutomationGuids();
 
-//        var conditionAction = new ActionRequest
-//        {
-//            Value = "true"
-//        }.Serialize();
+        var testHarrness = Factory.Server.Services.GetService<ITestHarness>()!;
+        var clients = Services.GetRequiredService<IClientService>();
 
-//        await testHarrness.Start();
-//        await StartBrokerClient(guids["broker"]);
-//        var connection = clients.GetClient(guids["broker"]);
+        var conditionAction = RequestFactory.CreateActionRequest(value: true).Serialize();
 
-//        var conditions1 = new List<PostConditionItemRequest>() { CreateCondition(guids["condition"]) };
+        await testHarrness.Start();
+        await StartBrokerClient(guids["broker"]);
+        var connection = clients.GetClient(guids["broker"]);
 
-//        var results1 = new List<PostResultItemRequest>() { CreateResult(guids["result"], "true") };
+        var conditions1 = new List<PostConditionItemRequest>() { CreateCondition(guids["condition"]) };
 
-//        var resultsOperation2 = await PostBooleanOperation(guids["device"]);
+        var results1 = new List<PostResultItemRequest>() { CreateResult(guids["result"], JsonValue.Create(expectedResult)) };
 
-//        var conditions2 = new List<PostConditionItemRequest>() { CreateCondition(guids["result"]) };
+        var resultsOperation2 = await PostBooleanOperation(guids["device"]);
 
-//        var results2 = new List<PostResultItemRequest>() { CreateResult(resultsOperation2, "true") };
+        var conditions2 = new List<PostConditionItemRequest>() { CreateCondition(guids["result"]) };
 
-//        await PostAutomation(guids["home"], conditions1, results1);
-//        await PostAutomation(guids["home"], conditions2, results2);
+        var results2 = new List<PostResultItemRequest>() { CreateResult(resultsOperation2, JsonValue.Create(expectedResult)) };
 
-//        // Act
-//        await AuthorizeClientAsUser(client);
-//        var conditionResponse = await client.PostAsync($"{Paths.WidgetsPath}/{guids["widget"]}/action", conditionAction);
+        await PostAutomation(guids["home"], conditions1, results1);
+        await PostAutomation(guids["home"], conditions2, results2);
 
-//        await Task.Delay(2000);
-//        var resultOperationConfirm1 = await client.GetAsync($"{Paths.OperationsPath}/{guids["result"]}");
-//        var operationValueDto1 = JsonSerializer
-//            .Deserialize<GetOperationResponse>(await resultOperationConfirm1.Content.ReadAsStringAsync());
+        // Act
+        await AuthorizeClientAsUser(client);
+        var conditionResponse = await client.PostAsync($"{Paths.WidgetsPath}/{guids["widget"]}/action", conditionAction);
+        Assert.Equal(HttpStatusCode.NoContent, conditionResponse.StatusCode);
 
-//        var resultOperationConfirm2 = await client.GetAsync($"{Paths.OperationsPath}/{resultsOperation2}");
-//        var operationValueDto2 = JsonSerializer
-//            .Deserialize<GetOperationResponse>(await resultOperationConfirm2.Content.ReadAsStringAsync())!;
+        Thread.Sleep(4000);
+        
+        // Assert
+        await CheckIfBooleanAutomationResultSaved(guids["result"], expectedResult);
+        await CheckIfBooleanAutomationResultSaved(resultsOperation2, expectedResult);
+        
+        Assert.True(connection.IsSuccess);
+        Assert.True(testHarrness.Consumed.Select<PublishMessageToDeviceRequest>().Any());
+        Assert.True(testHarrness.Consumed.Select<PublishMessageRequest>().Any());
 
-//        // Assert
-//        Assert.True(connection.IsSuccess);
-//        Assert.Equal(HttpStatusCode.OK, conditionResponse.StatusCode);
-//        Assert.True(testHarrness.Consumed.Select<PublishMessageToDeviceRequest>().Any());
-//        Assert.True(testHarrness.Consumed.Select<PublishMessageRequest>().Any());
-//        Assert.NotNull(operationValueDto1);
-//        Assert.Equal(resultValue, operationValueDto1.Value);
-//        Assert.Equal(resultValue, operationValueDto2.Value);
+        //Cleanup
+        await StopBrokerClientInternal(guids["broker"]);
+        await testHarrness.Stop();
+    }
 
-//        //Cleanup
-//        await StopBrokerClientInternal(guids["broker"]);
-//        await testHarrness.Stop();
-//    }
-
-//}
+}

@@ -8,6 +8,8 @@ internal sealed class QueryAutomationRepository(AutomationsContext context) : IQ
 {
     public Task<List<Automation>> GetAutomationsByHomeIdAndCondition(Guid homeId, Guid operationId, CancellationToken cancellationToken) => context.Automations
         .Where(a => a.HomesReferenceId == homeId)
+        .Include(a => a.Conditions)
+        .Include(a => a.Results)
         .Where(a => a.Conditions.Select(x => x.OperationId).Contains(operationId))
         .ToListAsync(cancellationToken);
 
