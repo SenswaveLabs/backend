@@ -1,7 +1,7 @@
 ﻿using FluentValidation;
 using Senswave.Users.Domain.Enums;
 
-namespace Senswave.Users.Application.Features.UpdateSettings;
+namespace Senswave.Users.Application.Users.UpdateSettings;
 
 public class UpdateSettingsValidator : AbstractValidator<UpdateSettingsCommand>
 {

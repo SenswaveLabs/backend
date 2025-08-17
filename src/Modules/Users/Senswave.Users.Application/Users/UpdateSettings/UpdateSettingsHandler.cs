@@ -1,7 +1,7 @@
 ﻿using Senswave.Users.Domain.Enums;
 using Senswave.Users.Domain.Repositories;
 
-namespace Senswave.Users.Application.Features.UpdateSettings;
+namespace Senswave.Users.Application.Users.UpdateSettings;
 
 internal sealed class UpdateSettingsHandler(
     ICommandUserRepository repository,

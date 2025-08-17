@@ -1,4 +1,4 @@
-﻿namespace Senswave.Users.Api.Features.UpdateSettings;
+﻿namespace Senswave.Users.Api.Users.UpdateSettings;
 
 public record UpdateSettingsRequest
 {

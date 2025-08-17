@@ -59,6 +59,15 @@ Also you can set separetly required contianers and provide valid configuration.
 
 If certificates are missing for visual stuido https run ```dotnent dev-certs https -t``` to generate certificates for localhost.
 
+##### Local Secrets
+
+Secrets can be used for things like Google secrets, passwords...
+
+To initialize them run ` dotnet user-secrets init` in Nuget Manager Console in Visual Studio.
+To add env run (list of current secrets):
+- `dotnet user-secrets set "Modules:Users:Auth:Google:ClientSecret" ""`
+- `dotnet user-secrets set "Modules:Users:Auth:Google:ClientId" ""`
+
 #### Ngrok
 
 Ngrok allows to host local host port (api) to the internet so that allows to test on real device.

@@ -9,6 +9,8 @@ internal sealed class ValidationBehaviour<TRequest, TResponse>(
     where TRequest : IRequest<TResponse>
     where TResponse : Result
 {
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2017:Parameter count mismatch", Justification = "")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("CodeQuality", "IDE0079:Remove unnecessary suppression", Justification = "")]
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
         if (!validators.Any())

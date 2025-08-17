@@ -1,4 +1,4 @@
-﻿namespace Senswave.Users.Api.Features.GetUser;
+﻿namespace Senswave.Users.Api.Users.GetUser;
 
 public class GetUserResponse
 {

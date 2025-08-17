@@ -70,7 +70,7 @@ public class UsersModule : ISenswaveModule
 
         services.AddTransient<IDatabaseInitializer, RoleInitializer>();
 
-        services.AddUsersApplication()
+        services.AddUsersApplication(configuration)
             .AddUsersInfrastructure(configuration);
     }
 }

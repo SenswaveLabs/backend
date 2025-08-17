@@ -1,7 +1,7 @@
-﻿using Senswave.Users.Application.Features.UpdateSettings;
+﻿using Senswave.Users.Application.Users.UpdateSettings;
 using Senswave.Users.Domain.Extensions;
 
-namespace Senswave.Users.Api.Features.UpdateSettings;
+namespace Senswave.Users.Api.Users.UpdateSettings;
 
 internal static class UpdateSettingsExtensions
 {

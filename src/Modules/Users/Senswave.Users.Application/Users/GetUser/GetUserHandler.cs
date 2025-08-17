@@ -1,7 +1,7 @@
 ﻿using Senswave.Users.Domain.Entity;
 using Senswave.Users.Domain.Repositories;
 
-namespace Senswave.Users.Application.Features.GetUser;
+namespace Senswave.Users.Application.Users.GetUser;
 
 internal sealed class GetUserHandler(
     IQueryUserRepository repository,

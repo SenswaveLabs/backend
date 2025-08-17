@@ -1,7 +1,7 @@
-﻿using Senswave.Infrastructure.Endpoints;
-using Senswave.Users.Application.Features.GetUser;
+﻿using Senswave.Users.Api.Users.GetUser;
+using Senswave.Users.Application.Users.GetUser;
 
-namespace Senswave.Users.Api.Features.GetUser;
+namespace Senswave.Users.Api.Users.GetUser;
 
 internal sealed class GetUserEndpoint : IEndpoint
 {

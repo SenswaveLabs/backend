@@ -1,7 +1,7 @@
 ﻿using Senswave.Abstractions.Queries;
 using Senswave.Users.Domain.Entity;
 
-namespace Senswave.Users.Application.Features.GetUser;
+namespace Senswave.Users.Application.Users.GetUser;
 
 public class GetUserQuery : IQuery<User>
 {

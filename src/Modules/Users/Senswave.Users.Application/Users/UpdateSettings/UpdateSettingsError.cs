@@ -1,4 +1,4 @@
-﻿namespace Senswave.Users.Application.Features.UpdateSettings;
+﻿namespace Senswave.Users.Application.Users.UpdateSettings;
 
 internal class UpdateSettingsError
 {
