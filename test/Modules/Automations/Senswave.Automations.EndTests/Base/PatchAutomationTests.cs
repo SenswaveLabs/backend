@@ -30,16 +30,17 @@ public class PatchAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest
     {
         // Arrange
         var automationName = "New-Automation-Name";
-        var client = await CreateUser();
+        var client = CreateUnauthorizedClient();
         var entities = await SetUpTestEntities();
 
         // Act
+        await AuthorizeClientAsUser(client);
         var request = Request(automationName);
-        var response = await client.PatchAsync($"{Paths.AutomationPath}/{entities.AutomationId}", request.Serialize());
+        var successPatch = await client.PatchAsync($"{Paths.AutomationPath}/{entities.AutomationId}", request.Serialize());
         var getResponse = await client.GetAsync($"{Paths.AutomationPath}/{entities.AutomationId}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, successPatch.StatusCode);
         await AssertNameChanged(getResponse, entities.AutomationId, automationName);
     }
 

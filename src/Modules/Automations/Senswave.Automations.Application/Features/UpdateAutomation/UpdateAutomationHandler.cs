@@ -23,7 +23,7 @@ public class UpdateAutomationHandler(
             return Result.Failure(UpdateAutomationErrors.AutomationNotFound);
 
         var homeAccess = await accessService
-            .CanManageHome(automation.HomesReferenceId, request.UserId, cancellationToken);
+            .CanManageHome(automation.HomesReference, request.UserId, cancellationToken);
 
         if (homeAccess.IsFailure)
             return Result.Failure(UpdateAutomationErrors.AccessDenied);

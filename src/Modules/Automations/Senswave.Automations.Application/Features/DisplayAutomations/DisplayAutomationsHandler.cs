@@ -1,4 +1,5 @@
 using MassTransit;
+using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Handlers;
 using Senswave.Abstractions.Resulting;
 using Senswave.Automations.Domain.Repositories;
@@ -12,13 +13,22 @@ namespace Senswave.Automations.Application.Features.DisplayAutomations;
 public class DisplayAutomationsHandler(
     IAutomationAccessService automationAccessService,
     IRequestClient<OperationNameByIdRequest> operationNameClient,
-    IQueryAutomationRepository queryAutomationRepository)
+    IQueryAutomationRepository queryAutomationRepository,
+    ILogger<DisplayAutomationsHandler> logger)
     : IQueryHandler<DisplayAutomationsQuery, IList<Models.AutomationModel>>
 {
     public async Task<Result<IList<Models.AutomationModel>>> Handle(DisplayAutomationsQuery request, CancellationToken cancellationToken)
     {
         // Check if user has got access to get this automations
-        var homeAccess = await automationAccessService.CanDisplayHome(request.HomeId, request.UserId, cancellationToken);
+        var homeReference = await queryAutomationRepository.GetHomeReference(request.HomeId, cancellationToken);
+
+        if (homeReference is null)
+        {
+            logger.LogWarning("[Home: {homeId}] Home reference not found.", request.HomeId);
+            return Result<IList<Models.AutomationModel>>.Failure([DisplayAutomationsErrors.HomeReferenceNotFound]);
+        }
+        
+        var homeAccess = await automationAccessService.CanDisplayHome(homeReference, request.UserId, cancellationToken);
 
         if (homeAccess.IsFailure)
             return Result<IList<Models.AutomationModel>>.Failure([DisplayAutomationsErrors.AutomationsNotFound]);

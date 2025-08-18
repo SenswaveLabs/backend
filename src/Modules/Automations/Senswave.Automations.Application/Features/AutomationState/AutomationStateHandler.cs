@@ -18,7 +18,7 @@ public class AutomationStateHandler(
         if (automation == null)
             return Result.Failure([AutomationStateErrors.AutomationNotFound]);
 
-        var canEnable = await accessService.CanManageHome(automation.HomesReferenceId, request.UserId, cancellationToken);
+        var canEnable = await accessService.CanManageHome(automation.HomesReference, request.UserId, cancellationToken);
 
         if (canEnable.IsFailure)
             return Result.Failure([AutomationStateErrors.AccessDenied]);

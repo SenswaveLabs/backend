@@ -21,7 +21,7 @@ public class AutomationModel
     public static AutomationModel ToDto(Automation automation, IDictionary<Guid, string> operationIdToOperationName) => new()
     {
         Id = automation.Id,
-        HomeId = automation.HomesReferenceId,
+        HomeId = automation.HomesReference.HomeId,
         Name = automation.Name,
         Icon = automation.Icon,
 

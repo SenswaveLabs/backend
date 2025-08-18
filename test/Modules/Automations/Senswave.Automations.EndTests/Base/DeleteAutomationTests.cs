@@ -33,9 +33,11 @@ public class DeleteAutomationTests(BaseTestEnvironment factory) : BaseFeatureTes
 
         // Act
         var response = await client.DeleteAsync($"{Paths.AutomationPath}/{entities.AutomationId}");
+        var getResponse = await client.GetAsync($"{Paths.AutomationPath}/{entities.AutomationId}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
     }
 
     [Fact]
@@ -91,7 +93,12 @@ public class DeleteAutomationTests(BaseTestEnvironment factory) : BaseFeatureTes
             .FirstOrDefaultAsync(x => x.Id == entities.OperationId1);
         var result = await context.AutomationConditions
             .FirstOrDefaultAsync(x => x.Id == entities.OperationId2);
+
+        var homeReference = await context.HomeReferences
+            .Where(x => x.Automations.Any(a => a.Id == entities.AutomationId))
+            .FirstOrDefaultAsync();
         
+        Assert.Null(homeReference);
         Assert.Null(condition);
         Assert.Null(result);
     }

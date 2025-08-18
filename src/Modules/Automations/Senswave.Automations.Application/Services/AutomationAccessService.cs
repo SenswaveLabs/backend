@@ -1,6 +1,8 @@
 using MassTransit;
 using Senswave.Abstractions.Resulting;
+using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Services;
+using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Integration.Devices.ActionAccessToOperations;
 using Senswave.Integration.Homes.CanDisplayHome;
 using Senswave.Integration.Homes.CanManageHome;
@@ -20,28 +22,20 @@ public class AutomationAccessService(
 
     #endregion
     
-    public async Task<Result> IsOwner(Guid homeId, Guid userId, CancellationToken cancellationToken)
+    public bool IsOwner(HomeReference homeReference, Guid userId)
     {
-        var request = new IsHomeOwnerRequest
-        {
-            HomeId = homeId,
-            UserId = userId
-        };
-
-        var ownership = await isHomeOwnerRequestClient.GetResponse<IsHomeOwnerResponse>(request, cancellationToken);
-
-        if (ownership.Message.IsSuccess)
-            return Result.Success();
-
-        return Result.Failure(AccessDenied);
+        return homeReference.OwnerId == userId;
     }
 
-    public async Task<Result> CanDisplayHome(Guid homeId, Guid userId, CancellationToken cancellationToken)
+    public async Task<Result> CanDisplayHome(HomeReference homeReference, Guid userId, CancellationToken cancellationToken)
     {
+        if (IsOwner(homeReference, userId))
+            return Result.Success();
+        
         var request = new CanDisplayHomeRequest
         {
             UserId = userId,
-            HomeId = homeId
+            HomeId = homeReference.HomeId
         };
 
         var result = await displayHomeClient.GetResponse<CanDisplayHomeResponse>(request, cancellationToken);
@@ -52,12 +46,15 @@ public class AutomationAccessService(
         return Result.Failure(AccessDenied);
     }
 
-    public async Task<Result> CanManageHome(Guid homeId, Guid userId, CancellationToken cancellationToken)
+    public async Task<Result> CanManageHome(HomeReference homeReference, Guid userId, CancellationToken cancellationToken)
     {
+        if (IsOwner(homeReference, userId))
+            return Result.Success();
+        
         var request = new CanManageHomeRequest
         {
             UserId = userId,
-            HomeId = homeId
+            HomeId = homeReference.HomeId
         };
 
         var result = await manageHomeClient.GetResponse<CanManageHomeResponse>(request, cancellationToken);

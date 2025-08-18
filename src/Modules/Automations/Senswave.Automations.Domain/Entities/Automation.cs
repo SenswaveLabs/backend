@@ -7,7 +7,8 @@ namespace Senswave.Automations.Domain.Entities;
 
 public class Automation : AuditableEntity
 {
-    public Guid HomesReferenceId { get; set; } = Guid.Empty;
+    public Guid HomeReferenceId { get; set; } = Guid.Empty;
+    public HomeReference HomesReference { get; set; } = new();
 
     [Required]
     [MinLength(AllowedLengths.Names.MinLength)]

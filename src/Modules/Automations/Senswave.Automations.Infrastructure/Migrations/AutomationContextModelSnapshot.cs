@@ -35,7 +35,7 @@ namespace Senswave.Automations.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("HomesReferenceId")
+                    b.Property<Guid>("HomeReferenceId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Icon")
@@ -56,7 +56,9 @@ namespace Senswave.Automations.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Name", "HomesReferenceId")
+                    b.HasIndex("HomeReferenceId");
+
+                    b.HasIndex("Name", "HomeReferenceId")
                         .IsUnique()
                         .HasDatabaseName("UX_Home_AutomationName");
 
@@ -125,6 +127,38 @@ namespace Senswave.Automations.Infrastructure.Migrations
                     b.ToTable("AutomationResults", "Automations");
                 });
 
+            modelBuilder.Entity("Senswave.Automations.Domain.Entities.HomeReference", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("HomeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId", "HomeId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_HomeReference_OwnerId_HomeId");
+
+                    b.ToTable("HomeReferences", "Automations");
+                });
+
+            modelBuilder.Entity("Senswave.Automations.Domain.Entities.Automation", b =>
+                {
+                    b.HasOne("Senswave.Automations.Domain.Entities.HomeReference", "HomesReference")
+                        .WithMany("Automations")
+                        .HasForeignKey("HomeReferenceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("HomesReference");
+                });
+
             modelBuilder.Entity("Senswave.Automations.Domain.Entities.AutomationCondition", b =>
                 {
                     b.HasOne("Senswave.Automations.Domain.Entities.Automation", "Automation")
@@ -152,6 +186,11 @@ namespace Senswave.Automations.Infrastructure.Migrations
                     b.Navigation("Conditions");
 
                     b.Navigation("Results");
+                });
+
+            modelBuilder.Entity("Senswave.Automations.Domain.Entities.HomeReference", b =>
+                {
+                    b.Navigation("Automations");
                 });
 #pragma warning restore 612, 618
         }
