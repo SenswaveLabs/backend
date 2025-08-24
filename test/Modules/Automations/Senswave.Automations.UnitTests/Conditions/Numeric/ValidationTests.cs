@@ -1,26 +1,21 @@
-using Senswave.Automations.Domain.Entities;
-using Senswave.Automations.Domain.Enums;
-using Senswave.Automations.Domain.Types.Condition;
-using Senswave.Automations.Domain.Types.Condition.NumericCondition;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using Xunit;
 
 namespace Senswave.Automations.UnitTests.Conditions.Numeric;
 
 [Trait("Collection", "UnitTests")]
-public class ValidationTests: BaseTests
+public class ValidationTests : BaseTests
 {
     [Fact]
     public async Task ValidateNumericCondition()
     {
         // Arrange
-        var validJson = ToNumericAutomationImplementation(new JsonObject {["minValue"] = 37, ["maxValue"] = 38});
-        var onlyMaxValueProvided = ToNumericAutomationImplementation(new JsonObject {["maxValue"] = 37});
-        var onlyMinValueProvided = ToNumericAutomationImplementation(new JsonObject {["minValue"] = 21});
+        var validJson = ToNumericAutomationImplementation(new JsonObject { ["minValue"] = 37, ["maxValue"] = 38 });
+        var onlyMaxValueProvided = ToNumericAutomationImplementation(new JsonObject { ["maxValue"] = 37 });
+        var onlyMinValueProvided = ToNumericAutomationImplementation(new JsonObject { ["minValue"] = 21 });
 
-        var invalidJson = ToNumericAutomationImplementation(new JsonObject {["mValue"] = 12, ["bigValue"] = 13});
-        var maxAndMinValueMixed = ToNumericAutomationImplementation(new JsonObject {["minValue"] = 38, ["maxValue"] = 37});
+        var invalidJson = ToNumericAutomationImplementation(new JsonObject { ["mValue"] = 12, ["bigValue"] = 13 });
+        var maxAndMinValueMixed = ToNumericAutomationImplementation(new JsonObject { ["minValue"] = 38, ["maxValue"] = 37 });
 
         // Act
         var valid = await validJson.Validate(new CancellationToken());

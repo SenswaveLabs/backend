@@ -1,9 +1,6 @@
 using MassTransit.Testing;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Services;
-using Senswave.Devices.Api.Operations.GetOperation;
-using Senswave.Devices.Infrastructure;
 using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
 using Senswave.Integration.DataTransfer.PublishMessageToDevice;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
@@ -55,11 +52,11 @@ public class TriggerAutomationFromAutomationTest(MqttTestEnvironment factory) : 
         Assert.Equal(HttpStatusCode.NoContent, conditionResponse.StatusCode);
 
         Thread.Sleep(4000);
-        
+
         // Assert
         await CheckIfBooleanAutomationResultSaved(guids["result"], expectedResult);
         await CheckIfBooleanAutomationResultSaved(resultsOperation2, expectedResult);
-        
+
         Assert.True(connection.IsSuccess);
         Assert.True(testHarrness.Consumed.Select<PublishMessageToDeviceRequest>().Any());
         Assert.True(testHarrness.Consumed.Select<PublishMessageRequest>().Any());

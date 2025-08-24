@@ -1,6 +1,4 @@
-﻿using FluentValidation;
-
-namespace Senswave.DataSources.Application.Brokers.Clients.StartClient;
+﻿namespace Senswave.DataSources.Application.Brokers.Clients.StartClient;
 
 public class StartClientValidator : AbstractValidator<StartClientCommand>
 {

@@ -1,4 +1,3 @@
-using MassTransit;
 using Senswave.Devices.Application.ShareDevices.Features.SetDeviceSharing;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.ShareDevices.Enums;
@@ -88,10 +87,10 @@ public class GetDeviceSharingsHandler(
         }
 
         logger.LogInformation("[User: {UserId}] Retrieved {Count} device sharings for device: {DeviceId}",
-            request.UserId, 
-            deviceSharingDtos.Count, 
+            request.UserId,
+            deviceSharingDtos.Count,
             request.DeviceId);
-            
+
         return Result<List<DeviceSharingModel>>.Success(deviceSharingDtos);
     }
 

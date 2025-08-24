@@ -1,6 +1,4 @@
-﻿using FluentValidation;
-
-namespace Senswave.Homes.Application.Rooms.Features.GetRoom;
+﻿namespace Senswave.Homes.Application.Rooms.Features.GetRoom;
 
 public class GetRoomValidator : AbstractValidator<GetRoomQuery>
 {

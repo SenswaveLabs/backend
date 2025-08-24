@@ -35,7 +35,7 @@ internal sealed class RoomQueryRepository(HomesContext context) : IRoomQueryRepo
         .CountAsync(cancellationToken);
 
     public Task<Room?> GetRoom(Guid roomId, CancellationToken cancellationToken) => context.Rooms
-        .Where (r => r.Id == roomId)
+        .Where(r => r.Id == roomId)
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 }

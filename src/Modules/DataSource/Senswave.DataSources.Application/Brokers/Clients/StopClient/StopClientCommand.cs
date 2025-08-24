@@ -1,6 +1,4 @@
-﻿using Senswave.Abstractions.Commands;
-
-namespace Senswave.DataSources.Application.Brokers.Clients.StopClient;
+﻿namespace Senswave.DataSources.Application.Brokers.Clients.StopClient;
 
 public class StopClientCommand : ICommand
 {

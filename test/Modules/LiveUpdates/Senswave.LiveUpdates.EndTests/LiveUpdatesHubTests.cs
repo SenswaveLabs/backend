@@ -82,7 +82,7 @@ public class LiveUpdatesHubTests(BaseTestEnvironment factory) : BaseFeatureTest(
 
         var client = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(client);
-        var connection = await client.ToSignalR(CreateHandler(), useAdmin:true);
+        var connection = await client.ToSignalR(CreateHandler(), useAdmin: true);
 
         connection.On("Initialized", () =>
         {
@@ -114,7 +114,7 @@ public class LiveUpdatesHubTests(BaseTestEnvironment factory) : BaseFeatureTest(
         await PrepareHomeSharingForAdmin(homeId, sharingType);
 
         var client = CreateUnauthorizedClient();
-        var connection = await client.ToSignalR(CreateHandler(), useAdmin:true);
+        var connection = await client.ToSignalR(CreateHandler(), useAdmin: true);
         connection.On("Initialized", () =>
         {
             initialized = true;

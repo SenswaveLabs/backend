@@ -1,6 +1,4 @@
-﻿using FluentValidation;
-
-namespace Senswave.DataSources.Application.Brokers.Brokers.Features.GetBrokers;
+﻿namespace Senswave.DataSources.Application.Brokers.Brokers.Features.GetBrokers;
 
 public class GetBrokersValidator : AbstractValidator<GetBrokersQuery>
 {

@@ -1,7 +1,4 @@
-using MassTransit.NewIdProviders;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Repositories;
 
@@ -40,7 +37,7 @@ public class DevicesCommandRepository(
                 device.HomeReferenceId = homeRefEntity.Id;
                 device.HomeReference = homeRefEntity;
             }
-            
+
 
             await context.Devices.AddAsync(device, cancellationToken);
             await context.SaveChangesAsync(cancellationToken);

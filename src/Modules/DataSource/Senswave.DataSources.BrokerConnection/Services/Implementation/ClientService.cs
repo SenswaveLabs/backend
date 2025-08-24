@@ -29,8 +29,8 @@ public class ClientService(ILogger<ClientService> logger,
     {
         if (_clients.ContainsKey(model.BrokerId))
         {
-            logger.LogWarning("[BrokerId: {brokerId}][SessionId: {sessionId}] Broker client already exists.", 
-                model.BrokerId, 
+            logger.LogWarning("[BrokerId: {brokerId}][SessionId: {sessionId}] Broker client already exists.",
+                model.BrokerId,
                 model.SessionId);
 
             return Result.Failure([ConnectionAlreadyExists]);
@@ -67,7 +67,7 @@ public class ClientService(ILogger<ClientService> logger,
             model.SessionId);
 
         TerminateClient(client);
-        
+
         return Result.Failure([FailedToStartConnection]);
     }
 
@@ -179,7 +179,7 @@ public class ClientService(ILogger<ClientService> logger,
             client.Dispose();
         }
 
-        _clients.Clear();  
+        _clients.Clear();
         GC.SuppressFinalize(this);
     }
 

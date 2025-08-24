@@ -22,12 +22,12 @@ internal sealed class BrokerService(
 
     #endregion
 
-    public async Task<Result> TestConnection(string url, 
+    public async Task<Result> TestConnection(string url,
         int port,
         string clientName,
         bool useTls,
-        BrokerProtocolVersion brokerProtocolVersion, 
-        string username, 
+        BrokerProtocolVersion brokerProtocolVersion,
+        string username,
         string password,
         CancellationToken cancellationToken)
     {

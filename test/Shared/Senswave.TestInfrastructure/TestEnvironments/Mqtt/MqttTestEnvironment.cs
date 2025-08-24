@@ -3,18 +3,18 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Api;
-using Senswave.Infrastructure.Persistence;
-using Senswave.TestInfrastructure.Extensions;
-using Senswave.TestInfrastructure.TestSetup.Initializers;
-using Senswave.TestInfrastructure.Fixtures.Mqtt;
-using Senswave.TestInfrastructure.Fixtures.Database;
-using Senswave.TestInfrastructure.Fixtures.MessageBus;
-using Senswave.DataSources.Domain.Brokers.Brokers.Options;
-using Senswave.Devices.Domain.Devices.Options;
-using Senswave.Automations.Domain.Options;
-using Senswave.Homes.Domain;
 using Senswave.Api.RateLimiters.Anonymous;
 using Senswave.Api.RateLimiters.User;
+using Senswave.Automations.Domain.Options;
+using Senswave.DataSources.Domain.Brokers.Brokers.Options;
+using Senswave.Devices.Domain.Devices.Options;
+using Senswave.Homes.Domain;
+using Senswave.Infrastructure.Persistence;
+using Senswave.TestInfrastructure.Extensions;
+using Senswave.TestInfrastructure.Fixtures.Database;
+using Senswave.TestInfrastructure.Fixtures.MessageBus;
+using Senswave.TestInfrastructure.Fixtures.Mqtt;
+using Senswave.TestInfrastructure.TestSetup.Initializers;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 

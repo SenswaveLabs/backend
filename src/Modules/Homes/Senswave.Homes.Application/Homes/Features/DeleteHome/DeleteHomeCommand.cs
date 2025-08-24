@@ -1,5 +1,3 @@
-using Senswave.Abstractions.Commands;
-
 namespace Senswave.Homes.Application.Homes.Features.DeleteHome;
 
 public class DeleteHomeCommand : ICommand

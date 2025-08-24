@@ -1,5 +1,4 @@
 ﻿using Senswave.Devices.Application.Operations.Features.DisplayOperations;
-using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Devices.Api.Operations.DisplayOperations;
 

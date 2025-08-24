@@ -1,6 +1,4 @@
-﻿using Senswave.Abstractions.Commands;
-
-namespace Senswave.DataSources.Application.Brokers.Brokers.Features.DeleteBroker;
+﻿namespace Senswave.DataSources.Application.Brokers.Brokers.Features.DeleteBroker;
 
 public class DeleteBrokerCommand : ICommand
 {

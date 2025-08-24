@@ -1,5 +1,4 @@
-﻿using MassTransit;
-using Senswave.Devices.Domain.Devices.Repositories;
+﻿using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Integration.Devices.DevicesInHome;
 
 namespace Senswave.Devices.Infrastructure.Devices.Consumers;

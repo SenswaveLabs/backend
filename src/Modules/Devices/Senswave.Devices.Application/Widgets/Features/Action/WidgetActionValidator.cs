@@ -1,6 +1,4 @@
-﻿using FluentValidation;
-
-namespace Senswave.Devices.Application.Widgets.Features.Action;
+﻿namespace Senswave.Devices.Application.Widgets.Features.Action;
 
 public class WidgetActionValidator : AbstractValidator<WidgetActionCommand>
 {

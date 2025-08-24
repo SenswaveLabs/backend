@@ -1,5 +1,4 @@
-﻿using Microsoft.Extensions.Options;
-using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
+﻿using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.Brokers.Services;
@@ -36,7 +35,7 @@ public class PostBrokerConnectionHandler(
 
         if (clientNameIsUsed)
         {
-            logger.LogWarning("[User: {userId}] Client name '{clientName}' already used for broker with URL '{url}' and Port '{port}'.", 
+            logger.LogWarning("[User: {userId}] Client name '{clientName}' already used for broker with URL '{url}' and Port '{port}'.",
                 request.UserId, request.ClientName, request.Url, request.Port);
             return Result<Broker>.Failure(CreateBrokerErrors.ClientNameUsed);
         }

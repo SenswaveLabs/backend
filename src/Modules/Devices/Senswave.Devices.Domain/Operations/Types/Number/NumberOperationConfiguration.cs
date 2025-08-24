@@ -1,5 +1,4 @@
 ﻿using Senswave.Devices.Domain.Operations.Types.Base;
-using System.Text.Json.Serialization;
 
 namespace Senswave.Devices.Domain.Operations.Types.Number;
 

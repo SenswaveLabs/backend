@@ -1,6 +1,4 @@
-﻿using FluentValidation;
-
-namespace Senswave.Devices.Application.Dashboards.Features.SetWidgetOnDashboard;
+﻿namespace Senswave.Devices.Application.Dashboards.Features.SetWidgetOnDashboard;
 
 public class SetWidgetOnDashboardValidator : AbstractValidator<SetWidgetOnDashboardCommand>
 {

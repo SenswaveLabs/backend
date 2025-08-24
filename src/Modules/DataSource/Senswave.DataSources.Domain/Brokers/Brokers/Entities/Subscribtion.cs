@@ -1,7 +1,4 @@
-﻿using Senswave.Abstractions.Entities;
-using System.ComponentModel.DataAnnotations;
-
-namespace Senswave.DataSources.Domain.Brokers.Brokers.Entities;
+﻿namespace Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 
 public class Subscribtion : AuditableEntity
 {

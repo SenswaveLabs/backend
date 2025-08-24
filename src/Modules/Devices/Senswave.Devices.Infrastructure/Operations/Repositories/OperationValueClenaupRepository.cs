@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 using Senswave.Devices.Domain.Operations.Repositories;
 
 namespace Senswave.Devices.Infrastructure.Operations.Repositories;

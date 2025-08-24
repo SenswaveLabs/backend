@@ -1,6 +1,4 @@
-﻿using Senswave.Abstractions.Commands;
-
-namespace Senswave.DataSources.Application.Brokers.Clients.RestartClient;
+﻿namespace Senswave.DataSources.Application.Brokers.Clients.RestartClient;
 
 public class RestartClientCommand : ICommand
 {

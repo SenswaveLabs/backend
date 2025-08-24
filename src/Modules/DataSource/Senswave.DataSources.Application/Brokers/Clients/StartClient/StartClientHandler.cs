@@ -55,7 +55,7 @@ internal sealed class StartClientHandler(
         if (!createSessionResult)
         {
             logger.LogError("[User: {userId}] [Broker: {brokerId}] Failed to create new session.", request.UserId, request.BrokerId);
-            return Result.Failure(StartClientErrors.FailedToStartSession); 
+            return Result.Failure(StartClientErrors.FailedToStartSession);
         }
 
         var result = await clientProxy.Start(broker, newSession.Id, request.Username, request.Password, cancellationToken);
@@ -68,7 +68,7 @@ internal sealed class StartClientHandler(
 
         await sessionRepository.FinishSession(newSession, cancellationToken);
         logger.LogError("[User: {userId}] [Broker: {brokerId}] Failed to start client.", request.UserId, request.BrokerId);
-        
+
         return Result.Failure(StartClientErrors.FailedToStartSession);
     }
 

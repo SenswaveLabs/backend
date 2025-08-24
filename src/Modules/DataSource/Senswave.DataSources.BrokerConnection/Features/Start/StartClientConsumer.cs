@@ -32,7 +32,7 @@ public class StartClientConsumer(
         {
             logger.LogError("[Broker: {brokerId}] Failed to start client.", context.Message.BrokerId);
         }
-        
+
         await context.RespondAsync(response);
     }
 
@@ -41,7 +41,7 @@ public class StartClientConsumer(
     public static StartClientResponse Failure(Error[] errors) => new()
     {
         StatusCode = InternalRequestStatus.Failure,
-        Error = errors.Length > 0 ? (Error) errors[0] : FailedToStart,
+        Error = errors.Length > 0 ? (Error)errors[0] : FailedToStart,
     };
 
 

@@ -1,7 +1,6 @@
-using FluentValidation;
+using Senswave.Abstractions.Entities;
 using Senswave.Devices.Domain.Widgets.Enums;
 using Senswave.Infrastructure.Validation;
-using Senswave.Shared.Entities;
 
 namespace Senswave.Devices.Application.Widgets.Features.CreateWidget;
 

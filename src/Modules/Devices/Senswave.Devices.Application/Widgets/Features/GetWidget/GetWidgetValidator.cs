@@ -1,5 +1,3 @@
-using FluentValidation;
-
 namespace Senswave.Devices.Application.Widgets.Features.GetWidget;
 
 public class GetWidgetValidator : AbstractValidator<GetWidgetQuery>

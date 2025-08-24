@@ -1,5 +1,4 @@
 using Senswave.Abstractions.Resulting;
-using Senswave.Homes.Api.Homes.Shared;
 using Senswave.Homes.Domain.Homes.Entities;
 
 namespace Senswave.Homes.Api.Homes.Features.GetCurrentHome;

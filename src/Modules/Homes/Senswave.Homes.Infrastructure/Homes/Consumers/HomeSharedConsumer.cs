@@ -1,5 +1,4 @@
-﻿using MassTransit;
-using Senswave.Homes.Domain.Homes.Repositories;
+﻿using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Integration.Homes.HomeShared;
 using Senswave.Integration.Shared;
 
@@ -21,13 +20,13 @@ internal sealed class HomeSharedConsumer(
                 context.Message.HomeId, context.Message.UserId);
             response = BaseInternalResponse.Success();
         }
-        else 
+        else
         {
             logger.LogWarning("[Home: {homeId}] User {userId} does not have access to the home.",
                 context.Message.HomeId, context.Message.UserId);
 
         }
-        
+
         await context.RespondAsync<HomeSharedResponse>(response);
     }
 }

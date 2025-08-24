@@ -1,6 +1,4 @@
-﻿using Senswave.Infrastructure.Endpoints;
-
-namespace Senswave.Homes.Api.Rooms.DeleteRoom;
+﻿namespace Senswave.Homes.Api.Rooms.DeleteRoom;
 
 internal class DeleteRoomEndpoint : IEndpoint
 {
@@ -24,7 +22,7 @@ internal class DeleteRoomEndpoint : IEndpoint
 
         if (result.IsFailure)
             return result.ToResultsDetails();
-        
+
         return Results.NoContent();
     }
 }

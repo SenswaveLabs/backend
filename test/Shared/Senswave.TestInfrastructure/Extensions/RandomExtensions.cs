@@ -2,7 +2,7 @@
 
 public static class RandomExtensions
 {
-    public static string RandomString(int length=20)
+    public static string RandomString(int length = 20)
     {
         Random random = new Random();
         const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";

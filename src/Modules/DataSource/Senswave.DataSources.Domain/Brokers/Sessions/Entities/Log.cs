@@ -1,7 +1,4 @@
-﻿using Senswave.Abstractions.Entities;
-using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
-using Senswave.Shared.Entities;
-using System.ComponentModel.DataAnnotations;
+﻿using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 
 namespace Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 

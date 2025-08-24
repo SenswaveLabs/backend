@@ -4,7 +4,7 @@ using MediatR;
 namespace Senswave.Infrastructure.Behaviors;
 
 internal sealed class ValidationBehaviour<TRequest, TResponse>(
-    IEnumerable<IValidator<TRequest>> validators, 
+    IEnumerable<IValidator<TRequest>> validators,
     ILogger<IPipelineBehavior<TRequest, TResponse>> logger) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
     where TResponse : Result
@@ -41,9 +41,9 @@ internal sealed class ValidationBehaviour<TRequest, TResponse>(
 
             var method = methods.FirstOrDefault(
                 m => m.Name == nameof(Result.Failure) &&
-                m.GetParameters().Length == 1 && 
+                m.GetParameters().Length == 1 &&
                 m.GetParameters()[0].ParameterType == typeof(Error[]))!;
-                 
+
             var result = method.Invoke(null, [errors])!;
 
             return (TResponse)result;

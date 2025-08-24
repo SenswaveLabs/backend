@@ -1,4 +1,3 @@
-using FluentValidation;
 using Senswave.Homes.Domain.Sharings.Enums;
 
 namespace Senswave.Homes.Application.Sharings.Features.CreateSharing;

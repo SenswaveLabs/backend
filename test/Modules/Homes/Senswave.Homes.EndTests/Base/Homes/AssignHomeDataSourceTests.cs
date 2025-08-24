@@ -1,8 +1,7 @@
 ﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Net;
 using System.Text.Json;
-using Senswave.TestInfrastructure.TestSetup.Models;
-using Senswave.TestInfrastructure.TestSetup.Models.Homes;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Homes.EndTests.Base.Homes;
@@ -50,11 +49,11 @@ public class AssignHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
         var brokerId = await PostBroker();
         var homeId = await PostHome();
         var request = RequestFactory.CreatePutHomeBroker(brokerId).Serialize();
-        
+
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PutAsync($"{ Paths.HomesPath}/{homeId}/datasource", request);
-        var response1 = await client.GetAsync($"{ Paths.HomesPath}/{homeId}");
+        var response = await client.PutAsync($"{Paths.HomesPath}/{homeId}/datasource", request);
+        var response1 = await client.GetAsync($"{Paths.HomesPath}/{homeId}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -75,12 +74,12 @@ public class AssignHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
         var client = CreateUnauthorizedClient();
         var brokerId = await PostBroker();
         var request = RequestFactory.CreatePutHomeBroker(brokerId).Serialize();
-        
+
         // Act
         var homeId = await PostHome();
         await PrepareHomeSharingForAdmin(homeId, "Manage");
         await AuthorizeClientAsAdmin(client);
-        var response = await client.PutAsync($"{ Paths.HomesPath}/{homeId}/datasource", request);
+        var response = await client.PutAsync($"{Paths.HomesPath}/{homeId}/datasource", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -99,7 +98,7 @@ public class AssignHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.PutAsync($"{ Paths.HomesPath}/{homeId}/datasource", request);
+        var response = await client.PutAsync($"{Paths.HomesPath}/{homeId}/datasource", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);

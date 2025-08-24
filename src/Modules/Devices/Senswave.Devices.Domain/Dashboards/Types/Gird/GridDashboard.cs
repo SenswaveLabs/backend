@@ -1,10 +1,8 @@
-﻿using Senswave.Abstractions.Resulting;
-using Senswave.Devices.Domain.Dashboards.Entities;
+﻿using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Models;
 using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Widgets.Factory;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Dashboards.Types.Gird;
 
@@ -20,7 +18,7 @@ public class GridDashboard(
     {
         var widgetIds = Configuration.PositionedWidgets.Select(pw => pw.WidgetId).ToList();
 
-        var widgets = await widgetFactory.Create(widgetIds, cancellationToken); 
+        var widgets = await widgetFactory.Create(widgetIds, cancellationToken);
 
         var displayWidgets = await Task.WhenAll(widgets.Data.Select(w => w.ToDisplay()));
 
@@ -81,7 +79,7 @@ public class GridDashboard(
         if (!result.IsValid)
             return result.ToResult();
 
-        if (dashboardInitialization) 
+        if (dashboardInitialization)
         {
             if (Configuration.PositionedWidgets.Count != 0)
                 return Result.Failure(Error.Validation("PositionedWidgetsShouldBeEmpty"));
@@ -120,7 +118,7 @@ public class GridDashboard(
         if (!Configuration.PositionedWidgets.Any(x => x.WidgetId == widgetId))
             return Result.Failure(Error.Failure("WidgetNotFoundOnDashboard"));
 
-        Configuration.PositionedWidgets.RemoveAll(x =>  x.WidgetId == widgetId);
+        Configuration.PositionedWidgets.RemoveAll(x => x.WidgetId == widgetId);
 
         return Result.Success();
     }

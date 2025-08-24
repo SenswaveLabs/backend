@@ -2,7 +2,7 @@ using FluentValidation;
 
 namespace Senswave.Automations.Domain.Types.Condition.BooleanCondition;
 
-public class BooleanConditionValidator: AbstractValidator<BooleanCondition>
+public class BooleanConditionValidator : AbstractValidator<BooleanCondition>
 {
     public BooleanConditionValidator()
     {

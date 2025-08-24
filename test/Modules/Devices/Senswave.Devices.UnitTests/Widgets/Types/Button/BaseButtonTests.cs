@@ -62,7 +62,7 @@ public abstract class BaseButtonTests : BaseWidgetTests
         OperationId = Guid.NewGuid(),
     };
 
-    protected Widget OptionWidget(string optionName= "Option1") => new()
+    protected Widget OptionWidget(string optionName = "Option1") => new()
     {
         Id = Guid.NewGuid(),
         Name = "TestWidget",

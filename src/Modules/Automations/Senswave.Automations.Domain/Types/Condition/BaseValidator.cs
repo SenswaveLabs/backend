@@ -2,7 +2,7 @@ using FluentValidation;
 
 namespace Senswave.Automations.Domain.Types.Condition;
 
-public class BaseValidator: AbstractValidator<BaseCondition>
+public class BaseValidator : AbstractValidator<BaseCondition>
 {
     public BaseValidator()
     {

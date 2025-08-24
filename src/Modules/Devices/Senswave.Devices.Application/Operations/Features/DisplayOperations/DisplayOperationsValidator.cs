@@ -1,5 +1,3 @@
-using FluentValidation;
-
 namespace Senswave.Devices.Application.Operations.Features.DisplayOperations;
 
 public class DisplayOperationsValidator : AbstractValidator<DisplayOperationsQuery>

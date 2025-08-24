@@ -1,6 +1,4 @@
-﻿using Senswave.Abstractions.Commands;
-
-namespace Senswave.Homes.Application.Rooms.Features.UpdateRoom;
+﻿namespace Senswave.Homes.Application.Rooms.Features.UpdateRoom;
 
 public class UpdateRoomCommand : ICommand
 {

@@ -1,5 +1,5 @@
-using System.Net;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using System.Net;
 
 namespace Senswave.Homes.EndTests.Base.Homes;
 
@@ -15,7 +15,7 @@ public class DeleteHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
 
         // Act
         var id = await PostHome();
-        var path = $"{ Paths.HomesPath}/{id}";
+        var path = $"{Paths.HomesPath}/{id}";
         var response = await client.DeleteAsync(path);
 
         // Assert
@@ -31,7 +31,7 @@ public class DeleteHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
 
         // Act
         await AuthorizeClientAsUser(client);
-        var path = $"{ Paths.HomesPath}/{randomGuid}";
+        var path = $"{Paths.HomesPath}/{randomGuid}";
         var response = await client.DeleteAsync(path);
 
         // Assert
@@ -47,8 +47,8 @@ public class DeleteHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
         // Act
         var id = await PostHome();
         await AuthorizeClientAsUser(client);
-        var response = await client.DeleteAsync($"{ Paths.HomesPath}/{id}");
-        var getResponse = await client.GetAsync($"{ Paths.HomesPath}/{id}");
+        var response = await client.DeleteAsync($"{Paths.HomesPath}/{id}");
+        var getResponse = await client.GetAsync($"{Paths.HomesPath}/{id}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -66,8 +66,8 @@ public class DeleteHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(facto
         var id = await PostHome();
         await AuthorizeClientAsAdmin(admin);
         await AuthorizeClientAsUser(client);
-        var adminResponse = await admin.DeleteAsync($"{ Paths.HomesPath}/{id}");
-        var clientResponse = await client.DeleteAsync($"{ Paths.HomesPath}/{id}");
+        var adminResponse = await admin.DeleteAsync($"{Paths.HomesPath}/{id}");
+        var clientResponse = await client.DeleteAsync($"{Paths.HomesPath}/{id}");
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, clientResponse.StatusCode);

@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.Base.Operations;
 

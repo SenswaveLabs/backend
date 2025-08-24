@@ -64,7 +64,7 @@ public class CleanupService(IClientService clientService,
         if (result.IsFailure)
             logger.LogError("[Client Cleaner][Client: {ClientId}] Failed to transfer client to cleanup.", clientIdentifier);
     }
-    private bool ShouldBeRemoved(IClient client) => client.Remove && 
+    private bool ShouldBeRemoved(IClient client) => client.Remove &&
         DateTime.UtcNow - client.DisconnectedAtUtc > TimeSpan.FromMilliseconds(_configuration.ClientCleanupSpanMiliseconds);
 
     #endregion

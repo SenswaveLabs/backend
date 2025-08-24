@@ -1,4 +1,3 @@
-using MassTransit;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Integration.Devices.LastOperationValue;
 using Senswave.Integration.Shared;
@@ -26,7 +25,7 @@ public class LastOperationValueConsumer(
         {
             LastValue = operation!.Values.Last().Value
         };
-        
+
         logger.LogInformation(
             "[OperationId: {OperationId}] Last operation value request processed successfully. Last value: {LastValue}",
             context.Message.OperationId, response.LastValue);

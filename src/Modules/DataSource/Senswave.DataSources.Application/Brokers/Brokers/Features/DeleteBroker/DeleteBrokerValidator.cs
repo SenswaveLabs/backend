@@ -1,6 +1,4 @@
-﻿using FluentValidation;
-
-namespace Senswave.DataSources.Application.Brokers.Brokers.Features.DeleteBroker;
+﻿namespace Senswave.DataSources.Application.Brokers.Brokers.Features.DeleteBroker;
 
 public class DeleteBrokerValidator : AbstractValidator<DeleteBrokerCommand>
 {

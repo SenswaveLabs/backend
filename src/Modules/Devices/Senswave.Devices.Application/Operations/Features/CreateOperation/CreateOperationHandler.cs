@@ -1,5 +1,3 @@
-using MassTransit;
-using Microsoft.Extensions.Options;
 using Senswave.Devices.Domain.Devices.Options;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Factory;
@@ -88,7 +86,7 @@ public class CreateOperationHandler(
 
         var createResult = await commandRepository.CreateOperation(
             request.DeviceId,
-            operation, 
+            operation,
             cancellationToken);
 
         if (!createResult)

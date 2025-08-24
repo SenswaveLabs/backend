@@ -11,7 +11,7 @@ namespace Senswave.Automations.UnitTests.Conditions;
 
 public class BaseTests
 {
-    
+
     protected BaseCondition ToBooleanAutomationImplementation(JsonObject config)
     {
         var condition = ToBooleanAutomationCondition(config);
@@ -20,7 +20,7 @@ public class BaseTests
         impl.OperationId = condition.OperationId;
         return impl;
     }
-    
+
     protected AutomationCondition ToBooleanAutomationCondition(JsonObject config)
         => new AutomationCondition
         {
@@ -28,7 +28,7 @@ public class BaseTests
             ConditionType = AutomationConditionType.BooleanCondition,
             OperationId = Guid.NewGuid()
         };
-    
+
     protected BaseCondition ToNumericAutomationImplementation(JsonObject config)
     {
         var condition = ToNumericAutomationCondition(config);
@@ -45,7 +45,7 @@ public class BaseTests
             ConditionType = AutomationConditionType.NumberCondition,
             OperationId = Guid.NewGuid()
         };
-    
+
     protected BaseCondition ToTextConditionImplementation(JsonObject config)
     {
         var condition = ToTextAutomationCondition(config);

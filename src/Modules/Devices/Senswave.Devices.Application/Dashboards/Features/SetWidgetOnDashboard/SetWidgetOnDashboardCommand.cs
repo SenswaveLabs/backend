@@ -1,6 +1,4 @@
-﻿using Senswave.Abstractions.Commands;
-
-namespace Senswave.Devices.Application.Dashboards.Features.SetWidgetOnDashboard;
+﻿namespace Senswave.Devices.Application.Dashboards.Features.SetWidgetOnDashboard;
 
 public class SetWidgetOnDashboardCommand : ICommand
 {

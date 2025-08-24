@@ -1,5 +1,3 @@
-using Senswave.Abstractions.Commands;
-
 namespace Senswave.Devices.Application.ShareDevices.Features.DeleteDeviceSharing;
 
 public class DeleteDeviceSharingCommand : ICommand

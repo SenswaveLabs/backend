@@ -1,5 +1,3 @@
-using FluentValidation;
-
 namespace Senswave.Automations.Application.Features.GetAutomation;
 
 public class GetAutomationValidator : AbstractValidator<GetAutomationQuery>

@@ -1,6 +1,4 @@
-﻿using Senswave.Abstractions.Entities;
-
-namespace Senswave.Homes.Domain.Homes.Entities;
+﻿namespace Senswave.Homes.Domain.Homes.Entities;
 
 public class DataSourceReference : Entity
 {

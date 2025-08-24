@@ -6,13 +6,10 @@ using Senswave.Devices.Api.Devices.CreateDevice;
 using Senswave.Devices.Api.Devices.UpdateDevice;
 using Senswave.Devices.Api.Operations.CreateOperation;
 using Senswave.Devices.Api.Widgets.Features.CreateWidget;
-using Senswave.Devices.Domain.Dashboards.Entities;
-using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Extensions;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Extensions;
-using Senswave.Devices.Domain.Operations.Types.HexColor;
 using Senswave.Devices.Domain.Widgets.Enums;
 using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Types.Button;
@@ -75,7 +72,7 @@ public class DeviceSeedingService(
                 Name = "Detector State",
                 Type = OperationType.Boolean.FromOperationType(),
                 Topic = "detector/state",
-                Configuration = new() 
+                Configuration = new()
                 {
                     ["jsonNames"]=new JsonArray("detected"),
                     ["isJson"]=true
@@ -98,7 +95,7 @@ public class DeviceSeedingService(
                 Name = "Detector State",
                 Type = OperationType.Boolean.FromOperationType(),
                 Topic = "detector/state",
-                Configuration = new() 
+                Configuration = new()
                 {
                     ["jsonNames"]=new JsonArray("detected"),
                     ["isJson"]=true
@@ -185,7 +182,7 @@ public class DeviceSeedingService(
             var content = await ex.GetContentAsAsync<JsonObject>()!;
 
             logger.LogError(ex, "[Home: {homeId}] Error seeding Pico Controller. Content: {content}",
-                homeId, 
+                homeId,
                 content);
 
             return Result.Failure();
@@ -430,7 +427,7 @@ public class DeviceSeedingService(
 
         var brightnessOperation = await operationClient.CreateOperation(accessToken, brightnessOperationRequest);
 
-        var sliderOptions = new SliderWidgetConfiguration 
+        var sliderOptions = new SliderWidgetConfiguration
         {
             Step = 0.01,
         };
@@ -473,13 +470,13 @@ public class DeviceSeedingService(
     }
 
     private async Task AddButton(
-        string accessToken, 
-        Guid dashboardId, 
-        Guid operationId, 
-        double value, 
-        int row, 
-        int col, 
-        int rowSpan, 
+        string accessToken,
+        Guid dashboardId,
+        Guid operationId,
+        double value,
+        int row,
+        int col,
+        int rowSpan,
         int colSpan,
         string name)
     {

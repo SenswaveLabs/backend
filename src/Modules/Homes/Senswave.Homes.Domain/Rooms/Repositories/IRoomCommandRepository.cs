@@ -1,5 +1,4 @@
-﻿using Senswave.Abstractions.Resulting;
-using Senswave.Homes.Domain.Rooms.Entities;
+﻿using Senswave.Homes.Domain.Rooms.Entities;
 
 namespace Senswave.Homes.Domain.Rooms.Repositories;
 

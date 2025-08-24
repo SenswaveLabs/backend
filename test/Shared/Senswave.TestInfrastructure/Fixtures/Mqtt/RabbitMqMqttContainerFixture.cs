@@ -1,5 +1,4 @@
-﻿using DotNet.Testcontainers.Containers;
-using Senswave.TestInfrastructure.Fixtures.MessageBus;
+﻿using Senswave.TestInfrastructure.Fixtures.MessageBus;
 using Testcontainers.RabbitMq;
 
 namespace Senswave.TestInfrastructure.Fixtures.Mqtt;

@@ -1,6 +1,4 @@
-﻿using Senswave.Abstractions.Resulting;
-
-namespace Senswave.Devices.Domain.Dashboards.Services;
+﻿namespace Senswave.Devices.Domain.Dashboards.Services;
 
 public interface IDashboardAccessService
 {

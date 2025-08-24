@@ -1,6 +1,4 @@
-﻿using MassTransit;
-using Microsoft.Extensions.Logging;
-using Senswave.Devices.Domain.Devices.Repositories;
+﻿using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Integration.Devices.Devices;
 
 namespace Senswave.Devices.Infrastructure.Devices.Consumers;

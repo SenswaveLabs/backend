@@ -4,15 +4,15 @@ using Xunit;
 namespace Senswave.Automations.UnitTests.Conditions.Boolean;
 
 [Trait("Collection", "UnitTests")]
-public class ConditionTests: BaseTests
+public class ConditionTests : BaseTests
 {
     [Fact]
     public async Task CheckBooleanCondition()
     {
         // Arrange
-        var expectTrue = ToBooleanAutomationImplementation(new JsonObject {["isOn"] = true});
-        var expectFalse = ToBooleanAutomationImplementation(new JsonObject{["isOn"] = false});
-        
+        var expectTrue = ToBooleanAutomationImplementation(new JsonObject { ["isOn"] = true });
+        var expectFalse = ToBooleanAutomationImplementation(new JsonObject { ["isOn"] = false });
+
         // Act & Assert
         Assert.True(expectTrue.CheckCondition(JsonValue.Create(true)));
         Assert.True(expectFalse.CheckCondition(JsonValue.Create(false)));

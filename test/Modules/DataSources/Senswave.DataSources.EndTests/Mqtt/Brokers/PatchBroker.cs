@@ -1,9 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
-using System.Net;
 using Senswave.TestInfrastructure.TestSetup.Models;
-using Xunit;
 
 namespace Senswave.DataSources.EndTests.Mqtt.Brokers;
 
@@ -11,7 +9,7 @@ namespace Senswave.DataSources.EndTests.Mqtt.Brokers;
 [Trait("Collection", "MqttEndTest")]
 public class PatchBroker(MqttTestEnvironment factory) : MqttFeatureTest(factory)
 {
-    
+
     [Fact]
     public async Task PatchBrokerCannotBeInvokedIfWorking()
     {
@@ -52,7 +50,7 @@ public class PatchBroker(MqttTestEnvironment factory) : MqttFeatureTest(factory)
             clientName: Guid.NewGuid().ToString(),
             password: Factory.GetMqttProvider().Password,
             username: Factory.GetMqttProvider().Username).Serialize();
-        
+
         // Act
         var id = await PostMqttBroker();
         await AuthorizeClientAsUser(client);
@@ -67,7 +65,7 @@ public class PatchBroker(MqttTestEnvironment factory) : MqttFeatureTest(factory)
     {
         // Arrange
         var client = CreateClient();
-        
+
         var request = RequestFactory.CreatePatchBrokerRequest(
             clientName: Guid.NewGuid().ToString(),
             password: Factory.GetMqttProvider().Password + Factory.GetMqttProvider().Password,
@@ -81,6 +79,6 @@ public class PatchBroker(MqttTestEnvironment factory) : MqttFeatureTest(factory)
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
-    
-    
+
+
 }

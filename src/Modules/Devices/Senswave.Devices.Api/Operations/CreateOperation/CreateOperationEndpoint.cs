@@ -1,6 +1,4 @@
-﻿using Senswave.Infrastructure.Endpoints;
-
-namespace Senswave.Devices.Api.Operations.CreateOperation;
+﻿namespace Senswave.Devices.Api.Operations.CreateOperation;
 
 internal sealed class CreateOperationEndpoint : IEndpoint
 {

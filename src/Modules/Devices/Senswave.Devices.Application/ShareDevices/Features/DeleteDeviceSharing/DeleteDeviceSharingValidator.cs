@@ -1,5 +1,3 @@
-using FluentValidation;
-
 namespace Senswave.Devices.Application.ShareDevices.Features.DeleteDeviceSharing;
 
 public class DeleteDeviceSharingValidator : AbstractValidator<DeleteDeviceSharingCommand>

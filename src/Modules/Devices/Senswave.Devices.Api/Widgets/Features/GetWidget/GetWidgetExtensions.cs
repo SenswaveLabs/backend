@@ -1,6 +1,4 @@
 ﻿using Senswave.Abstractions.Resulting;
-using Senswave.Devices.Domain.Operations.Entities;
-using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Extensions;
 

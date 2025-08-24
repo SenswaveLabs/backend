@@ -1,6 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Resulting;
-using Senswave.Devices.Domain.Operations.Enums;
+﻿using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Operations.Types.Characteristics.Range;
@@ -8,7 +6,6 @@ using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Models;
 using Senswave.Devices.Domain.Widgets.Types.Base;
-using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Widgets.Types.Slider;
 
@@ -123,14 +120,14 @@ public class SliderWidget(Widget widget,
         {
             var characteristicResult = await rangeCharacteristic.ValidateStep(Configuration.Step!);
 
-            if (characteristicResult.IsFailure) 
+            if (characteristicResult.IsFailure)
             {
                 logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Failed to validate characteristic.",
                 _widget.Id,
                 _widget.Type);
             }
 
-            return  characteristicResult;
+            return characteristicResult;
         }
 
         return Result.Failure(Error.Validation("RangeCharacteristicTypeNotSupported", "Range Characteristic type is not supported"));

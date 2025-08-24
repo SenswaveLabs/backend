@@ -1,6 +1,4 @@
-﻿using Senswave.Infrastructure.Endpoints;
-
-namespace Senswave.DataSources.Api.Brokers.Brokers.DeleteBroker;
+﻿namespace Senswave.DataSources.Api.Brokers.Brokers.DeleteBroker;
 
 internal sealed class DeleteBrokerEndpoint : IEndpoint
 {

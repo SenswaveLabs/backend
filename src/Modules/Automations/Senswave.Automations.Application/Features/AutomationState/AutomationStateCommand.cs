@@ -1,5 +1,3 @@
-using Senswave.Abstractions.Commands;
-
 namespace Senswave.Automations.Application.Features.AutomationState;
 
 public class AutomationStateCommand : ICommand

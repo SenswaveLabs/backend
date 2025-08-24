@@ -1,6 +1,4 @@
-﻿using Senswave.Infrastructure.Endpoints;
-
-namespace Senswave.Devices.Api.Widgets.Features.DeleteWidget;
+﻿namespace Senswave.Devices.Api.Widgets.Features.DeleteWidget;
 
 internal sealed class DeleteWidgetEndpoint : IEndpoint
 {

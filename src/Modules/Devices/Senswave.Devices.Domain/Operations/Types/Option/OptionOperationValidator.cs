@@ -36,7 +36,7 @@ public class OptionOperationValidator : BaseOperationValidator<OptionOperation>
 
                         if (value.TryGetValue<bool>(out _) || value.TryGetValue<double>(out _) || value.TryGetValue<long>(out _))
                             return true;
-                        
+
                         if (value.TryGetValue<string>(out var str))
                         {
                             if (!alphaNumRegex.IsMatch(str))

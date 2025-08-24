@@ -1,4 +1,3 @@
-using FluentValidation;
 using Senswave.Devices.Domain.ShareDevices.Enums;
 
 namespace Senswave.Devices.Application.ShareDevices.Features.SetDeviceSharing;

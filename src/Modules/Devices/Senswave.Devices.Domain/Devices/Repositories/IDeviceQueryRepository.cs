@@ -8,7 +8,7 @@ public interface IDeviceQueryRepository
 
     Task<bool> IsDeviceShared(Guid userId, Guid deviceId, CancellationToken cancellationToken);
 
-    Task<bool> HasDisplayAccessToDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken); 
+    Task<bool> HasDisplayAccessToDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken);
 
     Task<bool> HasManageAccessToDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken);
 

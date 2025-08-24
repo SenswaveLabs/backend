@@ -1,5 +1,3 @@
-using Senswave.Abstractions.Commands;
-
 namespace Senswave.Devices.Application.Widgets.Features.DeleteWidget;
 
 public class DeleteWidgetCommand : ICommand

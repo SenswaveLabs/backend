@@ -1,9 +1,9 @@
-﻿using MQTTnet.Client;
-using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.DataSources.Domain.Brokers.Clients.Options;
+﻿using Microsoft.Extensions.Logging;
 using MQTTnet;
+using MQTTnet.Client;
+using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.BrokerConnection.RateLimiters;
+using Senswave.DataSources.Domain.Brokers.Clients.Options;
 
 namespace Senswave.DataSources.BrokerConnection.Clients;
 

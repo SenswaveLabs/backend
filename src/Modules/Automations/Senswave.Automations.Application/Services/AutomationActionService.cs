@@ -1,10 +1,7 @@
-using MassTransit;
-using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Services;
 using Senswave.Integration.Automations.TriggerOperationEvent;
-using System.Text.Json.Nodes;
 
 namespace Senswave.Automations.Application.Services;
 
@@ -50,7 +47,7 @@ public class AutomationActionService(
     {
         return new TriggerOperationWithValue
         {
-            OperationId = result.OperationId, 
+            OperationId = result.OperationId,
             Value = result.ValueToSend
         };
     }

@@ -1,6 +1,5 @@
 ﻿using Senswave.Devices.Domain.Widgets.Types.Base;
 using Senswave.Devices.Domain.Widgets.Types.Utils;
-using System.Text.Json.Serialization;
 
 namespace Senswave.Devices.Domain.Widgets.Types.Slider;
 

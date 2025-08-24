@@ -18,7 +18,7 @@ public class StartClientTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
         var request = RequestFactory.CreateStartClient(
             username: Factory.GetMqttProvider().Username,
             password: Factory.GetMqttProvider().Password).Serialize();
-        
+
         using var scope = Factory.Server.Services.CreateScope();
         var clientService = Services.GetRequiredService<IClientService>();
         var testHarness = scope.ServiceProvider.GetRequiredService<ITestHarness>()!;

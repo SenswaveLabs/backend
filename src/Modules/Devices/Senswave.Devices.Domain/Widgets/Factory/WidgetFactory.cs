@@ -1,25 +1,22 @@
-﻿using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Resulting;
-using Senswave.Devices.Domain.Widgets.Types;
-using System.Text.Json.Nodes;
+﻿
+using Senswave.Devices.Domain.Operations.Entities;
+using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Enums;
-using System.Text.Json;
-using Senswave.Devices.Domain.Widgets.Types.Button;
-using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Widgets.Repositories;
-using Senswave.Devices.Domain.Operations.Factory;
+using Senswave.Devices.Domain.Widgets.Types;
+using Senswave.Devices.Domain.Widgets.Types.Button;
+using Senswave.Devices.Domain.Widgets.Types.Color;
+using Senswave.Devices.Domain.Widgets.Types.Display;
 using Senswave.Devices.Domain.Widgets.Types.Empty;
 using Senswave.Devices.Domain.Widgets.Types.Invalid;
-using Senswave.Devices.Domain.Widgets.Types.Display;
+using Senswave.Devices.Domain.Widgets.Types.Radio;
 using Senswave.Devices.Domain.Widgets.Types.Slider;
 using Senswave.Devices.Domain.Widgets.Types.Switch;
-using Senswave.Devices.Domain.Widgets.Types.Radio;
-using Senswave.Devices.Domain.Widgets.Types.Color;
 
 namespace Senswave.Devices.Domain.Widgets.Factory;
 
-public class WidgetFactory( 
+public class WidgetFactory(
     OperationFactory operationFactory,
     IWidgetQueryRepository queryRepository,
     ILogger<WidgetFactory> logger,
@@ -150,16 +147,16 @@ public class WidgetFactory(
 
             if (widget.Type == WidgetType.Slider)
                 return Result<IWidget>.Success(widget.ToSliderWidget(operationFactory, widgetLogger));
-            
+
             if (widget.Type == WidgetType.Switch)
                 return Result<IWidget>.Success(widget.ToSwitchWidget(widgetLogger));
-            
-            if (widget.Type == WidgetType.Radio) 
+
+            if (widget.Type == WidgetType.Radio)
                 return Result<IWidget>.Success(widget.ToRadioWidget(operationFactory, widgetLogger));
-            
+
             if (widget.Type == WidgetType.Color)
                 return Result<IWidget>.Success(widget.ToColorWidget(widgetLogger));
-            
+
             logger.LogError("[Widget: {widget}] [Widget Type: {widgetType}] Unknown widget type when creating.",
                 widget.Id,
                 widget.Type);

@@ -1,6 +1,5 @@
-﻿using Senswave.Devices.Domain.Operations.Types.Option.Models;
-using Senswave.Devices.Domain.Operations.Types.Base;
-using System.Text.Json.Serialization;
+﻿using Senswave.Devices.Domain.Operations.Types.Base;
+using Senswave.Devices.Domain.Operations.Types.Option.Models;
 
 namespace Senswave.Devices.Domain.Operations.Types.Option;
 

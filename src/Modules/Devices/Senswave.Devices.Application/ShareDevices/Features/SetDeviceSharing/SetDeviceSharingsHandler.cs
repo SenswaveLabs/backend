@@ -1,4 +1,3 @@
-using MassTransit;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.ShareDevices.Repositories;
 using Senswave.Integration.Homes.HomeShared;
@@ -66,16 +65,16 @@ public class SetDeviceSharingsHandler(
 
         if (!result)
         {
-            logger.LogError("[User: {UserId}] Failed to create or update device sharing for user: {UserId}, Device: {DeviceId}", 
-                request.UserId, 
-                friendIdResponse.Message.UserId, 
+            logger.LogError("[User: {UserId}] Failed to create or update device sharing for user: {UserId}, Device: {DeviceId}",
+                request.UserId,
+                friendIdResponse.Message.UserId,
                 request.DeviceId);
             return Result.Failure(SetDeviceSharingsErrors.SharingCreationFailed);
         }
 
-        logger.LogInformation("[User: {UserId}] Device sharing updated successfully for user: {UserId}, Device: {DeviceId}", 
-            request.UserId, 
-            friendIdResponse.Message.UserId, 
+        logger.LogInformation("[User: {UserId}] Device sharing updated successfully for user: {UserId}, Device: {DeviceId}",
+            request.UserId,
+            friendIdResponse.Message.UserId,
             request.DeviceId);
         return Result.Success();
     }

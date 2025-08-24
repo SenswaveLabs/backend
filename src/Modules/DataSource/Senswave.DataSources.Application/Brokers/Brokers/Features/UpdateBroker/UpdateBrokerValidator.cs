@@ -1,9 +1,7 @@
-﻿using FluentValidation;
-using Microsoft.Extensions.Options;
+﻿using Senswave.Abstractions.Entities;
 using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.Infrastructure.Validation;
-using Senswave.Shared.Entities;
 
 namespace Senswave.DataSources.Application.Brokers.Brokers.Features.UpdateBroker;
 

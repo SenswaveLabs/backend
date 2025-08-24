@@ -7,7 +7,7 @@ public class HealthEndpointDocumentFilter : IDocumentFilter
 {
     public void Apply(OpenApiDocument swaggerDoc, DocumentFilterContext context)
     {
-        if (swaggerDoc.Info.Version != "diagnostics") 
+        if (swaggerDoc.Info.Version != "diagnostics")
             return;
 
         swaggerDoc.Paths.Add("/api/health", new OpenApiPathItem

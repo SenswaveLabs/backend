@@ -1,14 +1,9 @@
-﻿using MassTransit;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using Senswave.Abstractions.Messaging.Interfaces;
+﻿using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Devices.Domain.Devices.Options;
-using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Operations.Models;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
-using Senswave.Devices.Domain.Operations.ValueObjects;
 using Senswave.Integration.DataTransfer.MessageOperationProcessed;
 using Senswave.Integration.DataTransfer.PublishMessageToDevice;
 using System.Text.Json.Nodes;
@@ -75,7 +70,7 @@ public class OperationActionService(
 
         var updateSaved = await commandRepository.UpdateOperationsWithValue(operations, cancellationToken);
 
-        if (!updateSaved) 
+        if (!updateSaved)
         {
             logger.LogError("[DataSourceReferenceId {dataSourceReferenceId}] Failed to process message.", dataSourceSubscribtionReferenceId);
             return Result<List<Guid>>.Failure(FailedToProcessMessage);
@@ -99,8 +94,8 @@ public class OperationActionService(
     }
 
     public async Task<Result<OperationAssembledModel>> AssembleMessageAndSendToDeviceWithEvent(
-        Guid operationId, 
-        JsonValue value,  
+        Guid operationId,
+        JsonValue value,
         CancellationToken cancellationToken)
     {
         var sendingResult = await AssembleMessageAndSendToDevice(operationId, value, cancellationToken);
@@ -110,7 +105,7 @@ public class OperationActionService(
             logger.LogError("[Operation: {operationId}] Failed to send message to device", operationId);
             return sendingResult;
         }
-   
+
         try
         {
             var operation = await queryRepository.GetOperation(operationId, cancellationToken);
@@ -135,15 +130,15 @@ public class OperationActionService(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Operation: {operationId}] Failed to send updates however operation was send to device.", 
+            logger.LogError(ex, "[Operation: {operationId}] Failed to send updates however operation was send to device.",
                 operationId);
             return Result<OperationAssembledModel>.Success(sendingResult.Data);
         }
     }
 
     private async Task<Result<OperationAssembledModel>> AssembleMessageAndSendToDevice(
-        Guid operationId, 
-        JsonValue value, 
+        Guid operationId,
+        JsonValue value,
         CancellationToken cancellationToken)
     {
         try
@@ -163,7 +158,7 @@ public class OperationActionService(
                 logger.LogCritical("[Operation: {operationId}] Failed to create operation implementation when creating payload.", operationId);
                 return Result<OperationAssembledModel>.Failure(FailedToCreateOperationForCreatingPayload);
             }
-            
+
             var assemblingResult = operationImplementation.Data.CreatePayload(value);
 
             if (!assemblingResult)

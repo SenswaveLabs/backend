@@ -1,6 +1,4 @@
-﻿using System.Text.Json.Serialization;
-
-namespace Senswave.Devices.Domain.Widgets.Types.Radio.Model;
+﻿namespace Senswave.Devices.Domain.Widgets.Types.Radio.Model;
 
 public class RadioOption
 {

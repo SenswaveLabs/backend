@@ -1,6 +1,4 @@
-﻿using MassTransit;
-using Microsoft.Extensions.Logging;
-using Senswave.Homes.Domain.Homes.Repositories;
+﻿using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Integration.Homes.CanDisplayHome;
 using Senswave.Integration.Shared;
 
@@ -27,7 +25,7 @@ internal sealed class CanDisplayHomeConsumer(
 
             var canDisplay = await queryRepository.CanDisplayHome(context.Message.UserId, context.Message.HomeId, context.CancellationToken);
 
-            if (canDisplay) 
+            if (canDisplay)
             {
                 logger.LogInformation("[Home: {homeId}][User: {userId}] User can display the home.",
                     context.Message.HomeId,
@@ -43,7 +41,7 @@ internal sealed class CanDisplayHomeConsumer(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Home: {homeId}][Device: {deviceId}] Error while checking if user can manage home.", 
+            logger.LogError(ex, "[Home: {homeId}][Device: {deviceId}] Error while checking if user can manage home.",
                 context.Message.HomeId,
                 context.Message.UserId);
 

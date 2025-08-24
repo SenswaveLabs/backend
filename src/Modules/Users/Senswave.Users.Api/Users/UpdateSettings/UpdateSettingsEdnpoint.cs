@@ -1,7 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Senswave.Infrastructure.Endpoints;
-
-namespace Senswave.Users.Api.Users.UpdateSettings;
+﻿namespace Senswave.Users.Api.Users.UpdateSettings;
 
 internal sealed class UpdateSettingsEndpoint : IEndpoint
 {

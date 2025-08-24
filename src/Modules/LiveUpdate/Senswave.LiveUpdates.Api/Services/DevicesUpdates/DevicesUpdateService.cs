@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.SignalR;
-using Microsoft.Extensions.Logging;
 using Senswave.LiveUpdates.Api.Extensions;
 using Senswave.LiveUpdates.Api.Hubs;
 using System.Text.Json.Nodes;

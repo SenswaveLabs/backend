@@ -1,7 +1,5 @@
-﻿using MassTransit;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
-using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Contexts;
 using Senswave.Integration.Devices.Devices;
 using Senswave.Integration.Homes.Home;
@@ -60,7 +58,7 @@ public class LiveUpdatesHub(
 
             logger.LogWarning("[User: {userId}][ConnectionId: {connectionId}] Rate limiting prevents to work: {error}",
                 requestContext.UserId,
-                Context.ConnectionId, 
+                Context.ConnectionId,
                 errorMessage);
 
             await Clients.Caller.FailedToInitialize(errorMessage);

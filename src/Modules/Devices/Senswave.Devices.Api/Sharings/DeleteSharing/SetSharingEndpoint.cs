@@ -1,5 +1,4 @@
 ﻿using Senswave.Devices.Api.Sharings.SetSharing;
-using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Devices.Api.Sharings.DeleteSharing;
 

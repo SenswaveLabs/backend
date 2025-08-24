@@ -1,4 +1,3 @@
-using Senswave.Abstractions.Queries;
 using Senswave.Homes.Domain.Homes.Entities;
 
 namespace Senswave.Homes.Application.Homes.Features.GetCurrentHome;

@@ -1,5 +1,4 @@
 ﻿using Senswave.Devices.Domain.Dashboards.Enums;
-using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Dashboards.Models;
 

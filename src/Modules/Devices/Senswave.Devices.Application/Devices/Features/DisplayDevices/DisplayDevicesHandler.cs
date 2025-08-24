@@ -1,5 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
-using Senswave.Devices.Domain.Devices.Entities;
+﻿using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
@@ -41,7 +40,7 @@ public sealed class DisplayDevicesHandler(
 
         if (devices.Count == 0)
         {
-            logger.LogWarning("[UserId: {UserId}][HomeReferenceId: {HomeReferenceId}] No devices found.", 
+            logger.LogWarning("[UserId: {UserId}][HomeReferenceId: {HomeReferenceId}] No devices found.",
                 request.UserId,
                 request.HomeReferenceId);
 

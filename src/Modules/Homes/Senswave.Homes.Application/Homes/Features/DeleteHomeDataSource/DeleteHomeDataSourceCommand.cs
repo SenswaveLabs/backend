@@ -1,6 +1,4 @@
-﻿using Senswave.Abstractions.Commands;
-
-namespace Senswave.Homes.Application.Homes.Features.DeleteHomeDataSource;
+﻿namespace Senswave.Homes.Application.Homes.Features.DeleteHomeDataSource;
 
 public class DeleteHomeDataSourceCommand : ICommand
 {

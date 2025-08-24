@@ -1,5 +1,4 @@
-﻿using Senswave.Abstractions.Resulting;
-using Senswave.Homes.Domain.Sharings.Entities;
+﻿using Senswave.Homes.Domain.Sharings.Entities;
 
 namespace Senswave.Homes.Domain.Sharings.Repositories;
 

@@ -1,5 +1,4 @@
-﻿using Senswave.Abstractions.Resulting;
-using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
+﻿using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 
 namespace Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
 

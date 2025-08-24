@@ -1,5 +1,4 @@
-﻿using Senswave.Abstractions.Resulting;
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 
 namespace Senswave.Devices.Domain.Operations.Types.HexColor.Extensions;
 

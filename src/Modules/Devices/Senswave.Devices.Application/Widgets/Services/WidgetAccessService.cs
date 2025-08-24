@@ -1,5 +1,4 @@
-﻿using Senswave.Devices.Domain.Dashboards.Services;
-using Senswave.Devices.Domain.Devices.Services;
+﻿using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
 
@@ -25,7 +24,7 @@ public class WidgetAccessService(
             logger.LogWarning("[User: {userId}] [Widget: {widgetId}] Device for widget not found.", userId, widgetId);
             return Result.Failure(WidgetNotFound);
         }
-    
+
         return await deviceAccessService.CanAct(userId, deviceId, cancellationToken);
     }
 
@@ -58,7 +57,7 @@ public class WidgetAccessService(
         return await deviceAccessService.CanManage(userId, deviceId, cancellationToken);
     }
 
-    public Task<Result> CanManageDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken) 
+    public Task<Result> CanManageDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken)
         => deviceAccessService.CanManage(userId, deviceId, cancellationToken);
 
     public async Task<Result> IsOwner(Guid userId, Guid widgetId, CancellationToken cancellationToken)

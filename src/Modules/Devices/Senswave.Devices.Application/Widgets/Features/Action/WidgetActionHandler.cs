@@ -1,5 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
-using Senswave.Devices.Domain.Services;
+﻿using Senswave.Devices.Domain.Services;
 using Senswave.Devices.Domain.Widgets.Services;
 
 namespace Senswave.Devices.Application.Widgets.Features.Action;

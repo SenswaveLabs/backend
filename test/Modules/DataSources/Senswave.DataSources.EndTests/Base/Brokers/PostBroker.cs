@@ -2,8 +2,6 @@
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
-using System.Net;
-using Xunit;
 
 namespace Senswave.DataSources.EndTests.Base.Brokers;
 
@@ -53,7 +51,7 @@ public class PostBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
             clientName: "Seed Connection",
             port: 1883,
             protocolVersion: "MqttV5").Serialize();
-        
+
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.PostAsync(Paths.BrokersPath, request);

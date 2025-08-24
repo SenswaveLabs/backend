@@ -1,7 +1,6 @@
-﻿using Senswave.TestInfrastructure.Extensions;
-using Senswave.TestInfrastructure.TestEnvironments.Base;
-using System.Net;
+﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
+using System.Net;
 
 namespace Senswave.Homes.EndTests.Base.Rooms;
 
@@ -20,7 +19,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         // Act
         var homeId = await PostHome();
         var roomId = await PostRoom(homeId);
-        var response = await client.PatchAsync($"{ Paths.HomesPath}/{homeId}/rooms/{roomId}", request);
+        var response = await client.PatchAsync($"{Paths.HomesPath}/{homeId}/rooms/{roomId}", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -37,7 +36,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         await AuthorizeClientAsUser(client);
         var homeId = await PostHome();
         var roomId = await PostRoom(homeId);
-        var response = await client.PatchAsync($"{ Paths.HomesPath}/{homeId}/rooms/{roomId}", request);
+        var response = await client.PatchAsync($"{Paths.HomesPath}/{homeId}/rooms/{roomId}", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -56,7 +55,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
 
         await AuthorizeClientAsUser(client);
 
-        var response = await client.PatchAsync($"{ Paths.HomesPath}/{homeId}/rooms/{roomId}", request);
+        var response = await client.PatchAsync($"{Paths.HomesPath}/{homeId}/rooms/{roomId}", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -73,7 +72,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         await AuthorizeClientAsAdmin(client);
         var homeId = await PostHome();
         var roomId = await PostRoom(homeId);
-        var response = await client.PatchAsync($"{ Paths.HomesPath}/{homeId}/rooms/{roomId}", request);
+        var response = await client.PatchAsync($"{Paths.HomesPath}/{homeId}/rooms/{roomId}", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -92,7 +91,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var request = RequestFactory.CreatePatchRoom(name: "TestRoom123").Serialize();
 
         // Act
-        var response = await client.PatchAsync($"{ Paths.HomesPath}/{homeId}/rooms/{roomId}", request);
+        var response = await client.PatchAsync($"{Paths.HomesPath}/{homeId}/rooms/{roomId}", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -111,7 +110,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var request = RequestFactory.CreatePatchRoom(name: "TestRoom123").Serialize();
 
         // Act
-        var response = await client.PatchAsync($"{ Paths.HomesPath}/{homeId}/rooms/{roomId}", request);
+        var response = await client.PatchAsync($"{Paths.HomesPath}/{homeId}/rooms/{roomId}", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

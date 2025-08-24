@@ -1,6 +1,5 @@
 ﻿using Senswave.Devices.Domain.Widgets.Types.Base;
 using Senswave.Devices.Domain.Widgets.Types.Radio.Model;
-using System.Text.Json.Serialization;
 
 namespace Senswave.Devices.Domain.Widgets.Types.Radio;
 

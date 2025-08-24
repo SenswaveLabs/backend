@@ -27,7 +27,7 @@ public class ActionEventTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
         var clients = Services.GetRequiredService<IClientService>();
 
         var action = RequestFactory.CreateActionRequest(value: "").Serialize();
-        
+
         await testHarrness.Start();
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);

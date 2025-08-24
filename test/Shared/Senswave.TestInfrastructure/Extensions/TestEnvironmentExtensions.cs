@@ -5,7 +5,6 @@ using Senswave.Infrastructure.Messaging.Options;
 using Senswave.Infrastructure.Persistence;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
-using static Senswave.TestInfrastructure.Extensions.TestEnvironmentExtensions;
 
 namespace Senswave.TestInfrastructure.Extensions;
 

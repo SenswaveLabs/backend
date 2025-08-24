@@ -1,6 +1,4 @@
-﻿using Senswave.Abstractions.Resulting;
-using System.Text.Json;
-using System.Text.Json.Nodes;
+﻿using System.Text.Json;
 
 namespace Senswave.Devices.Domain.Operations.Types.Base;
 

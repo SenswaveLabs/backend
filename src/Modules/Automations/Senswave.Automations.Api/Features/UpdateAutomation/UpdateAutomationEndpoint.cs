@@ -1,6 +1,4 @@
-﻿using Senswave.Infrastructure.Endpoints;
-
-namespace Senswave.Automations.Api.Features.UpdateAutomation;
+﻿namespace Senswave.Automations.Api.Features.UpdateAutomation;
 
 internal sealed class UpdateAutomationEndpoint : IEndpoint
 {

@@ -1,6 +1,4 @@
-﻿using Senswave.Infrastructure.Endpoints;
-
-namespace Senswave.Devices.Api.Widgets.Features.Action;
+﻿namespace Senswave.Devices.Api.Widgets.Features.Action;
 
 internal sealed class ActionEndpoint : IEndpoint
 {

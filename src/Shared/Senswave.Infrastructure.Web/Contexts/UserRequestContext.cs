@@ -2,7 +2,7 @@
 using Senswave.Abstractions.Contexts;
 using System.Security.Claims;
 
-namespace Senswave.Infrastructure.Contexts;
+namespace Senswave.Infrastructure.Web.Contexts;
 
 public class UserRequestContext(IHttpContextAccessor contextAccessor) : IRequestContext
 {

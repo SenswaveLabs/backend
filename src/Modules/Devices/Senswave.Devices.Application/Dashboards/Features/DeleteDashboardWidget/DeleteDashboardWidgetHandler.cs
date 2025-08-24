@@ -7,7 +7,7 @@ namespace Senswave.Devices.Application.Dashboards.Features.DeleteDashboardWidget
 internal sealed class DeleteDashboardWidgetHandler(
     IDashboardAccessService accessService,
     IDashboardCommandRepository commandRepository,
-    DashboardFactory factory, 
+    DashboardFactory factory,
     ILogger<DeleteDashboardWidgetHandler> logger) : ICommandHandler<DeleteDashboardWidgetCommand>
 {
     public async Task<Result> Handle(DeleteDashboardWidgetCommand request, CancellationToken cancellationToken)

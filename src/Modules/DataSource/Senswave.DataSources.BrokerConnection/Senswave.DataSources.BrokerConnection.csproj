@@ -1,20 +1,22 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <Configurations>Debug;Release;Tests</Configurations>
-  </PropertyGroup>
+	<PropertyGroup>
+		<TargetFramework>net9.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<Configurations>Debug;Release;Tests</Configurations>
+	</PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="MQTTnet" />
-  </ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="MassTransit" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+		<PackageReference Include="MQTTnet" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\..\..\Shared\Senswave.Abstractions\Senswave.Abstractions.csproj" />
-    <ProjectReference Include="..\..\..\Shared\Senswave.Integration\Senswave.Integration.csproj" />
-    <ProjectReference Include="..\Senswave.DataSources.Domain\Senswave.DataSources.Domain.csproj" />
-  </ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\..\..\Shared\Senswave.Abstractions\Senswave.Abstractions.csproj" />
+		<ProjectReference Include="..\..\..\Shared\Senswave.Integration\Senswave.Integration.csproj" />
+		<ProjectReference Include="..\Senswave.DataSources.Domain\Senswave.DataSources.Domain.csproj" />
+	</ItemGroup>
 
 </Project>

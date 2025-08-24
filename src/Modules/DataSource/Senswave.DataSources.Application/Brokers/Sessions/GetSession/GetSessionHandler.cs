@@ -10,21 +10,21 @@ public class GetSessionHandler(
     public async Task<Result<Session>> Handle(GetSessionQuery request, CancellationToken cancellationToken)
     {
         var session = await repository.GetBrokerSessionWithLogs(
-            request.BrokerId, 
-            request.SessionId, 
-            request.UserId, 
+            request.BrokerId,
+            request.SessionId,
+            request.UserId,
             cancellationToken);
 
         if (session is null)
         {
-            logger.LogWarning("[User: {userId}] [Session: {sessionId}] Session not found for user.", 
-                request.UserId, 
+            logger.LogWarning("[User: {userId}] [Session: {sessionId}] Session not found for user.",
+                request.UserId,
                 request.SessionId);
             return Result<Session>.Failure(GetSessionErrors.SessionNotFound);
         }
 
-        logger.LogInformation("[User: {userId}][Session: {sessionId}] Session found for user.", 
-            request.UserId, 
+        logger.LogInformation("[User: {userId}][Session: {sessionId}] Session found for user.",
+            request.UserId,
             request.SessionId);
 
         return Result<Session>.Success(session);

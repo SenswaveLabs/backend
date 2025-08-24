@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Senswave.Automations.Api.Features.CreateAutomation;
 using Senswave.Automations.Application.Features.UpdateAutomation;
 using Senswave.Automations.Domain.Entities;

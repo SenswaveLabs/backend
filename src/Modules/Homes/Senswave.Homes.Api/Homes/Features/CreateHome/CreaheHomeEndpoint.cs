@@ -1,6 +1,4 @@
-﻿using Senswave.Infrastructure.Endpoints;
-
-namespace Senswave.Homes.Api.Homes.Features.CreateHome;
+﻿namespace Senswave.Homes.Api.Homes.Features.CreateHome;
 
 internal sealed class CreateHomeEndpoint : IEndpoint
 {

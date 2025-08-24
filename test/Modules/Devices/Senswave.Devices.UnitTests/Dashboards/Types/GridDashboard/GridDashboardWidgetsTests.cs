@@ -28,7 +28,7 @@ public class GridDashboardWidgetsTests : BaseDashboardTest
 
         // Assert
         Assert.True(dashboardResult.IsSuccess);
-        Assert.True(addingResult.IsSuccess);        
+        Assert.True(addingResult.IsSuccess);
     }
 
     [Fact]

@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-using Senswave.Abstractions.Entities;
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Sharings.Enums;
 

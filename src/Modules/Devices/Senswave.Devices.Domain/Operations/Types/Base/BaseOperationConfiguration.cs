@@ -1,6 +1,4 @@
-﻿using System.Text.Json.Serialization;
-
-namespace Senswave.Devices.Domain.Operations.Types.Base;
+﻿namespace Senswave.Devices.Domain.Operations.Types.Base;
 
 public class BaseOperationConfiguration : IOperationConfiguration
 {

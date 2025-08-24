@@ -1,5 +1,3 @@
-using Senswave.Abstractions.Resulting;
-
 namespace Senswave.Automations.Application.Features.DisplayAutomations;
 
 public static class DisplayAutomationsErrors

@@ -2,7 +2,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Devices.Repositories;
-using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.ShareDevices.Repositories;
 using Senswave.Devices.Domain.Widgets.Repositories;

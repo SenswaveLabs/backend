@@ -1,5 +1,4 @@
 ﻿using Senswave.Homes.Application.Rooms.Features.DisplayRooms;
-using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Homes.Api.Rooms.DisplayRooms;
 

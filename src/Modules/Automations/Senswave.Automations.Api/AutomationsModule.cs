@@ -2,9 +2,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Abstractions.Modules;
 using Senswave.Automations.Application;
-using Senswave.Automations.Infrastructure;
 using Senswave.Automations.Domain;
-using Senswave.Infrastructure.Endpoints;
+using Senswave.Automations.Infrastructure;
 
 namespace Senswave.Automations.Api;
 

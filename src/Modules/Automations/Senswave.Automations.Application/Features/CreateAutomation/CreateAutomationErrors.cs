@@ -1,5 +1,3 @@
-using Senswave.Abstractions.Resulting;
-
 namespace Senswave.Automations.Application.Features.CreateAutomation;
 
 public static class CreateAutomationErrors
@@ -18,7 +16,7 @@ public static class CreateAutomationErrors
 
     public static Error ConditionConfigurationValidationError =>
         Error.Validation("ConditionConfigurationValidationError", "Conditions configuration has got wrong format");
-    
+
     public static Error FailedToGetHomeOwner =>
         Error.NotFound("FailedToGetHomeOwner", "Failed to get home owner information");
 }

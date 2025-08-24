@@ -1,6 +1,4 @@
-﻿using System.Text.Json.Nodes;
-
-namespace Senswave.Integration.DataTransfer.MessageOperationProcessed;
+﻿namespace Senswave.Integration.DataTransfer.MessageOperationProcessed;
 
 public record MessageOperationProcessedEvent
 {

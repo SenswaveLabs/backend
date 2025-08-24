@@ -1,6 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Resulting;
-using Senswave.Devices.Domain.Operations.Entities;
+﻿using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Models;
 using Senswave.Devices.Domain.Operations.Types.Base;
@@ -9,7 +7,6 @@ using Senswave.Devices.Domain.Operations.Types.Number.DecimalSeparator;
 using Senswave.Devices.Domain.Operations.ValueObjects;
 using System.Globalization;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Operations.Types.Number;
 
@@ -71,7 +68,7 @@ public sealed class NumberOperation(
 
             return Result<OperationAssembledModel>.Success(assembledJson);
         }
-        catch (Exception ex) 
+        catch (Exception ex)
         {
             logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to create number payload.",
                 _operation.Id,
@@ -216,7 +213,7 @@ public sealed class NumberOperation(
             step = d;
         else
             return Task.FromResult(Result.Failure(RangeCharacteristicErrors.InvalidCharacteristicStepType));
-        
+
         if (step <= 0.0001)
             return Task.FromResult(Result.Failure(RangeCharacteristicErrors.CharacteristicStepIsTooSmall));
 

@@ -1,6 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Resulting;
-using Senswave.Devices.Domain.Operations.Entities;
+﻿using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Operations.Types.Boolean;
@@ -9,7 +7,6 @@ using Senswave.Devices.Domain.Operations.Types.Integer;
 using Senswave.Devices.Domain.Operations.Types.Number;
 using Senswave.Devices.Domain.Operations.Types.Option;
 using Senswave.Devices.Domain.Operations.Types.Text;
-using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Operations.Factory;
 
@@ -18,11 +15,11 @@ public sealed class OperationFactory(
     ILogger<OperationFactory> logger)
 {
     public async Task<Result<IOperation>> Initialize(
-        Guid deviceId, 
+        Guid deviceId,
         Guid dataSourceReferenceId,
         string name,
-        OperationType type, 
-        JsonObject configuration, 
+        OperationType type,
+        JsonObject configuration,
         CancellationToken cancellationToken)
     {
         var operation = new Operation

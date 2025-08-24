@@ -1,6 +1,4 @@
-﻿using Senswave.Abstractions.Resulting;
-
-namespace Senswave.Devices.Domain.Devices.Services;
+﻿namespace Senswave.Devices.Domain.Devices.Services;
 
 public interface IDeviceAccessService
 {

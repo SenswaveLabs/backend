@@ -49,8 +49,8 @@ public class AutomationStateTests(BaseTestEnvironment factory) : BaseFeatureTest
     {
         // Arrange
         var isAutomationEnable = true;
-        var client = CreateUnauthorizedClient();;
-        var malicious = CreateUnauthorizedClient();;
+        var client = CreateUnauthorizedClient(); ;
+        var malicious = CreateUnauthorizedClient(); ;
         var entities = await SetUpTestEntities();
 
         // Act

@@ -1,5 +1,5 @@
-using Senswave.Infrastructure.Endpoints;
 using Senswave.Infrastructure.Persistence;
+using Senswave.Infrastructure.Web.Endpoints;
 using Serilog;
 
 namespace Senswave.Api;

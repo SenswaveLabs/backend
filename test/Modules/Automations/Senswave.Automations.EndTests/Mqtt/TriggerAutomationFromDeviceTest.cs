@@ -2,9 +2,7 @@ using MassTransit.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.Automations.Infrastructure;
 using Senswave.DataSources.BrokerConnection.Services;
-using Senswave.Devices.Api.Operations.GetOperation;
 using Senswave.Devices.Infrastructure;
 using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
 using Senswave.Integration.DataTransfer.MessageReceivedFromDevice;
@@ -30,7 +28,7 @@ public class TriggerAutomationFromDeviceTest(MqttTestEnvironment factory) : Mqtt
 
         var testHarrness = Factory.Server.Services.GetService<ITestHarness>()!;
         var clients = Services.GetRequiredService<IClientService>();
-        
+
         await testHarrness.Start();
         await StartBrokerClient(guids["broker"]);
         var connection = clients.GetClient(guids["broker"]);
@@ -49,7 +47,7 @@ public class TriggerAutomationFromDeviceTest(MqttTestEnvironment factory) : Mqtt
             .Include(x => x.DataReference)
             .Where(x => x.Id == guids["condition"])
             .FirstOrDefaultAsync();
-        
+
         Assert.NotNull(operation);
 
         await messageBus.Publish(new MessageReceivedFromDeviceEvent()
@@ -62,15 +60,15 @@ public class TriggerAutomationFromDeviceTest(MqttTestEnvironment factory) : Mqtt
         // Take time for automation service
         Thread.Sleep(2000);
         await AuthorizeClientAsUser(client);
-        
+
         // Assert
         await CheckIfBooleanAutomationResultSaved(guids["result"], expectedResultValue);
 
-        
+
         Assert.True(connection.IsSuccess);
         Assert.True(testHarrness.Consumed.Select<PublishMessageToDeviceRequest>().Any());
         Assert.True(testHarrness.Consumed.Select<PublishMessageRequest>().Any());
-        
+
 
         //Cleanup
         await StopBrokerClientInternal(guids["broker"]);

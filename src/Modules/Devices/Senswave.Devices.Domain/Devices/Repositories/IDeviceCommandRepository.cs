@@ -1,4 +1,3 @@
-using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Devices.Entities;
 
 namespace Senswave.Devices.Domain.Devices.Repositories;

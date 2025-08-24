@@ -2,7 +2,7 @@
 
 namespace Senswave.Devices.Api.Widgets.Features.Action;
 
-public class WidgetActionRequest 
+public class WidgetActionRequest
 {
     public JsonValue Value { get; set; } = JsonValue.Create("");
 }

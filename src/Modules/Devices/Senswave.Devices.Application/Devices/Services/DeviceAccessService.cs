@@ -1,5 +1,4 @@
-﻿using MassTransit;
-using Senswave.Devices.Domain.Devices.Repositories;
+﻿using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Integration.Homes.CanDisplayHome;
 using Senswave.Integration.Homes.CanManageHome;
@@ -75,13 +74,13 @@ public class DeviceAccessService(
     public async Task<Result> CanDisplay(Guid userId, Guid deviceId, CancellationToken cancellationToken)
     {
         var isOwner = await queryRepository.IsDeviceOwner(userId, deviceId, cancellationToken);
-         
+
         if (isOwner)
         {
             logger.LogInformation("[User: {UserId}] is the owner of device: {DeviceId}.", userId, deviceId);
             return Result.Success();
         }
-        
+
         var isOverrided = await queryRepository.IsDeviceShared(userId, deviceId, cancellationToken);
 
         if (!isOverrided)

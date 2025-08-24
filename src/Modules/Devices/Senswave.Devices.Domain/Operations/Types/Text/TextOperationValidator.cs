@@ -6,6 +6,6 @@ internal class TextOperationValidator : BaseOperationValidator<TextOperation>
 {
     public TextOperationValidator() : base()
     {
-        
+
     }
 }

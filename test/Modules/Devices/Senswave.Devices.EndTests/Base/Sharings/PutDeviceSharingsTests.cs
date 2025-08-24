@@ -1,6 +1,4 @@
-using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestEnvironments.Common;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.Base.Sharings;
@@ -24,7 +22,7 @@ public class PutDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTe
             deviceId: device,
             friendEmail: "admin@gmail.com",
             sharingType: _displayPrivilege);
-        
+
         // Act
         var response = await client.PutAsync($"{Paths.DevicesPath}/sharings", request.Serialize());
 

@@ -1,5 +1,3 @@
-using Senswave.Abstractions.Commands;
-
 namespace Senswave.Devices.Application.Dashboards.Features.UpdateDashboard;
 
 public class UpdateDashboardCommand : ICommand

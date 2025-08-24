@@ -1,6 +1,4 @@
-﻿using Senswave.Abstractions.Resulting;
-
-namespace Senswave.Homes.Domain.Homes.Services;
+﻿namespace Senswave.Homes.Domain.Homes.Services;
 
 public interface IHomeAccessService
 {

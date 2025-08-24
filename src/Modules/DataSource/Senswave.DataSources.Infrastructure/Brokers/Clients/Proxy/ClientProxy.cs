@@ -1,16 +1,13 @@
-﻿using MassTransit;
-using Senswave.Abstractions.Resulting;
-using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
+﻿using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Brokers.Extensions;
+using Senswave.DataSources.Domain.Brokers.Clients.Enums;
 using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
 using Senswave.Integration.DataSource.BrokerConnection.ClientExists;
+using Senswave.Integration.DataSource.BrokerConnection.ClientState;
+using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
 using Senswave.Integration.DataSource.BrokerConnection.Restart;
 using Senswave.Integration.DataSource.BrokerConnection.Start;
 using Senswave.Integration.DataSource.BrokerConnection.Stop;
-using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
-using Senswave.DataSources.Domain.Brokers.Clients.Enums;
-using Senswave.Integration.DataSource.BrokerConnection.ClientState;
-using Microsoft.Extensions.Logging;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Clients.Proxy;
 
@@ -21,10 +18,10 @@ internal sealed class ClientProxy(
     IRequestClient<RestartClientRequest> restartRequestClient,
     IRequestClient<ClientStateRequest> clientStateRequestClient,
     IRequestClient<PublishMessageRequest> publishMessageRequestClient,
-    ILogger<ClientProxy> logger) 
+    ILogger<ClientProxy> logger)
     : IClientProxy
 {
-    public async Task<Result> PublishMessage(Guid brokerId,string payload, string topic, CancellationToken cancellationToken)
+    public async Task<Result> PublishMessage(Guid brokerId, string payload, string topic, CancellationToken cancellationToken)
     {
         var request = new PublishMessageRequest
         {
@@ -35,7 +32,8 @@ internal sealed class ClientProxy(
 
         var response = await publishMessageRequestClient.GetResponse<PublishMessageResponse>(request, cancellationToken);
 
-        if (response.Message.IsSuccess){
+        if (response.Message.IsSuccess)
+        {
             logger.LogInformation("[Broker: {brokerId}] Message published successfully to topic: {topic}.", brokerId, topic);
             return Result.Success();
         }
@@ -56,7 +54,7 @@ internal sealed class ClientProxy(
         if (response.Message.IsSuccess)
         {
             logger.LogInformation("[Broker: {brokerId}] Client state retrieved successfully.", brokerId);
-            return Result<ClientState>.Success((ClientState) response.Message.ClientState);
+            return Result<ClientState>.Success((ClientState)response.Message.ClientState);
         }
 
         logger.LogError("[Broker: {brokerId}] Failed to retrieve client state. Error: {error}", brokerId, response.Message.Error);
@@ -84,9 +82,9 @@ internal sealed class ClientProxy(
 
     public async Task<Result> Restart(Guid brokerId, CancellationToken cancellationToken)
     {
-        var request = new RestartClientRequest 
-        { 
-            BrokerId = brokerId 
+        var request = new RestartClientRequest
+        {
+            BrokerId = brokerId
         };
 
         var response = await restartRequestClient.GetResponse<RestartClientResponse>(request, cancellationToken);

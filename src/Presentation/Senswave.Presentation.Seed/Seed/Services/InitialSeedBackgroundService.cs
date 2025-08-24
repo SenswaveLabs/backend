@@ -37,7 +37,7 @@ public class InitialSeedBackgroundService(
 
         if (seedOptions.Value.DefaultUser is not null)
             users.Insert(0, seedOptions.Value.DefaultUser);
-        
+
         if (users.Count == 0)
         {
             logger.LogInformation("No initial seed to run.");
@@ -48,7 +48,7 @@ public class InitialSeedBackgroundService(
 
         int errorCount = 0;
 
-        foreach(var user in users)
+        foreach (var user in users)
         {
             var result = await SeedUser(user);
 
@@ -81,7 +81,7 @@ public class InitialSeedBackgroundService(
 
         var loginUser = await LoginUser(user);
 
-        if (!loginUser) 
+        if (!loginUser)
         {
             logger.LogError("[User: {user}] Error logging in user.", user.Email);
             return Result.Failure();
@@ -126,7 +126,7 @@ public class InitialSeedBackgroundService(
                 Longitude = user.Home.Longitude
             };
 
-            var homeCreatedResult =  await homeClient.CreateHome(loginUser.Data.AccessToken, craeteHomeRequest);
+            var homeCreatedResult = await homeClient.CreateHome(loginUser.Data.AccessToken, craeteHomeRequest);
 
             var createRoomRequest = new CreateRoomRequest
             {

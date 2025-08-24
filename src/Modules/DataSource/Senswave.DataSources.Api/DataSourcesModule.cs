@@ -1,13 +1,12 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Senswave.Abstractions.Modules;
-using Senswave.DataSources.Infrastructure;
-using Senswave.DataSources.Domain;
 using Senswave.DataSources.Application;
 using Senswave.DataSources.BrokerConnection;
-using Microsoft.Extensions.Options;
+using Senswave.DataSources.Domain;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
-using Senswave.Infrastructure.Endpoints;
+using Senswave.DataSources.Infrastructure;
 
 namespace Senswave.DataSources.Api;
 

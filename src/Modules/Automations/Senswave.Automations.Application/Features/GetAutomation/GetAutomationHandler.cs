@@ -1,7 +1,3 @@
-using MassTransit;
-using Senswave.Abstractions.Handlers;
-using Senswave.Abstractions.Queries;
-using Senswave.Abstractions.Resulting;
 using Senswave.Automations.Domain.Repositories;
 using Senswave.Automations.Domain.Services;
 using Senswave.Integration.Devices.OperationNameById;
@@ -20,7 +16,7 @@ public class GetAutomationHandler(
 
         if (automation is null)
             return Result<Models.AutomationModel>.Failure([GetAutomationErrors.AutomationNotFound]);
-        
+
         var canDisplay = await accessService.CanDisplayHome(automation.HomesReference, request.UserId, cancellationToken);
 
         if (canDisplay.IsFailure)

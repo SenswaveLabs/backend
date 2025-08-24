@@ -1,5 +1,3 @@
-using FluentValidation;
-
 namespace Senswave.Devices.Application.Operations.Features.GetOperation;
 
 public class GetOperationValidator : AbstractValidator<GetOperationQuery>

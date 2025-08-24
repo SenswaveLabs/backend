@@ -1,6 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.ShareDevices.Entites;
 using Senswave.Devices.Domain.ShareDevices.Enums;
 using Senswave.Devices.Domain.ShareDevices.Repositories;
@@ -8,7 +6,7 @@ using Senswave.Devices.Domain.ShareDevices.Repositories;
 namespace Senswave.Devices.Infrastructure.ShareDevices.Repositories;
 
 public class DeviceSharingCommandRepository(
-    DevicesContext context, 
+    DevicesContext context,
     ILogger<DeviceSharingCommandRepository> logger) : IDeviceSharingCommandRepository
 {
     public async Task<DeviceSharing?> GetDeviceSharing(Guid deviceSharing, CancellationToken cancellationToken) => await context.DeviceSharings
@@ -67,7 +65,7 @@ public class DeviceSharingCommandRepository(
             await transaction.CommitAsync(cancellationToken);
             return Result.Success();
         }
-        catch (Exception ex) 
+        catch (Exception ex)
         {
             await transaction.RollbackAsync(cancellationToken);
             logger.LogError(ex, "Failed to create device sharing");
@@ -91,7 +89,7 @@ public class DeviceSharingCommandRepository(
             await transaction.CommitAsync(cancellationToken);
             return Result.Success();
         }
-        catch (Exception ex) 
+        catch (Exception ex)
         {
             logger.LogError(ex, "Failed to delete device sharings");
             return Result.Failure(Error.Failure("TransactionFailed"));

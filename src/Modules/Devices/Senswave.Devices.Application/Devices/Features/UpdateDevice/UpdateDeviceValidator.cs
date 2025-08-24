@@ -1,7 +1,6 @@
-using FluentValidation;
+using Senswave.Abstractions.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Infrastructure.Validation;
-using Senswave.Shared.Entities;
 
 namespace Senswave.Devices.Application.Devices.Features.UpdateDevice;
 

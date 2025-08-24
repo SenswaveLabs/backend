@@ -1,6 +1,4 @@
-﻿using Senswave.Abstractions.Resulting;
-
-namespace Senswave.Devices.Domain.Operations.Services;
+﻿namespace Senswave.Devices.Domain.Operations.Services;
 
 public interface IOperationAccessService
 {

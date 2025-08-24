@@ -2,7 +2,7 @@ using FluentValidation;
 
 namespace Senswave.Automations.Domain.Types.Condition.TextCondition;
 
-public class TextConditionValidator: AbstractValidator<TextCondition>
+public class TextConditionValidator : AbstractValidator<TextCondition>
 {
     public TextConditionValidator()
     {

@@ -1,5 +1,3 @@
-using Senswave.Abstractions.Queries;
-
 namespace Senswave.Automations.Application.Features.DisplayAutomations;
 
 public class DisplayAutomationsQuery : IQuery<IList<Models.AutomationModel>>

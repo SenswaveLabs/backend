@@ -4,7 +4,6 @@ using Senswave.Abstractions.Modules;
 using Senswave.Homes.Application;
 using Senswave.Homes.Domain;
 using Senswave.Homes.Infrastructure;
-using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Homes.Api;
 
@@ -19,7 +18,7 @@ public class HomesModule : ISenswaveModule
     public static string GroupName => ModuleName.ToLower();
 
     public string Name => ModuleName;
-    
+
     public void Register(IServiceCollection services, IConfiguration configuration)
     {
         var assembly = typeof(HomesModule).Assembly;

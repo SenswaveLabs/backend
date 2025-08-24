@@ -67,7 +67,7 @@ public class DisplayDevicesTests(BaseTestEnvironment factory) : BaseFeatureTest(
 
         var scope = Factory.Server.Services.CreateScope();
         var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
-        
+
         // Act
         var tileResponse = await client.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request.Serialize());
 

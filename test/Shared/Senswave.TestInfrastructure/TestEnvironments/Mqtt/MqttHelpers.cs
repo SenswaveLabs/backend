@@ -10,7 +10,7 @@ public static class MqttHelpers
         var cleanup1 = Cleanup(mqttClient, cancellationToken);
 
         var cleanup2 = Task.CompletedTask;
-        if (client is not null) 
+        if (client is not null)
         {
             cleanup2 = Cleanup(client, cancellationToken);
         }

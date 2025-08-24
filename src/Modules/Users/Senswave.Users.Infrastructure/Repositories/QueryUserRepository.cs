@@ -16,7 +16,7 @@ public class QueryUserRepository(UsersContext context) : IQueryUserRepository
         .FirstOrDefaultAsync(cancellationToken);
 
     public async Task<IList<User>> GetUsersByIds(
-        IList<Guid> ids, 
+        IList<Guid> ids,
         CancellationToken cancellationToken) => await context.Users
         .Where(x => ids.Contains(x.Id))
         .AsNoTracking()

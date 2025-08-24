@@ -1,17 +1,14 @@
-﻿using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Resulting;
-using Senswave.Devices.Domain.Operations.Entities;
+﻿using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Models;
 using Senswave.Devices.Domain.Operations.Types.Base;
 using Senswave.Devices.Domain.Operations.ValueObjects;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Operations.Types.Boolean;
 
 public sealed class BooleanOperation(
-    Operation operation, 
+    Operation operation,
     BooleanOperationConfiguration configuration,
     ILogger<IOperation> logger) : BaseOperation(operation, configuration)
 {

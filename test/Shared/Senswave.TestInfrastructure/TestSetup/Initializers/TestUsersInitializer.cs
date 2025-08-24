@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.TestInfrastructure.TestSetup.Models;
 using Senswave.TestInfrastructure.TestSetup.Models.Users;
 using Senswave.Users.Domain.Entity;
 using Senswave.Users.Domain.ValueObjects;
@@ -12,7 +11,7 @@ public class TestUsersInitializer(IServiceScope scope)
 {
     private readonly UserManager<User> userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
 
-    private static TestUser[] TestUsers = 
+    private static TestUser[] TestUsers =
     [
         new TestUser
         {

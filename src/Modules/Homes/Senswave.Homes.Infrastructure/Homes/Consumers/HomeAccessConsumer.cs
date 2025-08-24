@@ -1,7 +1,4 @@
-﻿using MassTransit;
-using Microsoft.Extensions.Logging;
-using Senswave.Homes.Domain.Homes.Services;
-using Senswave.Homes.Domain.Sharings.Enums;
+﻿using Senswave.Homes.Domain.Sharings.Enums;
 using Senswave.Homes.Domain.Sharings.Extensions;
 using Senswave.Homes.Domain.Sharings.Repositories;
 using Senswave.Integration.Homes.HomeAccess;
@@ -10,7 +7,7 @@ using Senswave.Integration.Shared;
 namespace Senswave.Homes.Infrastructure.Homes.Consumers;
 
 internal sealed class HomeAccessConsumer(
-    IHomeSharingQueryRepository repository, 
+    IHomeSharingQueryRepository repository,
     ILogger<HomeAccessConsumer> logger) : IConsumer<HomeAccessRequest>
 {
     public async Task Consume(ConsumeContext<HomeAccessRequest> context)
@@ -28,7 +25,7 @@ internal sealed class HomeAccessConsumer(
             .UserCanReadHome(context.Message.UserId, context.Message.HomeId, accessType, context.CancellationToken);
 
         var hasBroker = await repository.HomeHasDataSource(context.Message.HomeId, context.CancellationToken);
-        
+
         if (hasBroker)
         {
             logger.LogInformation("[Home: {homeId}][User: {userId}] User has access to the home with broker.",

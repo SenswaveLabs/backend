@@ -5,10 +5,10 @@ namespace Senswave.Homes.Api.Homes.Features.GetHome;
 public class GetHomeResponse
 {
     public Guid Id { get; init; }
-    
-    
+
+
     public string Name { get; init; } = string.Empty;
-    
+
     public string Icon { get; init; } = string.Empty;
 
     public bool IsOwner { get; init; }

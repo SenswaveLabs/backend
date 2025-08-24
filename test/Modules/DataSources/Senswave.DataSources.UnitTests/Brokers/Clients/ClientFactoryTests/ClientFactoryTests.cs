@@ -18,7 +18,7 @@ public class ClientFactoryTests : IClassFixture<ClientFactoryFixture>
     private void CreatesMqttV5Client()
     {
         //Arrange
-        var clientModel = _fixture.BaseClientModel(BrokerProtocolVersion.MqttV5);    
+        var clientModel = _fixture.BaseClientModel(BrokerProtocolVersion.MqttV5);
 
         //Act
         var clientResult = _fixture.ClientFactory.Create(clientModel);

@@ -1,8 +1,5 @@
 ﻿using Senswave.Devices.Domain.Dashboards.Enums;
 using Senswave.Devices.Domain.Devices.Entities;
-using Senswave.Shared.Entities;
-using System.ComponentModel.DataAnnotations;
-using System.Text.Json.Nodes;
 namespace Senswave.Devices.Domain.Dashboards.Entities;
 
 public class Dashboard : AuditableEntity

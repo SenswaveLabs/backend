@@ -1,8 +1,3 @@
-using MassTransit;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using Senswave.Abstractions.Handlers;
-using Senswave.Abstractions.Resulting;
 using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Factory;
 using Senswave.Automations.Domain.Options;
@@ -29,14 +24,14 @@ public class CreateAutomationHandler(
             logger.LogError("[Home: {homeId}] Failed to get home owner.", request.HomeId);
             return Result<Automation>.Failure(CreateAutomationErrors.FailedToGetHomeOwner);
         }
-        
+
         if (!await CheckPrivilege(request, homeOwnerResult.Data, cancellationToken))
             return Result<Automation>.Failure(CreateAutomationErrors.AccessDenied);
-        
+
         var conditions = await conditionFactory.Create(request.Conditions, cancellationToken);
         if (conditions.Any(c => c.IsFailure))
             return Result<Automation>.Failure(CreateAutomationErrors.ConditionConfigurationValidationError);
-        
+
         var automationWithTheSameName = await queryRepository
             .GetAutomationByName(request.HomeId, request.Name, cancellationToken);
 
@@ -53,10 +48,10 @@ public class CreateAutomationHandler(
             logger.LogWarning("[Home: {homeId}] Automations limit reached.", request.HomeId);
             return Result<Automation>.Failure(CreateAutomationErrors.AutomationsLimitReached);
         }
-        
+
         var automation = new Automation
         {
-            HomesReference = await GetHomeReference(request.HomeId, homeOwnerResult.Data, cancellationToken), 
+            HomesReference = await GetHomeReference(request.HomeId, homeOwnerResult.Data, cancellationToken),
 
             Name = request.Name,
             Icon = request.Icon,
@@ -80,7 +75,7 @@ public class CreateAutomationHandler(
         return Result<Automation>.Success(automation);
     }
 
-    private async Task<bool> CheckPrivilege(CreateAutomationCommand request, Guid ownerId,  CancellationToken cancellationToken)
+    private async Task<bool> CheckPrivilege(CreateAutomationCommand request, Guid ownerId, CancellationToken cancellationToken)
     {
         var homeReference = new HomeReference { HomeId = request.HomeId, OwnerId = ownerId };
         var homeAccess = await automationAccessService.CanManageHome(homeReference, request.UserId, cancellationToken);
@@ -134,7 +129,7 @@ public class CreateAutomationHandler(
             logger.LogError("[Home: {homeId}] Failed to get home owner from Home module ", homeId);
             return Result<Guid>.Failure(response.Message.Error);
         }
-        
+
         return Result<Guid>.Success(response.Message.OwnerId);
     }
 }

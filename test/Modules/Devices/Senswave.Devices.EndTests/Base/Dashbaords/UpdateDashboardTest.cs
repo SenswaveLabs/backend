@@ -1,6 +1,6 @@
-using System.Text.Json.Nodes;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.EndTests.Base.Dashbaords;
 

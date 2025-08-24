@@ -1,7 +1,4 @@
-﻿using Senswave.Abstractions.Resulting;
-using System.Text.Json.Nodes;
-
-namespace Senswave.Devices.Domain.Operations.Types.Characteristics.Range;
+﻿namespace Senswave.Devices.Domain.Operations.Types.Characteristics.Range;
 
 public interface IRangeCharacteristic<T> : IRangeCharacteristic;
 

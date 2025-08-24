@@ -23,7 +23,7 @@ public class PatchUserTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
-    
+
     [Fact]
     public async Task UserCanUpdateHisProfile()
     {

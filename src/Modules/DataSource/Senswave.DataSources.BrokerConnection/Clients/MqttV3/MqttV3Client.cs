@@ -1,11 +1,11 @@
-﻿using MQTTnet.Client;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
+using MQTTnet.Client;
 using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.DataSources.Domain.Brokers.Clients.Options;
 using Senswave.Abstractions.Resulting;
+using Senswave.DataSources.BrokerConnection.RateLimiters;
+using Senswave.DataSources.Domain.Brokers.Clients.Options;
 using System.Collections.Concurrent;
 using System.Text;
-using Senswave.DataSources.BrokerConnection.RateLimiters;
 
 namespace Senswave.DataSources.BrokerConnection.Clients.MqttV3;
 
@@ -94,9 +94,9 @@ public class MqttV3Client(
 
         if (payloadLength > _options.MaximalSizeOfMessageInBytes)
         {
-            _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Message is too long ignoring message.", 
-                BrokerId, 
-                SessionId, 
+            _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Message is too long ignoring message.",
+                BrokerId,
+                SessionId,
                 args.ApplicationMessage.Topic);
 
             return;

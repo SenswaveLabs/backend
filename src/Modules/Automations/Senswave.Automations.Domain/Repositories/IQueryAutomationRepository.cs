@@ -13,6 +13,6 @@ public interface IQueryAutomationRepository
     Task<Automation?> GetAutomation(Guid automationId, CancellationToken cancellationToken);
 
     Task<int> CountAutomationsByHome(Guid homeId, CancellationToken cancellationToken);
-    
+
     Task<HomeReference?> GetHomeReference(Guid homeId, CancellationToken cancellationToken);
 }

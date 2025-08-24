@@ -1,5 +1,4 @@
 ﻿using Senswave.Devices.Application.Dashboards.Features.DeleteDashboardWidget;
-using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Devices.Api.Dashboards.DeleteDashboardWidget;
 
@@ -17,9 +16,9 @@ public class DeleteDashboardWidgetEndpoint : IEndpoint
 
     [Authorize(AuthenticationSchemes = "Identity.Bearer")]
     private async Task<IResult> DeleteDashboardWidget(
-        [FromRoute] Guid dashboardId, 
-        [FromRoute] Guid widgetId, 
-        IMediator mediator, 
+        [FromRoute] Guid dashboardId,
+        [FromRoute] Guid widgetId,
+        IMediator mediator,
         IRequestContext context)
     {
         var command = new DeleteDashboardWidgetCommand
@@ -35,5 +34,5 @@ public class DeleteDashboardWidgetEndpoint : IEndpoint
             return response.ToResultsDetails();
 
         return Results.NoContent();
-    } 
+    }
 }

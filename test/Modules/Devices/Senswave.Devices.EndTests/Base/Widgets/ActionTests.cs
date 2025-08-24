@@ -18,7 +18,7 @@ public class ActionTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var widgetId = await PostButtonWidget(operationId);
 
         var action = RequestFactory.CreateActionRequest(value: "").Serialize();
-        
+
         // Act
         var response = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
 
@@ -37,7 +37,7 @@ public class ActionTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var widgetId = await PostButtonWidget(operationId);
 
         var action = RequestFactory.CreateActionRequest(value: "").Serialize();
-        
+
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);

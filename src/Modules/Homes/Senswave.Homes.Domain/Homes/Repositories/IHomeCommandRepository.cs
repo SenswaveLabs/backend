@@ -1,4 +1,3 @@
-using Senswave.Abstractions.Resulting;
 using Senswave.Homes.Domain.Homes.Entities;
 
 namespace Senswave.Homes.Domain.Homes.Repositories;
@@ -13,7 +12,7 @@ public interface IHomeCommandRepository
     Task<Result> DeleteDataSourceFromHome(Home home, CancellationToken cancellationToken);
 
     Task<Home?> GetHome(Guid homeId, CancellationToken cancellationToken);
-    
+
     Task<bool> HomeExists(Guid userId, string name, CancellationToken cancellationToken);
     Task<int> CountHomeByDataSourceId(Guid dataSourceId, CancellationToken cancellationToken);
 }

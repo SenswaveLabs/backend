@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Logging;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Factory;
 using Senswave.Devices.Domain.Widgets.Repositories;
@@ -21,7 +20,7 @@ public class CreateWidgetHandler(
             logger.LogError("[Operation:{operation}] Operation not found when creating widget.", request.OperationId);
             return Result<Widget>.Failure(CreateWidgetErrors.OperationNotFound);
         }
-        
+
         var canManage = await widgetAccessService.CanManageDevice(request.UserId, operation.DeviceId, cancellationToken);
 
         if (!canManage)
@@ -43,7 +42,7 @@ public class CreateWidgetHandler(
 
         if (widgetResult.IsFailure)
         {
-            logger.LogError("[Device: {device}] [Operation: {operation}] Failed to create widget for device.", 
+            logger.LogError("[Device: {device}] [Operation: {operation}] Failed to create widget for device.",
                 operation.DeviceId,
                 operation.Id);
 

@@ -29,8 +29,8 @@ public class UpdateDashboardHandler(
 
         if (nameChangeStatus.IsFailure)
         {
-            logger.LogWarning("[UserId: {UserId}][DashboardId: {DashboardId}] Failed to update dashboard name:", 
-                request.UserId, 
+            logger.LogWarning("[UserId: {UserId}][DashboardId: {DashboardId}] Failed to update dashboard name:",
+                request.UserId,
                 request.DashboardId);
             return nameChangeStatus;
         }
@@ -42,14 +42,14 @@ public class UpdateDashboardHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[UserId: {UserId}][DashboardId: {DashboardId}] Failed to update dashboard", 
-                request.UserId, 
+            logger.LogError("[UserId: {UserId}][DashboardId: {DashboardId}] Failed to update dashboard",
+                request.UserId,
                 request.DashboardId);
             return Result.Failure(result.Errors);
         }
 
-        logger.LogInformation("[UserId: {UserId}][DashboardId: {DashboardId}] Dashboard updated successfully.", 
-            request.UserId, 
+        logger.LogInformation("[UserId: {UserId}][DashboardId: {DashboardId}] Dashboard updated successfully.",
+            request.UserId,
             request.DashboardId);
         return Result.Success();
     }

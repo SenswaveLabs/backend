@@ -1,6 +1,3 @@
-using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Handlers;
-using Senswave.Abstractions.Resulting;
 using Senswave.Automations.Domain.Enums;
 using Senswave.Automations.Domain.Factory;
 using Senswave.Automations.Domain.Repositories;

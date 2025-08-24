@@ -1,6 +1,4 @@
-﻿using Senswave.Abstractions.Resulting;
-
-namespace Senswave.Devices.Domain.Widgets.Services;
+﻿namespace Senswave.Devices.Domain.Widgets.Services;
 
 public interface IWidgetAccessService
 {

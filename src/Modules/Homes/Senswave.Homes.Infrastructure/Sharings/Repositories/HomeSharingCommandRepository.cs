@@ -1,6 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Resulting;
 using Senswave.Homes.Domain.Sharings.Entities;
 using Senswave.Homes.Domain.Sharings.Repositories;
 

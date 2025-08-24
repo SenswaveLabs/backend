@@ -1,4 +1,3 @@
-using MassTransit;
 using Senswave.Integration.Shared;
 using Senswave.Integration.User;
 using Senswave.Users.Domain.Repositories;

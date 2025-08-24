@@ -1,24 +1,24 @@
-﻿using Moq;
-using Xunit;
-using MQTTnet;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Senswave.DataSources.BrokerConnection.Clients;
-using Senswave.DataSources.Domain.Brokers.Brokers.Options;
-using Senswave.DataSources.Domain.Brokers.Clients.Options;
-using Senswave.TestInfrastructure.Fixtures.Mqtt;
-using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
-using Senswave.DataSources.BrokerConnection.Features.Start;
-using Senswave.Integration.DataSource.BrokerConnection.Logging;
+using Moq;
+using MQTTnet;
 using MQTTnet.Client;
 using MQTTnet.Formatter;
-using Senswave.Integration.DataSource.BrokerConnection.Events;
 using Senswave.Abstractions.Messaging.Interfaces;
-using System.Text;
+using Senswave.DataSources.BrokerConnection.Clients;
 using Senswave.DataSources.BrokerConnection.Factories;
-using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
+using Senswave.DataSources.BrokerConnection.Features.Start;
 using Senswave.DataSources.BrokerConnection.RateLimiters;
 using Senswave.DataSources.BrokerConnection.RateLimiters.Message;
+using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
+using Senswave.DataSources.Domain.Brokers.Brokers.Options;
+using Senswave.DataSources.Domain.Brokers.Clients.Options;
+using Senswave.Integration.DataSource.BrokerConnection.Events;
+using Senswave.Integration.DataSource.BrokerConnection.Logging;
+using Senswave.TestInfrastructure.Fixtures.Mqtt;
+using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
+using System.Text;
+using Xunit;
 
 namespace Senswave.DataSources.IntegrationTests.Brokers.Clients;
 
@@ -527,7 +527,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
 
         var unsubscribeFirstResult = await client.Unsubscribe(topic, cts.Token)!;
         var startResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
-        var published = await observer.PublishStringAsync(topic, "testData", cancellationToken:cts.Token)!;
+        var published = await observer.PublishStringAsync(topic, "testData", cancellationToken: cts.Token)!;
 
         await Task.Delay(1000);
 
@@ -912,7 +912,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
 
         // Assert
         Assert.True(mqttClient.IsConnected);
-        
+
         return mqttClient;
     }
 

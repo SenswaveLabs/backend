@@ -1,5 +1,3 @@
-using MassTransit;
-using Microsoft.Extensions.Logging;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.Integration.DataSource.SubscribtionTopic;
 using Senswave.Integration.Shared;
@@ -16,7 +14,7 @@ public class GetSubscribtionTopicConsumer(
 
         if (subscription is null)
         {
-            logger.LogWarning("[Subscription: {subscriptionId}] Failed to find subscription.", context.Message.SubscriptionId); 
+            logger.LogWarning("[Subscription: {subscriptionId}] Failed to find subscription.", context.Message.SubscriptionId);
             await context.RespondAsync<SubscribtionTopicResponse>(BaseInternalResponse.Failure());
             return;
         }

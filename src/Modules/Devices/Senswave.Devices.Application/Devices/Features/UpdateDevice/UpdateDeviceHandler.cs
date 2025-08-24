@@ -1,5 +1,3 @@
-using MassTransit;
-using Microsoft.Extensions.Logging;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Repositories;
@@ -73,7 +71,7 @@ public class UpdateDeviceHandler(
             device.Tile.OperationId = request.OperationId;
             device.Tile.Type = request.Type;
         }
-        
+
         var result = await commandRepository.UpdateDevice(device, cancellationToken);
 
         if (!result)

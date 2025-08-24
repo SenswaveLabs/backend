@@ -1,8 +1,6 @@
-using Senswave.Abstractions.Commands;
-
 namespace Senswave.Devices.Application.Operations.Features.DeleteOperation;
 
-public class DeleteOperationCommand: ICommand
+public class DeleteOperationCommand : ICommand
 {
     public Guid UserId { get; set; } = Guid.Empty;
 

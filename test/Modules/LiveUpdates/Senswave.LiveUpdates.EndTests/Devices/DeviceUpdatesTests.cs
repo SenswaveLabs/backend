@@ -1,5 +1,4 @@
-﻿using MassTransit;
-using Microsoft.AspNetCore.SignalR.Client;
+﻿using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Integration.DataTransfer.Action;

@@ -1,6 +1,4 @@
-﻿using Senswave.Infrastructure.Endpoints;
-
-namespace Senswave.DataSources.Api.Brokers.Clients.RestartClient;
+﻿namespace Senswave.DataSources.Api.Brokers.Clients.RestartClient;
 
 internal sealed class RestartClientEndpoint : IEndpoint
 {

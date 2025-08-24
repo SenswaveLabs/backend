@@ -2,7 +2,7 @@ namespace Senswave.Devices.Application.Devices.Features.DeleteDevice;
 
 public static class DeleteDeviceErrors
 {
-    public static Error DeviceNotFound 
+    public static Error DeviceNotFound
         => Error.NotFound("DeviceNotFound", "Device with provided Id not found in the database");
 
     public static Error DeviceIsFull =>

@@ -1,9 +1,8 @@
-﻿using System.Text.Json.Nodes;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
+﻿using Microsoft.EntityFrameworkCore;
 using Senswave.Automations.Domain.Entities;
 using Senswave.Infrastructure.Extensions;
 using Senswave.Infrastructure.Persistence;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Automations.Infrastructure;
 
@@ -55,7 +54,7 @@ public class AutomationsContext(IOptions<PostgreSqlOptions> options) : DbContext
                 .WithMany(hr => hr.Automations)
                 .HasForeignKey(a => a.HomeReferenceId);
         });
-        
+
         modelBuilder.Entity<HomeReference>(entity =>
         {
             entity.ToTable("HomeReferences")

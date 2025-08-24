@@ -1,6 +1,4 @@
-﻿using Senswave.Abstractions.Commands;
-
-namespace Senswave.Devices.Application.Widgets.Features.State;
+﻿namespace Senswave.Devices.Application.Widgets.Features.State;
 
 public class StateCommand : ICommand
 {

@@ -1,6 +1,4 @@
-﻿using Senswave.Infrastructure.Endpoints;
-
-namespace Senswave.Homes.Api.Homes.Features.DeleteHome;
+﻿namespace Senswave.Homes.Api.Homes.Features.DeleteHome;
 
 internal sealed class DeleteHomeEndpoint : IEndpoint
 {

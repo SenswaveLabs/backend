@@ -1,9 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-using Senswave.Infrastructure.Persistence;
-using Senswave.Infrastructure.Extensions;
 using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
+using Senswave.Infrastructure.Extensions;
+using Senswave.Infrastructure.Persistence;
 
 namespace Senswave.DataSources.Infrastructure;
 

@@ -1,6 +1,6 @@
 ﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
-using System.Net;
 using Senswave.TestInfrastructure.TestSetup.Models;
+using System.Net;
 
 namespace Senswave.Homes.EndTests.Base.Rooms;
 
@@ -18,7 +18,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
 
         // Act
         var homeId = await PostHome();
-        var response = await client.PostAsync($"{ Paths.HomesPath}/{homeId}/rooms", request);
+        var response = await client.PostAsync($"{Paths.HomesPath}/{homeId}/rooms", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -34,7 +34,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
         // Act
         await AuthorizeClientAsUser(client);
         var homeId = await PostHome();
-        var response = await client.PostAsync($"{ Paths.HomesPath}/{homeId}/rooms", request);
+        var response = await client.PostAsync($"{Paths.HomesPath}/{homeId}/rooms", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -66,8 +66,8 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
         // Act
         await AuthorizeClientAsUser(client);
         var homeId = await PostHome();
-        var response = await client.PostAsync($"{ Paths.HomesPath}/{homeId}/rooms", request);
-        var response2 = await client.PostAsync($"{ Paths.HomesPath}/{homeId}/rooms", request);
+        var response = await client.PostAsync($"{Paths.HomesPath}/{homeId}/rooms", request);
+        var response2 = await client.PostAsync($"{Paths.HomesPath}/{homeId}/rooms", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -102,7 +102,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var request = RequestFactory.CreatePostRoom(name: "Testowy pokój").Serialize();
 
         // Act
-        var response = await client.PostAsync($"{ Paths.HomesPath}/{homeId}/rooms", request);
+        var response = await client.PostAsync($"{Paths.HomesPath}/{homeId}/rooms", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -118,9 +118,9 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
         await PrepareHomeSharingForAdmin(homeId, _displayPrivilege);
 
         var request = RequestFactory.CreatePostRoom(name: "Testowy pokój").Serialize();
-        
+
         // Act
-        var response = await client.PostAsync($"{ Paths.HomesPath}/{homeId}/rooms", request);
+        var response = await client.PostAsync($"{Paths.HomesPath}/{homeId}/rooms", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

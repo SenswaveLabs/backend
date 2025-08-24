@@ -1,8 +1,6 @@
-using FluentValidation;
-
 namespace Senswave.Homes.Application.Homes.Features.DeleteHome;
 
-public class DeleteHomeValidator: AbstractValidator<DeleteHomeCommand>
+public class DeleteHomeValidator : AbstractValidator<DeleteHomeCommand>
 {
     public DeleteHomeValidator()
     {

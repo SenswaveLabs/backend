@@ -1,6 +1,4 @@
-﻿using Senswave.Abstractions.Resulting;
-
-namespace Senswave.Devices.Domain.Operations.Types.Characteristics.Range;
+﻿namespace Senswave.Devices.Domain.Operations.Types.Characteristics.Range;
 
 internal class RangeCharacteristicErrors
 {

@@ -1,5 +1,4 @@
-﻿using Senswave.Abstractions.Commands;
-using System.Text.Json.Nodes;
+﻿using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Application.Widgets.Features.Action;
 

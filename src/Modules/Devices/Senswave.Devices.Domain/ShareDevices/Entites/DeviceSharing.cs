@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.ShareDevices.Enums;
 

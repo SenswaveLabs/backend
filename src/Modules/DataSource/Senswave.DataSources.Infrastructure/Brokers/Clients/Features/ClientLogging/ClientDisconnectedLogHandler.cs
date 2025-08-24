@@ -1,6 +1,4 @@
-﻿using MassTransit;
-using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Messaging.Interfaces;
+﻿using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.Domain.Brokers.Clients.Enums;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
@@ -23,8 +21,8 @@ public class ClientDisconnectedLogHandler(
         if (result.IsSuccess)
             logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client disconnection stored.", context.Message.BrokerId, context.Message.SessionId);
         else
-            logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] Failed to store client disconnection log.", 
-                context.Message.BrokerId, 
+            logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] Failed to store client disconnection log.",
+                context.Message.BrokerId,
                 context.Message.SessionId);
 
         var internalEvent = new DataSourceStateEvent

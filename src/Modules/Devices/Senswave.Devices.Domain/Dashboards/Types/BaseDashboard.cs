@@ -1,5 +1,4 @@
-﻿using Senswave.Abstractions.Resulting;
-using Senswave.Devices.Domain.Dashboards.Entities;
+﻿using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Enums;
 using Senswave.Devices.Domain.Dashboards.Models;
 using Senswave.Devices.Domain.Dashboards.Types.Gird;

@@ -40,7 +40,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     public static IEnumerable<object[]> DisplayDevicePrivileges => DevicePrivileges.GetRange(0, 3);
     public static IEnumerable<object[]> InvokeDevicePrivileges => DevicePrivileges.GetRange(1, 2);
     public static IEnumerable<object[]> ManageDevicePrivileges => DevicePrivileges.GetRange(2, 1);
-    
+
     protected const string _managePrivilege = "Manage";
     protected const string _displayPrivilege = "Display";
     protected const string _actionPrivilege = "Action";
@@ -83,7 +83,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     protected static async Task AuthorizeClientAsIntruder(HttpClient client)
         => await Tests.AuthorizeClient(client, "intruder@gmail.com", "Intruder123!");
-    
+
     protected static async Task AuthorizeClientAsUser(HttpClient client)
         => await Tests.AuthorizeClientAsUser(client);
 
@@ -206,7 +206,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     #region Homes
 
-    protected async Task<Guid> PostHome(int longitude=76, int latitude=51)
+    protected async Task<Guid> PostHome(int longitude = 76, int latitude = 51)
         => await Tests.PostHome(Factory.CreateClient(), longitude, latitude);
 
     protected async Task<Guid> PostAdminHome(int longitude = 76, int latitude = 51)
@@ -237,7 +237,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     #region Devices
 
-    protected async Task<Guid> PostDevice(Guid homeId, Guid roomId=default)
+    protected async Task<Guid> PostDevice(Guid homeId, Guid roomId = default)
         => await Tests.PostDevice(Factory.CreateClient(), homeId, roomId);
 
     protected async Task PatchDeviceWithSwitchTile(Guid deviceId, Guid operationId)
@@ -289,7 +289,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected static async Task AcceptInvitation(HttpClient acceptor, string password)
         => await Tests.AcceptInvitation(acceptor, password);
 
-    protected async Task PrepareHomeSharingForAdmin(Guid homeId, string sharingType="Manage")
+    protected async Task PrepareHomeSharingForAdmin(Guid homeId, string sharingType = "Manage")
     {
         var passwordResponse = await InviteFriend(homeId, "admin@gmail.com", sharingType);
         var friend = CreateUnauthorizedClient();
@@ -307,7 +307,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     #region Automations
 
-    protected async Task<Guid> PostAutomation(Guid homeId, IList<PostConditionItemRequest> conditions, IList<PostResultItemRequest> results) 
+    protected async Task<Guid> PostAutomation(Guid homeId, IList<PostConditionItemRequest> conditions, IList<PostResultItemRequest> results)
         => await Tests.PostAutomation(Factory.CreateClient(), homeId, conditions, results);
 
     protected PostConditionItemRequest CreateCondition(Guid operationId, string conditionType = "BooleanCondition",
@@ -318,19 +318,19 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
         return new PostConditionItemRequest
         {
-            OperationId = operationId, 
-            ConditionType = conditionType, 
+            OperationId = operationId,
+            ConditionType = conditionType,
             ConditionConfiguration = conditionConfig
         };
 
     }
 
-    protected PostResultItemRequest CreateResult(Guid operationId, JsonValue? valueToSend=null) => new()
+    protected PostResultItemRequest CreateResult(Guid operationId, JsonValue? valueToSend = null) => new()
     {
         OperationId = operationId,
         ValueToSend = valueToSend ?? JsonValue.Create(string.Empty)
     };
-    
+
     #endregion
 
     #region SetUp
@@ -344,8 +344,8 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         var conditionOperation = await PostBooleanOperation(device);
         var resultOperation = await PostNumberOperation(device);
         var automation = await PostAutomation(
-            home,[CreateCondition(conditionOperation)],[CreateResult(resultOperation)]);
-        
+            home, [CreateCondition(conditionOperation)], [CreateResult(resultOperation)]);
+
         return new BaseUserEntities
         {
             HomeId = home,
@@ -356,8 +356,8 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
             AutomationId = automation
         };
     }
-        
-    
+
+
 
     #endregion
 }

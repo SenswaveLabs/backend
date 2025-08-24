@@ -135,11 +135,11 @@ public class GetCurrentHomeQueryHandlerTests
         _homeRepositoryMock.Setup(repo => repo.GetHomes(userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(homes);
 
-        var query = new GetCurrentHomeQuery 
-        { 
-            UserId = userId, 
-            Latitude = 1, 
-            Longitude = 2 
+        var query = new GetCurrentHomeQuery
+        {
+            UserId = userId,
+            Latitude = 1,
+            Longitude = 2
         };
 
         // Act

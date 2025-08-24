@@ -1,5 +1,3 @@
-using MassTransit;
-using Senswave.Abstractions.Resulting;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Integration.Homes.HomeDataSource;
 using Senswave.Integration.Shared;

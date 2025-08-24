@@ -1,8 +1,6 @@
-using Senswave.Abstractions.Entities;
-
 namespace Senswave.Automations.Domain.Entities;
 
-public class HomeReference: Entity
+public class HomeReference : Entity
 {
     public Guid OwnerId { get; set; }
 

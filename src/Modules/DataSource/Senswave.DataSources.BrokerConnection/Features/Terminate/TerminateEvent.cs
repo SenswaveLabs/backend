@@ -5,5 +5,5 @@ namespace Senswave.DataSources.BrokerConnection.Features.Terminate;
 
 public class TerminateEvent : IModuleEvent
 {
-    public IClient? Client { get; set; } 
+    public IClient? Client { get; set; }
 }

@@ -1,6 +1,5 @@
-using FluentValidation;
+using Senswave.Abstractions.Entities;
 using Senswave.Infrastructure.Validation;
-using Senswave.Shared.Entities;
 
 namespace Senswave.Devices.Application.Dashboards.Features.UpdateDashboard;
 

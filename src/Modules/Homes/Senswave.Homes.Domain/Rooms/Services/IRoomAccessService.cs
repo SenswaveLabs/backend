@@ -1,6 +1,4 @@
-﻿using Senswave.Abstractions.Resulting;
-
-namespace Senswave.Homes.Domain.Rooms.Services;
+﻿namespace Senswave.Homes.Domain.Rooms.Services;
 
 public interface IRoomAccessService
 {

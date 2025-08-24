@@ -1,5 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
-using Senswave.Devices.Domain.Operations.Factory;
+﻿using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Widgets.Entities;
 using System.Text.Json;
 

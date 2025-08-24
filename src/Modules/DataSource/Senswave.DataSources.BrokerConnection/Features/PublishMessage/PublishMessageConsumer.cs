@@ -25,7 +25,7 @@ public class PublishMessageConsumer(
         {
             logger.LogError("[Broker: {brokerId}] Failed to publish message to topic: {topic}.", context.Message.BrokerId, context.Message.Topic);
         }
-        
+
         await context.RespondAsync(status);
     }
 

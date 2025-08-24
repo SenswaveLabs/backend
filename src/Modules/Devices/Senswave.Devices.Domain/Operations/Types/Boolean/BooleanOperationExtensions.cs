@@ -1,5 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
-using Senswave.Devices.Domain.Operations.Entities;
+﻿using Senswave.Devices.Domain.Operations.Entities;
 using System.Text.Json;
 
 namespace Senswave.Devices.Domain.Operations.Types.Boolean;
@@ -7,7 +6,7 @@ namespace Senswave.Devices.Domain.Operations.Types.Boolean;
 internal static class BooleanOperationExtensions
 {
     internal static BooleanOperation AsBooleanOperation(
-        this Operation operation, 
+        this Operation operation,
         ILogger<IOperation> logger)
     {
         var configuration = JsonSerializer

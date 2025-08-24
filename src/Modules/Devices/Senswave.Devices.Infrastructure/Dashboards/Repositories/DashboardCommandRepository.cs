@@ -1,6 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Repositories;
 
@@ -28,7 +26,7 @@ internal sealed class DashboardCommandRepository(
             return Result.Failure(Error.ServerError("TransactionFailed"));
         }
     }
-    
+
     public async Task<Result> UpdateDashboard(Dashboard dashboard, CancellationToken cancellationToken)
     {
         var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
@@ -62,7 +60,7 @@ internal sealed class DashboardCommandRepository(
 
             if (dashboard == null)
                 return Result.Failure(Error.NotFound("DashboardNotFound"));
-            
+
             context.Dashboards.Remove(dashboard);
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);

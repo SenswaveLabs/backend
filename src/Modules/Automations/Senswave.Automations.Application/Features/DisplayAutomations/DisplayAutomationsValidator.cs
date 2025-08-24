@@ -1,5 +1,3 @@
-using FluentValidation;
-
 namespace Senswave.Automations.Application.Features.DisplayAutomations;
 
 public class DisplayAutomationsValidator : AbstractValidator<DisplayAutomationsQuery>

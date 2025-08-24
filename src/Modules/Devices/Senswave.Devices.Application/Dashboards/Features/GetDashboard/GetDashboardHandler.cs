@@ -6,7 +6,7 @@ namespace Senswave.Devices.Application.Dashboards.Features.GetDashboard;
 
 internal class GetDashboardHandler(
     IDashboardAccessService accessService,
-    IDashboardsQueryRespository repository, 
+    IDashboardsQueryRespository repository,
     ILogger<GetDashboardHandler> logger) : IQueryHandler<GetDashboardQuery, Dashboard>
 {
     public async Task<Result<Dashboard>> Handle(GetDashboardQuery request, CancellationToken cancellationToken)

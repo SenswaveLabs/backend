@@ -1,4 +1,3 @@
-using MassTransit;
 using Senswave.Homes.Application.Homes.Models;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Homes.Services;
@@ -18,7 +17,7 @@ public class GetHomeHandler(
 
         if (!canDisplay)
             return Result<GetHomeModel>.Failure(canDisplay.Errors);
-        
+
         var home = await repository.GetHomeWithRooms(request.HomeId, cancellationToken);
 
         if (home is null)
@@ -50,7 +49,7 @@ public class GetHomeHandler(
                     State = homeStateResult.Message.State
                 };
             }
-            catch (Exception ex) 
+            catch (Exception ex)
             {
                 logger.LogError(ex, "Failed to retrive data source state.");
                 model.DataSource = new()
@@ -60,7 +59,7 @@ public class GetHomeHandler(
                 };
             }
         }
-        
+
         logger.LogInformation("[User: {UserId}] Retrieved home {HomeId} details.", request.UserId, request.HomeId);
         return Result<GetHomeModel>.Success(model);
     }

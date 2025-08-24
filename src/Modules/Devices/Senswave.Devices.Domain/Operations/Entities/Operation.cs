@@ -2,9 +2,6 @@
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.ValueObjects;
 using Senswave.Devices.Domain.Widgets.Entities;
-using Senswave.Shared.Entities;
-using System.ComponentModel.DataAnnotations;
-using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Operations.Entities;
 
@@ -16,7 +13,7 @@ public class Operation : AuditableEntity
 
     public Guid DataReferenceId { get; set; }
     [Required]
-    public DataSourceDataReference DataReference { get; set; }
+    public DataSourceDataReference? DataReference { get; set; }
 
     [Required]
     [MinLength(AllowedLengths.Names.MinLength)]

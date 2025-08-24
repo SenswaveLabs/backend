@@ -26,7 +26,7 @@ public class AcceptInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest
         var passwordResponse = await InviteFriend(home, "admin@gmail.com", "Display");
 
         var invitation = RequestFactory.CreateAcceptInvitation(passwordResponse.Password);
-        
+
         // Act
         var response = await user.PutAsync($"{Paths.HomesPath}/sharings", invitation.Serialize());
 

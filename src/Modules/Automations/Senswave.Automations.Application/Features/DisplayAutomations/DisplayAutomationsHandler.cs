@@ -1,10 +1,4 @@
-using MassTransit;
-using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Handlers;
-using Senswave.Abstractions.Resulting;
 using Senswave.Automations.Domain.Repositories;
-using Senswave.Integration.Homes.HomeAccess;
-using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Services;
 using Senswave.Integration.Devices.OperationNameById;
 
@@ -27,7 +21,7 @@ public class DisplayAutomationsHandler(
             logger.LogWarning("[Home: {homeId}] Home reference not found.", request.HomeId);
             return Result<IList<Models.AutomationModel>>.Failure([DisplayAutomationsErrors.HomeReferenceNotFound]);
         }
-        
+
         var homeAccess = await automationAccessService.CanDisplayHome(homeReference, request.UserId, cancellationToken);
 
         if (homeAccess.IsFailure)

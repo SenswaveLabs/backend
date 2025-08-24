@@ -1,14 +1,11 @@
-﻿using MassTransit.SqlTransport.Topology;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Resulting;
+﻿using Microsoft.EntityFrameworkCore;
 using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Brokers.Repositories;
 
 internal class SubscribtionCommandRepository(
-    DataSourcesContext context, 
+    DataSourcesContext context,
     ILogger<SubscribtionCommandRepository> logger) : ISubscribtionCommandRepository
 {
     public async Task<Result> CreateSubscribtion(Guid brokerId, string topic, CancellationToken cancellationToken)

@@ -1,6 +1,5 @@
 ﻿using FluentValidation;
 using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Shared.Entities;
 
 namespace Senswave.Devices.Domain.Operations.Types.Base;
 

@@ -2,6 +2,6 @@
 
 internal static class RestartClientErrors
 {
-    public static Error BrokerNotFound => Error.NotFound("BrokerNotFound", "Broker not found."); 
+    public static Error BrokerNotFound => Error.NotFound("BrokerNotFound", "Broker not found.");
     public static Error FailedToRestartClient => Error.NotFound("FailedToRestartClient");
 }

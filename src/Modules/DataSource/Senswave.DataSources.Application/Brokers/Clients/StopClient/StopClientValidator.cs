@@ -1,6 +1,4 @@
-﻿using FluentValidation;
-
-namespace Senswave.DataSources.Application.Brokers.Clients.StopClient;
+﻿namespace Senswave.DataSources.Application.Brokers.Clients.StopClient;
 
 public class StopClientValidator : AbstractValidator<StopClientCommand>
 {

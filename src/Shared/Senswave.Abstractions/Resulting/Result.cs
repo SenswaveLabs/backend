@@ -22,7 +22,7 @@ public class Result
 
     public static Result Success() => new(true, [Error.None]);
     public static Result Failure(Error[] errors) => new(false, errors);
-    public static Result Failure(Error error, Error[] secondaryErrors) => new(false, [error, ..secondaryErrors]);
+    public static Result Failure(Error error, Error[] secondaryErrors) => new(false, [error, .. secondaryErrors]);
     public static Result Failure(Error error) => new(false, [error]);
     public static Result Failure() => new(false, [Error.Unknown]);
 

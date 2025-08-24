@@ -28,7 +28,7 @@ public class GetRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     public async Task OwnerCanGetRoom()
     {
         // Arrange
-        var client =  await CreateUser();
+        var client = await CreateUser();
         var home = await PostHome();
         var room = await PostRoom(home);
 

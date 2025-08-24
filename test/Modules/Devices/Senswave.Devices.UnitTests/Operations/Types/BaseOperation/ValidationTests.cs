@@ -20,7 +20,7 @@ public class ValidationTests : BaseOperationTest
             {
                 ["isJson"] = false,
             },
-            Name = new string('a',129),
+            Name = new string('a', 129),
             Type = OperationType.Boolean,
         };
 

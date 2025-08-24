@@ -1,5 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
-using Senswave.Devices.Domain.Devices.Entities;
+﻿using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.Repositories;
@@ -80,7 +79,7 @@ public sealed class DeviceService(
         }
         catch (Exception ex)
         {
-            logger.LogCritical(ex, "[Device: {deviceId}] Error while assembling device tile data.", device.Id); 
+            logger.LogCritical(ex, "[Device: {deviceId}] Error while assembling device tile data.", device.Id);
         }
 
         model.Tile.Type = DeviceTileType.Invalid;

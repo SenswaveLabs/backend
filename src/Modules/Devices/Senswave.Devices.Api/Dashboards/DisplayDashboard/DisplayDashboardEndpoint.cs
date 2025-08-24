@@ -1,5 +1,4 @@
 ﻿using Senswave.Devices.Application.Dashboards.Features.DisplayDashboard;
-using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Devices.Api.Dashboards.DisplayDashboard;
 

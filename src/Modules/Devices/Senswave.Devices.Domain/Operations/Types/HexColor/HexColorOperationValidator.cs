@@ -6,6 +6,6 @@ public class HexColorOperationValidator : AbstractValidator<HexColorOperation>
 {
     public HexColorOperationValidator() : base()
     {
-        
+
     }
 }

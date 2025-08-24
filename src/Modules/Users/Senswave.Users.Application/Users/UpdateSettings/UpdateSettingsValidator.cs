@@ -1,5 +1,4 @@
-﻿using FluentValidation;
-using Senswave.Users.Domain.Enums;
+﻿using Senswave.Users.Domain.Enums;
 
 namespace Senswave.Users.Application.Users.UpdateSettings;
 

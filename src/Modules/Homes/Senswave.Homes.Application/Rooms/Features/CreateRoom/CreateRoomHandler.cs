@@ -1,5 +1,4 @@
-﻿using Microsoft.Extensions.Options;
-using Senswave.Homes.Domain;
+﻿using Senswave.Homes.Domain;
 using Senswave.Homes.Domain.Rooms.Entities;
 using Senswave.Homes.Domain.Rooms.Repositories;
 using Senswave.Homes.Domain.Rooms.Services;

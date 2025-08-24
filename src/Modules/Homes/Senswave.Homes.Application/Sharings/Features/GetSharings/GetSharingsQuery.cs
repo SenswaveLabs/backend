@@ -1,5 +1,3 @@
-using Senswave.Abstractions.Queries;
-
 namespace Senswave.Homes.Application.Sharings.Features.GetSharings;
 
 public class GetSharingsQuery : IQuery<IList<SharingModel>>

@@ -6,7 +6,7 @@ namespace Senswave.Devices.Application.Dashboards.Features.DisplayDashboard;
 
 internal sealed class DisplayDashboardHandler(
     DashboardFactory factory,
-    IDashboardAccessService accessService, 
+    IDashboardAccessService accessService,
     ILogger<DisplayDashboardHandler> logger) : IQueryHandler<DisplayDashboardQuery, DisplayDashboardModel>
 {
     public async Task<Result<DisplayDashboardModel>> Handle(DisplayDashboardQuery request, CancellationToken cancellationToken)

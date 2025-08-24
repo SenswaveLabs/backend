@@ -1,4 +1,3 @@
-using Senswave.Abstractions.Resulting;
 using Senswave.Automations.Domain.Entities;
 
 namespace Senswave.Automations.Domain.Services;

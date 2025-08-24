@@ -2,7 +2,7 @@
 
 public class DataSourceModel
 {
-    public Guid Id { get; set; } 
+    public Guid Id { get; set; }
 
     public string State { get; set; } = string.Empty;
 

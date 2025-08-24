@@ -1,5 +1,4 @@
-﻿using Senswave.Abstractions.Queries;
-using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
+﻿using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 
 namespace Senswave.DataSources.Application.Brokers.Brokers.Features.GetBroker;
 

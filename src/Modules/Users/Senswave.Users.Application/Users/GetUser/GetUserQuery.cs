@@ -1,5 +1,4 @@
-﻿using Senswave.Abstractions.Queries;
-using Senswave.Users.Domain.Entity;
+﻿using Senswave.Users.Domain.Entity;
 
 namespace Senswave.Users.Application.Users.GetUser;
 

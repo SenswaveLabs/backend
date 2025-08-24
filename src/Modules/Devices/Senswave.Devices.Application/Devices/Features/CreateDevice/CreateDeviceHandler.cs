@@ -1,8 +1,4 @@
-using MassTransit;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using Senswave.Devices.Domain.Devices.Entities;
-using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Options;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
@@ -92,7 +88,7 @@ public class CreateDeviceHandler(
         var result = await commandRepository.CreateDevice(
             request.HomeId,
             homeResponse.Message.OwnerId,
-            device, 
+            device,
             cancellationToken);
 
         if (!result)

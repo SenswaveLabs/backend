@@ -5,7 +5,7 @@ using Senswave.Devices.Domain.Operations.Types.Characteristics.Range;
 namespace Senswave.Devices.UnitTests.Operations.Types.NumberOperation;
 
 [Trait("Collection", "UnitTests")]
-public class RangeCharacteristicTests : BaseNumberTest  
+public class RangeCharacteristicTests : BaseNumberTest
 {
     [Fact]
     public async Task CorrectRangeReturned()

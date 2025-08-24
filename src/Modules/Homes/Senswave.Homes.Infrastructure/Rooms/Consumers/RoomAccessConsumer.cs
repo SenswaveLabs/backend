@@ -1,12 +1,11 @@
-﻿using MassTransit;
-using Senswave.Homes.Domain.Rooms.Repositories;
+﻿using Senswave.Homes.Domain.Rooms.Repositories;
 using Senswave.Integration.Homes.RoomAccess;
 using Senswave.Integration.Shared;
 
 namespace Senswave.Homes.Infrastructure.Rooms.Consumers;
 
 public class RoomAccessConsumer(
-    IRoomQueryRepository repository, 
+    IRoomQueryRepository repository,
     ILogger<RoomAccessConsumer> logger) : IConsumer<RoomAccessRequest>
 {
     public async Task Consume(ConsumeContext<RoomAccessRequest> context)
@@ -27,7 +26,7 @@ public class RoomAccessConsumer(
                 context.Message.RoomId,
                 context.Message.HomeId);
         }
-        
+
         await context.RespondAsync<RoomAccessResponse>(response);
     }
 }

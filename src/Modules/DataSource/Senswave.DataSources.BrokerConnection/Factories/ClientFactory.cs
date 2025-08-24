@@ -37,8 +37,8 @@ public class ClientFactory(
     {
         if (!data.ProtocolVersion.IsValidForNetClient())
         {
-            logger.LogError("[BrokerId: {brokerid}][SessionId: {sessionId}] Client has invaid protocol version.", 
-                data.BrokerId, 
+            logger.LogError("[BrokerId: {brokerid}][SessionId: {sessionId}] Client has invaid protocol version.",
+                data.BrokerId,
                 data.SessionId);
 
             return Result<IClient>.Failure([ClientHasInvalidConfigration]);
@@ -68,19 +68,19 @@ public class ClientFactory(
                 .WithCleanStart();
 
             var client = new MqttV5Client(
-                data.BrokerId, 
-                data.SessionId, 
-                mqttOptionsBuilder, 
-                clientOptions, 
-                rateLimiter, 
-                data.Subscribtions, 
-                mqttClient, 
-                messageBus, 
+                data.BrokerId,
+                data.SessionId,
+                mqttOptionsBuilder,
+                clientOptions,
+                rateLimiter,
+                data.Subscribtions,
+                mqttClient,
+                messageBus,
                 baseClientLogger);
 
-            logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Protocol: {protocol}] Prepared V5 client.", 
-                data.BrokerId, 
-                data.SessionId, 
+            logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Protocol: {protocol}] Prepared V5 client.",
+                data.BrokerId,
+                data.SessionId,
                 data.ProtocolVersion);
 
             return Result<IClient>.Success(client);
@@ -91,26 +91,26 @@ public class ClientFactory(
             mqttOptionsBuilder.WithCleanSession();
 
             var client = new MqttV3Client(
-                data.BrokerId, 
-                data.SessionId, 
-                mqttOptionsBuilder, 
-                clientOptions, 
-                rateLimiter, 
-                data.Subscribtions, 
-                mqttClient, 
-                messageBus, 
+                data.BrokerId,
+                data.SessionId,
+                mqttOptionsBuilder,
+                clientOptions,
+                rateLimiter,
+                data.Subscribtions,
+                mqttClient,
+                messageBus,
                 baseClientLogger);
 
-            logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Protocol: {protocol}] Prepared V3 client.", 
-                data.BrokerId, 
-                data.SessionId, 
+            logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Protocol: {protocol}] Prepared V3 client.",
+                data.BrokerId,
+                data.SessionId,
                 data.ProtocolVersion);
 
             return Result<IClient>.Success(client);
         }
 
-        logger.LogError("[BrokerId: {brokerid}][SessionId: {sessionId}] Failed to create client.", 
-            data.BrokerId, 
+        logger.LogError("[BrokerId: {brokerid}][SessionId: {sessionId}] Failed to create client.",
+            data.BrokerId,
             data.SessionId);
 
         return Result<IClient>.Failure([FailedToCreateClient]);

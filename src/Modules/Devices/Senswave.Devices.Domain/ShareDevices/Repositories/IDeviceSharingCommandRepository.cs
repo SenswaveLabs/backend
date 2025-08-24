@@ -1,4 +1,3 @@
-using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.ShareDevices.Entites;
 using Senswave.Devices.Domain.ShareDevices.Enums;
 

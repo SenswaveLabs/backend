@@ -20,7 +20,7 @@ public static class LiveUpdatesExtensions
                 await Tests.AuthorizeClient(client, "admin@gmail.com", "Admin123!");
             else
                 await Tests.AuthorizeClientAsUser(client);
-            
+
             header = client.DefaultRequestHeaders.Authorization!.Parameter;
         }
 

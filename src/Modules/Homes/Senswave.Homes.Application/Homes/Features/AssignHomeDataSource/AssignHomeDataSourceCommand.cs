@@ -1,6 +1,4 @@
-﻿using Senswave.Abstractions.Commands;
-
-namespace Senswave.Homes.Application.Homes.Features.AssignHomeDataSource;
+﻿namespace Senswave.Homes.Application.Homes.Features.AssignHomeDataSource;
 
 public class AssignHomeDataSourceCommand : ICommand
 {

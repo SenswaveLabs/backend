@@ -1,6 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Resulting;
 using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Repositories;
 
@@ -98,7 +96,7 @@ internal sealed class CommandAutomationRepository(
         catch (Exception ex)
         {
             await transaction.RollbackAsync(cancellationToken);
-            logger.LogError(ex, "[HomeReference] Failed to create home reference for Home: {homeId}, Owner: {ownerId}", 
+            logger.LogError(ex, "[HomeReference] Failed to create home reference for Home: {homeId}, Owner: {ownerId}",
                 homeReference.HomeId, homeReference.OwnerId);
             return Result.Failure(Error.ServerError("TransactionError"));
         }
@@ -117,7 +115,7 @@ internal sealed class CommandAutomationRepository(
         catch (Exception ex)
         {
             await transaction.RollbackAsync(cancellationToken);
-            logger.LogError(ex, "[HomeReference] Failed to delete home reference for Home: {homeId}, Owner: {ownerId}", 
+            logger.LogError(ex, "[HomeReference] Failed to delete home reference for Home: {homeId}, Owner: {ownerId}",
                 homeReference.HomeId, homeReference.OwnerId);
             return Result.Failure(Error.ServerError("TransactionError"));
         }

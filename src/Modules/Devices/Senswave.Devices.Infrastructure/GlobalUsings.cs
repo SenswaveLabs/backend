@@ -1,4 +1,6 @@
-﻿global using Microsoft.Extensions.Logging;
+﻿global using FluentValidation;
+global using MassTransit;
+global using Microsoft.Extensions.Logging;
+global using Microsoft.Extensions.Options;
 
-global using Senswave.Infrastructure.Persistence;
-global using Senswave.Infrastructure.Extensions;
+global using Senswave.Abstractions.Resulting;

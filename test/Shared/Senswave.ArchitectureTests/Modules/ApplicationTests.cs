@@ -1,7 +1,7 @@
 ﻿using NetArchTest.Rules;
-using System.Reflection;
 using Senswave.Abstractions.Commands;
 using Senswave.Abstractions.Queries;
+using System.Reflection;
 
 namespace Senswave.ArchitectureTests.Modules;
 
@@ -56,7 +56,7 @@ public class ApplicationTests : BaseModuleTest
 
         var results = new List<ConditionList>();
 
-        foreach(var assembly in application)
+        foreach (var assembly in application)
         {
             var conditions = Types.InAssembly(assembly)
                 .That()
@@ -75,7 +75,7 @@ public class ApplicationTests : BaseModuleTest
         {
             Assert.True(result.GetResult().IsSuccessful);
         }
-    } 
+    }
 
     [Fact]
     public void AllCommandImplementICommand()

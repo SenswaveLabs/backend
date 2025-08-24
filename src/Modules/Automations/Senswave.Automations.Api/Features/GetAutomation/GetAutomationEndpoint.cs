@@ -1,6 +1,5 @@
 ﻿using Senswave.Automations.Application.Features.GetAutomation;
 using Senswave.Automations.Application.Models;
-using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Automations.Api.Features.GetAutomation;
 

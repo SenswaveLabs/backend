@@ -1,5 +1,4 @@
-﻿using Senswave.Homes.Domain.Homes.Services;
-using Senswave.Homes.Domain.Rooms.Repositories;
+﻿using Senswave.Homes.Domain.Rooms.Repositories;
 using Senswave.Homes.Domain.Rooms.Services;
 
 namespace Senswave.Homes.Application.Rooms.Features.UpdateRoom;

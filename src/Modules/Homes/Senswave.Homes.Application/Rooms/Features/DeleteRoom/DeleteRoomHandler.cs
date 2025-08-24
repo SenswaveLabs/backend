@@ -6,9 +6,9 @@ using Senswave.Homes.Domain.Rooms.Services;
 namespace Senswave.Homes.Application.Rooms.Features.DeleteRoom;
 
 public class DeleteRoomHandler(
-    IRoomAccessService accessService, 
-    IRoomCommandRepository repository, 
-    ILogger<DeleteRoomHandler> logger) 
+    IRoomAccessService accessService,
+    IRoomCommandRepository repository,
+    ILogger<DeleteRoomHandler> logger)
     : ICommandHandler<DeleteRoomCommand>
 {
     public async Task<Result> Handle(DeleteRoomCommand request, CancellationToken cancellationToken)

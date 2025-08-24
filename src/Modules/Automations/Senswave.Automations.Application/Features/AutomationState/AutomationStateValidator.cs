@@ -1,5 +1,3 @@
-using FluentValidation;
-
 namespace Senswave.Automations.Application.Features.AutomationState;
 
 public class AutomationStateValidator : AbstractValidator<AutomationStateCommand>

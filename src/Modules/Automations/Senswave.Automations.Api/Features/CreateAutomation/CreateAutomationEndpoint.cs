@@ -1,6 +1,4 @@
-﻿using Senswave.Infrastructure.Endpoints;
-
-namespace Senswave.Automations.Api.Features.CreateAutomation;
+﻿namespace Senswave.Automations.Api.Features.CreateAutomation;
 
 internal sealed class CreateAutomationEndpoint : IEndpoint
 {

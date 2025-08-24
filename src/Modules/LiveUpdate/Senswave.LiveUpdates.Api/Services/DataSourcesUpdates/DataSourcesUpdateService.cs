@@ -21,7 +21,7 @@ internal sealed class DataSourcesUpdateService(
 
 
         logger.LogInformation("[DataSource: {dataSourceId}] Data source state update: {state}", dataSourceId, state);
-        
+
         return context.Clients
             .Group(groupName)
             .Update("dataSourceStateUpdate", message);

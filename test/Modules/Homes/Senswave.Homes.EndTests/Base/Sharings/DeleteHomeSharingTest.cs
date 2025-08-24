@@ -1,10 +1,10 @@
-using System.Net;
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models.Homes;
+using System.Net;
+using System.Text.Json;
 
 namespace Senswave.Homes.EndTests.Base.Sharings;
 

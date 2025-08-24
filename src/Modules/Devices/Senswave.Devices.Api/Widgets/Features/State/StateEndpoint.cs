@@ -1,8 +1,4 @@
-﻿
-using Senswave.Devices.Api.Widgets.Features.Action;
-using Senswave.Infrastructure.Endpoints;
-
-namespace Senswave.Devices.Api.Widgets.Features.State;
+﻿namespace Senswave.Devices.Api.Widgets.Features.State;
 
 internal class StateEndpoint : IEndpoint
 {
@@ -20,9 +16,9 @@ internal class StateEndpoint : IEndpoint
 
     [Authorize(AuthenticationSchemes = "Identity.Bearer")]
     private async Task<IResult> StateAction(
-        [FromBody] StateRequest request, 
-        [FromRoute] Guid widgetId, 
-        IMediator mediator, 
+        [FromBody] StateRequest request,
+        [FromRoute] Guid widgetId,
+        IMediator mediator,
         IRequestContext context)
     {
         var command = request.ToCommand(context, widgetId);

@@ -1,6 +1,4 @@
-﻿using Senswave.Infrastructure.Endpoints;
-
-namespace Senswave.Homes.Api.Sharings.CreateSharing;
+﻿namespace Senswave.Homes.Api.Sharings.CreateSharing;
 
 internal sealed class CreateSharingEndpoint : IEndpoint
 {

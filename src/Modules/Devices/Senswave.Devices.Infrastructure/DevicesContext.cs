@@ -1,10 +1,11 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.ShareDevices.Entites;
 using Senswave.Devices.Domain.Widgets.Entities;
+using Senswave.Infrastructure.Extensions;
+using Senswave.Infrastructure.Persistence;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Infrastructure;

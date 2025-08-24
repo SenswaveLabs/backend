@@ -74,7 +74,7 @@ public class DisplayOperationsTest(BaseTestEnvironment factory) : BaseFeatureTes
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.NotNull(responseContent); 
+        Assert.NotNull(responseContent);
         Assert.Single(data!["items"]!.AsArray());
     }
 

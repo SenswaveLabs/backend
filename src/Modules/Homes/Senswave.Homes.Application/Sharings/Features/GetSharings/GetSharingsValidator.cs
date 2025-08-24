@@ -1,5 +1,3 @@
-using FluentValidation;
-
 namespace Senswave.Homes.Application.Sharings.Features.GetSharings;
 
 public class GetSharingsValidator : AbstractValidator<GetSharingsQuery>

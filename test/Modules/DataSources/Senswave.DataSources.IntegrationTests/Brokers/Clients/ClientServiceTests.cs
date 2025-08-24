@@ -1,22 +1,22 @@
-﻿using Moq;
-using Xunit;
-using MQTTnet;
-using MediatR;
+﻿using MediatR;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Moq;
+using MQTTnet;
+using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.BrokerConnection.Clients;
+using Senswave.DataSources.BrokerConnection.Factories;
+using Senswave.DataSources.BrokerConnection.Features.Start;
+using Senswave.DataSources.BrokerConnection.Features.Terminate;
+using Senswave.DataSources.BrokerConnection.RateLimiters;
+using Senswave.DataSources.BrokerConnection.RateLimiters.Message;
+using Senswave.DataSources.BrokerConnection.Services.Implementation;
 using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
 using Senswave.TestInfrastructure.Fixtures.Mqtt;
-using Senswave.DataSources.BrokerConnection.Services.Implementation;
-using Senswave.DataSources.BrokerConnection.Features.Start;
-using Senswave.DataSources.BrokerConnection.Features.Terminate;
-using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.DataSources.BrokerConnection.Factories;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
-using Senswave.DataSources.BrokerConnection.RateLimiters.Message;
-using Senswave.DataSources.BrokerConnection.RateLimiters;
+using Xunit;
 
 namespace Senswave.DataSources.IntegrationTests.Brokers.Clients;
 

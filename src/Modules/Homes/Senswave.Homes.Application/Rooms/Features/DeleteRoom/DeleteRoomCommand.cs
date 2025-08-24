@@ -1,6 +1,4 @@
-﻿using Senswave.Abstractions.Commands;
-
-namespace Senswave.Homes.Application.Rooms.Features.DeleteRoom;
+﻿namespace Senswave.Homes.Application.Rooms.Features.DeleteRoom;
 
 public class DeleteRoomCommand : ICommand
 {

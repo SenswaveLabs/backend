@@ -1,6 +1,4 @@
-﻿using FluentValidation;
-
-namespace Senswave.DataSources.Application.Brokers.Sessions.GetSessions;
+﻿namespace Senswave.DataSources.Application.Brokers.Sessions.GetSessions;
 
 public class GetSessionsValidator : AbstractValidator<GetSessionsQuery>
 {

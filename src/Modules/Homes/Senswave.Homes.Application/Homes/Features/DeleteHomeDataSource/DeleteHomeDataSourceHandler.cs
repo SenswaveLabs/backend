@@ -1,5 +1,4 @@
-﻿using MassTransit;
-using Senswave.Homes.Domain.Homes.Repositories;
+﻿using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Integration.DataSource.DeleteAllSubscribtions;
 using Senswave.Integration.Devices.DevicesInHome;

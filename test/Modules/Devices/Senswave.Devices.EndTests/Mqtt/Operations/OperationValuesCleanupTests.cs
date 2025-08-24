@@ -1,12 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
-using MQTTnet;
-using Senswave.DataSources.BrokerConnection.Services;
-using Senswave.DataSources.Infrastructure;
-using Senswave.Devices.Infrastructure;
-using Senswave.TestInfrastructure.Extensions;
-using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
+﻿using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 
 namespace Senswave.Devices.EndTests.Mqtt.Operations;
 

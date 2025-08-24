@@ -1,7 +1,6 @@
-using System.Security.Cryptography;
-using Microsoft.Extensions.Options;
 using Senswave.Homes.Domain;
 using Senswave.Homes.Domain.Sharings.Services;
+using System.Security.Cryptography;
 
 namespace Senswave.Homes.Application.Sharings.Services;
 

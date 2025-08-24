@@ -1,12 +1,11 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Abstractions.Modules;
-using Senswave.Users.Domain.ValueObjects;
-using Microsoft.Extensions.Configuration;
-using Senswave.Users.Infrastructure;
 using Senswave.Abstractions.Persistence;
 using Senswave.Users.Application;
-using Senswave.Infrastructure.Endpoints;
+using Senswave.Users.Domain.ValueObjects;
+using Senswave.Users.Infrastructure;
 
 namespace Senswave.Users.Api;
 

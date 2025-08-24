@@ -1,7 +1,4 @@
-﻿using System.Text.Json.Nodes;
-using System.Text.Json.Serialization;
-
-namespace Senswave.Devices.Domain.Operations.Types.Option.Models;
+﻿namespace Senswave.Devices.Domain.Operations.Types.Option.Models;
 
 public class OptionInfo
 {

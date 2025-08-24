@@ -1,7 +1,4 @@
-﻿using Senswave.Abstractions.Entities;
-using Senswave.Automations.Domain.Enums;
-using Senswave.Shared.Entities;
-using System.ComponentModel.DataAnnotations;
+﻿using Senswave.Automations.Domain.Enums;
 
 namespace Senswave.Automations.Domain.Entities;
 

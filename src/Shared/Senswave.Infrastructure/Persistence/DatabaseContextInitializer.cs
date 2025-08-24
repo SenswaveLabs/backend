@@ -19,7 +19,7 @@ public class DatabaseContextInitializer(IServiceProvider serviceProvider, ILogge
         {
             if (scope.ServiceProvider.GetService(dbContextType) is not DbContext dbContext)
                 continue;
-            
+
             logger.LogInformation("Running migration for db context: {context}", dbContextType);
             await dbContext.Database.MigrateAsync(cancellationToken);
             logger.LogDebug("Finished running migrations for db context: {context}", dbContextType);

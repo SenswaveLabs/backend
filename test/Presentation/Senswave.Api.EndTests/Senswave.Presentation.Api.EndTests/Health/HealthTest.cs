@@ -20,7 +20,7 @@ public class HealthTest(LimitTestEnvironment factory) : LimitFeatureTest(factory
 
         for (int i = 0; i < 499; i++)
             await client.GetAsync(path);
-        
+
         var result = await client.GetAsync(path);
 
         // Assert

@@ -1,9 +1,6 @@
 using MassTransit.Testing;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.Automations.Infrastructure;
 using Senswave.DataSources.BrokerConnection.Services;
-using Senswave.Devices.Api.Operations.GetOperation;
 using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
 using Senswave.Integration.DataTransfer.PublishMessageToDevice;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
@@ -52,7 +49,7 @@ public class DisabledAutomationTest(MqttTestEnvironment factory) : MqttFeatureTe
         var conditionResponse = await client.PostAsync($"{Paths.WidgetsPath}/{guids["widget"]}/action", conditionAction);
         Assert.Equal(HttpStatusCode.NoContent, conditionResponse.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, resultResponse.StatusCode);
-        
+
         // Take time for automation service
         Thread.Sleep(2000);
 
@@ -69,7 +66,7 @@ public class DisabledAutomationTest(MqttTestEnvironment factory) : MqttFeatureTe
 
     private async Task DisableAutomation(HttpClient client, Guid automationId)
     {
-        var request = new JsonObject {["isEnabled"] = false};
+        var request = new JsonObject { ["isEnabled"] = false };
 
         var response = await client.PutAsync($"{Paths.AutomationPath}/{automationId}/state", request.Serialize());
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);

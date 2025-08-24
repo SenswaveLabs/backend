@@ -2,7 +2,7 @@
 
 public interface IOperationConfiguration
 {
-     bool IsJson { get; }
+    bool IsJson { get; }
 
-     string[] JsonNames { get; } 
+    string[] JsonNames { get; }
 }

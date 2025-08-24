@@ -26,7 +26,7 @@ public class RangeCharacteristicTests : BaseIntegerTest
     [InlineData(15)]
     [InlineData(20)]
     public async Task ValidStepValue(int step)
-    {        
+    {
         //Arrange
         var operationEntity = RangedOperation;
 

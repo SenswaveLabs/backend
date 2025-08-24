@@ -1,5 +1,4 @@
-﻿using MassTransit;
-using Senswave.Homes.Domain.Sharings.Extensions;
+﻿using Senswave.Homes.Domain.Sharings.Extensions;
 using Senswave.Homes.Domain.Sharings.Repositories;
 using Senswave.Integration.Homes.HomeUsers;
 

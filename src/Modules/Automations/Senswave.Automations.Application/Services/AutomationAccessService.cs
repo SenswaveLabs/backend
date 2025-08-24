@@ -1,8 +1,5 @@
-using MassTransit;
-using Senswave.Abstractions.Resulting;
 using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Services;
-using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Integration.Devices.ActionAccessToOperations;
 using Senswave.Integration.Homes.CanDisplayHome;
 using Senswave.Integration.Homes.CanManageHome;
@@ -21,7 +18,7 @@ public class AutomationAccessService(
     private static readonly Error AccessDenied = Error.Failure("AccessDenied", "Access denied or element not found.");
 
     #endregion
-    
+
     public bool IsOwner(HomeReference homeReference, Guid userId)
     {
         return homeReference.OwnerId == userId;
@@ -31,7 +28,7 @@ public class AutomationAccessService(
     {
         if (IsOwner(homeReference, userId))
             return Result.Success();
-        
+
         var request = new CanDisplayHomeRequest
         {
             UserId = userId,
@@ -50,7 +47,7 @@ public class AutomationAccessService(
     {
         if (IsOwner(homeReference, userId))
             return Result.Success();
-        
+
         var request = new CanManageHomeRequest
         {
             UserId = userId,

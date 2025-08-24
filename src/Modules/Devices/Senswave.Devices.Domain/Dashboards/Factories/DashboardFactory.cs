@@ -1,13 +1,10 @@
-﻿using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Resulting;
-using Senswave.Devices.Domain.Dashboards.Entities;
+﻿using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Enums;
 using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Dashboards.Types;
 using Senswave.Devices.Domain.Dashboards.Types.Gird;
 using Senswave.Devices.Domain.Widgets.Factory;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Dashboards.Factories;
 
@@ -84,7 +81,7 @@ public class DashboardFactory(
         }
     }
 
-    private Result<IDashboard> Create(Dashboard dashboard, bool initialize=false)
+    private Result<IDashboard> Create(Dashboard dashboard, bool initialize = false)
     {
         try
         {

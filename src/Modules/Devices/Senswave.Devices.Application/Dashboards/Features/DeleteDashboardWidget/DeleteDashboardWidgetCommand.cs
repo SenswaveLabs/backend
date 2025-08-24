@@ -1,6 +1,4 @@
-﻿using Senswave.Abstractions.Commands;
-
-namespace Senswave.Devices.Application.Dashboards.Features.DeleteDashboardWidget;
+﻿namespace Senswave.Devices.Application.Dashboards.Features.DeleteDashboardWidget;
 
 public class DeleteDashboardWidgetCommand : ICommand
 {

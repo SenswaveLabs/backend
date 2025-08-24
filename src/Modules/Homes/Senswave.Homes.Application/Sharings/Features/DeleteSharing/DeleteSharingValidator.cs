@@ -1,6 +1,3 @@
-using System.Data;
-using FluentValidation;
-
 namespace Senswave.Homes.Application.Sharings.Features.DeleteSharing;
 
 public class DeleteSharingValidator : AbstractValidator<DeleteSharingCommand>

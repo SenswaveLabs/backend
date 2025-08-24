@@ -1,10 +1,9 @@
-﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
-using System.Net;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.Homes.Infrastructure;
-using Microsoft.EntityFrameworkCore;
-using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.DataSources.Infrastructure;
+using Senswave.Homes.Infrastructure;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
+using System.Net;
 
 namespace Senswave.Homes.EndTests.Base.Homes;
 
@@ -20,7 +19,7 @@ public class DeleteHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
 
         // Act
         var homeId = await PostHome();
-        var response = await client.DeleteAsync($"{ Paths.HomesPath}/{homeId}/datasource");
+        var response = await client.DeleteAsync($"{Paths.HomesPath}/{homeId}/datasource");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -90,7 +89,7 @@ public class DeleteHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
         using var scope = serviceProvider.CreateScope();
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.DeleteAsync($"{ Paths.HomesPath}/{homeId}/datasource");
+        var response = await client.DeleteAsync($"{Paths.HomesPath}/{homeId}/datasource");
 
         var home = await scope.ServiceProvider
             .GetService<HomesContext>()!
@@ -115,7 +114,7 @@ public class DeleteHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
         await PrepareHomeSharingForAdmin(homeId, "Manage");
         await AuthorizeClientAsAdmin(client);
 
-        var response = await client.DeleteAsync($"{ Paths.HomesPath}/{homeId}/datasource");
+        var response = await client.DeleteAsync($"{Paths.HomesPath}/{homeId}/datasource");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

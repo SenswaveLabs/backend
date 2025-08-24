@@ -1,10 +1,4 @@
-﻿using MassTransit.Testing;
-using Microsoft.Extensions.DependencyInjection;
-using Senswave.DataSources.BrokerConnection.Services;
-using Senswave.Integration.DataSource.BrokerConnection.Restart;
-using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
-using System.Net;
-using Xunit;
+﻿using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 
 namespace Senswave.DataSources.EndTests.Mqtt.Clients;
 

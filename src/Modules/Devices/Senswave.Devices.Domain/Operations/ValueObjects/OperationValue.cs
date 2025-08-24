@@ -1,7 +1,5 @@
 ﻿using Senswave.Devices.Domain.Operations.Entities;
-using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Operations.ValueObjects;
 

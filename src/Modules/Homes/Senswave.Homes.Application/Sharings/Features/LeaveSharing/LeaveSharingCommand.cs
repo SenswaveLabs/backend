@@ -1,6 +1,4 @@
-﻿using Senswave.Abstractions.Commands;
-
-namespace Senswave.Homes.Application.Sharings.Features.LeaveSharing;
+﻿namespace Senswave.Homes.Application.Sharings.Features.LeaveSharing;
 
 public class LeaveSharingCommand : ICommand
 {

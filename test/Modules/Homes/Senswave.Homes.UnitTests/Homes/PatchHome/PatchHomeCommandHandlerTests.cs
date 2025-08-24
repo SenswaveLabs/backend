@@ -1,11 +1,11 @@
-﻿using Moq;
-using Senswave.Homes.Domain.Homes.Entities;
-using Senswave.Homes.Domain.Homes.Repositories;
-using Senswave.Homes.Domain.Homes.ValueObjects;
-using Microsoft.Extensions.Logging;
-using Senswave.Homes.Domain.Homes.Services;
+﻿using Microsoft.Extensions.Logging;
+using Moq;
 using Senswave.Abstractions.Resulting;
 using Senswave.Homes.Application.Homes.Features.UpdateHome;
+using Senswave.Homes.Domain.Homes.Entities;
+using Senswave.Homes.Domain.Homes.Repositories;
+using Senswave.Homes.Domain.Homes.Services;
+using Senswave.Homes.Domain.Homes.ValueObjects;
 using Senswave.Homes.Domain.Sharings.Entities;
 
 public class PatchHomeCommandHandlerTests

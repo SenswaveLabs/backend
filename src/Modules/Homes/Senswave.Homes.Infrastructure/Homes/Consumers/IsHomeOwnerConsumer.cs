@@ -1,4 +1,3 @@
-using MassTransit;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Integration.Homes.IsHomeOwner;
 using Senswave.Integration.Shared;
@@ -15,7 +14,7 @@ public class IsHomeOwnerConsumer(
         var homeOwnership = await queryRepository.IsHomeOwner(context.Message.UserId, context.Message.HomeId,
             context.CancellationToken);
 
-        var response = new IsHomeOwnerResponse {StatusCode = InternalRequestStatus.Failure};
+        var response = new IsHomeOwnerResponse { StatusCode = InternalRequestStatus.Failure };
 
         if (homeOwnership)
         {

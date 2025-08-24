@@ -1,5 +1,4 @@
-﻿using Senswave.TestInfrastructure.Extensions;
-using Senswave.TestInfrastructure.TestEnvironments.Base;
+﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.Base.Devices;

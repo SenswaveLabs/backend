@@ -1,12 +1,12 @@
-﻿using Moq;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Moq;
+using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.BrokerConnection.Features.Cleanup;
 using Senswave.DataSources.BrokerConnection.Services;
-using Senswave.DataSources.Domain.Brokers.Clients.Options;
 using Senswave.DataSources.Domain.Brokers.Clients.Entities;
-using Senswave.Abstractions.Resulting;
+using Senswave.DataSources.Domain.Brokers.Clients.Options;
 
 namespace Senswave.DataSources.UnitTests.Clients.ClientCleanup;
 

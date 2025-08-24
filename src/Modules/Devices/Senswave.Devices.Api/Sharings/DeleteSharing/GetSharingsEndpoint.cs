@@ -1,6 +1,5 @@
 ﻿using Senswave.Devices.Api.Sharings.GetSharings;
 using Senswave.Devices.Application.ShareDevices.Features.GetDeviceSharings;
-using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Devices.Api.Sharings.DeleteSharing;
 

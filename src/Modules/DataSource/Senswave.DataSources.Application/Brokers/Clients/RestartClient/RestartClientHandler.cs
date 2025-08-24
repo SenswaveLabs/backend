@@ -1,6 +1,5 @@
 ﻿using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
-using Senswave.Shared.Extensions;
 
 namespace Senswave.DataSources.Application.Brokers.Clients.RestartClient;
 

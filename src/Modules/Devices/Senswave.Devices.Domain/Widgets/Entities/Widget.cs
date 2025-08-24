@@ -1,8 +1,5 @@
 ﻿using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Widgets.Enums;
-using Senswave.Shared.Entities;
-using System.ComponentModel.DataAnnotations;
-using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Widgets.Entities;
 

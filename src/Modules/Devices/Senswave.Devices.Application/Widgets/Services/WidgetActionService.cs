@@ -1,5 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Messaging.Interfaces;
+﻿using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Devices.Application.Devices.Services;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Devices.Domain.Widgets.Factory;
@@ -44,7 +43,7 @@ public class WidgetActionService(
             logger.LogError("[Widget: {widgetId}] Failed to send message with widget.", widgetId);
             return Result<Guid>.Failure(result.Errors);
         }
-        
+
         var widgetsIds = await repository.GetWidgetsByOperationId(widget.Data.OperationId, cancellationToken);
 
         var message = new WidgetActionEvent()

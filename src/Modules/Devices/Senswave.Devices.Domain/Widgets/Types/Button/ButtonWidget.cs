@@ -1,12 +1,9 @@
-﻿using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Resulting;
-using Senswave.Devices.Domain.Operations.Enums;
+﻿using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Models;
 using Senswave.Devices.Domain.Widgets.Types.Base;
-using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Widgets.Types.Button;
 
@@ -76,7 +73,7 @@ public sealed class ButtonWidget(
 
         return Result<JsonValue>.Success(configuration.Value);
     }
-    
+
     public override Task<DisplayWidgetModel> ToDisplay() => Task.FromResult(new DisplayWidgetModel
     {
         Id = _widget.Id,

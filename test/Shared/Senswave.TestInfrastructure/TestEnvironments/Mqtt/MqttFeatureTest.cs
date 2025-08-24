@@ -1,22 +1,22 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using MQTTnet;
 using MQTTnet.Client;
 using MQTTnet.Formatter;
-using MQTTnet;
 using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.DataSources.Infrastructure;
 using Senswave.Devices.Infrastructure;
 using Senswave.Homes.Infrastructure;
 using Senswave.TestInfrastructure.Extensions;
-using Senswave.TestInfrastructure.TestEnvironments.Common;
-using Senswave.TestInfrastructure.TestSetup.Models;
-using System.Net;
-using System.Text.Json;
 using Senswave.TestInfrastructure.Fixtures.Mqtt;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestEnvironments.Common;
+using Senswave.TestInfrastructure.TestSetup.Models;
 using Senswave.TestInfrastructure.TestSetup.Models.Automations;
 using Senswave.TestInfrastructure.TestSetup.Models.Common;
 using Senswave.TestInfrastructure.TestSetup.Models.Homes;
+using System.Net;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Mqtt;
@@ -51,7 +51,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
     #region Authorization
 
-    protected static async Task AuthorizeClientAsAdmin(HttpClient client) 
+    protected static async Task AuthorizeClientAsAdmin(HttpClient client)
         => await Tests.AuthorizeClient(client, "admin@gmail.com", "Admin123!");
 
     protected static async Task AuthorizeClientAsUser(HttpClient client)
@@ -122,7 +122,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
             useTls: Factory.GetMqttProvider().UseTls,
             password: Factory.GetMqttProvider().Password,
             username: Factory.GetMqttProvider().Username).Serialize();
-        
+
         //Act
         await Tests.AuthorizeClientAsUser(client);
         var response = await client.PostAsync(Paths.BrokersPath, request);
@@ -148,7 +148,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         var request = RequestFactory.CreateStartClient(
             username: Factory.GetMqttProvider().Username,
             password: Factory.GetMqttProvider().Password).Serialize();
-        
+
         // Act
         var clientResult = clientService.GetClient(brokerId);
 
@@ -255,7 +255,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     protected async Task PatchDeviceWithSwitchTile(Guid deviceId, Guid operationId)
         => await Tests.AssingSwitchTile(Factory.CreateClient(), deviceId, operationId);
 
-    protected async Task<Guid> PostBooleanOperation(Guid deviceId) 
+    protected async Task<Guid> PostBooleanOperation(Guid deviceId)
         => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId);
 
     protected async Task<Guid> PostHexColorOperation(Guid deviceId)
@@ -281,10 +281,10 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     protected async Task<Guid> PostIntegerButtonWidget(Guid operationId, int value = 99)
         => await Tests.CreateButtonWidget(Factory.CreateClient(), operationId, new() { ["value"] = value });
 
-    protected async Task<Guid> PostNumberButtonWidget(Guid operationId, double value = -99.123) 
+    protected async Task<Guid> PostNumberButtonWidget(Guid operationId, double value = -99.123)
         => await Tests.CreateButtonWidget(Factory.CreateClient(), operationId, new() { ["value"] = value });
 
-    protected async Task<Guid> PostTextButtonWidget(Guid operationId, string value = "#FFFFFF") 
+    protected async Task<Guid> PostTextButtonWidget(Guid operationId, string value = "#FFFFFF")
         => await Tests.CreateButtonWidget(Factory.CreateClient(), operationId, new() { ["value"] = value });
 
     protected async Task<Guid> PostOptionOperationWidget(Guid operationId, string value = "Option2")
@@ -316,8 +316,8 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
         return new PostConditionItemRequest
         {
-            OperationId = operationId, 
-            ConditionType = conditionType, 
+            OperationId = operationId,
+            ConditionType = conditionType,
             ConditionConfiguration = conditionConfig
         };
 
@@ -328,10 +328,10 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         OperationId = operationId,
         ValueToSend = valueToSend ?? JsonValue.Create(string.Empty)
     };
-    
+
     protected async Task<Guid> PostAutomation(Guid homeId, IList<PostConditionItemRequest> conditions, IList<PostResultItemRequest> results)
         => await Tests.PostAutomation(Factory.CreateClient(), homeId, conditions, results);
-    
+
     protected async Task<IDictionary<string, Guid>> BaseAutomationGuids()
     {
         var broker = await PostMqttBroker();
@@ -339,7 +339,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         var deviceId = await PostDevice(home);
         var conditionOperation = await PostBooleanOperation(deviceId);
         var resultsOperation = await PostBooleanOperation(deviceId);
-        
+
         var dashboard = await PostDashboard(deviceId);
         var widgetId = await PostBooleanButtonWidget(conditionOperation);
 
@@ -349,8 +349,8 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
             { "result", resultsOperation }, { "widget", widgetId }, {"dashboard", dashboard}
         };
     }
-    
-    
+
+
     #endregion
 
     #region Mqtt 
@@ -405,7 +405,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         var resultOperation = await operationContext.Operations
             .Include(o => o.Values)
             .FirstOrDefaultAsync(o => o.Id == resultOperationId);
-        
+
         Assert.NotNull(resultOperation);
         var resultValue1 = resultOperation.Values.First().Value.GetValue<bool>();
         Assert.Equal(expectedResult, resultValue1);

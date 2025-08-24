@@ -7,7 +7,7 @@ public class HomeAccessService(IHomeQueryRepository queryRepository,
     ILogger<HomeAccessService> logger) : IHomeAccessService
 {
     #region Error    
-    
+
     private readonly Error UserHasNoAccess = Error.Failure("UserHasNoAccessToHome");
 
     #endregion
@@ -16,7 +16,8 @@ public class HomeAccessService(IHomeQueryRepository queryRepository,
     {
         var isOwner = await queryRepository.IsHomeOwner(userId, homeId, cancellationToken);
 
-        if (isOwner){
+        if (isOwner)
+        {
             logger.LogInformation("[Home: {HomeId}] User {UserId} is the owner.", homeId, userId);
             return Result.Success();
         }

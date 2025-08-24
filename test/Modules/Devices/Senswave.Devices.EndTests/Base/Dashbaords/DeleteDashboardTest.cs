@@ -1,8 +1,4 @@
-using Docker.DotNet.Models;
-using Senswave.Devices.Domain.Dashboards.Entities;
-using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace Senswave.Devices.EndTests.Base.Dashbaords;
 

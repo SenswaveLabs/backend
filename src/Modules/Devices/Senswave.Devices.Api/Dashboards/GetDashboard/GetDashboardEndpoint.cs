@@ -1,5 +1,4 @@
 ﻿using Senswave.Devices.Application.Dashboards.Features.GetDashboard;
-using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Devices.Api.Dashboards.GetDashboard;
 

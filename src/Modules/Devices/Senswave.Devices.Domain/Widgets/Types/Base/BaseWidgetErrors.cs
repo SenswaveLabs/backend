@@ -1,6 +1,4 @@
-﻿using Senswave.Abstractions.Resulting;
-
-namespace Senswave.Devices.Domain.Widgets.Types.Base;
+﻿namespace Senswave.Devices.Domain.Widgets.Types.Base;
 
 internal class BaseWidgetErrors
 {

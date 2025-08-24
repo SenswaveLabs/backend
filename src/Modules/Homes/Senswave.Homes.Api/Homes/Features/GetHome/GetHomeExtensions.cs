@@ -1,7 +1,6 @@
 using Senswave.Abstractions.Resulting;
 using Senswave.Homes.Api.Homes.Shared;
 using Senswave.Homes.Application.Homes.Models;
-using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Rooms.Entities;
 
 namespace Senswave.Homes.Api.Homes.Features.GetHome;

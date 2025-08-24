@@ -1,8 +1,6 @@
-using FluentValidation;
-
 namespace Senswave.Homes.Application.Homes.Features.GetHome;
 
-public class GetHomeValidator: AbstractValidator<GetHomeQuery>
+public class GetHomeValidator : AbstractValidator<GetHomeQuery>
 {
     public GetHomeValidator()
     {

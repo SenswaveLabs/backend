@@ -1,5 +1,4 @@
-﻿using FluentValidation;
-namespace Senswave.Homes.Application.Homes.Features.DeleteHomeDataSource;
+﻿namespace Senswave.Homes.Application.Homes.Features.DeleteHomeDataSource;
 
 public class DeleteHomeDataSourceValidator : AbstractValidator<DeleteHomeDataSourceCommand>
 {

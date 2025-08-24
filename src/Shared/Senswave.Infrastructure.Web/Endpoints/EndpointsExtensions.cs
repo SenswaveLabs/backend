@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Reflection;
 
-namespace Senswave.Infrastructure.Endpoints;
+namespace Senswave.Infrastructure.Web.Endpoints;
 
 public static class EndpointsExtensions
 {
@@ -24,8 +24,6 @@ public static class EndpointsExtensions
     public static void MapMinimalApiEndpoints(this IEndpointRouteBuilder endpointRouteBuilder, IEnumerable<IEndpoint> endpoints)
     {
         foreach (IEndpoint endpoint in endpoints)
-        {
             endpoint.Map(endpointRouteBuilder);
-        }
     }
 }

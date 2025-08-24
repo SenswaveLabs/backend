@@ -1,7 +1,7 @@
-using System.Net;
-using System.Text.Json;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models.Homes;
+using System.Net;
+using System.Text.Json;
 
 namespace Senswave.Homes.EndTests.Base.Homes;
 
@@ -16,7 +16,7 @@ public class GetHomesTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         var client = CreateUnauthorizedClient();
 
         // Act
-        var response = await client.GetAsync($"{ Paths.HomesPath}");
+        var response = await client.GetAsync($"{Paths.HomesPath}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -31,7 +31,7 @@ public class GetHomesTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         // Act
         await PostHome();
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{ Paths.HomesPath}");
+        var response = await client.GetAsync($"{Paths.HomesPath}");
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -51,7 +51,7 @@ public class GetHomesTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{ Paths.HomesPath}?size=3000&page=2");
+        var response = await client.GetAsync($"{Paths.HomesPath}?size=3000&page=2");
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -68,7 +68,7 @@ public class GetHomesTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
 
         // Act
         await AuthorizeClientAsAdmin(friend);
-        var response = await friend.GetAsync($"{ Paths.HomesPath}");
+        var response = await friend.GetAsync($"{Paths.HomesPath}");
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

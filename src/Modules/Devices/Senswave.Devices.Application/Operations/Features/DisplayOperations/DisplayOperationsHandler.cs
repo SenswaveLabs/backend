@@ -20,15 +20,15 @@ public class DisplayOperationsHandler(
 
         if (operations.Count == 0)
         {
-            logger.LogWarning("[User: {UserId}] No operations found for device: {DeviceId}.", 
-                request.UserId, 
+            logger.LogWarning("[User: {UserId}] No operations found for device: {DeviceId}.",
+                request.UserId,
                 request.DeviceId);
             return Result<IEnumerable<Operation>>.Failure(DisplayOperationsErrors.OperationsNotFound);
         }
 
-        logger.LogInformation("[User: {UserId}] Retrieved {Count} operations for device: {DeviceId}.", 
-            request.UserId, 
-            operations.Count, 
+        logger.LogInformation("[User: {UserId}] Retrieved {Count} operations for device: {DeviceId}.",
+            request.UserId,
+            operations.Count,
             request.DeviceId);
         return Result<IEnumerable<Operation>>.Success(operations);
     }

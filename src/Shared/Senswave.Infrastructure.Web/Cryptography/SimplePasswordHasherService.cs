@@ -2,7 +2,7 @@
 using Microsoft.Extensions.Options;
 using Senswave.Abstractions.Cryptography;
 
-namespace Senswave.Shared.Cryptography;
+namespace Senswave.Infrastructure.Web.Cryptography;
 
 internal class SimplePasswordHasherService(
     IOptions<PasswordHasherOptions> options) : IPasswordHashingService

@@ -1,7 +1,4 @@
-﻿using Senswave.Abstractions.Resulting;
-using System.Text.Json.Nodes;
-
-namespace Senswave.Devices.Domain.Widgets.Services;
+﻿namespace Senswave.Devices.Domain.Widgets.Services;
 
 public interface IWidgetActionService
 {

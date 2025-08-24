@@ -1,13 +1,10 @@
-﻿using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Resulting;
-using Senswave.Devices.Domain.Operations.Entities;
+﻿using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Models;
 using Senswave.Devices.Domain.Operations.Types.Base;
 using Senswave.Devices.Domain.Operations.Types.Characteristics.Range;
 using Senswave.Devices.Domain.Operations.ValueObjects;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Operations.Types.Integer;
 
@@ -64,7 +61,7 @@ public sealed class IntegerOperation(
 
             return Result<OperationAssembledModel>.Success(assembledJson);
         }
-        catch (Exception ex) 
+        catch (Exception ex)
         {
             logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to create integer payload.",
                 _operation.Id,
@@ -201,10 +198,10 @@ public sealed class IntegerOperation(
     }
 
     public Task<Result<JsonObject>> GetDisplayRange() => Task.FromResult(Result<JsonObject>.Success(new JsonObject
-        {
-            ["min"] = Configuration.Min,
-            ["max"] = Configuration.Max,
-        }));
+    {
+        ["min"] = Configuration.Min,
+        ["max"] = Configuration.Max,
+    }));
 
     #endregion
 }

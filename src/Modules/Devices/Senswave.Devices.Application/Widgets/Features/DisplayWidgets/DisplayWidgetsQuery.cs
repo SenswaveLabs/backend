@@ -1,6 +1,4 @@
-﻿using Senswave.Devices.Domain.Widgets.Models;
-
-namespace Senswave.Devices.Application.Widgets.Features.DisplayWidgets;
+﻿namespace Senswave.Devices.Application.Widgets.Features.DisplayWidgets;
 
 public class DisplayWidgetsQuery : IQuery<List<DisplayWidgetsGroupModel>>
 {

@@ -1,4 +1,3 @@
-using FluentValidation;
 using Senswave.Infrastructure.Validation;
 
 namespace Senswave.Homes.Application.Sharings.Features.AcceptSharing;

@@ -1,13 +1,10 @@
-﻿using MassTransit;
-using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Messaging.Interfaces;
+﻿using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.Domain.Brokers.Clients.Enums;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
 using Senswave.Integration.DataSource.BrokerConnection.Logging;
 using Senswave.Integration.DataTransfer.DataSourceState;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Clients.Features.ClientLogging;
@@ -20,7 +17,7 @@ internal class ClientReconnectingLogHandler(
 {
     public async Task Consume(ConsumeContext<ReconnectingLog> context)
     {
-        var result =await repository.CreateSessionLog(context.Message.SessionId, CreateLog(context.Message.Reason), context.CancellationToken);
+        var result = await repository.CreateSessionLog(context.Message.SessionId, CreateLog(context.Message.Reason), context.CancellationToken);
 
         if (result)
             logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client reconnecting stored.", context.Message.BrokerId, context.Message.SessionId);

@@ -1,6 +1,4 @@
-﻿using FluentValidation;
-
-namespace Senswave.Devices.Application.Devices.Features.DisplayDevices;
+﻿namespace Senswave.Devices.Application.Devices.Features.DisplayDevices;
 
 public class DisplayDevicesValidator : AbstractValidator<DisplayDevicesQuery>
 {

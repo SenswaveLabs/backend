@@ -6,7 +6,6 @@ using Senswave.Automations.Infrastructure;
 using Senswave.DataSources.Infrastructure;
 using Senswave.Devices.Infrastructure;
 using Senswave.Homes.Infrastructure;
-using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Common;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using Senswave.TestInfrastructure.TestSetup.Models.Automations;
@@ -67,10 +66,10 @@ public class LimitFeatureTest(WebApplicationFactory<Program> factory) : IClassFi
 
     #region DataSource
 
-    protected async Task<Guid> PostBroker() 
+    protected async Task<Guid> PostBroker()
         => await Tests.PostBroker(Factory.CreateClient());
 
-    protected async Task<HttpResponseMessage> PostBrokerNoChecks() 
+    protected async Task<HttpResponseMessage> PostBrokerNoChecks()
         => await Tests.PostBrokerNoChecks(Factory.CreateClient());
 
     #endregion
@@ -95,7 +94,7 @@ public class LimitFeatureTest(WebApplicationFactory<Program> factory) : IClassFi
 
     protected async Task<HttpResponseMessage> PostRoomNoChecks(Guid homeId)
         => await Tests.PostRoomNoChecks(Factory.CreateClient(), homeId);
-    
+
     #endregion
 
     #region Devices
@@ -191,14 +190,14 @@ public class LimitFeatureTest(WebApplicationFactory<Program> factory) : IClassFi
 
         return new PostConditionItemRequest
         {
-            OperationId = operationId, 
-            ConditionType = conditionType, 
+            OperationId = operationId,
+            ConditionType = conditionType,
             ConditionConfiguration = conditionConfig
         };
 
     }
 
-    protected PostResultItemRequest CreateResult(Guid operationId, JsonValue? valueToSend=null) => new()
+    protected PostResultItemRequest CreateResult(Guid operationId, JsonValue? valueToSend = null) => new()
     {
         OperationId = operationId,
         ValueToSend = valueToSend ?? JsonValue.Create(string.Empty)

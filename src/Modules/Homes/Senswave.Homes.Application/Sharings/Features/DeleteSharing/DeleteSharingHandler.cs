@@ -1,4 +1,3 @@
-using MassTransit;
 using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Homes.Domain.Sharings.Repositories;
 using Senswave.Integration.Devices.RemoveDeviceSharings;
@@ -47,7 +46,7 @@ public class DeleteSharingHandler(
             logger.LogError("[HomeSharing: {HomeSharingId}] Failed to delete home sharing.", request.HomeSharingId);
             return Result<Guid>.Failure(result.Errors);
         }
-        
+
         logger.LogInformation("[HomeSharing: {HomeSharingId}] Home sharing deleted successfully.", request.HomeSharingId);
         return Result<Guid>.Success(homeSharing.Id);
     }

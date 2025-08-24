@@ -1,10 +1,10 @@
-using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.EndTests.Base.Devices;
 
@@ -45,10 +45,10 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var device = await PostDevice(home);
 
         var tooLongNameRequest = ToRequest(
-            roomId: room, 
-            name:new string('a', 65), 
+            roomId: room,
+            name: new string('a', 65),
             icon: new string('a', 65));
-        
+
         // Act
         var response = await user.PatchAsync($"{Paths.DevicesPath}/{device}", tooLongNameRequest.Serialize());
 
@@ -193,9 +193,9 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var deviceId = await PostDevice(userHome);
         var operation = await PostBooleanOperation(deviceId);
         var name = "TestName1234";
-        
+
         var request = ToRequest(
-            roomId:userRoom,
+            roomId: userRoom,
             name: name,
             type: "Switch",
             operationId: operation);
@@ -277,7 +277,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var operation = await PostBooleanOperation(deviceId);
 
         var request = ToRequest(
-            roomId:userRoom,
+            roomId: userRoom,
             type: "Switches",
             operationId: operation);
 
@@ -309,7 +309,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var operation = await PostBooleanOperation(userDevice);
 
         var request = ToRequest(
-            roomId:userRoom,
+            roomId: userRoom,
             type: "Switch",
             operationId: operation);
 
@@ -320,9 +320,9 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var response = await user.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request.Serialize());
 
         var request2 = ToRequest(
-            roomId:userRoom,
+            roomId: userRoom,
             type: "Default");
-        
+
         var response2 = await user.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request2.Serialize());
 
         var device = await devicesContext.Devices
@@ -430,8 +430,8 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
-    private static JsonObject ToRequest(Guid? roomId = default, string name="", string icon="",
-        string type="", Guid operationId=default) => RequestFactory.CreatePatchDevice(
+    private static JsonObject ToRequest(Guid? roomId = default, string name = "", string icon = "",
+        string type = "", Guid operationId = default) => RequestFactory.CreatePatchDevice(
         roomId: roomId,
         name: name,
         icon: icon,

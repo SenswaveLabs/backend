@@ -29,7 +29,7 @@ public class RestartClientConsumer(
         {
             logger.LogError("[Broker: {brokerId}] Failed to restart client.", context.Message.BrokerId);
         }
-        
+
         await context.RespondAsync(response);
     }
 }

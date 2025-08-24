@@ -1,6 +1,5 @@
 ﻿using FluentValidation;
 using Senswave.Devices.Domain.Dashboards.Enums;
-using Senswave.Shared.Entities;
 
 namespace Senswave.Devices.Domain.Dashboards.Types.Gird;
 

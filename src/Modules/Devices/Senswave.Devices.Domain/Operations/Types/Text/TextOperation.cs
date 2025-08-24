@@ -1,12 +1,9 @@
-﻿using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Resulting;
-using Senswave.Devices.Domain.Operations.Entities;
+﻿using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Models;
 using Senswave.Devices.Domain.Operations.Types.Base;
 using Senswave.Devices.Domain.Operations.ValueObjects;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 namespace Senswave.Devices.Domain.Operations.Types.Text;
@@ -71,7 +68,8 @@ public sealed class TextOperation(
                 _operation.Type);
 
             return Result<OperationAssembledModel>.Failure(FailedToCreatePayload);
-        };
+        }
+        ;
     }
 
     public override Result<OperationValue> ProcessPayload(string payload)

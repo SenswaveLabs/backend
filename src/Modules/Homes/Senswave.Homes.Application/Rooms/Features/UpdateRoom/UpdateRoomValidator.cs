@@ -1,5 +1,4 @@
-﻿using FluentValidation;
-using Senswave.Infrastructure.Validation;
+﻿using Senswave.Infrastructure.Validation;
 
 namespace Senswave.Homes.Application.Rooms.Features.UpdateRoom;
 

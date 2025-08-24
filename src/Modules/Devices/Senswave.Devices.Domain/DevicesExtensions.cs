@@ -1,4 +1,4 @@
-﻿ using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Domain.Dashboards.Factories;
 using Senswave.Devices.Domain.Devices.Options;

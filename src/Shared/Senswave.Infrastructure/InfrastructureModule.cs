@@ -1,9 +1,7 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.Abstractions.Contexts;
 using Senswave.Infrastructure.Behaviors;
-using Senswave.Infrastructure.Contexts;
 using Senswave.Infrastructure.Messaging.Extensions;
 using Senswave.Infrastructure.Persistence;
 
@@ -26,14 +24,9 @@ public static class InfrastructureModule
 
         // Http
         services.AddOptions();
-        services.AddProblemDetails();
 
         services.AddMediatR(config => config.RegisterServicesFromAssembly(typeof(LoggingBehaviour<,>).Assembly));
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(LoggingBehaviour<,>));
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehaviour<,>));
-
-        // Http Context
-        services.AddHttpContextAccessor();
-        services.AddScoped<IRequestContext, UserRequestContext>();
     }
 }

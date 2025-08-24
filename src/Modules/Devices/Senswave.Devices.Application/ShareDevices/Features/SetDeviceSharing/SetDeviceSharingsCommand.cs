@@ -1,4 +1,3 @@
-using Senswave.Abstractions.Commands;
 using Senswave.Devices.Domain.ShareDevices.Enums;
 
 namespace Senswave.Devices.Application.ShareDevices.Features.SetDeviceSharing;

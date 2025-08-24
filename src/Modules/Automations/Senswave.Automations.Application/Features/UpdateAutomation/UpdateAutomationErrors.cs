@@ -1,5 +1,3 @@
-using Senswave.Abstractions.Resulting;
-
 namespace Senswave.Automations.Application.Features.UpdateAutomation;
 
 public static class UpdateAutomationErrors

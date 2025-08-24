@@ -1,6 +1,4 @@
-﻿using FluentValidation;
-
-namespace Senswave.Devices.Application.Widgets.Features.State;
+﻿namespace Senswave.Devices.Application.Widgets.Features.State;
 
 public class StateValidator : AbstractValidator<StateCommand>
 {

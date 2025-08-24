@@ -9,23 +9,23 @@ public class SetWidgetOnDashboardHandler(
     IDashboardsQueryRespository queryRespository,
     IDashboardCommandRepository commandRepository,
     IDashboardAccessService accessService,
-    DashboardFactory dashboardFactory, 
+    DashboardFactory dashboardFactory,
     ILogger<SetWidgetOnDashboardHandler> logger) : ICommandHandler<SetWidgetOnDashboardCommand>
 {
     public async Task<Result> Handle(SetWidgetOnDashboardCommand request, CancellationToken cancellationToken)
     {
         var access = await accessService.CanManage(request.UserId, request.DashboardId, cancellationToken);
 
-        if (access.IsFailure) 
+        if (access.IsFailure)
             return Result.Failure(access.Errors);
 
         var widgetExists = await queryRespository.WidgetExists(request.WidgetId, cancellationToken);
 
         if (!widgetExists)
         {
-            logger.LogWarning("[UserId: {UserId}] attempted to set a non-existing widget: {WidgetId} on dashboard: {DashboardId}.", 
-                request.UserId, 
-                request.WidgetId, 
+            logger.LogWarning("[UserId: {UserId}] attempted to set a non-existing widget: {WidgetId} on dashboard: {DashboardId}.",
+                request.UserId,
+                request.WidgetId,
                 request.DashboardId);
             return Result.Failure(SetWidgetOnDashboardErrors.WidgetNotFound);
         }
@@ -34,9 +34,9 @@ public class SetWidgetOnDashboardHandler(
 
         if (!validDeviceMembership)
         {
-            logger.LogWarning("[UserId: {UserId}] attempted to set widget: {WidgetId} on dashboard: {DashboardId} without valid device membership.", 
-                request.UserId, 
-                request.WidgetId, 
+            logger.LogWarning("[UserId: {UserId}] attempted to set widget: {WidgetId} on dashboard: {DashboardId} without valid device membership.",
+                request.UserId,
+                request.WidgetId,
                 request.DashboardId);
             return Result.Failure(SetWidgetOnDashboardErrors.InvalidDeviceMembership);
         }
@@ -47,8 +47,8 @@ public class SetWidgetOnDashboardHandler(
 
         if (dashboardResult.IsFailure)
         {
-            logger.LogError("[UserId: {UserId}] failed to create dashboard for widget placement: {DashboardId}.", 
-                request.UserId, 
+            logger.LogError("[UserId: {UserId}] failed to create dashboard for widget placement: {DashboardId}.",
+                request.UserId,
                 request.DashboardId);
             return Result.Failure(dashboardResult.Errors);
         }
@@ -66,9 +66,9 @@ public class SetWidgetOnDashboardHandler(
 
         if (validationResult.IsFailure)
         {
-            logger.LogWarning("[UserId: {UserId}] failed to add widget: {WidgetId} to dashboard: {DashboardId}.", 
-                request.UserId, 
-                request.WidgetId, 
+            logger.LogWarning("[UserId: {UserId}] failed to add widget: {WidgetId} to dashboard: {DashboardId}.",
+                request.UserId,
+                request.WidgetId,
                 request.DashboardId);
             return Result.Failure(validationResult.Errors);
         }
@@ -79,16 +79,16 @@ public class SetWidgetOnDashboardHandler(
 
         if (updateResult.IsFailure)
         {
-            logger.LogError("[UserId: {UserId}] failed to update dashboard: {DashboardId} with widget: {WidgetId}.", 
-                request.UserId, 
-                request.DashboardId, 
+            logger.LogError("[UserId: {UserId}] failed to update dashboard: {DashboardId} with widget: {WidgetId}.",
+                request.UserId,
+                request.DashboardId,
                 request.WidgetId);
             return Result.Failure(updateResult.Errors);
         }
 
-        logger.LogInformation("[UserId: {UserId}] successfully set widget: {WidgetId} on dashboard: {DashboardId}.", 
-            request.UserId, 
-            request.WidgetId, 
+        logger.LogInformation("[UserId: {UserId}] successfully set widget: {WidgetId} on dashboard: {DashboardId}.",
+            request.UserId,
+            request.WidgetId,
             request.DashboardId);
         return Result.Success();
     }

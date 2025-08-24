@@ -1,17 +1,19 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-    <PropertyGroup>
-        <TargetFramework>net9.0</TargetFramework>
-        <ImplicitUsings>enable</ImplicitUsings>
-        <Nullable>enable</Nullable>
-        <Configurations>Debug;Release;Tests</Configurations>
-    </PropertyGroup>
+	<PropertyGroup>
+		<TargetFramework>net9.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<Configurations>Debug;Release;Tests</Configurations>
+	</PropertyGroup>
 
-    <ItemGroup>
-      <ProjectReference Include="..\..\..\Shared\Senswave.Abstractions\Senswave.Abstractions.csproj" />
-      <ProjectReference Include="..\Senswave.Homes.Application\Senswave.Homes.Application.csproj" />
-      <ProjectReference Include="..\Senswave.Homes.Domain\Senswave.Homes.Domain.csproj" />
-      <ProjectReference Include="..\Senswave.Homes.Infrastructure\Senswave.Homes.Infrastructure.csproj" />
-    </ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\..\..\Shared\Senswave.Abstractions\Senswave.Abstractions.csproj" />
+		<ProjectReference Include="..\..\..\Shared\Senswave.Infrastructure\Senswave.Infrastructure.csproj" />
+		<ProjectReference Include="..\..\..\Shared\Senswave.Infrastructure.Web\Senswave.Infrastructure.Web.csproj" />
+		<ProjectReference Include="..\Senswave.Homes.Application\Senswave.Homes.Application.csproj" />
+		<ProjectReference Include="..\Senswave.Homes.Domain\Senswave.Homes.Domain.csproj" />
+		<ProjectReference Include="..\Senswave.Homes.Infrastructure\Senswave.Homes.Infrastructure.csproj" />
+	</ItemGroup>
 
 </Project>

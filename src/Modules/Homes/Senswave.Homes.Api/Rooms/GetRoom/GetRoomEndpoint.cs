@@ -17,9 +17,9 @@ internal class GetRoomEndpoint : IEndpoint
 
     [Authorize(AuthenticationSchemes = "Identity.Bearer")]
     private async Task<IResult> GetRooms(
-        [FromRoute] Guid homeId, 
-        [FromRoute] Guid roomId, 
-        IMediator mediator, 
+        [FromRoute] Guid homeId,
+        [FromRoute] Guid roomId,
+        IMediator mediator,
         IRequestContext context)
     {
         var query = new GetRoomQuery

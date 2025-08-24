@@ -1,14 +1,14 @@
-﻿using System.Net.Http.Headers;
-using System.Net.Http.Json;
-using System.Net;
-using System.Text.Json;
-using Senswave.TestInfrastructure.Extensions;
+﻿using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestSetup.Models;
-using System.Text.Json.Nodes;
 using Senswave.TestInfrastructure.TestSetup.Models.Automations;
 using Senswave.TestInfrastructure.TestSetup.Models.Common;
 using Senswave.TestInfrastructure.TestSetup.Models.Devices;
 using Senswave.TestInfrastructure.TestSetup.Models.Homes;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Common;
 
@@ -18,7 +18,7 @@ public class Tests
 
     public static async Task AuthorizeClientAsUser(HttpClient client) => await AuthorizeClient(client);
 
-    public static async Task AuthorizeClient(HttpClient client, string email="user@gmail.com", string password="User123!")
+    public static async Task AuthorizeClient(HttpClient client, string email = "user@gmail.com", string password = "User123!")
     {
         var loginRequest = new
         {
@@ -54,7 +54,7 @@ public class Tests
             url: placeholder,
             port: random.Next(5000, 10000),
             protocolVersion: "MqttV5").Serialize();
-        
+
         //Act
         await AuthorizeClientAsUser(client);
 
@@ -218,7 +218,7 @@ public class Tests
 
         if (roomId != Guid.Empty)
             request["roomId"] = roomId;
-        
+
         // Act
         await AuthorizeClientAsUser(client);
         HttpResponseMessage response = await client.PostAsync(Paths.DevicesPath, request.Serialize());
@@ -275,7 +275,7 @@ public class Tests
                 ["columns"] = 4
             },
             icon: "default-icon").Serialize();
-        
+
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.PostAsync(Paths.DashboardsPath, request);
@@ -342,7 +342,7 @@ public class Tests
                 ["jsonNames"] = new JsonArray("value"),
                 ["isJson"] = true
             },
-            topic: Guid.NewGuid().ToString().Replace("-","/"));
+            topic: Guid.NewGuid().ToString().Replace("-", "/"));
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -640,7 +640,7 @@ public class Tests
 
         return postResponse!.Id;
     }
-    
+
     public static async Task<Guid> PostColorWidget(HttpClient client, Guid operationId, JsonObject? config = null)
     {
         config ??= [];
@@ -785,7 +785,7 @@ public class Tests
 
         // Act
         var response = await acceptor.PutAsync($"{Paths.HomesPath}/sharings", request.Serialize());
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
@@ -803,12 +803,12 @@ public class Tests
         var request = RequestFactory.CreatePostDeviceSharing(
             deviceId: deviceId,
             friendEmail: email,
-            sharingType: sharingType );
+            sharingType: sharingType);
 
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.PutAsync($"{Paths.DevicesPath}/sharings", request.Serialize());
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
@@ -820,11 +820,11 @@ public class Tests
         var getResponse = await client.GetAsync($"{Paths.DevicesPath}/sharings?deviceId={device}");
         var content = await getResponse.Content.ReadAsStringAsync();
         var getResponseDto = JsonSerializer.Deserialize<GetDeviceTestResponse>(content);
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
         Assert.NotNull(getResponseDto);
-        
+
         return getResponseDto.Items
             .Where(x => x.SharingId is not null)
             .Select(x => x.SharingId!.Value)
@@ -852,7 +852,7 @@ public class Tests
         // Act
         var response = await client.PostAsync(Paths.AutomationPath, request.Serialize());
         var responseDto = JsonSerializer.Deserialize<IdResponse>(await response.Content.ReadAsStringAsync());
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.NotNull(responseDto);
@@ -861,9 +861,9 @@ public class Tests
     }
 
     public static async Task<HttpResponseMessage> PostAutomationNoChecks(
-        HttpClient client, 
-        Guid homeId, 
-        IList<PostConditionItemRequest> conditions, 
+        HttpClient client,
+        Guid homeId,
+        IList<PostConditionItemRequest> conditions,
         IList<PostResultItemRequest> results)
     {
         await AuthorizeClientAsUser(client);

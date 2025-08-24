@@ -20,18 +20,18 @@
 //        var on = "true";
 //        var off = "false";
 //        var random = "XD";
-        
+
 //        // Act
 //        var interpret1 = condition.Interpret(on);
 //        var interpret2 = condition.Interpret(off);
 //        var interpret3 = condition.Interpret(random);
-        
+
 //        // Assert
 //        Assert.True(interpret1);
 //        Assert.False(interpret2);
 //        Assert.False(interpret3);
 //    }
-    
+
 //    [Fact]
 //    public void OperationShouldBeOff()
 //    {
@@ -44,19 +44,19 @@
 //        var on = "true";
 //        var off = "false";
 //        var random = "XD";
-        
+
 //        // Act
 //        var interpret1 = condition.Interpret(on);
 //        var interpret2 = condition.Interpret(off);
 //        var interpret3 = condition.Interpret(random);
-        
+
 //        // Assert
 //        Assert.False(interpret1);
 //        Assert.True(interpret2);
 //        Assert.False(interpret3);
 //    }
-    
-    
+
+
 //}
 
 namespace Senswave.Automations.UnitTests.Conditions.DEPRECATED.Interpreter;

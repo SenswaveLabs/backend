@@ -12,7 +12,7 @@ public class BaseSignalRFeatureTest(WebApplicationFactory<Program> factory) : Ba
     {
         // Arrange
         var initialized = false;
-        var brokerId = await PostBroker();  
+        var brokerId = await PostBroker();
         var homeId = await PostHome();
         await PutBrokerForHome(brokerId, homeId);
         var deviceId = await PostDevice(homeId);

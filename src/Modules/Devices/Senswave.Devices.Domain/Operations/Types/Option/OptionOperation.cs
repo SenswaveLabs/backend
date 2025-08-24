@@ -1,6 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Resulting;
-using Senswave.Devices.Domain.Operations.Entities;
+﻿using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Models;
 using Senswave.Devices.Domain.Operations.Types.Base;
@@ -8,7 +6,6 @@ using Senswave.Devices.Domain.Operations.Types.Option.Models;
 using Senswave.Devices.Domain.Operations.ValueObjects;
 using System.Globalization;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Operations.Types.Option;
 
@@ -67,7 +64,7 @@ public class OptionOperation(
 
             return Result<OperationAssembledModel>.Success(assembledJson);
         }
-        catch (Exception ex) 
+        catch (Exception ex)
         {
             logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to create option payload.",
                 _operation.Id,
@@ -144,8 +141,8 @@ public class OptionOperation(
                         return Result<OperationValue>.Success(operationValueNumber);
                     }
 
-                    if ((optionKind == JsonValueKind.True || optionKind == JsonValueKind.False) && 
-                        bool.TryParse(payload, out bool boolValue) && 
+                    if ((optionKind == JsonValueKind.True || optionKind == JsonValueKind.False) &&
+                        bool.TryParse(payload, out bool boolValue) &&
                         option.Value.GetValue<bool>() == boolValue)
                     {
                         var operationValueData = new OperationValue

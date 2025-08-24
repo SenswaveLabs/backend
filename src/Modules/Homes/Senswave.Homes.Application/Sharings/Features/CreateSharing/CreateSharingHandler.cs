@@ -1,5 +1,3 @@
-using MassTransit;
-using Microsoft.Extensions.Options;
 using Senswave.Abstractions.Cryptography;
 using Senswave.Homes.Domain;
 using Senswave.Homes.Domain.Homes.Services;
@@ -42,7 +40,7 @@ public class CreateSharingHandler(
             return Result<CreateSharingDto>.Failure(CreateSharingErrors.UserNotFound);
         }
 
-        if (response.Message.UserId == request.OwnerId) 
+        if (response.Message.UserId == request.OwnerId)
         {
             logger.LogWarning("[User: {UserId}] User is the owner.", request.FriendEmail);
             return Result<CreateSharingDto>.Failure(CreateSharingErrors.UserIsOwner);

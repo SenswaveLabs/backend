@@ -1,14 +1,11 @@
-﻿using MassTransit;
-using System.Text.Json.Nodes;
-using Microsoft.Extensions.Logging;
-using Senswave.Integration.Shared;
+﻿using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
+using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
-using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
-using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
-using Senswave.Abstractions.Resulting;
 using Senswave.Integration.DataTransfer.PublishMessageToDevice;
+using Senswave.Integration.Shared;
+using System.Text.Json.Nodes;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Features;
 
@@ -16,7 +13,7 @@ public class PublishMessageToDeviceConsumer(
     ISubscribtionCommandRepository repository,
     ISessionCommandRepository sessionRepository,
     IClientProxy clientProxy,
-    ILogger<PublishMessageToDeviceConsumer> logger) 
+    ILogger<PublishMessageToDeviceConsumer> logger)
     : IConsumer<PublishMessageToDeviceRequest>
 {
     public async Task Consume(ConsumeContext<PublishMessageToDeviceRequest> context)
@@ -33,8 +30,8 @@ public class PublishMessageToDeviceConsumer(
             }
 
             var publishResponse = await clientProxy.PublishMessage(subscribtion.Broker.Id,
-                context.Message.Payload, 
-                subscribtion.Topic, 
+                context.Message.Payload,
+                subscribtion.Topic,
                 context.CancellationToken);
 
             var response = MessagePublished;
@@ -52,7 +49,7 @@ public class PublishMessageToDeviceConsumer(
             var log = CreateLog(publishResponse.IsSuccess, subscribtion.Topic);
             await sessionRepository.CreateSessionLogForCurrentSession(subscribtion.Broker.Id, log, context.CancellationToken);
 
-            
+
             await context.RespondAsync(response);
         }
         catch (Exception ex)

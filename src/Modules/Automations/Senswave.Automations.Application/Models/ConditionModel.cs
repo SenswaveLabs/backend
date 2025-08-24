@@ -1,6 +1,5 @@
-using System.Text.Json.Nodes;
 using Senswave.Automations.Domain.Entities;
-using Senswave.Automations.Domain.Enums;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Automations.Application.Models;
 

@@ -38,7 +38,7 @@ public class ClientExistsConsumer(
         {
             logger.LogWarning("[Broker: {brokerId}] Client does not exist.", context.Message.BrokerId);
         }
-        
+
         await context.RespondAsync(response);
     }
 }

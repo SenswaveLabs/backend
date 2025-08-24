@@ -1,6 +1,5 @@
-using FluentValidation;
+using Senswave.Abstractions.Entities;
 using Senswave.Automations.Domain.Enums;
-using Senswave.Shared.Entities;
 
 namespace Senswave.Automations.Application.Features.UpdateAutomation;
 

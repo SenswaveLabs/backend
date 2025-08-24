@@ -1,4 +1,3 @@
-using Senswave.Abstractions.Commands;
 using Senswave.Devices.Domain.Devices.Entities;
 
 namespace Senswave.Devices.Application.Devices.Features.CreateDevice;

@@ -1,4 +1,4 @@
-﻿namespace Senswave.Shared.Entities;
+﻿namespace Senswave.Abstractions.Entities;
 
 public static class AllowedLengths
 {

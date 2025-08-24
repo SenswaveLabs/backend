@@ -1,5 +1,4 @@
-﻿
-using Senswave.Devices.Domain.Operations.ValueObjects;
+﻿using Senswave.Devices.Domain.Operations.ValueObjects;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.UnitTests.Operations.Types.HexColorOperation;

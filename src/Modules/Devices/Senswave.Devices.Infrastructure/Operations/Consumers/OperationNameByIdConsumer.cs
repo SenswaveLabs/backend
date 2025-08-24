@@ -1,4 +1,3 @@
-using MassTransit;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Integration.Devices.OperationNameById;
 
@@ -6,7 +5,7 @@ namespace Senswave.Devices.Infrastructure.Operations.Consumers;
 
 public class OperationNameByIdConsumer(
     IOperationQueryRepository queryRepository,
-    ILogger<OperationNameByIdConsumer> logger) 
+    ILogger<OperationNameByIdConsumer> logger)
     : IConsumer<OperationNameByIdRequest>
 {
     public async Task Consume(ConsumeContext<OperationNameByIdRequest> context)

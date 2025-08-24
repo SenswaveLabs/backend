@@ -1,6 +1,4 @@
-﻿using System.Text.Json.Serialization;
-
-namespace Senswave.Devices.Domain.Dashboards.Types.Gird;
+﻿namespace Senswave.Devices.Domain.Dashboards.Types.Gird;
 
 public class PositionedWidget
 {

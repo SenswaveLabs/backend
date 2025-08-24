@@ -1,6 +1,4 @@
 ﻿using Microsoft.AspNetCore.Identity.UI.Services;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using Senswave.Users.Infrastructure.Features.Mailing.Options;
 using System.ComponentModel;
 using System.Net;
@@ -15,13 +13,13 @@ internal sealed class EmailSender : IEmailSender
     private readonly SmtpClient? _smtpClient;
 
     public EmailSender(
-        ILogger<EmailSender> logger, 
+        ILogger<EmailSender> logger,
         IOptions<EmailSenderOptions> options)
     {
         _logger = logger;
         _options = options.Value ?? throw new InvalidDataException("Missing email sender options.");
 
-        if(!_options.Enabled)
+        if (!_options.Enabled)
         {
             _logger.LogWarning("Email sending is disabled.");
             return;

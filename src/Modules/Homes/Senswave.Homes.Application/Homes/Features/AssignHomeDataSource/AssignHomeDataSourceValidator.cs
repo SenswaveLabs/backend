@@ -1,5 +1,4 @@
-﻿using FluentValidation;
-namespace Senswave.Homes.Application.Homes.Features.AssignHomeDataSource;
+﻿namespace Senswave.Homes.Application.Homes.Features.AssignHomeDataSource;
 
 public class AssignHomeDataSourceValidator : AbstractValidator<AssignHomeDataSourceCommand>
 {

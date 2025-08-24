@@ -94,13 +94,13 @@ public class DeleteDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     private async Task<Dictionary<string, Guid>> Arrange(bool postDashboard = true, bool postOperation = true)
     {
         var items = new Dictionary<string, Guid>
-        { 
+        {
             {
-                "home", await PostHome() 
-            }, 
-            { 
-                "broker", await PostBroker() 
-            } 
+                "home", await PostHome()
+            },
+            {
+                "broker", await PostBroker()
+            }
         };
 
         await PutBrokerForHome(items["broker"], items["home"]);

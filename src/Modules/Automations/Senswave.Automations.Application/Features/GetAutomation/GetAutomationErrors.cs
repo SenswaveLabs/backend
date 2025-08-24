@@ -1,5 +1,3 @@
-using Senswave.Abstractions.Resulting;
-
 namespace Senswave.Automations.Application.Features.GetAutomation;
 
 public static class GetAutomationErrors

@@ -1,4 +1,3 @@
-using MassTransit;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Integration.DataSource.SubscribtionTopic;
@@ -22,8 +21,8 @@ public class GetOperationHandler(
 
         if (operation is null)
         {
-            logger.LogWarning("[User: {UserId}] Operation not found: {OperationId}.", 
-                request.UserId, 
+            logger.LogWarning("[User: {UserId}] Operation not found: {OperationId}.",
+                request.UserId,
                 request.OperationId);
             return Result<ExtendedOperationModel>.Failure(GetOperationError.OperationNotFound);
         }
@@ -37,8 +36,8 @@ public class GetOperationHandler(
 
         if (topicResponse.Message.IsFailure)
         {
-            logger.LogWarning("[User: {UserId}] Failed to retrieve topic for operation: {OperationId}.", 
-                request.UserId, 
+            logger.LogWarning("[User: {UserId}] Failed to retrieve topic for operation: {OperationId}.",
+                request.UserId,
                 request.OperationId);
             return Result<ExtendedOperationModel>.Failure(GetOperationError.TopicNotFound);
         }
@@ -49,8 +48,8 @@ public class GetOperationHandler(
             Topic = topicResponse.Message.Topic
         };
 
-        logger.LogInformation("[User: {UserId}] Retrieved operation details for operation: {OperationId}", 
-            request.UserId, 
+        logger.LogInformation("[User: {UserId}] Retrieved operation details for operation: {OperationId}",
+            request.UserId,
             request.OperationId);
         return Result<ExtendedOperationModel>.Success(extendedOperation);
     }

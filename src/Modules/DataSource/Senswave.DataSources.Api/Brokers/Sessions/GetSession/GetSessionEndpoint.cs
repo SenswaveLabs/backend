@@ -1,5 +1,4 @@
 ﻿using Senswave.DataSources.Application.Brokers.Sessions.GetSession;
-using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.DataSources.Api.Brokers.Sessions.GetSession;
 

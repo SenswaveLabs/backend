@@ -1,6 +1,4 @@
-﻿using Senswave.DataSources.Domain.Brokers.Brokers.Options;
-
-namespace Senswave.DataSources.Domain.Brokers.Clients.Options;
+﻿namespace Senswave.DataSources.Domain.Brokers.Clients.Options;
 
 public class ClientCleanupOptions
 {

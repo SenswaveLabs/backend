@@ -1,8 +1,6 @@
-using FluentValidation;
-
 namespace Senswave.Automations.Application.Features.DeleteAutomation;
 
-public class DeleteAutomationValidator: AbstractValidator<DeleteAutomationCommand>
+public class DeleteAutomationValidator : AbstractValidator<DeleteAutomationCommand>
 {
     public DeleteAutomationValidator()
     {

@@ -1,5 +1,5 @@
-﻿using System.Text.Json.Nodes;
-using Senswave.Devices.Domain.Widgets.Types.Radio.Model;
+﻿using Senswave.Devices.Domain.Widgets.Types.Radio.Model;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.UnitTests.Widgets.Types.Radio;
 

@@ -1,7 +1,4 @@
-﻿using System.Text.Json.Nodes;
-using System.Text.Json.Serialization;
-
-namespace Senswave.Devices.Domain.Widgets.Models;
+﻿namespace Senswave.Devices.Domain.Widgets.Models;
 
 public class DisplayWidgetModel
 {

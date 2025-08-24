@@ -1,6 +1,4 @@
-﻿using Senswave.Abstractions.Commands;
-
-namespace Senswave.DataSources.Application.Brokers.Clients.StartClient;
+﻿namespace Senswave.DataSources.Application.Brokers.Clients.StartClient;
 
 public class StartClientCommand : ICommand
 {

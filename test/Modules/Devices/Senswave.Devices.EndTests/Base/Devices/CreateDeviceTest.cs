@@ -1,4 +1,3 @@
-using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Infrastructure;
@@ -6,6 +5,7 @@ using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using Senswave.TestInfrastructure.TestSetup.Models.Common;
 using Senswave.Users.Infrastructure;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.EndTests.Base.Devices;
 

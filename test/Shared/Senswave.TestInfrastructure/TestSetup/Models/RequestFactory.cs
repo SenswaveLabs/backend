@@ -1,5 +1,4 @@
 using System.Text.Json.Nodes;
-using Senswave.Devices.Application.Dashboards.Features.CreateDashboard;
 
 namespace Senswave.TestInfrastructure.TestSetup.Models;
 
@@ -23,8 +22,8 @@ public static class RequestFactory
         string username = "",
         string password = ""
     ) => CreateBrokerRequest(name, url, clientName, port, useTls, protocolVersion, username, password);
-    
-    
+
+
     public static JsonObject CreatePostBrokerRequest(
         string name = "",
         string url = "",
@@ -42,16 +41,16 @@ public static class RequestFactory
             ["username"] = username,
             ["password"] = password
         };
-    
+
     private static JsonObject CreateBrokerRequest(
-        string name = "", 
-        string url = "", 
-        string clientName= "",
-        int port=0,
-        bool? useTls=null,
-        string protocolVersion="", 
-        string username="", 
-        string password=""
+        string name = "",
+        string url = "",
+        string clientName = "",
+        int port = 0,
+        bool? useTls = null,
+        string protocolVersion = "",
+        string username = "",
+        string password = ""
     ) => new()
     {
         ["name"] = name,
@@ -65,9 +64,9 @@ public static class RequestFactory
     };
 
     #endregion
-    
+
     #region Devices
-    
+
     public static JsonObject CreateActionRequest(JsonNode? value) => new()
     {
         ["value"] = value
@@ -110,24 +109,24 @@ public static class RequestFactory
         };
 
     public static JsonObject CreatePostWidget(Guid operationId = default, string name = "",
-        string type = "", JsonObject? config=null) => new()
+        string type = "", JsonObject? config = null) => new()
         {
             ["operationId"] = operationId,
             ["name"] = name,
             ["type"] = type,
             ["configuration"] = config
         };
-    
+
     public static JsonObject CreateAssignOperationToDevice(string operationId = "", string type = "")
         => new()
         {
             ["operationId"] = operationId,
             ["type"] = type
         };
-    
-    
-    private static JsonObject CreateDevice(Guid? roomId = default, string name = "", 
-        string icon = "", Guid operationId = default, string type = "", Guid homeId=default)
+
+
+    private static JsonObject CreateDevice(Guid? roomId = default, string name = "",
+        string icon = "", Guid operationId = default, string type = "", Guid homeId = default)
         => new()
         {
             ["homeId"] = homeId,
@@ -137,7 +136,7 @@ public static class RequestFactory
             ["operationId"] = operationId,
             ["type"] = type
         };
-    
+
     private static JsonObject CreateDashboard(Guid deviceId = default, string name = "", string icon = "",
         JsonObject? configuration = null)
         => new()
@@ -147,7 +146,7 @@ public static class RequestFactory
             ["icon"] = icon,
             ["configuration"] = configuration
         };
-    
+
     #endregion
 
     #region Homes
@@ -160,10 +159,10 @@ public static class RequestFactory
         double longitude = 0.0)
         => CreateHome(name, icon, latitude, longitude);
 
-    public static JsonObject CreatePatchRoom(string name="")
+    public static JsonObject CreatePatchRoom(string name = "")
         => ApplyNameAttribute(name);
 
-    public static JsonObject CreatePostRoom(string name="")
+    public static JsonObject CreatePostRoom(string name = "")
         => ApplyNameAttribute(name);
 
     public static JsonObject CreatePutHomeBroker(Guid brokerId = default)
@@ -171,13 +170,13 @@ public static class RequestFactory
         {
             ["brokerId"] = brokerId
         };
-    
+
     public static JsonObject CreateAcceptInvitation(string? password = "")
         => new()
         {
             ["password"] = password
         };
-    
+
     public static JsonObject CreateFriendInvitation(Guid homeId = default, string friendEmail = "",
         string sharingType = "")
         => new()
@@ -192,7 +191,7 @@ public static class RequestFactory
         {
             ["name"] = name
         };
-    
+
     private static JsonObject CreateHome(string name = "", string icon = "", double latitude = 0.0,
         double longitude = 0.0)
         => new()
@@ -204,5 +203,5 @@ public static class RequestFactory
         };
 
     #endregion
-    
+
 }

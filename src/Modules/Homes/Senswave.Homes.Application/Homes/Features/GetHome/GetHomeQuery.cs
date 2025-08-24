@@ -1,4 +1,3 @@
-using Senswave.Abstractions.Queries;
 using Senswave.Homes.Application.Homes.Models;
 
 namespace Senswave.Homes.Application.Homes.Features.GetHome;

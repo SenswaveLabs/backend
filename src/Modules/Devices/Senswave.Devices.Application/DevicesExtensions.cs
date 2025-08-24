@@ -1,5 +1,4 @@
-﻿using FluentValidation;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Application.Dashboards.Services;
 using Senswave.Devices.Application.Devices.Services;
 using Senswave.Devices.Application.Operations.Services;

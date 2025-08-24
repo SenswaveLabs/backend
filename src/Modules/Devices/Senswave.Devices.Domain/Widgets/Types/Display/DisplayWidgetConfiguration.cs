@@ -1,5 +1,4 @@
 ﻿using Senswave.Devices.Domain.Widgets.Types.Base;
-using System.Text.Json.Serialization;
 
 namespace Senswave.Devices.Domain.Widgets.Types.Display;
 

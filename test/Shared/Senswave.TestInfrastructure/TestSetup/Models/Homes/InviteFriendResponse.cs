@@ -4,7 +4,7 @@ public class InviteFriendResponse
 {
     [JsonPropertyName("invitationId")]
     public Guid InvitationId { get; set; }
-    
+
     [JsonPropertyName("password")]
     public string Password { get; set; } = string.Empty;
 

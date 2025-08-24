@@ -1,5 +1,3 @@
-using Senswave.Abstractions.Commands;
-
 namespace Senswave.Homes.Application.Sharings.Features.AcceptSharing;
 
 public class AcceptSharingCommand : ICommand

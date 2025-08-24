@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Senswave.Users.Application.Auth.Google;
+﻿using Senswave.Users.Application.Auth.Google;
 
 namespace Senswave.Users.Api.Auth.Google;
 

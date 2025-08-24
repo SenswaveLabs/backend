@@ -6,6 +6,6 @@ public class SwitchWidgetValidator : AbstractValidator<SwitchWidget>
 {
     public SwitchWidgetValidator() : base()
     {
-        
+
     }
 }

@@ -1,6 +1,4 @@
-﻿using Senswave.Infrastructure.Endpoints;
-
-namespace Senswave.Devices.Api.Devices.CreateDevice;
+﻿namespace Senswave.Devices.Api.Devices.CreateDevice;
 
 internal sealed class CreateDeviceEndpoint : IEndpoint
 {

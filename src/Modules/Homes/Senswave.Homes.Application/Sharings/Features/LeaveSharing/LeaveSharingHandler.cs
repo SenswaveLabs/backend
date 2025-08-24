@@ -3,8 +3,8 @@
 namespace Senswave.Homes.Application.Sharings.Features.LeaveSharing;
 
 public class LeaveSharingHandler(
-    IHomeSharingCommandRepository repository, 
-    ILogger<LeaveSharingHandler> logger) 
+    IHomeSharingCommandRepository repository,
+    ILogger<LeaveSharingHandler> logger)
     : ICommandHandler<LeaveSharingCommand>
 {
     public async Task<Result> Handle(LeaveSharingCommand request, CancellationToken cancellationToken)

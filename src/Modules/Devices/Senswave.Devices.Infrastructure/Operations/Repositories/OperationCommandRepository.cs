@@ -1,16 +1,13 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.ValueObjects;
-using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Infrastructure.Operations.Repositories;
 
 internal class OperationCommandRepository(
-    DevicesContext context, 
+    DevicesContext context,
     ILogger<OperationCommandRepository> logger) : IOperationCommandRepository
 {
     public async Task<bool> UpdateOperationsWithValue(List<Operation> operations, CancellationToken cancellationToken)
@@ -143,7 +140,7 @@ internal class OperationCommandRepository(
     public Task<List<Operation>> GetOperationsByReference(Guid dataSourceReferenceId, CancellationToken cancellationToken) => context.Operations
         .Where(o => o.DataReference.DataSourceDataReferenceId == dataSourceReferenceId)
         .Include(o => o.Device)
-        .ThenInclude(d=> d.HomeReference)
+        .ThenInclude(d => d.HomeReference)
         .Include(o => o.Values)
         .ToListAsync(cancellationToken);
 

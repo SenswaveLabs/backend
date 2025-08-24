@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Options;
 using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Factories;
 using Senswave.Devices.Domain.Dashboards.Repositories;
@@ -12,7 +11,7 @@ public class CreateDashboardHandler(
     IDashboardAccessService accessService,
     IDashboardsQueryRespository queryRepository,
     IOptions<DevicesOptions> options,
-    IDashboardCommandRepository commandRepository, 
+    IDashboardCommandRepository commandRepository,
     ILogger<CreateDashboardHandler> logger) : ICommandHandler<CreateDashboardCommand, Dashboard>
 {
     public async Task<Result<Dashboard>> Handle(CreateDashboardCommand request, CancellationToken cancellationToken)
@@ -44,8 +43,8 @@ public class CreateDashboardHandler(
 
         if (initializationResult.IsFailure)
         {
-            logger.LogError("[UserId: {UserId}][DeviceId: {DeviceId}] Failed to initialize dashboard creation", 
-                request.UserId, 
+            logger.LogError("[UserId: {UserId}][DeviceId: {DeviceId}] Failed to initialize dashboard creation",
+                request.UserId,
                 request.DeviceId);
             return Result<Dashboard>.Failure(initializationResult.Errors);
         }
@@ -57,14 +56,14 @@ public class CreateDashboardHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[UserId: {UserId}][DeviceId: {DeviceId}] Failed to create dashboard.", 
-                request.UserId, 
+            logger.LogError("[UserId: {UserId}][DeviceId: {DeviceId}] Failed to create dashboard.",
+                request.UserId,
                 request.DeviceId);
             return Result<Dashboard>.Failure(result.Errors);
         }
 
-        logger.LogInformation("[UserId: {UserId}][DeviceId: {DeviceId}] Dashboard created successfully.", 
-            request.UserId, 
+        logger.LogInformation("[UserId: {UserId}][DeviceId: {DeviceId}] Dashboard created successfully.",
+            request.UserId,
             request.DeviceId);
         return Result<Dashboard>.Success(dashboard);
     }

@@ -1,5 +1,4 @@
 ﻿using Senswave.Devices.Application.Devices.Features.GetDevice;
-using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Devices.Api.Devices.GetDevice;
 

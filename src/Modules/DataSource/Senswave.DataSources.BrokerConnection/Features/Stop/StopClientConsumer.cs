@@ -32,7 +32,7 @@ public class StopClientConsumer(
         {
             logger.LogError("[Broker: {brokerId}] Failed to stop client", context.Message.BrokerId);
         }
-        
+
         await context.RespondAsync(response);
     }
 

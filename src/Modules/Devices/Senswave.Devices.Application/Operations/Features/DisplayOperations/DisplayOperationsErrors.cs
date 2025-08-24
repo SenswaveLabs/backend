@@ -2,7 +2,7 @@ namespace Senswave.Devices.Application.Operations.Features.DisplayOperations;
 
 public static class DisplayOperationsErrors
 {
-    public static Error OperationsNotFound 
+    public static Error OperationsNotFound
         => Error.NotFound("OperationsNotFound", "Operations not found");
 
     public static Error DeviceNotFound =>

@@ -1,6 +1,4 @@
-﻿using Senswave.Infrastructure.Endpoints;
-
-namespace Senswave.Devices.Api.Operations.DeleteOperation;
+﻿namespace Senswave.Devices.Api.Operations.DeleteOperation;
 
 internal sealed class DeleteOperationEndpoint : IEndpoint
 {

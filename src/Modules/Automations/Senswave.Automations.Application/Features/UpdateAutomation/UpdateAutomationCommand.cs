@@ -1,4 +1,3 @@
-using Senswave.Abstractions.Commands;
 using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Enums;
 

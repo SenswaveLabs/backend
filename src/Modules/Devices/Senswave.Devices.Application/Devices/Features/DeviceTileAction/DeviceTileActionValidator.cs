@@ -1,6 +1,4 @@
-﻿using FluentValidation;
-
-namespace Senswave.Devices.Application.Devices.Features.DeviceTileAction;
+﻿namespace Senswave.Devices.Application.Devices.Features.DeviceTileAction;
 
 public class DeviceTileActionValidator : AbstractValidator<DeviceTileActionCommand>
 {

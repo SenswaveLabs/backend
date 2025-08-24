@@ -13,7 +13,7 @@ public class RateLimitingService(
     public Task<Result> RateLimitingAllowsToWork(string connectionId)
     {
         var now = DateTime.UtcNow;
-        
+
         var timeWindow = TimeSpan.FromSeconds(options.Value.RateLimiter.ReplenishmentPeriodSeconds);
         var maxTokens = options.Value.RateLimiter.TokensPerPeriod;
 
@@ -29,15 +29,15 @@ public class RateLimitingService(
             }
         }
 
-        if(!Connections.TryGetValue(connectionId, out var timestamps))
+        if (!Connections.TryGetValue(connectionId, out var timestamps))
         {
             logger.LogWarning("[Connection: {connectionId}] Rate limiter not found for connection.", connectionId);
             return Task.FromResult(Result.Failure(RateLimiterErrors.ConnectionNotFound));
         }
-        
+
         while (timestamps.TryPeek(out var timestamp) && (now - timestamp) > timeWindow)
             timestamps.TryDequeue(out _);
-        
+
         lock (timestamps)
         {
             if (timestamps.Count >= maxTokens)

@@ -16,12 +16,12 @@
 //        {
 //            RequiredValue = testValue
 //        };
-        
+
 //        // Act
 //        var interpret1 = condition.Interpret(testValue);
 //        var interpret2 = condition.Interpret(testValue + "1");
-        
-        
+
+
 //        // Assert
 //        Assert.True(interpret1);
 //        Assert.False(interpret2);

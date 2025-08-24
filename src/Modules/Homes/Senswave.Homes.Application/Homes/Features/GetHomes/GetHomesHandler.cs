@@ -14,17 +14,17 @@ public class GetHomesHandler(
     public async Task<Result<IEnumerable<Home>>> Handle(GetHomesQuery request, CancellationToken cancellationToken)
     {
         var page = (request.Page - 1) * request.Size;
-        
+
         var homes = await repository
             .GetHomes(request.UserId, page, request.Size, cancellationToken);
 
-        var homeSharings =  await sharingRepository
+        var homeSharings = await sharingRepository
             .GetAllHomeSharingToUser(request.UserId, HomeSharingType.Display, cancellationToken);
 
         var sharedHomes = homeSharings
             .Select(x => x.Home)
             .ToList();
-        
+
         if (homes.Count == 0 && sharedHomes.Count == 0)
         {
             logger.LogWarning("[User: {UserId}] No homes found.", request.UserId);
@@ -35,8 +35,8 @@ public class GetHomesHandler(
             .Concat(sharedHomes)
             .DistinctBy(x => x.Id)
             .ToList();
-        
+
         logger.LogInformation("[User: {UserId}] Retrieved {Count} homes.", request.UserId, allHomesToReturn.Count);
         return Result<IEnumerable<Home>>.Success(allHomesToReturn);
-    }       
+    }
 }

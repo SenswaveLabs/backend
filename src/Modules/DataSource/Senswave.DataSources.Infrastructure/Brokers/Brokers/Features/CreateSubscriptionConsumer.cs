@@ -1,7 +1,4 @@
-using MassTransit;
-using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.Integration.DataSource.BrokerConnection.Notifications;
 using Senswave.Integration.DataSource.CreateSubscription;

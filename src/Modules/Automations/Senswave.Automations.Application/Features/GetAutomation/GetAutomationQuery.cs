@@ -1,5 +1,3 @@
-using Senswave.Abstractions.Queries;
-
 namespace Senswave.Automations.Application.Features.GetAutomation;
 
 public class GetAutomationQuery : IQuery<Models.AutomationModel>

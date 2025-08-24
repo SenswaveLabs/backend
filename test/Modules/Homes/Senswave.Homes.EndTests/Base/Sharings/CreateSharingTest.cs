@@ -1,5 +1,3 @@
-using System.Net;
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Homes.Infrastructure;
@@ -7,6 +5,8 @@ using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using Senswave.TestInfrastructure.TestSetup.Models.Homes;
 using Senswave.Users.Infrastructure;
+using System.Net;
+using System.Text.Json;
 
 namespace Senswave.Homes.EndTests.Base.Sharings;
 
@@ -78,7 +78,7 @@ public class CreateSharingTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var jsonResponse = JsonSerializer.Deserialize<InviteFriendResponse>(data)!;
 
         var invitationEntity = await context.HomeInvitations
-            .Where(x => x.Id == jsonResponse.InvitationId) 
+            .Where(x => x.Id == jsonResponse.InvitationId)
             .FirstAsync();
 
         // Assert

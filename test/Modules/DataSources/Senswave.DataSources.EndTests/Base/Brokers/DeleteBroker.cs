@@ -1,6 +1,4 @@
-﻿using System.Net;
-using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Xunit;
+﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
 
 namespace Senswave.DataSources.EndTests.Base.Brokers;
 

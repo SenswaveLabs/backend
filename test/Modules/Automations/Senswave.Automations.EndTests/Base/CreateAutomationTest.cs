@@ -29,7 +29,7 @@ public class CreateAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest
     [Fact]
     public async Task UserCanPostAutomation()
     {
-        var client = CreateUnauthorizedClient();;
+        var client = CreateUnauthorizedClient(); ;
         await AuthorizeClientAsUser(client);
 
         var request = await SetUpTestAndCreateAutomationRequest();
@@ -54,7 +54,7 @@ public class CreateAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest
     {
         var client = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(client);
-        
+
         var entities = await SetUpTestEntities();
         var request = await SetUpTestAndCreateAutomationRequest(entities);
 
@@ -103,7 +103,7 @@ public class CreateAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest
         await AuthorizeClientAsAdmin(friend);
 
         var entities = await SetUpTestEntities();
-        
+
         await PrepareHomeSharingForAdmin(entities.HomeId, homePrivilege);
         await PrepareDeviceSharing(privilege, entities.DeviceId);
 
@@ -128,7 +128,7 @@ public class CreateAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest
         await AuthorizeClientAsAdmin(friend);
 
         var entities = await SetUpTestEntities();
-       
+
         await PrepareHomeSharingForAdmin(entities.HomeId, homePrivilege);
         await PrepareDeviceSharing(devicePrivilege, entities.DeviceId);
 
@@ -141,11 +141,11 @@ public class CreateAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
-    private async Task<CreateAutomationRequest> SetUpTestAndCreateAutomationRequest(BaseUserEntities? entities=null)
+    private async Task<CreateAutomationRequest> SetUpTestAndCreateAutomationRequest(BaseUserEntities? entities = null)
     {
         if (entities is null)
             entities = await SetUpTestEntities();
-        
+
         return new CreateAutomationRequest
         {
             HomeId = entities.Value.HomeId,
@@ -157,5 +157,5 @@ public class CreateAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest
         };
 
     }
-    
+
 }

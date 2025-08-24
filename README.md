@@ -81,6 +81,12 @@ Ngrok allows to host local host port (api) to the internet so that allows to tes
 This will generate random https app domain.
 Optionally you can create static domain and change last command to include static domain.
 
+#### Code Coverage
+
+- `dotnet-coverage collect "dotnet test" -f cobertura -o coverage.cobertura.xml`
+- `reportgenerator -reports:coverage.cobertura.xml -targetdir:coverage-report -reporttypes:Html`
+
+
 ### Swagger
 
 If ```ASPNETCORE_ENVIRONMENT=Development```, swager should be available at: ```http://localhost:{provided port most liekly 8080 or 8090}/swagger/index.html```

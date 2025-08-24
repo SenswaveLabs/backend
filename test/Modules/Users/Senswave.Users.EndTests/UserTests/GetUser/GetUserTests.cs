@@ -1,5 +1,4 @@
 ﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
-using System.Net;
 
 namespace Senswave.Users.EndTests.UserTests.GetUser;
 

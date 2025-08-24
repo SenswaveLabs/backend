@@ -4,7 +4,6 @@ using Senswave.Abstractions.Modules;
 using Senswave.Devices.Application;
 using Senswave.Devices.Domain;
 using Senswave.Devices.Infrastructure;
-using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Devices.Api;
 

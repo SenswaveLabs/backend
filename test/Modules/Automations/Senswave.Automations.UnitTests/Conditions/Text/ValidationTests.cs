@@ -1,8 +1,3 @@
-using Senswave.Automations.Domain.Entities;
-using Senswave.Automations.Domain.Enums;
-using Senswave.Automations.Domain.Types.Condition;
-using Senswave.Automations.Domain.Types.Condition.TextCondition;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using Xunit;
 

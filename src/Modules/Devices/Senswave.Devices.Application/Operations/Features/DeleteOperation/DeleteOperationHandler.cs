@@ -15,13 +15,13 @@ public class DeleteOperationHandler(
 
         if (canManage.IsFailure)
             return Result.Failure(canManage.Errors);
-        
+
         var hasWidget = await queryRepository.OperationHasWidget(request.OperationId, cancellationToken);
-        
+
         if (hasWidget)
         {
-            logger.LogWarning("[User: {UserId}] Attempted to delete operation with widgets: {OperationId}.", 
-                request.UserId, 
+            logger.LogWarning("[User: {UserId}] Attempted to delete operation with widgets: {OperationId}.",
+                request.UserId,
                 request.OperationId);
             return Result.Failure(DeleteOperationErrors.WidgetConflict);
         }
@@ -30,8 +30,8 @@ public class DeleteOperationHandler(
 
         if (usedInDeviceTile)
         {
-            logger.LogWarning("[User: {UserId}] Attempted to delete operation used in device tile: {OperationId}.", 
-                request.UserId, 
+            logger.LogWarning("[User: {UserId}] Attempted to delete operation used in device tile: {OperationId}.",
+                request.UserId,
                 request.OperationId);
             return Result.Failure(DeleteOperationErrors.DeviceTileConfilict);
         }
@@ -40,14 +40,14 @@ public class DeleteOperationHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[User: {UserId}] Failed to delete operation: {OperationId}.", 
-                request.UserId, 
+            logger.LogError("[User: {UserId}] Failed to delete operation: {OperationId}.",
+                request.UserId,
                 request.OperationId);
             return Result.Failure(result.Errors);
         }
 
-        logger.LogInformation("[User: {UserId}] Successfully deleted operation: {OperationId}.", 
-            request.UserId, 
+        logger.LogInformation("[User: {UserId}] Successfully deleted operation: {OperationId}.",
+            request.UserId,
             request.OperationId);
         return Result.Success();
     }

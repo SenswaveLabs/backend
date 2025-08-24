@@ -1,16 +1,16 @@
-﻿using MQTTnet;
+﻿using Microsoft.Extensions.Logging;
+using MQTTnet;
 using MQTTnet.Client;
-using System.Text;
-using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Resulting;
-using Senswave.Integration.DataSource.BrokerConnection.Logging;
-using Senswave.Integration.DataSource.BrokerConnection.Events;
-using Senswave.DataSources.Domain.Brokers.Clients.Options;
-using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 using Senswave.Abstractions.Collections;
-using System.Collections.Concurrent;
+using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.BrokerConnection.RateLimiters;
+using Senswave.DataSources.Domain.Brokers.Clients.Entities;
+using Senswave.DataSources.Domain.Brokers.Clients.Options;
+using Senswave.Integration.DataSource.BrokerConnection.Events;
+using Senswave.Integration.DataSource.BrokerConnection.Logging;
+using System.Collections.Concurrent;
+using System.Text;
 
 namespace Senswave.DataSources.BrokerConnection.Clients;
 
@@ -281,7 +281,7 @@ public abstract class BaseClient : IClient
     {
         try
         {
-            var removed =  _subscribtions.Remove(topic);
+            var removed = _subscribtions.Remove(topic);
 
             if (!removed)
             {
@@ -407,7 +407,7 @@ public abstract class BaseClient : IClient
                 return;
             }
 
-            var canProcess = await _rateLimiter.CanProcessMessage(BrokerId,SessionId, topic);
+            var canProcess = await _rateLimiter.CanProcessMessage(BrokerId, SessionId, topic);
 
             if (!canProcess)
             {

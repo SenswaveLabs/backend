@@ -21,7 +21,7 @@ internal class GetRoomHandler(
 
         var room = await repository.GetRoom(request.RoomId, cancellationToken);
 
-        if (room is null) 
+        if (room is null)
         {
             logger.LogError("[Room: {roomId}] Room not found.", request.RoomId);
             return Result<Room>.Failure(GetRoomErrors.RoomNotFound);

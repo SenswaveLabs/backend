@@ -1,5 +1,3 @@
-using FluentValidation;
-
 namespace Senswave.Devices.Application.Widgets.Features.DeleteWidget;
 
 public class DeleteWidgetValidator : AbstractValidator<DeleteWidgetCommand>

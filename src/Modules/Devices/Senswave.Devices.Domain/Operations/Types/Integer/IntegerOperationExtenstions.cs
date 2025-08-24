@@ -1,5 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
-using Senswave.Devices.Domain.Operations.Entities;
+﻿using Senswave.Devices.Domain.Operations.Entities;
 using System.Text.Json;
 
 namespace Senswave.Devices.Domain.Operations.Types.Integer;
@@ -7,7 +6,7 @@ namespace Senswave.Devices.Domain.Operations.Types.Integer;
 internal static class IntegerOperationExtenstions
 {
     internal static IntegerOperation AsIntegerOperation(
-        this Operation operation, 
+        this Operation operation,
         ILogger<IOperation> logger)
     {
         var configuration = JsonSerializer

@@ -1,12 +1,9 @@
-﻿using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Resulting;
-using Senswave.Devices.Domain.Operations.Enums;
+﻿using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Models;
 using Senswave.Devices.Domain.Widgets.Types.Base;
-using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Domain.Widgets.Types.Display;
 
@@ -48,7 +45,7 @@ public sealed class DisplayWidget(
             Type = _widget.Type.FromWidgetType(),
 
             Configuration = configuration,
-        
+
             CreatedAtUtc = _widget.CreatedAtUtc,
             UpdatedAtUtc = _widget.UpdatedAtUtc,
         };

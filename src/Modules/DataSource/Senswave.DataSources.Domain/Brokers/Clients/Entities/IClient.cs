@@ -1,6 +1,4 @@
-﻿using Senswave.Abstractions.Resulting;
-
-namespace Senswave.DataSources.Domain.Brokers.Clients.Entities;
+﻿namespace Senswave.DataSources.Domain.Brokers.Clients.Entities;
 
 public interface IClient : IDisposable
 {

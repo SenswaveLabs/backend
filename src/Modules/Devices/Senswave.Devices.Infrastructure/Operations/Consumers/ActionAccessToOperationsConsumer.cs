@@ -1,4 +1,3 @@
-using MassTransit;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.ShareDevices.Enums;
 using Senswave.Integration.Devices.ActionAccessToOperations;

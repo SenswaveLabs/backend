@@ -1,6 +1,5 @@
 ﻿using Senswave.Abstractions.ValueObjects;
 using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
-using System.ComponentModel.DataAnnotations;
 
 namespace Senswave.DataSources.Domain.Brokers.Brokers.ValueObjects;
 

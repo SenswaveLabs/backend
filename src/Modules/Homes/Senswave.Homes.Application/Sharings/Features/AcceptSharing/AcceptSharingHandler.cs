@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Options;
 using Senswave.Abstractions.Cryptography;
 using Senswave.Homes.Domain;
 using Senswave.Homes.Domain.Sharings.Entities;
@@ -23,7 +22,7 @@ public class AcceptSharingHandler(
             return Result.Failure(AcceptSharingErrors.NoActiveInvitations);
         }
 
-        foreach(var invitation in invitations)
+        foreach (var invitation in invitations)
         {
             var isValid = hashingService.VerifyPassword(invitation.Password, request.Password);
 

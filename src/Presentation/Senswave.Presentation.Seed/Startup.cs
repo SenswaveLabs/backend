@@ -80,10 +80,10 @@ public class Startup(IConfiguration configuration)
         app.UseEndpoints(endpoints =>
         {
             endpoints.MapPost("/startDefaultUserClient", async (
-                DataSourcesContext context, 
+                DataSourcesContext context,
                 IIdentityClient identityClient,
                 IBrokerClient brokerClient,
-                IClientsClient clientService, 
+                IClientsClient clientService,
                 IOptions<SeedOptions> options) =>
             {
                 try

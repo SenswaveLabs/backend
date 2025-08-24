@@ -1,5 +1,3 @@
-using FluentValidation;
-
 namespace Senswave.Devices.Application.ShareDevices.Features.GetDeviceSharings;
 
 public class GetDeviceSharingsValidator : AbstractValidator<GetDeviceSharingsQuery>

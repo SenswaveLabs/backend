@@ -16,7 +16,7 @@ internal sealed class GetUserHandler(
             logger.LogError("[User: {userId}] User not found", request.UserId);
             return Result<User>.Failure(GetUserErrors.UserNotFound);
         }
-        
+
         logger.LogInformation("[User: {userId}] User retrieved successfully", request.UserId);
         return Result<User>.Success(user);
     }

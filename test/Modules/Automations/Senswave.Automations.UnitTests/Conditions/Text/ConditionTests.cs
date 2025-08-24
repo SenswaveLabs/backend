@@ -16,7 +16,7 @@ public class ConditionTests : BaseTests
         // Act && Assert
         Assert.True(condition.CheckCondition(JsonValue.Create(requiredValue)));
         Assert.False(condition.CheckCondition(JsonValue.Create("kotalam")));
-        
+
         Assert.False(condition.CheckCondition(JsonValue.Create(2091)));
     }
 }

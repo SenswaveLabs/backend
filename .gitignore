@@ -404,3 +404,4 @@ docker/mosquitto/data/mosquitto.db
 /docker/postgres-data
 docker/mosquitto/data/mosquitto.db
 *.db
+/coverage-report

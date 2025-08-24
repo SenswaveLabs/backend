@@ -1,10 +1,6 @@
-﻿using MassTransit;
-using Senswave.TestInfrastructure.TestEnvironments.Base;
+﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
-using System.Net;
-using System.Text.Json;
 using Senswave.TestInfrastructure.TestSetup.Models.Common;
-using Xunit;
 
 namespace Senswave.DataSources.EndTests.Base.Brokers;
 
@@ -72,7 +68,7 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var request = RequestFactory.CreatePatchBrokerRequest(
             protocolVersion: "protocol",
             url: "4#@#%$$#%#$%#$^#$)(*&^_)#$MJDFG123url.com").Serialize();
-        
+
         // Act
         var id = await PostBroker();
 
@@ -89,14 +85,14 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         // Arrange
         var request = RequestFactory.CreatePatchBrokerRequest(
             name: Guid.NewGuid().ToString()[..29]).Serialize();
-        
+
         var stealer = CreateUnauthorizedClient();
 
         // Act
         var id = await PostBroker();
         await AuthorizeClientAsAdmin(stealer);
         var stealerResponse = await stealer.PatchAsync($"{Paths.BrokersPath}/{id}", request);
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, stealerResponse.StatusCode);
     }
@@ -113,7 +109,7 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
             url: url,
             port: 31777,
             protocolVersion: "MqttV5");
-        
+
         var client2 = CreateUnauthorizedClient();
         var request2 = RequestFactory.CreatePostBrokerRequest(
             name: Guid.NewGuid().ToString(),

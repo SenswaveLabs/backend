@@ -22,14 +22,14 @@
 //        var inBounds = "46";
 //        var highBoundary = "100";
 //        var above = "101";
-        
+
 //        // Act
 //        var interpret1 = condition.Interpret(below);
 //        var interpret2 = condition.Interpret(lowBoundary);
 //        var interpret3 = condition.Interpret(inBounds);
 //        var interpret4 = condition.Interpret(highBoundary);
 //        var interpret5 = condition.Interpret(above);
-        
+
 //        // Assert
 //        Assert.False(interpret1);
 //        Assert.True(interpret2);

@@ -1,27 +1,27 @@
-﻿using Senswave.Abstractions.Modules;
-using System.Reflection;
-using Senswave.Infrastructure.Module;
-using Senswave.Infrastructure;
-using Senswave.Users.Api;
-using Senswave.LiveUpdates.Api;
-using Senswave.Infrastructure.Endpoints;
-using Asp.Versioning;
-using Microsoft.OpenApi.Models;
-using Senswave.Infrastructure.Persistence;
+﻿using Asp.Versioning;
+using HealthChecks.UI.Client;
 using Microsoft.Extensions.Options;
-using Senswave.Homes.Api;
-using Senswave.Automations.Api;
-using Senswave.DataSources.Api;
-using Senswave.Devices.Api;
-using Swashbuckle.AspNetCore.SwaggerGen;
+using Microsoft.OpenApi.Models;
+using Senswave.Abstractions.Modules;
+using Senswave.Api.Diagnostics;
+using Senswave.Api.Health;
 using Senswave.Api.RateLimiters;
 using Senswave.Api.RateLimiters.Anonymous;
 using Senswave.Api.RateLimiters.User;
 using Senswave.Api.Service;
-using Senswave.Api.Diagnostics;
-using HealthChecks.UI.Client;
-using Senswave.Api.Health;
-using Senswave.Shared;
+using Senswave.Automations.Api;
+using Senswave.DataSources.Api;
+using Senswave.Devices.Api;
+using Senswave.Homes.Api;
+using Senswave.Infrastructure;
+using Senswave.Infrastructure.Module;
+using Senswave.Infrastructure.Persistence;
+using Senswave.Infrastructure.Web;
+using Senswave.Infrastructure.Web.Endpoints;
+using Senswave.LiveUpdates.Api;
+using Senswave.Users.Api;
+using Swashbuckle.AspNetCore.SwaggerGen;
+using System.Reflection;
 
 namespace Senswave.Api;
 
@@ -185,8 +185,8 @@ public class Startup
     }
 
     public void Configure(
-        IApplicationBuilder app, 
-        IEnumerable<IEndpoint> minimalApiEndpoints, 
+        IApplicationBuilder app,
+        IEnumerable<IEndpoint> minimalApiEndpoints,
         IOptions<RateLimitersOptions> rateLimitingOptions,
         ILogger<Startup> logger)
     {

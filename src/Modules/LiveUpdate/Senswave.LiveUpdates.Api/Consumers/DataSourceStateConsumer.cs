@@ -1,6 +1,4 @@
-﻿using MassTransit;
-using Microsoft.Extensions.Logging;
-using Senswave.Integration.DataTransfer.DataSourceState;
+﻿using Senswave.Integration.DataTransfer.DataSourceState;
 using Senswave.LiveUpdates.Api.Services.DataSourcesUpdates;
 
 namespace Senswave.LiveUpdates.Api.Consumers;
@@ -18,7 +16,7 @@ internal sealed class DataSourceStateConsumer(
 
             await service.UpdateDataSourceState(dataSourceId, state, context.CancellationToken);
 
-            logger.LogInformation("[DataSource: {deviceID}] Device update for data source state: {state}", 
+            logger.LogInformation("[DataSource: {deviceID}] Device update for data source state: {state}",
                 dataSourceId, state);
         }
         catch (Exception ex)

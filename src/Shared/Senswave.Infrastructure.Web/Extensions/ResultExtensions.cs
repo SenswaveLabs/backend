@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Senswave.Abstractions.Resulting;
 
-namespace Senswave.Shared.Extensions;
+namespace Senswave.Infrastructure.Web.Extensions;
 
 public static class ResultExtensions
 {
@@ -13,9 +13,9 @@ public static class ResultExtensions
         if (result.Errors.Length == 0)
             throw new ArgumentException("Operation is failure but found no error.");
 
-        if (result.Errors.Any(x => (x as Error) == Error.None))
+        if (result.Errors.Any(x => x as Error == Error.None))
             throw new ArgumentException("Operation is failure but found none error.");
-        
+
         var error = result.Errors.First();
 
         return Results.Problem(

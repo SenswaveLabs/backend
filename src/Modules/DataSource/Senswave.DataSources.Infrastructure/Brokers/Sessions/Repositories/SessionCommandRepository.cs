@@ -1,6 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
 
@@ -69,12 +67,12 @@ internal class SessionCommandRepository(
 
         if (unifinishedSessions.Count == 0)
             return Result.Success();
-       
+
         var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
 
         try
         {
-            foreach(var session in unifinishedSessions)
+            foreach (var session in unifinishedSessions)
             {
                 session.Finished = true;
             }

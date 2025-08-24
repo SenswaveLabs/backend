@@ -1,5 +1,4 @@
 ﻿using Senswave.Homes.Application.Homes.Features.GetCurrentHome;
-using Senswave.Infrastructure.Endpoints;
 
 namespace Senswave.Homes.Api.Homes.Features.GetCurrentHome;
 

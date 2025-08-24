@@ -1,5 +1,4 @@
-﻿using MassTransit;
-using Senswave.Devices.Domain.ShareDevices.Repositories;
+﻿using Senswave.Devices.Domain.ShareDevices.Repositories;
 using Senswave.Integration.Devices.RemoveDeviceSharings;
 using Senswave.Integration.Shared;
 
@@ -21,14 +20,14 @@ public class RemoveDeviceSharingConsumer(
                 "[UserId: {UserId}] Error while removing device sharings.", context.Message.UserId);
             response = BaseInternalResponse.Failure();
         }
-        else 
+        else
         {
             logger.LogInformation(
                 "[UserId: {UserId}] Device sharings removed successfully.",
                 context.Message.UserId);
         }
-        
 
-        await context.RespondAsync<RemoveDeviceSharingsResponse>(response); 
+
+        await context.RespondAsync<RemoveDeviceSharingsResponse>(response);
     }
 }

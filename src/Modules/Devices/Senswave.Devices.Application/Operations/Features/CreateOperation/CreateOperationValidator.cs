@@ -1,6 +1,5 @@
-﻿using FluentValidation;
+﻿using Senswave.Abstractions.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Shared.Entities;
 
 namespace Senswave.Devices.Application.Operations.Features.CreateOperation;
 

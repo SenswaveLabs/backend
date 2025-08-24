@@ -1,7 +1,5 @@
 ﻿using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using Senswave.TestInfrastructure.TestSetup.Models;
-using System.Net;
-using Xunit;
 
 namespace Senswave.DataSources.EndTests.Mqtt.Brokers;
 

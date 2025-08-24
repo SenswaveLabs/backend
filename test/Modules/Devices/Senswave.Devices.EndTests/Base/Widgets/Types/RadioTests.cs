@@ -84,23 +84,23 @@ public class RadioTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         config: new()
         {
             ["options"] = new JsonArray(
-                new JsonObject 
-                { 
+                new JsonObject
+                {
                     ["displayName"] = "Option 1",
-                    ["icon"] = "Icon1", 
-                    ["optionName"] = "Option1" 
+                    ["icon"] = "Icon1",
+                    ["optionName"] = "Option1"
                 },
-                new JsonObject 
-                { 
+                new JsonObject
+                {
                     ["displayName"] = "Option 2",
-                    ["icon"] = "Icon1", 
-                    ["optionName"] = "Option2" 
+                    ["icon"] = "Icon1",
+                    ["optionName"] = "Option2"
                 },
-                new JsonObject 
-                { 
-                    ["displayName"] = "Option 3", 
-                    ["icon"] = "Icon31", 
-                    ["optionName"] = "Option3" 
+                new JsonObject
+                {
+                    ["displayName"] = "Option 3",
+                    ["icon"] = "Icon31",
+                    ["optionName"] = "Option3"
                 }
             )
         });

@@ -6,7 +6,7 @@ namespace Senswave.Infrastructure.Extensions;
 
 public static class DatabaseExtensions
 {
-    public static DbContextOptions<T> GetPostgresOptions<T>(this IOptions<PostgreSqlOptions> options) 
+    public static DbContextOptions<T> GetPostgresOptions<T>(this IOptions<PostgreSqlOptions> options)
         where T : DbContext
     {
         var connectionString = options.Value.ConnectionString;

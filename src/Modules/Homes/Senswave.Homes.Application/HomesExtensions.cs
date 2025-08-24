@@ -1,4 +1,3 @@
-using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Homes.Application.Homes.Services;
 using Senswave.Homes.Application.Rooms.Services;

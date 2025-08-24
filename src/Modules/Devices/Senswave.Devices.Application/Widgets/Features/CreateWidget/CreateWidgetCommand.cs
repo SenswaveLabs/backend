@@ -1,4 +1,3 @@
-using Senswave.Abstractions.Commands;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Enums;
 using System.Text.Json.Nodes;

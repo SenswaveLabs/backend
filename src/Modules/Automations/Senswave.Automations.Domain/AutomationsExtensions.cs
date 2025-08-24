@@ -2,7 +2,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Automations.Domain.Factory;
 using Senswave.Automations.Domain.Options;
-using StackExchange.Redis;
 
 namespace Senswave.Automations.Domain;
 

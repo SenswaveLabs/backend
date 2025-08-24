@@ -1,14 +1,14 @@
 ﻿using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.DataSources.Infrastructure;
+using Senswave.Devices.Infrastructure;
 using Senswave.LiveUpdates.EndTests.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Net;
 using System.Text.Json.Nodes;
-using Senswave.DataSources.Infrastructure;
-using Senswave.Devices.Infrastructure;
-using Microsoft.EntityFrameworkCore;
 
 namespace Senswave.Modules.EndTests.DeviceMessaging;
 
@@ -41,7 +41,7 @@ public class UserUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
         {
             updates.Add((actionName, data));
         });
-        
+
         var clients = Services.GetRequiredService<IClientService>();
         var brokerConnection = clients.GetClient(broker);
 

@@ -1,5 +1,3 @@
-using FluentValidation;
-
 namespace Senswave.Devices.Application.Operations.Features.DeleteOperation;
 
 public class DeleteOperationValidator : AbstractValidator<DeleteOperationCommand>

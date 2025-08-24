@@ -3,7 +3,6 @@ using Google.Apis.Auth.OAuth2;
 using Google.Apis.Auth.OAuth2.Flows;
 using Google.Apis.Auth.OAuth2.Responses;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Options;
 using Senswave.Users.Application.Auth;
 using Senswave.Users.Application.Auth.Google;
 using Senswave.Users.Domain.Entity;
