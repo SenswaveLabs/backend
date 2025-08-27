@@ -1,35 +1,46 @@
-## Running Docker For Development
+# Running Docker
 
-### Env Templates
+## Environment vairables
 
-- ```.env.template``` - developmnet env over http
-- ```.env.template.https``` - production env over https
+Required environments are in `.env.template` files, in order to run docker compose you need to create `.env` file basing on template.
 
-### HTTP
+Current Evironments sets:
+- `api` - Environments variables for api
+- `smtp` - Environment variables used in smtp server
+- `database` - Environment variables used in database
+- `messagebus` - Environment variables used in message bus
+- `seed` - Environment variables for seeding
 
-- Create ```.env``` file.
-- Copy contents of ```.env.template``` to ```.env``` 
-- Run: ```docker compose up -d```
+### Https with Environment Variables
 
-### HTTPS
-
-First step is to prepare certificates (this have to be made only once):
-- run ```dotnet dev-certs https -ep .\https\senswave.api.pfx -p password```
+First step is to prepare certificates (this have to be made only once), example:
+- run ```dotnet dev-certs https -ep .\https\senswave.api.pfx -p password``` (run command in `docker` folder)
 - run ```dotnet dev-certs https --trust```
-(certificates should be generated in docker folder)
 
+Second step is adding proper environment variables in `api.env.template`:
+- set `ASPNETCORE_HTTPS_PORTS`
+- set `ASPNETCORE_Kestrel__Certificates__Default__Password`
+- set `ASPNETCORE_Kestrel__Certificates__Default__Path`
 
-Second step is running application:
-- change port ```8080``` to port ```8081``` (https port)
-- Create ```.env``` file.
-- Copy contents of ```.env.template.https``` to ```.env``` 
-- Run: ```docker compose up -d```
+Third step adjust other environments like `Seed__Instance`.
 
-#### Clarification
+Now you can start docker compose
 
-In first https command we can easilly change password however we will have to update approperate env variable: ```ASPNETCORE_Kestrel__Certificates__Default__Password```.
+## Environments
 
-## Important Envs
+Different environments require different commands to start
 
-- ```ASPNETCORE_ENVIRONMENT=Development|Production``` - This env disables swagger and switches application to be more like production mode.
-- ```BUILD_CONFIGURATION=Debug|Release``` - Compiles code to be using dll that we will be able to debug / or not.
+### Production
+
+Runs only `production` docker containers. Elements like smtp or monitoring should be configured properly in env file.
+Also remember to set some environments in preoper secrets file.
+
+Command: `docker-compose up -d`.
+
+### Development
+
+Command: `docker-compose -f docker-compose.yml -f docker-compose.development.yml up -d`.
+
+### Seed
+
+Command: `docker-compose -f docker-compose.yml -f docker-compose.development.yml -f docker-compose.seed.yml up -d`.

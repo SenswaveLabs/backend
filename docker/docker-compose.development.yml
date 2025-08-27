@@ -1,0 +1,16 @@
+
+name: senswave
+
+services:
+  senswave.smtp4dev:
+    image: rnwood/smtp4dev
+    container_name: Senswave.Smtp
+    hostname: smtp
+    ports:
+      - '10002:80'
+      - '25:25'
+      - '143:143'
+    networks:
+      - senswave_network
+    environment:
+      - ServerOptions__Port=${Smtp__Port}

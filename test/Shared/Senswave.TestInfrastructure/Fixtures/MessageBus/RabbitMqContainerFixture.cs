@@ -13,7 +13,7 @@ public class RabbitMqContainerFixture : IMessageBus
     public RabbitMqContainerFixture()
     {
         var builder = new RabbitMqBuilder()
-            .WithImage("rabbitmq:latest")
+            .WithImage("rabbitmq:4.1.3-management")
             .WithPortBinding(15672, true)
             .WithPortBinding(5672, true)
             .WithPassword(Password)

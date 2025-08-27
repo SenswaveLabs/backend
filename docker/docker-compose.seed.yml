@@ -1,0 +1,22 @@
+
+name: senswave
+
+services:
+  senswave.seed:
+    build:
+        context: ../
+        dockerfile: src/Presentation/Senswave.Presentation.Seed/Dockerfile
+        args:
+            BUILD_CONFIGURATION: ${BUILD_CONFIGURATION}
+    container_name: Senswave.Seed
+    hostname: seed
+    networks:
+        - senswave_network
+    env_file: 
+        - .env
+    ports:
+        - 10000:8080
+        - 10001:8081
+    depends_on:
+        senswave.api:
+          condition: service_healthy

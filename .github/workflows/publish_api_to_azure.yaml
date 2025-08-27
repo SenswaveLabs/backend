@@ -1,4 +1,4 @@
-name: Publish Senswave Api 🚀
+name: Publish Senswave Api to Azure 🚀
 
 on:
   workflow_dispatch:

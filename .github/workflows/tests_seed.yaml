@@ -10,14 +10,17 @@ on:
       - main
 
 jobs:
-  build:
+  seed:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup .NET
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Set up .NET
         uses: actions/setup-dotnet@v1
         with:
           dotnet-version: '9.x'
@@ -26,31 +29,35 @@ jobs:
         run: cp docker/.env.template docker/.env
 
       - name: Drop volumes (clean environment)
-        run: |
-          echo "🧹 Dropping Docker volumes..."
-          docker volume prune -f
+        run: docker volume prune -f
 
       - name: Build images
-        run: docker compose -f docker/docker-compose.yml build --no-cache
+        run: |
+          docker compose -f docker/docker-compose.yml \
+                         -f docker/docker-compose.development.yml \
+                         -f docker/docker-compose.seed.yml build --no-cache
 
       - name: Start containers
-        run: docker compose -f docker/docker-compose.yml up -d
+        run: |
+          docker compose -f docker/docker-compose.yml \
+                         -f docker/docker-compose.development.yml \
+                         -f docker/docker-compose.seed.yml up -d
 
       - name: Wait for seed to complete
         run: |
-          echo "⏳ Waiting for 'Initial seed' log message..."
           timeout=60
           interval=5
           elapsed=0
 
           while true; do
-            logs=$(docker logs Senswave.Presentation.Seed 2>&1)
+            logs=$(docker logs Senswave.Seed 2>&1)
 
             if echo "$logs" | grep -q "Initial seed finished successfully."; then
               echo "✅ Initial seed finished successfully."
               break
             elif echo "$logs" | grep -E "Initial seed finished with"; then
               echo "❌ Initial seed finished with errors."
+              echo "$logs"
               exit 1
             fi
 
@@ -65,18 +72,18 @@ jobs:
             fi
           done
 
-      - name: Show Presentation.Api logs
+      - name: Show logs
         if: always()
         run: |
-          echo "📜 Logs from Senswave.Presentation.Api:"
-          docker logs Senswave.Presentation.Api || true
+          echo "📜 Logs from Senswave.Api:"
+          docker logs Senswave.Api || true
 
-      - name: Show Presentation.Seed logs
-        if: always()
-        run: |
-          echo "📜 Logs from Senswave.Presentation.Seed:"
-          docker logs Senswave.Presentation.Seed || true
+          echo "📜 Logs from Senswave.Seed:"
+          docker logs Senswave.Seed || true
 
       - name: Teardown containers
         if: always()
-        run: docker compose -f docker/docker-compose.yml down --volumes
+        run: |
+          docker compose -f docker/docker-compose.yml \
+                         -f docker/docker-compose.development.yml \
+                         -f docker/docker-compose.seed.yml down --volumes
