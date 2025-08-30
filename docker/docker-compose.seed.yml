@@ -1,4 +1,3 @@
-
 name: senswave
 
 services:
@@ -16,7 +15,6 @@ services:
         - .env
     ports:
         - 10000:8080
-        - 10001:8081
     depends_on:
         senswave.api:
           condition: service_healthy

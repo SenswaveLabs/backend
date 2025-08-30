@@ -39,8 +39,6 @@ services:
     hostname: database
     networks:
       - senswave_network
-    ports:
-      - 5432:5432
     volumes:
       - database-data:/var/lib/postgresql/data
     environment:
@@ -59,9 +57,6 @@ services:
     hostname: messagebus
     networks:
       - senswave_network
-    ports:
-      - 15672:15672
-      - 5672:5672
     volumes:
       - messagebus-data:/var/lib/rabbitmq
       - messagebus-log:/var/log/rabbitmq
