@@ -169,11 +169,11 @@ public class DeviceSeedingService(
 
             var quickActionsDashboardResponse = await dashboardClient.CreateDashboard(accessToken, quickActionsDashboardRequest);
 
-            await AddStateSwitch(accessToken, quickActionsDashboardResponse.Id, stateOperation);
+            await AddColorForColorMode(accessToken, deviceRespnse.Id, quickActionsDashboardResponse.Id);
 
             await AddBrightnessDisplay(accessToken, quickActionsDashboardResponse.Id, brightnessOperation);
 
-            await AddColorForColorMode(accessToken, deviceRespnse.Id, quickActionsDashboardResponse.Id);
+            await AddStateSwitch(accessToken, quickActionsDashboardResponse.Id, stateOperation);
 
             return Result.Success();
         }
@@ -196,7 +196,7 @@ public class DeviceSeedingService(
             DeviceId = deviceId,
             Name = "Color in Color Mode",
             Type = OperationType.HexColor.FromOperationType(),
-            Topic = "controller",
+            Topic = "prod/controller",
             Configuration = new()
             {
                 ["jsonNames"] = new JsonArray("mode_data", "color"),
@@ -220,16 +220,16 @@ public class DeviceSeedingService(
 
         var colorWidget = await widgetClient.CreateWidget(accessToken, createColorWidget);
 
-        var setBrightnessOnDashboard = new SetWidgetOnDashboardRequest
+        var setColorWidgetOnDashboard = new SetWidgetOnDashboardRequest
         {
-            Row = 4,
+            Row = 0,
             Column = 0,
-            RowSpan = 1,
+            RowSpan = 3,
             ColumnSpan = 4,
             WidgetId = colorWidget.Id
         };
 
-        await dashboardClient.SetWidgetOnDashboard(accessToken, dashboardId, setBrightnessOnDashboard);
+        await dashboardClient.SetWidgetOnDashboard(accessToken, dashboardId, setColorWidgetOnDashboard);
     }
 
     private async Task AddBrightnessDisplay(string accessToken, Guid dashboard, Guid operation)
@@ -249,10 +249,10 @@ public class DeviceSeedingService(
 
         var setDisplayOnDashboardRequest = new SetWidgetOnDashboardRequest
         {
-            Row = 3,
+            Row = 4,
             Column = 0,
             RowSpan = 1,
-            ColumnSpan = 1,
+            ColumnSpan = 4,
             WidgetId = displayResponse.Id
         };
 
@@ -273,8 +273,8 @@ public class DeviceSeedingService(
 
         var setSwitchOnDashboardRequest = new SetWidgetOnDashboardRequest
         {
-            Row = 2,
-            Column = 2,
+            Row = 5,
+            Column = 0,
             RowSpan = 1,
             ColumnSpan = 2,
             WidgetId = switchResponse.Id
