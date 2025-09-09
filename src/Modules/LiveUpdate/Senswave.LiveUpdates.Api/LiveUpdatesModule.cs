@@ -6,11 +6,16 @@ using Senswave.LiveUpdates.Api.Consumers;
 using Senswave.LiveUpdates.Api.Services.DataSourcesUpdates;
 using Senswave.LiveUpdates.Api.Services.DevicesUpdates;
 using Senswave.LiveUpdates.Api.Services.RateLimiter;
+using System.Diagnostics;
 
 namespace Senswave.LiveUpdates.Api;
 
 public class LiveUpdatesModule : ISenswaveModule
 {
+    internal static ActivitySource ModuleActivity = new(TraceSourceName);
+
+    public const string TraceSourceName = "Module.LiveUpdate";
+
     public const string ModuleName = "Live Update";
 
     public const string InitializationTag = $"{ModuleName} - Initialization";

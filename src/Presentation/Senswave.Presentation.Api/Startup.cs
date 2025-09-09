@@ -172,11 +172,11 @@ public class Startup
 
         services.AddInfrastructure(_configuration);
         services.AddWebInfrastructure();
-
-        services.AddTransient<DatabaseContextInitializer>();
+        services.AddDiagnostics(_configuration);
         services.AddRateLimiters(_configuration);
+
         services.AddExceptionHandler<GlobalExceptionHandlerService>();
-        services.AddDiagnostics();
+        services.AddTransient<DatabaseContextInitializer>();
 
         foreach (var module in _modules)
         {
