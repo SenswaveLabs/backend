@@ -4,6 +4,7 @@ using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.BrokerConnection.RateLimiters;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
+using Senswave.DataSources.Domain.Diagnostics;
 using System.Collections.Concurrent;
 using System.Text;
 
@@ -18,8 +19,9 @@ public class MqttV3Client(
         IList<string> subscribtions,
         IMqttClient client,
         IMessageBus messageBus,
+        IDataSourcesActivityProvider activityProvider,
         ILogger<BaseClient> logger)
-    : BaseClient(brokerId, sessionId, optionsBuilder, options, rateLimiter, subscribtions, client, messageBus, logger)
+    : BaseClient(brokerId, sessionId, optionsBuilder, options, rateLimiter, subscribtions, client, messageBus, activityProvider, logger)
 {
 
     #region Errors

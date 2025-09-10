@@ -6,19 +6,22 @@ using Senswave.DataSources.Application;
 using Senswave.DataSources.BrokerConnection;
 using Senswave.DataSources.Domain;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
+using Senswave.DataSources.Domain.Diagnostics;
 using Senswave.DataSources.Infrastructure;
 
 namespace Senswave.DataSources.Api;
 
 public class DataSourcesModule : ISenswaveModule
 {
-    public const string ModuleName = "Data Sources";
+    public const string DefaultListenerName = DataSourcesActivityProvider.DefaultListenerName;
 
     public const string BrokersTag = $"{ModuleName} - Brokers";
     public const string BrokerClientTag = $"{ModuleName} - Broker Clients";
     public const string BrokerSessionsTag = $"{ModuleName} - Broker Sessions";
 
     public static string GroupName => ModuleName.ToLower();
+
+    public const string ModuleName = "Data Sources";
 
     public string Name => ModuleName;
 

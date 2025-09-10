@@ -1,15 +1,19 @@
 ﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using MQTTnet;
 using MQTTnet.Client;
 using Senswave.Abstractions.Collections;
+using Senswave.Abstractions.Diagnostics;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.BrokerConnection.RateLimiters;
 using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
+using Senswave.DataSources.Domain.Diagnostics;
 using Senswave.Integration.DataSource.BrokerConnection.Events;
 using Senswave.Integration.DataSource.BrokerConnection.Logging;
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Text;
 
 namespace Senswave.DataSources.BrokerConnection.Clients;
@@ -46,6 +50,8 @@ public abstract class BaseClient : IClient
     protected readonly IMqttClient _client;
 
     protected readonly IBrokerRateLimiter _rateLimiter;
+
+    protected readonly IDataSourcesActivityProvider _activityProvider;
 
     #endregion
 
@@ -91,6 +97,7 @@ public abstract class BaseClient : IClient
         IList<string> subscribtions,
         IMqttClient client,
         IMessageBus messageBus,
+        IDataSourcesActivityProvider activityProvider,
         ILogger<BaseClient> logger)
     {
 
@@ -103,6 +110,7 @@ public abstract class BaseClient : IClient
         _subscribtions = new(subscribtions);
         _bus = messageBus;
         _logger = logger;
+        _activityProvider = activityProvider;
 
         _client = client;
         _client.ConnectedAsync += OnConnected;
@@ -308,6 +316,7 @@ public abstract class BaseClient : IClient
     protected virtual async Task OnReceived(MqttApplicationMessageReceivedEventArgs args)
     {
         var message = Encoding.UTF8.GetString(args.ApplicationMessage.PayloadSegment);
+
         await ProcessReceivedMessage(args.ApplicationMessage.Topic, message);
     }
 
@@ -395,6 +404,12 @@ public abstract class BaseClient : IClient
 
     protected virtual async Task ProcessReceivedMessage(string topic, string message)
     {
+        Activity.Current = null;
+        using var act = _activityProvider.StartActivity("DataSources - Mqtt Event", ActivityKind.Consumer);
+        act?.AddTag("Topic", topic);
+        act?.AddTag("BrokerId", BrokerId);
+        act?.AddTag("SessionId", SessionId);
+
         try
         {
             if (!_subscribtions.Contains(topic))

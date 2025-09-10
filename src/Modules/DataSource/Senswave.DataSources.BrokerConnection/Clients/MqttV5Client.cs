@@ -4,6 +4,7 @@ using MQTTnet.Client;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.BrokerConnection.RateLimiters;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
+using Senswave.DataSources.Domain.Diagnostics;
 
 namespace Senswave.DataSources.BrokerConnection.Clients;
 
@@ -16,8 +17,9 @@ public class MqttV5Client(
         IList<string> subscribtions,
         IMqttClient client,
         IMessageBus messageBus,
+        IDataSourcesActivityProvider activityProvider,
         ILogger<BaseClient> logger)
-    : BaseClient(brokerId, sessionId, optionsBuilder, options, brokerRateLimiter, subscribtions, client, messageBus, logger)
+    : BaseClient(brokerId, sessionId, optionsBuilder, options, brokerRateLimiter, subscribtions, client, messageBus, activityProvider, logger)
 {
     #region Protected
 

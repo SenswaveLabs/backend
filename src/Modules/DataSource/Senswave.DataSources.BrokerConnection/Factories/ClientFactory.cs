@@ -14,11 +14,13 @@ using Senswave.DataSources.Domain.Brokers.Brokers.Extensions;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
+using Senswave.DataSources.Domain.Diagnostics;
 
 namespace Senswave.DataSources.BrokerConnection.Factories;
 
 public class ClientFactory(
     IMessageBus messageBus,
+    IDataSourcesActivityProvider activityProvider,
     IOptions<BrokerOptions> options,
     IOptionsMonitor<RateLimitersOptions> rateLimiterOptions,
     ILogger<ClientFactory> logger,
@@ -76,6 +78,7 @@ public class ClientFactory(
                 data.Subscribtions,
                 mqttClient,
                 messageBus,
+                activityProvider,
                 baseClientLogger);
 
             logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Protocol: {protocol}] Prepared V5 client.",
@@ -99,6 +102,7 @@ public class ClientFactory(
                 data.Subscribtions,
                 mqttClient,
                 messageBus,
+                activityProvider,
                 baseClientLogger);
 
             logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Protocol: {protocol}] Prepared V3 client.",

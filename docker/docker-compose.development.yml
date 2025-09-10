@@ -11,3 +11,15 @@ services:
       - senswave_network
     environment:
       - ServerOptions__Port=${Smtp__Port}
+  senswave.telemetry:
+    image: cr.jaegertracing.io/jaegertracing/jaeger:2.10.0
+    container_name: Senswave.Telemetry
+    hostname: telemetry
+    ports:
+      - 16686:16686
+      - 4317:4317
+      - 4318:4318
+      - 5778:5778
+      - 9411:9411
+    networks:
+      - senswave_network

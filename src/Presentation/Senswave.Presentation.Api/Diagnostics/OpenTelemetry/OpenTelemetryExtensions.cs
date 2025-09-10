@@ -2,6 +2,7 @@
 using Npgsql;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using Senswave.DataSources.Api;
 using Senswave.Infrastructure.Web.Diagnostics.OpenTelemetry;
 using Senswave.LiveUpdates.Api;
 
@@ -26,13 +27,17 @@ public static class OpenTelemetryExtensions
             .ConfigureResource(x => x.AddService(options.ServiceName))
             .WithTracing(x => x
                 .SetSampler(new AlwaysOnSampler())
-                .AddSource(LiveUpdatesModule.TraceSourceName)
+                .AddSource(DataSourcesModule.DefaultListenerName)
+                .AddSource(LiveUpdatesModule.DefaultListenerName)
                 .AddSource(DiagnosticHeaders.DefaultListenerName)
                 .AddAspNetCoreInstrumentation(x =>
                 {
                     x.Filter = (HttpContext httpContext) =>
                     {
-                        if (httpContext.Request.Path.HasValue && httpContext.Request.Path.Value.Contains("swagger"))
+                        if (!httpContext.Request.Path.HasValue)
+                            return true;
+
+                        if (httpContext.Request.Path.Value.Contains("swagger"))
                             return false;
 
                         return true;
@@ -42,7 +47,10 @@ public static class OpenTelemetryExtensions
                 .AddEntityFrameworkCoreInstrumentation()
                 .AddSqlClientInstrumentation()
                 .AddNpgsql()
-                .AddOtlpExporter());
+                .AddOtlpExporter(x =>
+                {
+                    x.Endpoint = new Uri(options.ExporterUrl);
+                }));
 
         logger.LogInformation("[Service: {service}] Opentelemetry monitoring is enabled: {url}.", options.ServiceName, options.ExporterUrl);
 
