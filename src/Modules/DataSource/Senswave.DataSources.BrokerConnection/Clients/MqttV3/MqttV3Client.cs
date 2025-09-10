@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using MassTransit.SqlTransport.Topology;
+using Microsoft.Extensions.Logging;
 using MQTTnet.Client;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Abstractions.Resulting;
@@ -6,6 +7,7 @@ using Senswave.DataSources.BrokerConnection.RateLimiters;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
 using Senswave.DataSources.Domain.Diagnostics;
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Text;
 
 namespace Senswave.DataSources.BrokerConnection.Clients.MqttV3;
@@ -92,6 +94,13 @@ public class MqttV3Client(
 
     protected override async Task OnReceived(MqttApplicationMessageReceivedEventArgs args)
     {
+        Activity.Current = null;
+
+        using var activity = _activityProvider.StartActivity("Mqtt /callback/received", ActivityKind.Consumer);
+        activity?.AddTag("mqtt.client.broker_id", BrokerId);
+        activity?.AddTag("mqtt.client.session_id", SessionId);
+        activity?.AddTag("mqtt.event.topic", args.ApplicationMessage.Topic);
+
         var payloadLength = args.ApplicationMessage.PayloadSegment.Count;
 
         if (payloadLength > _options.MaximalSizeOfMessageInBytes)
@@ -101,8 +110,11 @@ public class MqttV3Client(
                 SessionId,
                 args.ApplicationMessage.Topic);
 
+            activity?.AddEvent(new("Message is too long."));
             return;
         }
+
+        activity?.AddTag("mqtt.event.length", payloadLength);
 
         var message = Encoding.UTF8.GetString(args.ApplicationMessage.PayloadSegment);
 
@@ -124,6 +136,9 @@ public class MqttV3Client(
                 BrokerId,
                 SessionId,
                 args.ApplicationMessage.Topic);
+
+                activity?.AddEvent(new("Ignoring duplicate."));
+
                 return;
             }
         }

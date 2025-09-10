@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using MassTransit.Configuration;
+using MassTransit.SqlTransport.Topology;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MQTTnet;
 using MQTTnet.Client;
@@ -15,6 +17,7 @@ using Senswave.Integration.DataSource.BrokerConnection.Logging;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text;
+using System.Threading;
 
 namespace Senswave.DataSources.BrokerConnection.Clients;
 
@@ -131,13 +134,19 @@ public abstract class BaseClient : IClient
         var enteredSemaphore = false;
         try
         {
-            enteredSemaphore = await _restartSemaphore.WaitAsync(100, cancellationToken);
+            using (var activity = _activityProvider.StartActivity("Mqtt /restart"))
+            {
+                activity?.AddTag("mqtt.client.broker_id", BrokerId);
+                activity?.AddTag("mqtt.client.session_id", SessionId);
 
-            if (!enteredSemaphore)
-                return Result.Failure([ConnectionIsAlreadyRestarting]);
+                enteredSemaphore = await _restartSemaphore.WaitAsync(100, cancellationToken);
 
-            await _client.ReconnectAsync(cancellationToken);
-            _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Reconnecting client manually.", BrokerId, SessionId);
+                if (!enteredSemaphore)
+                    return Result.Failure([ConnectionIsAlreadyRestarting]);
+
+                await _client.ReconnectAsync(cancellationToken);
+                _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Reconnecting client manually.", BrokerId, SessionId);
+            }
 
             return Result.Success();
         }
@@ -182,7 +191,14 @@ public abstract class BaseClient : IClient
             var options = _optionsBuilder.Build();
 
             _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Starting connecting client.", BrokerId, SessionId);
-            var result = await _client.ConnectAsync(options, cancellationToken);
+
+            using (var activity = _activityProvider.StartActivity("Mqtt /connect"))
+            {
+                activity?.AddTag("mqtt.client.broker_id", BrokerId);
+                activity?.AddTag("mqtt.client.session_id", SessionId);
+
+                var result = await _client.ConnectAsync(options, cancellationToken);
+            }
 
             return Result.Success();
         }
@@ -219,7 +235,13 @@ public abstract class BaseClient : IClient
             Remove = false;
             _client.DisconnectedAsync -= OnDisconnected;
 
-            await _client.DisconnectAsync(cancellationToken: cancellationToken);
+            using (var activity = _activityProvider.StartActivity("Mqtt /disconnect"))
+            {
+                activity?.AddTag("mqtt.client.broker_id", BrokerId);
+                activity?.AddTag("mqtt.client.session_id", SessionId);
+
+                await _client.DisconnectAsync(cancellationToken: cancellationToken);
+            }
 
             _client.DisconnectedAsync += OnDisconnected;
 
@@ -242,7 +264,14 @@ public abstract class BaseClient : IClient
                 return Result.Failure([ClientNotConnected]);
             }
 
-            await _client.PublishAsync(BuildMessage(topic, payload), cancellation);
+            using (var activity = _activityProvider.StartActivity("Mqtt /publish"))
+            {
+                activity?.AddTag("mqtt.client.broker_id", BrokerId);
+                activity?.AddTag("mqtt.client.session_id", SessionId);
+
+
+                await _client.PublishAsync(BuildMessage(topic, payload), cancellation);
+            }
 
             _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Message published.", BrokerId, SessionId, topic);
 
@@ -272,7 +301,15 @@ public abstract class BaseClient : IClient
             if (!_client.IsConnected)
                 return Result.Success();
 
-            await _client.SubscribeAsync(BuildSubscribtion(topic), cancellationToken);
+
+            using (var activity = _activityProvider.StartActivity("Mqtt /subscribe"))
+            {
+                activity?.AddTag("mqtt.client.broker_id", BrokerId);
+                activity?.AddTag("mqtt.client.session_id", SessionId);
+
+
+                await _client.SubscribeAsync(BuildSubscribtion(topic), cancellationToken);
+            }
 
             _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Subscribtion added to working client.", BrokerId, SessionId, topic);
 
@@ -298,7 +335,16 @@ public abstract class BaseClient : IClient
             }
 
             if (_client.IsConnected)
-                await _client.UnsubscribeAsync(BuildUnsubscribtion(topic), cancellationToken);
+            {
+                using (var activity = _activityProvider.StartActivity("Mqtt /unsubscribe"))
+                {
+                    activity?.AddTag("mqtt.client.broker_id", BrokerId);
+                    activity?.AddTag("mqtt.client.session_id", SessionId);
+
+
+                    await _client.UnsubscribeAsync(BuildUnsubscribtion(topic), cancellationToken);
+                }
+            }
 
             _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Subscribtion removed.", BrokerId, SessionId, topic);
 
@@ -315,6 +361,13 @@ public abstract class BaseClient : IClient
 
     protected virtual async Task OnReceived(MqttApplicationMessageReceivedEventArgs args)
     {
+        Activity.Current = null;
+        using var activity = _activityProvider.StartActivity("Mqtt /callback/received", ActivityKind.Consumer);
+
+        activity?.AddTag("mqtt.client.broker_id", BrokerId);
+        activity?.AddTag("mqtt.client.session_id", SessionId); 
+        activity?.AddTag("mqtt.event.topic", args.ApplicationMessage.Topic);
+
         var message = Encoding.UTF8.GetString(args.ApplicationMessage.PayloadSegment);
 
         await ProcessReceivedMessage(args.ApplicationMessage.Topic, message);
@@ -328,6 +381,11 @@ public abstract class BaseClient : IClient
     /// <returns></returns>
     protected virtual async Task OnConnected(MqttClientConnectedEventArgs args)
     {
+        Activity.Current = null;
+        using var activity = _activityProvider.StartActivity("Mqtt /callback/connected", ActivityKind.Consumer);
+        activity?.AddTag("mqtt.client.broker_id", BrokerId);
+        activity?.AddTag("mqtt.client.session_id", SessionId);
+
         try
         {
             _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client connected.", BrokerId, SessionId);
@@ -337,6 +395,8 @@ public abstract class BaseClient : IClient
                 await _client.SubscribeAsync(BuildSubscribtion(topic));
                 _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] Subscribed to topic: {topic}", BrokerId, SessionId, topic);
             }
+
+            activity?.AddEvent(new("Subscribtions recreated"));
 
             await _bus.Publish(Connected(), DefaultCanncellation);
 
@@ -361,10 +421,17 @@ public abstract class BaseClient : IClient
             if (Remove)
                 return;
 
+            Activity.Current = null;
+            using var activity = _activityProvider.StartActivity("Mqtt /callback/disconnected", ActivityKind.Consumer);
+            activity?.AddTag("mqtt.disconnect.reason", arg.Reason);
+            activity?.AddTag("mqtt.client.broker_id", BrokerId);
+            activity?.AddTag("mqtt.client.session_id", SessionId);
+
             if (arg.Reason == MqttClientDisconnectReason.SessionTakenOver)
             {
                 _logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] Session was taken over, client stopping.", BrokerId, SessionId);
                 await _bus.Publish(Disconnected(arg.Reason.ToString()), DefaultCanncellation);
+                activity?.AddEvent(new("Session taken over."));
                 Remove = true;
                 return;
             }
@@ -373,6 +440,7 @@ public abstract class BaseClient : IClient
             {
                 _logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] Could not authorize to client", BrokerId, SessionId);
                 await _bus.Publish(Disconnected(arg.Reason.ToString()), DefaultCanncellation);
+                activity?.AddEvent(new("Not authorized."));
                 Remove = true;
                 return;
             }
@@ -389,6 +457,7 @@ public abstract class BaseClient : IClient
             {
                 _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client not connected, but reconnecting is not allowed.", BrokerId, SessionId);
                 await _bus.Publish(Disconnected(reason), DefaultCanncellation);
+                activity?.AddEvent(new("Reconnection not allowed."));
                 Remove = true;
             }
         }
@@ -404,11 +473,8 @@ public abstract class BaseClient : IClient
 
     protected virtual async Task ProcessReceivedMessage(string topic, string message)
     {
-        Activity.Current = null;
-        using var act = _activityProvider.StartActivity("DataSources - Mqtt Event", ActivityKind.Consumer);
-        act?.AddTag("Topic", topic);
-        act?.AddTag("BrokerId", BrokerId);
-        act?.AddTag("SessionId", SessionId);
+        using var activity = _activityProvider.StartActivity("Mqtt /callback/received/internal");
+        activity?.AddTag("mqtt.event.length", message.Length);
 
         try
         {
@@ -417,7 +483,7 @@ public abstract class BaseClient : IClient
                 _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Unsubscribbing to topic that should not be subscribed.",
                     BrokerId,
                     SessionId);
-
+                activity?.AddEvent(new("Topis should be ignored."));
                 await _client.UnsubscribeAsync(topic);
                 return;
             }
@@ -431,6 +497,7 @@ public abstract class BaseClient : IClient
                     SessionId,
                     topic);
 
+                activity?.AddEvent(new("Message rate-limited."));
                 await _bus.Publish(MessageIgnored(topic));
                 return;
             }
@@ -456,6 +523,8 @@ public abstract class BaseClient : IClient
             _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cancellation in Receive callback.",
                 BrokerId,
                 SessionId);
+
+            activity?.AddEvent(new("Processing timeout."));
         }
     }
 
@@ -465,12 +534,15 @@ public abstract class BaseClient : IClient
         var enteredSemaphore = false;
         try
         {
+            using var activity = _activityProvider.StartActivity("Mqtt /callback/disconnected/reconnect", ActivityKind.Consumer);
+
             enteredSemaphore = await _restartSemaphore.WaitAsync(100);
 
             // If no access return
             if (!enteredSemaphore)
             {
                 _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cannot reconnect, connection is already restarting.", BrokerId, SessionId);
+                activity?.AddEvent(new("No semaphore access."));
                 return;
             }
 
@@ -480,10 +552,13 @@ public abstract class BaseClient : IClient
 
             await _bus.Publish(ReconnectingLog(reason), DefaultCanncellation);
 
+            activity?.AddTag("mqtt.configuration.max_reconnects:", _options.ReconnectAttempts);
+
             for (int tries = 1; tries < _options.ReconnectAttempts + 1; tries++)
             {
                 try
                 {
+                    activity?.AddEvent(new($"Reconnect: {tries}"));
                     await _client.ReconnectAsync(DefaultCanncellation);
                 }
                 catch
@@ -492,14 +567,24 @@ public abstract class BaseClient : IClient
                 }
 
                 if (_client.IsConnected)
+                {
+                    activity?.AddTag("mqtt.client.reconnects:", tries);
+                    activity?.AddEvent(new($"Reconnected"));
                     return;
+                }
 
                 var delay = _options.ReconnectMilisecondSpanBetweenAttempts * tries;
                 await Task.Delay(delay);
 
                 if (_client.IsConnected)
+                {
+                    activity?.AddTag("mqtt.client.reconnects:", tries);
+                    activity?.AddEvent(new($"Reconnected"));
                     return;
+                }
             }
+
+            activity?.AddEvent(new($"Failed to reconnect"));
 
             await _bus.Publish(Disconnected(reason), DefaultCanncellation);
             Remove = true;
