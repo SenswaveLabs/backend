@@ -15,7 +15,8 @@ services:
      - 8080:8080
      - 8081:8081
     volumes: 
-      - presentation-data:/https/
+      - api-https:/https/
+      - api-log:/app/logs
     env_file:
     - .env
     depends_on:
@@ -36,8 +37,6 @@ services:
     image: postgres:17.6
     container_name: Senswave.Database
     hostname: database
-    ports:
-      - 5432:5432
     networks:
       - senswave_network
     volumes:
@@ -84,5 +83,7 @@ volumes:
     driver: local
   database-data:
     driver: local
-  presentation-data:
+  api-https:
+    driver: local
+  api-log:
     driver: local
