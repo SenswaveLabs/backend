@@ -10,6 +10,7 @@ using Senswave.DataSources.BrokerConnection.RateLimiters;
 using Senswave.DataSources.BrokerConnection.RateLimiters.Message;
 using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
+using Senswave.DataSources.Domain.Diagnostics;
 
 namespace Senswave.DataSources.UnitTests.Brokers.Clients.ClientFactoryTests;
 
@@ -29,6 +30,8 @@ public class ClientFactoryFixture
 
     private readonly Mock<ILogger<MessageRateLimiter>> _rateLimiterLoggerMock;
 
+    private readonly Mock<IDataSourcesActivityProvider> _activityProviderMock;
+
     public readonly ClientFactory ClientFactory;
 
     public ClientFactoryFixture()
@@ -40,6 +43,7 @@ public class ClientFactoryFixture
         _brokerOptionsMock = new();
         _rateLimiterOptionsMock = new();
         _rateLimiterLoggerMock = new();
+        _activityProviderMock = new();
 
         _brokerOptionsMock
             .Setup(x => x.Value)
@@ -47,6 +51,7 @@ public class ClientFactoryFixture
 
         ClientFactory = new ClientFactory(
             _messageBusMock.Object,
+            _activityProviderMock.Object,
             _brokerOptionsMock.Object,
             _rateLimiterOptionsMock.Object,
             _loggerMock.Object,
