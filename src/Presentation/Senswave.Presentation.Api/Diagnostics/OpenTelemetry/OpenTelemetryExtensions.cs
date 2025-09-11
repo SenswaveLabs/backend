@@ -1,8 +1,10 @@
 ﻿using MassTransit.Logging;
 using Npgsql;
+using OpenTelemetry.Logs;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using Senswave.DataSources.Api;
+using Senswave.Infrastructure;
 using Senswave.Infrastructure.Web.Diagnostics.OpenTelemetry;
 using Senswave.LiveUpdates.Api;
 
@@ -27,6 +29,7 @@ public static class OpenTelemetryExtensions
             .ConfigureResource(x => x.AddService(options.ServiceName))
             .WithTracing(x => x
                 .SetSampler(new AlwaysOnSampler())
+                .AddSource(InfrastructureModule.DefaultListenerName)
                 .AddSource(DataSourcesModule.DefaultListenerName)
                 .AddSource(LiveUpdatesModule.DefaultListenerName)
                 .AddSource(DiagnosticHeaders.DefaultListenerName)
@@ -50,7 +53,8 @@ public static class OpenTelemetryExtensions
                 .AddOtlpExporter(x =>
                 {
                     x.Endpoint = new Uri(options.ExporterUrl);
-                }));
+                }))
+            .WithLogging(x => x.AddOtlpExporter(x => { x.Endpoint = new Uri(options.ExporterUrl); }));
 
         logger.LogInformation("[Service: {service}] Opentelemetry monitoring is enabled: {url}.", options.ServiceName, options.ExporterUrl);
 

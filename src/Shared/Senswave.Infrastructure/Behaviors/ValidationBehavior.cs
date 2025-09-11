@@ -1,9 +1,11 @@
 ﻿using FluentValidation;
 using MediatR;
+using Senswave.Infrastructure.Diagnostics;
 
 namespace Senswave.Infrastructure.Behaviors;
 
 internal sealed class ValidationBehaviour<TRequest, TResponse>(
+    IInfrastructureDiagnosticsActivityProvider activityProvider,
     IEnumerable<IValidator<TRequest>> validators,
     ILogger<IPipelineBehavior<TRequest, TResponse>> logger) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
@@ -13,9 +15,14 @@ internal sealed class ValidationBehaviour<TRequest, TResponse>(
     [System.Diagnostics.CodeAnalysis.SuppressMessage("CodeQuality", "IDE0079:Remove unnecessary suppression", Justification = "")]
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
+        using var activity = activityProvider.StartActivity("infrastructure.validation");
+
+        activity?.AddTag("infrastructure.validation.length", validators.Count());
+
         if (!validators.Any())
         {
             logger.LogInformation("[CorrelationId: {CorrelationId}] [Path: {Path}] Validation skip.");
+            activity?.AddEvent(new("No request validation."));
             return await next();
         }
 
@@ -46,9 +53,12 @@ internal sealed class ValidationBehaviour<TRequest, TResponse>(
 
             var result = method.Invoke(null, [errors])!;
 
+            activity?.AddEvent(new("Validation failed."));
+
             return (TResponse)result;
         }
 
+        activity?.AddEvent(new("Validated."));
         logger.LogInformation("[CorrelationId: {CorrelationId}] [Path: {Path}] Validation success.");
         return await next();
     }

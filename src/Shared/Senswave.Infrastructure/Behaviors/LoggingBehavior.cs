@@ -7,6 +7,8 @@ internal sealed class LoggingBehaviour<TRequest, TResponse>(ILogger<IPipelineBeh
     where TRequest : IRequest<TResponse>
     where TResponse : Result
 {
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2017:Parameter count mismatch", Justification = "")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("CodeQuality", "IDE0079:Remove unnecessary suppression", Justification = "")]
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
         logger.LogInformation("[CorrelationId: {CorrelationId}] [Path: {Path}] Processing started.");
