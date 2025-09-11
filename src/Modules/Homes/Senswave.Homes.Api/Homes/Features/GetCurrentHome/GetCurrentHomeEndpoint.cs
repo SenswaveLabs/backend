@@ -1,4 +1,6 @@
-﻿using Senswave.Homes.Application.Homes.Features.GetCurrentHome;
+﻿using Microsoft.Extensions.Logging;
+using Senswave.Homes.Application.Homes.Features.GetCurrentHome;
+using System.Diagnostics;
 
 namespace Senswave.Homes.Api.Homes.Features.GetCurrentHome;
 
@@ -16,8 +18,19 @@ internal sealed class GetCurrentHomeEndpoint : IEndpoint
     }
 
     [Authorize(AuthenticationSchemes = "Identity.Bearer")]
-    private async Task<IResult> GetCurrentHome(IMediator mediator, IRequestContext context, [FromQuery] double? latitude = null, [FromQuery] double? longitude = null)
+    private async Task<IResult> GetCurrentHome(
+        
+    [FromServices] ILogger<GetCurrentHomeEndpoint>  logger,
+        IMediator mediator, 
+        IRequestContext context, 
+        [FromQuery] double? latitude = null, 
+        [FromQuery] double? longitude = null)
     {
+        var activity = Activity.Current;
+     
+            logger.LogInformation("Processing request {TraceId} {SpanId}", activity.TraceId, activity.SpanId);
+        
+
         var query = new GetCurrentHomeQuery
         {
             UserId = context.UserId,

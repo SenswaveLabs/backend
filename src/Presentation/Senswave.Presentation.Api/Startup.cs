@@ -172,6 +172,7 @@ public class Startup
 
         services.AddInfrastructure(_configuration);
         services.AddWebInfrastructure();
+
         services.AddDiagnostics(_configuration);
         services.AddRateLimiters(_configuration);
 
