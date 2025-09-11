@@ -1,6 +1,7 @@
 ﻿using MassTransit.Logging;
 using Npgsql;
 using OpenTelemetry.Logs;
+using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using Senswave.DataSources.Api;
@@ -20,7 +21,7 @@ public static class OpenTelemetryExtensions
 
         if (!options.Enabled)
             return services;
-        
+
         services.AddOpenTelemetry()
             .ConfigureResource(x => x.AddService(options.ServiceName))
             .WithTracing(x => x
@@ -49,7 +50,17 @@ public static class OpenTelemetryExtensions
                 .AddOtlpExporter(x =>
                 {
                     x.Endpoint = new Uri(options.ExporterUrl);
-                }));
+                })
+            ).WithMetrics(x => x
+                .AddNpgsqlInstrumentation()
+                .AddAspNetCoreInstrumentation()
+                .AddHttpClientInstrumentation()
+                .AddSqlClientInstrumentation()
+                .AddOtlpExporter(x =>
+                {
+                    x.Endpoint = new Uri(options.ExporterUrl);
+                })
+            );
 
         return services;
     }
