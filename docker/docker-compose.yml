@@ -1,7 +1,6 @@
 name: senswave
 
 services:
-  # TODO: Add migrator
   senswave.api:
     build:
       context: ../
@@ -16,7 +15,8 @@ services:
      - 8080:8080
      - 8081:8081
     volumes: 
-      - presentation-data:/https/
+      - api-https:/https/
+      - api-log:/app/logs
     env_file:
     - .env
     depends_on:
@@ -28,10 +28,10 @@ services:
         restart: true
     healthcheck:
       test: ["CMD-SHELL", "curl -s http://api:8080/api/health | grep -q '\"status\":\"Healthy\"'"]
-      interval: 10s
+      interval: 30s
       timeout: 1s
       retries: 5
-      start_period: 15s
+      start_period: 20s
 
   senswave.database:
     image: postgres:17.6
@@ -83,5 +83,7 @@ volumes:
     driver: local
   database-data:
     driver: local
-  presentation-data:
+  api-https:
+    driver: local
+  api-log:
     driver: local

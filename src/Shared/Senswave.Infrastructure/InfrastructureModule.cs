@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Infrastructure.Behaviors;
+using Senswave.Infrastructure.Diagnostics;
 using Senswave.Infrastructure.Messaging.Extensions;
 using Senswave.Infrastructure.Persistence;
 
@@ -9,8 +10,13 @@ namespace Senswave.Infrastructure;
 
 public static class InfrastructureModule
 {
+    public const string DefaultListenerName = "Infrastructure";
+
     public static void AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
+        // Diagnostics
+        services.AddSingleton<IInfrastructureDiagnosticsActivityProvider, InfrastructureDiagnosticsActivityProvider>();
+
         // Messaging
         services.AddMessaging(configuration);
 

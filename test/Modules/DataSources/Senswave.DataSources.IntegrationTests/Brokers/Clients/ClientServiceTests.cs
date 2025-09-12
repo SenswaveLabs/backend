@@ -14,6 +14,7 @@ using Senswave.DataSources.BrokerConnection.Services.Implementation;
 using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
+using Senswave.DataSources.Domain.Diagnostics;
 using Senswave.TestInfrastructure.Fixtures.Mqtt;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using Xunit;
@@ -59,6 +60,8 @@ public class ClientServiceTests : IClassFixture<MosquittoContainerFixture>
 
     private readonly Mock<ILogger<MessageRateLimiter>> _rateLimiterLoggerMock;
 
+    private readonly Mock<IDataSourcesActivityProvider> _activityProviderMock;
+
     private Dictionary<string, int> _messages;
 
     public ClientServiceTests(MosquittoContainerFixture fixture)
@@ -72,6 +75,7 @@ public class ClientServiceTests : IClassFixture<MosquittoContainerFixture>
         _serviceLoggerMock = new();
         _messageBusMock = new();
         _rateLimiterLoggerMock = new();
+        _activityProviderMock = new();
 
         _rateLimiterOptionsMock = new();
 
@@ -103,6 +107,7 @@ public class ClientServiceTests : IClassFixture<MosquittoContainerFixture>
 
         _clientFactory = new ClientFactory(
             _messageBusMock.Object,
+            _activityProviderMock.Object,
             _brokerOptionsMock.Object,
             _rateLimiterOptionsMock.Object,
             _loggerMock.Object,

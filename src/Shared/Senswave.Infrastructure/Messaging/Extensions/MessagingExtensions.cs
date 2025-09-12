@@ -46,10 +46,6 @@ internal static class MessagingExtensions
                     config.ConfigureEndpoints(context);
                 });
             }
-            else if (options!.ProviderType == MessagingProviderType.Kafka)
-            {
-                throw new NotImplementedException("Kafka configuration is not ready to use.");
-            }
             else
             {
                 throw new ConfigurationException("Invalid message bus provider type");

@@ -11,3 +11,12 @@ services:
       - senswave_network
     environment:
       - ServerOptions__Port=${Smtp__Port}
+  senswave.telemetry:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:latest
+    container_name: Senswave.Telemetry
+    hostname: telemetry
+    ports:
+      - 18888:18888
+      - 18889:18889
+    networks:
+      - senswave_network

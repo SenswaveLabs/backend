@@ -1,4 +1,5 @@
 using Senswave.Infrastructure.Persistence;
+using Senswave.Infrastructure.Web.Diagnostics.OpenTelemetry;
 using Senswave.Infrastructure.Web.Endpoints;
 using Serilog;
 
@@ -35,14 +36,22 @@ public class Program
     {
         var builder = Host.CreateDefaultBuilder(args)
             .ConfigureWebHostDefaults(webBuilder => webBuilder.UseStartup<Startup>())
-            .ConfigureLogging(logging =>
-            {
-                logging.AddAzureWebAppDiagnostics();
-            })
             .UseSerilog((context, configuration) =>
             {
-                configuration.ReadFrom.Configuration(context.Configuration);
-                configuration.Enrich.FromLogContext();
+                configuration.ReadFrom
+                    .Configuration(context.Configuration);
+                configuration.Enrich
+                    .WithProperty("application", "senswave.api");
+
+                var openTelemetryConfiguration = context.Configuration
+                    .GetSection(OpenTelemetryOptions.SectionName)
+                    .Get<OpenTelemetryOptions>();
+
+                if (openTelemetryConfiguration?.Enabled ?? false)
+                {
+                    configuration.WriteTo
+                        .OpenTelemetry(openTelemetryConfiguration.ExporterUrl);
+                }
             });
 
         return builder.Build();

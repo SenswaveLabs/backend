@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.SignalR;
+using Senswave.LiveUpdates.Api.Diagnostics;
 using Senswave.LiveUpdates.Api.Extensions;
 using Senswave.LiveUpdates.Api.Hubs;
 using System.Text.Json.Nodes;
@@ -6,12 +7,23 @@ using System.Text.Json.Nodes;
 namespace Senswave.LiveUpdates.Api.Services.DevicesUpdates;
 
 public sealed class DevicesUpdateService(
+    ILiveUpdatesActivityProvider activityProvider,
     IHubContext<LiveUpdatesHub, ILiveUpdatesHub> context,
     ILogger<DevicesUpdateService> logger) : IDevicesUpdateService
 {
+    private const string WidgetsUpdateType = "widgetsActionUpdate";
+
+    private const string DeviceTileUpdateType = "deviceTileActionUpdate";
+
     public Task UpdateDeviceTile(Guid deviceId)
     {
+        using var activity = activityProvider.StartActivity("SignalR /update");
+
         var groupName = deviceId.ToDevicesGroupName();
+
+        activity?.AddTag("signalr.group", groupName);
+        activity?.AddTag("signalr.request.type", DeviceTileUpdateType);
+        activity?.AddTag("signalr.request.device_id", deviceId);
 
         var message = new JsonObject()
         {
@@ -20,18 +32,25 @@ public sealed class DevicesUpdateService(
 
         return context.Clients
             .Group(groupName)
-            .Update("deviceTileActionUpdate", message);
+            .Update(DeviceTileUpdateType, message);
     }
 
     public Task UpdateWidgets(Guid deviceId, List<Guid> widgets)
     {
+        using var activity = activityProvider.StartActivity("SignalR /update");
+
         if (widgets.Count == 0)
         {
             logger.LogWarning("[Device: {deviceId}] No widgets to update.", deviceId);
+            activity?.AddEvent(new("No widgets to update"));
             return Task.CompletedTask;
         }
 
         var groupName = deviceId.ToDevicesGroupName();
+
+        activity?.AddTag("signalr.group", groupName);
+        activity?.AddTag("signalr.request.type", WidgetsUpdateType);
+        activity?.AddTag("signalr.request.device_id", deviceId);
 
         var items = new JsonArray();
 
@@ -50,6 +69,6 @@ public sealed class DevicesUpdateService(
 
         return context.Clients
             .Group(groupName)
-            .Update("widgetsActionUpdate", message);
+            .Update(WidgetsUpdateType, message);
     }
 }

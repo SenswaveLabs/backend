@@ -1,9 +1,11 @@
 ﻿using FluentValidation;
 using MediatR;
+using Senswave.Infrastructure.Diagnostics;
 
 namespace Senswave.Infrastructure.Behaviors;
 
 internal sealed class ValidationBehaviour<TRequest, TResponse>(
+    IInfrastructureDiagnosticsActivityProvider activityProvider,
     IEnumerable<IValidator<TRequest>> validators,
     ILogger<IPipelineBehavior<TRequest, TResponse>> logger) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
@@ -19,37 +21,46 @@ internal sealed class ValidationBehaviour<TRequest, TResponse>(
             return await next();
         }
 
-        var errors = validators.Select(validator => validator.Validate(request))
-            .SelectMany(validationResult => validationResult.Errors)
-            .Where(validationFailure => validationFailure is not null)
-            .Select(error => Error.Validation(error.ErrorCode, description: error.ErrorMessage))
-            .Distinct()
-            .ToArray();
-
-        if (errors.Length != 0)
+        using (var activity = activityProvider.StartActivity("infrastructure.validation"))
         {
-            logger.LogError("[CorrelationId: {CorrelationId}] [Path: {Path}] Validation failed: {@errors}.", errors);
+            activity?.AddTag("infrastructure.validation.length", validators.Count());
 
-            if (typeof(TResponse) == typeof(Result) || typeof(TResponse) == typeof(Result))
-                return (Result.Failure(errors) as TResponse)!;
+            var errors = validators.Select(validator => validator.Validate(request))
+                .SelectMany(validationResult => validationResult.Errors)
+                .Where(validationFailure => validationFailure is not null)
+                .Select(error => Error.Validation(error.ErrorCode, description: error.ErrorMessage))
+                .Distinct()
+                .ToArray();
 
-            var methods = typeof(Result<>)!
-                .GetGenericTypeDefinition()!
-                .MakeGenericType(typeof(TResponse)
-                .GenericTypeArguments[0])!
-                .GetMethods();
+            if (errors.Length != 0)
+            {
+                logger.LogError("[CorrelationId: {CorrelationId}] [Path: {Path}] Validation failed: {@errors}.", errors);
 
-            var method = methods.FirstOrDefault(
-                m => m.Name == nameof(Result.Failure) &&
-                m.GetParameters().Length == 1 &&
-                m.GetParameters()[0].ParameterType == typeof(Error[]))!;
+                if (typeof(TResponse) == typeof(Result) || typeof(TResponse) == typeof(Result))
+                    return (Result.Failure(errors) as TResponse)!;
 
-            var result = method.Invoke(null, [errors])!;
+                var methods = typeof(Result<>)!
+                    .GetGenericTypeDefinition()!
+                    .MakeGenericType(typeof(TResponse)
+                    .GenericTypeArguments[0])!
+                    .GetMethods();
 
-            return (TResponse)result;
+                var method = methods.FirstOrDefault(
+                    m => m.Name == nameof(Result.Failure) &&
+                    m.GetParameters().Length == 1 &&
+                    m.GetParameters()[0].ParameterType == typeof(Error[]))!;
+
+                var result = method.Invoke(null, [errors])!;
+
+                activity?.AddEvent(new("Validation failed."));
+
+                return (TResponse)result;
+            }
+
+            activity?.AddEvent(new("Validated."));
+            logger.LogInformation("[CorrelationId: {CorrelationId}] [Path: {Path}] Validation success.");
         }
 
-        logger.LogInformation("[CorrelationId: {CorrelationId}] [Path: {Path}] Validation success.");
         return await next();
     }
 }
