@@ -4,7 +4,7 @@ namespace Senswave.Presentation.Seed.Devices.Interfaces;
 
 public interface IDeviceSeedingService
 {
-    Task<Result> SeedPicoController(string accessToken, Guid homeId, Guid? roomId);
+    Task<Result> SeedPicoController(string accessToken, Guid homeId, Guid? roomId, string globalTopic);
 
     Task<Result> SeedDetector(string accessToken, Guid homeId);
 

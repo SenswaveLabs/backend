@@ -18,7 +18,6 @@ using Senswave.Presentation.Seed.Users.Options;
 using Senswave.Users.Domain.Entity;
 using Senswave.Users.Infrastructure;
 
-
 namespace Senswave.Presentation.Seed.Seed.Services;
 
 public class InitialSeedBackgroundService(
@@ -170,9 +169,9 @@ public class InitialSeedBackgroundService(
                 logger.LogInformation("[User: {user}] Detector seeded.", user.Email);
             }
 
-            if (user.Devices.PicoController)
+            if (user.Devices.PicoController.Enabled)
             {
-                var createDevice = await deviceSeedingService.SeedPicoController(loginUser.Data.AccessToken, homeCreatedResult.Id, roomResponse.Id);
+                var createDevice = await deviceSeedingService.SeedPicoController(loginUser.Data.AccessToken, homeCreatedResult.Id, roomResponse.Id, user.Devices.PicoController.GlobalTopic);
 
                 if (!createDevice)
                 {
@@ -198,7 +197,7 @@ public class InitialSeedBackgroundService(
 
             if (user.Automations.Create)
             {
-                if (user.Devices.Detector && user.Devices.PicoController)
+                if (user.Devices.Detector && user.Devices.PicoController.Enabled)
                 {
                     //TODO: Seed automations for detector and pico lamp #502
                 }
