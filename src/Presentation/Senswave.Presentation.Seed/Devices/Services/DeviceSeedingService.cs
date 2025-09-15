@@ -115,7 +115,7 @@ public class DeviceSeedingService(
 
     #region Pico Controller
 
-    public async Task<Result> SeedPicoController(string accessToken, Guid homeId, Guid? roomId)
+    public async Task<Result> SeedPicoController(string accessToken, Guid homeId, Guid? roomId, string topic)
     {
         try
         {
@@ -147,11 +147,11 @@ public class DeviceSeedingService(
 
             var dashboardResponse = await dashboardClient.CreateDashboard(accessToken, dashboardRequest);
 
-            var modeOperation = await AddModeToController(accessToken, deviceRespnse.Id, dashboardResponse.Id);
+            var modeOperation = await AddModeToController(accessToken, deviceRespnse.Id, dashboardResponse.Id, topic);
 
-            var stateOperation = await AddStateToController(accessToken, deviceRespnse.Id);
+            var stateOperation = await AddStateToController(accessToken, deviceRespnse.Id, topic);
 
-            var brightnessOperation = await AddBrightnessToController(accessToken, deviceRespnse.Id, dashboardResponse.Id);
+            var brightnessOperation = await AddBrightnessToController(accessToken, deviceRespnse.Id, dashboardResponse.Id, topic);
 
             await AddQuickBrightnessActions(accessToken, dashboardResponse.Id, brightnessOperation);
 
@@ -169,7 +169,7 @@ public class DeviceSeedingService(
 
             var quickActionsDashboardResponse = await dashboardClient.CreateDashboard(accessToken, quickActionsDashboardRequest);
 
-            await AddColorForColorMode(accessToken, deviceRespnse.Id, quickActionsDashboardResponse.Id);
+            await AddColorForColorMode(accessToken, deviceRespnse.Id, quickActionsDashboardResponse.Id, topic);
 
             await AddBrightnessDisplay(accessToken, quickActionsDashboardResponse.Id, brightnessOperation);
 
@@ -189,14 +189,14 @@ public class DeviceSeedingService(
         }
     }
 
-    private async Task AddColorForColorMode(string accessToken, Guid deviceId, Guid dashboardId)
+    private async Task AddColorForColorMode(string accessToken, Guid deviceId, Guid dashboardId, string topic)
     {
         var hexColorOperationRequest = new CreateOperationRequest
         {
             DeviceId = deviceId,
             Name = "Color in Color Mode",
             Type = OperationType.HexColor.FromOperationType(),
-            Topic = "prod/controller",
+            Topic = topic,
             Configuration = new()
             {
                 ["jsonNames"] = new JsonArray("mode_data", "color"),
@@ -283,14 +283,14 @@ public class DeviceSeedingService(
         await dashboardClient.SetWidgetOnDashboard(accessToken, dashboard, setSwitchOnDashboardRequest);
     }
 
-    private async Task<Guid> AddModeToController(string accessToken, Guid deviceId, Guid dashboardId)
+    private async Task<Guid> AddModeToController(string accessToken, Guid deviceId, Guid dashboardId, string topic)
     {
         var modeOperationRequest = new CreateOperationRequest
         {
             DeviceId = deviceId,
             Name = "Controller Mode",
             Type = OperationType.Options.FromOperationType(),
-            Topic = "controller",
+            Topic = topic,
             Configuration = new()
             {
                 ["jsonNames"] = new JsonArray("mode"),
@@ -380,14 +380,14 @@ public class DeviceSeedingService(
         return modeOperation.Id;
     }
 
-    private async Task<Guid> AddStateToController(string accessToken, Guid deviceId)
+    private async Task<Guid> AddStateToController(string accessToken, Guid deviceId, string topic)
     {
         var stateOperationRequest = new CreateOperationRequest
         {
             DeviceId = deviceId,
             Name = "Controller State",
             Type = OperationType.Boolean.FromOperationType(),
-            Topic = "controller",
+            Topic = topic,
             Configuration = new()
             {
                 ["jsonNames"] = new JsonArray("working"),
@@ -408,14 +408,14 @@ public class DeviceSeedingService(
         return stateOperation.Id;
     }
 
-    private async Task<Guid> AddBrightnessToController(string accessToken, Guid deviceId, Guid dashboardId)
+    private async Task<Guid> AddBrightnessToController(string accessToken, Guid deviceId, Guid dashboardId, string topic)
     {
         var brightnessOperationRequest = new CreateOperationRequest
         {
             DeviceId = deviceId,
             Name = "Controller Brightness",
             Type = OperationType.Number.FromOperationType(),
-            Topic = "controller",
+            Topic = topic,
             Configuration = new()
             {
                 ["jsonNames"] = new JsonArray("brightness"),
