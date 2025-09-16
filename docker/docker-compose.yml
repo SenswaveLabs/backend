@@ -27,7 +27,7 @@ services:
         condition: service_healthy
         restart: true
     healthcheck:
-      test: ["CMD-SHELL", "curl -s http://api:8080/api/health | grep -q '\"status\":\"Healthy\"'"]
+      test: ["CMD-SHELL", "curl -s http://api:5001/api/health | grep -q '\"status\":\"Healthy\"'"]
       interval: 30s
       timeout: 1s
       retries: 5
