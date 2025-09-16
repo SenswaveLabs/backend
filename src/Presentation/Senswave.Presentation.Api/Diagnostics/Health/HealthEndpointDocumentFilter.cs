@@ -1,7 +1,7 @@
 ﻿using Microsoft.OpenApi.Models;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
-namespace Senswave.Api.Health;
+namespace Senswave.Api.Diagnostics.Health;
 
 public class HealthEndpointDocumentFilter : IDocumentFilter
 {

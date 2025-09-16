@@ -13,7 +13,7 @@
         "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:18889"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "http://localhost:8080"
+      "applicationUrl": "http://localhost:5001;http://localhost:8080"
     },
     "(Postgres + Rabbit + OpenTelemetry) Dev": {
       "commandName": "Project",
@@ -28,7 +28,7 @@
         "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:4317"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "http://localhost:8080;https://localhost:8081"
+      "applicationUrl": "http://localhost:5001;http://localhost:8080;https://localhost:8081"
     },
     "(Postgres + Rabbit + Smtp) Production": {
       "commandName": "Project",
@@ -40,7 +40,7 @@
         "MessageBus__Type": "RabbitMq"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "http://localhost:8080;https://localhost:8081"
+      "applicationUrl": "http://localhost:5001;http://localhost:8080;https://localhost:8081"
     }
   }
 }
