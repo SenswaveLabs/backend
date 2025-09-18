@@ -1,4 +1,4 @@
-name: Complementary Tests
+name: Dev - Run Mqtt Tests 🧪
 
 on:
   workflow_dispatch:
