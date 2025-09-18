@@ -16,7 +16,7 @@ public class HealthEndpointDocumentFilter : IDocumentFilter
                 [OperationType.Get] = new OpenApiOperation
                 {
                     Summary = "Health Check",
-                    Description = "Returns application health status in HealthChecks.UI format.",
+                    Description = "Returns application health status in HealthChecks.UI format. Be aware that endpoint works on Helath port not default http port",
                     Responses = {
                         ["200"] = new OpenApiResponse { Description = "Healthy" },
                         ["503"] = new OpenApiResponse { Description = "Unhealthy" }

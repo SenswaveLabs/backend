@@ -167,7 +167,6 @@ public class Startup
             });
 
             options.DocumentFilter<HealthEndpointDocumentFilter>();
-
         });
 
         services.AddInfrastructure(_configuration);
