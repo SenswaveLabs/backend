@@ -2,8 +2,6 @@ name: Deploy Senswave API to Production 🚀
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
   release:
     types: [created]
 
