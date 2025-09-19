@@ -1,0 +1,72 @@
+name: senswave-staging
+
+# todo - fix health test
+# todo - add production docker
+# todo - merge test files
+
+services:
+  senswave.api:
+    image: ${REGISTRY_URL}/senswave-api:${PRODUCTION_IMAGE_TAG}
+    container_name: Senswave.Api
+    hostname: api
+    networks:
+      - senswave_network
+    ports:
+     - 8080:8080
+     - 8081:8081
+    volumes: 
+      - api-https:/https/
+      - api-log:/app/logs
+    env_file:
+    - .env
+    depends_on:
+      senswave.database:
+        condition: service_healthy
+        restart: true
+      senswave.messagebus:
+        condition: service_healthy
+        restart: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://api:5001/api/health | grep -q '\"status\":\"Healthy\"'"]
+      interval: 10s
+      timeout: 1s
+      retries: 5
+      start_period: 15s
+
+  senswave.database:
+    image: postgres:17.6
+    container_name: Senswave.Database
+    hostname: database
+    ports:
+      - 5432:5432
+    networks:
+      - senswave_network
+    volumes:
+      - database-data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=${PostgreSql__Database}
+      - POSTGRES_USER=${PostgreSql__Username}
+      - POSTGRES_PASSWORD=${PostgreSql__Password}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-d", "${PostgreSql__Database}", "-U", "${PostgreSql__Username}"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+
+  senswave.messagebus:
+    image: rabbitmq:4.1.3-management
+    container_name: Senswave.MessageBus
+    hostname: messagebus
+    networks:
+      - senswave_network
+    volumes:
+      - messagebus-data:/var/lib/rabbitmq
+      - messagebus-log:/var/log/rabbitmq
+    environment:
+      - RABBITMQ_DEFAULT_USER=${MessageBus__RabbitMq__Username}
+      - RABBITMQ_DEFAULT_PASS=${MessageBus__RabbitMq__Password}
+    healthcheck:
+      test: ["CMD", "rabbitmqctl", "status"]
+      interval: 10s
+      timeout: 10s
+      retries: 15

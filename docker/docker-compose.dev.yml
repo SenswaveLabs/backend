@@ -1,0 +1,55 @@
+name: senswave-dev
+
+services:
+  senswave.messagebus:
+    ports:
+      - 5672:5672
+      - 15672:15672
+
+  senswave.database:
+    ports:
+      - 5432:5432
+
+  senswave.api:
+    ports:
+      - 5001:5001
+      - 8080:8080
+
+  senswave.smtp4dev:
+    image: rnwood/smtp4dev
+    container_name: Senswave.Smtp
+    hostname: smtp
+    ports:
+      - '10002:80'
+    networks:
+      - senswave_network
+    environment:
+      - ServerOptions__Port=${Smtp__Port}
+
+  senswave.telemetry:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:latest
+    container_name: Senswave.Telemetry
+    hostname: telemetry
+    ports:
+      - 18888:18888
+      - 18889:18889
+    networks:
+      - senswave_network
+
+  senswave.seed:
+    build:
+        context: ../
+        dockerfile: src/Presentation/Senswave.Presentation.Seed/Dockerfile
+        args:
+            BUILD_CONFIGURATION: ${BUILD_CONFIGURATION}
+    container_name: Senswave.Seed
+    hostname: seed
+    networks:
+        - senswave_network
+    env_file: 
+        - .env
+    ports:
+        - 10000:8080
+    depends_on:
+        senswave.api:
+          condition: service_healthy
