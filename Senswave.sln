@@ -133,12 +133,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docker", "docker", "{ECFF56
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "workflows", "workflows", "{4725E19F-9340-4ECD-A7C0-E10C0351775C}"
-	ProjectSection(SolutionItems) = preProject
-		.github\workflows\docker.yaml = .github\workflows\docker.yaml
-		.github\workflows\publish_api.yaml = .github\workflows\publish_api.yaml
-		.github\workflows\tests.yaml = .github\workflows\tests.yaml
-		.github\workflows\tests_complementary.yaml = .github\workflows\tests_complementary.yaml
-	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Homes.IntegrationTests", "test\Modules\Homes\Senswave.Homes.IntegrationTests\Senswave.Homes.IntegrationTests.csproj", "{FDCB58DC-D4BC-481E-958B-35ADB2219866}"
 EndProject

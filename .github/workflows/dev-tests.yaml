@@ -24,7 +24,7 @@ jobs:
         run: dotnet restore ./Senswave.sln
 
       - name: Build
-        run: dotnet build ./Senswave.sln --no-restore --configuration Release
+        run: dotnet build ./Senswave.sln --no-restore --configuration Debug
 
       - name: Architecture Tests
         run: dotnet test ./Senswave.sln --no-build --configuration Release --filter "Collection=ArchitectureTests"
@@ -35,5 +35,23 @@ jobs:
       - name: Integration Tests
         run: dotnet test ./Senswave.sln --no-build --configuration Release --filter "Collection=IntegrationTests"
 
+      - name: Integration Tests
+        run: dotnet test ./Senswave.sln --no-build --configuration Release --filter "Collection=MqttIntegrationTests"
+
+      - name: Mqtt End Tests
+        run: dotnet test ./Senswave.sln --no-build --configuration Release --filter "Collection=MqttEndTest"
+
+      - name: Limits End Tests
+        run: dotnet test ./Senswave.sln --no-build --configuration Release --filter "Collection=LimitEndTests"
+
       - name: End Tests
         run: dotnet test ./Senswave.sln --no-build --configuration Release --filter "Collection=EndTest"
+
+  unit:
+
+  coverage:
+
+  integration:
+
+  end:
+
