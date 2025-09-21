@@ -262,13 +262,15 @@ jobs:
         run: dotnet tool install -g dotnet-reportgenerator-globaltool
 
       - name: Generate Coverage Report
+        continue-on-error: true
         run: |
           reportgenerator \
-            -reports:TestResults/**/coverage.cobertura.xml \
-            -targetdir:coveragereport \
-            -reporttypes:Html;Badges
+            -reports:"TestResults/**/coverage.cobertura.xml" \
+            -targetdir:"coveragereport" \
+            -reporttypes:"Html;Badges"
 
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: coverage-report
           path: coveragereport
