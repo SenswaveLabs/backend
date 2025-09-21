@@ -38,6 +38,9 @@ jobs:
         with:
           name: build
 
+      - name: Build
+        run: dotnet build ./Senswave.sln --configuration Release
+
       - name: Run Unit Tests
         run: dotnet test --no-build --configuration Release --filter "Collection=UnitTests" --collect:"XPlat Code Coverage" --results-directory TestResults
 
@@ -59,11 +62,14 @@ jobs:
         with:
           name: build
 
+      - name: Build
+        run: dotnet build ./Senswave.sln --configuration Release
+
       - name: Run Integration Tests
         run: dotnet test --no-build --configuration Release --filter "Collection=IntegrationTests" --collect:"XPlat Code Coverage" --results-directory TestResults
 
       - name: Integration Tests
-        run: dotnet test--no-build --configuration Release --filter "Collection=MqttIntegrationTests" --collect:"XPlat Code Coverage" --results-directory TestResults
+        run: dotnet test --no-build --configuration Release --filter "Collection=MqttIntegrationTests" --collect:"XPlat Code Coverage" --results-directory TestResults
 
       - uses: actions/upload-artifact@v4
         with:
@@ -82,6 +88,9 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: build
+
+      - name: Build
+        run: dotnet build ./Senswave.sln --configuration Release
 
       - name: Run End Tests
         run: dotnet test --no-build --configuration Release --filter "Collection=EndTest" --collect:"XPlat Code Coverage" --results-directory TestResults
@@ -104,6 +113,9 @@ jobs:
         with:
           name: build
 
+      - name: Build
+        run: dotnet build ./Senswave.sln --configuration Release
+
       - name: Run MQTT End Tests
         run: dotnet test --no-build --configuration Release --filter "Collection=MqttEndTest" --collect:"XPlat Code Coverage" --results-directory TestResults
 
@@ -124,6 +136,9 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: build
+
+      - name: Build
+        run: dotnet build ./Senswave.sln --configuration Release
 
       - name: Run Limits End Tests
         run: dotnet test --no-build --configuration Release --filter "Collection=LimitsEndTest" --collect:"XPlat Code Coverage" --results-directory TestResults
