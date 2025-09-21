@@ -114,7 +114,7 @@ jobs:
 
   limits-end:
     runs-on: ubuntu-latest
-    needs: end
+    needs: unit
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v3
