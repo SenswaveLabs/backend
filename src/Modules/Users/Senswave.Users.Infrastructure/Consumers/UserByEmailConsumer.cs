@@ -14,7 +14,7 @@ public class UserByEmailConsumer(
 
         if (user is null)
         {
-            logger.LogWarning("User not found by email: {Email}", context.Message.Email);
+            logger.LogWarning("User not found by email.");
             await context.RespondAsync<UserByEmailResponse>(BaseInternalResponse.Failure());
             return;
         }
@@ -25,7 +25,9 @@ public class UserByEmailConsumer(
             StatusCode = InternalRequestStatus.Success
         };
 
-        logger.LogInformation("User found by email: {Email}, UserId: {UserId}", context.Message.Email, user.Id);
+        logger.LogInformation("[ UserId: {UserId}] User found by email.", 
+            user.Id);
+
         await context.RespondAsync(success);
     }
 }
