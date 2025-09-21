@@ -11,8 +11,6 @@ services:
     hostname: api
     networks:
       - senswave_network
-    ports:
-     - 8080:8080
     volumes: 
       - api-https:/https/
       - api-log:/app/logs
