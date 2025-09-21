@@ -187,6 +187,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         var clientWasConnected = client.IsConnected;
         await Task.Delay(100);
         var stopResult = await client.Stop(cts.Token)!;
+        await Task.Delay(500);
 
         // Assert
         Assert.True(clientResult.IsSuccess);

@@ -13,7 +13,6 @@ services:
       - senswave_network
     ports:
      - 8080:8080
-     - 8081:8081
     volumes: 
       - api-https:/https/
       - api-log:/app/logs
@@ -37,8 +36,6 @@ services:
     image: postgres:17.6
     container_name: Senswave.Database
     hostname: database
-    ports:
-      - 5432:5432
     networks:
       - senswave_network
     volumes:

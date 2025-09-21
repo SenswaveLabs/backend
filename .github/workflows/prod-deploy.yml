@@ -5,6 +5,14 @@ on:
   release:
     types: [created]
 
+# TODO: Images should have some specific names with versions and be pushed to a registry
+# Here could be runned some tests on the built images before deploying to production
+# Make release to production more manual ? 
+# - change images tags to specific versions ?
+# - run upgrade
+# - run tests
+# - if ok, deploy to production ?
+
 jobs:
   build_and_push:
     runs-on: self-hosted

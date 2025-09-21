@@ -1,4 +1,4 @@
-name: Dev - Run Base Tests 🧪
+name: Dev - Run Tests 🧪
 
 on:
   workflow_dispatch:
@@ -135,7 +135,7 @@ jobs:
 
   seed:
     runs-on: ubuntu-latest
-
+    needs: unit
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -157,14 +157,12 @@ jobs:
       - name: Build images
         run: |
           docker compose -f docker/docker-compose.yml \
-                         -f docker/docker-compose.development.yml \
-                         -f docker/docker-compose.seed.yml build --no-cache
+                         -f docker/docker-compose.dev.yml build --no-cache
 
       - name: Start containers
         run: |
           docker compose -f docker/docker-compose.yml \
-                         -f docker/docker-compose.development.yml \
-                         -f docker/docker-compose.seed.yml up -d
+                         -f docker/docker-compose.dev.yml up -d
 
       - name: Wait for seed to complete
         run: |
@@ -208,8 +206,7 @@ jobs:
         if: always()
         run: |
           docker compose -f docker/docker-compose.yml \
-                         -f docker/docker-compose.development.yml \
-                         -f docker/docker-compose.seed.yml down --volumes
+                         -f docker/docker-compose.dev.yml down --volumes
 
   coverage:
     runs-on: ubuntu-latest
