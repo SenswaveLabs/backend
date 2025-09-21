@@ -1,7 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Events;
-using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
-using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Diagnostics;
 using System.Diagnostics;
 

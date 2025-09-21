@@ -4,7 +4,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.OpenApi.Models;
 using Senswave.Abstractions.Modules;
 using Senswave.Api.Diagnostics;
-using Senswave.Api.Health;
+using Senswave.Api.Diagnostics.Health;
 using Senswave.Api.RateLimiters;
 using Senswave.Api.RateLimiters.Anonymous;
 using Senswave.Api.RateLimiters.User;
@@ -167,7 +167,6 @@ public class Startup
             });
 
             options.DocumentFilter<HealthEndpointDocumentFilter>();
-
         });
 
         services.AddInfrastructure(_configuration);
@@ -178,6 +177,7 @@ public class Startup
 
         services.AddExceptionHandler<GlobalExceptionHandlerService>();
         services.AddTransient<DatabaseContextInitializer>();
+        services.AddHealth(_configuration);
 
         foreach (var module in _modules)
         {
@@ -189,6 +189,7 @@ public class Startup
         IApplicationBuilder app,
         IEnumerable<IEndpoint> minimalApiEndpoints,
         IOptions<RateLimitersOptions> rateLimitingOptions,
+        IOptions<HealthOptions> healthOptions,
         ILogger<Startup> logger)
     {
         logger.LogInformation("Modules: {modules}", string.Join(", ", _modules.Select(x => x.Name)));
@@ -242,13 +243,11 @@ public class Startup
 
             // Separte Rate Limiter
             endpoints.UseAuthEndpoints(AnonymousRateLimiter.PolicyName);
+        });
 
-            // Health
-            endpoints.MapHealthChecks("api/health", new()
-            {
-                ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
-            })
-            .RequireRateLimiting(AnonymousRateLimiter.PolicyName);
+        app.UseHealthChecks($"/api/{healthOptions.Value.Path}", healthOptions.Value.Port, new()
+        {
+            ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
         });
     }
 }

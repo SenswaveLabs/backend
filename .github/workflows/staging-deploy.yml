@@ -1,11 +1,13 @@
-name: Deploy Senswave API to Production 🚀
+name: Staging - Deploy Senswave Api 🚀🧪
+
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-  release:
-    types: [created]
+  # release:
+  #   types: [created]
+
+# TODO: Staging auto deploy after merging to dev
+# TODO: Use docker compose from this repo
 
 jobs:
   build_and_push:

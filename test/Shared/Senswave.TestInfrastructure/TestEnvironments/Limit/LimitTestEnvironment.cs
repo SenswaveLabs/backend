@@ -19,13 +19,18 @@ namespace Senswave.TestInfrastructure.TestEnvironments.Limit;
 
 public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
-#if Tests
+#if TESTS
     internal static readonly IDatabase Database = new PostgreSqlFixture("SenswaveEndTestLimits");
     internal static readonly IMessageBus MessageBus = new RabbitMqFixture();
 #else
     internal static readonly IDatabase Database = new PostgreSqlContainerFixture("SenswaveEndTestLimits");
     internal static readonly IMessageBus MessageBus = new RabbitMqContainerFixture();
 #endif
+
+    static LimitTestEnvironment()
+    {
+        Environment.SetEnvironmentVariable("Diagnostics__Health__Port", "8080");
+    }
 
     #region Options
 
@@ -71,6 +76,8 @@ public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifeti
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+
+
         builder.ConfigureTestServices(services =>
         {
             services.ReplaceRabbitMqBus(MessageBus);

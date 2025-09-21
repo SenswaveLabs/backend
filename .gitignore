@@ -405,3 +405,5 @@ docker/mosquitto/data/mosquitto.db
 docker/mosquitto/data/mosquitto.db
 *.db
 /coverage-report
+/coveragereport
+/coveragereport2

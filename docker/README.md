@@ -39,8 +39,8 @@ Command: `docker-compose up -d`.
 
 ### Development
 
-Command: `docker-compose -f docker-compose.yml -f docker-compose.development.yml up -d`.
+Command: `docker-compose -f docker-compose.yml -f docker-compose.dev.yml up -d`.
 
-### Seed
+### Staging
 
-Command: `docker-compose -f docker-compose.yml -f docker-compose.development.yml -f docker-compose.seed.yml up -d`.
+Command: `docker-compose -f docker-compose.yml -f docker-compose.staging.yml`.

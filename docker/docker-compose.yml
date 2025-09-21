@@ -11,9 +11,6 @@ services:
     hostname: api
     networks:
       - senswave_network
-    ports:
-     - 8080:8080
-     - 8081:8081
     volumes: 
       - api-https:/https/
       - api-log:/app/logs
@@ -27,18 +24,16 @@ services:
         condition: service_healthy
         restart: true
     healthcheck:
-      test: ["CMD-SHELL", "curl -s http://api:8080/api/health | grep -q '\"status\":\"Healthy\"'"]
-      interval: 30s
+      test: ["CMD-SHELL", "curl -s http://api:5001/api/health | grep -q '\"status\":\"Healthy\"'"]
+      interval: 10s
       timeout: 1s
       retries: 5
-      start_period: 20s
+      start_period: 15s
 
   senswave.database:
     image: postgres:17.6
     container_name: Senswave.Database
     hostname: database
-    ports:
-      - 5432:5432
     networks:
       - senswave_network
     volumes:

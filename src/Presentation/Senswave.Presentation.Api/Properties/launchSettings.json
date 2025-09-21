@@ -1,6 +1,6 @@
 {
   "profiles": {
-    "http (Postgres + InMemory + OpenTelemetry) Dev": {
+    "(Postgres + InMemory + OpenTelemetry) Dev": {
       "commandName": "Project",
       "launchBrowser": true,
       "launchUrl": "http://localhost:8080/swagger",
@@ -10,10 +10,11 @@
         "PostgreSql__ErrorDetail": "true",
         "MessageBus__Type": "InMemory",
         "Diagnostics__OpenTelemetry__Enabled": "true",
-        "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:18889"
+        "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:18889",
+        "Diagnostics__Health__Port": "8080"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "http://localhost:8080"
+      "applicationUrl": "http://localhost:5001;http://localhost:8080"
     },
     "(Postgres + Rabbit + OpenTelemetry) Dev": {
       "commandName": "Project",
@@ -25,22 +26,23 @@
         "PostgreSql__ErrorDetail": "true",
         "MessageBus__Type": "RabbitMq",
         "Diagnostics__OpenTelemetry__Enabled": "true",
-        "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:4317"
+        "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:18889"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "http://localhost:8080;https://localhost:8081"
+      "applicationUrl": "http://localhost:5001;http://localhost:8080;https://localhost:8081"
     },
-    "(Postgres + Rabbit + Smtp) Production": {
+    "(Postgres + Rabbit + Smtp + Otel) Production": {
       "commandName": "Project",
       "launchBrowser": false,
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Production",
         "PostgreSql__ErrorDetail": "true",
         "Smtp__Enabled": "true",
-        "MessageBus__Type": "RabbitMq"
+        "MessageBus__Type": "RabbitMq",
+        "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:18889"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "http://localhost:8080;https://localhost:8081"
+      "applicationUrl": "http://localhost:5001;http://localhost:8080;https://localhost:8081"
     }
   }
 }
