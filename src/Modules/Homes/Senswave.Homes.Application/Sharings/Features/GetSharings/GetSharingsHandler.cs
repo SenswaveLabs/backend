@@ -50,7 +50,10 @@ public class GetSharingsHandler(
             });
         }
 
-        logger.LogInformation("[Home: {HomeId}] Retrieved {Count} sharings.", request.HomeId, homeSharingDtos.Count);
+        logger.LogInformation("[Home: {HomeId}] Retrieved {Count} sharings.", 
+            request.HomeId, 
+            homeSharingDtos.Count);
+
         return Result<IList<SharingModel>>.Success(homeSharingDtos);
     }
 }

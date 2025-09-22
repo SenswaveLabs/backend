@@ -25,7 +25,7 @@ public class CreateSharingHandler(
         if (!isOwner)
             return Result<CreateSharingDto>.Failure(isOwner.Errors);
 
-        // TODO: Max invitations check
+        // TODO: Max invitations check yes there is a limit for users in home but invitations can be unlimited what can make a problem
 
         var userRequest = new UserByEmailRequest
         {
@@ -36,13 +36,13 @@ public class CreateSharingHandler(
 
         if (response.Message.IsFailure || response.Message.UserId == default)
         {
-            logger.LogError("[User: {UserId}] User not found.", request.FriendEmail);
+            logger.LogError("User for sharing not found by email.");
             return Result<CreateSharingDto>.Failure(CreateSharingErrors.UserNotFound);
         }
 
         if (response.Message.UserId == request.OwnerId)
         {
-            logger.LogWarning("[User: {UserId}] User is the owner.", request.FriendEmail);
+            logger.LogWarning("[User: {UserId}] User is the owner.", response.Message.UserId);
             return Result<CreateSharingDto>.Failure(CreateSharingErrors.UserIsOwner);
         }
 
@@ -83,7 +83,10 @@ public class CreateSharingHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[User: {UserId}] [Home: {HomeId}] Failed to create home sharing invitation.", request.FriendEmail, request.HomeId);
+            logger.LogError("[User: {UserId}] [Home: {HomeId}] Failed to create home sharing invitation.",
+                response.Message.UserId, 
+                request.HomeId);
+
             return Result<CreateSharingDto>.Failure(result.Errors);
         }
 
@@ -95,7 +98,9 @@ public class CreateSharingHandler(
             ExpiresAtUtc = invitation.ExpirationTimeUtc
         };
 
-        logger.LogInformation("[Invitation: {InvitationId}] Home sharing invitation created successfully.", dto.Id);
+        logger.LogInformation("[Invitation: {InvitationId}] Home sharing invitation created successfully.", 
+            dto.Id);
+
         return Result<CreateSharingDto>.Success(dto);
     }
 }

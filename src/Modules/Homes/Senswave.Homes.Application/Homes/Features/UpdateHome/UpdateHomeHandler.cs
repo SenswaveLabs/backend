@@ -31,7 +31,11 @@ public class UpdateHomeHandler(
 
             if (homeWithNameExists)
             {
-                logger.LogWarning("[User: {UserId}] [Home: {HomeId}] Home with name '{Name}' already exists.", request.UserId, request.HomeId, request.Name);
+                logger.LogWarning("[User: {UserId}] [Home: {HomeId}] Home with name '{Name}' already exists.", 
+                    request.UserId, 
+                    request.HomeId, 
+                    request.Name);
+
                 return Result<Home>.Failure(UpdateHomeError.HomeNameUsed);
             }
 
@@ -47,11 +51,17 @@ public class UpdateHomeHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[User: {UserId}] [Home: {HomeId}] Failed to update home.", request.UserId, request.HomeId);
+            logger.LogError("[User: {UserId}] [Home: {HomeId}] Failed to update home.", 
+                request.UserId, 
+                request.HomeId);
+
             return Result<Home>.Failure(result.Errors);
         }
 
-        logger.LogInformation("[User: {UserId}] [Home: {HomeId}] Home updated successfully.", request.UserId, request.HomeId);
+        logger.LogInformation("[User: {UserId}] [Home: {HomeId}] Home updated successfully.", 
+            request.UserId, 
+            request.HomeId);
+
         return Result<Home>.Success(home);
     }
 
@@ -75,7 +85,9 @@ public class UpdateHomeHandler(
                 Home = home
             };
 
-            logger.LogInformation("[Home: {homeId}] Created location for home.", home.Id);
+            logger.LogInformation("[Home: {homeId}] Created location for home.", 
+                home.Id);
+
             return;
         }
 
@@ -83,9 +95,19 @@ public class UpdateHomeHandler(
             return;
 
         if (request.Longitude != double.MinValue && request.Longitude != home.Location.Longitude)
+        {
+            logger.LogInformation("[Home: {homeId}] Updated longitude for home.", 
+                home.Id);
+
             home.Location.Longitude = request.Longitude;
+        }
 
         if (request.Latitude != double.MinValue && request.Latitude != home.Location.Latitude)
+        {
+            logger.LogInformation("[Home: {homeId}] Updated latitude for home.", 
+                home.Id);
+
             home.Location.Latitude = request.Latitude;
+        }
     }
 }

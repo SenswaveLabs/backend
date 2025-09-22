@@ -42,7 +42,7 @@ internal sealed class EmailSender : IEmailSender
     {
         if (!_options.Enabled)
         {
-            _logger.LogInformation("Email sending is disabled. (Email: {email})", email);
+            _logger.LogInformation("Email sending is disabled.");
             return Task.CompletedTask;
         }
 
@@ -50,11 +50,11 @@ internal sealed class EmailSender : IEmailSender
         {
             var mail = Message(email, subject, htmlMessage);
             _smtpClient?.SendAsync(mail, email);
-            _logger.LogInformation("Sending account confirmation token. (Email: {email})", email);
+            _logger.LogInformation("Sending account confirmation token.");
         }
         catch (Exception ex)
         {
-            _logger.LogError("Failed to send account confirmation token. (Email {email}) Exception: {ex}", email, ex);
+            _logger.LogError("Failed to send account confirmation token. Exception: {ex}", ex);
         }
 
         return Task.CompletedTask;
@@ -66,11 +66,11 @@ internal sealed class EmailSender : IEmailSender
 
         if (e.Error != null)
         {
-            _logger.LogError(e.Error, "Failed to send mail to {email} with {error}", email, e.Error);
+            _logger.LogError(e.Error, "Failed to send mail with {error}", e.Error);
         }
         else
         {
-            _logger.LogInformation("Sended account confirmation token. (Email: {email})", email);
+            _logger.LogInformation("Successfully sended email.");
         }
     }
 
@@ -82,6 +82,7 @@ internal sealed class EmailSender : IEmailSender
             Subject = subject,
             Body = html
         };
+
         mail.To.Add(email);
         return mail;
     }
