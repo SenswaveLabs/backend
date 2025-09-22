@@ -7,7 +7,7 @@ namespace Senswave.Automations.UnitTests.Conditions.Boolean;
 public class ConditionTests : BaseTests
 {
     [Fact]
-    public async Task CheckBooleanCondition()
+    public void CheckBooleanCondition()
     {
         // Arrange
         var expectTrue = ToBooleanAutomationImplementation(new JsonObject { ["isOn"] = true });

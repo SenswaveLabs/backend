@@ -7,7 +7,7 @@ namespace Senswave.Automations.UnitTests.Conditions.Text;
 public class ConditionTests : BaseTests
 {
     [Fact]
-    public async Task CheckTextCondition()
+    public void CheckTextCondition()
     {
         // Arrange
         const string requiredValue = "alamakota";

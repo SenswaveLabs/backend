@@ -33,7 +33,9 @@ public sealed class DeviceTileActionHandler(
             return Result<DisplayDeviceModel>.Failure(DeviceTileActionErrors.DeviceHasNoTile);
         }
 
+#pragma warning disable CS8604 // Possible null reference argument.
         var sendingResult = await actionService.TileAction(device.Id, device.Tile.OperationId!.Value, request.Value, cancellationToken);
+#pragma warning restore CS8604 // Possible null reference argument.
 
         if (!sendingResult)
         {

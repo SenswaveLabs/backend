@@ -56,7 +56,7 @@ public class UserUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
             .FirstAsync(x => x.Id == booleanOperation);
 
         var subscribtion = await dataSourcesContext.Subscribtions
-            .FirstAsync(x => x.Id == operation.DataReference.DataSourceDataReferenceId);
+            .FirstAsync(x => x.Id == operation.DataReference!.DataSourceDataReferenceId);
 
         var brokerClient = await StartSepareateBrokerClient(subscribtion.Topic);
 
@@ -133,7 +133,7 @@ public class UserUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
             .FirstAsync(x => x.Id == booleanOperation);
 
         var subscribtion = await dataSourcesContext.Subscribtions
-            .FirstAsync(x => x.Id == operation.DataReference.DataSourceDataReferenceId);
+            .FirstAsync(x => x.Id == operation.DataReference!.DataSourceDataReferenceId);
 
         var brokerClient = await StartSepareateBrokerClient(subscribtion.Topic);
 

@@ -45,7 +45,7 @@ public class CreatePayloadTests : BaseBooleanTest
 
         //Act
         var operatinImplementation = factory.Create(operation);
-        var value = operatinImplementation.Data.CreatePayload(request);
+        var value = operatinImplementation.Data.CreatePayload(request!);
 
         //Assert
         Assert.True(value.IsFailure);

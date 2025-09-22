@@ -6,5 +6,5 @@ public class AutomationResult : AuditableEntity
     public Guid OperationId { get; set; }
 
     [MaxLength(2048)]
-    public JsonValue ValueToSend { get; set; }
+    public JsonValue ValueToSend { get; set; } = JsonValue.Create(string.Empty)!;
 }

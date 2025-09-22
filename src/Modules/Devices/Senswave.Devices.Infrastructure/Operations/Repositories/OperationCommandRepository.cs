@@ -138,7 +138,7 @@ internal class OperationCommandRepository(
         .FirstOrDefaultAsync(cancellationToken);
 
     public Task<List<Operation>> GetOperationsByReference(Guid dataSourceReferenceId, CancellationToken cancellationToken) => context.Operations
-        .Where(o => o.DataReference.DataSourceDataReferenceId == dataSourceReferenceId)
+        .Where(o => o.DataReference!.DataSourceDataReferenceId == dataSourceReferenceId)
         .Include(o => o.Device)
         .ThenInclude(d => d.HomeReference)
         .Include(o => o.Values)

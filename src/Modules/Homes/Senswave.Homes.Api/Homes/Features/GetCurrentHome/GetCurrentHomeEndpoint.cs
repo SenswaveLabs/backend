@@ -26,11 +26,6 @@ internal sealed class GetCurrentHomeEndpoint : IEndpoint
         [FromQuery] double? latitude = null,
         [FromQuery] double? longitude = null)
     {
-        var activity = Activity.Current;
-
-        logger.LogInformation("Processing request {TraceId} {SpanId}", activity.TraceId, activity.SpanId);
-
-
         var query = new GetCurrentHomeQuery
         {
             UserId = context.UserId,

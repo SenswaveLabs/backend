@@ -60,7 +60,7 @@ public class SubscribtionAndOperationCompositionTests(MqttTestEnvironment factor
             .FirstAsync(x => x.Id == booleanOperation);
 
         var subscribtion = await dataSourcesContext.Subscribtions
-            .FirstAsync(x => x.Id == operation.DataReference.DataSourceDataReferenceId);
+            .FirstAsync(x => x.Id == operation.DataReference!.DataSourceDataReferenceId);
 
         var message = new MqttApplicationMessageBuilder()
             .WithTopic(subscribtion.Topic)

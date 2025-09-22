@@ -53,7 +53,7 @@ public class TriggerAutomationFromDeviceTest(MqttTestEnvironment factory) : Mqtt
         await messageBus.Publish(new MessageReceivedFromDeviceEvent()
         {
             BrokerId = guids["broker"],
-            SubscribtionId = operation.DataReference.DataSourceDataReferenceId,
+            SubscribtionId = operation.DataReference!.DataSourceDataReferenceId,
             Payload = "{\"value\": true}"
         });
 
