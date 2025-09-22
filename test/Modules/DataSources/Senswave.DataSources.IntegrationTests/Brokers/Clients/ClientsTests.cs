@@ -228,7 +228,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.True(_messages.ContainsKey(nameof(ConnectedLog)));
         Assert.True(stopResult.IsSuccess);
         Assert.False(client.IsConnected);
-        Assert.False(_messages.ContainsKey(nameof(DisconnectedLog)));
+        Assert.True(_messages.ContainsKey(nameof(DisconnectedLog)));
 
         // Cleanup
         await MqttHelpers.Cleanup(client, cts.Token);
