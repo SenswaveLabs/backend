@@ -1,10 +1,10 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
+using Nito.AsyncEx;
 using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.BrokerConnection.Factories;
 using Senswave.DataSources.BrokerConnection.Features.Start;
 using Senswave.DataSources.BrokerConnection.Features.Terminate;
-using Nito.AsyncEx;
 using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 using System.Collections.Concurrent;
@@ -259,7 +259,7 @@ public class ClientService(ILogger<ClientService> logger,
 
             if (!_clients.TryGetValue(brokerId, out var client))
             {
-                logger.LogWarning("[BrokerId: {brokerId}] Broker client does not exists.", 
+                logger.LogWarning("[BrokerId: {brokerId}] Broker client does not exists.",
                     brokerId);
                 return Result.Failure(ClientNotFound);
             }
@@ -318,7 +318,7 @@ public class ClientService(ILogger<ClientService> logger,
     {
         await client.Stop(cancellationToken);
 
-        logger.LogInformation("[BrokerId: {brokerId}] Client stopping connection. First time.", 
+        logger.LogInformation("[BrokerId: {brokerId}] Client stopping connection. First time.",
             client.BrokerId);
 
         _ = mediator.Publish(new TerminateEvent
@@ -343,7 +343,7 @@ public class ClientService(ILogger<ClientService> logger,
             {
                 await client.Stop(CancellationToken.None);
                 client.Dispose();
-                logger.LogInformation("[BrokerId: {brokerId}] Client disposed.", 
+                logger.LogInformation("[BrokerId: {brokerId}] Client disposed.",
                     client.BrokerId);
             }
 

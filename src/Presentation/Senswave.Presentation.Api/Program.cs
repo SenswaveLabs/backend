@@ -1,5 +1,4 @@
 using Senswave.Infrastructure.Persistence;
-using Senswave.Infrastructure.Shutdown;
 using Senswave.Infrastructure.Web.Diagnostics.OpenTelemetry;
 using Senswave.Infrastructure.Web.Endpoints;
 using Serilog;

@@ -11,5 +11,5 @@ public class PostConditionItemRequest
     public string ConditionType { get; set; } = string.Empty;
 
     [JsonPropertyName("conditionConfiguration")]
-    public JsonObject ConditionConfiguration { get; set; }
+    public JsonObject ConditionConfiguration { get; set; } = [];
 }

@@ -4,7 +4,6 @@ using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
-using System.Threading.Tasks;
 
 namespace Senswave.DataSources.BrokerConnection.Features.Cleanup;
 
@@ -18,8 +17,8 @@ public class CleanupService(IClientService clientService,
 
     #region Errors
 
-    public static Error FailedToGetClients = Error.Failure("FailedToGetClients", "Failed to get clients for cleanup.");
-    public static Error OperationTimedOut = Error.Failure("OperationTimedOut", "Operation timed out.");
+    private static readonly Error FailedToGetClients = Error.Failure("FailedToGetClients", "Failed to get clients for cleanup.");
+    private static readonly Error OperationTimedOut = Error.Failure("OperationTimedOut", "Operation timed out.");
 
     #endregion
 
@@ -40,7 +39,7 @@ public class CleanupService(IClientService clientService,
                 logger.LogWarning("[Cleanup] Cleanup operation is stopping due to cancellation token.");
                 return Result.Failure([OperationTimedOut]);
             }
-            StopConnectionIfApplicative(client);
+            _ = StopConnectionIfApplicative(client);
         }
 
         return Result.Success();

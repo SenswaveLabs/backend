@@ -25,7 +25,7 @@ public class UserByEmailConsumer(
             StatusCode = InternalRequestStatus.Success
         };
 
-        logger.LogInformation("[ UserId: {UserId}] User found by email.", 
+        logger.LogInformation("[ UserId: {UserId}] User found by email.",
             user.Id);
 
         await context.RespondAsync(success);

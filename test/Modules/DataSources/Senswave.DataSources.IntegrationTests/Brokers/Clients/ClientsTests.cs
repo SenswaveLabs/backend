@@ -910,8 +910,8 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.True(publishResult.IsSuccess);
         Assert.True(publishSecondResult.IsSuccess);
         Assert.True(_messages.ContainsKey(nameof(MessageReceivedEvent)));
-        Assert.True(_messages[nameof(MessageReceivedEvent)] == 1);
-        Assert.True(receivedByObserver.Count == 2);
+        Assert.Equal(1, _messages[nameof(MessageReceivedEvent)]);
+        Assert.Equal(2, receivedByObserver.Count);
         Assert.True(receivedByObserver[0].Item2 == payload);
         Assert.True(receivedByObserver[1].Item2 == payload);
 

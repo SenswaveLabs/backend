@@ -4,5 +4,5 @@ namespace Senswave.Abstractions.Diagnostics;
 
 public interface IActivityProvider
 {
-    Activity? StartActivity(string name, ActivityKind activityKind = ActivityKind.Internal); 
+    Activity? StartActivity(string name, ActivityKind activityKind = ActivityKind.Internal);
 }

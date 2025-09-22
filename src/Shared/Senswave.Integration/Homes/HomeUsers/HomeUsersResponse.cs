@@ -10,6 +10,6 @@ public record HomeUsersResponse : BaseInternalResponse
     {
         public Guid UserId { get; set; }
 
-        public string HomeSharingType { get; set; }
+        public string HomeSharingType { get; set; } = string.Empty;
     }
 }

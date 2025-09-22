@@ -30,6 +30,7 @@ public class ClientServiceTests : IClassFixture<MosquittoContainerFixture>
     public const int MaximalSizeOfMessageInBytes = 1024;
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2211:Pola niebędące stałymi nie powinny być widoczne", Justification = "Test Method")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("CodeQuality", "IDE0079:Remove unnecessary suppression", Justification = "<Pending>")]
     public static IEnumerable<object[]> BrokerData =
     [
         [BrokerProtocolVersion.MqttV5,],

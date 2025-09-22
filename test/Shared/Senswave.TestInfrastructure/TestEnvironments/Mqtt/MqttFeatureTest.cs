@@ -154,7 +154,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
         if (clientResult.IsSuccess)
         {
-           await clientService.StopClient(brokerId, CancellationToken.None);
+            await clientService.StopClient(brokerId, CancellationToken.None);
         }
 
         await AuthorizeClientAsUser(client);

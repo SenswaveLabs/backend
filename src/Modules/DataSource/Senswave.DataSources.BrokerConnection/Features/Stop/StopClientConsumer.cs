@@ -20,7 +20,7 @@ public class StopClientConsumer(
 
     public async Task Consume(ConsumeContext<StopClientRequest> context)
     {
-        var result =  await clientService.StopClient(context.Message.BrokerId, context.CancellationToken);
+        var result = await clientService.StopClient(context.Message.BrokerId, context.CancellationToken);
 
         var response = result.IsSuccess ? Success(result.Data) : Failure(result.Errors);
 

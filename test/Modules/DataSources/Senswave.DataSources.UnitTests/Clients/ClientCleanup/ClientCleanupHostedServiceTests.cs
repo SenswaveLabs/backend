@@ -19,6 +19,7 @@ public class ClientCleanupHostedServiceTests
     private readonly Mock<ILogger<CleanupService>> _cleanupLogger;
     private readonly Mock<IClientService> _clientServiceMock;
     private readonly Mock<IOptions<ClientCleanupOptions>> _clientCleanupOptions;
+    private readonly Mock<IGracefulStopClientService> _gracefulStopClientService;
 
     private readonly ICleanupService _cleanupService;
     private readonly CleanupHostedService _worker;
@@ -50,7 +51,10 @@ public class ClientCleanupHostedServiceTests
             _clientCleanupOptions.Object,
             _cleanupLogger.Object);
 
+        _gracefulStopClientService = new();
+
         _worker = new CleanupHostedService(
+            _gracefulStopClientService.Object,
             _cleanupService,
             _clientCleanupOptions.Object,
             _logger.Object);
