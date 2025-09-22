@@ -11,10 +11,12 @@
 		<PackageReference Include="MassTransit" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
 		<PackageReference Include="MQTTnet" />
+		<PackageReference Include="Nito.AsyncEx" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\..\Shared\Senswave.Abstractions\Senswave.Abstractions.csproj" />
+		<ProjectReference Include="..\..\..\Shared\Senswave.Infrastructure\Senswave.Infrastructure.csproj" />
 		<ProjectReference Include="..\..\..\Shared\Senswave.Integration\Senswave.Integration.csproj" />
 		<ProjectReference Include="..\Senswave.DataSources.Domain\Senswave.DataSources.Domain.csproj" />
 	</ItemGroup>

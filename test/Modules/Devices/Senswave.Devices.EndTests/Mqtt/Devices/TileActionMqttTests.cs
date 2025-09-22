@@ -1,5 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using System.Text.Json.Nodes;
 

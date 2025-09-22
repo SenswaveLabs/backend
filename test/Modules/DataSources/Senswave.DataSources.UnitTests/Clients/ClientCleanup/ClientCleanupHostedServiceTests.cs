@@ -4,7 +4,7 @@ using Microsoft.Extensions.Options;
 using Moq;
 using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.BrokerConnection.Features.Cleanup;
-using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
 
@@ -83,8 +83,8 @@ public class ClientCleanupHostedServiceTests
                 return Result<IClient>.Success(mockClient.Object)  as Result<IClient>;
             });
 
-        _clientServiceMock.Setup(x => x.StopClient(guid))
-            .Returns(() =>
+        _clientServiceMock.Setup(x => x.StopClient(guid, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() =>
             {
                 isRemoved = true;
                 return Result<Guid>.Success(guid) as Result<Guid>;
@@ -127,8 +127,8 @@ public class ClientCleanupHostedServiceTests
                 return Result<IClient>.Success(mockClient.Object)  as Result<IClient>;
             });
 
-        _clientServiceMock.Setup(x => x.StopClient(guid))
-            .Returns(() =>
+        _clientServiceMock.Setup(x => x.StopClient(guid, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() =>
             {
                 isRemoved = true;
                 return Result<Guid>.Success(guid)  as Result<Guid>;
@@ -185,8 +185,8 @@ public class ClientCleanupHostedServiceTests
                 return Result<IClient>.Success(mockClient.Object) as Result<IClient>;
             });
 
-        _clientServiceMock.Setup(x => x.StopClient(guid))
-            .Returns(() =>
+        _clientServiceMock.Setup(x => x.StopClient(guid, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() =>
             {
                 removed = true;
                 return Result<Guid>.Success(guid)  as Result<Guid>;

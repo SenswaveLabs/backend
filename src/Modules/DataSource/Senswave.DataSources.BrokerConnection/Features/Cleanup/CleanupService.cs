@@ -1,9 +1,10 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Senswave.Abstractions.Resulting;
-using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
+using System.Threading.Tasks;
 
 namespace Senswave.DataSources.BrokerConnection.Features.Cleanup;
 
@@ -29,7 +30,7 @@ public class CleanupService(IClientService clientService,
         if (clientsResult.IsFailure)
         {
             logger.LogError("[Cleanup] Failed to get clients for cleanup.");
-            return Result.Failure([FailedToGetClients]);
+            return Result.Failure(FailedToGetClients);
         }
 
         foreach (var client in clientsResult.Data)
@@ -48,7 +49,7 @@ public class CleanupService(IClientService clientService,
 
     #region Privates
 
-    private void StopConnectionIfApplicative(Guid clientIdentifier)
+    private async Task StopConnectionIfApplicative(Guid clientIdentifier)
     {
         var exists = clientService.GetClient(clientIdentifier);
 
@@ -58,8 +59,10 @@ public class CleanupService(IClientService clientService,
         if (!ShouldBeRemoved(exists.Data))
             return;
 
+        var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+
         logger.LogInformation("[Client Cleaner][Client: {ClientId}] Transfering client to cleanup.", clientIdentifier);
-        var result = clientService.StopClient(clientIdentifier);
+        var result = await clientService.StopClient(clientIdentifier, cts.Token);
 
         if (result.IsFailure)
             logger.LogError("[Client Cleaner][Client: {ClientId}] Failed to transfer client to cleanup.", clientIdentifier);

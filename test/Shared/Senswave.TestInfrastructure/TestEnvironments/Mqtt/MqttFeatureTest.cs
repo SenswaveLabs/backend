@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MQTTnet;
 using MQTTnet.Client;
 using MQTTnet.Formatter;
-using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.DataSources.Infrastructure;
 using Senswave.Devices.Infrastructure;
 using Senswave.Homes.Infrastructure;
@@ -154,7 +154,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
         if (clientResult.IsSuccess)
         {
-            clientService.StopClient(brokerId);
+           await clientService.StopClient(brokerId, CancellationToken.None);
         }
 
         await AuthorizeClientAsUser(client);
@@ -181,7 +181,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         var clientService = Services.GetRequiredService<IClientService>();
 
         // Act
-        clientService.StopClient(brokerId);
+        await clientService.StopClient(brokerId, CancellationToken.None);
         await Task.Delay(2000);
     }
 

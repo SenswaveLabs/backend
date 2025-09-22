@@ -13,9 +13,9 @@ using Senswave.DataSources.BrokerConnection.Features.Start;
 using Senswave.DataSources.BrokerConnection.Features.Stop;
 using Senswave.DataSources.BrokerConnection.Features.Subscribe;
 using Senswave.DataSources.BrokerConnection.Features.Unsubscribe;
+using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.DataSources.BrokerConnection.RateLimiters;
 using Senswave.DataSources.BrokerConnection.Services;
-using Senswave.DataSources.BrokerConnection.Services.Implementation;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
 
 namespace Senswave.DataSources.BrokerConnection;
@@ -40,6 +40,7 @@ public static class DataSourcesExtensions
         services.AddTransient<ClientFactory>();
 
         services.AddSingleton<IClientService, ClientService>();
+        services.AddTransient<IGracefulStopClientService, GracefulStopClientService>();
         services.AddSingleton<ICleanupService, CleanupService>();
         services.AddHostedService<CleanupHostedService>();
 

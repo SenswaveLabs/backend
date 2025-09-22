@@ -8,7 +8,7 @@ public interface IClient : IDisposable
 
     bool IsConnected { get; }
 
-    bool AllowReconnecting { get; set; }
+    bool AllowReconnecting { get; }
 
     bool Remove { get; }
 

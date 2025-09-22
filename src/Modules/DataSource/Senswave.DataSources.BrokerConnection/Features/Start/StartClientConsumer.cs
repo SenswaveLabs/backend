@@ -1,7 +1,7 @@
 ﻿using MassTransit;
 using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Resulting;
-using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.Integration.DataSource.BrokerConnection.Start;
 using Senswave.Integration.Shared;
 

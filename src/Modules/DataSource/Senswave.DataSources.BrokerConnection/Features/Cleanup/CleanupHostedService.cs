@@ -1,11 +1,13 @@
 ﻿using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
 
 namespace Senswave.DataSources.BrokerConnection.Features.Cleanup;
 
 public class CleanupHostedService(
+    IGracefulStopClientService stopClientService,
     ICleanupService cleanupService,
     IOptions<ClientCleanupOptions> cleanupOptions,
     ILogger<CleanupHostedService> logger)
@@ -25,6 +27,10 @@ public class CleanupHostedService(
         logger.LogInformation("[Client Cleaner] Service is starting.");
 
         await RemoveOutdatedClients(stoppingToken);
+
+        logger.LogInformation("[Client Cleaner] Service is stopping.");
+
+        await stopClientService.StopAsync();
 
         logger.LogInformation("[Client Cleaner] Service stopped.");
     }

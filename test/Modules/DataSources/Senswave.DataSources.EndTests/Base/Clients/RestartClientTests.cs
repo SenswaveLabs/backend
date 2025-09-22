@@ -1,6 +1,6 @@
 ﻿using MassTransit.Testing;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 
 namespace Senswave.DataSources.EndTests.Base.Clients;

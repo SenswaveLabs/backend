@@ -173,6 +173,38 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
 
     [Theory]
     [MemberData(nameof(BrokerData))]
+    public async Task StoppedClientCannotBeReused(BrokerProtocolVersion brokerProtocolVersion)
+    {
+        // Arrange
+        _messages = [];
+        var model = BaseClientModel(brokerProtocolVersion);
+        var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+
+        // Act
+        var clientResult = _clientFactory.Create(model);
+        var client = clientResult.Data!;
+        var startResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
+        var clientWasConnected = client.IsConnected;
+        await Task.Delay(100);
+        var stopResult = await client.Stop(cts.Token)!;
+        await Task.Delay(100);
+        var startTwoResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
+        var restartResult = await client.Restart(cts.Token)!;
+
+        // Assert
+        Assert.True(clientResult.IsSuccess);
+        Assert.True(startResult.IsSuccess);
+        Assert.True(clientWasConnected);
+        Assert.True(stopResult.IsSuccess);
+        Assert.False(startTwoResult.IsSuccess);
+        Assert.False(restartResult.IsSuccess);
+
+        // Cleanup
+        await MqttHelpers.Cleanup(client, cts.Token);
+    }
+
+    [Theory]
+    [MemberData(nameof(BrokerData))]
     public async Task ClientCanBeStopped(BrokerProtocolVersion brokerProtocolVersion)
     {
         // Arrange
