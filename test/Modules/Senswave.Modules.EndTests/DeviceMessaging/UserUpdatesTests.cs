@@ -89,7 +89,7 @@ public class UserUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
         Assert.True(messageReceivedInMqttClient);
 
         // Cleanup
-        await MqttHelpers.Cleanup(brokerClient, brokerConnection.Data);
+        await MqttHelpers.Cleanup(brokerClient);
     }
 
     [Fact]
@@ -166,6 +166,6 @@ public class UserUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
         Assert.True(messageReceivedInMqttClient);
 
         // Cleanup
-        await MqttHelpers.Cleanup(brokerClient, brokerConnection.Data);
+        await MqttHelpers.Cleanup(brokerClient);
     }
 }

@@ -162,7 +162,7 @@ public class MqttV3ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.True(receivedByObserver[1].Item2 == payload);
 
         // Cleanup
-        await MqttHelpers.Cleanup(observer, client, cts.Token);
+        await MqttHelpers.Cleanup(observer, cts.Token);
     }
 
     #region Privates

@@ -82,6 +82,6 @@ public class DeviceUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(f
         Assert.Contains(updates, x => x.Item1 == "deviceTileActionUpdate");
 
         // Cleanup
-        await MqttHelpers.Cleanup(brokerClient, brokerConnection.Data);
+        await MqttHelpers.Cleanup(brokerClient);
     }
 }

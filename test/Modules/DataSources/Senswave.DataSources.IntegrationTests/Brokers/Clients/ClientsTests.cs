@@ -136,9 +136,6 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.True(startResult.IsSuccess);
         Assert.True(client.IsConnected);
         Assert.True(_messages.ContainsKey(nameof(ConnectedLog)));
-
-        // Cleanup
-        await MqttHelpers.Cleanup(client, cts.Token);
     }
 
     [Theory]
@@ -162,9 +159,6 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.True(client.IsConnected);
         Assert.True(_messages.ContainsKey(nameof(ConnectedLog)));
         Assert.False(failedStartResult.IsSuccess);
-
-        // Cleanup
-        await MqttHelpers.Cleanup(client, cts.Token);
     }
 
     #endregion
@@ -198,9 +192,6 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.True(stopResult.IsSuccess);
         Assert.False(startTwoResult.IsSuccess);
         Assert.False(restartResult.IsSuccess);
-
-        // Cleanup
-        await MqttHelpers.Cleanup(client, cts.Token);
     }
 
     [Theory]
@@ -229,9 +220,6 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.True(stopResult.IsSuccess);
         Assert.False(client.IsConnected);
         Assert.True(_messages.ContainsKey(nameof(DisconnectedLog)));
-
-        // Cleanup
-        await MqttHelpers.Cleanup(client, cts.Token);
     }
 
     [Theory]
@@ -281,9 +269,6 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.True(startResult.IsSuccess);
         Assert.True(clientWasConnected);
         Assert.False(restartResult.IsSuccess);
-
-        // Cleanup
-        await MqttHelpers.Cleanup(client, cts.Token);
     }
 
     #endregion
@@ -309,9 +294,6 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.True(startResult.IsSuccess);
         Assert.True(client.IsConnected);
         Assert.True(published.IsSuccess);
-
-        // Cleanup
-        await MqttHelpers.Cleanup(client, cts.Token);
     }
 
     [Theory]
@@ -379,7 +361,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.Equal(1, messageReceived);
 
         // Cleanup
-        await MqttHelpers.Cleanup(observer, client, cts.Token);
+        await MqttHelpers.Cleanup(observer, cts.Token);
     }
 
     [Theory]
@@ -424,7 +406,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.Equal(1, messageReceived);
 
         // Cleanup
-        await MqttHelpers.Cleanup(observer, client, cts.Token);
+        await MqttHelpers.Cleanup(observer, cts.Token);
     }
 
     [Theory]
@@ -469,7 +451,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.Equal(1, messageReceived);
 
         // Cleanup
-        await MqttHelpers.Cleanup(observer, client, cts.Token);
+        await MqttHelpers.Cleanup(observer, cts.Token);
     }
 
     [Theory]
@@ -540,7 +522,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.Equal(1, messageReceived);
 
         // Cleanup
-        await MqttHelpers.Cleanup(observer, client, cts.Token);
+        await MqttHelpers.Cleanup(observer, cts.Token);
     }
 
     #endregion
@@ -577,7 +559,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.False(_messages.ContainsKey(nameof(MessageReceivedEvent)));
 
         // Cleanup
-        await MqttHelpers.Cleanup(observer, client, cts.Token);
+        await MqttHelpers.Cleanup(observer, cts.Token);
     }
 
     [Theory]
@@ -610,7 +592,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.False(_messages.ContainsKey(nameof(MessageReceivedEvent)));
 
         // Cleanup
-        await MqttHelpers.Cleanup(observer, client, cts.Token);
+        await MqttHelpers.Cleanup(observer, cts.Token);
     }
 
     [Theory]
@@ -677,7 +659,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.True(_messages.ContainsKey(nameof(MessageReceivedEvent)));
 
         // Cleanup
-        await MqttHelpers.Cleanup(observer, client, cts.Token);
+        await MqttHelpers.Cleanup(observer, cts.Token);
     }
 
     [Theory]
@@ -723,7 +705,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.Equal(2, _messages[nameof(MessageReceivedEvent)]);
 
         // Cleanup
-        await MqttHelpers.Cleanup(observer, client, cts.Token);
+        await MqttHelpers.Cleanup(observer, cts.Token);
 
         _rateLimiterOptionsMock.Setup(x => x.CurrentValue)
             .Returns(new RateLimitersOptions
@@ -787,7 +769,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.Equal(3, _messages[nameof(MessageReceivedEvent)]);
 
         // Cleanup
-        await MqttHelpers.Cleanup(observer, client, cts.Token);
+        await MqttHelpers.Cleanup(observer, cts.Token);
 
         _rateLimiterOptionsMock.Setup(x => x.CurrentValue)
             .Returns(new RateLimitersOptions
@@ -828,7 +810,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.False(_messages.ContainsKey(nameof(MessageReceivedEvent)));
 
         // Cleanup
-        await MqttHelpers.Cleanup(observer, client, cts.Token);
+        await MqttHelpers.Cleanup(observer, cts.Token);
     }
 
     [Theory]
@@ -869,7 +851,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.True(receivedByObserver[0].Item2 == payload);
 
         // Cleanup
-        await MqttHelpers.Cleanup(observer, client, cts.Token);
+        await MqttHelpers.Cleanup(observer, cts.Token);
     }
 
     [Theory]
@@ -916,7 +898,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.True(receivedByObserver[1].Item2 == payload);
 
         // Cleanup
-        await MqttHelpers.Cleanup(observer, client, cts.Token);
+        await MqttHelpers.Cleanup(observer, cts.Token);
     }
 
     #endregion

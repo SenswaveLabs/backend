@@ -165,9 +165,6 @@ public class ClientServiceTests : IClassFixture<MosquittoContainerFixture>
         Assert.True(startFirstResult.IsSuccess);
         Assert.True(startSecondResult.IsFailure);
         Assert.True(clientResult.IsSuccess);
-
-        //Cleanup
-        await MqttHelpers.Cleanup(clientResult.Data, cts.Token);
     }
 
     #endregion
@@ -196,9 +193,6 @@ public class ClientServiceTests : IClassFixture<MosquittoContainerFixture>
         Assert.True(clientResult.IsSuccess);
         Assert.True(clientSecondResult.IsFailure);
         Assert.True(_messages.ContainsKey(nameof(TerminateEvent)));
-
-        //Cleanup
-        await MqttHelpers.Cleanup(clientResult.Data, cts.Token);
     }
 
     [Theory]
