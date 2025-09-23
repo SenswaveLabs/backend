@@ -333,17 +333,20 @@ public class ClientService(ILogger<ClientService> logger,
 
     public async ValueTask DisposeAsync()
     {
-        logger.LogInformation("Starting graceful shutdown for Client Service.");
+        logger?.LogInformation("Starting graceful shutdown for Client Service.");
 
         var writerLock = await _disposeLock.WriterLockAsync();
 
         try
         {
+            if (serviceStopped)
+                return;
+
             foreach (var (_, client) in _clients)
             {
                 await client.Stop(CancellationToken.None);
                 client.Dispose();
-                logger.LogInformation("[BrokerId: {brokerId}] Client disposed.",
+                logger?.LogInformation("[BrokerId: {brokerId}] Client disposed.",
                     client.BrokerId);
             }
 
