@@ -3,7 +3,6 @@ using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.Base.Devices;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class TileActionTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

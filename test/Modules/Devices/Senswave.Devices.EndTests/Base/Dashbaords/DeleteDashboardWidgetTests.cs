@@ -5,7 +5,6 @@ using Senswave.TestInfrastructure.TestEnvironments.Base;
 
 namespace Senswave.Devices.EndTests.Base.Dashbaords;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class DeleteDashboardWidgetTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

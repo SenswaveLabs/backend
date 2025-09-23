@@ -2,7 +2,6 @@
 
 namespace Senswave.DataSources.EndTests.Base.Brokers;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class DeleteBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

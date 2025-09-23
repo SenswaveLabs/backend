@@ -4,8 +4,7 @@ using Senswave.TestInfrastructure.TestEnvironments.Base;
 
 namespace Senswave.LiveUpdates.EndTests;
 
-
-[Collection("Base E2E Tests Collection")]
+[Collection(GlobalUsings.LiveUpdatesCollection)]
 [Trait("Collection", "EndTest")]
 public class LiveUpdatesHubTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
@@ -66,7 +65,7 @@ public class LiveUpdatesHubTests(BaseTestEnvironment factory) : BaseFeatureTest(
         // Act
         await connection.StartAsync();
         await connection.InvokeAsync("Initialize", homeId.ToString());
-        await Task.Delay(5000);
+        await Task.Delay(GlobalUsings.DefaultTimeout);
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
@@ -97,7 +96,7 @@ public class LiveUpdatesHubTests(BaseTestEnvironment factory) : BaseFeatureTest(
         // Act
         await connection.StartAsync();
         await connection.InvokeAsync("Initialize", homeId.ToString());
-        await Task.Delay(5000);
+        await Task.Delay(GlobalUsings.DefaultTimeout);
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
@@ -123,7 +122,7 @@ public class LiveUpdatesHubTests(BaseTestEnvironment factory) : BaseFeatureTest(
         // Act
         await connection.StartAsync();
         await connection.InvokeAsync("Initialize", homeId.ToString());
-        await Task.Delay(5000);
+        await Task.Delay(GlobalUsings.DefaultTimeout);
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);

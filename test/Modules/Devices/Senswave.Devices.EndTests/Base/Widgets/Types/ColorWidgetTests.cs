@@ -3,7 +3,6 @@ using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.Base.Widgets.Types;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class ColorWidgetTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

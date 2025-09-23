@@ -3,7 +3,6 @@ using Senswave.TestInfrastructure.TestSetup.Models.Common;
 
 namespace Senswave.Automations.EndTests.Base;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class GetAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

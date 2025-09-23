@@ -4,7 +4,6 @@ using Senswave.TestInfrastructure.TestSetup.Models.Common;
 
 namespace Senswave.DataSources.EndTests.Base.Brokers;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

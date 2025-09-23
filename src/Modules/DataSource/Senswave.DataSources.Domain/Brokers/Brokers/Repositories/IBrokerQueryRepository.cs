@@ -17,4 +17,6 @@ public interface IBrokerQueryRepository
     Task<bool> ClientNameIsUsedForBroker(string clientName, string url, int port, CancellationToken cancellationToken);
 
     Task<int> CountBrokersForUser(Guid userId, CancellationToken cancellationToken);
+
+    Task<int> CountGlobalBrokers(CancellationToken cancellationToken);
 }

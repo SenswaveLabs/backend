@@ -2,7 +2,6 @@
 
 namespace Senswave.Users.EndTests.UserTests.GetUser;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class GetUserTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

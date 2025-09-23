@@ -608,11 +608,10 @@ public abstract class BaseClient : IClient
                 SessionId = SessionId,
             };
 
-            _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Received message: {message}",
+            _logger.LogTrace("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Received message.",
                 BrokerId,
                 SessionId,
-                topic,
-                message);
+                topic);
 
             await _bus.Publish(receivedMessage, DefaultCanncellation);
         }

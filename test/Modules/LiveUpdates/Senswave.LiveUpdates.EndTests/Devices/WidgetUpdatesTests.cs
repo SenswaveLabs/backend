@@ -7,7 +7,7 @@ using System.Text.Json.Nodes;
 
 namespace Senswave.LiveUpdates.EndTests.Devices;
 
-[Collection("Base E2E Tests Collection")]
+[Collection(GlobalUsings.LiveUpdatesCollection)]
 [Trait("Collection", "EndTest")]
 public class WidgetUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatureTest(factory)
 {
@@ -39,7 +39,7 @@ public class WidgetUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
 
         // Act
         await service.Publish(message);
-        await Task.Delay(23000);
+        await Task.Delay(GlobalUsings.DefaultTimeout);
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
@@ -78,7 +78,7 @@ public class WidgetUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
 
         // Act
         await service.Publish(message);
-        await Task.Delay(2000);
+        await Task.Delay(GlobalUsings.DefaultTimeout);
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
@@ -115,7 +115,7 @@ public class WidgetUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
 
         // Act
         await service.Publish(message);
-        await Task.Delay(2000);
+        await Task.Delay(GlobalUsings.DefaultTimeout);
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);

@@ -7,7 +7,6 @@ using System.Net;
 
 namespace Senswave.Homes.EndTests.Base.Homes;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class DeleteHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

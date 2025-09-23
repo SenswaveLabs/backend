@@ -5,7 +5,6 @@ using System.Text.Json.Nodes;
 
 namespace Senswave.Homes.EndTests.Base.Rooms;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class GetRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

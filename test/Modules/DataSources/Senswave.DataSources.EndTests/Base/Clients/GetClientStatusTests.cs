@@ -4,7 +4,6 @@ using Senswave.TestInfrastructure.TestSetup.Models.DataSources;
 
 namespace Senswave.DataSources.EndTests.Base.Clients;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class GetClientStatusTests(BaseTestEnvironment apiFactory) : BaseFeatureTest(apiFactory)
 {

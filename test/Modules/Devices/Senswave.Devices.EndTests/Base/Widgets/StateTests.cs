@@ -5,7 +5,6 @@ using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.EndTests.Base.Widgets;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class StateTests(BaseTestEnvironment environment) : BaseFeatureTest(environment)
 {

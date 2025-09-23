@@ -5,7 +5,6 @@ using Senswave.TestInfrastructure.TestSetup.Models.Devices;
 
 namespace Senswave.Devices.EndTests.Base.Devices;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

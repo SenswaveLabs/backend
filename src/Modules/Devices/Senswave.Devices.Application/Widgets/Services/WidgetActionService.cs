@@ -61,12 +61,18 @@ public class WidgetActionService(
     public async Task WidgetActionEvent(List<Guid> operationIds, CancellationToken cancellationToken)
     {
         if (operationIds.Count == 0)
+        {
+            logger.LogDebug("No operation Ids provided for widget action event.");
             return;
+        }
 
         var deviceId = await repository.GetDeviceIdByOperations(operationIds, cancellationToken);
 
         if (deviceId == Guid.Empty)
+        {
+            logger.LogError("Failed to find device for operations: {operationIds}", string.Join(", ", operationIds));
             return;
+        }
 
         var widgetIds = await repository.GetWidgetsByOperationIds(operationIds, cancellationToken);
 
@@ -76,7 +82,9 @@ public class WidgetActionService(
             WidgetIds = widgetIds
         };
 
-        logger.LogInformation("[Device: {deviceId}] Publishing widget action event for {Count} operations.", deviceId, operationIds.Count);
+        logger.LogInformation("[Device: {deviceId}] Publishing widget action event for {Count} operations.", 
+            deviceId, operationIds.Count);
+
         await bus.Publish(message, cancellationToken);
     }
 }

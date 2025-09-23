@@ -3,7 +3,6 @@ using Senswave.TestInfrastructure.TestSetup.Models.Devices;
 
 namespace Senswave.Devices.EndTests.Base.Dashbaords;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class DisplayDashboardsTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

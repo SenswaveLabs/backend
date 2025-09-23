@@ -2,7 +2,6 @@
 
 namespace Senswave.DataSources.EndTests.Base.Clients;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class StopClientTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

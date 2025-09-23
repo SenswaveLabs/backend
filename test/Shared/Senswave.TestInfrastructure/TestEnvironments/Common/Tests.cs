@@ -88,6 +88,21 @@ public class Tests
         return await client.PostAsync(Paths.BrokersPath, request);
     }
 
+    public static async Task<HttpResponseMessage> PostBrokerNoChecksPreLogged(HttpClient client)
+    {
+        Random random = new();
+        var placeholder = Guid.NewGuid().ToString();
+
+        var request = RequestFactory.CreatePostBrokerRequest(
+            name: placeholder[..29],
+            clientName: Guid.NewGuid().ToString(),
+            url: placeholder,
+            port: random.Next(5000, 10000),
+            protocolVersion: "MqttV5").Serialize();
+
+        return await client.PostAsync(Paths.BrokersPath, request);
+    }
+
     public static async Task<HttpResponseMessage> DeleteBrokerNoCheks(HttpClient client, Guid brokerId)
     {
         // Act

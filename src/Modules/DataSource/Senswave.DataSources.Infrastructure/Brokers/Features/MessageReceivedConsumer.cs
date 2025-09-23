@@ -26,12 +26,6 @@ internal class MessageReceivedConsumer(IPublishMessageBus messageBus,
             return;
         }
 
-        logger.LogInformation("[Broker: {brokerId}] [Topic: {topic}] [Subscribtion: {subscribtionId}] Subscribtion found for topic.",
-            context.Message.BrokerId,
-            context.Message.Topic,
-            subscribtion.Id);
-
-
         await sessionRepository.CreateSessionLog(context.Message.SessionId, CreateLog(context.Message), context.CancellationToken);
 
         var message = new MessageReceivedFromDeviceEvent
@@ -41,9 +35,11 @@ internal class MessageReceivedConsumer(IPublishMessageBus messageBus,
             Payload = context.Message.Payload
         };
 
-        logger.LogInformation("[Broker: {brokerId}] [Topic: {topic}] Publishing message to subscribers.",
+        logger.LogInformation("[Broker: {brokerId}] [Subscribtion: {subscribtionId}] [Topic: {topic}] Publishing message to subscribers.",
             context.Message.BrokerId,
+            subscribtion.Id,
             context.Message.Topic);
+
         await messageBus.Publish(message, context.CancellationToken);
     }
 
