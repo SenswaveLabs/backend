@@ -16,4 +16,7 @@ public class CreateBrokerErrors
 
     public static Error ClientNameUsed
         => Error.Conflict("ClientNameUsed", "Client name is used for this broker, couldn't add new connection due to possible steal session problem.");
+
+    public static Error MaximalNumberOfGlobalBrokers
+        => Error.Conflict("MaximalNumberOfGlobalBrokers", "Maximal number of global brokers reached in service. Please contact support.");
 }

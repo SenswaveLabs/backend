@@ -30,9 +30,8 @@ public class OptionOperation(
             if (matchedByName.IsFailure)
             {
                 logger.LogWarning("[Operation: {operationId}] [OperationType: {operationType}] Received payload value is not in options list.",
-                     _operation.Id,
-                     _operation.Type,
-                     value);
+                     _operation.Id, _operation.Type);
+
                 return Result<OperationAssembledModel>.Failure(matchedByName.Errors);
             }
 

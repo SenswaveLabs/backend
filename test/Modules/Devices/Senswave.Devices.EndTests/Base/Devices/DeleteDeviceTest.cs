@@ -2,7 +2,6 @@ using Senswave.TestInfrastructure.TestEnvironments.Base;
 
 namespace Senswave.Devices.EndTests.Base.Devices;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class DeleteDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

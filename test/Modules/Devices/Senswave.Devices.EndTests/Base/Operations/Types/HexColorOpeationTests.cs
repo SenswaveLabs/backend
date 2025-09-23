@@ -3,7 +3,6 @@ using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.EndTests.Base.Operations.Types;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class HexColorOpeationTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

@@ -2,7 +2,6 @@ using Senswave.TestInfrastructure.TestEnvironments.Base;
 
 namespace Senswave.Devices.EndTests.Base.Sharings;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class DeleteDeviceSharingsTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

@@ -3,7 +3,6 @@ using Senswave.TestInfrastructure.TestSetup.Models.DataSources;
 
 namespace Senswave.DataSources.EndTests.Base.Sessions;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class GetSessionsTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

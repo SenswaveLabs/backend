@@ -8,9 +8,7 @@ namespace Senswave.Automations.Application.Services;
 public class AutomationActionService(
     ILogger<AutomationActionService> logger,
     IAutomationInterpreter automationInterpreter,
-    // IRequestClient<TriggerOperationByAutomationRequest> triggerOperationClient
-    IPublishMessageBus bus
-) : IAutomationActionService
+    IPublishMessageBus bus) : IAutomationActionService
 {
     public async Task ProcessAutomationWithEvent(IList<Automation> automations, CancellationToken cancellationToken)
     {
@@ -18,10 +16,14 @@ public class AutomationActionService(
 
         foreach (var automation in automations)
         {
-            logger.LogDebug("[Debug] Processing automation with Id: {AutomationId}, Name: {AutomationName}",
-                automation.Id, automation.Name);
+            logger.LogInformation("[Autaomtion: {automation}] Processing automation.",
+                automation.Id);
+
             if (!automation.IsEnabled)
+            {
+                logger.LogDebug("[Automation: {automation}] Automation is disabled, skipping.", automation.Id);
                 continue;
+            }
 
             if (await automationInterpreter.Interpret(automation, cancellationToken))
                 automationsToTrigger.Add(automation);
@@ -32,10 +34,13 @@ public class AutomationActionService(
             .ToList();
 
         if (resultsToTrigger.Count == 0)
+        {
+            logger.LogDebug("No automation results to trigger.");
             return;
+        }
 
         var operationsWithValues = resultsToTrigger
-            .Select(r => TriggerOperationWithValue(r))
+            .Select(TriggerOperationWithValue)
             .ToList();
 
         var eventMessage = new TriggerOperationByAutomationRequest { OperationsWithValues = operationsWithValues };
@@ -43,12 +48,9 @@ public class AutomationActionService(
         await bus.Publish(eventMessage, cancellationToken);
     }
 
-    private TriggerOperationWithValue TriggerOperationWithValue(AutomationResult result)
+    private TriggerOperationWithValue TriggerOperationWithValue(AutomationResult result) => new()
     {
-        return new TriggerOperationWithValue
-        {
-            OperationId = result.OperationId,
-            Value = result.ValueToSend
-        };
-    }
+        OperationId = result.OperationId,
+        Value = result.ValueToSend
+    };
 }

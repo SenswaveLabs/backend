@@ -7,7 +7,6 @@ using System.Text.Json;
 
 namespace Senswave.Homes.EndTests.Base.Homes;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class GetCurrentHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

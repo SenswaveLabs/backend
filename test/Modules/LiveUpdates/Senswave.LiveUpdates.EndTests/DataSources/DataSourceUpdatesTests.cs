@@ -7,8 +7,7 @@ using System.Text.Json.Nodes;
 
 namespace Senswave.LiveUpdates.EndTests.DataSources;
 
-
-[Collection("Base E2E Tests Collection")]
+[Collection(GlobalUsings.LiveUpdatesCollection)]
 [Trait("Collection", "EndTest")]
 public class DataSourceUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatureTest(factory)
 {
@@ -36,7 +35,7 @@ public class DataSourceUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFe
 
         // Act
         await service.Publish(message);
-        await Task.Delay(5000);
+        await Task.Delay(GlobalUsings.DefaultTimeout);
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
@@ -68,7 +67,7 @@ public class DataSourceUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFe
 
         // Act
         await service.Publish(message);
-        await Task.Delay(5000);
+        await Task.Delay(GlobalUsings.DefaultTimeout);
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);

@@ -4,5 +4,8 @@ public class LimitsOptions
 {
     public const string SectionName = $"{BrokerOptions.SectionName}:Limits";
 
-    public int Brokers { get; set; } = 4;
+
+    public int InstanceMaxBrokerClients { get; set; } = 5000;
+
+    public int Brokers { get; set; } = 2;
 }

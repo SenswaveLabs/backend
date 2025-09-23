@@ -5,7 +5,6 @@ using Senswave.TestInfrastructure.TestSetup.Models.Automations;
 
 namespace Senswave.Automations.EndTests.Base;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class PatchAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

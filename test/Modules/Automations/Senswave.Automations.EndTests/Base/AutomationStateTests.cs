@@ -4,7 +4,6 @@ using System.Text.Json.Nodes;
 
 namespace Senswave.Automations.EndTests.Base;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class AutomationStateTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

@@ -3,7 +3,6 @@ using Senswave.TestInfrastructure.TestSetup.Models.DataSources;
 
 namespace Senswave.DataSources.EndTests.Base.Brokers;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class GetBrokers(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

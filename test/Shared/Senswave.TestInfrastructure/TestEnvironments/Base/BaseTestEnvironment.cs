@@ -19,6 +19,7 @@ namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
 public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    private static SemaphoreSlim _synchronizer = new(1, 1);
 
 #if TESTS
     internal static readonly IDatabase Database = new PostgreSqlFixture("SenswaveEndTests");
@@ -109,28 +110,37 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
 
     public async Task InitializeAsync()
     {
-        await Database.InitializeAsync();
-        await MessageBus.InitializeAsync();
+        await _synchronizer.WaitAsync();
 
-        if (!Database.IsWorking())
+        try
         {
-            //If running locally start postgres container or change running to release
-            throw new InvalidOperationException("PostgreSQL container is not running.");
-        }
+            await Database.InitializeAsync();
+            await MessageBus.InitializeAsync();
 
-        if (!MessageBus.IsWorking())
+            if (!Database.IsWorking())
+            {
+                //If running locally start postgres container or change running to release
+                throw new InvalidOperationException("PostgreSQL container is not running.");
+            }
+
+            if (!MessageBus.IsWorking())
+            {
+                //If running locally start rabbitmq container or change running to release
+                throw new InvalidOperationException("RqbbitMq container is not running.");
+            }
+
+            using var scope = Services.CreateScope();
+
+            var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
+            await databaseContextInitializer.Initialize(CancellationToken.None);
+
+            var userInitializer = new TestUsersInitializer(scope);
+            await userInitializer.InitializeUsers();
+        }
+        finally
         {
-            //If running locally start rabbitmq container or change running to release
-            throw new InvalidOperationException("RqbbitMq container is not running.");
+            _synchronizer.Release();
         }
-
-        using var scope = Services.CreateScope();
-
-        var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
-        await databaseContextInitializer.Initialize(CancellationToken.None);
-
-        var userInitializer = new TestUsersInitializer(scope);
-        await userInitializer.InitializeUsers();
     }
 
     public new Task DisposeAsync() => Task.CompletedTask;

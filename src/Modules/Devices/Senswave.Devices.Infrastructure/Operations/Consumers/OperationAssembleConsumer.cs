@@ -10,14 +10,12 @@ public class OperationAssembleConsumer(
 {
     public async Task Consume(ConsumeContext<TriggerOperationByAutomationRequest> context)
     {
-        logger.LogDebug("[Debug] Received trigger for operation assemble made by automations");
-
         var request = context.Message;
 
         foreach (var operationWithValue in request.OperationsWithValues)
         {
-            logger.LogDebug("[Debug] Assembling operation with id: {OperationId} and value: {Value}",
-                operationWithValue.OperationId, operationWithValue.Value);
+            logger.LogInformation("[Operation: {operation}] Assembling opration with automation.", operationWithValue.OperationId);
+
             await operationActionService.AssembleMessageAndSendToDeviceWithEvent(operationWithValue.OperationId,
                 operationWithValue.Value, context.CancellationToken);
         }

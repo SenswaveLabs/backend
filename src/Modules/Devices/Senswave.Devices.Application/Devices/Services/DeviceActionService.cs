@@ -33,19 +33,29 @@ public sealed class DeviceActionService(
         }
 
         await PublishEvent(deviceId, cancellationToken);
-        logger.LogInformation("[Device: {deviceId}][Operation: {operationId}] Successfully sent message to device.", deviceId, operationId);
+
+        logger.LogInformation("[Device: {deviceId}][Operation: {operationId}] Successfully sent message to device.", 
+            deviceId, operationId);
+
         return Result.Success();
     }
 
     public async Task DeviceTileActionEvent(List<Guid> operationIds, CancellationToken cancellationToken)
     {
         if (operationIds.Count == 0)
+        {
+            logger.LogDebug("DeviceTileActionEvent called with empty operation IDs list.");
             return;
+        }
 
         var device = await repository.GetDeviceByOperationsIfTileOperationAction(operationIds, cancellationToken);
 
         if (device is null)
+        {
+            logger.LogWarning("[Operations: {operationIds}] Failed to find device for operations or operations are not tile action type.", 
+                string.Join(", ", operationIds));
             return;
+        }
 
         await PublishEvent(device.Id, cancellationToken);
     }
@@ -56,6 +66,8 @@ public sealed class DeviceActionService(
         {
             DeviceId = deviceId
         };
+
+        logger.LogInformation("[Device: {deviceId}] Publishing device tile action event.", deviceId);
 
         return bus.Publish(message, cancellationToken);
     }

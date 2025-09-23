@@ -7,7 +7,7 @@ namespace Senswave.DataSources.EndTests.Limits.Brokers;
 public class PostBrokerTests(LimitTestEnvironment factory) : LimitFeatureTest(factory)
 {
     [Fact]
-    public async Task LimitationWorks()
+    public async Task LimitationWorksForUser()
     {
         // Arrange
         var client = CreateClient();
@@ -26,5 +26,33 @@ public class PostBrokerTests(LimitTestEnvironment factory) : LimitFeatureTest(fa
 
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task LimitationWorksForInstance()
+    {
+        // Arrange
+        var user = CreateClient(); 
+        var admin = CreateClient();
+        var limit = LimitTestEnvironment.BrokerOptions.Limits.Brokers;
+
+        // Act
+        await CleanBrokers();
+
+        await AuthorizeClientAsUser(user);
+        for (int i = 0; i < limit; i++)
+            await PostBroker();
+        
+        await AuthorizeClientAsAdmin(admin);
+        for (int i = 0; i < limit; i++)
+            await PostBrokerNoChecksPreLogged(admin);
+        
+        var result = await PostBrokerNoChecksPreLogged(admin);
+        var content = await result.Content.ReadAsStringAsync();
+
+        // Assert
+        Assert.True(LimitTestEnvironment.BrokerOptions.Limits.Brokers * 2 > LimitTestEnvironment.BrokerOptions.Limits.InstanceMaxBrokerClients);
+        Assert.Equal(HttpStatusCode.Conflict, result.StatusCode);
+        Assert.Contains("MaximalNumberOfGlobalBrokers", content);
     }
 }

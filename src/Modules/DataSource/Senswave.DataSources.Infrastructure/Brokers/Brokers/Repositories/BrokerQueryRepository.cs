@@ -47,4 +47,7 @@ internal sealed class BrokerQueryRepository(DataSourcesContext context) : IBroke
         .Where(x => x.OwnerId == userId)
         .AsNoTracking()
         .CountAsync(cancellationToken);
+
+    public Task<int> CountGlobalBrokers(CancellationToken cancellationToken) => context.Brokers
+        .CountAsync(cancellationToken);
 }

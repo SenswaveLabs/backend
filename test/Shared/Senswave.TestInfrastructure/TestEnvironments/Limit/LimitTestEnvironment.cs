@@ -19,6 +19,8 @@ namespace Senswave.TestInfrastructure.TestEnvironments.Limit;
 
 public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    private static SemaphoreSlim _synchronizer = new(1, 1);
+
 #if TESTS
     internal static readonly IDatabase Database = new PostgreSqlFixture("SenswaveEndTestLimits");
     internal static readonly IMessageBus MessageBus = new RabbitMqFixture();
@@ -58,6 +60,7 @@ public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifeti
         Limits = new()
         {
             Brokers = 2,
+            InstanceMaxBrokerClients = 3 // kEEP IT Brokers + 1
         },
         TestConnectionOnChange = false
     };
@@ -92,44 +95,54 @@ public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifeti
 
     public async Task InitializeAsync()
     {
-        await Database.InitializeAsync();
-        await MessageBus.InitializeAsync();
+        await _synchronizer.WaitAsync();
 
-        if (!Database.IsWorking())
-        {
-            //If running locally start postgres container or change running to release
-            throw new InvalidOperationException("PostgreSQL container is not running.");
-        }
+        try 
+        { 
+            await Database.InitializeAsync();
+            await MessageBus.InitializeAsync();
 
-        if (!MessageBus.IsWorking())
-        {
-            //If running locally start rabbitmq container or change running to release
-            throw new InvalidOperationException("RqbbitMq container is not running.");
-        }
-
-        using var scope = Services.CreateScope();
-
-        var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
-        await databaseContextInitializer.Initialize(CancellationToken.None);
-
-        TestUser[] TestUsers =
-        [
-            new TestUser
+            if (!Database.IsWorking())
             {
-                Email = "user1@gmail.com",
-                Password = "User123!",
-                Role = RoleTypes.User
-            },
-            new TestUser
-            {
-                Email = "user2@gmail.com",
-                Password = "User123!",
-                Role = RoleTypes.User
+                //If running locally start postgres container or change running to release
+                throw new InvalidOperationException("PostgreSQL container is not running.");
             }
-        ];
 
-        var userInitializer = new TestUsersInitializer(scope);
-        await userInitializer.InitializeUsers(TestUsers);
+            if (!MessageBus.IsWorking())
+            {
+                //If running locally start rabbitmq container or change running to release
+                throw new InvalidOperationException("RqbbitMq container is not running.");
+            }
+
+            using var scope = Services.CreateScope();
+
+            var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
+            await databaseContextInitializer.Initialize(CancellationToken.None);
+
+            TestUser[] TestUsers =
+            [
+                new TestUser
+                {
+                    Email = "user1@gmail.com",
+                    Password = "User123!",
+                    Role = RoleTypes.User
+                },
+                new TestUser
+                {
+                    Email = "user2@gmail.com",
+                    Password = "User123!",
+                    Role = RoleTypes.User
+                }
+            ];
+
+            var userInitializer = new TestUsersInitializer(scope);
+            await userInitializer.InitializeUsers(TestUsers);
+
+        }
+        finally
+        {
+            _synchronizer.Release();
+        }
     }
 
     public new Task DisposeAsync() => Task.CompletedTask;

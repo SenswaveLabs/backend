@@ -4,7 +4,7 @@ using Senswave.TestInfrastructure.TestEnvironments.Base;
 
 namespace Senswave.LiveUpdates.EndTests.Services;
 
-[Collection("Base E2E Tests Collection")]
+[Collection(GlobalUsings.LiveUpdatesCollection)]
 [Trait("Collection", "EndTest")]
 public class RateLimiterServiceTests(BaseTestEnvironment factory) : BaseSignalRFeatureTest(factory)
 {

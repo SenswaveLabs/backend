@@ -15,14 +15,12 @@ public class AutomationTriggerConsumer(
         var operationId = context.Message.OperationId;
         var homeId = context.Message.HomeId;
 
-        logger.LogDebug("[Debug] Received MessageOperationProcessedEvent for operationId: {OperationId}, homeId: {HomeId}",
+        logger.LogInformation("[Operation: {operation}] [Home: {home}] Starting processing of automations for home.",
             operationId, homeId);
 
-        var automationsToCheck = await
-            automationRepository.GetAutomationsByHomeIdAndCondition(homeId, operationId, context.CancellationToken);
+        var automationsToCheck = await automationRepository
+            .GetAutomationsByHomeIdAndCondition(homeId, operationId, context.CancellationToken);
 
         await automationActionService.ProcessAutomationWithEvent(automationsToCheck, context.CancellationToken);
-
     }
-
 }

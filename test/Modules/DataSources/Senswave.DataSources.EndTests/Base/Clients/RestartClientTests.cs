@@ -5,7 +5,6 @@ using Senswave.TestInfrastructure.TestEnvironments.Base;
 
 namespace Senswave.DataSources.EndTests.Base.Clients;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class RestartClientTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

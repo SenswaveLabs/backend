@@ -6,7 +6,6 @@ using System.Text.Json.Nodes;
 
 namespace Senswave.Homes.EndTests.Base.Homes;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class AssignHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

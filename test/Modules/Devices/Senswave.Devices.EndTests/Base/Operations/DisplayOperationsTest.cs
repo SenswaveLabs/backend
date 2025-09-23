@@ -3,7 +3,6 @@ using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.EndTests.Base.Operations;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class DisplayOperationsTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

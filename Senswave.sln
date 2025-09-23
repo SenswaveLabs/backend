@@ -133,6 +133,11 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docker", "docker", "{ECFF56
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "workflows", "workflows", "{4725E19F-9340-4ECD-A7C0-E10C0351775C}"
+	ProjectSection(SolutionItems) = preProject
+		.github\workflows\dev-tests.yaml = .github\workflows\dev-tests.yaml
+		.github\workflows\prod-deploy.yml = .github\workflows\prod-deploy.yml
+		.github\workflows\staging-deploy.yml = .github\workflows\staging-deploy.yml
+	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Senswave.Homes.IntegrationTests", "test\Modules\Homes\Senswave.Homes.IntegrationTests\Senswave.Homes.IntegrationTests.csproj", "{FDCB58DC-D4BC-481E-958B-35ADB2219866}"
 EndProject
@@ -504,7 +509,7 @@ Global
 		{E81DAAAE-6564-4B29-AF0F-1C326D50B513} = {72862B1A-7605-4018-9660-BAFD454C7FC4}
 		{025EED81-BC89-4AB1-9502-FCFCFF16530B} = {E81DAAAE-6564-4B29-AF0F-1C326D50B513}
 		{D38E9727-682B-4C98-9AEC-BD12C0E7407A} = {5381FD9D-51FA-476E-A5C6-2C994EFC1120}
-		{45794A9F-61E3-46D6-B849-1C13248C7E54} = {E81DAAAE-6564-4B29-AF0F-1C326D50B513}
+		{45794A9F-61E3-46D6-B849-1C13248C7E54} = {7D04E1AA-5B1D-48A1-80B5-972BD1ABA54C}
 		{C1F63AFA-1DFC-4D83-9335-978D0D84AA43} = {EC5A77F5-6BB1-4E93-A5D8-8A676E2DF829}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution

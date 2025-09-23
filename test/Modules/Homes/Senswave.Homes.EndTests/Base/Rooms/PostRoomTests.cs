@@ -4,7 +4,6 @@ using System.Net;
 
 namespace Senswave.Homes.EndTests.Base.Rooms;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {

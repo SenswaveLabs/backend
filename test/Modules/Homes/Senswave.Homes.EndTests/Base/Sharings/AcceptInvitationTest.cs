@@ -8,7 +8,6 @@ using System.Net;
 
 namespace Senswave.Homes.EndTests.Base.Sharings;
 
-[Collection("Base E2E Tests Collection")]
 [Trait("Collection", "EndTest")]
 public class AcceptInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
