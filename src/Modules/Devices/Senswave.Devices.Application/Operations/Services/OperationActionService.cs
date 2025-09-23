@@ -169,7 +169,7 @@ public class OperationActionService(
 
             var publishMessageEvent = new PublishMessageToDeviceRequest()
             {
-                DataSourceReferenceId = operation.DataReference.DataSourceDataReferenceId,
+                DataSourceReferenceId = operation.DataReference!.DataSourceDataReferenceId,
                 Payload = assemblingResult.Data.Payload.ToString()!,
             };
 

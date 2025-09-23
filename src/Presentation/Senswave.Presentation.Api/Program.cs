@@ -18,13 +18,19 @@ public class Program
         {
             logger.LogInformation("Initializing application...");
 
-            ListAvailableEndpoints(scope, logger);
+            var endpoints = scope.ServiceProvider.GetRequiredService<IEnumerable<IEndpoint>>();
 
+            foreach (var endpoint in endpoints)
+                logger.LogDebug("Action: {action}", endpoint.GetType());
+
+            // TODO: Migrator
             var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
             await databaseContextInitializer.Initialize(CancellationToken.None);
 
             logger.LogInformation("Starting application...");
             await app.RunAsync();
+
+            logger.LogInformation("Application stopped. See ya!");
         }
         catch (Exception ex)
         {
@@ -55,13 +61,5 @@ public class Program
             });
 
         return builder.Build();
-    }
-
-    private static void ListAvailableEndpoints(IServiceScope scope, ILogger<Program> logger)
-    {
-        var endpoints = scope.ServiceProvider.GetRequiredService<IEnumerable<IEndpoint>>();
-
-        foreach (var endpoint in endpoints)
-            logger.LogDebug("Action: {action}", endpoint.GetType());
     }
 }

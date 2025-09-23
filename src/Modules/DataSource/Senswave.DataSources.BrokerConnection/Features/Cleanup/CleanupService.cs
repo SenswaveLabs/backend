@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Senswave.Abstractions.Resulting;
-using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
 
@@ -17,8 +17,8 @@ public class CleanupService(IClientService clientService,
 
     #region Errors
 
-    public static Error FailedToGetClients = Error.Failure("FailedToGetClients", "Failed to get clients for cleanup.");
-    public static Error OperationTimedOut = Error.Failure("OperationTimedOut", "Operation timed out.");
+    private static readonly Error FailedToGetClients = Error.Failure("FailedToGetClients", "Failed to get clients for cleanup.");
+    private static readonly Error OperationTimedOut = Error.Failure("OperationTimedOut", "Operation timed out.");
 
     #endregion
 
@@ -29,7 +29,7 @@ public class CleanupService(IClientService clientService,
         if (clientsResult.IsFailure)
         {
             logger.LogError("[Cleanup] Failed to get clients for cleanup.");
-            return Result.Failure([FailedToGetClients]);
+            return Result.Failure(FailedToGetClients);
         }
 
         foreach (var client in clientsResult.Data)
@@ -39,7 +39,7 @@ public class CleanupService(IClientService clientService,
                 logger.LogWarning("[Cleanup] Cleanup operation is stopping due to cancellation token.");
                 return Result.Failure([OperationTimedOut]);
             }
-            StopConnectionIfApplicative(client);
+            _ = StopConnectionIfApplicative(client);
         }
 
         return Result.Success();
@@ -48,7 +48,7 @@ public class CleanupService(IClientService clientService,
 
     #region Privates
 
-    private void StopConnectionIfApplicative(Guid clientIdentifier)
+    private async Task StopConnectionIfApplicative(Guid clientIdentifier)
     {
         var exists = clientService.GetClient(clientIdentifier);
 
@@ -58,8 +58,10 @@ public class CleanupService(IClientService clientService,
         if (!ShouldBeRemoved(exists.Data))
             return;
 
+        var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+
         logger.LogInformation("[Client Cleaner][Client: {ClientId}] Transfering client to cleanup.", clientIdentifier);
-        var result = clientService.StopClient(clientIdentifier);
+        var result = await clientService.StopClient(clientIdentifier, cts.Token);
 
         if (result.IsFailure)
             logger.LogError("[Client Cleaner][Client: {ClientId}] Failed to transfer client to cleanup.", clientIdentifier);

@@ -13,10 +13,10 @@ public class Home : AuditableEntity
     [Required]
     [MinLength(AllowedLengths.Names.MinLength)]
     [MaxLength(AllowedLengths.Names.MaxLength)]
-    public string Name { get; set; }
+    public string Name { get; set; } 
 
     [MaxLength(AllowedLengths.Icons.MaxLength)]
-    public string Icon { get; set; }
+    public string Icon { get; set; } = string.Empty;
 
     public Location? Location { get; set; }
 

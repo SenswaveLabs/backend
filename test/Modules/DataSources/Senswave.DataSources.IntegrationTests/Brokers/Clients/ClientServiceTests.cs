@@ -10,11 +10,12 @@ using Senswave.DataSources.BrokerConnection.Features.Start;
 using Senswave.DataSources.BrokerConnection.Features.Terminate;
 using Senswave.DataSources.BrokerConnection.RateLimiters;
 using Senswave.DataSources.BrokerConnection.RateLimiters.Message;
-using Senswave.DataSources.BrokerConnection.Services.Implementation;
+using Senswave.DataSources.BrokerConnection.Services;
 using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
 using Senswave.DataSources.Domain.Diagnostics;
+using Senswave.Integration.DataSource.BrokerConnection.Logging;
 using Senswave.TestInfrastructure.Fixtures.Mqtt;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using Xunit;
@@ -29,6 +30,7 @@ public class ClientServiceTests : IClassFixture<MosquittoContainerFixture>
     public const int MaximalSizeOfMessageInBytes = 1024;
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2211:Pola niebędące stałymi nie powinny być widoczne", Justification = "Test Method")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("CodeQuality", "IDE0079:Remove unnecessary suppression", Justification = "<Pending>")]
     public static IEnumerable<object[]> BrokerData =
     [
         [BrokerProtocolVersion.MqttV5,],
@@ -127,6 +129,17 @@ public class ClientServiceTests : IClassFixture<MosquittoContainerFixture>
                     _messages[type] = 1;
             });
 
+        _messageBusMock.Setup(x => x.Publish(It.IsAny<object>(), It.IsAny<CancellationToken>()))
+            .Callback<object, CancellationToken>((message, _) =>
+            {
+                var type = message.GetType().Name;
+
+                if (_messages.TryGetValue(type, out int count))
+                    _messages[type] = count + 1;
+                else
+                    _messages[type] = 1;
+            });
+
         _clientService = new ClientService(_serviceLoggerMock.Object, _mediatorMock.Object, _clientFactory);
 
         _fixture.InitializeAsync().Wait();
@@ -152,9 +165,6 @@ public class ClientServiceTests : IClassFixture<MosquittoContainerFixture>
         Assert.True(startFirstResult.IsSuccess);
         Assert.True(startSecondResult.IsFailure);
         Assert.True(clientResult.IsSuccess);
-
-        //Cleanup
-        await MqttHelpers.Cleanup(clientResult.Data, cts.Token);
     }
 
     #endregion
@@ -174,7 +184,7 @@ public class ClientServiceTests : IClassFixture<MosquittoContainerFixture>
         var startFirstResult = await _clientService.StartClient(model, cts.Token);
         var clientResult = _clientService.GetClient(model.BrokerId);
         await Task.Delay(1000);
-        var stopResult = _clientService.StopClient(model.BrokerId);
+        var stopResult = await _clientService.StopClient(model.BrokerId, CancellationToken.None);
         var clientSecondResult = _clientService.GetClient(model.BrokerId);
 
         //Assert
@@ -183,9 +193,29 @@ public class ClientServiceTests : IClassFixture<MosquittoContainerFixture>
         Assert.True(clientResult.IsSuccess);
         Assert.True(clientSecondResult.IsFailure);
         Assert.True(_messages.ContainsKey(nameof(TerminateEvent)));
+    }
 
-        //Cleanup
-        await MqttHelpers.Cleanup(clientResult.Data, cts.Token);
+    [Theory]
+    [MemberData(nameof(BrokerData))]
+    public async Task ServiceDisposesGracefully(BrokerProtocolVersion bpt)
+    {
+        //Act
+        var model = BaseClientModel(bpt);
+        var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+
+        //Arrange
+        var startFirstResult = await _clientService.StartClient(model, cts.Token);
+        await Task.Delay(1000);
+        await _clientService.DisposeAsync();
+        await Task.Delay(500);
+        var clientResult = _clientService.GetClient(model.BrokerId);
+        var startSecondResult = await _clientService.StartClient(model, cts.Token);
+
+        //Assert
+        Assert.True(startFirstResult.IsSuccess);
+        Assert.True(_messages.ContainsKey(nameof(DisconnectedLog)));
+        Assert.True(clientResult.IsFailure);
+        Assert.True(startSecondResult.IsFailure);
     }
 
     #endregion

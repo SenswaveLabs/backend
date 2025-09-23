@@ -3,12 +3,10 @@ using Senswave.Automations.Domain.Services;
 using Senswave.Integration.Devices.ActionAccessToOperations;
 using Senswave.Integration.Homes.CanDisplayHome;
 using Senswave.Integration.Homes.CanManageHome;
-using Senswave.Integration.Homes.IsHomeOwner;
 
 namespace Senswave.Automations.Application.Services;
 
 public class AutomationAccessService(
-    IRequestClient<IsHomeOwnerRequest> isHomeOwnerRequestClient,
     IRequestClient<CanDisplayHomeRequest> displayHomeClient,
     IRequestClient<CanManageHomeRequest> manageHomeClient,
     IRequestClient<ActionAccessToOperationsRequest> operationAccessClient) : IAutomationAccessService

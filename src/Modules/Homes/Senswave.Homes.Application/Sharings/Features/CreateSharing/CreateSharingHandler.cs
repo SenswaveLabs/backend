@@ -84,7 +84,7 @@ public class CreateSharingHandler(
         if (result.IsFailure)
         {
             logger.LogError("[User: {UserId}] [Home: {HomeId}] Failed to create home sharing invitation.",
-                response.Message.UserId, 
+                response.Message.UserId,
                 request.HomeId);
 
             return Result<CreateSharingDto>.Failure(result.Errors);
@@ -98,7 +98,7 @@ public class CreateSharingHandler(
             ExpiresAtUtc = invitation.ExpirationTimeUtc
         };
 
-        logger.LogInformation("[Invitation: {InvitationId}] Home sharing invitation created successfully.", 
+        logger.LogInformation("[Invitation: {InvitationId}] Home sharing invitation created successfully.",
             dto.Id);
 
         return Result<CreateSharingDto>.Success(dto);

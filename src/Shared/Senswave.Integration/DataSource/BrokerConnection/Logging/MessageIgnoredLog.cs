@@ -2,5 +2,5 @@
 
 public record MessageIgnoredLog : BaseLog
 {
-    public string Topic { get; set; }
+    public string Topic { get; set; } = string.Empty;
 }

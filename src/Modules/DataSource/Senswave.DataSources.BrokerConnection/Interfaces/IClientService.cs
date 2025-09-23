@@ -2,12 +2,13 @@
 using Senswave.DataSources.BrokerConnection.Features.Start;
 using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 
-namespace Senswave.DataSources.BrokerConnection.Services;
+namespace Senswave.DataSources.BrokerConnection.Interfaces;
 
-public interface IClientService
+public interface IClientService : IAsyncDisposable
 {
-    Result<Guid> StopClient(Guid brokerId);
+    Task<Result<Guid>> StopClient(Guid brokerId, CancellationToken cancellationToken);
     Task<Result> StartClient(StartClientModel model, CancellationToken cancellation);
+
     Result<IClient> GetClient(Guid brokerId);
     Result<List<Guid>> GetClientIds();
 

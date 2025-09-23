@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MQTTnet;
-using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.DataSources.Infrastructure;
 using Senswave.Devices.Infrastructure;
 using Senswave.LiveUpdates.EndTests.Extensions;
@@ -34,7 +34,7 @@ public class SubscribtionAndOperationCompositionTests(MqttTestEnvironment factor
             updates.Add((actionName, data));
         });
 
-        var scope = Factory.Server.Services.CreateScope();
+        using var scope = Factory.Server.Services.CreateScope();
 
         var devicesContext = scope.ServiceProvider.GetService<DevicesContext>()!;
         var dataSourcesContext = scope.ServiceProvider.GetService<DataSourcesContext>()!;
@@ -60,7 +60,7 @@ public class SubscribtionAndOperationCompositionTests(MqttTestEnvironment factor
             .FirstAsync(x => x.Id == booleanOperation);
 
         var subscribtion = await dataSourcesContext.Subscribtions
-            .FirstAsync(x => x.Id == operation.DataReference.DataSourceDataReferenceId);
+            .FirstAsync(x => x.Id == operation.DataReference!.DataSourceDataReferenceId);
 
         var message = new MqttApplicationMessageBuilder()
             .WithTopic(subscribtion.Topic)
@@ -83,6 +83,6 @@ public class SubscribtionAndOperationCompositionTests(MqttTestEnvironment factor
         Assert.Contains(updates, x => x.Item1 == "deviceTileActionUpdate");
 
         // Cleanup
-        await MqttHelpers.Cleanup(brokerClient, brokerConnection.Data);
+        await MqttHelpers.Cleanup(brokerClient);
     }
 }

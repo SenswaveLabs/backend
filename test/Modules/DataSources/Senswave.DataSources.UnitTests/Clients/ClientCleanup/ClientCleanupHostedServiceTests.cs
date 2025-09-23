@@ -4,7 +4,7 @@ using Microsoft.Extensions.Options;
 using Moq;
 using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.BrokerConnection.Features.Cleanup;
-using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
 
@@ -19,6 +19,7 @@ public class ClientCleanupHostedServiceTests
     private readonly Mock<ILogger<CleanupService>> _cleanupLogger;
     private readonly Mock<IClientService> _clientServiceMock;
     private readonly Mock<IOptions<ClientCleanupOptions>> _clientCleanupOptions;
+    private readonly Mock<IGracefulStopClientService> _gracefulStopClientService;
 
     private readonly ICleanupService _cleanupService;
     private readonly CleanupHostedService _worker;
@@ -50,7 +51,10 @@ public class ClientCleanupHostedServiceTests
             _clientCleanupOptions.Object,
             _cleanupLogger.Object);
 
+        _gracefulStopClientService = new();
+
         _worker = new CleanupHostedService(
+            _gracefulStopClientService.Object,
             _cleanupService,
             _clientCleanupOptions.Object,
             _logger.Object);
@@ -83,8 +87,8 @@ public class ClientCleanupHostedServiceTests
                 return Result<IClient>.Success(mockClient.Object)  as Result<IClient>;
             });
 
-        _clientServiceMock.Setup(x => x.StopClient(guid))
-            .Returns(() =>
+        _clientServiceMock.Setup(x => x.StopClient(guid, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() =>
             {
                 isRemoved = true;
                 return Result<Guid>.Success(guid) as Result<Guid>;
@@ -127,8 +131,8 @@ public class ClientCleanupHostedServiceTests
                 return Result<IClient>.Success(mockClient.Object)  as Result<IClient>;
             });
 
-        _clientServiceMock.Setup(x => x.StopClient(guid))
-            .Returns(() =>
+        _clientServiceMock.Setup(x => x.StopClient(guid, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() =>
             {
                 isRemoved = true;
                 return Result<Guid>.Success(guid)  as Result<Guid>;
@@ -185,8 +189,8 @@ public class ClientCleanupHostedServiceTests
                 return Result<IClient>.Success(mockClient.Object) as Result<IClient>;
             });
 
-        _clientServiceMock.Setup(x => x.StopClient(guid))
-            .Returns(() =>
+        _clientServiceMock.Setup(x => x.StopClient(guid, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() =>
             {
                 removed = true;
                 return Result<Guid>.Success(guid)  as Result<Guid>;

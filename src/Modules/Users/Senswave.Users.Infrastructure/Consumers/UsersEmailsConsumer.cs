@@ -19,7 +19,7 @@ public class UsersEmailsConsumer(
             idToEmail.Add(user.Id, user.Email ?? string.Empty);
         }
 
-        logger.LogInformation("Responding with emails for {count} users.", 
+        logger.LogInformation("Responding with emails for {count} users.",
             idToEmail.Count);
 
         await context.RespondAsync<EmailResponse>(new EmailResponse { UserEmails = idToEmail });

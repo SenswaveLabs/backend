@@ -7,7 +7,7 @@ namespace Senswave.Automations.UnitTests.Conditions.Numeric;
 public class ConditionTests : BaseTests
 {
     [Fact]
-    public async Task CheckNumericCondition()
+    public void CheckNumericCondition()
     {
         // Arrange
         var conditionWithBothBoundaries =

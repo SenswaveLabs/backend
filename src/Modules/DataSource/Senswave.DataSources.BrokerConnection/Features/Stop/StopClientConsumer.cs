@@ -1,7 +1,7 @@
 ﻿using MassTransit;
 using Microsoft.Extensions.Logging;
 using Senswave.Abstractions.Resulting;
-using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.Integration.DataSource.BrokerConnection.Stop;
 using Senswave.Integration.Shared;
 
@@ -20,7 +20,7 @@ public class StopClientConsumer(
 
     public async Task Consume(ConsumeContext<StopClientRequest> context)
     {
-        var result = clientService.StopClient(context.Message.BrokerId);
+        var result = await clientService.StopClient(context.Message.BrokerId, context.CancellationToken);
 
         var response = result.IsSuccess ? Success(result.Data) : Failure(result.Errors);
 

@@ -1,5 +1,4 @@
-﻿using MassTransit.SqlTransport.Topology;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using MQTTnet.Client;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Abstractions.Resulting;
@@ -57,7 +56,7 @@ public class MqttV3Client(
 
             var semaphorePublishTimeout = _options.MqttV3.PublishTimeoutMiliseconds;
 
-            enteredSemaphore = await _restartSemaphore.WaitAsync(semaphorePublishTimeout, cancellation);
+            enteredSemaphore = await _stateSemaphore.WaitAsync(semaphorePublishTimeout, cancellation);
 
             // If no access return
             if (!enteredSemaphore)
@@ -86,7 +85,7 @@ public class MqttV3Client(
         finally
         {
             if (enteredSemaphore)
-                _restartSemaphore.Release();
+                _stateSemaphore.Release();
         }
     }
 

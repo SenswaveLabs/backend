@@ -17,7 +17,7 @@ public class LiveUpdatesModule : ISenswaveModule
     public const string InitializationTag = $"{ModuleName} - Initialization";
     public const string LiveUpdatesTag = $"{ModuleName} - Live Updates";
 
-    public const string GroupName = "live update"; 
+    public const string GroupName = "live update";
     public const string ModuleName = "Live Update";
 
     public string Name => ModuleName;

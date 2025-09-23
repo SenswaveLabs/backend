@@ -4,5 +4,5 @@ namespace Senswave.Integration.Devices.OperationNameById;
 
 public record OperationNameByIdsResponse : BaseInternalResponse
 {
-    public IDictionary<Guid, string> IdToName { get; set; }
+    public Dictionary<Guid, string> IdToName { get; set; } = [];
 }

@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.DataSources.BrokerConnection.Services;
+using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.DataSources.Infrastructure;
 using Senswave.Devices.Infrastructure;
 using Senswave.LiveUpdates.EndTests.Extensions;
@@ -56,7 +56,7 @@ public class UserUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
             .FirstAsync(x => x.Id == booleanOperation);
 
         var subscribtion = await dataSourcesContext.Subscribtions
-            .FirstAsync(x => x.Id == operation.DataReference.DataSourceDataReferenceId);
+            .FirstAsync(x => x.Id == operation.DataReference!.DataSourceDataReferenceId);
 
         var brokerClient = await StartSepareateBrokerClient(subscribtion.Topic);
 
@@ -89,7 +89,7 @@ public class UserUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
         Assert.True(messageReceivedInMqttClient);
 
         // Cleanup
-        await MqttHelpers.Cleanup(brokerClient, brokerConnection.Data);
+        await MqttHelpers.Cleanup(brokerClient);
     }
 
     [Fact]
@@ -133,7 +133,7 @@ public class UserUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
             .FirstAsync(x => x.Id == booleanOperation);
 
         var subscribtion = await dataSourcesContext.Subscribtions
-            .FirstAsync(x => x.Id == operation.DataReference.DataSourceDataReferenceId);
+            .FirstAsync(x => x.Id == operation.DataReference!.DataSourceDataReferenceId);
 
         var brokerClient = await StartSepareateBrokerClient(subscribtion.Topic);
 
@@ -166,6 +166,6 @@ public class UserUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
         Assert.True(messageReceivedInMqttClient);
 
         // Cleanup
-        await MqttHelpers.Cleanup(brokerClient, brokerConnection.Data);
+        await MqttHelpers.Cleanup(brokerClient);
     }
 }
