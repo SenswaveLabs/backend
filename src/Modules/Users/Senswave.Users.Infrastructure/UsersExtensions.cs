@@ -24,7 +24,7 @@ public static class UsersExtensions
             .AddApiEndpoints()
             .AddDefaultTokenProviders();
 
-        services.AddSingleton<IEmailSender, EmailSender>();
+        services.AddSingleton<IEmailSender<User>, HtmlEmailSender>();
 
         services.Configure<EmailSenderOptions>(configuration.GetSection(EmailSenderOptions.SectionName));
 

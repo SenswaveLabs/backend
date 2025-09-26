@@ -46,6 +46,11 @@ internal sealed class EmailSender : IEmailSender
             return Task.CompletedTask;
         }
 
+        if (subject == "Confirm your email")
+        {
+
+        }
+
         try
         {
             var mail = Message(email, subject, htmlMessage);
@@ -59,6 +64,8 @@ internal sealed class EmailSender : IEmailSender
 
         return Task.CompletedTask;
     }
+
+ 
 
     private void SendCompleted(object sender, AsyncCompletedEventArgs e)
     {

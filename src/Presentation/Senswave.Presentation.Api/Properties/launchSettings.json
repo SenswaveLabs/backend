@@ -6,8 +6,10 @@
       "launchUrl": "http://localhost:8080/swagger",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "Smtp__Enabled": "false",
+        "Smtp__Enabled": "true",
+        "Smtp__Port": "6065",
         "PostgreSql__ErrorDetail": "true",
+        "PostgreSql__Port": "6061",
         "MessageBus__Type": "InMemory",
         "Diagnostics__OpenTelemetry__Enabled": "true",
         "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:18889",
