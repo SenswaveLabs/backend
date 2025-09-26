@@ -1,8 +1,6 @@
-﻿using MassTransit.Configuration;
+﻿namespace Senswave.Users.Infrastructure.Options;
 
-namespace Senswave.Users.Infrastructure.Features.Mailing.Options;
-
-public class EmailSenderOptions : IOptions
+public class EmailServiceOptions
 {
     public const string SectionName = "Smtp";
 

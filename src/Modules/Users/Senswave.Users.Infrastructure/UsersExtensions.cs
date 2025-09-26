@@ -5,11 +5,12 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Users.Domain.Entity;
+using Senswave.Users.Domain.Interfaces;
 using Senswave.Users.Domain.Repositories;
 using Senswave.Users.Infrastructure.Consumers;
-using Senswave.Users.Infrastructure.Features.Mailing.Options;
-using Senswave.Users.Infrastructure.Features.Mailing.Service;
+using Senswave.Users.Infrastructure.Options;
 using Senswave.Users.Infrastructure.Repositories;
+using Senswave.Users.Infrastructure.Services;
 
 namespace Senswave.Users.Infrastructure;
 
@@ -24,9 +25,9 @@ public static class UsersExtensions
             .AddApiEndpoints()
             .AddDefaultTokenProviders();
 
-        services.AddSingleton<IEmailSender<User>, HtmlEmailSender>();
-
-        services.Configure<EmailSenderOptions>(configuration.GetSection(EmailSenderOptions.SectionName));
+        services.AddTransient<IEmailSender<User>, HtmlEmailSender>();
+        services.AddTransient<IEmailService, MailkitEmailService>();
+        services.Configure<EmailServiceOptions>(configuration.GetSection(EmailServiceOptions.SectionName));
 
         services.AddScoped<ICommandUserRepository, CommandUserRepository>();
         services.AddScoped<IQueryUserRepository, QueryUserRepository>();
