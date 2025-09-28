@@ -1,12 +1,10 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using RazorLight;
 using Senswave.Users.Domain.Entity;
 using Senswave.Users.Domain.Interfaces;
-using Senswave.Users.Infrastructure.Model;
 
 namespace Senswave.Users.Infrastructure.Services;
 internal class HtmlEmailSender(
-    IEmailService emailService, 
+    IEmailService emailService,
     ILogger<HtmlEmailSender> logger) : IEmailSender<User>
 {
     const string confirmationSubject = "Confirm your email";
@@ -16,37 +14,148 @@ internal class HtmlEmailSender(
     public async Task SendConfirmationLinkAsync(User user, string email, string confirmationLink)
     {
         logger.LogInformation("[User: {user}] Sending confirmation link.", user.Id);
+ 
+        var content = @$"
+            <table>
+                <tbody>
+                    <tr>
+                        <td>
+                            <p>Thank you for creating an account with us. To complete your registration and verify your email address, please click button below:</p>
+                        </td>
+                    </tr
 
-        var engine = GetEngine();
+                    <tr>
+                      <td style=""padding-top:16px; padding-bottom:16px;"">
+                        <div style=""display: inline-block;"">
+                          <a href=""${confirmationLink}"" style=""background-color: #EBAB17; color: #F5F5F5; padding: 12px 16px; border-radius: 8px; text-decoration: none; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"">
+                            <b>Verify Email Address</b>
+                          </a>
+                        </div>
+                      </td>
+                    </tr>
+                </tbody>
+            </div>
+        ";
 
-        var model = new EmailLayoutModel()
-        {
-            Title = confirmationSubject,
-            Content= $"Please confirm your email by clicking <a href='{confirmationLink}'>here</a>."
-        };
+        var htmlMessage = EmailTemplate(confirmationSubject, content);
 
-        var content = await engine.CompileRenderAsync("View/Layout.cshtml", model);
-
-        await emailService.SendEmailAsync(email, confirmationSubject, content);
+        await emailService.SendEmailAsync(email, confirmationSubject, htmlMessage);
     }
 
     public async Task SendPasswordResetCodeAsync(User user, string email, string resetCode)
     {
         logger.LogInformation("[User: {user}] Sending password reset code.", user.Id);
 
-        throw new NotImplementedException();
+        var content = @$"
+            <table>
+                <tbody>
+                    <tr>
+                        <td><p>We have received a request to change the password for your account. Please enter code:</p></td>
+                    </tr>
+
+                    <tr style=""width: 100%; justify-content: center; margin-top: 16px; margin-bottom: 16px;"">
+                        <td><h2 >${resetCode}</h2></td>
+                    </tr>
+                </tbody>
+            </table>
+        ";
+
+        var htmlMessage = EmailTemplate(recoverySubject, content);
+
+        await emailService.SendEmailAsync(email, recoverySubject, htmlMessage);
     }
 
     public async Task SendPasswordResetLinkAsync(User user, string email, string resetLink)
     {
         logger.LogInformation("[User: {user}] Sending password reset link.", user.Id);
 
-        throw new NotImplementedException();
+        var content = @$"
+            <table>
+                <tbody>
+                    <tr>
+                        <td><p>We have received a request to change the password for your account. To change password please click button below:</p></td>
+                    </tr>
+
+                    <tr style=""width: 100%; justify-content: center; margin-top: 16px; margin-bottom: 16px;"">
+                      <td style=""padding-top:16px; padding-bottom:16px;"">
+                        <div style=""display: inline-block;"">
+                          <a href=""${resetLink}"" style=""background-color: #EBAB17; color: #F5F5F5; padding: 12px 16px; border-radius: 8px; text-decoration: none; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"">
+                            <b>Click Here To Change Password</b>
+                          </a>
+                        </div>
+                      </td>
+                    </tr>
+                </tbody>
+            </table>
+        ";
+
+        var htmlMessage = EmailTemplate(recoverySubject, content);
+
+        await emailService.SendEmailAsync(email, recoverySubject, htmlMessage);
     }
 
-    public RazorLightEngine GetEngine() => new RazorLightEngineBuilder()
-        .UseFileSystemProject(Directory.GetCurrentDirectory())
-        .SetOperatingAssembly(typeof(HtmlEmailSender).Assembly)
-        .UseMemoryCachingProvider()
-        .Build();
+    public string EmailTemplate(string title, string content) => @$"
+        <table style=""max-width:512px; margin:auto; font-family: Arial, sans-serif; background-color:#F5F5F5;"">
+            <tbody>
+                <tr>
+                    <td style=""border-bottom:1px solid #EBAB17; padding:0;"">
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <td style=""padding:16px; width:64px;"">
+                                        <a href=""https://senswave.net"">
+                                            <img src=""https://senswave.net/icon.png"" alt=""Logo""
+                                                style=""width:48px; border-radius:12px; display:block;"">
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <a href=""https://senswave.net"" style=""text-decoration:none;"">
+                                            <h1 style=""font-size:24px; color:#33363F; margin:0;"">Senswave</h1>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style=""color:#33363F; padding:16px;"">
+                        <h3 style=""font-size:18px; margin-top:0; margin-bottom:8px;"">
+                            {title}
+                        </h3>
+                        <div style=""font-size:14px; line-height:1.5;"">
+                            {content}
+                        </div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style=""background-color:#33363F; border-radius:0 12px 0 12px;"">
+                        <div style=""padding:16px; font-size:14px;"">
+                            <span style=""color:#F5F5F5; margin-right:6px;"">You have a question?</span>
+                            <a href=""https://senswave.net/help"" style=""color:#EBAB17; text-decoration:none;"">
+                                <b>Check Help</b>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style=""background-color:#F5F5F5; font-size:12px; color:#888; padding:16px;"">
+                        <p style=""margin-top:16px; margin-bottom:8px;"">
+                            This email was autogenerated. Please do not reply directly to this message.
+                        </p>
+                        <p style=""margin-top:0; margin-bottom:8px;"">
+                            If you suspect this email is fraudulent or from an illegitimate source, please
+                            <a href=""https://senswave.net/contact"" style=""color:#EBAB17;"">contact with us.</a>
+                        </p>
+                        <p style=""text-align:center; margin:0; padding-top:16px; padding-bottom:16px;"">
+                            Senswave 2025
+                        </p>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    ";
 }
