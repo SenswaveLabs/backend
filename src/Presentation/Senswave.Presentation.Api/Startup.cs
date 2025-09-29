@@ -1,16 +1,16 @@
 ﻿using Asp.Versioning;
 using HealthChecks.UI.Client;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi.Models;
 using Senswave.Abstractions.Modules;
 using Senswave.Api.Diagnostics;
 using Senswave.Api.Diagnostics.Health;
-using Senswave.Api.DocumentFilters;
+using Senswave.Api.Public;
 using Senswave.Api.RateLimiters;
 using Senswave.Api.RateLimiters.Anonymous;
 using Senswave.Api.RateLimiters.User;
 using Senswave.Api.Service;
-using Senswave.Api.WellKnown;
 using Senswave.Automations.Api;
 using Senswave.DataSources.Api;
 using Senswave.Devices.Api;
@@ -104,10 +104,16 @@ public class Startup
                 Version = LiveUpdatesModule.GroupName
             });
 
-            options.SwaggerDoc(FilterNames.Diagnostics, new OpenApiInfo
+            options.SwaggerDoc(DiagnosticModule.GroupName, new OpenApiInfo
             {
-                Title = "Diagnostics & Public API",
-                Version = FilterNames.Diagnostics
+                Title = "Diagnostics API",
+                Version = DiagnosticModule.GroupName
+            });
+
+            options.SwaggerDoc(PublicModule.GroupName, new OpenApiInfo
+            {
+                Title = "Public API",
+                Version = PublicModule.GroupName
             });
 
 
@@ -122,6 +128,7 @@ public class Startup
                 Type = SecuritySchemeType.ApiKey,
                 Scheme = "Bearer"
             });
+
             options.AddSecurityRequirement(new OpenApiSecurityRequirement()
             {
                 {
@@ -160,7 +167,8 @@ public class Startup
                     { DevicesModule.GroupName, DevicesModule.ModuleName },
                     { DataSourcesModule.GroupName, DataSourcesModule.ModuleName },
                     { UsersModule.GroupName, UsersModule.ModuleName },
-                    { LiveUpdatesModule.GroupName, LiveUpdatesModule.ModuleName }
+                    { LiveUpdatesModule.GroupName, LiveUpdatesModule.ModuleName },
+                    { PublicModule.GroupName, PublicModule.ModuleName }
                 };
 
                 if (!prefixByDocument.TryGetValue(docName, out var requiredPrefix))
@@ -170,7 +178,6 @@ public class Startup
             });
 
             options.DocumentFilter<HealthEndpointDocumentFilter>();
-            options.DocumentFilter<WellKnownFilesDocumentFilter>();
         });
 
         services.AddInfrastructure(_configuration);
@@ -212,29 +219,14 @@ public class Startup
                 options.SwaggerEndpoint($"/swagger/{HomesModule.GroupName}/swagger.json", $"{HomesModule.ModuleName} REST API");
                 options.SwaggerEndpoint($"/swagger/{UsersModule.GroupName}/swagger.json", $"{UsersModule.ModuleName} REST API");
                 options.SwaggerEndpoint($"/swagger/{LiveUpdatesModule.GroupName}/swagger.json", $"{LiveUpdatesModule.ModuleName} REST API");
-                options.SwaggerEndpoint($"/swagger/{FilterNames.Diagnostics}/swagger.json", "Diagnostics & Public API");
+                options.SwaggerEndpoint($"/swagger/{DiagnosticModule.GroupName}/swagger.json", "Diagnostics REST API");
+                options.SwaggerEndpoint($"/swagger/{PublicModule.GroupName}/swagger.json", "Public REST API");
             });
         }
         else
         {
             app.UseExceptionHandler();
         }
-
-        app.UseStaticFiles(new StaticFileOptions
-        {
-            ServeUnknownFileTypes = true,
-            OnPrepareResponse = ctx =>
-            {
-                if (ctx.File.Name.Equals("assetlinks.json", StringComparison.OrdinalIgnoreCase))
-                {
-                    ctx.Context.Response.ContentType = "application/json";
-                }
-                if (ctx.File.Name.Equals("apple-app-site-association", StringComparison.OrdinalIgnoreCase))
-                {
-                    ctx.Context.Response.ContentType = "application/json";
-                }
-            }
-        });
 
         app.UseHttpsRedirection();
         app.UseRouting();
@@ -258,6 +250,8 @@ public class Startup
                 .RequireRateLimiting(UserRateLimiter.PolicyName);
 
             defaultGroutBuilder.MapMinimalApiEndpoints(minimalApiEndpoints);
+
+            endpoints.UsePublicEndpoints();
 
             endpoints.UseLiveUpdates();
 
