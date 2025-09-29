@@ -5,10 +5,12 @@ using Microsoft.OpenApi.Models;
 using Senswave.Abstractions.Modules;
 using Senswave.Api.Diagnostics;
 using Senswave.Api.Diagnostics.Health;
+using Senswave.Api.DocumentFilters;
 using Senswave.Api.RateLimiters;
 using Senswave.Api.RateLimiters.Anonymous;
 using Senswave.Api.RateLimiters.User;
 using Senswave.Api.Service;
+using Senswave.Api.WellKnown;
 using Senswave.Automations.Api;
 using Senswave.DataSources.Api;
 using Senswave.Devices.Api;
@@ -102,11 +104,12 @@ public class Startup
                 Version = LiveUpdatesModule.GroupName
             });
 
-            options.SwaggerDoc("diagnostics", new OpenApiInfo
+            options.SwaggerDoc(FilterNames.Diagnostics, new OpenApiInfo
             {
-                Title = "Diagnostics & Health API",
-                Version = "diagnostics"
+                Title = "Diagnostics & Public API",
+                Version = FilterNames.Diagnostics
             });
+
 
             options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
             {
@@ -167,6 +170,7 @@ public class Startup
             });
 
             options.DocumentFilter<HealthEndpointDocumentFilter>();
+            options.DocumentFilter<WellKnownFilesDocumentFilter>();
         });
 
         services.AddInfrastructure(_configuration);
@@ -208,13 +212,29 @@ public class Startup
                 options.SwaggerEndpoint($"/swagger/{HomesModule.GroupName}/swagger.json", $"{HomesModule.ModuleName} REST API");
                 options.SwaggerEndpoint($"/swagger/{UsersModule.GroupName}/swagger.json", $"{UsersModule.ModuleName} REST API");
                 options.SwaggerEndpoint($"/swagger/{LiveUpdatesModule.GroupName}/swagger.json", $"{LiveUpdatesModule.ModuleName} REST API");
-                options.SwaggerEndpoint("/swagger/diagnostics/swagger.json", "Diagnostics & Health API");
+                options.SwaggerEndpoint($"/swagger/{FilterNames.Diagnostics}/swagger.json", "Diagnostics & Public API");
             });
         }
         else
         {
             app.UseExceptionHandler();
         }
+
+        app.UseStaticFiles(new StaticFileOptions
+        {
+            ServeUnknownFileTypes = true,
+            OnPrepareResponse = ctx =>
+            {
+                if (ctx.File.Name.Equals("assetlinks.json", StringComparison.OrdinalIgnoreCase))
+                {
+                    ctx.Context.Response.ContentType = "application/json";
+                }
+                if (ctx.File.Name.Equals("apple-app-site-association", StringComparison.OrdinalIgnoreCase))
+                {
+                    ctx.Context.Response.ContentType = "application/json";
+                }
+            }
+        });
 
         app.UseHttpsRedirection();
         app.UseRouting();

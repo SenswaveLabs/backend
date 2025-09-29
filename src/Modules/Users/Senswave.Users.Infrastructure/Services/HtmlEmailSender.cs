@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Senswave.Users.Domain.Entity;
 using Senswave.Users.Domain.Interfaces;
+using Senswave.Users.Infrastructure.Options;
 
 namespace Senswave.Users.Infrastructure.Services;
 internal class HtmlEmailSender(
+    IOptionsMonitor<EmailSenderOptions> emailOptions,
     IEmailService emailService,
     ILogger<HtmlEmailSender> logger) : IEmailSender<User>
 {
@@ -13,8 +15,13 @@ internal class HtmlEmailSender(
 
     public async Task SendConfirmationLinkAsync(User user, string email, string confirmationLink)
     {
+        //todo serparate domain options for senconfirmationlink and password reset link
+        // todo change domains in email templates, add applinks to andriod 
+
         logger.LogInformation("[User: {user}] Sending confirmation link.", user.Id);
- 
+
+        confirmationLink = UpdateConfirmLink(confirmationLink);
+
         var content = @$"
             <table>
                 <tbody>
@@ -27,7 +34,7 @@ internal class HtmlEmailSender(
                     <tr>
                       <td style=""padding-top:16px; padding-bottom:16px;"">
                         <div style=""display: inline-block;"">
-                          <a href=""${confirmationLink}"" style=""background-color: #EBAB17; color: #F5F5F5; padding: 12px 16px; border-radius: 8px; text-decoration: none; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"">
+                          <a href=""{confirmationLink}"" style=""background-color: #EBAB17; color: #F5F5F5; padding: 12px 16px; border-radius: 8px; text-decoration: none; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"">
                             <b>Verify Email Address</b>
                           </a>
                         </div>
@@ -54,7 +61,7 @@ internal class HtmlEmailSender(
                     </tr>
 
                     <tr style=""width: 100%; justify-content: center; margin-top: 16px; margin-bottom: 16px;"">
-                        <td><h2 >${resetCode}</h2></td>
+                        <td><h2 >{resetCode}</h2></td>
                     </tr>
                 </tbody>
             </table>
@@ -69,17 +76,19 @@ internal class HtmlEmailSender(
     {
         logger.LogInformation("[User: {user}] Sending password reset link.", user.Id);
 
+        resetLink = UpdateResetLink(resetLink);
+
         var content = @$"
             <table>
                 <tbody>
                     <tr>
-                        <td><p>We have received a request to change the password for your account. To change password please click button below:</p></td>
+                        <td><p>We have received a request to change the password for your account. To change password please click button below.</p></td>
                     </tr>
 
                     <tr style=""width: 100%; justify-content: center; margin-top: 16px; margin-bottom: 16px;"">
                       <td style=""padding-top:16px; padding-bottom:16px;"">
                         <div style=""display: inline-block;"">
-                          <a href=""${resetLink}"" style=""background-color: #EBAB17; color: #F5F5F5; padding: 12px 16px; border-radius: 8px; text-decoration: none; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"">
+                          <a href=""{resetLink}"" style=""background-color: #EBAB17; color: #F5F5F5; padding: 12px 16px; border-radius: 8px; text-decoration: none; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"">
                             <b>Click Here To Change Password</b>
                           </a>
                         </div>
@@ -94,7 +103,44 @@ internal class HtmlEmailSender(
         await emailService.SendEmailAsync(email, recoverySubject, htmlMessage);
     }
 
-    public string EmailTemplate(string title, string content) => @$"
+
+    #region Privates
+
+    private string UpdateConfirmLink(string originalLink)
+    {
+        var domain = emailOptions.CurrentValue.ConfirmationDomain;
+
+        if (string.IsNullOrEmpty(domain))
+            return originalLink;
+
+        var builder = new UriBuilder(originalLink)
+        {
+            Host = new Uri(domain).Host,
+            Scheme = new Uri(domain).Scheme,
+            Port = -1
+        };
+
+        return builder.ToString();
+    }
+
+    private string UpdateResetLink(string originalLink)
+    {
+        var domain = emailOptions.CurrentValue.ResetDomain;
+
+        if (string.IsNullOrEmpty(domain))
+            return originalLink;
+
+        var builder = new UriBuilder(originalLink)
+        {
+            Host = new Uri(domain).Host,
+            Scheme = new Uri(domain).Scheme,
+            Port = -1
+        };
+
+        return builder.ToString();
+    }
+
+    private static string EmailTemplate(string title, string content) => @$"
         <table style=""max-width:512px; margin:auto; font-family: Arial, sans-serif; background-color:#F5F5F5;"">
             <tbody>
                 <tr>
@@ -158,4 +204,6 @@ internal class HtmlEmailSender(
             </tbody>
         </table>
     ";
+
+    #endregion
 }

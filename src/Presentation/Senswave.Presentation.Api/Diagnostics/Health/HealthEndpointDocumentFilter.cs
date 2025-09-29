@@ -1,4 +1,5 @@
 ﻿using Microsoft.OpenApi.Models;
+using Senswave.Api.DocumentFilters;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace Senswave.Api.Diagnostics.Health;
@@ -7,7 +8,7 @@ public class HealthEndpointDocumentFilter : IDocumentFilter
 {
     public void Apply(OpenApiDocument swaggerDoc, DocumentFilterContext context)
     {
-        if (swaggerDoc.Info.Version != "diagnostics")
+        if (swaggerDoc.Info.Version != FilterNames.Diagnostics)
             return;
 
         swaggerDoc.Paths.Add("/api/health", new OpenApiPathItem

@@ -128,6 +128,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docker", "docker", "{ECFF56
 		docker\.env = docker\.env
 		docker\.env.template = docker\.env.template
 		docker\.env.template.https = docker\.env.template.https
+		docker\docker-compose.dev.yml = docker\docker-compose.dev.yml
+		docker\docker-compose.staging.yml = docker\docker-compose.staging.yml
 		docker\docker-compose.yml = docker\docker-compose.yml
 		docker\README.md = docker\README.md
 	EndProjectSection
