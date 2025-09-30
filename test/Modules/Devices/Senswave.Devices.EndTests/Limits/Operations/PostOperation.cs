@@ -3,7 +3,7 @@
 namespace Senswave.Devices.EndTests.Limits.Operations;
 
 [Collection("Limits E2E Tests Collection")]
-[Trait("Collection", "LimitEndTests")]
+[Trait("Collection", "LimitsEndTests")]
 public class PostOperation(LimitTestEnvironment factory) : LimitFeatureTest(factory)
 {
     [Fact]

@@ -6,12 +6,16 @@
       "launchUrl": "http://localhost:8080/swagger",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "Smtp__Enabled": "false",
+        "Smtp__Enabled": "true",
+        "Smtp__Port": "6065",
         "PostgreSql__ErrorDetail": "true",
+        "PostgreSql__Port": "6061",
         "MessageBus__Type": "InMemory",
         "Diagnostics__OpenTelemetry__Enabled": "true",
         "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:18889",
-        "Diagnostics__Health__Port": "8080"
+        "Diagnostics__Health__Port": "8080",
+        "Modules__Users__Sender__ConfirmationUrl": "https://api-dev.senswave.net/confirmEmail",
+        "Modules__Users__Sender__ResetUrl": "https://api-dev.senswave.net/resetPassword"
       },
       "dotnetRunMessages": true,
       "applicationUrl": "http://localhost:5001;http://localhost:8080"

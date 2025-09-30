@@ -16,13 +16,13 @@ public class TestUsersInitializer(IServiceScope scope)
         new TestUser
         {
             Email = "admin@gmail.com",
-            Password = "Admin123!",
+            Password = "Admin123456!",
             Role = RoleTypes.Admin
         },
         new TestUser
         {
             Email = "user@gmail.com",
-            Password = "User123!",
+            Password = "User123456!",
             Role = RoleTypes.User
         },
         new TestUser

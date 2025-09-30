@@ -124,13 +124,13 @@ public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifeti
                 new TestUser
                 {
                     Email = "user1@gmail.com",
-                    Password = "User123!",
+                    Password = "User123456!",
                     Role = RoleTypes.User
                 },
                 new TestUser
                 {
                     Email = "user2@gmail.com",
-                    Password = "User123!",
+                    Password = "User123456!",
                     Role = RoleTypes.User
                 }
             ];

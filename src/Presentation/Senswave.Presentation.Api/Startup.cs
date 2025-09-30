@@ -1,10 +1,12 @@
 ﻿using Asp.Versioning;
 using HealthChecks.UI.Client;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi.Models;
 using Senswave.Abstractions.Modules;
 using Senswave.Api.Diagnostics;
 using Senswave.Api.Diagnostics.Health;
+using Senswave.Api.Public;
 using Senswave.Api.RateLimiters;
 using Senswave.Api.RateLimiters.Anonymous;
 using Senswave.Api.RateLimiters.User;
@@ -102,11 +104,18 @@ public class Startup
                 Version = LiveUpdatesModule.GroupName
             });
 
-            options.SwaggerDoc("diagnostics", new OpenApiInfo
+            options.SwaggerDoc(DiagnosticModule.GroupName, new OpenApiInfo
             {
-                Title = "Diagnostics & Health API",
-                Version = "diagnostics"
+                Title = "Diagnostics API",
+                Version = DiagnosticModule.GroupName
             });
+
+            options.SwaggerDoc(PublicModule.GroupName, new OpenApiInfo
+            {
+                Title = "Public API",
+                Version = PublicModule.GroupName
+            });
+
 
             options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
             {
@@ -119,6 +128,7 @@ public class Startup
                 Type = SecuritySchemeType.ApiKey,
                 Scheme = "Bearer"
             });
+
             options.AddSecurityRequirement(new OpenApiSecurityRequirement()
             {
                 {
@@ -157,7 +167,8 @@ public class Startup
                     { DevicesModule.GroupName, DevicesModule.ModuleName },
                     { DataSourcesModule.GroupName, DataSourcesModule.ModuleName },
                     { UsersModule.GroupName, UsersModule.ModuleName },
-                    { LiveUpdatesModule.GroupName, LiveUpdatesModule.ModuleName }
+                    { LiveUpdatesModule.GroupName, LiveUpdatesModule.ModuleName },
+                    { PublicModule.GroupName, PublicModule.ModuleName }
                 };
 
                 if (!prefixByDocument.TryGetValue(docName, out var requiredPrefix))
@@ -208,7 +219,8 @@ public class Startup
                 options.SwaggerEndpoint($"/swagger/{HomesModule.GroupName}/swagger.json", $"{HomesModule.ModuleName} REST API");
                 options.SwaggerEndpoint($"/swagger/{UsersModule.GroupName}/swagger.json", $"{UsersModule.ModuleName} REST API");
                 options.SwaggerEndpoint($"/swagger/{LiveUpdatesModule.GroupName}/swagger.json", $"{LiveUpdatesModule.ModuleName} REST API");
-                options.SwaggerEndpoint("/swagger/diagnostics/swagger.json", "Diagnostics & Health API");
+                options.SwaggerEndpoint($"/swagger/{DiagnosticModule.GroupName}/swagger.json", "Diagnostics REST API");
+                options.SwaggerEndpoint($"/swagger/{PublicModule.GroupName}/swagger.json", "Public REST API");
             });
         }
         else
@@ -238,6 +250,8 @@ public class Startup
                 .RequireRateLimiting(UserRateLimiter.PolicyName);
 
             defaultGroutBuilder.MapMinimalApiEndpoints(minimalApiEndpoints);
+
+            endpoints.UsePublicEndpoints();
 
             endpoints.UseLiveUpdates();
 

@@ -4,7 +4,7 @@ using System.Net;
 namespace Senswave.Homes.EndTests.Limits.Homes;
 
 [Collection("Limits E2E Tests Collection")]
-[Trait("Collection", "LimitEndTests")]
+[Trait("Collection", "LimitsEndTests")]
 public class PostHomes(LimitTestEnvironment factory) : LimitFeatureTest(factory)
 {
     [Fact]

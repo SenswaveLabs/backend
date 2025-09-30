@@ -4,7 +4,7 @@ using System.Net;
 namespace Senswave.Homes.EndTests.Limits.Sharings;
 
 [Collection("Limits E2E Tests Collection")]
-[Trait("Collection", "LimitEndTests")]
+[Trait("Collection", "LimitsEndTests")]
 public class AcceptInvitation(LimitTestEnvironment factory) : LimitFeatureTest(factory)
 {
     [Fact]

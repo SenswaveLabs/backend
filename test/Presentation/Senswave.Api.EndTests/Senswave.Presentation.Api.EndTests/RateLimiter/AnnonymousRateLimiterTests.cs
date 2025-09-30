@@ -7,7 +7,7 @@ using System.Text.Json.Nodes;
 namespace Senswave.Presentation.Api.EndTests.RateLimiter;
 
 [Collection("Limits E2E Tests Collection")]
-[Trait("Collection", "LimitEndTests")]
+[Trait("Collection", "LimitsEndTests")]
 public class AnnonymousRateLimiterTests(LimitTestEnvironment factory) : LimitFeatureTest(factory)
 {
     [Fact]

@@ -1,4 +1,5 @@
-﻿using MassTransit.Logging;
+﻿using MailKit;
+using MassTransit.Logging;
 using Npgsql;
 using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
@@ -30,6 +31,7 @@ public static class OpenTelemetryExtensions
                 .AddSource(DataSourcesModule.DefaultListenerName)
                 .AddSource(LiveUpdatesModule.DefaultListenerName)
                 .AddSource(DiagnosticHeaders.DefaultListenerName)
+                .AddSource(Telemetry.SmtpClient.ActivitySourceName)
                 .AddAspNetCoreInstrumentation(x =>
                 {
                     x.Filter = (HttpContext httpContext) =>
@@ -56,6 +58,7 @@ public static class OpenTelemetryExtensions
                 .AddAspNetCoreInstrumentation()
                 .AddHttpClientInstrumentation()
                 .AddSqlClientInstrumentation()
+                .AddMeter(Telemetry.SmtpClient.MeterName)
                 .AddOtlpExporter(x =>
                 {
                     x.Endpoint = new Uri(options.ExporterUrl);

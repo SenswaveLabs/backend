@@ -48,7 +48,7 @@ services:
     hostname: smtp
     ports:
       - 6064:80
-      - 6065:10002
+      - 6065:25
     networks:
       - senswave_network
     environment:

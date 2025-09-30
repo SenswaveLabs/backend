@@ -1,9 +1,11 @@
 using MassTransit.Configuration;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.Infrastructure.Persistence;
 using Senswave.Infrastructure.Web.Diagnostics.OpenTelemetry;
 using Senswave.Infrastructure.Web.Endpoints;
+using Senswave.Users.Domain.Entity;
 using Serilog;
 
 namespace Senswave.Api;
