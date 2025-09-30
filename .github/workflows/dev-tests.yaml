@@ -51,12 +51,13 @@ jobs:
       - run: dotnet build ./Senswave.sln --configuration Release
 
       - name: Run Unit Tests
-        run: dotnet test --no-build --configuration Release --filter "Collection=UnitTests" --collect:"XPlat Code Coverage" --results-directory TestResults
+        run: dotnet test --no-build --configuration Release --filter "Collection=UnitTests" --collect:"XPlat Code Coverage" --results-directory TestResults/unit
 
-      - uses: actions/upload-artifact@v4
+      - name: Cache Unit Test Results
+        uses: actions/cache@v4
         with:
-          name: unit-test-results
-          path: TestResults
+          path: TestResults/unit
+          key: ${{ runner.os }}-testresults-unit-${{ github.run_id }}
 
   integration:
     runs-on: ubuntu-latest
@@ -81,15 +82,16 @@ jobs:
       - run: dotnet build ./Senswave.sln --configuration Release
 
       - name: Run Integration Tests
-        run: dotnet test --no-build --configuration Release --filter "Collection=IntegrationTests" --collect:"XPlat Code Coverage" --results-directory TestResults
+        run: dotnet test --no-build --configuration Release --filter "Collection=IntegrationTests" --collect:"XPlat Code Coverage" --results-directory TestResults/integration
 
       - name: Run MQTT Integration Tests
-        run: dotnet test --no-build --configuration Release --filter "Collection=MqttIntegrationTests" --collect:"XPlat Code Coverage" --results-directory TestResults
+        run: dotnet test --no-build --configuration Release --filter "Collection=MqttIntegrationTests" --collect:"XPlat Code Coverage" --results-directory TestResults/integration
 
-      - uses: actions/upload-artifact@v4
+      - name: Cache Integration Test Results
+        uses: actions/cache@v4
         with:
-          name: integration-test-results
-          path: TestResults
+          path: TestResults/integration
+          key: ${{ runner.os }}-testresults-integration-${{ github.run_id }}
 
   end:
     runs-on: ubuntu-latest
@@ -114,12 +116,13 @@ jobs:
       - run: dotnet build ./Senswave.sln --configuration Release
 
       - name: Run End Tests
-        run: dotnet test --no-build --configuration Release --filter "Collection=EndTest" --collect:"XPlat Code Coverage" --results-directory TestResults
+        run: dotnet test --no-build --configuration Release --filter "Collection=EndTest" --collect:"XPlat Code Coverage" --results-directory TestResults/end
 
-      - uses: actions/upload-artifact@v4
+      - name: Cache End Test Results
+        uses: actions/cache@v4
         with:
-          name: end-test-results
-          path: TestResults
+          path: TestResults/end
+          key: ${{ runner.os }}-testresults-end-${{ github.run_id }}
 
   mqtt-end:
     runs-on: ubuntu-latest
@@ -144,12 +147,13 @@ jobs:
       - run: dotnet build ./Senswave.sln --configuration Release
 
       - name: Run MQTT End Tests
-        run: dotnet test --no-build --configuration Release --filter "Collection=MqttEndTest" --collect:"XPlat Code Coverage" --results-directory TestResults
+        run: dotnet test --no-build --configuration Release --filter "Collection=MqttEndTest" --collect:"XPlat Code Coverage" --results-directory TestResults/mqtt-end
 
-      - uses: actions/upload-artifact@v4
+      - name: Cache MQTT End Test Results
+        uses: actions/cache@v4
         with:
-          name: mqtt-end-test-results
-          path: TestResults
+          path: TestResults/mqtt-end
+          key: ${{ runner.os }}-testresults-mqtt-end-${{ github.run_id }}
 
   limits-end:
     runs-on: ubuntu-latest
@@ -174,12 +178,13 @@ jobs:
       - run: dotnet build ./Senswave.sln --configuration Release
 
       - name: Run Limits End Tests
-        run: dotnet test --no-build --configuration Release --filter "Collection=LimitsEndTest" --collect:"XPlat Code Coverage" --results-directory TestResults
+        run: dotnet test --no-build --configuration Release --filter "Collection=LimitsEndTest" --collect:"XPlat Code Coverage" --results-directory TestResults/limits-end
 
-      - uses: actions/upload-artifact@v4
+      - name: Cache Limits End Test Results
+        uses: actions/cache@v4
         with:
-          name: limits-end-test-results
-          path: TestResults
+          path: TestResults/limits-end
+          key: ${{ runner.os }}-testresults-limits-end-${{ github.run_id }}
 
   seed:
     runs-on: ubuntu-latest
@@ -270,39 +275,55 @@ jobs:
         with:
           dotnet-version: '9.x'
 
-      - uses: actions/download-artifact@v4
+      - name: Restore Unit Test Results
+        uses: actions/cache@v4
         with:
-          name: unit-test-results
           path: TestResults/unit
+          key: ${{ runner.os }}-testresults-unit-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-testresults-unit-
 
-      - uses: actions/download-artifact@v4
+      - name: Restore Integration Test Results
+        uses: actions/cache@v4
         with:
-          name: integration-test-results
           path: TestResults/integration
+          key: ${{ runner.os }}-testresults-integration-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-testresults-integration-
 
-      - uses: actions/download-artifact@v4
+      - name: Restore End Test Results
+        uses: actions/cache@v4
         with:
-          name: end-test-results
           path: TestResults/end
+          key: ${{ runner.os }}-testresults-end-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-testresults-end-
 
-      - uses: actions/download-artifact@v4
+      - name: Restore MQTT End Test Results
+        uses: actions/cache@v4
         with:
-          name: mqtt-end-test-results
           path: TestResults/mqtt-end
+          key: ${{ runner.os }}-testresults-mqtt-end-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-testresults-mqtt-end-
 
-      - uses: actions/download-artifact@v4
+      - name: Restore Limits End Test Results
+        uses: actions/cache@v4
         with:
-          name: limits-end-test-results
           path: TestResults/limits-end
+          key: ${{ runner.os }}-testresults-limits-end-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-testresults-limits-end-
 
       - name: Install ReportGenerator
         run: dotnet tool install -g dotnet-reportgenerator-globaltool
 
       - name: Generate Coverage Report
         continue-on-error: true
-        run: reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:"coveragereport" -reporttypes:"Html;Badges"
+        run: reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:"coveragereport" -reporttypes:"Html;Badges;TextSummary"
 
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: coverage-report
           path: coveragereport
