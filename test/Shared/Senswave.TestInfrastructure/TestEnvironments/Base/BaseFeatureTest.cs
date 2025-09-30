@@ -79,7 +79,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     #region Authorization
 
     protected static async Task AuthorizeClientAsAdmin(HttpClient client)
-        => await Tests.AuthorizeClient(client, "admin@gmail.com", "Admin123!");
+        => await Tests.AuthorizeClient(client, "admin@gmail.com", "Admin123456!");
 
     protected static async Task AuthorizeClientAsIntruder(HttpClient client)
         => await Tests.AuthorizeClient(client, "intruder@gmail.com", "Intruder123!");

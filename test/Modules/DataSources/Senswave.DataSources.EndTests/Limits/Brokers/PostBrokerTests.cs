@@ -3,7 +3,7 @@
 namespace Senswave.DataSources.EndTests.Limits.Brokers;
 
 [Collection("Limits E2E Tests Collection")]
-[Trait("Collection", "LimitEndTests")]
+[Trait("Collection", "LimitsEndTests")]
 public class PostBrokerTests(LimitTestEnvironment factory) : LimitFeatureTest(factory)
 {
     [Fact]

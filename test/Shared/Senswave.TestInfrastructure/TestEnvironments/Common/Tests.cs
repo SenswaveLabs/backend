@@ -18,7 +18,7 @@ public class Tests
 
     public static async Task AuthorizeClientAsUser(HttpClient client) => await AuthorizeClient(client);
 
-    public static async Task AuthorizeClient(HttpClient client, string email = "user@gmail.com", string password = "User123!")
+    public static async Task AuthorizeClient(HttpClient client, string email = "user@gmail.com", string password = "User123456!")
     {
         var loginRequest = new
         {
@@ -160,7 +160,7 @@ public class Tests
             longitude: longitude).Serialize();
 
         // Act
-        await AuthorizeClient(client, "admin@gmail.com", "Admin123!");
+        await AuthorizeClient(client, "admin@gmail.com", "Admin123456!");
         var response = await client.PostAsync(Paths.HomesPath, request);
 
         //Assert

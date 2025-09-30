@@ -12,6 +12,12 @@ internal class MailkitEmailService(
 {
     public async Task SendEmailAsync(string to, string subject, string body)
     {
+        if (!options.Value.Enabled)
+        {
+            logger.LogWarning("Email service is disabled. Email not sent.");
+            return;
+        }
+
         logger.LogInformation("Sending email.");
         var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
 

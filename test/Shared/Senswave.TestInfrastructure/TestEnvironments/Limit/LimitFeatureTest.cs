@@ -57,10 +57,10 @@ public class LimitFeatureTest(WebApplicationFactory<Program> factory) : IClassFi
         => await Tests.AuthorizeClientAsUser(client);
 
     protected static async Task AuthorizeClientAsUser1(HttpClient client)
-        => await Tests.AuthorizeClient(client, "user1@gmail.com", "User123!");
+        => await Tests.AuthorizeClient(client, "user1@gmail.com", "User123456!");
 
     protected static async Task AuthorizeClientAsAdmin(HttpClient client)
-        => await Tests.AuthorizeClient(client, "admin@gmail.com", "Admin123!");
+        => await Tests.AuthorizeClient(client, "admin@gmail.com", "Admin123456!");
 
     #endregion
 
