@@ -15,6 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Modules\Automations\Senswave.Automations.Api\Senswave.Automations.Api.csproj" />
     <ProjectReference Include="..\..\Modules\DataSource\Senswave.DataSources.Api\Senswave.DataSources.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Devices\Senswave.Devices.Api\Senswave.Devices.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Homes\Senswave.Homes.Api\Senswave.Homes.Api.csproj" />
@@ -26,10 +27,6 @@
     <Content Update="appsettings.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Automations\Clients\" />
   </ItemGroup>
 
 </Project>

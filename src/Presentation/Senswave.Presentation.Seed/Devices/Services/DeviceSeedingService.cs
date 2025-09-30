@@ -19,6 +19,7 @@ using Senswave.Devices.Domain.Widgets.Types.Radio.Model;
 using Senswave.Devices.Domain.Widgets.Types.Slider;
 using Senswave.Presentation.Seed.Devices.Clients;
 using Senswave.Presentation.Seed.Devices.Interfaces;
+using Senswave.Presentation.Seed.Devices.Types;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -53,7 +54,7 @@ public class DeviceSeedingService(
         }
     }
 
-    public async Task<Result> SeedDetector(string accessToken, Guid homeId)
+    public async Task<Result<DeviceOperations>> SeedDetector(string accessToken, Guid homeId)
     {
         try
         {
@@ -79,12 +80,14 @@ public class DeviceSeedingService(
                 }
             };
 
-            var dectectorStateOperation = await operationClient.CreateOperation(accessToken, stateOperationRequest);
+            var detectorStateOperation = await operationClient.CreateOperation(accessToken, stateOperationRequest);
+
+            var deviceOperations = new DeviceOperations { BooleanOperationId = detectorStateOperation.Id };
 
             var updateDeviceRequest = new UpdateDeviceRequest
             {
                 Type = DeviceTileType.Switch.FromDeviceTileType(),
-                OperationId = dectectorStateOperation.Id
+                OperationId = detectorStateOperation.Id
             };
 
             await deviceClient.PatchDevice(accessToken, deviceRespnse.Id, updateDeviceRequest);
@@ -104,18 +107,18 @@ public class DeviceSeedingService(
 
             var detectionOperationResponse = await operationClient.CreateOperation(accessToken, stateOperationRequest);
 
-            return Result.Success();
+            return Result<DeviceOperations>.Success(deviceOperations);
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "[Home: {homeId}] Error seeding Detector.", homeId);
-            return Result.Failure();
+            return Result<DeviceOperations>.Failure();
         }
     }
 
     #region Pico Controller
 
-    public async Task<Result> SeedPicoController(string accessToken, Guid homeId, Guid? roomId, string topic)
+    public async Task<Result<DeviceOperations>> SeedPicoController(string accessToken, Guid homeId, Guid? roomId, string topic)
     {
         try
         {
@@ -153,6 +156,13 @@ public class DeviceSeedingService(
 
             var brightnessOperation = await AddBrightnessToController(accessToken, deviceRespnse.Id, dashboardResponse.Id, topic);
 
+            var deviceOperations = new DeviceOperations
+            {
+                BooleanOperationId = stateOperation,
+                NumberOperationId = brightnessOperation,
+                OptionOperationId = modeOperation
+            };
+
             await AddQuickBrightnessActions(accessToken, dashboardResponse.Id, brightnessOperation);
 
             var quickActionsDashboardRequest = new CreateDashboardRequest
@@ -175,7 +185,7 @@ public class DeviceSeedingService(
 
             await AddStateSwitch(accessToken, quickActionsDashboardResponse.Id, stateOperation);
 
-            return Result.Success();
+            return Result<DeviceOperations>.Success(deviceOperations);
         }
         catch (ApiException ex)
         {
@@ -185,7 +195,7 @@ public class DeviceSeedingService(
                 homeId,
                 content);
 
-            return Result.Failure();
+            return Result<DeviceOperations>.Failure();
         }
     }
 
