@@ -108,36 +108,32 @@ internal class HtmlEmailSender(
 
     private string UpdateConfirmLink(string originalLink)
     {
-        var domain = emailOptions.CurrentValue.ConfirmationDomain;
+        var domain = emailOptions.CurrentValue.ConfirmationUrl;
 
         if (string.IsNullOrEmpty(domain))
             return originalLink;
 
-        var builder = new UriBuilder(originalLink)
-        {
-            Host = new Uri(domain).Host,
-            Scheme = new Uri(domain).Scheme,
-            Port = -1
-        };
+        var paths = new Uri(originalLink).PathAndQuery.Split('?', 2);
 
-        return builder.ToString();
+        if (paths.Length < 2)
+            return originalLink;
+
+        return $"{domain}?{paths[1]}";
     }
 
     private string UpdateResetLink(string originalLink)
     {
-        var domain = emailOptions.CurrentValue.ResetDomain;
+        var domain = emailOptions.CurrentValue.ResetUrl;
 
         if (string.IsNullOrEmpty(domain))
             return originalLink;
 
-        var builder = new UriBuilder(originalLink)
-        {
-            Host = new Uri(domain).Host,
-            Scheme = new Uri(domain).Scheme,
-            Port = -1
-        };
+        var paths = new Uri(originalLink).PathAndQuery.Split('?', 2);
 
-        return builder.ToString();
+        if (paths.Length < 2)
+            return originalLink;
+
+        return $"{domain}?{paths[1]}";
     }
 
     private static string EmailTemplate(string title, string content) => @$"

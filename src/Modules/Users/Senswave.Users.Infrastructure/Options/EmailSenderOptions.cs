@@ -6,7 +6,7 @@ public class EmailSenderOptions
 {
     public const string SectionName = $"{UsersOptions.SectionName}:Sender";
 
-    public string ConfirmationDomain { get; set; } = string.Empty;
+    public string ConfirmationUrl { get; set; } = string.Empty;
 
-    public string ResetDomain { get; set; } = string.Empty;
+    public string ResetUrl { get; set; } = string.Empty;
 }

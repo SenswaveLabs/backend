@@ -14,8 +14,8 @@
         "Diagnostics__OpenTelemetry__Enabled": "true",
         "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:18889",
         "Diagnostics__Health__Port": "8080",
-        "Modules__Users__Sender__ConfirmationDomain": "https://api-dev.senswave.net",
-        "Modules__Users__Sender__ResetDomain": "https://api-dev.senswave.net"
+        "Modules__Users__Sender__ConfirmationUrl": "https://api-dev.senswave.net/confirmEmail",
+        "Modules__Users__Sender__ResetUrl": "https://api-dev.senswave.net/resetPassword"
       },
       "dotnetRunMessages": true,
       "applicationUrl": "http://localhost:5001;http://localhost:8080"
