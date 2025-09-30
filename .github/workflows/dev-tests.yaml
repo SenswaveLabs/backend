@@ -260,9 +260,17 @@ jobs:
       - name: Install ReportGenerator
         run: dotnet tool install -g dotnet-reportgenerator-globaltool
 
+      - name: List Test Results
+        continue-on-error: true
+        run: ls -R TestResults
+
       - name: Generate Coverage Report
         continue-on-error: true
         run: reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:"coveragereport" -reporttypes:"Html;Badges;TextSummary"
+
+      - name: Display Coverage Summary
+        continue-on-error: true
+        run: cat coveragereport/Summary.txt
 
       - uses: actions/upload-artifact@v4
         continue-on-error: true
