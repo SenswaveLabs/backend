@@ -11,8 +11,8 @@ public class AutomationSeedingService(
     ILogger<AutomationSeedingService> logger): IAutomationSeedingService
 {
     
-    private readonly string _booleanCondition = "Boolean";
-    private readonly string _textCondition = "Text";
+    private readonly string _booleanCondition = "BooleanCondition";
+    private readonly string _textCondition = "TextCondition";
     private readonly string _andConditionConnector = "And";
     private readonly string _orConditionConnector = "Or";
     
@@ -33,7 +33,7 @@ public class AutomationSeedingService(
         var automation = new CreateAutomationRequest
         {
             HomeId = homeId,
-            Icon = "Bulb",
+            Icon = "bulb",
             Name = "Movement Detection",
             ConditionConnector = _andConditionConnector,
             Conditions = [movementCondition, isOnCondition],
@@ -78,11 +78,11 @@ public class AutomationSeedingService(
         
         try
         {
-            await automationClient.CreateAutomation(accessToken, automation);
+            var automationCreatedResponse = await automationClient.CreateAutomation(accessToken, automation);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Home: {homeId}] Error seeding Party Mode Automation.", homeId);
+            logger.LogError(ex, "[Home: {homeId}] Error seeding Disco Mode Automation.", homeId);
             return Result.Failure();
         }
         
