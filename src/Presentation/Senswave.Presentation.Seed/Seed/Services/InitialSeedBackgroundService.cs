@@ -9,8 +9,10 @@ using Senswave.DataSources.Domain.Brokers.Brokers.Extensions;
 using Senswave.Homes.Api.Homes.Features.CreateHome;
 using Senswave.Homes.Api.Homes.Features.SetHomeDataSource;
 using Senswave.Homes.Api.Rooms.CreateRoom;
+using Senswave.Presentation.Seed.Automations.Interfaces;
 using Senswave.Presentation.Seed.DataSources.Clients;
 using Senswave.Presentation.Seed.Devices.Interfaces;
+using Senswave.Presentation.Seed.Devices.Types;
 using Senswave.Presentation.Seed.Homes.Clients;
 using Senswave.Presentation.Seed.Seed.Options;
 using Senswave.Presentation.Seed.Users.Clients;
@@ -28,6 +30,7 @@ public class InitialSeedBackgroundService(
     IRoomClient roomClient,
     IDeviceSeedingService deviceSeedingService,
     IServiceProvider serviceProvider,
+    IAutomationSeedingService automationSeedingService,
     ILogger<InitialSeedBackgroundService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -146,39 +149,44 @@ public class InitialSeedBackgroundService(
             if (user.Devices.EmptyDevice)
             {
                 var emptyDevice = await deviceSeedingService.SeedEmptyDevice(loginUser.Data.AccessToken, homeCreatedResult.Id);
-
+            
                 if (!emptyDevice)
                 {
                     logger.LogError("[User: {user}] Error seeding empty device.", user.Email);
                     return Result.Failure();
                 }
-
+            
                 logger.LogInformation("[User: {user}] Empty device seeded.", user.Email);
             }
-
+            
+            DeviceOperations? detector = null;
             if (user.Devices.Detector)
             {
-                var detector = await deviceSeedingService.SeedDetector(loginUser.Data.AccessToken, homeCreatedResult.Id);
-
-                if (!detector)
+                var seedDetector = await deviceSeedingService.SeedDetector(loginUser.Data.AccessToken, homeCreatedResult.Id);
+            
+                if (!seedDetector)
                 {
                     logger.LogError("[User: {user}] Error seeding detector.", user.Email);
                     return Result.Failure();
                 }
-
+            
+                detector = seedDetector.Data;
+            
                 logger.LogInformation("[User: {user}] Detector seeded.", user.Email);
             }
 
+            DeviceOperations? picoController = null;
             if (user.Devices.PicoController.Enabled)
             {
-                var createDevice = await deviceSeedingService.SeedPicoController(loginUser.Data.AccessToken, homeCreatedResult.Id, roomResponse.Id, user.Devices.PicoController.GlobalTopic);
-
-                if (!createDevice)
+                var seedPicoController = await deviceSeedingService.SeedPicoController(loginUser.Data.AccessToken, homeCreatedResult.Id, roomResponse.Id, user.Devices.PicoController.GlobalTopic);
+                
+                if (!seedPicoController)
                 {
                     logger.LogError("[User: {user}] Error seeding Pico controller.", user.Email);
                     return Result.Failure();
                 }
-
+                picoController = seedPicoController.Data;
+            
                 logger.LogInformation("[User: {user}] Pico controller seeded.", user.Email);
             }
 
@@ -194,12 +202,35 @@ public class InitialSeedBackgroundService(
 
                 logger.LogInformation("[User: {user}] Plant monitor seeded.", user.Email);
             }
-
+            
             if (user.Automations.Create)
             {
-                if (user.Devices.Detector && user.Devices.PicoController.Enabled)
+                if (picoController is not null)
                 {
-                    //TODO: Seed automations for detector and pico lamp #502
+                    var discoModeAutomationResult = await automationSeedingService.SeedDiscoMode(
+                        loginUser.Data.AccessToken,
+                        homeCreatedResult.Id,
+                        picoController.OptionOperationId,
+                        picoController.NumberOperationId);
+                    if (!discoModeAutomationResult)
+                        return Result.Failure();
+                    
+                    logger.LogInformation("[User: {user}] Automation Disco Mode seeded", user.Email);
+            
+                    if (detector is not null)
+                    {
+                        var movementDetectionResult = await automationSeedingService.SeedMovementDetection(
+                            loginUser.Data.AccessToken,
+                            homeCreatedResult.Id,
+                            detector.BooleanOperationId,
+                            picoController.BooleanOperationId,
+                            picoController.OptionOperationId,
+                            picoController.NumberOperationId);
+                        if (!movementDetectionResult)
+                            return Result.Failure();
+                        
+                        logger.LogInformation("[User: {user}] Automation Movementent Detection Seeded", user.Email);
+                    }
                 }
             }
 

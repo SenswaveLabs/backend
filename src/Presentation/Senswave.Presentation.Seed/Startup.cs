@@ -5,6 +5,9 @@ using Refit;
 using Senswave.DataSources.Api.Brokers.Clients.StartClient;
 using Senswave.DataSources.Infrastructure;
 using Senswave.Infrastructure.Persistence;
+using Senswave.Presentation.Seed.Automations.Clients;
+using Senswave.Presentation.Seed.Automations.Interfaces;
+using Senswave.Presentation.Seed.Automations.Services;
 using Senswave.Presentation.Seed.DataSources.Clients;
 using Senswave.Presentation.Seed.Devices.Clients;
 using Senswave.Presentation.Seed.Devices.Interfaces;
@@ -54,6 +57,9 @@ public class Startup(IConfiguration configuration)
 
         services.AddRefitClient<IOperationClient>()
             .ConfigureHttpClient(c => c.BaseAddress = new Uri(seedOptions.Instance));
+        
+        services.AddRefitClient<IAutomationClient>()
+            .ConfigureHttpClient(c => c.BaseAddress = new Uri(seedOptions.Instance));
 
         services.AddDbContext<UsersContext>();
         services.AddDbContext<DataSourcesContext>();
@@ -64,6 +70,7 @@ public class Startup(IConfiguration configuration)
              .AddDefaultTokenProviders();
 
         services.AddTransient<IDeviceSeedingService, DeviceSeedingService>();
+        services.AddTransient<IAutomationSeedingService, AutomationSeedingService>();
         services.AddHostedService<InitialSeedBackgroundService>();
 
         services.AddEndpointsApiExplorer();

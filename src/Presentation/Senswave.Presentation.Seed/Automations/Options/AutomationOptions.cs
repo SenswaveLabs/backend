@@ -2,5 +2,5 @@
 
 public class AutomationOptions
 {
-    public bool Create { get; set; } = false;
+    public bool Create { get; set; }
 }
