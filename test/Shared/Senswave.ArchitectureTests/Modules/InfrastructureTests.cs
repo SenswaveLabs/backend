@@ -13,11 +13,9 @@ public class InfrastructureTests : BaseModuleTest
         var application = GetApplicationAssemblies();
         var infrastructure = GetInfrastructureAssemblies();
         var excluded = SharedAssemblies;
-
-        //Act
-
         var invalidRefs = new Dictionary<Assembly, List<AssemblyName>>();
 
+        //Act
         foreach (var infrastructureAssembly in infrastructure)
         {
             var referencedAssemblies = infrastructureAssembly

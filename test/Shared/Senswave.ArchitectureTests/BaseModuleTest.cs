@@ -33,7 +33,7 @@ public abstract class BaseModuleTest
         .ToArray();
 
     protected static Assembly[] GetApplicationAssemblies() => GetSenswaveAssemblies()
-        .Where(a => a.FullName!.Contains("Domain"))
+        .Where(a => a.FullName!.Contains("Application"))
         .ToArray();
 
     protected Assembly[] GetInfrastructureAssemblies() => GetSenswaveAssemblies()

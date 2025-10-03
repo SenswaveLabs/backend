@@ -29,6 +29,24 @@ public class ValidationTests
         Assert.True(result.IsValid);
     }
 
+    [Fact]
+    public void TooLongTopic()
+    {
+        // Arrange
+        var validator = new CreateSubscribtionValidator();
+        var command = new CreateSubscribtionCommand
+        {
+            BrokerId = Guid.NewGuid(),
+            Topic = new string('a', 70000)
+        };
+
+        // Act 
+        var result = validator.Validate(command);
+
+        // Assert
+        Assert.False(result.IsValid);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("$SYS")]
