@@ -4,7 +4,7 @@ using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
 using Senswave.Integration.DataSource.State;
 using Senswave.Integration.Shared;
 
-namespace Senswave.DataSources.Infrastructure.Consumers;
+namespace Senswave.DataSources.Infrastructure.DataSources.Consumers;
 
 internal sealed class DataSourcesStateConsumer(
     IBrokerQueryRepository repository,

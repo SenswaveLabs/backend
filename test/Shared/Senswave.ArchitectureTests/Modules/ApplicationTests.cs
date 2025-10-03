@@ -78,7 +78,7 @@ public class ApplicationTests : BaseModuleTest
     }
 
     [Fact]
-    public void AllCommandImplementICommand()
+    public async void AllCommandImplementICommand()
     {
         //Arrange
         var application = GetApplicationAssemblies();
@@ -94,7 +94,7 @@ public class ApplicationTests : BaseModuleTest
                 .That()
                 .ImplementInterface(baseQuery)
                 .Should()
-                .HaveNameEndingWith("Query");
+                .HaveNameEndingWith("Command");
 
             results.Add(conditions);
         }
@@ -105,7 +105,8 @@ public class ApplicationTests : BaseModuleTest
 
         foreach (var result in results)
         {
-            Assert.True(result.GetResult().IsSuccessful);
+            var validation = result.GetResult();
+            Assert.True(validation.IsSuccessful);
         }
     }
 }

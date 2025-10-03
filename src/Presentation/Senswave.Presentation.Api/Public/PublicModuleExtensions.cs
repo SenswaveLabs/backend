@@ -15,10 +15,10 @@ public static class PublicModuleExtensions
            .WithName("Get Android Asset link")
            .WithMetadata(new AllowAnonymousAttribute());
 
-        endpoints.MapGet("/.well-known/apple-app-site-association.json", () =>
+        endpoints.MapGet("/.well-known/apple-app-site-association", () =>
         {
-            var path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", ".well-known", "apple-app-site-association.json");
-            return Results.File(path, "application/json", "apple-app-site-association.json");
+            var path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", ".well-known", "apple-app-site-association");
+            return Results.File(path, "application/json", "apple-app-site-association");
 
         }).WithTags(PublicModule.ModuleName)
           .WithName("Get Android Association")

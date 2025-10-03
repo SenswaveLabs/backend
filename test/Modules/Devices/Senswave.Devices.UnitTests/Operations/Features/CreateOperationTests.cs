@@ -30,27 +30,6 @@ public class CreateOperationValidationTests
     }
 
     [Fact]
-    public void OperationHasTooLongTopicName()
-    {
-        // Arrange
-        var operation = new CreateOperationCommand
-        {
-            DeviceId = Guid.NewGuid(),
-            UserId = Guid.NewGuid(),
-            Name = "Operation",
-            Topic = new string('a', 10000),
-            Type = OperationType.Boolean,
-            Configuration = []
-        };
-
-        // Act
-        var result = validator.Validate(operation);
-
-        // Assert
-        Assert.False(result.IsValid);
-    }
-
-    [Fact]
     public void InvalidOperationType()
     {
         // Arrange

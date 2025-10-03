@@ -13,9 +13,9 @@ public class CreateOperationValidator : AbstractValidator<CreateOperationCommand
         RuleFor(x => x.Name)
             .Length(AllowedLengths.Names.MinLength, AllowedLengths.Names.MaxLength);
 
+        // Verified in datasource module
         RuleFor(x => x.Topic)
-            .Matches(@"^(?!\/)(?!.*\/\/)[\x20-\x7E]+$")
-            .Length(1, 1024);
+            .NotEmpty();
 
         RuleFor(x => x.Type)
             .NotEqual(OperationType.Invalid)
