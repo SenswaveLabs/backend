@@ -8,7 +8,7 @@ internal static class GetSharingsExtensions
 {
     public static GetSharingsResponse ToResponse(this Result<List<DeviceSharingModel>> result) => new()
     {
-        Items = result.Data.Select(x => x.ToDto()).ToList()
+        Items = [.. result.Data.Select(x => x.ToDto())]
     };
 
     public static SharingDto ToDto(this DeviceSharingModel model) => new()

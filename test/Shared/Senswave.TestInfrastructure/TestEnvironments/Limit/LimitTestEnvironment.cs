@@ -19,7 +19,7 @@ namespace Senswave.TestInfrastructure.TestEnvironments.Limit;
 
 public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private static SemaphoreSlim _synchronizer = new(1, 1);
+    private readonly static SemaphoreSlim _synchronizer = new(1, 1);
 
 #if TESTS
     internal static readonly IDatabase Database = new PostgreSqlFixture("SenswaveEndTestLimits");
@@ -97,8 +97,8 @@ public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifeti
     {
         await _synchronizer.WaitAsync();
 
-        try 
-        { 
+        try
+        {
             await Database.InitializeAsync();
             await MessageBus.InitializeAsync();
 

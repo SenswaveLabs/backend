@@ -28,7 +28,7 @@ public class PostBrokerConnectionHandler(
 
         if (brokerExists)
         {
-            logger.LogWarning("[User: {userId}] Broker with URL '{url}' and Port '{port}' already used by someone.", 
+            logger.LogWarning("[User: {userId}] Broker with URL '{url}' and Port '{port}' already used by someone.",
                 request.UserId, request.Url, request.Port);
             return Result<Broker>.Failure(CreateBrokerErrors.BrokerAlreadyUsed);
         }
@@ -48,7 +48,7 @@ public class PostBrokerConnectionHandler(
 
         if (options.Value.Limits.Brokers <= currentBrokers)
         {
-            logger.LogWarning("[User: {userId}] Maximum number of brokers reached: {maxBrokers}.", 
+            logger.LogWarning("[User: {userId}] Maximum number of brokers reached: {maxBrokers}.",
                 request.UserId, options.Value.Limits.Brokers);
             return Result<Broker>.Failure(CreateBrokerErrors.MaximalNumberOfBrokers);
         }
@@ -57,7 +57,7 @@ public class PostBrokerConnectionHandler(
 
         if (options.Value.Limits.InstanceMaxBrokerClients <= globalBrokersCount)
         {
-            logger.LogWarning("[User: {userId}] Maximum number of global brokers reached: {maxGlobalBrokers}.", 
+            logger.LogWarning("[User: {userId}] Maximum number of global brokers reached: {maxGlobalBrokers}.",
                 request.UserId, options.Value.Limits.InstanceMaxBrokerClients);
             return Result<Broker>.Failure(CreateBrokerErrors.MaximalNumberOfGlobalBrokers);
         }

@@ -14,11 +14,11 @@ internal sealed class BrokerService(
 {
     #region Error
 
-    private static Error UnknowErrorWhenTestingConnection = Error.ServerError("UnknowErrorWhenTestingConnection");
-    private static Error FailedToConnectWithServer = Error.Failure("FailedToConnectWithServer");
-    private static Error YourServerIsNotReachable = Error.Failure("YourServerIsNotReachable");
-    private static Error UnexpectedDisconnection = Error.Failure("UnexpectedDisconnection");
-    private static Error OperationTimedout = Error.Failure("OperationTimedout", "Please try again.");
+    private readonly static Error UnknowErrorWhenTestingConnection = Error.ServerError("UnknowErrorWhenTestingConnection");
+    private readonly static Error FailedToConnectWithServer = Error.Failure("FailedToConnectWithServer");
+    private readonly static Error YourServerIsNotReachable = Error.Failure("YourServerIsNotReachable");
+    private readonly static Error UnexpectedDisconnection = Error.Failure("UnexpectedDisconnection");
+    private readonly static Error OperationTimedout = Error.Failure("OperationTimedout", "Please try again.");
 
     #endregion
 

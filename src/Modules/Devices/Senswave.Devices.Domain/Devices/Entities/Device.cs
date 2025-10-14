@@ -6,6 +6,7 @@ namespace Senswave.Devices.Domain.Devices.Entities;
 
 public class Device : AuditableEntity
 {
+    // Used in ThenInclude cannot be nullable
     public Guid HomeReferenceId { get; set; }
 
     public HomeReference HomeReference { get; set; } = new();

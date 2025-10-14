@@ -43,7 +43,7 @@ public class GetRoomsTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         var dto = JsonSerializer.Deserialize<RoomListDto>(responseContent) ?? new();
 
         Assert.NotNull(responseContent);
-        Assert.True(dto.Rooms.Length == 2);
+        Assert.Equal(2, dto.Rooms.Length);
     }
 
     [Theory]

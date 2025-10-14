@@ -62,7 +62,7 @@ internal class OperationCommandRepository(
                 dataReference = new DataSourceDataReference
                 {
                     DeviceId = deviceId,
-                    DataSourceDataReferenceId = operation.DataReferenceId,
+                    DataSourceDataReferenceId = operation.DataReferenceId!.Value,
                 };
 
                 await context.DataReferences.AddAsync(dataReference, cancellationToken);
@@ -113,7 +113,9 @@ internal class OperationCommandRepository(
             else
             {
                 context.Operations.Remove(operation);
-                context.DataReferences.Remove(operation.DataReference);
+
+                if (operation.DataReference is not null)
+                    context.DataReferences.Remove(operation.DataReference!);
             }
 
             await context.SaveChangesAsync(cancellationToken);
@@ -138,16 +140,16 @@ internal class OperationCommandRepository(
         .FirstOrDefaultAsync(cancellationToken);
 
     public Task<List<Operation>> GetOperationsByReference(Guid dataSourceReferenceId, CancellationToken cancellationToken) => context.Operations
-        .Where(o => o.DataReference!.DataSourceDataReferenceId == dataSourceReferenceId)
+        .Where(o => o.DataReferenceId != null && o.DataReference!.DataSourceDataReferenceId == dataSourceReferenceId)
         .Include(o => o.Device)
-        .ThenInclude(d => d.HomeReference)
+        .ThenInclude(d => d!.HomeReference)
         .Include(o => o.Values)
         .ToListAsync(cancellationToken);
 
     public Task<Operation?> GetOperation(Guid operationId, CancellationToken cancellationToken) => context.Operations
         .Include(x => x.DataReference)
         .Include(o => o.Device)
-        .ThenInclude(d => d.HomeReference)
+        .ThenInclude(d => d!.HomeReference)
         .Include(x => x.Values)
         .FirstOrDefaultAsync(x => x.Id == operationId, cancellationToken);
 }

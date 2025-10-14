@@ -17,10 +17,10 @@ public class HealthEndpointDocumentFilter : IDocumentFilter
                 {
                     Summary = "Health Check",
                     Description = "Returns application health status in HealthChecks.UI format. Be aware that endpoint works on Helath port not default http port",
-                    Tags = new List<OpenApiTag>
-                    {
-                        new OpenApiTag { Name = "System" }
-                    },
+                    Tags =
+                    [
+                        new() { Name = "System" }
+                    ],
                     Responses = {
                         ["200"] = new OpenApiResponse { Description = "Healthy" },
                         ["503"] = new OpenApiResponse { Description = "Unhealthy" }

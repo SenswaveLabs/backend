@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
 using Senswave.Homes.Application.Homes.Features.GetCurrentHome;
-using System.Diagnostics;
 
 namespace Senswave.Homes.Api.Homes.Features.GetCurrentHome;
 

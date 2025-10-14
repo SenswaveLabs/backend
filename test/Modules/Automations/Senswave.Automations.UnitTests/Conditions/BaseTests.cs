@@ -21,13 +21,12 @@ public class BaseTests
         return impl;
     }
 
-    protected AutomationCondition ToBooleanAutomationCondition(JsonObject config)
-        => new AutomationCondition
-        {
-            ConditionConfiguration = config,
-            ConditionType = AutomationConditionType.BooleanCondition,
-            OperationId = Guid.NewGuid()
-        };
+    protected AutomationCondition ToBooleanAutomationCondition(JsonObject config) => new()
+    {
+        ConditionConfiguration = config,
+        ConditionType = AutomationConditionType.BooleanCondition,
+        OperationId = Guid.NewGuid()
+    };
 
     protected BaseCondition ToNumericAutomationImplementation(JsonObject config)
     {
@@ -38,13 +37,12 @@ public class BaseTests
         return impl;
     }
 
-    protected AutomationCondition ToNumericAutomationCondition(JsonObject config)
-        => new AutomationCondition
-        {
-            ConditionConfiguration = config,
-            ConditionType = AutomationConditionType.NumberCondition,
-            OperationId = Guid.NewGuid()
-        };
+    protected AutomationCondition ToNumericAutomationCondition(JsonObject config) => new()
+    {
+        ConditionConfiguration = config,
+        ConditionType = AutomationConditionType.NumberCondition,
+        OperationId = Guid.NewGuid()
+    };
 
     protected BaseCondition ToTextConditionImplementation(JsonObject config)
     {
@@ -55,11 +53,10 @@ public class BaseTests
         return impl;
     }
 
-    protected AutomationCondition ToTextAutomationCondition(JsonObject config)
-        => new AutomationCondition
-        {
-            ConditionConfiguration = config,
-            ConditionType = AutomationConditionType.TextCondition,
-            OperationId = Guid.NewGuid()
-        };
+    protected AutomationCondition ToTextAutomationCondition(JsonObject config) => new()
+    {
+        ConditionConfiguration = config,
+        ConditionType = AutomationConditionType.TextCondition,
+        OperationId = Guid.NewGuid()
+    };
 }

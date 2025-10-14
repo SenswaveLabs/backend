@@ -34,7 +34,7 @@ public sealed class DeviceActionService(
 
         await PublishEvent(deviceId, cancellationToken);
 
-        logger.LogInformation("[Device: {deviceId}][Operation: {operationId}] Successfully sent message to device.", 
+        logger.LogInformation("[Device: {deviceId}][Operation: {operationId}] Successfully sent message to device.",
             deviceId, operationId);
 
         return Result.Success();
@@ -52,7 +52,7 @@ public sealed class DeviceActionService(
 
         if (device is null)
         {
-            logger.LogWarning("[Operations: {operationIds}] Failed to find device for operations or operations are not tile action type.", 
+            logger.LogWarning("[Operations: {operationIds}] Failed to find device for operations or operations are not tile action type.",
                 string.Join(", ", operationIds));
             return;
         }

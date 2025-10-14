@@ -157,7 +157,7 @@ public class MqttV3ClientsTests : IClassFixture<MosquittoContainerFixture>
         Assert.True(publishSecondResult.IsSuccess);
         Assert.True(_messages.ContainsKey(nameof(MessageReceivedEvent)));
         Assert.True(_messages[nameof(MessageReceivedEvent)] == 1, "Message was not received");
-        Assert.True(receivedByObserver.Count == 2);
+        Assert.Equal(2, receivedByObserver.Count);
         Assert.True(receivedByObserver[0].Item2 == payload);
         Assert.True(receivedByObserver[1].Item2 == payload);
 

@@ -55,7 +55,8 @@ public sealed class ButtonWidget(
             logger.LogError(" [Widget: {widgetId}] [WidgetType: {widgetType}] Value '{value}' is not compliant with operation type '{operationType}'.",
                 _widget.Id,
                 _widget.Type,
-                Configuration.Value);
+                Configuration.Value,
+                _operation.Type);
 
             return Result.Failure(BaseWidgetErrors.ValueIsNotCompliantWithOperation);
         }
@@ -81,7 +82,7 @@ public sealed class ButtonWidget(
         Enabled = _widget.Enabled,
         Type = _widget.Type.FromWidgetType(),
 
-        Configuration = new JsonObject(),
+        Configuration = [],
 
         CreatedAtUtc = _widget.CreatedAtUtc,
         UpdatedAtUtc = _widget.UpdatedAtUtc,

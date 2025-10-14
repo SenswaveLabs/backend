@@ -34,7 +34,7 @@ public static class OpenTelemetryExtensions
                 .AddSource(Telemetry.SmtpClient.ActivitySourceName)
                 .AddAspNetCoreInstrumentation(x =>
                 {
-                    x.Filter = (HttpContext httpContext) =>
+                    x.Filter = httpContext =>
                     {
                         if (!httpContext.Request.Path.HasValue)
                             return true;

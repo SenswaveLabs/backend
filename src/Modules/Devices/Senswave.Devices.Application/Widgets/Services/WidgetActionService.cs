@@ -82,7 +82,7 @@ public class WidgetActionService(
             WidgetIds = widgetIds
         };
 
-        logger.LogInformation("[Device: {deviceId}] Publishing widget action event for {Count} operations.", 
+        logger.LogInformation("[Device: {deviceId}] Publishing widget action event for {Count} operations.",
             deviceId, operationIds.Count);
 
         await bus.Publish(message, cancellationToken);

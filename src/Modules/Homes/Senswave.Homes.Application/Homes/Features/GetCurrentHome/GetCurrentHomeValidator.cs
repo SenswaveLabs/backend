@@ -1,4 +1,5 @@
-using Senswave.Homes.Application.Homes.Features.GetCurrentHome;
+
+namespace Senswave.Homes.Application.Homes.Features.GetCurrentHome;
 
 public class GetCurrentHomeValidator : AbstractValidator<GetCurrentHomeQuery>
 {

@@ -1,6 +1,5 @@
 ﻿using Asp.Versioning;
 using HealthChecks.UI.Client;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi.Models;
 using Senswave.Abstractions.Modules;

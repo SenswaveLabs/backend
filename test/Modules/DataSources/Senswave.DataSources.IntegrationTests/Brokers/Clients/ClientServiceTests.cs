@@ -17,7 +17,6 @@ using Senswave.DataSources.Domain.Brokers.Clients.Options;
 using Senswave.DataSources.Domain.Diagnostics;
 using Senswave.Integration.DataSource.BrokerConnection.Logging;
 using Senswave.TestInfrastructure.Fixtures.Mqtt;
-using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using Xunit;
 
 namespace Senswave.DataSources.IntegrationTests.Brokers.Clients;

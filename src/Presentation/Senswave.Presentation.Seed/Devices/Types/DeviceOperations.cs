@@ -6,5 +6,5 @@ public record DeviceOperations()
     public Guid NumberOperationId { get; set; }
     public Guid OptionOperationId { get; set; }
     public Guid HexOperationId { get; set; }
-    
+
 }

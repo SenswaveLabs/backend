@@ -10,7 +10,7 @@ internal static class GetWidgetExtensions
     {
         Id = result.Data.Id,
 
-        DeviceId = result.Data.Operation.DeviceId,
+        DeviceId = result.Data.Operation!.DeviceId,
         OperationId = result.Data.OperationId,
 
         Name = result.Data.Name,

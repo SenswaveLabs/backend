@@ -76,7 +76,7 @@ public class ClientFactoryFixture
         Password = "MqttPassword",
         Username = "MqttUsername",
 
-        Subscribtions = new List<string> { "test" }
+        Subscribtions = ["test"]
     };
 
     #endregion

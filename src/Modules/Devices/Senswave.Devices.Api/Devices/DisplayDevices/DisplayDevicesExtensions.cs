@@ -8,6 +8,6 @@ internal static class DisplayDevicesExtensions
 {
     internal static DisplayDevicesResponse ToResponse(this Result<List<DisplayDeviceModel>> result) => new()
     {
-        Items = result.Data.Select(x => x.ToDto()).ToList()
+        Items = [.. result.Data.Select(x => x.ToDto())]
     };
 }

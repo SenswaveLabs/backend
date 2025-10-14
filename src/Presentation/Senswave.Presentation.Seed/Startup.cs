@@ -57,7 +57,7 @@ public class Startup(IConfiguration configuration)
 
         services.AddRefitClient<IOperationClient>()
             .ConfigureHttpClient(c => c.BaseAddress = new Uri(seedOptions.Instance));
-        
+
         services.AddRefitClient<IAutomationClient>()
             .ConfigureHttpClient(c => c.BaseAddress = new Uri(seedOptions.Instance));
 
@@ -110,7 +110,7 @@ public class Startup(IConfiguration configuration)
 
                     var brokers = await brokerClient.GetBrokers(login.AccessToken);
 
-                    if (brokers.Items.Count() == 0)
+                    if (!brokers.Items.Any())
                     {
                         return Results.BadRequest("No brokers found.");
                     }

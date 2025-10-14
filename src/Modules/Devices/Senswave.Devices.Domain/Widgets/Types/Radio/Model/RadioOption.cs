@@ -3,10 +3,10 @@
 public class RadioOption
 {
     [JsonPropertyName("optionName")]
-    public string OptionName { get; set; }
+    public string OptionName { get; set; } = string.Empty;
 
     [JsonPropertyName("displayName")]
-    public string DisplayName { get; set; }
+    public string DisplayName { get; set; } = string.Empty;
 
     [JsonPropertyName("icon")]
     public string Icon { get; set; } = string.Empty;

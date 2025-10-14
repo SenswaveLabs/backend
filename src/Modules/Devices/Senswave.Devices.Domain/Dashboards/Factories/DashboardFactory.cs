@@ -51,7 +51,6 @@ public class DashboardFactory(
         if (validationResult.IsFailure)
         {
             logger.LogError("[Dashboard Type: {dashboardType}] Failed to validate new dashboard.",
-                dashboard.Id,
                 dashboard.Type);
 
             return Result<IDashboard>.Failure(DashboardValidationFailed);
@@ -95,7 +94,6 @@ public class DashboardFactory(
             }
 
             logger.LogError("[Dashboard Type: {dashboardType}] Unknown dashboard type when creating.",
-                dashboard.Id,
                 dashboard.Type);
 
             return Result<IDashboard>.Failure(Error.Failure("UnknownDashboardType", "Unknown dashboard type."));

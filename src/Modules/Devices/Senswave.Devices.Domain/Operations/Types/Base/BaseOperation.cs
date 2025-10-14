@@ -21,7 +21,7 @@ public abstract class BaseOperation(
 
     public Guid DeviceId => _operation.DeviceId;
 
-    public Guid DataReferenceId => _operation.DataReferenceId;
+    public Guid? DataReferenceId => _operation.DataReferenceId;
 
     public string Name => _operation.Name;
 

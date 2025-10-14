@@ -5,7 +5,7 @@ namespace Senswave.Devices.Api.Widgets.Models.DisplayWidget;
 
 internal static class DisplayWidgetExtensions
 {
-    internal static List<DisplayWidgetDto> ToDisplayWidget(this Result<List<DisplayWidgetModel>> result) => result.Data.Select(x => x.ToDto()).ToList();
+    internal static List<DisplayWidgetDto> ToDisplayWidget(this Result<List<DisplayWidgetModel>> result) => [.. result.Data.Select(x => x.ToDto())];
 
     internal static DisplayWidgetDto ToDto(this Result<DisplayWidgetModel> result) => result.Data.ToDto();
 

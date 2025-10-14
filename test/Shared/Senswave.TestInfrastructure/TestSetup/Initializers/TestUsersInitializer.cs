@@ -11,7 +11,7 @@ public class TestUsersInitializer(IServiceScope scope)
 {
     private readonly UserManager<User> userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
 
-    private static TestUser[] TestUsers =
+    private readonly static TestUser[] TestUsers =
     [
         new TestUser
         {
@@ -47,7 +47,7 @@ public class TestUsersInitializer(IServiceScope scope)
         }
     }
 
-    private SemaphoreSlim semaphore = new(1, 1);
+    private readonly SemaphoreSlim semaphore = new(1, 1);
 
     private async Task AddUser(string email, string password, RoleTypes role)
     {

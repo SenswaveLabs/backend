@@ -83,7 +83,7 @@ public class WidgetUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
         Assert.Equal(deviceId, receivedDeviceId);
-        Assert.True(widgets.Count == 2);
+        Assert.Equal(2, widgets.Count);
         Assert.Contains(widgetId1.ToString(), widgets);
         Assert.Contains(widgetId2.ToString(), widgets);
     }
