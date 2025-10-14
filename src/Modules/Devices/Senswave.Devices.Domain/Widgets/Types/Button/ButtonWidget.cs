@@ -82,7 +82,7 @@ public sealed class ButtonWidget(
         Enabled = _widget.Enabled,
         Type = _widget.Type.FromWidgetType(),
 
-        Configuration = new JsonObject(),
+        Configuration = [],
 
         CreatedAtUtc = _widget.CreatedAtUtc,
         UpdatedAtUtc = _widget.UpdatedAtUtc,

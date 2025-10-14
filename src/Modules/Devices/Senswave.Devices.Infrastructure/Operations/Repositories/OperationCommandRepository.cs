@@ -142,14 +142,14 @@ internal class OperationCommandRepository(
     public Task<List<Operation>> GetOperationsByReference(Guid dataSourceReferenceId, CancellationToken cancellationToken) => context.Operations
         .Where(o => o.DataReference!.DataSourceDataReferenceId == dataSourceReferenceId)
         .Include(o => o.Device)
-        .ThenInclude(d => d.HomeReference)
+        .ThenInclude(d => d!.HomeReference)
         .Include(o => o.Values)
         .ToListAsync(cancellationToken);
 
     public Task<Operation?> GetOperation(Guid operationId, CancellationToken cancellationToken) => context.Operations
         .Include(x => x.DataReference)
         .Include(o => o.Device)
-        .ThenInclude(d => d.HomeReference)
+        .ThenInclude(d => d!.HomeReference)
         .Include(x => x.Values)
         .FirstOrDefaultAsync(x => x.Id == operationId, cancellationToken);
 }
