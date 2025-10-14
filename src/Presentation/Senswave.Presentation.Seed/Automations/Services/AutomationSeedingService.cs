@@ -8,14 +8,14 @@ namespace Senswave.Presentation.Seed.Automations.Services;
 
 public class AutomationSeedingService(
     IAutomationClient automationClient,
-    ILogger<AutomationSeedingService> logger): IAutomationSeedingService
+    ILogger<AutomationSeedingService> logger) : IAutomationSeedingService
 {
-    
+
     private readonly string _booleanCondition = "BooleanCondition";
     private readonly string _textCondition = "TextCondition";
     private readonly string _andConditionConnector = "And";
     private readonly string _orConditionConnector = "Or";
-    
+
     public async Task<Result> SeedMovementDetection(
         string accessToken,
         Guid homeId,
@@ -48,14 +48,14 @@ public class AutomationSeedingService(
             logger.LogError(ex, "[Home: {homeId}] Error seeding Movement Detection Automation.", homeId);
             return Result.Failure();
         }
-        
+
         return Result.Success();
     }
 
     public async Task<Result> SeedDiscoMode(
-        string accessToken, 
+        string accessToken,
         Guid homeId,
-        Guid controllerOptionId, 
+        Guid controllerOptionId,
         Guid controllerBrightnessId)
     {
         var discoOptionCondition = CreateCondition(controllerOptionId, _textCondition,
@@ -64,7 +64,7 @@ public class AutomationSeedingService(
             new JsonObject { ["requiredValue"] = "Party" });
         var policeOptionCondition = CreateCondition(controllerOptionId, _textCondition,
             new JsonObject { ["requiredValue"] = "Police" });
-        
+
         var changeBrightnessResult = CreateResult(controllerBrightnessId, JsonValue.Create("100"));
         var automation = new CreateAutomationRequest
         {
@@ -75,7 +75,7 @@ public class AutomationSeedingService(
             Conditions = [discoOptionCondition, partyOptionCondition, policeOptionCondition],
             Results = [changeBrightnessResult]
         };
-        
+
         try
         {
             var automationCreatedResponse = await automationClient.CreateAutomation(accessToken, automation);
@@ -85,18 +85,21 @@ public class AutomationSeedingService(
             logger.LogError(ex, "[Home: {homeId}] Error seeding Disco Mode Automation.", homeId);
             return Result.Failure();
         }
-        
+
         return Result.Success();
     }
 
 
-    private ConditionDto CreateCondition(Guid operationId, string conditionType, JsonObject configuration)
-        => new ConditionDto
-        {
-            OperationId = operationId, ConditionType = conditionType, ConditionConfiguration = configuration
-        };
-    
-    private ResultDto CreateResult(Guid operationId, JsonValue valueToSend)
-        => new ResultDto { OperationId = operationId, ValueToSend = valueToSend };
-    
+    private ConditionDto CreateCondition(Guid operationId, string conditionType, JsonObject configuration) => new()
+    {
+        OperationId = operationId,
+        ConditionType = conditionType,
+        ConditionConfiguration = configuration
+    };
+
+    private ResultDto CreateResult(Guid operationId, JsonValue valueToSend) => new()
+    {
+        OperationId = operationId,
+        ValueToSend = valueToSend
+    };
 }

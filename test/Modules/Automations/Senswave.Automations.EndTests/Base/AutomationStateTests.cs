@@ -110,7 +110,7 @@ public class AutomationStateTests(BaseTestEnvironment factory) : BaseFeatureTest
         await AssertAutomationIsEnableProperty(entities.AutomationId, getResponse, isAutomationEnable);
     }
 
-    private async Task AssertAutomationIsEnableProperty(Guid automationId, HttpResponseMessage response, bool isEnabledAnswer)
+    private static async Task AssertAutomationIsEnableProperty(Guid automationId, HttpResponseMessage response, bool isEnabledAnswer)
     {
         var jsonObj = JObject.Parse(await response.Content.ReadAsStringAsync());
         var id = jsonObj["id"]?.ToString();
@@ -120,9 +120,8 @@ public class AutomationStateTests(BaseTestEnvironment factory) : BaseFeatureTest
         Assert.Equal(isEnabledAnswer.ToString(), isEnable);
     }
 
-    private JsonObject Request(bool isEnabled = false)
-        => new JsonObject
-        {
-            ["isEnabled"] = isEnabled
-        };
+    private JsonObject Request(bool isEnabled = false) => new()
+    {
+        ["isEnabled"] = isEnabled
+    };
 }

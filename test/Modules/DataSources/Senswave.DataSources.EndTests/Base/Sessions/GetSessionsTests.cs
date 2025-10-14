@@ -79,7 +79,7 @@ public class GetSessionsTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.True(sessions.Items.Count() == 5);
+        Assert.Equal(5, sessions.Items.Count());
 
         Assert.True(sessions.Items.First().CreatedAtUtc > sessions.Items.Last().CreatedAtUtc);
     }

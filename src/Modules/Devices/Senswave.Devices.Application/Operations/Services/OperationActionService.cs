@@ -50,7 +50,7 @@ public class OperationActionService(
 
             if (operationImplementation.IsFailure)
             {
-                logger.LogCritical("[Operation: {operationId}] Failed to create operation implementation when processing payload.", 
+                logger.LogCritical("[Operation: {operationId}] Failed to create operation implementation when processing payload.",
                     operation.Id);
                 continue;
             }
@@ -73,7 +73,7 @@ public class OperationActionService(
 
         if (!updateSaved)
         {
-            logger.LogError("[DataSourceReferenceId {dataSourceReferenceId}] Failed to process message.", 
+            logger.LogError("[DataSourceReferenceId {dataSourceReferenceId}] Failed to process message.",
                 dataSourceSubscribtionReferenceId);
             return Result<List<Guid>>.Failure(FailedToProcessMessage);
         }
@@ -127,7 +127,7 @@ public class OperationActionService(
             };
 
             await bus.Publish(processedEvent, cancellationToken);
-            logger.LogInformation("[Operation: {operationId}] Successfully sent updates to device.", 
+            logger.LogInformation("[Operation: {operationId}] Successfully sent updates to device.",
                 operationId);
 
             return Result<OperationAssembledModel>.Success(sendingResult.Data);

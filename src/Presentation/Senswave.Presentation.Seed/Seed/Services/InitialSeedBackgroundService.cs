@@ -149,29 +149,29 @@ public class InitialSeedBackgroundService(
             if (user.Devices.EmptyDevice)
             {
                 var emptyDevice = await deviceSeedingService.SeedEmptyDevice(loginUser.Data.AccessToken, homeCreatedResult.Id);
-            
+
                 if (!emptyDevice)
                 {
                     logger.LogError("[User: {user}] Error seeding empty device.", user.Email);
                     return Result.Failure();
                 }
-            
+
                 logger.LogInformation("[User: {user}] Empty device seeded.", user.Email);
             }
-            
+
             DeviceOperations? detector = null;
             if (user.Devices.Detector)
             {
                 var seedDetector = await deviceSeedingService.SeedDetector(loginUser.Data.AccessToken, homeCreatedResult.Id);
-            
+
                 if (!seedDetector)
                 {
                     logger.LogError("[User: {user}] Error seeding detector.", user.Email);
                     return Result.Failure();
                 }
-            
+
                 detector = seedDetector.Data;
-            
+
                 logger.LogInformation("[User: {user}] Detector seeded.", user.Email);
             }
 
@@ -179,14 +179,14 @@ public class InitialSeedBackgroundService(
             if (user.Devices.PicoController.Enabled)
             {
                 var seedPicoController = await deviceSeedingService.SeedPicoController(loginUser.Data.AccessToken, homeCreatedResult.Id, roomResponse.Id, user.Devices.PicoController.GlobalTopic);
-                
+
                 if (!seedPicoController)
                 {
                     logger.LogError("[User: {user}] Error seeding Pico controller.", user.Email);
                     return Result.Failure();
                 }
                 picoController = seedPicoController.Data;
-            
+
                 logger.LogInformation("[User: {user}] Pico controller seeded.", user.Email);
             }
 
@@ -202,7 +202,7 @@ public class InitialSeedBackgroundService(
 
                 logger.LogInformation("[User: {user}] Plant monitor seeded.", user.Email);
             }
-            
+
             if (user.Automations.Create)
             {
                 if (picoController is not null)
@@ -214,9 +214,9 @@ public class InitialSeedBackgroundService(
                         picoController.NumberOperationId);
                     if (!discoModeAutomationResult)
                         return Result.Failure();
-                    
+
                     logger.LogInformation("[User: {user}] Automation Disco Mode seeded", user.Email);
-            
+
                     if (detector is not null)
                     {
                         var movementDetectionResult = await automationSeedingService.SeedMovementDetection(
@@ -228,7 +228,7 @@ public class InitialSeedBackgroundService(
                             picoController.NumberOperationId);
                         if (!movementDetectionResult)
                             return Result.Failure();
-                        
+
                         logger.LogInformation("[User: {user}] Automation Movementent Detection Seeded", user.Email);
                     }
                 }

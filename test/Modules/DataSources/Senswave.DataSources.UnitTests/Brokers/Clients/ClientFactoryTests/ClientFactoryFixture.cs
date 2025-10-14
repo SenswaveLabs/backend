@@ -62,7 +62,7 @@ public class ClientFactoryFixture
 
     #region Privates
 
-    public StartClientModel BaseClientModel(BrokerProtocolVersion brokerProtocolVersion) => new()
+    public static StartClientModel BaseClientModel(BrokerProtocolVersion brokerProtocolVersion) => new()
     {
         BrokerId = Guid.NewGuid(),
         SessionId = Guid.NewGuid(),
@@ -76,7 +76,7 @@ public class ClientFactoryFixture
         Password = "MqttPassword",
         Username = "MqttUsername",
 
-        Subscribtions = new List<string> { "test" }
+        Subscribtions = ["test"]
     };
 
     #endregion

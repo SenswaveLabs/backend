@@ -19,7 +19,7 @@ namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
 public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private static SemaphoreSlim _synchronizer = new(1, 1);
+    private readonly static SemaphoreSlim _synchronizer = new(1, 1);
 
 #if TESTS
     internal static readonly IDatabase Database = new PostgreSqlFixture("SenswaveEndTests");

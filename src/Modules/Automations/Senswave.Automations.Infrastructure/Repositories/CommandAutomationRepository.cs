@@ -45,7 +45,7 @@ internal sealed class CommandAutomationRepository(
         var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
         try
         {
-            await context.Automations.AddAsync(automation);
+            await context.Automations.AddAsync(automation, cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             return Result.Success();
@@ -88,7 +88,7 @@ internal sealed class CommandAutomationRepository(
         var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
         try
         {
-            await context.HomeReferences.AddAsync(homeReference);
+            await context.HomeReferences.AddAsync(homeReference, cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             return Result.Success();

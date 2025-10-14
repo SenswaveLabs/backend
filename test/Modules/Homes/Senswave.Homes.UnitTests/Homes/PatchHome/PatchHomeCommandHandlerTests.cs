@@ -8,6 +8,9 @@ using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Homes.Domain.Homes.ValueObjects;
 using Senswave.Homes.Domain.Sharings.Entities;
 
+
+namespace Senswave.Homes.UnitTests.Homes.PatchHome;
+
 public class PatchHomeCommandHandlerTests
 {
     private readonly Mock<IHomeAccessService> _homeAccesService = new();

@@ -30,7 +30,7 @@ public class CleanupHostedService(
 
         logger.LogInformation("[Client Cleaner] Service is stopping.");
 
-        await stopClientService.StopAsync();
+        await stopClientService.StopAsync(default);
 
         logger.LogInformation("[Client Cleaner] Service stopped.");
     }

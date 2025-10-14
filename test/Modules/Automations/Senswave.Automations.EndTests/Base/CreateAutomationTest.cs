@@ -82,8 +82,10 @@ public class CreateAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest
         await AuthorizeClientAsUser(client);
 
         var request = await SetUpTestAndCreateAutomationRequest();
-        request.Conditions[0].ConditionConfiguration = new JsonObject();
-        request.Conditions[0].ConditionConfiguration["definitelyWrongConfiguration"] = 25;
+        request.Conditions[0].ConditionConfiguration = new JsonObject
+        {
+            ["definitelyWrongConfiguration"] = 25
+        };
 
         // Act
         var serialized = request.Serialize();

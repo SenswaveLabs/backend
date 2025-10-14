@@ -52,6 +52,6 @@ public class DeleteDeviceSharingsTest(BaseTestEnvironment factory) : BaseFeature
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
         Assert.DoesNotContain(sharingIds[0], sharingIdsAfterDelete);
-        Assert.True(sharingIds.Count - sharingIdsAfterDelete.Count == 1);
+        Assert.Equal(1, sharingIds.Count - sharingIdsAfterDelete.Count);
     }
 }

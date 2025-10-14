@@ -11,7 +11,7 @@ public class RadioValidationTests : BaseRadioTests
     {
         // Arrange
         var widget = RadioWidget;
-        widget.Configuration["options"] = JsonValue.Create(new RadioOption[] { });
+        widget.Configuration["options"] = JsonValue.Create(Array.Empty<RadioOption>());
 
         // Act
         var result = await BaseValidationTest(widget);

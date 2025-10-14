@@ -32,7 +32,7 @@ public class PostBrokerTests(LimitTestEnvironment factory) : LimitFeatureTest(fa
     public async Task LimitationWorksForInstance()
     {
         // Arrange
-        var user = CreateClient(); 
+        var user = CreateClient();
         var admin = CreateClient();
         var limit = LimitTestEnvironment.BrokerOptions.Limits.Brokers;
 
@@ -42,11 +42,11 @@ public class PostBrokerTests(LimitTestEnvironment factory) : LimitFeatureTest(fa
         await AuthorizeClientAsUser(user);
         for (int i = 0; i < limit; i++)
             await PostBroker();
-        
+
         await AuthorizeClientAsAdmin(admin);
         for (int i = 0; i < limit; i++)
             await PostBrokerNoChecksPreLogged(admin);
-        
+
         var result = await PostBrokerNoChecksPreLogged(admin);
         var content = await result.Content.ReadAsStringAsync();
 

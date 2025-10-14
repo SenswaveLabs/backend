@@ -3,12 +3,13 @@ using Microsoft.AspNetCore.SignalR;
 using Senswave.Abstractions.Contexts;
 using Senswave.Integration.Devices.Devices;
 using Senswave.Integration.Homes.Home;
-using Senswave.LiveUpdates.Api;
 using Senswave.LiveUpdates.Api.Extensions;
-using Senswave.LiveUpdates.Api.Hubs;
 using Senswave.LiveUpdates.Api.Services.RateLimiter;
 using SignalRSwaggerGen.Attributes;
 using SignalRSwaggerGen.Enums;
+
+
+namespace Senswave.LiveUpdates.Api.Hubs;
 
 [Authorize(AuthenticationSchemes = "Identity.Bearer")]
 [SignalRHub(autoDiscover: AutoDiscover.MethodsAndParams, documentNames: [LiveUpdatesModule.GroupName], tag: LiveUpdatesModule.InitializationTag)]
