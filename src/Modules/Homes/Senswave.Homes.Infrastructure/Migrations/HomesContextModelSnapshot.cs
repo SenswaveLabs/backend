@@ -18,7 +18,7 @@ namespace Senswave.Homes.Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("Homes")
-                .HasAnnotation("ProductVersion", "9.0.0")
+                .HasAnnotation("ProductVersion", "9.0.9")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -231,11 +231,24 @@ namespace Senswave.Homes.Infrastructure.Migrations
                     b.Navigation("Home");
                 });
 
+            modelBuilder.Entity("Senswave.Homes.Domain.Sharings.Entities.HomeSharingInvitation", b =>
+                {
+                    b.HasOne("Senswave.Homes.Domain.Homes.Entities.Home", "Home")
+                        .WithMany("HomeSharingInvitations")
+                        .HasForeignKey("HomeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Home");
+                });
+
             modelBuilder.Entity("Senswave.Homes.Domain.Homes.Entities.Home", b =>
                 {
                     b.Navigation("DataSourceReference");
 
                     b.Navigation("HomeSharing");
+
+                    b.Navigation("HomeSharingInvitations");
 
                     b.Navigation("Rooms");
                 });

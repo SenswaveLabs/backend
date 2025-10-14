@@ -24,6 +24,8 @@ public class DeleteBrokerHandler(
             return Result.Failure(DeleteBrokerConnectionErrors.BrokerNotFound);
         }
 
+        // It is fine as long as one user can remove home and remove broker
+        // else proper distributed transaction has to occurhere.
         var isUsed = await requestClient.GetResponse<BrokerUsageResponse>(new BrokerUsageRequest { BrokerId = request.BrokerId }, cancellationToken);
 
         if (isUsed.Message.UsedInHomes > 0)

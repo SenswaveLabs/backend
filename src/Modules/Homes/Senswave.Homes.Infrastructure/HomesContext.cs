@@ -69,6 +69,11 @@ public class HomesContext(IOptions<PostgreSqlOptions> options) : DbContext(optio
             entity.HasIndex(x => new { x.HomeId, x.FriendId })
                   .IsUnique()
                   .HasDatabaseName("HomeSharingInvitation_HomeId_FriendId");
+
+            entity.HasOne(x => x.Home)
+                .WithMany(x => x.HomeSharingInvitations)
+                .HasForeignKey(x => x.HomeId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<DataSourceReference>(entity =>
