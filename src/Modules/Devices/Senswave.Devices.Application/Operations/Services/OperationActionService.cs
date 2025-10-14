@@ -171,6 +171,8 @@ public class OperationActionService(
                 return Result<OperationAssembledModel>.Failure(AssemblingError);
             }
 
+            // TODO: Home DataSource Migration
+
             var publishMessageEvent = new PublishMessageToDeviceRequest()
             {
                 DataSourceReferenceId = operation.DataReference!.DataSourceDataReferenceId,
