@@ -62,7 +62,7 @@ public class ClientFactoryFixture
 
     #region Privates
 
-    public static StartClientModel BaseClientModel(BrokerProtocolVersion brokerProtocolVersion) => new()
+    public StartClientModel BaseClientModel(BrokerProtocolVersion brokerProtocolVersion) => new()
     {
         BrokerId = Guid.NewGuid(),
         SessionId = Guid.NewGuid(),
