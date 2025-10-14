@@ -9,7 +9,7 @@ public class DisplayWidgetModel
     public string Name { get; set; } = string.Empty;
 
     [JsonPropertyName("type")]
-    public string Type { get; set; }
+    public string Type { get; set; } = string.Empty;
 
     [JsonPropertyName("enabled")]
     public bool Enabled { get; set; }

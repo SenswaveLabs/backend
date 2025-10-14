@@ -11,8 +11,7 @@ public class DeviceSharing : AuditableEntity
     [Required]
     public Guid DeviceId { get; set; }
 
-    [Required]
-    public Device Device { get; set; }
+    public Device? Device { get; set; }
 
     [Required]
     public DeviceSharingType SharingType { get; set; }

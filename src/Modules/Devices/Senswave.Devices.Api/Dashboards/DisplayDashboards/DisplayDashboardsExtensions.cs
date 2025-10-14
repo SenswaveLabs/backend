@@ -8,7 +8,7 @@ internal static class DisplayDashboardsExtensions
 {
     internal static DisplayDashboardsResponse ToResponse(this Result<List<Dashboard>> result) => new()
     {
-        Items = result.Data.Select(x => x.ToDto()).ToList()
+        Items = [.. result.Data.Select(x => x.ToDto())]
     };
 
     public static DashboardDto ToDto(this Dashboard dashboard) => new()

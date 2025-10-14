@@ -6,8 +6,8 @@ namespace Senswave.Devices.Domain.Operations.ValueObjects;
 public class OperationValue
 {
     public Guid OperationId { get; set; }
-    [Required]
-    public Operation Operation { get; set; }
+
+    public Operation? Operation { get; set; }
 
     public JsonObject InternalValue { get; set; } = [];
 

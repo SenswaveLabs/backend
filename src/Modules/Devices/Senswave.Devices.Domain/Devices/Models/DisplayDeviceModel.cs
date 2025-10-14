@@ -8,7 +8,7 @@ public class DisplayDeviceModel
     public string Name { get; set; } = string.Empty;
     public string Icon { get; set; } = string.Empty;
 
-    public DisplayDeviceTileModel Tile { get; set; }
+    public DisplayDeviceTileModel Tile { get; set; } = new();
 
     public DateTime CreatedAtUtc { get; set; }
 

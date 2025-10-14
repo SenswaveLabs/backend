@@ -5,7 +5,8 @@ namespace Senswave.Devices.Domain.Dashboards.Entities;
 public class Dashboard : AuditableEntity
 {
     public Guid DeviceId { get; set; }
-    public Device Device { get; set; }
+
+    public Device? Device { get; set; }
 
     [MaxLength(AllowedLengths.Icons.MaxLength)]
     public string Icon { get; set; } = string.Empty;

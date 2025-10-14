@@ -6,5 +6,5 @@ public class DisplayDeviceTileModel
 {
     public DeviceTileType Type { get; set; }
 
-    public JsonNode Value { get; set; }
+    public JsonNode? Value { get; set; }
 }

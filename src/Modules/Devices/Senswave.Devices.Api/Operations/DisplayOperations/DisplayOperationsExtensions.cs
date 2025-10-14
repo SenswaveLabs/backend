@@ -8,7 +8,7 @@ internal static class DisplayOperationsExtensions
 {
     internal static DisplayOperationsResponse ToDisplayOperationResponse(this Result<IEnumerable<Operation>> result) => new()
     {
-        Items = result.Data.Select(o => o.ToDto()).ToList()
+        Items = [.. result.Data.Select(o => o.ToDto())]
     };
 
     internal static OperationDto ToDto(this Operation operation) => new()

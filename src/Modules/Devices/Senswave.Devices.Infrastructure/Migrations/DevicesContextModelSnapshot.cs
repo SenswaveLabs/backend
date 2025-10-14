@@ -18,7 +18,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("Devices")
-                .HasAnnotation("ProductVersion", "9.0.0")
+                .HasAnnotation("ProductVersion", "9.0.9")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -184,7 +184,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("DataReferenceId")
+                    b.Property<Guid?>("DataReferenceId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("DeviceId")
@@ -335,8 +335,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.HasOne("Senswave.Devices.Domain.Operations.Entities.DataSourceDataReference", "DataReference")
                         .WithMany("Operations")
                         .HasForeignKey("DataReferenceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("Senswave.Devices.Domain.Devices.Entities.Device", "Device")
                         .WithMany("Operations")

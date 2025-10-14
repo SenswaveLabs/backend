@@ -4,7 +4,7 @@ namespace Senswave.Devices.Domain.Operations.Models;
 
 public record OperationAssembledModel
 {
-    public string Payload { get; set; }
+    public string Payload { get; set; } = string.Empty;
 
-    public OperationValue Value { get; set; }
+    public OperationValue Value { get; set; } = new();
 }

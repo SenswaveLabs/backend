@@ -16,7 +16,7 @@ public interface IOperation
     /// <summary>
     /// Returns reference for data source observation.
     /// </summary>
-    Guid DataReferenceId { get; }
+    Guid? DataReferenceId { get; }
 
     /// <summary>
     /// Returns Name of operation.

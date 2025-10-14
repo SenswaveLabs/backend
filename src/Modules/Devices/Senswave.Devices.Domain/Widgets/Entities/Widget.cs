@@ -6,7 +6,8 @@ namespace Senswave.Devices.Domain.Widgets.Entities;
 public class Widget : AuditableEntity
 {
     public Guid OperationId { get; set; }
-    public Operation Operation { get; set; }
+
+    public Operation? Operation { get; set; }
 
     [Required]
     [MinLength(AllowedLengths.Names.MinLength)]

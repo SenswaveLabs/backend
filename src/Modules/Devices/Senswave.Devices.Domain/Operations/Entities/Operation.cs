@@ -8,11 +8,11 @@ namespace Senswave.Devices.Domain.Operations.Entities;
 public class Operation : AuditableEntity
 {
     public Guid DeviceId { get; set; }
-    [Required]
-    public Device Device { get; set; }
 
-    public Guid DataReferenceId { get; set; }
-    [Required]
+    public Device? Device { get; set; }
+
+    public Guid? DataReferenceId { get; set; }
+
     public DataSourceDataReference? DataReference { get; set; }
 
     [Required]

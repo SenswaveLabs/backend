@@ -62,7 +62,7 @@ internal class OperationCommandRepository(
                 dataReference = new DataSourceDataReference
                 {
                     DeviceId = deviceId,
-                    DataSourceDataReferenceId = operation.DataReferenceId,
+                    DataSourceDataReferenceId = operation.DataReferenceId!.Value,
                 };
 
                 await context.DataReferences.AddAsync(dataReference, cancellationToken);
@@ -113,7 +113,9 @@ internal class OperationCommandRepository(
             else
             {
                 context.Operations.Remove(operation);
-                context.DataReferences.Remove(operation.DataReference);
+
+                if (operation.DataReference is not null)
+                    context.DataReferences.Remove(operation.DataReference!);
             }
 
             await context.SaveChangesAsync(cancellationToken);
