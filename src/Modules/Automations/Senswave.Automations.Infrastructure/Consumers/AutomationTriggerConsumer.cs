@@ -8,9 +8,9 @@ public class AutomationTriggerConsumer(
     ILogger<AutomationTriggerConsumer> logger,
     IQueryAutomationRepository automationRepository,
     IAutomationActionService automationActionService
-    ) : IConsumer<MessageOperationProcessedEvent>
+    ) : IConsumer<ProcessedOperationTriggerAutomationEvent>
 {
-    public async Task Consume(ConsumeContext<MessageOperationProcessedEvent> context)
+    public async Task Consume(ConsumeContext<ProcessedOperationTriggerAutomationEvent> context)
     {
         var operationId = context.Message.OperationId;
         var homeId = context.Message.HomeId;

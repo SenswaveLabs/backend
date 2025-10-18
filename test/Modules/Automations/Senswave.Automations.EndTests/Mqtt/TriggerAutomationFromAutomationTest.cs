@@ -16,10 +16,12 @@ namespace Senswave.Automations.EndTests.Mqtt;
 public class TriggerAutomationFromAutomationTest(MqttTestEnvironment factory) : MqttFeatureTest(factory)
 {
     [Fact]
-    public async Task AutomationTriggerOtherAutomation()
+    public async Task AutomationShouldNotTriggerOtherAutomation()
     {
         // Arrange
-        const bool expectedResult = true;
+        const bool firstAutomationExpectedResult = true;
+        const bool secondAutomationTriggeredResult = true;
+        
         var client = CreateClient();
 
         var guids = await BaseAutomationGuids();
@@ -35,13 +37,13 @@ public class TriggerAutomationFromAutomationTest(MqttTestEnvironment factory) : 
 
         var conditions1 = new List<PostConditionItemRequest>() { CreateCondition(guids["condition"]) };
 
-        var results1 = new List<PostResultItemRequest>() { CreateResult(guids["result"], JsonValue.Create(expectedResult)) };
+        var results1 = new List<PostResultItemRequest>() { CreateResult(guids["result"], JsonValue.Create(firstAutomationExpectedResult)) };
 
         var resultsOperation2 = await PostBooleanOperation(guids["device"]);
 
         var conditions2 = new List<PostConditionItemRequest>() { CreateCondition(guids["result"]) };
 
-        var results2 = new List<PostResultItemRequest>() { CreateResult(resultsOperation2, JsonValue.Create(expectedResult)) };
+        var results2 = new List<PostResultItemRequest>() { CreateResult(resultsOperation2, JsonValue.Create(secondAutomationTriggeredResult)) };
 
         await PostAutomation(guids["home"], conditions1, results1);
         await PostAutomation(guids["home"], conditions2, results2);
@@ -54,8 +56,8 @@ public class TriggerAutomationFromAutomationTest(MqttTestEnvironment factory) : 
         Thread.Sleep(4000);
 
         // Assert
-        await CheckIfBooleanAutomationResultSaved(guids["result"], expectedResult);
-        await CheckIfBooleanAutomationResultSaved(resultsOperation2, expectedResult);
+        await CheckIfBooleanAutomationResultSaved(guids["result"], firstAutomationExpectedResult);
+        await OperationNotTriggered(resultsOperation2);
 
         Assert.True(connection.IsSuccess);
         Assert.True(testHarrness.Consumed.Select<PublishMessageToDeviceRequest>().Any());

@@ -412,5 +412,17 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
     }
 
+    protected async Task OperationNotTriggered(Guid resultOperationId)
+    {
+        var scope = Factory.Services.CreateScope();
+        var operationContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+        var resultOperation = await operationContext.Operations
+            .Include(o => o.Values)
+            .FirstOrDefaultAsync(o => o.Id == resultOperationId);
+
+        Assert.NotNull(resultOperation);
+        Assert.Empty(resultOperation.Values);
+    }
+
     #endregion
 }

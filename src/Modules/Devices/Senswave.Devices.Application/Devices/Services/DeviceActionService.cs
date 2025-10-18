@@ -24,7 +24,7 @@ public sealed class DeviceActionService(
             return Result.Failure(assembingResult.Errors);
         }
 
-        var result = await operationService.AssembleMessageAndSendToDeviceWithEvent(operationId, assembingResult.Data, cancellationToken);
+        var result = await operationService.AssembleMessageSendToDeviceWithAutomationNotification(operationId, assembingResult.Data, cancellationToken);
 
         if (!result)
         {

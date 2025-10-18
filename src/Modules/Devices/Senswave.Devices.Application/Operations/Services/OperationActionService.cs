@@ -42,7 +42,7 @@ public class OperationActionService(
     {
         var operations = await commandRepository.GetOperationsByReference(dataSourceSubscribtionReferenceId, cancellationToken);
 
-        var processedOperations = new List<MessageOperationProcessedEvent>();
+        var processedOperations = new List<ProcessedOperationTriggerAutomationEvent>();
 
         foreach (var operation in operations)
         {
@@ -61,7 +61,7 @@ public class OperationActionService(
             {
                 operation.Values.Add(result.Data);
 
-                processedOperations.Add(new MessageOperationProcessedEvent
+                processedOperations.Add(new ProcessedOperationTriggerAutomationEvent
                 {
                     HomeId = operation.Device.HomeReference.HomeId,
                     OperationId = operation.Id,
@@ -96,7 +96,7 @@ public class OperationActionService(
         return Result<List<Guid>>.Success(operationIds);
     }
 
-    public async Task<Result<OperationAssembledModel>> AssembleMessageAndSendToDeviceWithEvent(
+    public async Task<Result<OperationAssembledModel>> AssembleMessageSendToDeviceWithAutomationNotification(
         Guid operationId,
         JsonValue value,
         CancellationToken cancellationToken)
@@ -108,7 +108,7 @@ public class OperationActionService(
             logger.LogError("[Operation: {operationId}] Failed to send message to device", operationId);
             return sendingResult;
         }
-
+        
         try
         {
             var operation = await queryRepository.GetOperation(operationId, cancellationToken);
@@ -119,8 +119,8 @@ public class OperationActionService(
                     operationId);
                 return Result<OperationAssembledModel>.Success(sendingResult.Data);
             }
-
-            var processedEvent = new MessageOperationProcessedEvent
+            
+            var processedEvent = new ProcessedOperationTriggerAutomationEvent
             {
                 OperationId = operationId,
                 HomeId = operation.Device.HomeReference.HomeId,
@@ -140,7 +140,7 @@ public class OperationActionService(
         }
     }
 
-    private async Task<Result<OperationAssembledModel>> AssembleMessageAndSendToDevice(
+    public async Task<Result<OperationAssembledModel>> AssembleMessageAndSendToDevice(
         Guid operationId,
         JsonValue value,
         CancellationToken cancellationToken)
