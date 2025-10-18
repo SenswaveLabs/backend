@@ -16,7 +16,7 @@ public class OperationAssembleConsumer(
         {
             logger.LogInformation("[Operation: {operation}] Assembling opration with automation.", operationWithValue.OperationId);
 
-            await operationActionService.AssembleMessageAndSendToDeviceWithEvent(operationWithValue.OperationId,
+            await operationActionService.AssembleMessageAndSendToDevice(operationWithValue.OperationId,
                 operationWithValue.Value, context.CancellationToken);
         }
     }

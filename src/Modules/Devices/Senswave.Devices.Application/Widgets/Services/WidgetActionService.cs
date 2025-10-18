@@ -36,7 +36,7 @@ public class WidgetActionService(
         }
 
         var result = await operationService
-            .AssembleMessageAndSendToDeviceWithEvent(widget.Data.OperationId, preprocessingResult.Data, cancellationToken);
+            .AssembleMessageSendToDeviceWithAutomationNotification(widget.Data.OperationId, preprocessingResult.Data, cancellationToken);
 
         if (!result)
         {
