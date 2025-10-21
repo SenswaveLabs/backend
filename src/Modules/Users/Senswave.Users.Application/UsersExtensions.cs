@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Users.Application.Auth;
+using Senswave.Users.Application.Auth.Google;
 using Senswave.Users.Domain;
 
 namespace Senswave.Users.Application;
@@ -15,6 +16,8 @@ public static class UsersExtensions
 
         services.Configure<UsersOptions>(configuration.GetSection(UsersOptions.SectionName));
         services.Configure<AuthOptions>(configuration.GetSection(AuthOptions.SectionName));
+
+        services.AddScoped<IGoogleService, GoogleService>();
 
         return services;
     }
