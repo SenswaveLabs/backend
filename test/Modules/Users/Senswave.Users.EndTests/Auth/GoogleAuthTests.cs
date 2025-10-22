@@ -107,6 +107,52 @@ public class GoogleAuthTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
         Assert.NotNull(userFoundByExternalId);
     }
 
+    [Theory]
+    [InlineData("SomePassword123!")]
+    [InlineData("")]
+    public async Task CannotAuthenticateWithPassword(string password)
+    {
+        // Arrange
+        var validCode = "valid-code";
+        var email = $"{Guid.NewGuid()}@gmail.com";
+        var userId = Guid.NewGuid().ToString();
+        using var scope = Factory.Server.Services.CreateScope();
+        var client = CreateUnauthorizedClient();
+        var request = new JsonObject()
+        {
+            ["Code"] = validCode
+        }.Serialize();
+
+        var loginRequest = new JsonObject()
+        {
+            ["Email"] = email,
+            ["Password"] = password
+        }.Serialize();
+
+        (Factory as BaseTestEnvironment)!.GoogleServiceMock
+            .Setup(x => x.RetriverExternalUserInfo(validCode, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<ExternalUserDataModel>.Success(
+                new ExternalUserDataModel
+                {
+                    Email = email,
+                    Subject = userId
+                }));
+
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+
+        // Act
+        var registerResponse = await client.PostAsync($"{Paths.AuthPath}/login/google", request);
+        var loginResponse = await client.PostAsync($"{Paths.AuthPath}/login", request);
+        var userExists = await userManager.FindByEmailAsync(email);
+        var userFoundByExternalId = await userManager.FindByLoginAsync("Google", userId);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, registerResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, loginResponse.StatusCode);
+        Assert.NotNull(userExists);
+        Assert.NotNull(userFoundByExternalId);
+    }
+
     [Fact]
     public async Task FailsWhenInvalid()
     {
