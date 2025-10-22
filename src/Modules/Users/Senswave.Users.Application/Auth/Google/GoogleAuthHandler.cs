@@ -27,7 +27,7 @@ internal sealed class GoogleAuthHandler(
 
             if (user is null)
             {
-               var registerResult = await externalUserService.Register(
+                var registerResult = await externalUserService.Register(
                     ExternalProvider.Google,
                     externalUserResult.Data.Email,
                     externalUserResult.Data.Subject,
@@ -35,7 +35,7 @@ internal sealed class GoogleAuthHandler(
 
                 if (registerResult.IsFailure)
                 {
-                    logger.LogWarning("Failed to register Google user.");
+                    logger.LogWarning("Failed to register google user.");
                     return Result.Failure(registerResult.Errors);
                 }
 

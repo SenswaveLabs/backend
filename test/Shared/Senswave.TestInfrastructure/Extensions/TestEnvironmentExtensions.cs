@@ -5,6 +5,7 @@ using Senswave.Infrastructure.Messaging.Options;
 using Senswave.Infrastructure.Persistence;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
+using Senswave.Users.Application.Auth.Google;
 
 namespace Senswave.TestInfrastructure.Extensions;
 
@@ -13,15 +14,6 @@ public static partial class TestEnvironmentExtensions
     public static void ReplaceBusToInMemory(this IServiceCollection services)
     {
         services.ReplaceOptions<MessageBusOptions>(new MessageBusOptions { Type = "InMemory" });
-
-        //services.AddMassTransitTestHarness(bus =>
-        //{
-        //    bus.SetKebabCaseEndpointNameFormatter();
-        //    bus.UsingInMemory((context, config) =>
-        //    {
-        //        config.ConfigureEndpoints(context);
-        //    });
-        //});
     }
 
     public static void ReplaceRabbitMqBus(this IServiceCollection services, IMessageBus messageBus)
@@ -40,6 +32,11 @@ public static partial class TestEnvironmentExtensions
                 config.ConfigureEndpoints(context);
             });
         });
+    }
+
+    public static void ReplaceGoogleServices(this IServiceCollection services, IGoogleService service)
+    {
+        services.ReplaceService(service);
     }
 
     public static void ReplacePostgreSql(this IServiceCollection services, IDatabase database)
@@ -67,5 +64,15 @@ public static partial class TestEnvironmentExtensions
 
         services.AddSingleton(Options.Create(options));
         services.AddSingleton<IOptionsSnapshot<T>>(sp => new StaticOptionsSnapshot<T>(options));
+    }
+
+    public static void ReplaceService<T>(this IServiceCollection services, T service) where T : class
+    {
+        var serviceDescriptor = services.FirstOrDefault(descriptor => descriptor.GetType() == typeof(T));
+
+        if (serviceDescriptor != null)
+            services.Remove(serviceDescriptor);
+
+        services.AddSingleton<T>(service);
     }
 }

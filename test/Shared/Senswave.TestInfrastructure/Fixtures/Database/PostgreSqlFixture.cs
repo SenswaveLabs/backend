@@ -14,7 +14,7 @@ public class PostgreSqlFixture(string databaseName) : IDatabase
 
     public string GetUsername() => "postgres";
 
-    public int GetPort() => 5432;
+    public int GetPort() => 6061;
 
     public bool IsWorking()
     {
