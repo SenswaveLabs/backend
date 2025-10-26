@@ -1,4 +1,5 @@
-﻿using Senswave.Users.Application.Auth.Google;
+﻿using Microsoft.AspNetCore.Authentication.BearerToken;
+using Senswave.Users.Application.Auth.Google;
 
 namespace Senswave.Users.Api.Auth.Google;
 
@@ -7,6 +8,8 @@ public class GoogleAuthEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPost("auth/login/google", Login)
+            .Produces<AccessTokenResponse>(200)
+            .Produces<ErrorProblemDetails>(400)
             .WithTags(UsersModule.AuthorizationTag)
             .WithGroupName(UsersModule.GroupName);
     }

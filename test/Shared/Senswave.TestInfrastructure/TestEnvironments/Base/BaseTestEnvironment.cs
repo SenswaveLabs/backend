@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Moq;
 using Senswave.Api;
 using Senswave.Api.RateLimiters.Anonymous;
 using Senswave.Api.RateLimiters.User;
@@ -14,6 +15,7 @@ using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
 using Senswave.TestInfrastructure.TestSetup.Initializers;
+using Senswave.Users.Application.Auth.Google;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
@@ -91,6 +93,12 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
 
     #endregion
 
+    #region ServicesMocks
+    
+    public Mock<IGoogleService> GoogleServiceMock { get; } = new();
+
+    #endregion
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.ConfigureTestServices(services =>
@@ -105,6 +113,8 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
             services.ReplaceOptions(HomeOptions);
             services.ReplaceOptions(DevicesOptions);
             services.ReplaceOptions(AutomationOptions);
+
+            services.ReplaceService(GoogleServiceMock.Object);
         });
     }
 

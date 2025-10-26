@@ -1,93 +1,59 @@
-﻿using Google.Apis.Auth;
-using Google.Apis.Auth.OAuth2;
-using Google.Apis.Auth.OAuth2.Flows;
-using Google.Apis.Auth.OAuth2.Responses;
-using Microsoft.AspNetCore.Identity;
-using Senswave.Users.Application.Auth;
+﻿using Microsoft.AspNetCore.Identity;
 using Senswave.Users.Application.Auth.Google;
 using Senswave.Users.Domain.Entity;
+using Senswave.Users.Domain.Enums;
+using Senswave.Users.Domain.Interfaces;
 
 internal sealed class GoogleAuthHandler(
-    IOptionsSnapshot<AuthOptions> authOptions,
-    ILogger<GoogleAuthHandler> logger,
     UserManager<User> userManager,
-    SignInManager<User> singInManager)
-    : ICommandHandler<GoogleAuthCommand>
+    SignInManager<User> singInManager,
+    IExternalUserService externalUserService,
+    IGoogleService googleService,
+    ILogger<GoogleAuthHandler> logger) : ICommandHandler<GoogleAuthCommand>
 {
-    private readonly GoogleAuthOptions options = authOptions.Value.Google;
-
     public async Task<Result> Handle(GoogleAuthCommand request, CancellationToken cancellationToken)
     {
         try
         {
-            var tokenResponse = await RetrieveGoogleToken(request.Code, cancellationToken);
+            var externalUserResult = await googleService.RetriverExternalUserInfo(request.Code, cancellationToken);
 
-            if (string.IsNullOrWhiteSpace(tokenResponse.IdToken))
+            if (externalUserResult.IsFailure)
             {
-                logger.LogWarning("Google token exchange failed. No IdToken returned.");
-                return Result.Failure(GoogleAuthErrors.FailedToRetriveGoogleToken);
+                logger.LogWarning("Failed to retrieve google external user info.");
+                return Result.Failure(externalUserResult.Errors);
             }
 
-            var payload = await GoogleJsonWebSignature.ValidateAsync(
-                tokenResponse.IdToken,
-                new GoogleJsonWebSignature.ValidationSettings
-                {
-                    Audience = [options.ClientId]
-                });
-
-            var user = await userManager.FindByEmailAsync(payload.Email);
+            var user = await userManager.FindByEmailAsync(externalUserResult.Data.Email);
 
             if (user is null)
             {
-                user = new User
-                {
-                    Email = payload.Email,
-                    UserName = payload.Email,
-                    EmailConfirmed = true,
-                };
+                var registerResult = await externalUserService.Register(
+                    ExternalProvider.Google,
+                    externalUserResult.Data.Email,
+                    externalUserResult.Data.Subject,
+                    cancellationToken);
 
-                var result = await userManager.CreateAsync(user);
-
-                if (result.Errors.Any())
+                if (registerResult.IsFailure)
                 {
-                    logger.LogError("Failed to create google user. {Result}", result.ToString());
-                    return Result.Failure(GoogleAuthErrors.FailedToCreateUser);
+                    logger.LogWarning("Failed to register google user.");
+                    return Result.Failure(registerResult.Errors);
                 }
+
+                user = registerResult.Data;
             }
 
             singInManager.AuthenticationScheme = IdentityConstants.BearerScheme;
             await singInManager.SignInAsync(user, false);
 
+            logger.LogInformation("[User: {user}] User registered and logged successfully.", user.Id);
 
             return Result.Success();
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Error during Google authentication");
+            logger.LogError(ex, "Error during google authentication.");
 
             return Result.Failure(GoogleAuthErrors.FailedToAuthenticate);
         }
-    }
-
-    private async Task<TokenResponse> RetrieveGoogleToken(string code, CancellationToken cancellationToken)
-    {
-        var googleAuthOptions = new GoogleAuthorizationCodeFlow.Initializer
-        {
-            ClientSecrets = new ClientSecrets
-            {
-                ClientId = options.ClientId,
-                ClientSecret = options.ClientSecret
-            }
-        };
-
-        var flow = new GoogleAuthorizationCodeFlow(googleAuthOptions);
-
-        var token = await flow.ExchangeCodeForTokenAsync(
-            userId: "",
-            code: code,
-            redirectUri: "", // leave empty for mobile
-            taskCancellationToken: cancellationToken);
-
-        return token;
     }
 }

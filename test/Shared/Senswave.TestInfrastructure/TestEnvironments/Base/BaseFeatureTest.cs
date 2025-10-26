@@ -15,7 +15,6 @@ namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
 public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFixture<BaseTestEnvironment>
 {
-
     #region Privileges
 
     public static readonly List<object[]> HomePriviliges =

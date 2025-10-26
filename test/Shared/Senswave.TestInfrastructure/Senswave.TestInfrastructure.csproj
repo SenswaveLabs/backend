@@ -10,6 +10,7 @@
 	<ItemGroup>
 		<PackageReference Include="MassTransit" />
 		<PackageReference Include="MassTransit.RabbitMQ" />
+		<PackageReference Include="Moq" />
 		<PackageReference Include="MQTTnet" />
 		<PackageReference Include="Testcontainers" />
 		<PackageReference Include="Testcontainers.PostgreSql" />
