@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Senswave.Abstractions.Entities;
 using Senswave.Infrastructure.Extensions;
 using Senswave.Infrastructure.Persistence;
 using Senswave.Users.Domain.Entity;
@@ -8,14 +9,52 @@ using Senswave.Users.Domain.Entity;
 namespace Senswave.Users.Infrastructure;
 
 public class UsersContext(IOptions<PostgreSqlOptions> options) : IdentityDbContext<User, IdentityRole<Guid>, Guid>(options.GetPostgresOptions<UsersContext>())
-
 {
     public const string SchemaName = "Users";
+
+    public DbSet<PrivacyPolicy> PrivacyPolicies { get; set; }
+
+    public DbSet<TermsAndConditions> TermsAndConditions { get; set; }
+
+    public DbSet<UserConsents> UserConsents { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.HasDefaultSchema(SchemaName);
+
+        modelBuilder.Entity<PrivacyPolicy>(x =>         
+        {
+            x.ToTable("PrivacyPolicies", x =>
+            {
+                x.HasCheckConstraint("chk_pp_version_format", "version ~ '^[0-9]+\\.[0-9]+\\.[0-9]+$'");
+            });
+
+            x.HasIndex(x => x.Version)
+             .IsUnique()
+             .HasDatabaseName("PrivacyPolicies_Version");
+        });
+
+        modelBuilder.Entity<UserConsents>(x =>
+        {
+            x.ToTable("UserConsents");
+
+            x.HasIndex(x => new { x.UserId, x.PrivacyPolicyId, x.TermsAndConditionsId })
+             .IsUnique()
+             .HasDatabaseName("UserConsentTable_UserId_PrivacyPolicyId_TermsAndConditions");
+        });
+
+        modelBuilder.Entity<TermsAndConditions>(x =>
+        {
+            x.ToTable("TermsAndConditions", x =>
+            {
+                x.HasCheckConstraint("chk_tc_version_format", "version ~ '^[0-9]+\\.[0-9]+\\.[0-9]+$'");
+            });
+
+            x.HasIndex(x => x.Version)
+             .IsUnique()
+             .HasDatabaseName("PrivacyPolicies_Version");
+        });
     }
 }

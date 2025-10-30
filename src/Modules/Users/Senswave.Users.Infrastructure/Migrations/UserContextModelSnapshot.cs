@@ -18,7 +18,7 @@ namespace Senswave.Users.Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("Users")
-                .HasAnnotation("ProductVersion", "8.0.4")
+                .HasAnnotation("ProductVersion", "9.0.9")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -153,6 +153,76 @@ namespace Senswave.Users.Infrastructure.Migrations
                     b.ToTable("AspNetUserTokens", "Users");
                 });
 
+            modelBuilder.Entity("Senswave.Users.Domain.Entity.PrivacyPolicy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("EffectiveDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MarkdownContent")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Version")
+                        .IsUnique()
+                        .HasDatabaseName("PrivacyPolicies_Version");
+
+                    b.ToTable("PrivacyPolicies", "Users", t =>
+                        {
+                            t.HasCheckConstraint("chk_pp_version_format", "version ~ '^[0-9]+\\.[0-9]+\\.[0-9]+$'");
+                        });
+                });
+
+            modelBuilder.Entity("Senswave.Users.Domain.Entity.TermsAndConditions", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("EffectiveDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MarkdownContent")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Version")
+                        .IsUnique()
+                        .HasDatabaseName("PrivacyPolicies_Version");
+
+                    b.ToTable("TermsAndConditions", "Users", t =>
+                        {
+                            t.HasCheckConstraint("chk_tc_version_format", "version ~ '^[0-9]+\\.[0-9]+\\.[0-9]+$'");
+                        });
+                });
+
             modelBuilder.Entity("Senswave.Users.Domain.Entity.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -224,6 +294,40 @@ namespace Senswave.Users.Infrastructure.Migrations
                     b.ToTable("AspNetUsers", "Users");
                 });
 
+            modelBuilder.Entity("Senswave.Users.Domain.Entity.UserConsents", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PrivacyPolicyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TermsAndConditionsId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PrivacyPolicyId");
+
+                    b.HasIndex("TermsAndConditionsId");
+
+                    b.HasIndex("UserId", "PrivacyPolicyId", "TermsAndConditionsId")
+                        .IsUnique()
+                        .HasDatabaseName("UserConsentTable_UserId_PrivacyPolicyId_TermsAndConditions");
+
+                    b.ToTable("UserConsents", "Users");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", null)
@@ -273,6 +377,38 @@ namespace Senswave.Users.Infrastructure.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Senswave.Users.Domain.Entity.UserConsents", b =>
+                {
+                    b.HasOne("Senswave.Users.Domain.Entity.TermsAndConditions", "PrivacyPolicy")
+                        .WithMany()
+                        .HasForeignKey("PrivacyPolicyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Senswave.Users.Domain.Entity.TermsAndConditions", "TermsAndConditions")
+                        .WithMany()
+                        .HasForeignKey("TermsAndConditionsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Senswave.Users.Domain.Entity.User", "User")
+                        .WithMany("UserConsents")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PrivacyPolicy");
+
+                    b.Navigation("TermsAndConditions");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Senswave.Users.Domain.Entity.User", b =>
+                {
+                    b.Navigation("UserConsents");
                 });
 #pragma warning restore 612, 618
         }

@@ -9,4 +9,6 @@ public class GetUserResponse
     public string Theme { get; set; } = string.Empty;
 
     public string Language { get; set; } = string.Empty;
+
+    public bool HasActiveConsent { get; set; } = false;
 }

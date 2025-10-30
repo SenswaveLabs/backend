@@ -6,7 +6,16 @@ namespace Senswave.Users.Infrastructure.Repositories;
 
 public class QueryUserRepository(UsersContext context) : IQueryUserRepository
 {
-    public Task<User?> GetUser(Guid id, CancellationToken cancellation) => context.Users
+    public Task<PrivacyPolicy> GetLatestPrivacyPolicy(CancellationToken cancellationToken) => context.PrivacyPolicies
+        .OrderByDescending(x => x.EffectiveDate)
+        .FirstAsync(cancellationToken);
+
+    public Task<TermsAndConditions> GetLatestTermsAndConditions(CancellationToken cancellationToken) => context.TermsAndConditions
+        .OrderByDescending(x => x.EffectiveDate)
+        .FirstAsync(cancellationToken);
+
+    public Task<User?> GetUserWithConsentsAndPolicies(Guid id, CancellationToken cancellation) => context.Users
+        .Include(x => x.UserConsents)
         .AsNoTracking()
         .FirstOrDefaultAsync(u => u.Id == id, cancellation);
 
