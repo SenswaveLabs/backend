@@ -250,6 +250,11 @@ public class Startup
 
             defaultGroutBuilder.MapEndpoints(minimalApiEndpoints);
 
+            var publicGroupBuilder = endpoints
+                .MapGroup("/api/v{version:apiVersion}")
+                .WithApiVersionSet(apiVersionSet)
+                .RequireRateLimiting(UserRateLimiter.PolicyName);
+
             endpoints.UsePublicEndpoints();
 
             endpoints.UseLiveUpdates();

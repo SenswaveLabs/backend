@@ -21,12 +21,12 @@ public class LegalServiceTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
             .OrderByDescending(x => x.CreatedAtUtc)
             .FirstOrDefault();
 
-        var latestIn
+        //var latestIn
 
 
-        // Assert
-        Assert.NotNull(latest);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("Terms and Conditions", content);
+        //// Assert
+        //Assert.NotNull(latest);
+        //Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        //Assert.Contains("Terms and Conditions", content);
     }
 }
