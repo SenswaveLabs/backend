@@ -15,6 +15,7 @@ public class UsersModule : ISenswaveModule
 
     public const string UserTag = $"{ModuleName} - Users";
     public const string AuthorizationTag = $"{ModuleName} - Authorization";
+    public const string LegalTag = $"{ModuleName} - Legal";
 
     public static string GroupName => ModuleName.ToLower();
 

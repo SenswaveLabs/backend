@@ -7,11 +7,11 @@ namespace Senswave.Users.Infrastructure.Repositories;
 public class QueryUserRepository(UsersContext context) : IQueryUserRepository
 {
     public Task<PrivacyPolicy> GetLatestPrivacyPolicy(CancellationToken cancellationToken) => context.PrivacyPolicies
-        .OrderByDescending(x => x.EffectiveDate)
+        .OrderByDescending(x => x.CreatedAtUtc)
         .FirstAsync(cancellationToken);
 
     public Task<TermsAndConditions> GetLatestTermsAndConditions(CancellationToken cancellationToken) => context.TermsAndConditions
-        .OrderByDescending(x => x.EffectiveDate)
+        .OrderByDescending(x => x.CreatedAtUtc)
         .FirstAsync(cancellationToken);
 
     public Task<User?> GetUserWithConsentsAndPolicies(Guid id, CancellationToken cancellation) => context.Users

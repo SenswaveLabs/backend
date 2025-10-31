@@ -21,9 +21,25 @@ public static class EndpointsExtensions
         return services;
     }
 
-    public static void MapMinimalApiEndpoints(this IEndpointRouteBuilder endpointRouteBuilder, IEnumerable<IEndpoint> endpoints)
+    public static void MapEndpoints(this IEndpointRouteBuilder endpointRouteBuilder, IEnumerable<IEndpoint> endpoints)
     {
         foreach (IEndpoint endpoint in endpoints)
+        {
+            if (endpoint is IPublicEndpoint)
+                continue;
+
             endpoint.Map(endpointRouteBuilder);
+        }
+    }
+
+    public static void MapPublicEndpoints (this IEndpointRouteBuilder endpointRouteBuilder, IEnumerable<IEndpoint> endpoints)
+    {
+        foreach (IEndpoint endpoint in endpoints)
+        {
+            if (endpoint is not IPublicEndpoint)
+                continue;
+
+            endpoint.Map(endpointRouteBuilder);
+        }
     }
 }

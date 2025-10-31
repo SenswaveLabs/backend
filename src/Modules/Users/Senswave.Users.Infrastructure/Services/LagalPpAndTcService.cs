@@ -1,5 +1,4 @@
-﻿using MassTransit;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Senswave.Users.Domain.Entity;
 using Senswave.Users.Domain.Interfaces;
 
@@ -14,6 +13,16 @@ internal class LagalPpAndTcService(UsersContext context, ILogger<LagalPpAndTcSer
     private const string MainFileName = "main.md";
 
     private const string ChangesFileName = "changes.md";
+
+    public Task<Result<PrivacyPolicy>> GetPrivacyPolicy(CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<Result<TermsAndConditions>> GetTermsAndConditions(CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
 
     public async Task<bool> VerifyLegal(CancellationToken cancellationToken = default)
     {
@@ -61,7 +70,7 @@ internal class LagalPpAndTcService(UsersContext context, ILogger<LagalPpAndTcSer
         }
 
         var latestDatabasePrivacyPolicy = await context.PrivacyPolicies
-            .OrderByDescending(p => p.EffectiveDate)
+            .OrderByDescending(p => p.CreatedAtUtc)
             .FirstOrDefaultAsync(cancellationToken);
 
         if (latestDatabasePrivacyPolicy is not null && Version.Parse(latestDatabasePrivacyPolicy!.Version) >= latestVersionDir.Version)
@@ -81,7 +90,7 @@ internal class LagalPpAndTcService(UsersContext context, ILogger<LagalPpAndTcSer
             Version = latestVersionDir.Version.ToString(),
             Content = markdownContent,
             Summary = changesContent,
-            EffectiveDate = DateTime.UtcNow
+            CreatedAtUtc = DateTime.UtcNow
         };
 
         context.PrivacyPolicies.Add(newPolicy);
@@ -126,7 +135,7 @@ internal class LagalPpAndTcService(UsersContext context, ILogger<LagalPpAndTcSer
         }
 
         var latestDatbaseEntry = await context.TermsAndConditions
-            .OrderByDescending(p => p.EffectiveDate)
+            .OrderByDescending(p => p.CreatedAtUtc)
             .FirstOrDefaultAsync(cancellationToken);
 
         if (latestDatbaseEntry is not null && Version.Parse(latestDatbaseEntry!.Version) >= latestVersionDir.Version)
@@ -146,7 +155,7 @@ internal class LagalPpAndTcService(UsersContext context, ILogger<LagalPpAndTcSer
             Version = latestVersionDir.Version.ToString(),
             Content = markdownContent,
             Summary = changesContent,
-            EffectiveDate = DateTime.UtcNow
+            CreatedAtUtc = DateTime.UtcNow
         };
 
         context.TermsAndConditions.Add(newPolicy);

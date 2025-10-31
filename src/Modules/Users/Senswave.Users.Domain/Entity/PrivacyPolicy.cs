@@ -8,6 +8,4 @@ public sealed class PrivacyPolicy : AuditableEntity
     public string Content { get; set; } = string.Empty;
 
     public string Summary {  get; set; } = string.Empty;
-
-    public DateTime EffectiveDate { get; set; } = DateTime.UtcNow;
 }
