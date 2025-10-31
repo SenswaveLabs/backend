@@ -29,4 +29,19 @@
 		<ProjectReference Include="..\Senswave.Users.Domain\Senswave.Users.Domain.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <None Update="Resources\PrivacyPolicy\1.0.0\changes.md">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\PrivacyPolicy\1.0.0\main.md">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TermsAndConditions\1.0.0\changes.md">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TermsAndConditions\1.0.0\main.md">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </None>
+	</ItemGroup>
+
 </Project>

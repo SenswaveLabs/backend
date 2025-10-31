@@ -7,7 +7,7 @@ using Senswave.Users.Domain.Interfaces;
 internal sealed class GoogleAuthHandler(
     UserManager<User> userManager,
     SignInManager<User> singInManager,
-    IExternalUserService externalUserService,
+    IUserService externalUserService,
     IGoogleService googleService,
     ILogger<GoogleAuthHandler> logger) : ICommandHandler<GoogleAuthCommand>
 {

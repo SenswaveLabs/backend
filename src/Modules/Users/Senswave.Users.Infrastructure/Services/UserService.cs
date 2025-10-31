@@ -7,10 +7,10 @@ using Senswave.Users.Infrastructure.Errors;
 
 namespace Senswave.Users.Infrastructure.Services;
 
-internal sealed class ExternalUserService(
+internal sealed class UserService(
     UsersContext context,
     UserManager<User> userManager,
-    ILogger<ExternalUserService> logger) : IExternalUserService
+    ILogger<UserService> logger) : IUserService
 {
     public async Task<Result<User>> Register(ExternalProvider provider, string email, string subject, CancellationToken cancellationToken = default)
     {

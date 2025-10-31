@@ -3,7 +3,7 @@ using Senswave.Users.Domain.Enums;
 
 namespace Senswave.Users.Domain.Interfaces;
 
-public interface IExternalUserService
+public interface IUserService
 {
     Task<Result<User>> Register(ExternalProvider provider, string email, string subject, CancellationToken cancellationToken = default);
 }
