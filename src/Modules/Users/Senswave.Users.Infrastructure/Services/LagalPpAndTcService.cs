@@ -4,7 +4,7 @@ using Senswave.Users.Domain.Interfaces;
 
 namespace Senswave.Users.Infrastructure.Services;
 
-internal class LagalPpAndTcService(UsersContext context, ILogger<LagalPpAndTcService> logger) : ILegalService
+public sealed class LagalPpAndTcService(UsersContext context, ILogger<LagalPpAndTcService> logger) : ILegalService
 {
     public const string PrivacyPolicyDirPath = "Resources/PrivacyPolicy";
     
@@ -14,14 +14,38 @@ internal class LagalPpAndTcService(UsersContext context, ILogger<LagalPpAndTcSer
 
     private const string ChangesFileName = "changes.md";
 
-    public Task<Result<PrivacyPolicy>> GetPrivacyPolicy(CancellationToken cancellationToken)
+    public async Task<Result<PrivacyPolicy>> GetPrivacyPolicy(CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        var latestDatbaseEntry = await context.PrivacyPolicies
+            .OrderByDescending(p => p.CreatedAtUtc)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (latestDatbaseEntry is null)
+        {
+            logger.LogError("Latest version of terms and conditions not found.");
+            return Result<PrivacyPolicy>.Failure(Error.ServerError("PrivacyPolicyVersionMissing"));
+        }
+
+        logger.LogInformation("[Version: {version}] Privacy policy found.", latestDatbaseEntry.Version);
+
+        return Result<PrivacyPolicy>.Success(latestDatbaseEntry);
     }
 
-    public Task<Result<TermsAndConditions>> GetTermsAndConditions(CancellationToken cancellationToken)
+    public async Task<Result<TermsAndConditions>> GetTermsAndConditions(CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        var latestDatbaseEntry = await context.TermsAndConditions
+            .OrderByDescending(p => p.CreatedAtUtc)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (latestDatbaseEntry is null)
+        {
+            logger.LogError("Latest version of terms and conditions not found.");
+            return Result<TermsAndConditions>.Failure(Error.ServerError("TermsAndCondtionsVersionMissing"));
+        }
+
+        logger.LogInformation("[Version: {version}] Terms and condtions found.", latestDatbaseEntry.Version);
+
+        return Result<TermsAndConditions>.Success(latestDatbaseEntry);
     }
 
     public async Task<bool> VerifyLegal(CancellationToken cancellationToken = default)

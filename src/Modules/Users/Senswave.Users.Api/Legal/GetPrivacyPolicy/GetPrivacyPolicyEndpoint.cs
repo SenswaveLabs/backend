@@ -6,7 +6,7 @@ internal sealed class GetPrivacyPolicyEndpoint : IEndpoint, IPublicEndpoint
 {
     public void Map(IEndpointRouteBuilder app)
     {
-        app.MapGet("legal/privacy-policy", GetPrivacyPolicy)
+        app.MapGet("legal/privacy", GetPrivacyPolicy)
             .WithTags(UsersModule.LegalTag)
             .WithGroupName(UsersModule.GroupName)
             .Produces<GetPrivacyPolicyResponse>(200)

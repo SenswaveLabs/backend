@@ -22,8 +22,4 @@
 		<ProjectReference Include="..\Senswave.Users.Infrastructure\Senswave.Users.Infrastructure.csproj" />
 	</ItemGroup>
 
-	<ItemGroup>
-	  <Folder Include="Legal\GetTermsAndConditions\" />
-	</ItemGroup>
-
 </Project>
