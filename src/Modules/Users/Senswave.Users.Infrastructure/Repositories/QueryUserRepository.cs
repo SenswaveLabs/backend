@@ -6,7 +6,8 @@ namespace Senswave.Users.Infrastructure.Repositories;
 
 public class QueryUserRepository(UsersContext context) : IQueryUserRepository
 {
-    public Task<User?> GetUser(Guid id, CancellationToken cancellation) => context.Users
+    public Task<User?> GetUserWithConsentsAndLegal(Guid id, CancellationToken cancellation) => context.Users
+        .Include(x => x.UserConsents)
         .AsNoTracking()
         .FirstOrDefaultAsync(u => u.Id == id, cancellation);
 

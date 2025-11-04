@@ -31,8 +31,10 @@ public static class UsersExtensions
 
         services.AddScoped<ICommandUserRepository, CommandUserRepository>();
         services.AddScoped<IQueryUserRepository, QueryUserRepository>();
+        services.AddScoped<IQueryLegalRepository, QueryLegalRepository>();
 
-        services.AddScoped<IExternalUserService, ExternalUserService>();
+        services.AddScoped<IUserService, UserService>();
+        services.AddTransient<ILegalService, LagalPpAndTcService>();
 
         services.RegisterConsumer<UserByEmailConsumer>();
         services.RegisterConsumer<UsersEmailsConsumer>();

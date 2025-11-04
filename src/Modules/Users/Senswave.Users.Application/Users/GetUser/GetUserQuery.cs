@@ -1,8 +1,6 @@
-﻿using Senswave.Users.Domain.Entity;
+﻿namespace Senswave.Users.Application.Users.GetUser;
 
-namespace Senswave.Users.Application.Users.GetUser;
-
-public class GetUserQuery : IQuery<User>
+public class GetUserQuery : IQuery<UserDto>
 {
     public Guid UserId { get; set; }
 }

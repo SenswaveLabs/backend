@@ -1,15 +1,16 @@
-﻿using Senswave.Users.Domain.Entity;
+﻿using Senswave.Users.Application.Users.GetUser;
 using Senswave.Users.Domain.Extensions;
 
 namespace Senswave.Users.Api.Users.GetUser;
 
 internal static class GetSettingsExtensions
 {
-    public static GetUserResponse ToResponse(this User user) => new()
+    public static GetUserResponse ToResponse(this UserDto dto) => new()
     {
-        Id = user.Id,
-        Email = user.Email!,
-        Language = user.Language.ToLanguageString(),
-        Theme = user.Theme.ToThemeString(),
+        Id = dto.User.Id,
+        Email = dto.User.Email!,
+        Language = dto.User.Language.ToLanguageString(),
+        Theme = dto.User.Theme.ToThemeString(),
+        HasActiveConsent = dto.HasActiveConsent
     };
 }

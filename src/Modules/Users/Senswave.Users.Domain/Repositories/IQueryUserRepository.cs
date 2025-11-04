@@ -4,7 +4,7 @@ namespace Senswave.Users.Domain.Repositories;
 
 public interface IQueryUserRepository
 {
-    Task<User?> GetUser(Guid id, CancellationToken cancellation);
+    Task<User?> GetUserWithConsentsAndLegal(Guid id, CancellationToken cancellation);
 
     Task<User?> GetUserByEmail(string email, CancellationToken cancellationToken);
 

@@ -248,7 +248,14 @@ public class Startup
                 .WithApiVersionSet(apiVersionSet)
                 .RequireRateLimiting(UserRateLimiter.PolicyName);
 
-            defaultGroutBuilder.MapMinimalApiEndpoints(minimalApiEndpoints);
+            defaultGroutBuilder.MapEndpoints(minimalApiEndpoints);
+
+            var publicGroupBuilder = endpoints
+                .MapGroup("/api/v{version:apiVersion}")
+                .WithApiVersionSet(apiVersionSet)
+                .RequireRateLimiting(AnonymousRateLimiter.PolicyName);
+
+            publicGroupBuilder.MapPublicEndpoints(minimalApiEndpoints);
 
             endpoints.UsePublicEndpoints();
 
