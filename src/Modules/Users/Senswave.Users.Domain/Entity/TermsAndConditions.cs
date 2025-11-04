@@ -9,4 +9,6 @@ public sealed class TermsAndConditions : AuditableEntity
     public string Content { get; set; } = string.Empty;
 
     public string Summary { get; set; } = string.Empty;
+
+    public List<UserConsents> UserConsents { get; set; } = [];
 }

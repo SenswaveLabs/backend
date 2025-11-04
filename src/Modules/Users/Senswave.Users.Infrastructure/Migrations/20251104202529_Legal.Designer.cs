@@ -12,7 +12,7 @@ using Senswave.Users.Infrastructure;
 namespace Senswave.Users.Infrastructure.Migrations
 {
     [DbContext(typeof(UsersContext))]
-    [Migration("20251030202026_Legal")]
+    [Migration("20251104202529_Legal")]
     partial class Legal
     {
         /// <inheritdoc />
@@ -162,13 +162,14 @@ namespace Senswave.Users.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime>("EffectiveDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("MarkdownContent")
+                    b.Property<string>("Summary")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -187,7 +188,7 @@ namespace Senswave.Users.Infrastructure.Migrations
 
                     b.ToTable("PrivacyPolicies", "Users", t =>
                         {
-                            t.HasCheckConstraint("chk_pp_version_format", "version ~ '^[0-9]+\\.[0-9]+\\.[0-9]+$'");
+                            t.HasCheckConstraint("chk_pp_version_format", "\"Version\" ~ '^[0-9]+\\.[0-9]+\\.[0-9]+$'");
                         });
                 });
 
@@ -197,13 +198,14 @@ namespace Senswave.Users.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime>("EffectiveDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("MarkdownContent")
+                    b.Property<string>("Summary")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -218,11 +220,11 @@ namespace Senswave.Users.Infrastructure.Migrations
 
                     b.HasIndex("Version")
                         .IsUnique()
-                        .HasDatabaseName("PrivacyPolicies_Version");
+                        .HasDatabaseName("TermsAndConditions_Version");
 
                     b.ToTable("TermsAndConditions", "Users", t =>
                         {
-                            t.HasCheckConstraint("chk_tc_version_format", "version ~ '^[0-9]+\\.[0-9]+\\.[0-9]+$'");
+                            t.HasCheckConstraint("chk_tc_version_format", "\"Version\" ~ '^[0-9]+\\.[0-9]+\\.[0-9]+$'");
                         });
                 });
 
@@ -384,14 +386,14 @@ namespace Senswave.Users.Infrastructure.Migrations
 
             modelBuilder.Entity("Senswave.Users.Domain.Entity.UserConsents", b =>
                 {
-                    b.HasOne("Senswave.Users.Domain.Entity.TermsAndConditions", "PrivacyPolicy")
-                        .WithMany()
+                    b.HasOne("Senswave.Users.Domain.Entity.PrivacyPolicy", "PrivacyPolicy")
+                        .WithMany("UserConsents")
                         .HasForeignKey("PrivacyPolicyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Senswave.Users.Domain.Entity.TermsAndConditions", "TermsAndConditions")
-                        .WithMany()
+                        .WithMany("UserConsents")
                         .HasForeignKey("TermsAndConditionsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -407,6 +409,16 @@ namespace Senswave.Users.Infrastructure.Migrations
                     b.Navigation("TermsAndConditions");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Senswave.Users.Domain.Entity.PrivacyPolicy", b =>
+                {
+                    b.Navigation("UserConsents");
+                });
+
+            modelBuilder.Entity("Senswave.Users.Domain.Entity.TermsAndConditions", b =>
+                {
+                    b.Navigation("UserConsents");
                 });
 
             modelBuilder.Entity("Senswave.Users.Domain.Entity.User", b =>

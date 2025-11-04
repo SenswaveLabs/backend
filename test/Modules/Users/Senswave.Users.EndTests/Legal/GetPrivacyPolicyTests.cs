@@ -8,6 +8,8 @@ namespace Senswave.Users.EndTests.Legal;
 [Trait("Collection", "EndTest")]
 public class GetPrivacyPolicyTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
+    private const string CurrentVersion = "1.0.0";
+
     [Fact]
     public async Task AnyoneCanGetPrivacyPolicy()
     {
@@ -23,8 +25,9 @@ public class GetPrivacyPolicyTests(BaseTestEnvironment factory) : BaseFeatureTes
 
         // Assert
         Assert.True(response.IsSuccessStatusCode, $"Response code: {response.StatusCode}");
-        Assert.Contains("Privacy Policy", content);
+        Assert.Contains("# Privacy Policy", content);
         Assert.NotNull(data);
-        Assert.Equal(version, data["version"]);
+        Assert.Equal(version, data["version"]!.ToString().Trim()); // dir - db
+        Assert.Equal(CurrentVersion, data["version"]!.ToString().Trim()); // hardcoded - db
     }
 }

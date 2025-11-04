@@ -14,5 +14,5 @@ public class UserConsents : AuditableEntity
 
     public Guid PrivacyPolicyId { get; set; }
 
-    public TermsAndConditions? PrivacyPolicy { get; set; }
+    public PrivacyPolicy? PrivacyPolicy { get; set; }
 }

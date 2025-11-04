@@ -28,7 +28,7 @@ public class LegalServiceTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
         // Assert
         Assert.NotNull(latest);
         Assert.Equal(latestInDir, latest.Version);
-        Assert.Contains("Privacy Policy", latest.Content);
+        Assert.Contains("# Privacy Policy", latest.Content);
     }
 
     [Fact]
@@ -50,6 +50,6 @@ public class LegalServiceTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
         // Assert
         Assert.NotNull(latest);
         Assert.Equal(latestInDir, latest.Version);
-        Assert.Contains("Terms and Conditions", latest.Content);
+        Assert.Contains("# Terms and Conditions", latest.Content);
     }
 }

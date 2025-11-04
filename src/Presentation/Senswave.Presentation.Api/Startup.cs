@@ -253,7 +253,9 @@ public class Startup
             var publicGroupBuilder = endpoints
                 .MapGroup("/api/v{version:apiVersion}")
                 .WithApiVersionSet(apiVersionSet)
-                .RequireRateLimiting(UserRateLimiter.PolicyName);
+                .RequireRateLimiting(AnonymousRateLimiter.PolicyName);
+
+            publicGroupBuilder.MapPublicEndpoints(minimalApiEndpoints);
 
             endpoints.UsePublicEndpoints();
 

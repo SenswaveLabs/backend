@@ -6,9 +6,9 @@ namespace Senswave.Users.Infrastructure.Services;
 
 public sealed class LagalPpAndTcService(UsersContext context, ILogger<LagalPpAndTcService> logger) : ILegalService
 {
-    public const string PrivacyPolicyDirPath = "Resources/PrivacyPolicy";
+    public static string PrivacyPolicyDirPath = Path.Combine(AppContext.BaseDirectory, "Resources", "PrivacyPolicy");
     
-    public const string TermsAndConditionsDirPath = "Resources/TermsAndConditions";
+    public static string TermsAndConditionsDirPath = Path.Combine(AppContext.BaseDirectory, "Resources", "TermsAndConditions");
 
     private const string MainFileName = "main.md";
 
@@ -52,12 +52,10 @@ public sealed class LagalPpAndTcService(UsersContext context, ILogger<LagalPpAnd
     {
         logger.LogInformation("Veryfying legal.");
 
-        var privacyPolicyTask = CheckPrivacyPolicy(cancellationToken);
-        var termsAndConditionsTask = CheckTermsAndConditions(cancellationToken);
+        var privacyPolicyTask = await CheckPrivacyPolicy(cancellationToken);
+        var termsAndConditionsTask = await CheckTermsAndConditions(cancellationToken);
 
-        await Task.WhenAll(privacyPolicyTask, termsAndConditionsTask);
-
-        return privacyPolicyTask.Result && termsAndConditionsTask.Result;
+        return privacyPolicyTask && termsAndConditionsTask;
     }
 
     private async Task<bool> CheckPrivacyPolicy(CancellationToken cancellationToken = default)
@@ -122,7 +120,7 @@ public sealed class LagalPpAndTcService(UsersContext context, ILogger<LagalPpAnd
 
         logger.LogInformation("[Version: {version}] New privacy policy added to the database.", latestVersionDir.Version.ToString());
 
-        return false;
+        return true;
     }
 
     private async Task<bool> CheckTermsAndConditions(CancellationToken cancellationToken = default)
@@ -187,6 +185,6 @@ public sealed class LagalPpAndTcService(UsersContext context, ILogger<LagalPpAnd
 
         logger.LogInformation("[Version: {version}] New terms and conditions added to the database.", latestVersionDir.Version.ToString());
 
-        return false;
+        return true;
     }
 }

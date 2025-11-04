@@ -185,7 +185,7 @@ namespace Senswave.Users.Infrastructure.Migrations
 
                     b.ToTable("PrivacyPolicies", "Users", t =>
                         {
-                            t.HasCheckConstraint("chk_pp_version_format", "version ~ '^[0-9]+\\.[0-9]+\\.[0-9]+$'");
+                            t.HasCheckConstraint("chk_pp_version_format", "\"Version\" ~ '^[0-9]+\\.[0-9]+\\.[0-9]+$'");
                         });
                 });
 
@@ -217,11 +217,11 @@ namespace Senswave.Users.Infrastructure.Migrations
 
                     b.HasIndex("Version")
                         .IsUnique()
-                        .HasDatabaseName("PrivacyPolicies_Version");
+                        .HasDatabaseName("TermsAndConditions_Version");
 
                     b.ToTable("TermsAndConditions", "Users", t =>
                         {
-                            t.HasCheckConstraint("chk_tc_version_format", "version ~ '^[0-9]+\\.[0-9]+\\.[0-9]+$'");
+                            t.HasCheckConstraint("chk_tc_version_format", "\"Version\" ~ '^[0-9]+\\.[0-9]+\\.[0-9]+$'");
                         });
                 });
 
@@ -383,14 +383,14 @@ namespace Senswave.Users.Infrastructure.Migrations
 
             modelBuilder.Entity("Senswave.Users.Domain.Entity.UserConsents", b =>
                 {
-                    b.HasOne("Senswave.Users.Domain.Entity.TermsAndConditions", "PrivacyPolicy")
-                        .WithMany()
+                    b.HasOne("Senswave.Users.Domain.Entity.PrivacyPolicy", "PrivacyPolicy")
+                        .WithMany("UserConsents")
                         .HasForeignKey("PrivacyPolicyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Senswave.Users.Domain.Entity.TermsAndConditions", "TermsAndConditions")
-                        .WithMany()
+                        .WithMany("UserConsents")
                         .HasForeignKey("TermsAndConditionsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -406,6 +406,16 @@ namespace Senswave.Users.Infrastructure.Migrations
                     b.Navigation("TermsAndConditions");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Senswave.Users.Domain.Entity.PrivacyPolicy", b =>
+                {
+                    b.Navigation("UserConsents");
+                });
+
+            modelBuilder.Entity("Senswave.Users.Domain.Entity.TermsAndConditions", b =>
+                {
+                    b.Navigation("UserConsents");
                 });
 
             modelBuilder.Entity("Senswave.Users.Domain.Entity.User", b =>

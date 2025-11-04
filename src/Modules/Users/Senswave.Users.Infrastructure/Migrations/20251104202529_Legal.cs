@@ -18,15 +18,15 @@ namespace Senswave.Users.Infrastructure.Migrations
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     Version = table.Column<string>(type: "text", nullable: false),
-                    MarkdownContent = table.Column<string>(type: "text", nullable: false),
-                    EffectiveDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    Content = table.Column<string>(type: "text", nullable: false),
+                    Summary = table.Column<string>(type: "text", nullable: false),
                     UpdatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_PrivacyPolicies", x => x.Id);
-                    table.CheckConstraint("chk_pp_version_format", "version ~ '^[0-9]+\\.[0-9]+\\.[0-9]+$'");
+                    table.CheckConstraint("chk_pp_version_format", "\"Version\" ~ '^[0-9]+\\.[0-9]+\\.[0-9]+$'");
                 });
 
             migrationBuilder.CreateTable(
@@ -36,15 +36,15 @@ namespace Senswave.Users.Infrastructure.Migrations
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     Version = table.Column<string>(type: "text", nullable: false),
-                    MarkdownContent = table.Column<string>(type: "text", nullable: false),
-                    EffectiveDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    Content = table.Column<string>(type: "text", nullable: false),
+                    Summary = table.Column<string>(type: "text", nullable: false),
                     UpdatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_TermsAndConditions", x => x.Id);
-                    table.CheckConstraint("chk_tc_version_format", "version ~ '^[0-9]+\\.[0-9]+\\.[0-9]+$'");
+                    table.CheckConstraint("chk_tc_version_format", "\"Version\" ~ '^[0-9]+\\.[0-9]+\\.[0-9]+$'");
                 });
 
             migrationBuilder.CreateTable(
@@ -70,10 +70,10 @@ namespace Senswave.Users.Infrastructure.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_UserConsents_TermsAndConditions_PrivacyPolicyId",
+                        name: "FK_UserConsents_PrivacyPolicies_PrivacyPolicyId",
                         column: x => x.PrivacyPolicyId,
                         principalSchema: "Users",
-                        principalTable: "TermsAndConditions",
+                        principalTable: "PrivacyPolicies",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
@@ -93,7 +93,7 @@ namespace Senswave.Users.Infrastructure.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "PrivacyPolicies_Version",
+                name: "TermsAndConditions_Version",
                 schema: "Users",
                 table: "TermsAndConditions",
                 column: "Version",
@@ -123,11 +123,11 @@ namespace Senswave.Users.Infrastructure.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "PrivacyPolicies",
+                name: "UserConsents",
                 schema: "Users");
 
             migrationBuilder.DropTable(
-                name: "UserConsents",
+                name: "PrivacyPolicies",
                 schema: "Users");
 
             migrationBuilder.DropTable(

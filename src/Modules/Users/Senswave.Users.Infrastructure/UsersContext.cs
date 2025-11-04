@@ -38,6 +38,14 @@ public class UsersContext(IOptions<PostgreSqlOptions> options) : IdentityDbConte
 
         modelBuilder.Entity<UserConsents>(x =>
         {
+            x.HasOne(x => x.TermsAndConditions)
+                .WithMany(x => x.UserConsents)
+                .HasForeignKey(x => x.TermsAndConditionsId);
+
+            x.HasOne(x => x.PrivacyPolicy)
+                .WithMany(x => x.UserConsents)
+                .HasForeignKey(x => x.PrivacyPolicyId);
+
             x.ToTable("UserConsents");
 
             x.HasIndex(x => new { x.UserId, x.PrivacyPolicyId, x.TermsAndConditionsId })
@@ -54,7 +62,7 @@ public class UsersContext(IOptions<PostgreSqlOptions> options) : IdentityDbConte
 
             x.HasIndex(x => x.Version)
              .IsUnique()
-             .HasDatabaseName("PrivacyPolicies_Version");
+             .HasDatabaseName("TermsAndConditions_Version");
         });
     }
 }
