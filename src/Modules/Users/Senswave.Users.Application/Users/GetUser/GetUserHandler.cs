@@ -4,11 +4,12 @@ namespace Senswave.Users.Application.Users.GetUser;
 
 internal sealed class GetUserHandler(
     IQueryUserRepository repository,
+    IQueryLegalRepository legalRepository,
     ILogger<GetUserHandler> logger) : IQueryHandler<GetUserQuery, UserDto>
 {
     public async Task<Result<UserDto>> Handle(GetUserQuery request, CancellationToken cancellationToken)
     {
-        var user = await repository.GetUserWithConsentsAndPolicies(request.UserId, cancellationToken);
+        var user = await repository.GetUserWithConsentsAndLegal(request.UserId, cancellationToken);
 
         if (user is null)
         {
@@ -16,17 +17,15 @@ internal sealed class GetUserHandler(
             return Result<UserDto>.Failure(GetUserErrors.UserNotFound);
         }
 
-        var privacyPolicy = repository.GetLatestPrivacyPolicy(cancellationToken);
+        var privacyPolicy = await legalRepository.GetLatestPrivacyPolicy(cancellationToken);
 
-        var termsAndConditions = repository.GetLatestTermsAndConditions(cancellationToken);
-
-        await Task.WhenAll(privacyPolicy, termsAndConditions);
+        var termsAndConditions = await legalRepository.GetLatestTermsAndConditions(cancellationToken);
 
         var validPrivacyConsent = user.UserConsents
-            .Any(x => x.PrivacyPolicyId == privacyPolicy.Result.Id);
+            .Any(x => x.PrivacyPolicyId == privacyPolicy.Id);
 
         var validTermsConsent = user.UserConsents
-            .Any(x => x.TermsAndConditionsId == termsAndConditions.Result.Id);
+            .Any(x => x.TermsAndConditionsId == termsAndConditions.Id);
 
         var userDto = new UserDto
         {

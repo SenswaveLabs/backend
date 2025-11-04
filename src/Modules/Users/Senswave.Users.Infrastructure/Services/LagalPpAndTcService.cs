@@ -4,7 +4,8 @@ using Senswave.Users.Domain.Interfaces;
 
 namespace Senswave.Users.Infrastructure.Services;
 
-public sealed class LagalPpAndTcService(UsersContext context, ILogger<LagalPpAndTcService> logger) : ILegalService
+public sealed class LagalPpAndTcService(
+    UsersContext context, ILogger<LagalPpAndTcService> logger) : ILegalService
 {
     public static string PrivacyPolicyDirPath = Path.Combine(AppContext.BaseDirectory, "Resources", "PrivacyPolicy");
     
@@ -111,8 +112,7 @@ public sealed class LagalPpAndTcService(UsersContext context, ILogger<LagalPpAnd
         {
             Version = latestVersionDir.Version.ToString(),
             Content = markdownContent,
-            Summary = changesContent,
-            CreatedAtUtc = DateTime.UtcNow
+            Summary = changesContent
         };
 
         context.PrivacyPolicies.Add(newPolicy);
@@ -176,8 +176,7 @@ public sealed class LagalPpAndTcService(UsersContext context, ILogger<LagalPpAnd
         {
             Version = latestVersionDir.Version.ToString(),
             Content = markdownContent,
-            Summary = changesContent,
-            CreatedAtUtc = DateTime.UtcNow
+            Summary = changesContent
         };
 
         context.TermsAndConditions.Add(newPolicy);

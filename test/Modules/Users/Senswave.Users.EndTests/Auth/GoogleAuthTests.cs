@@ -48,12 +48,14 @@ public class GoogleAuthTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
             new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
 
         var userDataResponse = await client.GetAsync(Paths.UsersPath);
+        var userDataContent = await userDataResponse.Content.ReadAsStringAsync();
         var userExists = await userManager.FindByEmailAsync(email);
         var userFoundByExternalId = await userManager.FindByLoginAsync("Google", userId);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(token);
+        Assert.True(userDataResponse.IsSuccessStatusCode, $"Response code: {userDataResponse.StatusCode}, Content {userDataContent}");
         Assert.Equal(HttpStatusCode.OK, userDataResponse.StatusCode);
         Assert.NotNull(userExists);
         Assert.NotNull(userFoundByExternalId);
@@ -96,12 +98,14 @@ public class GoogleAuthTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
             new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
 
         var userDataResponse = await client.GetAsync(Paths.UsersPath);
+        var userDataContent = await userDataResponse.Content.ReadAsStringAsync();
         var userExists = await userManager.FindByEmailAsync(email);
         var userFoundByExternalId = await userManager.FindByLoginAsync("Google", userId);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, registerResponse.StatusCode);
         Assert.NotNull(token);
+        Assert.True(userDataResponse.IsSuccessStatusCode, $"Response code: {userDataResponse.StatusCode}, Content {userDataContent}");
         Assert.Equal(HttpStatusCode.OK, userDataResponse.StatusCode);
         Assert.NotNull(userExists);
         Assert.NotNull(userFoundByExternalId);

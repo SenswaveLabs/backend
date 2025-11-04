@@ -31,6 +31,7 @@ public static class UsersExtensions
 
         services.AddScoped<ICommandUserRepository, CommandUserRepository>();
         services.AddScoped<IQueryUserRepository, QueryUserRepository>();
+        services.AddScoped<IQueryLegalRepository, QueryLegalRepository>();
 
         services.AddScoped<IUserService, UserService>();
         services.AddTransient<ILegalService, LagalPpAndTcService>();
