@@ -28,7 +28,7 @@ public class UsersContext(IOptions<PostgreSqlOptions> options) : IdentityDbConte
         {
             x.ToTable("PrivacyPolicies", x =>
             {
-                x.HasCheckConstraint("chk_pp_version_format", "version ~ '^[0-9]+\\.[0-9]+\\.[0-9]+$'");
+                x.HasCheckConstraint("chk_pp_version_format", "\"Version\" ~ '^[0-9]+\\.[0-9]+\\.[0-9]+$'");
             });
 
             x.HasIndex(x => x.Version)
@@ -49,7 +49,7 @@ public class UsersContext(IOptions<PostgreSqlOptions> options) : IdentityDbConte
         {
             x.ToTable("TermsAndConditions", x =>
             {
-                x.HasCheckConstraint("chk_tc_version_format", "version ~ '^[0-9]+\\.[0-9]+\\.[0-9]+$'");
+                x.HasCheckConstraint("chk_tc_version_format", "\"Version\" ~ '^[0-9]+\\.[0-9]+\\.[0-9]+$'");
             });
 
             x.HasIndex(x => x.Version)

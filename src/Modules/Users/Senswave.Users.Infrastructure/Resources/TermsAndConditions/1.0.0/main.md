@@ -1,6 +1,6 @@
 # Terms and Conditions
 
-Last updated: October 29, 2025
+Last updated: November 03, 2025
 
 Please read these terms and conditions carefully before using Our Service.
 
@@ -108,7 +108,7 @@ Upon termination, Your right to use the Service will cease immediately. If You w
 
 ## Limitation of Liability
 
-Notwithstanding any damages that You might incur, the entire liability of the Company and any of its suppliers under any provision of this Terms and Your exclusive remedy for all of the foregoing shall be limited to the amount actually paid by You through the Service or 100 USD if You haven't purchased anything through the Service.
+Notwithstanding any damages that You might incur, the entire liability of the Company and any of its suppliers under any provision of this Terms and Your exclusive remedy for all of the foregoing shall be limited to the amount actually paid by You through the Service or the lesser of 100 PLN, 25 EUR, or 25 USD if You haven't purchased anything through the Service.
 
 To the maximum extent permitted by applicable law, in no event shall the Company or its suppliers be liable for any special, incidental, indirect, or consequential damages whatsoever (including, but not limited to, damages for loss of profits, loss of data or other information, for business interruption, for personal injury, loss of privacy arising out of or in any way related to the use of or inability to use the Service, third-party software and/or third-party hardware used with the Service, or otherwise in connection with any provision of this Terms), even if the Company or any supplier has been advised of the possibility of such damages and even if the remedy fails of its essential purpose.
 
@@ -121,6 +121,86 @@ The Service is provided to You "AS IS" and "AS AVAILABLE" and with all faults an
 Without limiting the foregoing, neither the Company nor any of the company's provider makes any representation or warranty of any kind, express or implied: (i) as to the operation or availability of the Service, or the information, content, and materials or products included thereon; (ii) that the Service will be uninterrupted or error-free; (iii) as to the accuracy, reliability, or currency of any information or content provided through the Service; or (iv) that the Service, its servers, the content, or e-mails sent from or on behalf of the Company are free of viruses, scripts, trojan horses, worms, malware, timebombs or other harmful components.
 
 Some jurisdictions do not allow the exclusion of certain types of warranties or limitations on applicable statutory rights of a consumer, so some or all of the above exclusions and limitations may not apply to You. But in such a case the exclusions and limitations set forth in this section shall be applied to the greatest extent enforceable under applicable law.
+
+## General Disclaimer
+
+The information contained on the Service is for general information purposes only.
+
+The Company assumes no responsibility for errors or omissions in the contents of the Service.
+
+In no event shall the Company be liable for any special, direct, indirect, consequential, or incidental damages or any damages whatsoever, whether in an action of contract, negligence or other tort, arising out of or in connection with the use of the Service or the contents of the Service. The Company reserves the right to make additions, deletions, or modifications to the contents on the Service at any time without prior notice. 
+
+The Company does not warrant that the Service is free of viruses or other harmful components.
+
+## External Links Disclaimer
+
+The Service may contain links to external websites that are not provided or maintained by or in any way affiliated with the Company.
+
+Please note that the Company does not guarantee the accuracy, relevance, timeliness, or completeness of any information on these external websites.
+
+
+## Errors and Omissions Disclaimer
+
+The information given by the Service is for general guidance on matters of interest only. Even if the Company takes every precaution to ensure that the content of the Service is both current and accurate, errors can occur. Plus, given the changing nature of laws, rules and regulations, there may be delays, omissions or inaccuracies in the information contained on the Service.
+
+The Company is not responsible for any errors or omissions, or for the results obtained from the use of this information.
+
+## Fair Use Disclaimer
+
+The Company may use copyrighted material which has not always been specifically authorized by the copyright owner. The Company is making such material available for criticism, comment, news reporting, teaching, scholarship, or research.
+
+The Company believes this constitutes a "fair use" of any such copyrighted material as provided for in section 107 of the United States Copyright law.
+
+If You wish to use copyrighted material from the Service for your own purposes that go beyond fair use, You must obtain permission from the copyright owner.
+
+## No Responsibility Disclaimer
+
+The information on the Service is provided with the understanding that the Company is not herein engaged in rendering legal, accounting, tax, or other professional advice and services. As such, it should not be used as a substitute for consultation with professional accounting, tax, legal or other competent advisers.
+
+In no event shall the Company or its suppliers be liable for any special, incidental, indirect, or consequential damages whatsoever arising out of or in connection with your access or use or inability to access or use the Service.
+
+## "Use at Your Own Risk" Disclaimer
+
+All information in the Service is provided "as is", with no guarantee of completeness, accuracy, timeliness or of the results obtained from the use of this information, and without warranty of any kind, express or implied, including, but not limited to warranties of performance, merchantability and fitness for a particular purpose.
+
+The Company will not be liable to You or anyone else for any decision made or action taken in reliance on the information given by the Service or for any consequential, special or similar damages, even if advised of the possibility of such damages.
+
+
+## Device Control and Safety Disclaimer
+
+The Service allows Users to connect to and interact with external devices and systems through protocols such as MQTT or other. The Company does not own, operate, or verify any external devices or servers connected through the Service and cannot ensure successful command delivery, device availability, or execution of transmitted instructions.
+
+### Operation Transmission and Display
+
+The Service may display a device’s operational state or parameter (e.g., “ON”, “OFF”, “50%”, temperature, or similar values) within widgets or other interface elements. This displayed information is based solely on the last command or data known to the Service and does not constitute a verified or real-time confirmation from the physical device.
+
+Unless explicitly indicated otherwise, the Service does not receive acknowledgment or confirmation that a command was successfully delivered, processed, or executed by the device.
+As a result, the displayed state or value represents only the Service’s recorded or estimated status and may not accurately reflect the actual condition, performance, or availability of the connected device or system.
+
+Network latency, communication failure, hardware malfunction, or incorrect configuration may cause discrepancies between the displayed information and the actual state of the device.
+Users must independently verify device operation and status before relying on any information displayed within the Service.
+
+The Company (or Provider) assumes no responsibility or liability for any losses, damages, or misoperations resulting from reliance on displayed states, readings, or representations shown in the Service.
+
+### Reliability and Use Limitations
+
+The Company does not warrant uninterrupted or error-free operation of the Service or any connected device. The Company does not guarantee accurate or real-time representation of device conditions.
+
+The Service and any connected devices must not be used for safety-critical, life-sustaining, or emergency applications. This includes, but is not limited to, systems whose malfunction or failure could result in personal injury, death, fire, or significant property damage.
+
+The Service must not be used to control or automate any equipment whose malfunction could result in injury, fire, property damage, or other safety hazards — including, but not limited to, irons, heaters, cooking appliances, or other high-power devices.
+
+### User Responsibility
+
+By using the Service, You acknowledge and agree that:
+
+- You are solely responsible for configuring, monitoring, and maintaining all connected devices and systems.
+
+- The Company shall not be liable for any damages, losses, or injuries arising from device operation, command failure, or misuse.
+
+- The Service is provided strictly for non-critical, informational, or experimental use at Your own risk.
+
+- If Your home or premises are shared with other users, You are required to inform them that all states displayed in the Application are informational only and should be independently verified before assuming their execution.
 
 ## Governing Law
 

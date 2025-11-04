@@ -71,6 +71,16 @@ For the purposes of this Privacy Policy:
 
 	Under GDPR, You can be referred to as the Data Subject or as the User as you are the individual using the Service.
 
+## Data Controller and Data Administrator
+
+The entity responsible for the collection and processing of your personal data (the “Data Controller”) is:
+
+Data Controller: Łukasz Kolber
+Email: senswavelabs@gmail.com
+
+For the purposes of data protection and privacy laws, including the General Data Protection Regulation (GDPR), the California Consumer Privacy Act (CCPA) as amended by the California Privacy Rights Act (CPRA), and the California Online Privacy Protection Act (CalOPPA), Łukasz Kolber acts as the Data Controller — the individual or entity determining the purposes and means of processing personal data.
+
+In certain circumstances, We may also engage third parties to act as Data Processors or Sub-processors, who process data on Our behalf in accordance with written agreements that ensure compliance with applicable data protection laws.
 
 ## Collecting and Using Your Personal Data
 
@@ -81,14 +91,8 @@ For the purposes of this Privacy Policy:
 While using Our Service, We may ask You to provide Us with certain personally identifiable information that can be used to contact or identify You. Personally identifiable information may include, but is not limited to:
 
 - Email address
-
 - Phone number
-
-
-
 - Usage Data
-
-
 
 #### Usage Data
 
@@ -211,80 +215,96 @@ The security of Your Personal Data is important to Us, but remember that no meth
 The Service Providers We use may have access to Your Personal Data. These third-party vendors collect, store, use, process and transfer information about Your activity on Our Service in accordance with their Privacy Policies.
 
 
+## Detailed Information on the Processing of Your Personal Data
+
+The Service Providers We use may have access to Your Personal Data. These third-party vendors collect, store, use, process, and transfer information about Your activity on Our Service in accordance with their respective Privacy Policies.
+
+### Cookies and Tracking Technologies
+
+Our Application and its Service Providers use cookies and similar tracking technologies to collect and store certain information when You interact with the Service.
+
+Although mobile applications do not use browser cookies in the traditional sense, they may use equivalent technologies such as:
+
+- **SDKs (Software Development Kits):** Code components that collect information about how the Application is used, including device identifiers, session data, and performance metrics.  
+- **Mobile Ad Identifiers:** Such as Google Advertising ID (AAID) or Apple ID for Advertisers (IDFA), which allow Us and Our partners to deliver relevant advertising or measure marketing effectiveness.  
+- **Local Storage and Preferences:** Data stored on Your device to remember Your settings and preferences.
+
+We use these technologies for the following purposes:
+- To operate and maintain the Application;  
+- To understand usage and improve performance;  
+- To personalize Your experience and deliver relevant content;  
+- To measure the effectiveness of marketing campaigns.
+
+#### Managing Tracking Preferences
+You can control or limit tracking through Your device settings:
+
+- On **Android:** Go to *Settings → Privacy → Ads → Delete advertising ID* or *Opt out of Ads Personalization*.  
+- On **iOS:** Go to *Settings → Privacy → Tracking* and disable *Allow Apps to Request to Track*.  
+- You can also reset Your advertising ID at any time in Your device settings.
+
+If You disable these identifiers, certain personalized features or advertisements may no longer function properly.
+
+#### Legal Basis for Use (GDPR)
+For users in the European Economic Area (EEA) and the United Kingdom, the use of tracking technologies that are not strictly necessary for providing the Service is based on Your **consent** under Article 6(1)(a) GDPR.  
+You can withdraw Your consent at any time by adjusting Your device settings or contacting Us at **senswavelabs@gmail.com**.
+
+#### Third-Party Cookies and Trackers
+Our third-party analytics and advertising partners (such as **Google Analytics**, **Firebase**, and **AdMob**) may use their own tracking technologies within our Application. These partners process information in accordance with their privacy policies.
+
+---
+
 ### Analytics
 
-We may use third-party Service providers to monitor and analyze the use of our Service.
+We may use third-party Service Providers to monitor and analyze the use of Our Service.
 
+#### Google Analytics
+Google Analytics is a web analytics service offered by Google that tracks and reports website or app traffic.  
+Google uses the data collected to track and monitor the use of Our Service. This data may be shared with other Google services. Google may use the collected data to contextualize and personalize the ads of its own advertising network.
 
-- __Google Analytics__
+You may opt out of certain Google Analytics features through Your mobile device settings (e.g., advertising settings) or by following Google’s Privacy Policy:  
+[https://policies.google.com/privacy](https://policies.google.com/privacy)
 
-	Google Analytics is a web analytics service offered by Google that tracks and reports website traffic. Google uses the data collected to track and monitor the use of our Service. This data is shared with other Google services. Google may use the collected data to contextualize and personalize the ads of its own advertising network.
+For more information on Google’s data practices, visit:  
+[https://support.google.com/analytics/answer/6004245](https://support.google.com/analytics/answer/6004245)
 
+#### Firebase
+Firebase is an analytics and development platform provided by Google Inc.  
+Firebase helps Us understand user behavior and app performance to improve functionality.
 
+You may opt out of certain Firebase features through Your mobile device settings, such as advertising settings, or by following Google’s Privacy Policy:  
+[https://policies.google.com/privacy](https://policies.google.com/privacy)
 
+For details on what data Firebase collects, please refer to:  
+[https://policies.google.com/technologies/partner-sites](https://policies.google.com/technologies/partner-sites)
 
-	You may opt-out of certain Google Analytics features through your mobile device settings, such as your device advertising settings or by following the instructions provided by Google in their Privacy Policy: [https://policies.google.com/privacy](https://policies.google.com/privacy)
+---
 
-	For more information on the privacy practices of Google, please visit the Google Privacy &amp; Terms web page: [https://policies.google.com/privacy](https://policies.google.com/privacy)
+### Advertising and Behavioral Remarketing
 
+We may use third-party Service Providers to show advertisements to You to help support and maintain Our Service.
 
+Behavioral remarketing allows Us and Our partners to use information collected through cookies, SDKs, or other tracking technologies to display ads based on Your past interactions with Our Service.
 
-- __Firebase__
+These ads may appear on other apps, websites, or platforms and are designed to be more relevant to You.
 
-	Firebase is an analytics service provided by Google Inc.
+#### Google AdMob
+AdMob is a mobile advertising platform provided by Google Inc. that allows Us to display in-app advertisements.  
+AdMob may use identifiers such as cookies or mobile advertising IDs to serve personalized ads based on Your interests and interactions.
 
-	You may opt-out of certain Firebase features through your mobile device settings, such as your device advertising settings or by following the instructions provided by Google in their Privacy Policy: [https://policies.google.com/privacy](https://policies.google.com/privacy)
+You can opt out of AdMob personalized advertising by following the instructions provided by Google:  
+[https://support.google.com/ads/answer/2662922](https://support.google.com/ads/answer/2662922)  
+or through your device settings as described in the **Cookies and Tracking Technologies** section.
 
-	We also encourage You to review Google's policy for safeguarding Your data: [https://support.google.com/analytics/answer/6004245](https://support.google.com/analytics/answer/6004245)
+For more information on how Google uses the data collected, please visit:  
+[https://policies.google.com/technologies/ads](https://policies.google.com/technologies/ads)
 
-	For more information on what type of information Firebase collects, please visit the How Google uses data when you use our partners' sites or apps webpage: [https://policies.google.com/technologies/partner-sites](https://policies.google.com/technologies/partner-sites)
+#### Legal Basis for Advertising (GDPR)
+For users in the EEA and UK, personalized advertising and remarketing are based on Your **consent** under Article 6(1)(a) GDPR.  
+You may withdraw Your consent for personalized ads at any time by changing Your device settings or contacting Us at **senswavelabs@gmail.com**.
 
-
-
-
-
-
-
-
-
-
-
-### Advertising
-
-We may use Service Providers to show advertisements to You to help support and maintain Our Service.
-
-
-
-- __AdMob by Google__
-
-	AdMob by Google is provided by Google Inc.
-
-	You can opt-out from the AdMob by Google service by following the instructions described by Google: [https://support.google.com/ads/answer/2662922?hl=en](https://support.google.com/ads/answer/2662922?hl=en)
-
-	For more information on how Google uses the collected information, please visit the "How Google uses data when you use our partners' sites or app" page: [https://policies.google.com/technologies/partner-sites](https://policies.google.com/technologies/partner-sites) or visit the Privacy Policy of Google: [https://policies.google.com/privacy](https://policies.google.com/privacy)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#### Right to Opt-Out (CCPA/CPRA)
+If You are a California resident, You have the right to opt out of the sale or sharing of Your personal information for advertising purposes.  
+You may exercise this right by contacting Us or following the instructions in the **“Do Not Sell My Personal Information”** section of this Policy.
 
 ## GDPR Privacy
 
@@ -646,7 +666,7 @@ You are advised to review this Privacy Policy periodically for any changes. Chan
 
 ## Contact Us
 
-If you have any questions about this Privacy Policy, You can contact us:
+If you have any questions about these Privacy Policy, You can contact us:
 
 
 - By email: senswavelabs@gmail.com
