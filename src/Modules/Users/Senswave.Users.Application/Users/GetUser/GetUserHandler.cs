@@ -21,16 +21,14 @@ internal sealed class GetUserHandler(
 
         var termsAndConditions = await legalRepository.GetLatestTermsAndConditions(cancellationToken);
 
-        var validPrivacyConsent = user.UserConsents
-            .Any(x => x.PrivacyPolicyId == privacyPolicy.Id);
-
-        var validTermsConsent = user.UserConsents
-            .Any(x => x.TermsAndConditionsId == termsAndConditions.Id);
+        var lastConsent = user.UserConsents
+            .OrderByDescending(x => x.CreatedAtUtc)
+            .FirstOrDefault();
 
         var userDto = new UserDto
         {
             User = user,
-            HasActiveConsent = validPrivacyConsent && validTermsConsent
+            HasActiveConsent = lastConsent?.TermsAndConditionsId == termsAndConditions.Id && lastConsent?.PrivacyPolicyId == privacyPolicy.Id
         };
 
         logger.LogInformation("[User: {userId}] User retrieved successfully", request.UserId);
