@@ -53,7 +53,7 @@ public class DeleteHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
         await PutBrokerForHome(broker, home);
         var device = await PostDevice(home);
         var operation = await PostBooleanOperation(device);
-        var scope = Factory.Services.CreateScope();
+        using var scope = Factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DataSourcesContext>();
 
         // Act

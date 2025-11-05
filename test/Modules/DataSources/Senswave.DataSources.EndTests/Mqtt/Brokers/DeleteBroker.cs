@@ -38,7 +38,7 @@ public class DeleteBroker(MqttTestEnvironment factory) : MqttFeatureTest(factory
 
     private async Task RemoveHomes(Guid brokerId)
     {
-        var scope = Factory.Services.CreateScope();
+        using var scope = Factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
         var references = await context.DataSourceReferences
             .Where(x => x.DataSourceId == brokerId)

@@ -31,7 +31,7 @@ public class CreateConsentsTests(BaseTestEnvironment factory) : BaseFeatureTest(
         // Arrange
         var email = $"{Guid.NewGuid()}@gmail.com";
         var client = await CreateClientWithRole(email);
-        var scope = Factory.Server.Services.CreateScope();
+        using var scope = Factory.Server.Services.CreateScope();
         var legalRepository = scope.ServiceProvider.GetRequiredService<IQueryLegalRepository>();
         var context = scope.ServiceProvider.GetRequiredService<UsersContext>();
 

@@ -44,7 +44,7 @@ public class DeviceUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(f
         var clients = Services.GetRequiredService<IClientService>();
         var brokerConnection = clients.GetClient(broker);
 
-        var scope = Factory.Server.Services.CreateScope();
+        using var scope = Factory.Server.Services.CreateScope();
 
         var devicesContext = scope.ServiceProvider.GetService<DevicesContext>()!;
         var dataSourcesContext = scope.ServiceProvider.GetService<DataSourcesContext>()!;

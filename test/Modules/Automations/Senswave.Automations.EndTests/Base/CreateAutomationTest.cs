@@ -38,7 +38,7 @@ public class CreateAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest
         var responseDto = JsonSerializer.Deserialize<IdResponse>(await response.Content.ReadAsStringAsync());
         Assert.NotNull(responseDto);
 
-        var scope = Factory.Services.CreateScope();
+        using var scope = Factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AutomationsContext>();
         var automation = await context.Automations
             .FirstOrDefaultAsync(x => x.Id == responseDto!.Id);
@@ -64,7 +64,7 @@ public class CreateAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest
         var responseDto = JsonSerializer.Deserialize<IdResponse>(await response.Content.ReadAsStringAsync());
         Assert.NotNull(responseDto);
 
-        var scope = Factory.Services.CreateScope();
+        using var scope = Factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AutomationsContext>();
         var automation = await context.Automations
             .FirstOrDefaultAsync(x => x.Id == responseDto!.Id);

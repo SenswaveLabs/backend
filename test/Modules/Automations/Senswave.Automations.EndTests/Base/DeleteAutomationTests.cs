@@ -86,7 +86,7 @@ public class DeleteAutomationTests(BaseTestEnvironment factory) : BaseFeatureTes
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 
-        var scope = Factory.Services.CreateScope();
+        using var scope = Factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AutomationsContext>();
         var condition = await context.AutomationConditions
             .FirstOrDefaultAsync(x => x.Id == entities.OperationId1);

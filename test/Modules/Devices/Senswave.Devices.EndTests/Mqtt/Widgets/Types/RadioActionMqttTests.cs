@@ -28,7 +28,7 @@ public class RadioActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest
             ["value"] = "Option1"
         };
 
-        var scope = Factory.Services.CreateScope();
+        using var scope = Factory.Services.CreateScope();
         var deviceContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
 
         // Act

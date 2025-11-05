@@ -64,7 +64,7 @@ public class DisplayDevicesTests(BaseTestEnvironment factory) : BaseFeatureTest(
             operationId: operation,
             type: "Switch");
 
-        var scope = Factory.Server.Services.CreateScope();
+        using var scope = Factory.Server.Services.CreateScope();
         var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
 
         // Act

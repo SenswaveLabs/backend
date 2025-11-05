@@ -27,7 +27,7 @@ public class SliderActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         var value = 50;
         var action = RequestFactory.CreateActionRequest(value: value).Serialize();
 
-        var scope = Factory.Services.CreateScope();
+        using var scope = Factory.Services.CreateScope();
         var deviceContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
 
         // Act
