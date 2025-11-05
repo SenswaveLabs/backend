@@ -47,7 +47,7 @@ public class UserUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
 
         var action = RequestFactory.CreateActionRequest(value: "").Serialize();
 
-        var scope = Factory.Server.Services.CreateScope();
+        using var scope = Factory.Server.Services.CreateScope();
         var devicesContext = scope.ServiceProvider.GetService<DevicesContext>()!;
         var dataSourcesContext = scope.ServiceProvider.GetService<DataSourcesContext>()!;
 
@@ -124,7 +124,7 @@ public class UserUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
 
         var action = RequestFactory.CreateActionRequest(value: "").Serialize();
 
-        var scope = Factory.Server.Services.CreateScope();
+        using var scope = Factory.Server.Services.CreateScope();
         var devicesContext = scope.ServiceProvider.GetService<DevicesContext>()!;
         var dataSourcesContext = scope.ServiceProvider.GetService<DataSourcesContext>()!;
 

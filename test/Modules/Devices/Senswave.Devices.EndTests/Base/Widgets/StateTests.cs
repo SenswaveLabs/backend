@@ -38,7 +38,7 @@ public class StateTests(BaseTestEnvironment environment) : BaseFeatureTest(envir
             ["enabled"] = false
         };
 
-        var scope = Factory.Server.Services.CreateScope();
+        using var scope = Factory.Server.Services.CreateScope();
         var repository = scope.ServiceProvider.GetService<IWidgetQueryRepository>()!;
 
         // Act

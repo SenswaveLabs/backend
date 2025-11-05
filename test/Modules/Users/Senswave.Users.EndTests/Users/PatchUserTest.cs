@@ -1,6 +1,6 @@
 ﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
 
-namespace Senswave.Users.EndTests.UserTests.PatchUser;
+namespace Senswave.Users.EndTests.Users;
 
 [Trait("Collection", "EndTest")]
 public class PatchUserTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)

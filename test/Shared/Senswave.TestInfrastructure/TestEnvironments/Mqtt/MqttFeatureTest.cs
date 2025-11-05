@@ -400,7 +400,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
     protected async Task CheckIfBooleanAutomationResultSaved(Guid resultOperationId, bool expectedResult)
     {
-        var scope = Factory.Services.CreateScope();
+        using var scope = Factory.Services.CreateScope();
         var operationContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
         var resultOperation = await operationContext.Operations
             .Include(o => o.Values)
@@ -414,7 +414,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
     protected async Task OperationNotTriggered(Guid resultOperationId)
     {
-        var scope = Factory.Services.CreateScope();
+        using var scope = Factory.Services.CreateScope();
         var operationContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
         var resultOperation = await operationContext.Operations
             .Include(o => o.Values)

@@ -199,7 +199,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
             type: "Switch",
             operationId: operation);
 
-        var scope = Factory.Server.Services.CreateScope();
+        using var scope = Factory.Server.Services.CreateScope();
         var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
 
         // Act
@@ -243,7 +243,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
             type: "Switch",
             operationId: operation2);
 
-        var scope = Factory.Server.Services.CreateScope();
+        using var scope = Factory.Server.Services.CreateScope();
         var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
 
         // Act
@@ -280,7 +280,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
             type: "Switches",
             operationId: operation);
 
-        var scope = Factory.Server.Services.CreateScope();
+        using var scope = Factory.Server.Services.CreateScope();
         var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
 
         // Act
@@ -312,7 +312,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
             type: "Switch",
             operationId: operation);
 
-        var scope = Factory.Server.Services.CreateScope();
+        using var scope = Factory.Server.Services.CreateScope();
         var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
 
         // Act

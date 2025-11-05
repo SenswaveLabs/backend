@@ -40,7 +40,7 @@ public class TriggerAutomationFromDeviceTest(MqttTestEnvironment factory) : Mqtt
         await PostAutomation(guids["home"], conditions, results);
 
         // Act
-        var scope = Factory.Services.CreateScope();
+        using var scope = Factory.Services.CreateScope();
         var messageBus = scope.ServiceProvider.GetRequiredService<IPublishMessageBus>();
         var dataSourceContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
         var operation = await dataSourceContext.Operations

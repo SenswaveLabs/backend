@@ -6,5 +6,9 @@ public interface ICommandUserRepository
 {
     Task<Result> UpdateUser(User user, CancellationToken cancellationToken);
 
+    Task<Result> CreateUserConsents(UserConsents consents, CancellationToken cancellationToken);
+
+    Task<User?> GetUserWithConsents(Guid userId, CancellationToken cancellation);
+
     Task<User?> GetUser(Guid userId, CancellationToken cancellation);
 }

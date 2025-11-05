@@ -29,7 +29,7 @@ public class ColorActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);
 
-        var scope = Factory.Services.CreateScope();
+        using var scope = Factory.Services.CreateScope();
         var deviceContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
 
         // Act
