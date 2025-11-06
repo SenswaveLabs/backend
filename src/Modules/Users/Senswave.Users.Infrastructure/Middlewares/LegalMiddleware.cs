@@ -11,12 +11,12 @@ public class LegalMiddleware(
     IUserService legalService, 
     ILogger<LegalMiddleware> logger) : IMiddleware
 {
-    private static readonly Regex ApiPathToSkip =
-        new(@"^/api/v\d+/(users|auth|legal)(?:/.*)?$", RegexOptions.IgnoreCase | RegexOptions.Compiled, TimeSpan.FromMilliseconds(100));
+    private static readonly Regex ApiPathToCheck = 
+        new(@"^/api/v\d+/(?!users|auth|legal)[^/]+(?:/.*)?$", RegexOptions.IgnoreCase | RegexOptions.Compiled, TimeSpan.FromMilliseconds(100));
 
     public async Task InvokeAsync(HttpContext context, RequestDelegate next)
     {
-        if (!ApiPathToSkip.IsMatch(context.Request.Path.Value ?? string.Empty))
+        if (ApiPathToCheck.IsMatch(context.Request.Path.Value ?? string.Empty))
         {
             var hasConsents = await legalService.UserHasLatestConsents(requestContext.UserId, context.RequestAborted);
 
