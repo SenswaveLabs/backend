@@ -1,5 +1,4 @@
-﻿
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.Users.Domain.Repositories;
@@ -29,8 +28,7 @@ public class CreateConsentsTests(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task MakeConsents()
     {
         // Arrange
-        var email = $"{Guid.NewGuid()}@gmail.com";
-        var client = await CreateClientWithRole(email);
+        var (client, email, _) = await CreateClientWithRoleWithoutConsent();
         using var scope = Factory.Server.Services.CreateScope();
         var legalRepository = scope.ServiceProvider.GetRequiredService<IQueryLegalRepository>();
         var context = scope.ServiceProvider.GetRequiredService<UsersContext>();
@@ -52,7 +50,7 @@ public class CreateConsentsTests(BaseTestEnvironment factory) : BaseFeatureTest(
             .AnyAsync();
 
         // Assert
-        Assert.False(hasNoConsentsBefore);
+        Assert.False(hasNoConsentsBefore, email);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.True(hasConsentsAfter);
     }

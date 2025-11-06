@@ -3,7 +3,7 @@
 namespace Senswave.Users.EndTests.Users;
 
 [Trait("Collection", "EndTest")]
-public class PatchUserTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+public class PatchUserTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndpoint()

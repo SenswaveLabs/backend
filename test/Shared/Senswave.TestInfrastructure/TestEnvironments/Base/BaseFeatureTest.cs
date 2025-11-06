@@ -94,8 +94,30 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         });
 
         var client = CreateUnauthorizedClient();
-        await Tests.AuthorizeClient(client, email, password);
+        await Tests.AuthorizeClientWithConsent(client, email, password);
         return client;
+    }
+
+    protected async Task<(HttpClient, string, string)> CreateClientWithRoleWithoutConsent()
+    {
+        var email = $"{Guid.NewGuid()}@gmail.com";
+        var password = "SuperSecure123455!@#^%&";
+
+        var scope = Factory.Services.CreateScope();
+        var initializer = new TestUsersInitializer(scope);
+        await initializer.InitializeUsers(new[]
+        {
+            new TestUser
+            {
+                Email = email,
+                Password = password,
+                Role = RoleTypes.User
+            }
+        });
+
+        var client = CreateUnauthorizedClient();
+        await Tests.AuthorizeClient(client, email, password);
+        return (client, email, password);
     }
 
     protected HttpMessageHandler CreateHandler() => Factory.Server.CreateHandler();
@@ -103,10 +125,10 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     #region Authorization
 
     protected static async Task AuthorizeClientAsAdmin(HttpClient client)
-        => await Tests.AuthorizeClient(client, "admin@gmail.com", "Admin123456!");
+        => await Tests.AuthorizeClientWithConsent(client, "admin@gmail.com", "Admin123456!");
 
     protected static async Task AuthorizeClientAsIntruder(HttpClient client)
-        => await Tests.AuthorizeClient(client, "intruder@gmail.com", "Intruder123!");
+        => await Tests.AuthorizeClientWithConsent(client, "intruder@gmail.com", "Intruder123!");
 
     protected static async Task AuthorizeClientAsUser(HttpClient client)
         => await Tests.AuthorizeClientAsUser(client);

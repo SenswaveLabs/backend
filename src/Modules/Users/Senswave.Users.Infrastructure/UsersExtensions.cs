@@ -28,6 +28,7 @@ public static class UsersExtensions
 
         services.Configure<EmailServiceOptions>(configuration.GetSection(EmailServiceOptions.SectionName));
         services.Configure<EmailSenderOptions>(configuration.GetSection(EmailSenderOptions.SectionName));
+        services.Configure<UserServiceOptions>(configuration.GetSection(UserServiceOptions.SectionName));
 
         services.AddScoped<ICommandUserRepository, CommandUserRepository>();
         services.AddScoped<IQueryUserRepository, QueryUserRepository>();

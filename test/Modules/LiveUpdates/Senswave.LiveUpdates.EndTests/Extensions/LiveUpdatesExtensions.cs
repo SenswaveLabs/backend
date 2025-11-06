@@ -17,7 +17,7 @@ public static class LiveUpdatesExtensions
         if (useAuthorization)
         {
             if (useAdmin)
-                await Tests.AuthorizeClient(client, "admin@gmail.com", "Admin123456!");
+                await Tests.AuthorizeClientWithConsent(client, "admin@gmail.com", "Admin123456!");
             else
                 await Tests.AuthorizeClientAsUser(client);
 
