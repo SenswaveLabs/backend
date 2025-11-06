@@ -1,9 +1,16 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Options;
 
 namespace Senswave.Api.Public;
 
 public static class PublicModuleExtensions
 {
+    public static IServiceCollection AddPublicModule(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<VersionOptions>(configuration.GetSection(VersionOptions.SectionName));
+        return services;
+    }
+
     public static IEndpointRouteBuilder UsePublicEndpoints(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapGet("/.well-known/assetlinks.json", () =>
@@ -22,6 +29,18 @@ public static class PublicModuleExtensions
 
         }).WithTags(PublicModule.ModuleName)
           .WithName("Get Android Association")
+          .WithMetadata(new AllowAnonymousAttribute());
+
+        endpoints.MapGet("api/version", (IOptionsSnapshot<VersionOptions> options) =>
+        {
+            var versionInfo = new
+            {
+                version = options.Value.Version
+            };
+
+            return Results.Ok(versionInfo);
+        }).WithTags(PublicModule.ModuleName)
+          .WithName("Get API Version")
           .WithMetadata(new AllowAnonymousAttribute());
 
         return endpoints;

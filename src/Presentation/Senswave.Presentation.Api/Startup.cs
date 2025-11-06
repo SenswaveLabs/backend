@@ -185,6 +185,7 @@ public class Startup
 
         services.AddDiagnostics(_configuration);
         services.AddRateLimiters(_configuration);
+        services.AddPublicModule(_configuration);
 
         services.AddExceptionHandler<GlobalExceptionHandlerService>();
         services.AddTransient<DatabaseContextInitializer>();
