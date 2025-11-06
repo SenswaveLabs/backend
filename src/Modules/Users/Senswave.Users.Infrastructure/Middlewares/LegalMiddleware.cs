@@ -16,7 +16,7 @@ public class LegalMiddleware(
 
     public async Task InvokeAsync(HttpContext context, RequestDelegate next)
     {
-        if (ApiPathToCheck.IsMatch(context.Request.Path.Value ?? string.Empty))
+        if (requestContext.UserId != Guid.Empty && ApiPathToCheck.IsMatch(context.Request.Path.Value ?? string.Empty))
         {
             var hasConsents = await legalService.UserHasLatestConsents(requestContext.UserId, context.RequestAborted);
 
