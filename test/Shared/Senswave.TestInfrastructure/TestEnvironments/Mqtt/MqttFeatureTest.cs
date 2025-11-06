@@ -52,7 +52,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     #region Authorization
 
     protected static async Task AuthorizeClientAsAdmin(HttpClient client)
-        => await Tests.AuthorizeClient(client, "admin@gmail.com", "Admin123456!");
+        => await Tests.AuthorizeClientWithConsent(client, "admin@gmail.com", "Admin123456!");
 
     protected static async Task AuthorizeClientAsUser(HttpClient client)
         => await Tests.AuthorizeClientAsUser(client);

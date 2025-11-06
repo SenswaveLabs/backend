@@ -21,6 +21,7 @@ using Senswave.Infrastructure.Web;
 using Senswave.Infrastructure.Web.Endpoints;
 using Senswave.LiveUpdates.Api;
 using Senswave.Users.Api;
+using Senswave.Users.Infrastructure.Middlewares;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using System.Reflection;
 
@@ -189,6 +190,8 @@ public class Startup
         services.AddTransient<DatabaseContextInitializer>();
         services.AddHealth(_configuration);
 
+        services.AddScoped<LegalMiddleware>();
+
         foreach (var module in _modules)
         {
             module.Register(services, _configuration);
@@ -235,6 +238,7 @@ public class Startup
 
         app.UseAuthentication();
         app.UseAuthorization();
+        app.UseMiddleware<LegalMiddleware>();
 
         app.UseEndpoints(endpoints =>
         {

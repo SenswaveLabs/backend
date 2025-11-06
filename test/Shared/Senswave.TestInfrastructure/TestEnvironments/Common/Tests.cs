@@ -16,7 +16,30 @@ public class Tests
 {
     #region Authorization
 
-    public static async Task AuthorizeClientAsUser(HttpClient client) => await AuthorizeClient(client);
+    public static async Task AuthorizeClientAsUser(HttpClient client) => await AuthorizeClientWithConsent(client);
+
+    public static async Task AuthorizeClientWithConsent(HttpClient client, string email = "user@gmail.com", string password = "User123456!")
+    {
+        var loginRequest = new
+        {
+            Email = email,
+            Password = password
+        };
+
+        //Act
+        var response = await client.PostAsJsonAsync("/api/v1/auth/login", loginRequest);
+
+        //Assert
+        var responseContent = await response.Content.ReadAsStringAsync();
+        Assert.True(response.IsSuccessStatusCode, $"Failed to login reason: ({response.StatusCode}) {responseContent}");
+        var token = JsonSerializer.Deserialize<AuthResponse>(responseContent) ?? new();
+
+        Assert.NotEmpty(token.AccessToken);
+
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.AccessToken);
+
+        await MakeConsent(client);
+    }
 
     public static async Task AuthorizeClient(HttpClient client, string email = "user@gmail.com", string password = "User123456!")
     {
@@ -37,6 +60,11 @@ public class Tests
         Assert.NotEmpty(token.AccessToken);
 
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.AccessToken);
+    }
+
+    public static Task MakeConsent(HttpClient client)
+    {
+        return client.PostAsync($"{Paths.UsersPath}/consents", null);
     }
 
     #endregion
@@ -160,7 +188,7 @@ public class Tests
             longitude: longitude).Serialize();
 
         // Act
-        await AuthorizeClient(client, "admin@gmail.com", "Admin123456!");
+        await AuthorizeClientWithConsent(client, "admin@gmail.com", "Admin123456!");
         var response = await client.PostAsync(Paths.HomesPath, request);
 
         //Assert

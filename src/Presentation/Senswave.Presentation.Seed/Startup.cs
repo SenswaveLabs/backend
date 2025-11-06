@@ -34,6 +34,9 @@ public class Startup(IConfiguration configuration)
         services.AddRefitClient<IIdentityClient>()
             .ConfigureHttpClient(c => c.BaseAddress = new Uri(seedOptions.Instance));
 
+        services.AddRefitClient<IUserClient>()
+            .ConfigureHttpClient(c => c.BaseAddress = new Uri(seedOptions.Instance));
+
         services.AddRefitClient<IBrokerClient>()
             .ConfigureHttpClient(c => c.BaseAddress = new Uri(seedOptions.Instance));
 

@@ -25,6 +25,7 @@ namespace Senswave.Presentation.Seed.Seed.Services;
 public class InitialSeedBackgroundService(
     IOptions<SeedOptions> seedOptions,
     IIdentityClient identityClient,
+    IUserClient userClient,
     IBrokerClient brokerClient,
     IHomeClient homeClient,
     IRoomClient roomClient,
@@ -88,6 +89,8 @@ public class InitialSeedBackgroundService(
             logger.LogError("[User: {user}] Error logging in user.", user.Email);
             return Result.Failure();
         }
+
+        await userClient.MakeConsent(loginUser.Data.AccessToken);
 
         try
         {

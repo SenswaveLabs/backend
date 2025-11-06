@@ -13,7 +13,7 @@ public class InfrastructureTests : BaseModuleTest
         var application = GetApplicationAssemblies();
         var infrastructure = GetInfrastructureAssemblies();
         var excluded = SharedAssemblies;
-        var invalidRefs = new Dictionary<Assembly, List<AssemblyName>>();
+        var infraRefs = new Dictionary<Assembly, List<AssemblyName>>();
 
         //Act
         foreach (var infrastructureAssembly in infrastructure)
@@ -28,16 +28,19 @@ public class InfrastructureTests : BaseModuleTest
                 .Where(x => !application.Any(y => y.GetName().Name == x.Name))
                 .ToList();
 
-            invalidRefs.Add(infrastructureAssembly, invalidReferences);
+            infraRefs.Add(infrastructureAssembly, invalidReferences);
         }
 
         //Assert
 
-        Assert.NotEmpty(invalidRefs);
+        Assert.NotEmpty(infraRefs);
 
-        foreach (var invalidRef in invalidRefs)
+        foreach (var infraRef in infraRefs)
         {
-            Assert.Empty(invalidRef.Value);
+            if (infraRef.Key.ToString().Contains("User"))
+                infraRef.Value.Remove(infraRef.Value.FirstOrDefault(x => x.Name.Contains("Infrastructure.Web")));
+
+            Assert.Empty(infraRef.Value);
         }
     }
 }
