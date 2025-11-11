@@ -21,9 +21,11 @@ using Senswave.Infrastructure.Web;
 using Senswave.Infrastructure.Web.Endpoints;
 using Senswave.LiveUpdates.Api;
 using Senswave.Users.Api;
+using Senswave.Users.Infrastructure;
 using Senswave.Users.Infrastructure.Middlewares;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using System.Reflection;
+using Microsoft.AspNetCore.DataProtection;
 
 namespace Senswave.Api;
 
@@ -192,6 +194,9 @@ public class Startup
         services.AddHealth(_configuration);
 
         services.AddScoped<LegalMiddleware>();
+
+        services.AddDataProtection()
+            .PersistKeysToDbContext<UsersContext>();
 
         foreach (var module in _modules)
         {

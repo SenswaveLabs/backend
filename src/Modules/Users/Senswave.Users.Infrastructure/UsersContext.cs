@@ -1,14 +1,14 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Senswave.Abstractions.Entities;
 using Senswave.Infrastructure.Extensions;
 using Senswave.Infrastructure.Persistence;
 using Senswave.Users.Domain.Entity;
 
 namespace Senswave.Users.Infrastructure;
 
-public class UsersContext(IOptions<PostgreSqlOptions> options) : IdentityDbContext<User, IdentityRole<Guid>, Guid>(options.GetPostgresOptions<UsersContext>())
+public class UsersContext(IOptions<PostgreSqlOptions> options) : IdentityDbContext<User, IdentityRole<Guid>, Guid>(options.GetPostgresOptions<UsersContext>()), IDataProtectionKeyContext
 {
     public const string SchemaName = "Users";
 
@@ -17,6 +17,8 @@ public class UsersContext(IOptions<PostgreSqlOptions> options) : IdentityDbConte
     public DbSet<TermsAndConditions> TermsAndConditions { get; set; }
 
     public DbSet<UserConsents> UserConsents { get; set; }
+
+    public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
