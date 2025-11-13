@@ -44,6 +44,45 @@ public class PatchUserTests(BaseTestEnvironment factory) : BaseFeatureTest(facto
     }
 
     [Fact]
+    public async Task CanUpdateJustTheme()
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
+        var request = new
+        {
+            Theme = "dark"
+        }.Serialize();
+
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PatchAsync($"{Paths.UsersPath}/settings", request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task FailsWhenOneArgumentIsInvalid()
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
+        var request = new
+        {
+            Theme = "dark",
+            Language = "invalid"
+        }.Serialize();
+
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PatchAsync($"{Paths.UsersPath}/settings", request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
     public async Task ValidationIsWorking()
     {
         // Arrange
