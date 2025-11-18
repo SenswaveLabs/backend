@@ -18,7 +18,7 @@
         "Modules__Users__Sender__ResetUrl": "https://api-dev.senswave.net/resetPassword"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "http://localhost:5001;http://localhost:8080"
+      "applicationUrl": "http://localhost:5001;http://localhost:8080;http://localhost:6060"
     },
     "(Postgres + Rabbit + OpenTelemetry) Dev": {
       "commandName": "Project",

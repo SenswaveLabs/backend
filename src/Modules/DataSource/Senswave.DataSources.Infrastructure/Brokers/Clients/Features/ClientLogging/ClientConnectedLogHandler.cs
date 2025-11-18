@@ -24,6 +24,7 @@ public class ClientConnectedLogHandler(
 
         var internalEvent = new DataSourceStateEvent
         {
+            DataSourceId = context.Message.BrokerId,
             State = ClientState.Working.ToString()
         };
 
