@@ -32,7 +32,7 @@ public class HealthCheckMiddleware(IOptionsSnapshot<HealthOptions> options) : IM
         }
         else
         {
-            logger.LogWarning("[Health: {status}] Health check failed indicates service problem.", report.Status);
+            logger.LogError("[Health: {status}] Health check failed indicates service problem.", report.Status);
             context.Response.StatusCode = 503;
         }
 

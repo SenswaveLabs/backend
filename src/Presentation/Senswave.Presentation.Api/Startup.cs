@@ -268,8 +268,7 @@ public class Startup
                 .RequireRateLimiting(AnonymousRateLimiter.PolicyName);
 
             publicGroupBuilder.MapPublicEndpoints(minimalApiEndpoints);
-
-            endpoints.UsePublicEndpoints();
+            publicGroupBuilder.MapApiPublicEndpoints();
 
             endpoints.UseLiveUpdates();
 

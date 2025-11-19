@@ -11,7 +11,7 @@ public static class PublicModuleExtensions
         return services;
     }
 
-    public static IEndpointRouteBuilder UsePublicEndpoints(this IEndpointRouteBuilder endpoints)
+    public static IEndpointRouteBuilder MapApiPublicEndpoints(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapGet("/.well-known/assetlinks.json", () =>
         {
