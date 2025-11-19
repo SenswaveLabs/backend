@@ -7,4 +7,6 @@ public class HealthOptions
     public string Path { get; set; } = "health";
 
     public int Port { get; set; } = 5001;
+
+    public int HealthCheckTimeoutSeconds { get; set; } = 10;
 }

@@ -13,7 +13,7 @@
         "MessageBus__Type": "InMemory",
         "Diagnostics__OpenTelemetry__Enabled": "true",
         "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:18889",
-        "Diagnostics__Health__Port": "8080",
+        "Diagnostics__Health__Port": "5001",
         "Modules__Users__Sender__ConfirmationUrl": "https://api-dev.senswave.net/confirmEmail",
         "Modules__Users__Sender__ResetUrl": "https://api-dev.senswave.net/resetPassword"
       },
