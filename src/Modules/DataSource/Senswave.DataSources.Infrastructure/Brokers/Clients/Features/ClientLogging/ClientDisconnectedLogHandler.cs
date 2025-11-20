@@ -27,6 +27,7 @@ public class ClientDisconnectedLogHandler(
 
         var internalEvent = new DataSourceStateEvent
         {
+            DataSourceId = context.Message.BrokerId,
             State = ClientState.Stopped.ToString()
         };
 

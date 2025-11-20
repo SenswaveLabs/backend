@@ -76,10 +76,11 @@ public class DeviceUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(f
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
         Assert.True(initialized);
-        Assert.Equal(2, updates.Count);
+        Assert.Equal(3, updates.Count);
         Assert.Contains(updates, x => x.Item1 == "widgetsActionUpdate");
         Assert.Single(updates.Where(x => x.Item1 == "widgetsActionUpdate").First().Item2["items"]!.AsArray());
         Assert.Contains(updates, x => x.Item1 == "deviceTileActionUpdate");
+        Assert.Contains(updates, x => x.Item1 == "dataSourceStateUpdate");
 
         // Cleanup
         await MqttHelpers.Cleanup(brokerClient);

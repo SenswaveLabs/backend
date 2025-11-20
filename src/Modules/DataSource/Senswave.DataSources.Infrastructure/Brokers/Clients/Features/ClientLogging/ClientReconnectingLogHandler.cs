@@ -28,6 +28,7 @@ internal class ClientReconnectingLogHandler(
 
         var internalEvent = new DataSourceStateEvent
         {
+            DataSourceId = context.Message.BrokerId,
             State = ClientState.Restarting.ToString()
         };
 

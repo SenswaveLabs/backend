@@ -194,6 +194,7 @@ public class Startup
         services.AddHealth(_configuration);
 
         services.AddScoped<LegalMiddleware>();
+        services.AddScoped<HealthCheckMiddleware>();
 
         services.AddDataProtection()
             .PersistKeysToDbContext<UsersContext>();
@@ -242,6 +243,7 @@ public class Startup
         if (rateLimitingOptions.Value.Enabled)
             app.UseRateLimiter();
 
+        app.UseMiddleware<HealthCheckMiddleware>();
         app.UseAuthentication();
         app.UseAuthorization();
         app.UseMiddleware<LegalMiddleware>();
@@ -266,18 +268,12 @@ public class Startup
                 .RequireRateLimiting(AnonymousRateLimiter.PolicyName);
 
             publicGroupBuilder.MapPublicEndpoints(minimalApiEndpoints);
-
-            endpoints.UsePublicEndpoints();
+            publicGroupBuilder.MapApiPublicEndpoints();
 
             endpoints.UseLiveUpdates();
 
             // Separte Rate Limiter
             endpoints.UseAuthEndpoints(AnonymousRateLimiter.PolicyName);
-        });
-
-        app.UseHealthChecks($"/api/{healthOptions.Value.Path}", healthOptions.Value.Port, new()
-        {
-            ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
         });
     }
 }
