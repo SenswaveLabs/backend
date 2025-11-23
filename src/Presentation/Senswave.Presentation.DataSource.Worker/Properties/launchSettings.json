@@ -1,0 +1,14 @@
+{
+  "profiles": {
+    "Cluster Deployment - Worker": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development",
+        "MessageBus__Type": "RabbitMq",
+        "MessageBus__RabbitMq__Host": "rabbitmq://localhost:6062"
+      },
+      "dotnetRunMessages": true
+    }
+  },
+  "$schema": "http://json.schemastore.org/launchsettings.json"
+}

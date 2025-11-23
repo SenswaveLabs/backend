@@ -41,7 +41,7 @@ public class DataSourcesModule : ISenswaveModule
 
         if (options.IsCluster)
         {
-            throw new NotImplementedException("This options is not yet available");
+            return;
         }
 
         services.AddBrokerClientServices(configuration);

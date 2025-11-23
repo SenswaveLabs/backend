@@ -12,7 +12,7 @@ public static class InfrastructureModule
 {
     public const string DefaultListenerName = "Infrastructure";
 
-    public static void AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         // Diagnostics
         services.AddSingleton<IInfrastructureDiagnosticsActivityProvider, InfrastructureDiagnosticsActivityProvider>();
@@ -34,5 +34,7 @@ public static class InfrastructureModule
         services.AddMediatR(config => config.RegisterServicesFromAssembly(typeof(LoggingBehaviour<,>).Assembly));
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(LoggingBehaviour<,>));
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehaviour<,>));
+
+        return services;
     }
 }

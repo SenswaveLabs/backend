@@ -64,20 +64,20 @@ services:
     networks:
       - senswave_network
 
-  senswave.seed:
-    build:
-        context: ../
-        dockerfile: src/Presentation/Senswave.Presentation.Seed/Dockerfile
-        args:
-            BUILD_CONFIGURATION: ${BUILD_CONFIGURATION}
-    container_name: Senswave.Seed
-    hostname: seed
-    networks:
-        - senswave_network
-    env_file: 
-        - .env
-    ports:
-        - 6068:8080
-    depends_on:
-        senswave.api:
-          condition: service_healthy
+  # senswave.seed:
+  #   build:
+  #       context: ../
+  #       dockerfile: src/Presentation/Senswave.Presentation.Seed/Dockerfile
+  #       args:
+  #           BUILD_CONFIGURATION: ${BUILD_CONFIGURATION}
+  #   container_name: Senswave.Seed
+  #   hostname: seed
+  #   networks:
+  #       - senswave_network
+  #   env_file: 
+  #       - .env
+  #   ports:
+  #       - 6068:8080
+  #   depends_on:
+  #       senswave.api:
+  #         condition: service_healthy

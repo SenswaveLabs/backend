@@ -7,7 +7,7 @@ using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using Senswave.DataSources.Api;
 using Senswave.Infrastructure;
-using Senswave.Infrastructure.Web.Diagnostics.OpenTelemetry;
+using Senswave.Infrastructure.Diagnostics.OpenTelemetry;
 using Senswave.LiveUpdates.Api;
 
 namespace Senswave.Api.Diagnostics.OpenTelemetry;
@@ -24,7 +24,6 @@ public static class OpenTelemetryExtensions
             return services;
 
         services.AddOpenTelemetry()
-            .ConfigureResource(x => x.AddService(options.ServiceName))
             .WithTracing(x => x
                 .SetSampler(new AlwaysOnSampler())
                 .AddSource(InfrastructureModule.DefaultListenerName)
@@ -49,20 +48,16 @@ public static class OpenTelemetryExtensions
                 .AddEntityFrameworkCoreInstrumentation()
                 .AddSqlClientInstrumentation()
                 .AddNpgsql()
-                .AddOtlpExporter(x =>
-                {
-                    x.Endpoint = new Uri(options.ExporterUrl);
-                })
+                .AddOtlpExporter()
             ).WithMetrics(x => x
                 .AddNpgsqlInstrumentation()
                 .AddAspNetCoreInstrumentation()
                 .AddHttpClientInstrumentation()
                 .AddSqlClientInstrumentation()
+                .AddRuntimeInstrumentation()
+                .AddProcessInstrumentation()
                 .AddMeter(Telemetry.SmtpClient.MeterName)
-                .AddOtlpExporter(x =>
-                {
-                    x.Endpoint = new Uri(options.ExporterUrl);
-                })
+                .AddOtlpExporter()
             );
 
         return services;

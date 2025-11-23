@@ -1,4 +1,4 @@
-﻿using Senswave.Users.Application.Users.AcceptConditions;
+﻿using Senswave.Users.Application.Users.CreateConsents;
 
 namespace Senswave.Users.Api.Users.CreateConsents;
 

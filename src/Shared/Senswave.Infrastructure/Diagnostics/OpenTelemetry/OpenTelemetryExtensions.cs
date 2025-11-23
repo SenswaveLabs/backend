@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Senswave.Infrastructure.Web.Diagnostics.OpenTelemetry;
+namespace Senswave.Infrastructure.Diagnostics.OpenTelemetry;
 
 public static class OpenTelemetryExtensions
 {
