@@ -163,10 +163,10 @@ jobs:
         run: docker volume prune -f
 
       - name: Build images
-        run: docker compose -f docker/docker-compose.yml -f docker/docker-compose.dev.yml build --no-cache
+        run: docker compose up -d --no-cache
 
       - name: Start containers
-        run: docker compose -f docker/docker-compose.yml -f docker/docker-compose.dev.yml up -d
+        run: docker compose up -d
 
       - name: Wait for seed to complete
         run: |

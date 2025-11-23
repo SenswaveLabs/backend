@@ -14,15 +14,15 @@
         "MessageBus__Type": "InMemory",
 
         "Diagnostics__OpenTelemetry__Enabled": "true",
-        "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:6067",
+        "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:18889",
         "Diagnostics__Health__Port": "5001",
 
         "Modules__Users__Sender__ConfirmationUrl": "https://api-dev.senswave.net/confirmEmail",
         "Modules__Users__Sender__ResetUrl": "https://api-dev.senswave.net/resetPassword"
       },
       "dotnetRunMessages": true,
-      "launchUrl": "http://localhost:8080/swagger",
-      "applicationUrl": "http://localhost:5001;http://localhost:8080;http://localhost:6060"
+      "launchUrl": "http://localhost:7070/swagger",
+      "applicationUrl": "http://localhost:7001;http://localhost:7070;"
     },
     "Cluster Deployment - Development": {
       "commandName": "Project",
@@ -31,22 +31,20 @@
         "ASPNETCORE_ENVIRONMENT": "Development",
         "Diagnostics__Health__Port": "5001",
         "Diagnostics__OpenTelemetry__Enabled": "true",
-        "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:6067",
+        "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:18889",
 
         "MessageBus__Type": "RabbitMq",
-        "MessageBus__RabbitMq__Host": "rabbitmq://localhost:6062",
 
         "Modules__DataSource__Brokers__IsCluster": "true",
         "Modules__Users__Sender__ConfirmationUrl": "https://api-dev.senswave.net/confirmEmail",
         "Modules__Users__Sender__ResetUrl": "https://api-dev.senswave.net/resetPassword",
 
         "PostgreSql__ErrorDetail": "true",
-        "PostgreSql__Port": "6061",
         "Smtp__Enabled": "false"
       },
       "dotnetRunMessages": true,
-      "launchUrl": "http://localhost:8080/swagger",
-      "applicationUrl": "http://localhost:5001;http://localhost:8080;http://localhost:6060"
+      "launchUrl": "http://localhost:7070/swagger",
+      "applicationUrl": "http://localhost:7001;http://localhost:7070;"
     }
   }
 }

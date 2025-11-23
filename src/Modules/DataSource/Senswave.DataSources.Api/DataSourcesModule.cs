@@ -35,11 +35,9 @@ public class DataSourcesModule : ISenswaveModule
 
         services.AddMinimalApiEndpoints(assembly);
 
-        using var serviceProvider = services.BuildServiceProvider();
+        var options = configuration.GetSection(BrokerOptions.SectionName).Get<BrokerOptions>();
 
-        var options = serviceProvider.GetRequiredService<IOptions<BrokerOptions>>().Value;
-
-        if (options.IsCluster)
+        if (options!.IsCluster)
         {
             return;
         }

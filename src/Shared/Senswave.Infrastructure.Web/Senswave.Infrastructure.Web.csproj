@@ -14,6 +14,7 @@
 		<PackageReference Include="Serilog.AspNetCore" />
 		<PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
 		<PackageReference Include="Swashbuckle.AspNetCore" />
+		<PackageReference Include="AspNetCore.HealthChecks.UI.Client" />
 	</ItemGroup>
 
 	<ItemGroup>

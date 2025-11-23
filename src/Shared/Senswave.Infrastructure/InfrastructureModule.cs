@@ -37,4 +37,21 @@ public static class InfrastructureModule
 
         return services;
     }
+
+    public static IServiceCollection AddSimpleInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    {
+        // Diagnostics
+        services.AddSingleton<IInfrastructureDiagnosticsActivityProvider, InfrastructureDiagnosticsActivityProvider>();
+
+        // Messaging
+        services.AddMessaging(configuration);
+
+        // Cache
+        services.AddDistributedMemoryCache();
+
+        // Http
+        services.AddOptions();
+
+        return services;
+    }
 }

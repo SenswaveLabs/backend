@@ -1,8 +1,10 @@
-﻿using Microsoft.Extensions.Primitives;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Primitives;
 using Serilog.Context;
 using System.Diagnostics;
 
-namespace Senswave.Api.Diagnostics;
+namespace Senswave.Infrastructure.Web.Diagnostics;
 
 public class DiagnosticsMiddleware(ILogger<DiagnosticsMiddleware> logger) : IMiddleware
 {

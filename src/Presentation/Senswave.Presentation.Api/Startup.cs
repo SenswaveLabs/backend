@@ -3,7 +3,6 @@ using Microsoft.Extensions.Options;
 using Microsoft.OpenApi.Models;
 using Senswave.Abstractions.Modules;
 using Senswave.Api.Diagnostics;
-using Senswave.Api.Diagnostics.Health;
 using Senswave.Api.Public;
 using Senswave.Api.RateLimiters;
 using Senswave.Api.RateLimiters.Anonymous;
@@ -25,6 +24,8 @@ using Senswave.Users.Infrastructure.Middlewares;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using System.Reflection;
 using Microsoft.AspNetCore.DataProtection;
+using Senswave.Infrastructure.Web.Diagnostics.Health;
+using Senswave.Infrastructure.Web.Diagnostics;
 
 namespace Senswave.Api;
 
@@ -188,12 +189,9 @@ public class Startup
         services.AddRateLimiters(_configuration);
         services.AddPublicModule(_configuration);
 
+        services.AddScoped<LegalMiddleware>();
         services.AddExceptionHandler<GlobalExceptionHandlerService>();
         services.AddTransient<DatabaseContextInitializer>();
-        services.AddHealth(_configuration);
-
-        services.AddScoped<LegalMiddleware>();
-        services.AddScoped<HealthCheckMiddleware>();
 
         services.AddDataProtection()
             .PersistKeysToDbContext<UsersContext>();
@@ -213,7 +211,7 @@ public class Startup
     {
         logger.LogInformation("Modules: {modules}", string.Join(", ", _modules.Select(x => x.Name)));
 
-        app.UseDiagnostics();
+        app.UseMiddleware<DiagnosticsMiddleware>();
 
         if (_environment.IsDevelopment())
         {

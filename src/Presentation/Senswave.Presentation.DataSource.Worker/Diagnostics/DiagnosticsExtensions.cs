@@ -4,14 +4,15 @@ using OpenTelemetry.Trace;
 using Senswave.DataSources.Domain.Diagnostics;
 using Senswave.Infrastructure;
 using Senswave.Infrastructure.Diagnostics.OpenTelemetry;
+using Senswave.Infrastructure.Web.Diagnostics.Health;
 
 namespace Senswave.Presentation.DataSource.Worker.Diagnostics;
 
-public static class OpenTelemetryExtensions
+public static class DiagnosticsExtensions
 {
-    public static IServiceCollection AddOpenTelemetry(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddDiagnostics(this IServiceCollection services, IConfiguration configuration)
     {
-        using var scope = services.BuildServiceProvider().CreateScope();
+        services.AddHealth(configuration);
 
         var options = services.AddOpenTelemetryBase(configuration);
 
