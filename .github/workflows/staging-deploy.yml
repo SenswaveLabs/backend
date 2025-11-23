@@ -18,7 +18,7 @@ jobs:
         with:
           driver-opts: network=host
 
-      - name: Build and push Docker image
+      - name: Build and push Senswave Api 
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -26,6 +26,16 @@ jobs:
           tags: |
             localhost:5000/senswave-api:${{ github.sha }}
             localhost:5000/senswave-api:latest
+          push: true
+
+      - name: Build and push Senswave DataSource Worker
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: src/Presentation/Senswave.Presentation.DataSourceWorker/Dockerfile
+          tags: |
+            localhost:5000/senswave-data-source-worker:${{ github.sha }}
+            localhost:5000/senswave-data-source-worker:latest
           push: true
 
   deploy:
