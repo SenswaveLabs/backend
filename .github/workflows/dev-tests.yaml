@@ -210,8 +210,9 @@ jobs:
           docker logs Senswave.Seed || true
 
       - name: Teardown containers
+        working-directory: docker
         if: always()
-        run: docker compose -f docker/docker-compose.yml -f docker/docker-compose.dev.yml down --volumes
+        run: docker compose down --volumes
 
   coverage:
     runs-on: ubuntu-latest
