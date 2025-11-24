@@ -32,7 +32,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: src/Presentation/Senswave.Presentation.DataSourceWorker/Dockerfile
+          file: src/Presentation/Senswave.Presentation.DataSource.Worker/Dockerfile
           tags: |
             localhost:5000/senswave-data-source-worker:${{ github.sha }}
             localhost:5000/senswave-data-source-worker:latest
