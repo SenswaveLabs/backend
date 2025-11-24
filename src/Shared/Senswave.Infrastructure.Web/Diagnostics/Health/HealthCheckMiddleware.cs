@@ -1,8 +1,12 @@
-﻿using HealthChecks.UI.Client;
+﻿
+using HealthChecks.UI.Client;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Senswave.Api.Diagnostics.Health;
+namespace Senswave.Infrastructure.Web.Diagnostics.Health;
 
 public class HealthCheckMiddleware(IOptionsSnapshot<HealthOptions> options) : IMiddleware
 {
@@ -27,7 +31,7 @@ public class HealthCheckMiddleware(IOptionsSnapshot<HealthOptions> options) : IM
 
         if (report.Status == HealthStatus.Healthy)
         {
-            logger.LogInformation("[Health: {status}] Health check enusred good service status.", report.Status);
+            logger.LogDebug("[Health: {status}] Health check enusred good service status.", report.Status);
             context.Response.StatusCode = 200;
         }
         else

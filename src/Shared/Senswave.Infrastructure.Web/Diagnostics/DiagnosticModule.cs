@@ -1,4 +1,4 @@
-﻿namespace Senswave.Api.Diagnostics;
+﻿namespace Senswave.Infrastructure.Web.Diagnostics;
 
 public static class DiagnosticModule
 {

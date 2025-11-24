@@ -1,52 +1,50 @@
 {
   "profiles": {
-    "(Postgres + InMemory + OpenTelemetry) Dev": {
+    "Single Deployment - Local Development": {
       "commandName": "Project",
       "launchBrowser": true,
-      "launchUrl": "http://localhost:8080/swagger",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "Smtp__Enabled": "true",
         "Smtp__Port": "6065",
+
         "PostgreSql__ErrorDetail": "true",
         "PostgreSql__Port": "6061",
+
         "MessageBus__Type": "InMemory",
+
         "Diagnostics__OpenTelemetry__Enabled": "true",
         "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:18889",
         "Diagnostics__Health__Port": "5001",
+
         "Modules__Users__Sender__ConfirmationUrl": "https://api-dev.senswave.net/confirmEmail",
         "Modules__Users__Sender__ResetUrl": "https://api-dev.senswave.net/resetPassword"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "http://localhost:5001;http://localhost:8080;http://localhost:6060"
+      "launchUrl": "http://localhost:7070/swagger",
+      "applicationUrl": "http://localhost:7001;http://localhost:7070;"
     },
-    "(Postgres + Rabbit + OpenTelemetry) Dev": {
+    "Cluster Deployment - Development": {
       "commandName": "Project",
       "launchBrowser": true,
-      "launchUrl": "swagger",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "Smtp__Enabled": "false",
-        "PostgreSql__ErrorDetail": "true",
-        "MessageBus__Type": "RabbitMq",
+        "Diagnostics__Health__Port": "5001",
         "Diagnostics__OpenTelemetry__Enabled": "true",
-        "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:18889"
-      },
-      "dotnetRunMessages": true,
-      "applicationUrl": "http://localhost:5001;http://localhost:8080;https://localhost:8081"
-    },
-    "(Postgres + Rabbit + Smtp + Otel) Production": {
-      "commandName": "Project",
-      "launchBrowser": false,
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Production",
-        "PostgreSql__ErrorDetail": "true",
-        "Smtp__Enabled": "true",
+        "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:18889",
+
         "MessageBus__Type": "RabbitMq",
-        "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:18889"
+
+        "Modules__DataSource__Brokers__IsCluster": "true",
+        "Modules__Users__Sender__ConfirmationUrl": "https://api-dev.senswave.net/confirmEmail",
+        "Modules__Users__Sender__ResetUrl": "https://api-dev.senswave.net/resetPassword",
+
+        "PostgreSql__ErrorDetail": "true",
+        "Smtp__Enabled": "false"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "http://localhost:5001;http://localhost:8080;https://localhost:8081"
+      "launchUrl": "http://localhost:7070/swagger",
+      "applicationUrl": "http://localhost:7001;http://localhost:7070;"
     }
   }
 }

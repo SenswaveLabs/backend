@@ -1,7 +1,0 @@
-name: senswave-staging
-
-services:
-  senswave.api:
-    image: ${REGISTRY_URL}/senswave-api:${PRODUCTION_IMAGE_TAG}
-    ports:
-     - 7070:8080

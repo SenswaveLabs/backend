@@ -1,5 +1,6 @@
+using MassTransit;
+using Senswave.Infrastructure.Diagnostics.OpenTelemetry;
 using Senswave.Infrastructure.Persistence;
-using Senswave.Infrastructure.Web.Diagnostics.OpenTelemetry;
 using Senswave.Infrastructure.Web.Endpoints;
 using Senswave.Users.Domain.Interfaces;
 using Serilog;
@@ -52,8 +53,6 @@ public class Program
             {
                 configuration.ReadFrom
                     .Configuration(context.Configuration);
-                configuration.Enrich
-                    .WithProperty("application", "senswave.api");
 
                 var openTelemetryConfiguration = context.Configuration
                     .GetSection(OpenTelemetryOptions.SectionName)
@@ -61,8 +60,19 @@ public class Program
 
                 if (openTelemetryConfiguration?.Enabled ?? false)
                 {
-                    configuration.WriteTo
-                        .OpenTelemetry(openTelemetryConfiguration.ExporterUrl);
+                    var url = context.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"];
+
+                    if (string.IsNullOrEmpty(url))
+                        throw new ConfigurationException("Invalid url for OpenTelemetry");
+
+                    configuration.WriteTo.OpenTelemetry(opts =>
+                    {
+                        opts.Endpoint = url;
+                        opts.ResourceAttributes = new Dictionary<string, object>
+                        {
+                            ["service.name"] = context.Configuration["OTEL_SERVICE_NAME"]!
+                        };
+                    });
                 }
             });
 

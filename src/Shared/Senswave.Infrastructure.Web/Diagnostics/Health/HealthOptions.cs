@@ -1,4 +1,4 @@
-﻿namespace Senswave.Api.Diagnostics.Health;
+﻿namespace Senswave.Infrastructure.Web.Diagnostics.Health;
 
 public class HealthOptions
 {

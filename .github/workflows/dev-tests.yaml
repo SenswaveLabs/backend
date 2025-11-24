@@ -157,16 +157,19 @@ jobs:
             ${{ runner.os }}-dotnet-
 
       - name: Create env file
-        run: cp docker/.env.template docker/.env
+        working-directory: docker
+        run: cp .env.template .env
 
       - name: Drop volumes (clean environment)
         run: docker volume prune -f
 
       - name: Build images
-        run: docker compose -f docker/docker-compose.yml -f docker/docker-compose.dev.yml build --no-cache
+        working-directory: docker
+        run: docker compose build --no-cache
 
       - name: Start containers
-        run: docker compose -f docker/docker-compose.yml -f docker/docker-compose.dev.yml up -d
+        working-directory: docker
+        run: docker compose up -d
 
       - name: Wait for seed to complete
         run: |
@@ -207,8 +210,9 @@ jobs:
           docker logs Senswave.Seed || true
 
       - name: Teardown containers
+        working-directory: docker
         if: always()
-        run: docker compose -f docker/docker-compose.yml -f docker/docker-compose.dev.yml down --volumes
+        run: docker compose down --volumes
 
   coverage:
     runs-on: ubuntu-latest

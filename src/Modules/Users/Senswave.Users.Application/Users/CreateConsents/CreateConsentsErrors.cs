@@ -1,4 +1,4 @@
-﻿namespace Senswave.Users.Application.Users.AcceptConditions;
+﻿namespace Senswave.Users.Application.Users.CreateConsents;
 
 public class CreateConsentsErrors
 {

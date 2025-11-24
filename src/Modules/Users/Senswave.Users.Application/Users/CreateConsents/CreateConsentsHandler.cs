@@ -1,7 +1,7 @@
 ﻿using Senswave.Users.Domain.Entity;
 using Senswave.Users.Domain.Repositories;
 
-namespace Senswave.Users.Application.Users.AcceptConditions;
+namespace Senswave.Users.Application.Users.CreateConsents;
 
 internal sealed class CreateConsentsHandler(
     ICommandUserRepository commandUserRepository, 
