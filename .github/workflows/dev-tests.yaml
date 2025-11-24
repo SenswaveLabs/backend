@@ -157,15 +157,18 @@ jobs:
             ${{ runner.os }}-dotnet-
 
       - name: Create env file
-        run: cp docker/.env.template docker/.env
+        working-directory: docker
+        run: cp .env.template .env
 
       - name: Drop volumes (clean environment)
         run: docker volume prune -f
 
       - name: Build images
+        working-directory: docker
         run: docker compose build --no-cache
 
       - name: Start containers
+        working-directory: docker
         run: docker compose up -d
 
       - name: Wait for seed to complete
