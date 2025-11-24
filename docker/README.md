@@ -26,21 +26,8 @@ Third step adjust other environments like `Seed__Instance`.
 
 Now you can start docker compose
 
-## Environments
+## Run Environment
 
-Different environments require different commands to start
-
-### Production
-
-Runs only `production` docker containers. Elements like smtp or monitoring should be configured properly in env file.
-Also remember to set some environments in preoper secrets file.
-
+You can adjust ports in docker-compose on in .env.
 Command: `docker-compose up -d`.
 
-### Development
-
-Command: `docker-compose -f docker-compose.yml -f docker-compose.dev.yml up -d`.
-
-### Staging
-
-Command: `docker-compose -f docker-compose.yml -f docker-compose.staging.yml`.
