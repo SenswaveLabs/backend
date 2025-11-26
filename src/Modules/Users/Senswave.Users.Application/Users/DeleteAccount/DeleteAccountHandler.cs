@@ -22,6 +22,11 @@ internal sealed class DeleteAccountHandler(
 {
     public async Task<Result> Handle(DeleteAccountCommand request, CancellationToken cancellationToken)
     {
+        // TODO: Implement remove clients - add tests
+        // add global test for this method note that brokers must be stopped 
+        // remove dataosuces consumer
+        // remember to stop brokers after - after db removal check if not started aain
+
         var user = await repository.GetUser(request.UserId, cancellationToken);
 
         if (user is null)
@@ -35,13 +40,43 @@ internal sealed class DeleteAccountHandler(
             UserId = request.UserId
         };
 
-        var automationRemoveTask = automationsRemoveClient.GetResponse<AutomationsRemoveResponse>(
-            (userRemoveRequst as AutomationsRemoveRequest)!, cancellationToken);
+        var automationRemoved = await automationsRemoveClient
+            .GetResponse<AutomationsRemoveResponse>((userRemoveRequst as AutomationsRemoveRequest)!, cancellationToken);
 
+        if (automationRemoved.Message.IsFailure)
+        {
+            logger.LogError("[User: {userId}] Failed to remove user automations during account deletion.", request.UserId);
+            return Result.Failure(automationRemoved.Message.Error);
+        }
 
-        // TODO: Removal from all modules ?
+        var deviceRemove = await devicesRemoveClient
+            .GetResponse<DevicesRemoveResponse>((userRemoveRequst as DevicesRemoveRequest)!, cancellationToken);
 
-        logger.LogInformation("[User: {userId}] User data removed.", request.UserId);
+        if (deviceRemove.Message.IsFailure)
+        {
+            logger.LogError("[User: {userId}] Failed to remove user devices during account deletion.", request.UserId);
+            return Result.Failure(deviceRemove.Message.Error);
+        }
+
+        var homeRemove = await homesRemoveClient
+            .GetResponse<HomesRemoveResponse>((userRemoveRequst as HomesRemoveRequest)!, cancellationToken);
+
+        if (homeRemove.Message.IsFailure)
+        {
+            logger.LogError("[User: {userId}] Failed to remove user homes during account deletion.", request.UserId);
+            return Result.Failure(homeRemove.Message.Error);
+        }
+
+        var dataSourceRemove = await dataSourcesRemoveClient
+            .GetResponse<DataSourcesRemoveResponse>((userRemoveRequst as DataSourcesRemoveRequest)!, cancellationToken);
+
+        if (dataSourceRemove.Message.IsFailure)
+        {
+            logger.LogError("[User: {userId}] Failed to remove user data sources during account deletion.", request.UserId);
+            return Result.Failure(dataSourceRemove.Message.Error);
+        }
+
+        logger.LogInformation("[User: {userId}] User data removed successfully from modules.", request.UserId);
 
         var salt = RandomNumberGenerator.GetBytes(16);
 
@@ -74,7 +109,6 @@ internal sealed class DeleteAccountHandler(
         }
 
         logger.LogInformation("[User: {userId}] User account deleted successfully.", request.UserId);
-
         return Result.Success();
     }
 }

@@ -16,6 +16,8 @@ public static class AutomationsExtensions
         services.AddScoped<ICommandAutomationRepository, CommandAutomationRepository>();
 
         services.RegisterConsumer<AutomationTriggerConsumer>();
+        services.RegisterConsumer<AutomationsRemovalConsumer>();
+
         return services;
     }
 }
