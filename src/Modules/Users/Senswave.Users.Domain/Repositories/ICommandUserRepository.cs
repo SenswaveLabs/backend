@@ -11,4 +11,6 @@ public interface ICommandUserRepository
     Task<User?> GetUserWithConsents(Guid userId, CancellationToken cancellation);
 
     Task<User?> GetUser(Guid userId, CancellationToken cancellation);
+
+    Task<Result> RemoveUser(User user, RemovedUser removedUser, CancellationToken cancellationToken);
 }

@@ -56,4 +56,20 @@ internal sealed class CommandUserRepository(
             return Result.Failure(Error.ServerError("TransactionFailed"));
         }
     }
+
+    public async Task<Result> RemoveUser(User user, RemovedUser removedUser, CancellationToken cancellationToken)
+    {
+        try
+        {
+            context.Users.Remove(user);
+            context.RemovedUsers.Add(removedUser);
+            await context.SaveChangesAsync(cancellationToken);
+
+            return Result.Success();
+        }
+        catch (Exception ex)
+        {
+            return Result.Failure(Error.ServerError("TransactionFailed", ex.Message));
+        }
+    }
 }

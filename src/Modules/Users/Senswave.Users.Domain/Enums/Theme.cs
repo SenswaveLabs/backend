@@ -2,8 +2,8 @@
 
 public enum Theme
 {
-    Empty = -1,
-    Invalid = 0,
+    Invalid = -1,
+    Empty = 0,
 
     Default = 1,
     Light = 2,

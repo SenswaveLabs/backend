@@ -10,6 +10,7 @@ using Senswave.DataSources.BrokerConnection.Features.GetClientState;
 using Senswave.DataSources.BrokerConnection.Features.PublishMessage;
 using Senswave.DataSources.BrokerConnection.Features.Restart;
 using Senswave.DataSources.BrokerConnection.Features.Start;
+using Senswave.DataSources.BrokerConnection.Features.Status;
 using Senswave.DataSources.BrokerConnection.Features.Stop;
 using Senswave.DataSources.BrokerConnection.Features.Subscribe;
 using Senswave.DataSources.BrokerConnection.Features.Unsubscribe;
@@ -35,6 +36,7 @@ public static class DataSourcesExtensions
         services.RegisterConsumer<UnsubscribeConsumer>();
         services.RegisterConsumer<ClientExistsConsumer>();
         services.RegisterConsumer<ClientStateConsumer>();
+        services.RegisterConsumer<WorkerStatusConsumer>();
 
         services.TryAddTransient<MqttFactory>();
         services.AddTransient<ClientFactory>();

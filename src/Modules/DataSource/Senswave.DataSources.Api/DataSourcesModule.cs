@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using Senswave.Abstractions.Modules;
 using Senswave.DataSources.Application;
 using Senswave.DataSources.BrokerConnection;
+using Senswave.DataSources.BrokerConnection.Features.Status;
 using Senswave.DataSources.Domain;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.DataSources.Domain.Diagnostics;
@@ -39,6 +40,9 @@ public class DataSourcesModule : ISenswaveModule
 
         if (options!.IsCluster)
         {
+            services.AddHealthChecks()
+                .AddCheck<WorkerStatusHealthCheck>("datasourceworker", tags: new[] { ModuleName, BrokersTag });
+
             return;
         }
 

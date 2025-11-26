@@ -2,8 +2,8 @@
 
 public enum Language
 {
-    Empty = -1,
-    Invalid = 0,
+    Invalid = -1,
+    Empty = 0,
 
     English = 1,
     Polish = 2,
