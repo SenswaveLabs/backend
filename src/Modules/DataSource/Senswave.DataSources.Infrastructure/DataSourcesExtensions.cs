@@ -9,6 +9,7 @@ using Senswave.DataSources.Infrastructure.Brokers.Clients.Features.ClientLogging
 using Senswave.DataSources.Infrastructure.Brokers.Clients.Proxy;
 using Senswave.DataSources.Infrastructure.Brokers.Features;
 using Senswave.DataSources.Infrastructure.Brokers.Sessions.Repositories;
+using Senswave.DataSources.Infrastructure.Consumers;
 using Senswave.DataSources.Infrastructure.DataSources.Consumers;
 
 namespace Senswave.DataSources.Infrastructure;
@@ -28,6 +29,8 @@ public static class DataSourcesExtensions
 
         services.AddScoped<ISessionCommandRepository, SessionCommandRepository>();
         services.AddScoped<ISessionQueryRepository, SessionQueryRepository>();
+
+        services.RegisterConsumer<DataSourcesRemoveConsumer>();
 
         services.RegisterConsumer<PublishMessageToDeviceConsumer>();
         services.RegisterConsumer<CreateSubscriptionConsumer>();

@@ -7,8 +7,6 @@ using Senswave.Integration.Shared;
 using Senswave.Users.Domain.Entity;
 using Senswave.Users.Domain.Enums;
 using Senswave.Users.Domain.Repositories;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace Senswave.Users.Application.Users.DeleteAccount;
 
@@ -78,23 +76,21 @@ internal sealed class DeleteAccountHandler(
 
         logger.LogInformation("[User: {userId}] User data removed successfully from modules.", request.UserId);
 
-        var salt = RandomNumberGenerator.GetBytes(16);
+        //var salt = RandomNumberGenerator.GetBytes(16);
 
-        var hash = Rfc2898DeriveBytes.Pbkdf2(
-            Encoding.UTF8.GetBytes(user.Email!),
-            salt,
-            200_000,
-            HashAlgorithmName.SHA512,
-            32
-        );
+        //var hash = Rfc2898DeriveBytes.Pbkdf2(
+        //    Encoding.UTF8.GetBytes(user.Email!),
+        //    salt,
+        //    200_000,
+        //    HashAlgorithmName.SHA512,
+        //    32
+        //);
 
         var userForRemoval = new RemovedUser
         {
-            UserId = user.Id,
             Reason = request.Reason,
-            Salt = Convert.ToHexString(salt),
-            HashedEmail = Convert.ToHexString(hash),
-            TemporaryEmail = user.Email!,
+            SecurityStamp = string.Empty,
+            HashedEmail = user.Email!,
             Status = UserRemovalStatus.UserDataRemoved
         };
 

@@ -20,11 +20,18 @@ public class UsersContext(IOptions<PostgreSqlOptions> options) : IdentityDbConte
 
     public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
 
+    public DbSet<RemovedUser> RemovedUsers { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.HasDefaultSchema(SchemaName);
+
+        modelBuilder.Entity<RemovedUser>(x =>
+        {
+            x.ToTable("RemovedUsers");
+        });
 
         modelBuilder.Entity<PrivacyPolicy>(x =>         
         {

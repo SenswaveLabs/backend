@@ -1,10 +1,12 @@
-﻿namespace Senswave.Users.Application.Users.DeleteAccount;
+﻿using Senswave.Abstractions.Entities;
+
+namespace Senswave.Users.Application.Users.DeleteAccount;
 
 public class DeleteAccountValidator : AbstractValidator<DeleteAccountCommand>
 {
     public DeleteAccountValidator()
     {
         RuleFor(x => x.Reason)
-            .MaximumLength(512);
+            .MaximumLength(AllowedLengths.Descriptions.MaxLength);
     }
 }
