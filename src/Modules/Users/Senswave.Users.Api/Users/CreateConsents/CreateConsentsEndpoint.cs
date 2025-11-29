@@ -10,7 +10,7 @@ public class CreateConsentsEndpoint : IEndpoint
             .WithTags(UsersModule.UserTag)
             .WithGroupName(UsersModule.GroupName)
             .Produces(204)
-            .Produces<ProblemDetails>(500);
+            .Produces<ErrorProblemDetails>(500);
     }
 
     [Authorize(AuthenticationSchemes = "Identity.Bearer")]

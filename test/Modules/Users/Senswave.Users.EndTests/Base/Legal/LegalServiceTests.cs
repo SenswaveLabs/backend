@@ -4,7 +4,7 @@ using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.Users.Infrastructure;
 using Senswave.Users.Infrastructure.Services;
 
-namespace Senswave.Users.EndTests.Legal;
+namespace Senswave.Users.EndTests.Base.Legal;
 
 [Trait("Collection", "EndTest")]
 public class LegalServiceTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)

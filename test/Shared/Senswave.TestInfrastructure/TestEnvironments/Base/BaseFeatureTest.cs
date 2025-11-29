@@ -76,9 +76,9 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         return client;
     }
 
-    protected async Task<HttpClient> CreateClientWithRole(string? email = null)
+    protected async Task<(HttpClient, string, string)> CreateClientWithConsent()
     {
-        email ??= $"{Guid.NewGuid()}@gmail.com";
+        var email = $"{Guid.NewGuid()}@gmail.com";
         var password = "SuperSecure123455!@#^%&";
 
         var scope = Factory.Services.CreateScope();
@@ -95,7 +95,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
         var client = CreateUnauthorizedClient();
         await Tests.AuthorizeClientWithConsent(client, email, password);
-        return client;
+        return (client, email, password);
     }
 
     protected async Task<(HttpClient, string, string)> CreateClientWithRoleWithoutConsent()

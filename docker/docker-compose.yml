@@ -31,10 +31,10 @@ services:
         restart: true
     healthcheck:
       test: ["CMD-SHELL", "curl -s http://api:5001/api/health | grep -q '\"status\":\"Healthy\"'"]
-      interval: 10s
+      interval: 5s
       timeout: 1s
       retries: 5
-      start_period: 15s
+      start_period: 5s
 
   senswave.datasource.worker:
     build:
@@ -56,10 +56,10 @@ services:
         restart: true
     healthcheck:
       test: ["CMD-SHELL", "curl -s http://datasource-worker:5001/api/health | grep -q '\"status\":\"Healthy\"'"]
-      interval: 10s
+      interval: 2s
       timeout: 1s
       retries: 5
-      start_period: 15s
+      start_period: 3s
 
   senswave.database:
     image: postgres:17.6

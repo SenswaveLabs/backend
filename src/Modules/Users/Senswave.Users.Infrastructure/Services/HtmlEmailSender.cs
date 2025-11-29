@@ -15,9 +15,6 @@ internal class HtmlEmailSender(
 
     public async Task SendConfirmationLinkAsync(User user, string email, string confirmationLink)
     {
-        //todo serparate domain options for senconfirmationlink and password reset link
-        // todo change domains in email templates, add applinks to andriod 
-
         logger.LogInformation("[User: {user}] Sending confirmation link.", user.Id);
 
         confirmationLink = UpdateConfirmLink(confirmationLink);

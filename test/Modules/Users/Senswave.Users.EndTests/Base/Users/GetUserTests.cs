@@ -1,6 +1,6 @@
 ﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
 
-namespace Senswave.Users.EndTests.Users;
+namespace Senswave.Users.EndTests.Base.Users;
 
 [Trait("Collection", "EndTest")]
 public class GetUserTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
