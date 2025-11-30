@@ -121,6 +121,48 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         await Tests.DeleteBrokerNoCheks(Factory.CreateClient(), broker.Id);
     }
 
+    protected async Task<Guid> PostMqttBroker(HttpClient client)
+    {
+        //Arrange
+        using var scope = Factory.Services.CreateScope();
+        var dataSourceContext = scope.ServiceProvider.GetRequiredService<DataSourcesContext>();
+
+        var broker = await dataSourceContext.Brokers
+            .Where(x => x.BrokerInfo.Url == MqttFixture.Hostname)
+            .FirstOrDefaultAsync();
+
+        if (broker is not null)
+        {
+            await StopBrokerClientInternal(broker.Id);
+
+            dataSourceContext.Brokers.Remove(broker);
+            await dataSourceContext.SaveChangesAsync();
+        }
+
+        var request = RequestFactory.CreatePostBrokerRequest(
+            name: "Mqtt Broker",
+            clientName: "Seed Connection",
+            url: Factory.GetMqttProvider().Hostname,
+            port: Factory.GetMqttProvider().Port,
+            protocolVersion: Factory.GetMqttProvider().Version,
+            useTls: Factory.GetMqttProvider().UseTls,
+            password: Factory.GetMqttProvider().Password,
+            username: Factory.GetMqttProvider().Username).Serialize();
+
+        //Act
+        var response = await client.PostAsync(Paths.BrokersPath, request);
+
+        //Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
+    }
+
     protected async Task<Guid> PostMqttBroker()
     {
         //Arrange
@@ -185,6 +227,40 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         }
 
         await AuthorizeClientAsUser(client);
+
+        for (int i = 0; i < 5; i++)
+        {
+            var response = await client.PostAsync(Paths.ClientsPath(brokerId), request);
+            clientResult = clientService.GetClient(brokerId);
+
+            if (clientResult.IsSuccess)
+            {
+                Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+                Assert.True(clientResult.IsSuccess);
+                return;
+            }
+        }
+
+        Assert.Fail("Failed to connect with broker");
+    }
+
+    public async Task StartBrokerClient(HttpClient client, Guid brokerId)
+    {
+        // Arrange
+        await Task.Delay(1000);
+        var clientService = Services.GetRequiredService<IClientService>();
+
+        var request = RequestFactory.CreateStartClient(
+            username: Factory.GetMqttProvider().Username,
+            password: Factory.GetMqttProvider().Password).Serialize();
+
+        // Act
+        var clientResult = clientService.GetClient(brokerId);
+
+        if (clientResult.IsSuccess)
+        {
+            await clientService.StopClient(brokerId, CancellationToken.None);
+        }
 
         for (int i = 0; i < 5; i++)
         {
