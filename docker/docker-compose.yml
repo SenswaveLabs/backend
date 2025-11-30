@@ -112,6 +112,18 @@ services:
     networks:
       - senswave_network
 
+  senswave.mail:
+      image: rnwood/smtp4dev
+      container_name: Senswave.Smtp
+      hostname: smtp
+      ports:
+        - ${SMTP_UI}:80
+        - ${SMTP_EXTERNAL}:25
+      networks:
+        - senswave_network
+      environment:
+        - ServerOptions__Port=${Smtp__Port}
+
   senswave.seed:
     build:
         context: ../

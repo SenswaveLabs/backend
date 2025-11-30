@@ -24,6 +24,7 @@ public static class UsersExtensions
             .AddDefaultTokenProviders();
 
         services.AddTransient<IEmailSender<User>, HtmlEmailSender>();
+        services.AddTransient<IDeleteAccountService, HtmlEmailSender>();
         services.AddTransient<IEmailService, MailkitEmailService>();
 
         services.Configure<EmailServiceOptions>(configuration.GetSection(EmailServiceOptions.SectionName));

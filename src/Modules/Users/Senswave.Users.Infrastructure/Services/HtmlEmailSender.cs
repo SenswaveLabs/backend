@@ -7,7 +7,7 @@ namespace Senswave.Users.Infrastructure.Services;
 internal class HtmlEmailSender(
     IOptionsMonitor<EmailSenderOptions> emailOptions,
     IEmailService emailService,
-    ILogger<HtmlEmailSender> logger) : IEmailSender<User>
+    ILogger<HtmlEmailSender> logger) : IEmailSender<User>, IDeleteAccountService
 {
     const string confirmationSubject = "Confirm your email";
 
@@ -100,6 +100,28 @@ internal class HtmlEmailSender(
         await emailService.SendEmailAsync(email, recoverySubject, htmlMessage);
     }
 
+    public async Task DeleteAccountAsync(string email)
+    {
+        logger.LogInformation("Sending account deletion confirmation email.");
+
+        var subject = "Account Deletion Confirmation";
+        var content = @$"
+            <table>
+                <tbody>
+                    <tr>
+                        <td>
+                            <p>Your account has been successfully deleted from our system. We're sorry to see you go!</p>
+                            <p>If you have any questions or need further assistance, please don't hesitate to contact our support team.</p>
+                            <p>Thank you for being a part of our community.</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        ";
+
+        var htmlMessage = EmailTemplate(subject, content);
+        await emailService.SendEmailAsync(email, subject, htmlMessage);
+    }
 
     #region Privates
 
