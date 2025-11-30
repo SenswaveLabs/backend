@@ -11,10 +11,13 @@ using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.Fixtures.Mqtt;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestEnvironments.Common;
+using Senswave.TestInfrastructure.TestSetup.Initializers;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using Senswave.TestInfrastructure.TestSetup.Models.Automations;
 using Senswave.TestInfrastructure.TestSetup.Models.Common;
 using Senswave.TestInfrastructure.TestSetup.Models.Homes;
+using Senswave.TestInfrastructure.TestSetup.Models.Users;
+using Senswave.Users.Domain.ValueObjects;
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -50,6 +53,30 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     protected HttpMessageHandler CreateHandler() => Factory.Server.CreateHandler();
 
     #region Authorization
+
+    protected HttpClient CreateUnauthorizedClient() => Factory.CreateClient();
+
+    protected async Task<(HttpClient, string, string)> CreateClientWithConsent()
+    {
+        var email = $"{Guid.NewGuid()}@gmail.com";
+        var password = "SuperSecure123455!@#^%&";
+
+        var scope = Factory.Services.CreateScope();
+        var initializer = new TestUsersInitializer(scope);
+        await initializer.InitializeUsers(new[]
+        {
+            new TestUser
+            {
+                Email = email,
+                Password = password,
+                Role = RoleTypes.User
+            }
+        });
+
+        var client = CreateUnauthorizedClient();
+        await Tests.AuthorizeClientWithConsent(client, email, password);
+        return (client, email, password);
+    }
 
     protected static async Task AuthorizeClientAsAdmin(HttpClient client)
         => await Tests.AuthorizeClientWithConsent(client, "admin@gmail.com", "Admin123456!");

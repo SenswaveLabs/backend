@@ -44,8 +44,7 @@ public class DataSourcesRemoveConsumer(
 
             _ = StopBrokers(context, brokers);
 
-            var response = BaseInternalResponse.Success() as DataSourcesRemoveResponse;
-            await context.RespondAsync(response!);
+            await context.RespondAsync<DataSourcesRemoveResponse>(BaseInternalResponse.Success());
         }
         catch (Exception ex)
         {

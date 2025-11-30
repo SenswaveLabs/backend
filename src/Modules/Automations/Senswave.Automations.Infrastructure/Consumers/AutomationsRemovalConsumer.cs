@@ -24,8 +24,7 @@ public class AutomationsRemovalConsumer(
             automationsContext.Automations.RemoveRange(automations);
             await automationsContext.SaveChangesAsync(context.CancellationToken);
 
-            var response = BaseInternalResponse.Success() as AutomationsRemoveResponse;
-            await context.RespondAsync(response!);
+            await context.RespondAsync<AutomationsRemoveResponse>(BaseInternalResponse.Success());
         }
         catch (Exception ex)
         {

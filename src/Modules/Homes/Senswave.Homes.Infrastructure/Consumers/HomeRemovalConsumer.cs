@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Senswave.Integration.Devices.Remove;
 using Senswave.Integration.Homes.Remove;
 using Senswave.Integration.Shared;
 
@@ -23,9 +22,7 @@ internal class HomeRemovalConsumer(
 
             homesContext.Homes.RemoveRange(entities);
             await homesContext.SaveChangesAsync(context.CancellationToken);
-
-            var response = BaseInternalResponse.Success() as HomesRemoveResponse;
-            await context.RespondAsync(response!);
+            await context.RespondAsync<HomesRemoveResponse>(BaseInternalResponse.Success());
         }
         catch (Exception ex)
         {

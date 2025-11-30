@@ -5,7 +5,7 @@ namespace Senswave.TestInfrastructure.Fixtures.MessageBus;
 
 public class RabbitMqFixture : IMessageBus
 {
-    public string GetConnectionString() => "amqp://localhost:6062";
+    public string GetConnectionString() => "amqp://localhost:5672";
     public string GetUsername() => "guest";
     public string GetPassword() => "guest";
     public bool IsWorking()

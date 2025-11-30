@@ -1,14 +1,21 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Senswave.Automations.Infrastructure;
+using Senswave.DataSources.Infrastructure;
+using Senswave.Devices.Infrastructure;
+using Senswave.Homes.Infrastructure;
+using Senswave.Infrastructure.Module;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestSetup.Models.Automations;
 using Senswave.Users.Infrastructure;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Users.EndTests.Base.Users;
 
 [Trait("Collection", "EndTest")]
 public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
-    private const string Path = $"{Paths.UsersPath}/account";
+    public const string Path = $"{Paths.UsersPath}/account";
 
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
@@ -23,33 +30,259 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     }
 
     [Fact]
-    public async Task EndpointRemovesUserWithData()
+    public async Task NumberOfModulesWithDeleteUserActions()
     {
         // Arrange
-        var (client, email, _) = await CreateClientWithConsent();
+        var expectedNumberOfModules = 6;
+
+
+        // Act
+        var senswaveAssemblies = ModuleLoader.LoadAssemblies();
+        var modules = ModuleLoader.LoadModules(senswaveAssemblies);
+
+        // Assert
+        Assert.Equal(expectedNumberOfModules, modules.Count);
+    }
+
+    [Fact]
+    public async Task UserDataRemoved()
+    {
+        // Arrange
+        var (client, email, password) = await CreateClientWithConsent();
         var scope = Factory.Server.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<UsersContext>();
-
 
         // Act
         var userExistsBefore = await context.Users
             .AnyAsync(x => x.Email == email);
-
-        var dataSourceId = await client.PostBrokerDataSource();
-
-        var brokerId = await client.PostDataSourceBroker();
-        var homeId = await client.PostHome();
-        var roomId =  await client.PostRoom(homeId, "Living Room");
-        await client.PutBrokerForHome(brokerId, homeId);
-
-
 
         var response = await client.DeleteAsync(Path);
 
         var userDoesNotExistAfter = await context.Users
             .AnyAsync(x => x.Email == email);
 
+        var removedUserExists = await context.RemovedUsers
+            .AnyAsync(x => x.HashedEmail == email);
+
+        // Assert
+        Assert.True(userExistsBefore);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.False(userDoesNotExistAfter);
+        Assert.True(removedUserExists); //todo problem when remove consumer working
+        await Assert.ThrowsAnyAsync<HttpRequestException>(async () =>
+        {
+            await client.PostLogin(email, password);
+        });
+    }
+
+    [Fact]
+    public async Task DataSourcesDataRemoved()
+    {
+        // Arrange
+        var (client, _, _) = await CreateClientWithConsent();
+        var scope = Factory.Server.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DataSourcesContext>();
+        var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+
+        // Act
+        var dataSourceId = await client.PostDataSourceBroker();
+        var homeId = await client.PostHome();
+        await client.PutDataSourceForHome(dataSourceId, homeId);
+        var deviceId = await client.PostDevice(homeId, Guid.Empty);
+        var operationId = await client.PostBooleanOperation(deviceId);
+        var operation = await devicesContext.Operations
+            .Include(x => x.DataReference)
+            .FirstAsync(x => x.Id == operationId);
+
+        var subscribtion = await context.Subscribtions
+            .FirstAsync(x => x.Id == operation.DataReference!.DataSourceDataReferenceId);
+
+        var response = await client.DeleteAsync(Path);
+
+        var doesNotExistAfter = await context.Brokers
+            .AnyAsync(x => x.Id == dataSourceId);
+
+        var subscribtionDoesNotExistAfter = await context.Subscribtions
+            .AnyAsync(x => x.Id == subscribtion.Id);
+
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.False(doesNotExistAfter);
+        Assert.False(subscribtionDoesNotExistAfter);
+    }
+
+    [Fact]
+    public async Task HomesDataRemoved()
+    {
+        // Arrange
+        var (client, _, _) = await CreateClientWithConsent();
+        var (sharedClient, sharedClientEmail, _) = await CreateClientWithConsent();
+        var (invitedClient, invitedClientEmail, _) = await CreateClientWithConsent();
+        var scope = Factory.Server.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
+
+        // Act
+        var dataSourceId = await client.PostDataSourceBroker();
+        var homeId = await client.PostHome();
+        var roomId = await client.PostRoom(homeId, "test1");
+        await client.PutDataSourceForHome(dataSourceId, homeId);
+
+        var invitationResponse1 = await client.PostHomeInvitation(homeId, sharedClientEmail);
+        var invitationResponse2 = await client.PostHomeInvitation(homeId, invitedClientEmail);
+        await sharedClient.AcceptHomeInvitation(invitationResponse1.Password);
+
+        var response = await client.DeleteAsync(Path);
+
+        var doesNotExistAfter = await context.Homes
+            .AnyAsync(x => x.Id == homeId);
+
+        var roomDoesNotExistAfter = await context.Rooms
+            .AnyAsync(x => x.Id == roomId);
+
+        var invitation2NotExistAfter = await context.HomeInvitations
+            .AnyAsync(x => x.Id == invitationResponse2.InvitationId);
+
+        var sharingDoesNotExist = await context.HomeSharings
+            .Where(x => x.HomeId == homeId)
+            .AnyAsync();
+
+        var dataSourceReferenceNotExists = await context.DataSourceReferences
+            .AnyAsync(x => x.HomeId == homeId);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.False(doesNotExistAfter);
+        Assert.False(roomDoesNotExistAfter);
+        Assert.False(invitation2NotExistAfter);
+        Assert.False(sharingDoesNotExist);
+        Assert.False(dataSourceReferenceNotExists);
+    }
+
+    [Fact]
+    public async Task DevicesDataRemoved()
+    {
+        // Arrange
+        var (client, _, _) = await CreateClientWithConsent();
+        var (sharedClient, sharedClientEmail, _) = await CreateClientWithConsent();
+        var scope = Factory.Server.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+
+        // Act
+        var dataSourceId = await client.PostDataSourceBroker();
+        var homeId = await client.PostHome();
+        var roomId = await client.PostRoom(homeId, "test1");
+        await client.PutDataSourceForHome(dataSourceId, homeId);
+
+        var deviceId =  await client.PostDevice(homeId, roomId);
+        var operationId = await client.PostBooleanOperation(deviceId);
+        var widgetId = await client.PostBooleanButtonWidget(operationId);
+        var dashboardId = await client.PostDashboard(deviceId);
+        await client.SetWidgetOnDashboard(dashboardId, widgetId);
+        await client.SetSwitchTile(deviceId, operationId);
+
+        var invitationResponse1 = await client.PostHomeInvitation(homeId, sharedClientEmail);
+        await sharedClient.AcceptHomeInvitation(invitationResponse1.Password);
+
+        await client.PutDeviceSharing(deviceId, sharedClientEmail, "Display");
+
+        var response = await client.DeleteAsync(Path);
+
+        var doesNotExistAfter = await context.Devices
+            .AnyAsync(x => x.Id == deviceId);
+
+        var operationDoesNotExistAfter = await context.Operations
+            .AnyAsync(x => x.Id == operationId);
+
+        var widgetDoesNotExistAfter = await context.Widgets
+            .AnyAsync(x => x.Id == widgetId);
+
+        var dashboardDoesNotExistAfter = await context.Dashboards
+            .AnyAsync(x => x.Id == dashboardId);
+
+        var deviceTileDoesNotExistAfter = await context.DeviceTiles
+            .AnyAsync(x => x.DeviceId == deviceId);
+
+        var dataSourceReferencesDoesNotExist = await context.DataReferences
+            .AnyAsync(x => x.DeviceId == deviceId);
+
+        var sharingsDoesNotExists = await context.DeviceSharings
+            .AnyAsync(x => x.DeviceId == deviceId);
+
+        var homesReferencesDoesNotExist = await context.HomeReferences
+            .AnyAsync(x => x.Devices.Any(d => d.Id == deviceId));
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.False(doesNotExistAfter);
+        Assert.False(operationDoesNotExistAfter);
+        Assert.False(widgetDoesNotExistAfter);
+        Assert.False(dashboardDoesNotExistAfter);
+        Assert.False(deviceTileDoesNotExistAfter);
+        Assert.False(dashboardDoesNotExistAfter);
+        Assert.False(dataSourceReferencesDoesNotExist);
+        Assert.False(sharingsDoesNotExists);
+        Assert.False(homesReferencesDoesNotExist);
+    }
+
+    [Fact]
+    public async Task AutomationsDataRemoved()
+    {
+        // Arrange
+        var (client, _, _) = await CreateClientWithConsent();
+        var scope = Factory.Server.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<AutomationsContext>();
+
+        // Act
+        var dataSourceId = await client.PostDataSourceBroker();
+        var homeId = await client.PostHome();
+        var roomId = await client.PostRoom(homeId, "test1");
+        await client.PutDataSourceForHome(dataSourceId, homeId);
+
+        var deviceId = await client.PostDevice(homeId, roomId);
+        var operationId = await client.PostBooleanOperation(deviceId);
+        var operationId2 = await client.PostBooleanOperation(deviceId);
+
+        var automationId = await client.PostAutomation(homeId,
+            new List<PostConditionItemRequest>
+            {
+                new()
+                {
+                    OperationId = operationId,
+                    ConditionType = "BooleanCondition",
+                    ConditionConfiguration = new()
+                    {
+                        { "isOn", true }
+                    }
+                }
+            },
+            new List<PostResultItemRequest>
+            {
+                new()
+                {
+                    OperationId = operationId2,
+                    ValueToSend = JsonValue.Create(true)
+                }
+            });
+
+        var response = await client.DeleteAsync(Path);
+
+        var doesNotExistAfter = await context.Automations
+            .AnyAsync(x => x.Id == automationId);
+
+        var conditionDoesNotExistAfter = await context.AutomationConditions
+            .AnyAsync(x => x.Automation.Id == automationId);
+
+        var resultDoesNotExistAfter = await context.AutomationResults
+            .AnyAsync(x => x.Automation.Id == automationId);
+
+        var homerRefDoesNotExistAfter = await context.HomeReferences
+            .AnyAsync(x => x.Automations.Any(x => x.Id == automationId));
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.False(doesNotExistAfter);
+        Assert.False(conditionDoesNotExistAfter);
+        Assert.False(resultDoesNotExistAfter);
+        Assert.False(homerRefDoesNotExistAfter);
     }
 }

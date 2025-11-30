@@ -1,8 +1,11 @@
-﻿using Senswave.TestInfrastructure.TestEnvironments.Common;
+﻿using Senswave.Homes.Domain.Homes.Entities;
+using Senswave.TestInfrastructure.TestEnvironments.Common;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using Senswave.TestInfrastructure.TestSetup.Models.Common;
+using Senswave.TestInfrastructure.TestSetup.Models.Homes;
 using System.Net;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Senswave.TestInfrastructure.Extensions;
 
@@ -39,7 +42,7 @@ public static class HomeHttpClientExtensions
         return postResponse!.Id;
     }
 
-    public static async Task<Guid> PutBrokerForHome(this HttpClient client, Guid brokerId, Guid homeId)
+    public static async Task<Guid> PutDataSourceForHome(this HttpClient client, Guid brokerId, Guid homeId)
     {
         var request = RequestFactory.CreatePutHomeBroker(brokerId: brokerId)
             .Serialize();
@@ -48,5 +51,24 @@ public static class HomeHttpClientExtensions
         response.EnsureSuccessStatusCode();
 
         return homeId;
+    }
+
+    public static async Task<InviteFriendResponse> PostHomeInvitation(this HttpClient client, Guid homeId, string email, string sharingType = "Manage")
+    {
+        var request = RequestFactory.CreateFriendInvitation(homeId, email, sharingType);
+
+        var response = await client.PostAsync($"{Paths.HomesPath}/sharings", request.Serialize());
+        var content = await response.Content.ReadAsStringAsync();
+        response.EnsureSuccessStatusCode();
+        var responseDto = JsonSerializer.Deserialize<InviteFriendResponse>(content);
+
+        return responseDto!;
+    }
+
+    public static async Task AcceptHomeInvitation(this HttpClient acceptor, string password)
+    {
+        var request = RequestFactory.CreateAcceptInvitation(password);
+        var response = await acceptor.PutAsync($"{Paths.HomesPath}/sharings", request.Serialize());
+        response.EnsureSuccessStatusCode();
     }
 }

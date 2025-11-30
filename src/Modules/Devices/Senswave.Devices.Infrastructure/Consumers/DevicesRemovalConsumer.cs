@@ -21,12 +21,16 @@ public class DevicesRemovalConsumer(
                 .Where(x => x.HomeReference.OwnerId == context.Message.UserId)
                 .ToListAsync(context.CancellationToken);
 
+            var dataReferences = await devicesContext.DataReferences
+                .Where(x => (x.Device!.HomeReference.OwnerId) == context.Message.UserId)
+                .ToListAsync(context.CancellationToken);
+
+            devicesContext.DataReferences.RemoveRange(dataReferences);
             devicesContext.HomeReferences.RemoveRange(entities);
             devicesContext.Devices.RemoveRange(devices);
-            await devicesContext.SaveChangesAsync(context.CancellationToken);
 
-            var response = BaseInternalResponse.Success() as DevicesRemoveResponse;
-            await context.RespondAsync(response!);
+            await devicesContext.SaveChangesAsync(context.CancellationToken);
+            await context.RespondAsync<DevicesRemoveResponse>(BaseInternalResponse.Success());
         }
         catch (Exception ex)
         {

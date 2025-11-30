@@ -1,6 +1,9 @@
-﻿using Senswave.TestInfrastructure.TestEnvironments.Common;
+﻿using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
+using Senswave.Homes.Domain.Homes.Entities;
+using Senswave.TestInfrastructure.TestEnvironments.Common;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using Senswave.TestInfrastructure.TestSetup.Models.Common;
+using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -27,7 +30,7 @@ public static class DeviceHttpClientExtensions
         return postResponse!.Id;
     }
 
-    public static async Task AssingSwitchTile(this HttpClient client, Guid deviceId, Guid operationId)
+    public static async Task SetSwitchTile(this HttpClient client, Guid deviceId, Guid operationId)
     {
         var request = RequestFactory.CreateAssignOperationToDevice(
             operationId: operationId.ToString(),
@@ -50,8 +53,8 @@ public static class DeviceHttpClientExtensions
             icon: "default-icon").Serialize();
 
         var response = await client.PostAsync(Paths.DashboardsPath, request);
-        response.EnsureSuccessStatusCode();
         var responseContent = await response.Content.ReadAsStringAsync();
+        response.EnsureSuccessStatusCode();
         var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
         return postResponse!.Id;
     }
@@ -115,6 +118,13 @@ public static class DeviceHttpClientExtensions
         return postResponse!.Id;
     }
 
+    public static Task<Guid> PostBooleanButtonWidget(this HttpClient client, Guid operationId) => client.CreateButtonWidget(
+        operationId: operationId,
+        config: new JsonObject
+        {
+            ["value"] = true,
+        });
+
     public static async Task<Guid> CreateButtonWidget(this HttpClient client, Guid operationId, JsonObject config)
     {
         var request = RequestFactory.CreatePostWidget(
@@ -145,5 +155,16 @@ public static class DeviceHttpClientExtensions
         var responseContent = await response.Content.ReadAsStringAsync();
         var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
         return postResponse!.Id;
+    }
+
+    public static async Task PutDeviceSharing(this HttpClient client, Guid deviceId, string email, string sharingType = "Manage")
+    {
+        var request = RequestFactory.CreatePostDeviceSharing(
+          deviceId: deviceId,
+          friendEmail: email,
+          sharingType: sharingType);
+
+        var response = await client.PutAsync($"{Paths.DevicesPath}/sharings", request.Serialize());
+        response.EnsureSuccessStatusCode();
     }
 }

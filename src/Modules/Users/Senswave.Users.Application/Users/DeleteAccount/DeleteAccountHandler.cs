@@ -3,7 +3,6 @@ using Senswave.Integration.Automations.Remove;
 using Senswave.Integration.DataSource.Remove;
 using Senswave.Integration.Devices.Remove;
 using Senswave.Integration.Homes.Remove;
-using Senswave.Integration.Shared;
 using Senswave.Users.Domain.Entity;
 using Senswave.Users.Domain.Enums;
 using Senswave.Users.Domain.Repositories;
@@ -33,13 +32,9 @@ internal sealed class DeleteAccountHandler(
             return Result.Failure(Error.NotFound("UserNotFound", "The user account to be deleted was not found."));
         }
 
-        var userRemoveRequst = new BaseInternalUserRequest
-        {
-            UserId = request.UserId
-        };
-
+        var automationsRequest = new AutomationsRemoveRequest { UserId = request.UserId };
         var automationRemoved = await automationsRemoveClient
-            .GetResponse<AutomationsRemoveResponse>((userRemoveRequst as AutomationsRemoveRequest)!, cancellationToken);
+            .GetResponse<AutomationsRemoveResponse>(automationsRequest, cancellationToken);
 
         if (automationRemoved.Message.IsFailure)
         {
@@ -48,7 +43,7 @@ internal sealed class DeleteAccountHandler(
         }
 
         var deviceRemove = await devicesRemoveClient
-            .GetResponse<DevicesRemoveResponse>((userRemoveRequst as DevicesRemoveRequest)!, cancellationToken);
+            .GetResponse<DevicesRemoveResponse>(new DevicesRemoveRequest { UserId = request.UserId }, cancellationToken);
 
         if (deviceRemove.Message.IsFailure)
         {
@@ -57,7 +52,7 @@ internal sealed class DeleteAccountHandler(
         }
 
         var homeRemove = await homesRemoveClient
-            .GetResponse<HomesRemoveResponse>((userRemoveRequst as HomesRemoveRequest)!, cancellationToken);
+            .GetResponse<HomesRemoveResponse>(new HomesRemoveRequest { UserId = request.UserId }, cancellationToken);
 
         if (homeRemove.Message.IsFailure)
         {
@@ -66,7 +61,7 @@ internal sealed class DeleteAccountHandler(
         }
 
         var dataSourceRemove = await dataSourcesRemoveClient
-            .GetResponse<DataSourcesRemoveResponse>((userRemoveRequst as DataSourcesRemoveRequest)!, cancellationToken);
+            .GetResponse<DataSourcesRemoveResponse>(new DataSourcesRemoveRequest { UserId = request.UserId }, cancellationToken);
 
         if (dataSourceRemove.Message.IsFailure)
         {
