@@ -1,4 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Automations.Infrastructure;
 using Senswave.DataSources.Infrastructure;
@@ -16,6 +18,9 @@ namespace Senswave.Users.EndTests.Base.Users;
 public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     public const string Path = $"{Paths.UsersPath}/account";
+
+    private Task EnableWorker() => UpdateSetting("Modules:Users:DeleteAccount:WorkerEnabled", true);
+    private Task DisableWorker() => UpdateSetting("Modules:Users:DeleteAccount:WorkerEnabled", false);
 
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
@@ -52,23 +57,40 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var scope = Factory.Server.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<UsersContext>();
 
+        bool userExistsBefore = false;
+        HttpResponseMessage? response;
+        bool userDoesNotExistAfter = false;
+        bool removedUserExists = false;
+
         // Act
-        var userExistsBefore = await context.Users
-            .AnyAsync(x => x.Email == email);
+        await DisableWorker();
+        await Task.Delay(1000);
 
-        var response = await client.DeleteAsync(Path);
+        try
+        {
+             userExistsBefore = await context.Users
+                .AnyAsync(x => x.Email == email);
 
-        var userDoesNotExistAfter = await context.Users
-            .AnyAsync(x => x.Email == email);
+             response = await client.DeleteAsync(Path);
 
-        var removedUserExists = await context.RemovedUsers
-            .AnyAsync(x => x.HashedEmail == email);
+             userDoesNotExistAfter = await context.Users
+                .AnyAsync(x => x.Email == email);
+
+             removedUserExists = await context.RemovedUsers
+                .AnyAsync(x => x.HashedEmail == email);
+        }
+        finally
+        {
+            await EnableWorker();
+            await Task.Delay(1000);
+        }
 
         // Assert
         Assert.True(userExistsBefore);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.False(userDoesNotExistAfter);
-        Assert.True(removedUserExists); //todo problem when remove consumer working
+        Assert.True(removedUserExists);
+
         await Assert.ThrowsAnyAsync<HttpRequestException>(async () =>
         {
             await client.PostLogin(email, password);

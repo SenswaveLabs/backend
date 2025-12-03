@@ -71,16 +71,6 @@ internal sealed class DeleteAccountHandler(
 
         logger.LogInformation("[User: {userId}] User data removed successfully from modules.", request.UserId);
 
-        //var salt = RandomNumberGenerator.GetBytes(16);
-
-        //var hash = Rfc2898DeriveBytes.Pbkdf2(
-        //    Encoding.UTF8.GetBytes(user.Email!),
-        //    salt,
-        //    200_000,
-        //    HashAlgorithmName.SHA512,
-        //    32
-        //);
-
         var userForRemoval = new RemovedUser
         {
             Reason = request.Reason,

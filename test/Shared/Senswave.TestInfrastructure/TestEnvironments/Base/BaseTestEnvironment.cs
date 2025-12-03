@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using Senswave.Api;
@@ -101,6 +102,11 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        builder.ConfigureAppConfiguration((ctx, config) =>
+        {
+            config.AddJsonFile("appsettings.Test.json", optional: false, reloadOnChange: true);
+        });
+
         builder.ConfigureTestServices(services =>
         {
             services.ReplaceRabbitMqBus(MessageBus);
@@ -116,6 +122,9 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
 
             services.ReplaceService(GoogleServiceMock.Object);
         });
+
+
+        builder.UseEnvironment("Test");
     }
 
     public async Task InitializeAsync()

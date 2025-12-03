@@ -14,7 +14,6 @@ namespace Senswave.Users.Infrastructure.Workers;
 public class DeleteAccountBackgroundWorker(
     IServiceProvider serviceProvider,
     IUsersActivityProvider activityProvider,
-    IOptionsMonitor<UsersOptions> options,
     ILogger<DeleteAccountBackgroundWorker> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -28,11 +27,12 @@ public class DeleteAccountBackgroundWorker(
 
     private async Task SendEmailsToRemovedUsers(CancellationToken cancellationToken)
     {
-        using var scope = serviceProvider.CreateScope();
-        
         while (!cancellationToken.IsCancellationRequested)
         {
+            using var scope = serviceProvider.CreateScope();
+
             var context = scope.ServiceProvider.GetRequiredService<UsersContext>();
+            var options = scope.ServiceProvider.GetRequiredService<IOptionsSnapshot<UsersOptions>>();
 
             using var activity = activityProvider.StartActivity("DeleteAccountLoop", ActivityKind.Internal);
 
@@ -41,15 +41,15 @@ public class DeleteAccountBackgroundWorker(
                 var hasUsersWithMessageToSend = await context.RemovedUsers
                     .AnyAsync(x => x.Status == UserRemovalStatus.UserDataRemoved, cancellationToken);
 
-                if (hasUsersWithMessageToSend)
+                if (hasUsersWithMessageToSend && options.Value.DeleteAccount.WorkerEnabled)
                 {
                     var emailService = scope.ServiceProvider.GetRequiredService<IDeleteAccountService>();
 
-                    await RemoveUsers(context, emailService, cancellationToken);
+                    await RemoveUsers(context, options.Value, emailService, cancellationToken);
                 }
 
                 logger.LogDebug("Delete account background worker check finished");
-                await Task.Delay(TimeSpan.FromSeconds(options.CurrentValue.DeleteAccount.DelaySeconds), cancellationToken);
+                await Task.Delay(TimeSpan.FromSeconds(options.Value.DeleteAccount.DelaySeconds), cancellationToken);
             }
             catch (Exception ex)
             {
@@ -58,11 +58,15 @@ public class DeleteAccountBackgroundWorker(
         }
     }
 
-    private async Task RemoveUsers(UsersContext context, IDeleteAccountService deleteAccountService, CancellationToken cancellationToken)
+    private async Task RemoveUsers(
+        UsersContext context, 
+        UsersOptions options, 
+        IDeleteAccountService deleteAccountService, 
+        CancellationToken cancellationToken)
     {
         // TODO: Provide tests for worker
         // TODO: Extend tests and code with shoudlworkflag ?
-        // TODO: Add more testing scenarios like separate used data when removing
+        // TODO: Add more testing scenarios like separate used data when removing - different user data should be intact
         // TODO: Add in tests that user is in home sharing - check if device is not removed by mistake
 
         while (true)
@@ -104,7 +108,7 @@ public class DeleteAccountBackgroundWorker(
             {
                 logger.LogError(ex, "Exception occurred while removing user account data.");
                 
-                if (DateTime.UtcNow - userToRemove.CreatedAtUtc > TimeSpan.FromSeconds(15 * options.CurrentValue.DeleteAccount.DelaySeconds))
+                if (DateTime.UtcNow - userToRemove.CreatedAtUtc > TimeSpan.FromSeconds(15 * options.DeleteAccount.DelaySeconds))
                 {
                     userToRemove.Status = UserRemovalStatus.Error;
                     userToRemove.UpdatedAtUtc = DateTime.UtcNow;

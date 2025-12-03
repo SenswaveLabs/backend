@@ -12,7 +12,6 @@ public static class DataSourcesExtensions
         services.Configure<BrokerOptions>(configuration.GetSection(BrokerOptions.SectionName));
 
         services.AddSingleton<IDataSourcesActivityProvider, DataSourcesActivityProvider>();
-        services.AddScoped<IDataSourcesActivityProvider, DataSourcesActivityProvider>();
 
         return services;
     }
