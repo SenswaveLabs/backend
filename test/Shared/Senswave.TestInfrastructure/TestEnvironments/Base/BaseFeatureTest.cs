@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Senswave.Api;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
@@ -12,7 +13,9 @@ using Senswave.TestInfrastructure.TestSetup.Models.Automations;
 using Senswave.TestInfrastructure.TestSetup.Models.Homes;
 using Senswave.TestInfrastructure.TestSetup.Models.Users;
 using Senswave.Users.Domain.ValueObjects;
+using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization.Metadata;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
@@ -76,9 +79,9 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         return client;
     }
 
-    protected async Task<HttpClient> CreateClientWithRole(string? email = null)
+    protected async Task<(HttpClient, string, string)> CreateClientWithConsent()
     {
-        email ??= $"{Guid.NewGuid()}@gmail.com";
+        var email = $"{Guid.NewGuid()}@gmail.com";
         var password = "SuperSecure123455!@#^%&";
 
         var scope = Factory.Services.CreateScope();
@@ -95,7 +98,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
         var client = CreateUnauthorizedClient();
         await Tests.AuthorizeClientWithConsent(client, email, password);
-        return client;
+        return (client, email, password);
     }
 
     protected async Task<(HttpClient, string, string)> CreateClientWithRoleWithoutConsent()
@@ -121,6 +124,45 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     }
 
     protected HttpMessageHandler CreateHandler() => Factory.Server.CreateHandler();
+
+    protected async Task UpdateSetting(string keyPath, object newValue)
+    {
+        var baserPath = Factory.Server.Services.GetService<IHostEnvironment>();
+        var filePath = Path.Combine(baserPath.ContentRootPath, "appsettings.Test.json");
+        var json = await File.ReadAllTextAsync(filePath);
+
+        var root = JsonNode.Parse(json)!;
+
+        var parts = keyPath.Split(':');
+        JsonNode? current = root;
+
+        for (int i = 0; i < parts.Length - 1; i++)
+        {
+            current = current?[parts[i]];
+
+            if (current == null) 
+                throw new ArgumentNullException(nameof(current));
+        }
+
+        var finalKey = parts[^1];
+
+        if (current is JsonObject obj && obj.ContainsKey(finalKey))
+        {
+            obj[finalKey] = JsonValue.Create(newValue);
+        }
+
+        var opts = new JsonSerializerOptions(JsonSerializerDefaults.General)
+        {
+            WriteIndented = true
+        };
+
+        var payload = JsonSerializer.Serialize(root, opts);
+
+        await File.WriteAllTextAsync(
+            filePath,
+            payload
+        );
+    }
 
     #region Authorization
 

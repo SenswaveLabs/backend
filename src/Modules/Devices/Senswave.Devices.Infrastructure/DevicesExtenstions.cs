@@ -5,6 +5,7 @@ using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.ShareDevices.Repositories;
 using Senswave.Devices.Domain.Widgets.Repositories;
+using Senswave.Devices.Infrastructure.Consumers;
 using Senswave.Devices.Infrastructure.Dashboards.Repositories;
 using Senswave.Devices.Infrastructure.Devices.Consumers;
 using Senswave.Devices.Infrastructure.Devices.Repositories;
@@ -38,6 +39,7 @@ public static class DevicesExtenstions
         services.AddScoped<IDeviceSharingCommandRepository, DeviceSharingCommandRepository>();
         services.AddScoped<IDeviceSharingQueryRepository, DeviceSharingQueryRepository>();
 
+        services.RegisterConsumer<DevicesRemovalConsumer>();
         services.RegisterConsumer<LastOperationValueConsumer>();
         services.RegisterConsumer<MessageForProcessingConsumer>();
         services.RegisterConsumer<DevicesInHomeConsumer>();

@@ -11,10 +11,13 @@ using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.Fixtures.Mqtt;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestEnvironments.Common;
+using Senswave.TestInfrastructure.TestSetup.Initializers;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using Senswave.TestInfrastructure.TestSetup.Models.Automations;
 using Senswave.TestInfrastructure.TestSetup.Models.Common;
 using Senswave.TestInfrastructure.TestSetup.Models.Homes;
+using Senswave.TestInfrastructure.TestSetup.Models.Users;
+using Senswave.Users.Domain.ValueObjects;
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -50,6 +53,30 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     protected HttpMessageHandler CreateHandler() => Factory.Server.CreateHandler();
 
     #region Authorization
+
+    protected HttpClient CreateUnauthorizedClient() => Factory.CreateClient();
+
+    protected async Task<(HttpClient, string, string)> CreateClientWithConsent()
+    {
+        var email = $"{Guid.NewGuid()}@gmail.com";
+        var password = "SuperSecure123455!@#^%&";
+
+        var scope = Factory.Services.CreateScope();
+        var initializer = new TestUsersInitializer(scope);
+        await initializer.InitializeUsers(new[]
+        {
+            new TestUser
+            {
+                Email = email,
+                Password = password,
+                Role = RoleTypes.User
+            }
+        });
+
+        var client = CreateUnauthorizedClient();
+        await Tests.AuthorizeClientWithConsent(client, email, password);
+        return (client, email, password);
+    }
 
     protected static async Task AuthorizeClientAsAdmin(HttpClient client)
         => await Tests.AuthorizeClientWithConsent(client, "admin@gmail.com", "Admin123456!");
@@ -92,6 +119,48 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         await StopBrokerClientInternal(broker.Id);
 
         await Tests.DeleteBrokerNoCheks(Factory.CreateClient(), broker.Id);
+    }
+
+    protected async Task<Guid> PostMqttBroker(HttpClient client)
+    {
+        //Arrange
+        using var scope = Factory.Services.CreateScope();
+        var dataSourceContext = scope.ServiceProvider.GetRequiredService<DataSourcesContext>();
+
+        var broker = await dataSourceContext.Brokers
+            .Where(x => x.BrokerInfo.Url == MqttFixture.Hostname)
+            .FirstOrDefaultAsync();
+
+        if (broker is not null)
+        {
+            await StopBrokerClientInternal(broker.Id);
+
+            dataSourceContext.Brokers.Remove(broker);
+            await dataSourceContext.SaveChangesAsync();
+        }
+
+        var request = RequestFactory.CreatePostBrokerRequest(
+            name: "Mqtt Broker",
+            clientName: "Seed Connection",
+            url: Factory.GetMqttProvider().Hostname,
+            port: Factory.GetMqttProvider().Port,
+            protocolVersion: Factory.GetMqttProvider().Version,
+            useTls: Factory.GetMqttProvider().UseTls,
+            password: Factory.GetMqttProvider().Password,
+            username: Factory.GetMqttProvider().Username).Serialize();
+
+        //Act
+        var response = await client.PostAsync(Paths.BrokersPath, request);
+
+        //Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
     }
 
     protected async Task<Guid> PostMqttBroker()
@@ -158,6 +227,40 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         }
 
         await AuthorizeClientAsUser(client);
+
+        for (int i = 0; i < 5; i++)
+        {
+            var response = await client.PostAsync(Paths.ClientsPath(brokerId), request);
+            clientResult = clientService.GetClient(brokerId);
+
+            if (clientResult.IsSuccess)
+            {
+                Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+                Assert.True(clientResult.IsSuccess);
+                return;
+            }
+        }
+
+        Assert.Fail("Failed to connect with broker");
+    }
+
+    public async Task StartBrokerClient(HttpClient client, Guid brokerId)
+    {
+        // Arrange
+        await Task.Delay(1000);
+        var clientService = Services.GetRequiredService<IClientService>();
+
+        var request = RequestFactory.CreateStartClient(
+            username: Factory.GetMqttProvider().Username,
+            password: Factory.GetMqttProvider().Password).Serialize();
+
+        // Act
+        var clientResult = clientService.GetClient(brokerId);
+
+        if (clientResult.IsSuccess)
+        {
+            await clientService.StopClient(brokerId, CancellationToken.None);
+        }
 
         for (int i = 0; i < 5; i++)
         {

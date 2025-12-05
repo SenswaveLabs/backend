@@ -208,6 +208,39 @@ namespace Senswave.Users.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Senswave.Users.Domain.Entity.RemovedUser", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HashedEmail")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<string>("SecurityStamp")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("RemovedUsers", "Users");
+                });
+
             modelBuilder.Entity("Senswave.Users.Domain.Entity.TermsAndConditions", b =>
                 {
                     b.Property<Guid>("Id")

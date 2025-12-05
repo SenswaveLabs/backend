@@ -1,4 +1,4 @@
-﻿namespace Senswave.Users.EndTests.Legal;
+﻿namespace Senswave.Users.EndTests.Base.Legal;
 
 internal static class LegalTestsHelpers
 {

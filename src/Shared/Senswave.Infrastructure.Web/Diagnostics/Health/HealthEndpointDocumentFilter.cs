@@ -21,6 +21,9 @@ public class HealthEndpointDocumentFilter : IDocumentFilter
                     [
                         new() { Name = "System" }
                     ],
+                    Parameters = [
+                        new() { Name = "token", AllowEmptyValue = true, In = ParameterLocation.Query }
+                    ],
                     Responses = {
                         ["200"] = new OpenApiResponse { Description = "Healthy" },
                         ["503"] = new OpenApiResponse { Description = "Unhealthy" }

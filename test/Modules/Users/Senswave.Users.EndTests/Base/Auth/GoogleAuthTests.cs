@@ -8,7 +8,7 @@ using Senswave.Users.Domain.Entity;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace Senswave.Users.EndTests.Auth;
+namespace Senswave.Users.EndTests.Base.Auth;
 
 [Trait("Collection", "EndTest")]
 public class GoogleAuthTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)

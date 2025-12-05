@@ -4,6 +4,7 @@ using Senswave.Homes.Domain.Homes.Features.GetCurrentHome;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Rooms.Repositories;
 using Senswave.Homes.Domain.Sharings.Repositories;
+using Senswave.Homes.Infrastructure.Consumers;
 using Senswave.Homes.Infrastructure.Homes.Consumers;
 using Senswave.Homes.Infrastructure.Homes.Features.GetCurrentHome;
 using Senswave.Homes.Infrastructure.Homes.Repositories;
@@ -31,6 +32,7 @@ public static class HomesExtensions
         services.AddScoped<IRoomCommandRepository, RoomCommandRepository>();
         services.AddScoped<IRoomQueryRepository, RoomQueryRepository>();
 
+        services.RegisterConsumer<HomeRemovalConsumer>();
         services.RegisterConsumer<HomeConsumer>();
         services.RegisterConsumer<HomeUsersConsumer>();
         services.RegisterConsumer<HomeSharedConsumer>();

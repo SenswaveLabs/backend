@@ -15,7 +15,7 @@
 
         "Diagnostics__OpenTelemetry__Enabled": "true",
         "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:18889",
-        "Diagnostics__Health__Port": "5001",
+        "Diagnostics__Health__Port": "7001",
 
         "Modules__Users__Sender__ConfirmationUrl": "https://api-dev.senswave.net/confirmEmail",
         "Modules__Users__Sender__ResetUrl": "https://api-dev.senswave.net/resetPassword"
@@ -29,7 +29,7 @@
       "launchBrowser": true,
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "Diagnostics__Health__Port": "5001",
+        "Diagnostics__Health__Port": "7001",
         "Diagnostics__OpenTelemetry__Enabled": "true",
         "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:18889",
 
@@ -40,7 +40,7 @@
         "Modules__Users__Sender__ResetUrl": "https://api-dev.senswave.net/resetPassword",
 
         "PostgreSql__ErrorDetail": "true",
-        "Smtp__Enabled": "false"
+        "Smtp__Enabled": "true"
       },
       "dotnetRunMessages": true,
       "launchUrl": "http://localhost:7070/swagger",

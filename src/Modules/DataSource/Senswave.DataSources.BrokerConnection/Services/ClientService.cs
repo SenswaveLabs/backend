@@ -333,7 +333,7 @@ public class ClientService(ILogger<ClientService> logger,
 
     public async ValueTask DisposeAsync()
     {
-        logger?.LogInformation("Starting graceful shutdown for Client Service.");
+        logger?.LogInformation("Client Service ensuring graceful shutdown.");
 
         var writerLock = await _disposeLock.WriterLockAsync();
 

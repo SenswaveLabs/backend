@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using Senswave.Api;
@@ -16,6 +17,7 @@ using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
 using Senswave.TestInfrastructure.TestSetup.Initializers;
 using Senswave.Users.Application.Auth.Google;
+using Senswave.Users.Domain.Interfaces;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
@@ -97,10 +99,17 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
     
     public Mock<IGoogleService> GoogleServiceMock { get; } = new();
 
+    public Mock<IEmailService> EmailServiceMock { get; } = new();
+
     #endregion
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        builder.ConfigureAppConfiguration((ctx, config) =>
+        {
+            config.AddJsonFile("appsettings.Test.json", optional: false, reloadOnChange: true);
+        });
+
         builder.ConfigureTestServices(services =>
         {
             services.ReplaceRabbitMqBus(MessageBus);
@@ -115,7 +124,11 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
             services.ReplaceOptions(AutomationOptions);
 
             services.ReplaceService(GoogleServiceMock.Object);
+            services.ReplaceService(EmailServiceMock.Object);
         });
+
+
+        builder.UseEnvironment("Test");
     }
 
     public async Task InitializeAsync()

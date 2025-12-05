@@ -4,7 +4,7 @@ using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.Users.Domain.Repositories;
 using Senswave.Users.Infrastructure;
 
-namespace Senswave.Users.EndTests.Users;
+namespace Senswave.Users.EndTests.Base.Users;
 
 [Trait("Collection", "EndTest")]
 public class CreateConsentsTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
@@ -59,8 +59,7 @@ public class CreateConsentsTests(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task DuplicateConsentsIsOk()
     {
         // Arrange
-        var email = $"{Guid.NewGuid()}@gmail.com";
-        var client = await CreateClientWithRole(email);
+        var (client, _, _) = await CreateClientWithConsent();
 
         // Act
         var response = await client.PostAsync(Path, null);
