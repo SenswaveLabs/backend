@@ -40,7 +40,7 @@
         "Modules__Users__Sender__ResetUrl": "https://api-dev.senswave.net/resetPassword",
 
         "PostgreSql__ErrorDetail": "true",
-        "Smtp__Enabled": "false"
+        "Smtp__Enabled": "true"
       },
       "dotnetRunMessages": true,
       "launchUrl": "http://localhost:7070/swagger",
