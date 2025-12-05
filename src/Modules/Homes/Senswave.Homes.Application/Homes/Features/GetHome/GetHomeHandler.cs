@@ -33,6 +33,9 @@ public class GetHomeHandler(
 
         if (home.DataSourceReference is not null)
         {
+            var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            cts.CancelAfter(7500);
+
             try
             {
                 var internalRequest = new DataSourceStateRequest
@@ -40,7 +43,7 @@ public class GetHomeHandler(
                     DataSourceReferenceId = home.DataSourceReference!.DataSourceId
                 };
 
-                var homeStateResult = await client.GetResponse<DataSourceStateResponse>(internalRequest, cancellationToken);
+                var homeStateResult = await client.GetResponse<DataSourceStateResponse>(internalRequest, cts.Token);
 
                 model.DataSource = new()
                 {
@@ -49,9 +52,19 @@ public class GetHomeHandler(
                     State = homeStateResult.Message.State
                 };
             }
+            catch (OperationCanceledException ex)
+            {
+                logger.LogError(ex, "[Home: {homeId}] Failed to retrive data source state. Operation timed out.", request.HomeId);
+
+                model.DataSource = new()
+                {
+                    Id = home.DataSourceReference!.DataSourceId,
+                    State = "Empty"
+                };
+            }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Failed to retrive data source state.");
+                logger.LogError(ex, "[Home: {homeId}] Failed to retrive data source state.", request.HomeId);
                 model.DataSource = new()
                 {
                     Id = home.DataSourceReference!.DataSourceId,
