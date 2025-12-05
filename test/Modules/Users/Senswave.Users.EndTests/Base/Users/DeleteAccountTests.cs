@@ -250,24 +250,30 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     }
 
     [Fact]
-    public async Task HomeData_SharedHomeNotRemoved()
+    public async Task HomeDataNotOwnedNotRemoved()
     {
         // Arrange
-        var (client, _, _) = await CreateClientWithConsent();
-        var (sharedClient, sharedClientEmail, _) = await CreateClientWithConsent();
+        var (owner, _, _) = await CreateClientWithConsent();
+        var (sharingClientToRemove, sharingClientToRemoveEmail, _) = await CreateClientWithConsent();
+        var (sharingClient, sharingClientEmail, _) = await CreateClientWithConsent();
+
         var scope = Factory.Server.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
+        var usersContext = scope.ServiceProvider.GetRequiredService<UsersContext>();
 
         // Act
-        var dataSourceId = await client.PostDataSourceBroker();
-        var homeId = await client.PostHome();
-        var roomId = await client.PostRoom(homeId, "test1");
-        await client.PutDataSourceForHome(dataSourceId, homeId);
+        var dataSourceId = await owner.PostDataSourceBroker();
+        var homeId = await owner.PostHome();
+        var roomId = await owner.PostRoom(homeId, "test1");
+        await owner.PutDataSourceForHome(dataSourceId, homeId);
 
-        var invitationResponse1 = await client.PostHomeInvitation(homeId, sharedClientEmail);
-        await sharedClient.AcceptHomeInvitation(invitationResponse1.Password);
+        var invitationResponse2 = await owner.PostHomeInvitation(homeId, sharingClientEmail);
+        await sharingClient.AcceptHomeInvitation(invitationResponse2.Password);
 
-        var response = await sharedClient.DeleteAsync(Path);
+        var invitationResponse1 = await owner.PostHomeInvitation(homeId, sharingClientToRemoveEmail);
+        await sharingClientToRemove.AcceptHomeInvitation(invitationResponse1.Password);
+
+        var response = await sharingClientToRemove.DeleteAsync(Path);
 
         var homeExists = await context.Homes
             .AnyAsync(x => x.Id == homeId);
@@ -275,19 +281,24 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var roomExists = await context.Rooms
             .AnyAsync(x => x.Id == roomId);
 
-        var sharingDoesNotExist = await context.HomeSharings
+        var correctSharingsExists = await context.HomeSharings
             .Where(x => x.HomeId == homeId)
-            .AnyAsync();
+            .ToListAsync();
 
         var dataSourceReferenceExists = await context.DataSourceReferences
             .AnyAsync(x => x.HomeId == homeId);
+
+        var sharedUserEntity = await usersContext.Users
+            .FirstAsync(x => x.Email == sharingClientEmail);
+
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.True(homeExists);
         Assert.True(roomExists);
-        Assert.False(sharingDoesNotExist);
         Assert.True(dataSourceReferenceExists);
+        Assert.Single(correctSharingsExists);
+        Assert.Equal(sharedUserEntity.Id, correctSharingsExists.First().UserId);
     }
 
     [Fact]
@@ -357,6 +368,83 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     }
 
     [Fact]
+    public async Task DevicesDataNotOwnedNotRemoved()
+    {
+        // Arrange
+        var (owner, _, _) = await CreateClientWithConsent();
+        var (sharingClientToRemove, sharingClientToRemoveEmail, _) = await CreateClientWithConsent();
+        var (sharingClient, sharingClientEmail, _) = await CreateClientWithConsent();
+
+        var scope = Factory.Server.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+        var usersContext = scope.ServiceProvider.GetRequiredService<UsersContext>();
+
+        // Act
+        var dataSourceId = await owner.PostDataSourceBroker();
+        var homeId = await owner.PostHome();
+        var roomId = await owner.PostRoom(homeId, "test1");
+        await owner.PutDataSourceForHome(dataSourceId, homeId);
+
+        var deviceId = await owner.PostDevice(homeId, roomId);
+        var operationId = await owner.PostBooleanOperation(deviceId);
+        var widgetId = await owner.PostBooleanButtonWidget(operationId);
+        var dashboardId = await owner.PostDashboard(deviceId);
+        await owner.SetWidgetOnDashboard(dashboardId, widgetId);
+        await owner.SetSwitchTile(deviceId, operationId);
+
+        var invitationResponse2 = await owner.PostHomeInvitation(homeId, sharingClientEmail);
+        await sharingClient.AcceptHomeInvitation(invitationResponse2.Password);
+
+        var invitationResponse1 = await owner.PostHomeInvitation(homeId, sharingClientToRemoveEmail);
+        await sharingClientToRemove.AcceptHomeInvitation(invitationResponse1.Password);
+
+        await owner.PutDeviceSharing(deviceId, sharingClientToRemoveEmail, "Display");
+        await owner.PutDeviceSharing(deviceId, sharingClientEmail, "Display");
+
+        var response = await sharingClientToRemove.DeleteAsync(Path);
+
+        var deviceExists = await context.Devices
+            .AnyAsync(x => x.Id == deviceId);
+
+        var operationExists = await context.Operations
+            .AnyAsync(x => x.Id == operationId);
+
+        var widgetExists = await context.Widgets
+            .AnyAsync(x => x.Id == widgetId);
+
+        var dashboardExists = await context.Dashboards
+            .AnyAsync(x => x.Id == dashboardId);
+
+        var deviceTileExists = await context.DeviceTiles
+            .AnyAsync(x => x.DeviceId == deviceId);
+
+        var dataSourceReferenceExists = await context.DataReferences
+            .AnyAsync(x => x.DeviceId == deviceId);
+
+        var correctSharingsExists = await context.DeviceSharings
+            .Where(x => x.DeviceId == deviceId)
+            .ToListAsync();
+
+        var homeReferenceExists = await context.HomeReferences
+            .AnyAsync(x => x.Devices.Any(d => d.Id == deviceId));
+
+        var sharedUserEntity = await usersContext.Users
+            .FirstAsync(x => x.Email == sharingClientEmail);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.True(deviceExists);
+        Assert.True(operationExists);
+        Assert.True(widgetExists);
+        Assert.True(dashboardExists);
+        Assert.True(deviceTileExists);
+        Assert.True(homeReferenceExists);
+        Assert.True(dataSourceReferenceExists);
+        Assert.Single(correctSharingsExists);
+        Assert.Equal(sharedUserEntity.Id , correctSharingsExists.First().UserId);
+    }
+
+    [Fact]
     public async Task AutomationsDataRemoved()
     {
         // Arrange
@@ -416,5 +504,70 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         Assert.False(conditionDoesNotExistAfter);
         Assert.False(resultDoesNotExistAfter);
         Assert.False(homerRefDoesNotExistAfter);
+    }
+
+    [Fact]
+    public async Task AutomationsDataNotOwnedNotRemovedRemoved()
+    {
+        // Arrange
+        var (owner, _, _) = await CreateClientWithConsent();
+        var (sharingClientToRemove, sharingClientToRemoveEmail, _) = await CreateClientWithConsent();
+        var (sharingClient, sharingClientEmail, _) = await CreateClientWithConsent();
+
+        var scope = Factory.Server.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<AutomationsContext>();
+
+        // Act
+        var dataSourceId = await owner.PostDataSourceBroker();
+        var homeId = await owner.PostHome();
+        var roomId = await owner.PostRoom(homeId, "test1");
+        await owner.PutDataSourceForHome(dataSourceId, homeId);
+
+        var deviceId = await owner.PostDevice(homeId, roomId);
+        var operationId = await owner.PostBooleanOperation(deviceId);
+        var operationId2 = await owner.PostBooleanOperation(deviceId);
+
+        var automationId = await owner.PostAutomation(homeId,
+            new List<PostConditionItemRequest>
+            {
+                new()
+                {
+                    OperationId = operationId,
+                    ConditionType = "BooleanCondition",
+                    ConditionConfiguration = new()
+                    {
+                        { "isOn", true }
+                    }
+                }
+            },
+            new List<PostResultItemRequest>
+            {
+                new()
+                {
+                    OperationId = operationId2,
+                    ValueToSend = JsonValue.Create(true)
+                }
+            });
+
+        var response = await sharingClientToRemove.DeleteAsync(Path);
+
+        var automationExists = await context.Automations
+            .AnyAsync(x => x.Id == automationId);
+
+        var conditionExists = await context.AutomationConditions
+            .AnyAsync(x => x.Automation.Id == automationId);
+
+        var resultExists = await context.AutomationResults
+            .AnyAsync(x => x.Automation.Id == automationId);
+
+        var homeReferenceExists = await context.HomeReferences
+            .AnyAsync(x => x.Automations.Any(x => x.Id == automationId));
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.True(automationExists);
+        Assert.True(conditionExists);
+        Assert.True(resultExists);
+        Assert.True(homeReferenceExists);
     }
 }

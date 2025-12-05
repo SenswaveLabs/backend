@@ -13,12 +13,19 @@ public class DevicesRemovalConsumer(
     {
         try
         {
-            var entities = await devicesContext.HomeReferences
-                .Where(hr => hr.OwnerId == context.Message.UserId)
+            var devicesAndDependent = await devicesContext.Devices
+                .Where(x => x.HomeReference.OwnerId == context.Message.UserId)
                 .ToListAsync(context.CancellationToken);
 
-            var devices = await devicesContext.Devices
-                .Where(x => x.HomeReference.OwnerId == context.Message.UserId)
+            var deviceSharings = await devicesContext.DeviceSharings
+                .Where(x => x.UserId == context.Message.UserId)
+                .ToListAsync(context.CancellationToken);
+
+            devicesContext.Devices.RemoveRange(devicesAndDependent);
+            devicesContext.DeviceSharings.RemoveRange(deviceSharings);
+
+            var homerReferences = await devicesContext.HomeReferences
+                .Where(hr => hr.OwnerId == context.Message.UserId)
                 .ToListAsync(context.CancellationToken);
 
             var dataReferences = await devicesContext.DataReferences
@@ -26,8 +33,7 @@ public class DevicesRemovalConsumer(
                 .ToListAsync(context.CancellationToken);
 
             devicesContext.DataReferences.RemoveRange(dataReferences);
-            devicesContext.HomeReferences.RemoveRange(entities);
-            devicesContext.Devices.RemoveRange(devices);
+            devicesContext.HomeReferences.RemoveRange(homerReferences);
 
             await devicesContext.SaveChangesAsync(context.CancellationToken);
             await context.RespondAsync<DevicesRemoveResponse>(BaseInternalResponse.Success());

@@ -17,10 +17,11 @@ internal class HomeRemovalConsumer(
                 .ToListAsync(context.CancellationToken);
 
             var sharings = await homesContext.HomeSharings
-                .Where(hs => hs.Home.OwnerId == context.Message.UserId)
+                .Where(hs => hs.UserId == context.Message.UserId)
                 .ToListAsync(context.CancellationToken);
 
             homesContext.Homes.RemoveRange(entities);
+            homesContext.HomeSharings.RemoveRange(sharings);
             await homesContext.SaveChangesAsync(context.CancellationToken);
             await context.RespondAsync<HomesRemoveResponse>(BaseInternalResponse.Success());
         }

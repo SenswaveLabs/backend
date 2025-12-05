@@ -12,7 +12,7 @@ public class AutomationsRemovalConsumer(
     {
         try
         {
-            var entities = await automationsContext.HomeReferences
+            var homerReferences = await automationsContext.HomeReferences
                 .Where(hr => hr.OwnerId == context.Message.UserId)
                 .ToListAsync(context.CancellationToken);
 
@@ -20,8 +20,9 @@ public class AutomationsRemovalConsumer(
                 .Where(a => a.HomesReference.OwnerId == context.Message.UserId)
                 .ToListAsync(context.CancellationToken);
 
-            automationsContext.HomeReferences.RemoveRange(entities);
+            automationsContext.HomeReferences.RemoveRange(homerReferences);
             automationsContext.Automations.RemoveRange(automations);
+
             await automationsContext.SaveChangesAsync(context.CancellationToken);
 
             await context.RespondAsync<AutomationsRemoveResponse>(BaseInternalResponse.Success());
