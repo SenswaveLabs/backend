@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Moq;
 using Senswave.Automations.Infrastructure;
 using Senswave.DataSources.Infrastructure;
 using Senswave.Devices.Infrastructure;
@@ -17,6 +16,9 @@ namespace Senswave.Users.EndTests.Base.Users;
 [Trait("Collection", "EndTest")]
 public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
+    // TODO: Add more testing scenarios like separate used data when removing - different user data should be intact
+    // TODO: Add in tests that user is in home sharing - check if device is not removed by mistake
+
     public const string Path = $"{Paths.UsersPath}/account";
 
     private Task EnableWorker() => UpdateSetting("Modules:Users:DeleteAccount:WorkerEnabled", true);
@@ -47,6 +49,73 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Assert
         Assert.Equal(expectedNumberOfModules, modules.Count);
+    }
+
+    [Fact]
+    public async Task UserDataHashed()
+    {
+        // Arrange
+        var (client, email, password) = await CreateClientWithConsent();
+        var scope = Factory.Server.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<UsersContext>();
+
+        bool userExistsBefore = false;
+        HttpResponseMessage? response;
+        bool userDoesNotExistAfter = false;
+        bool removedUserExists = false;
+        bool emailSend = false;
+
+        (Factory as BaseTestEnvironment)!.EmailServiceMock
+            .Setup(x => x.SendEmailAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+            .Returns((string to, string subject, string body) =>
+            {
+                if (to == email)
+                {
+                    emailSend = true;
+                }
+
+                return Task.CompletedTask; // always return Task
+            });
+
+        // Act
+        await DisableWorker();
+        await Task.Delay(1000);
+
+        try
+        {
+            userExistsBefore = await context.Users
+               .AnyAsync(x => x.Email == email);
+
+            response = await client.DeleteAsync(Path);
+
+            userDoesNotExistAfter = await context.Users
+               .AnyAsync(x => x.Email == email);
+
+            removedUserExists = await context.RemovedUsers
+               .AnyAsync(x => x.HashedEmail == email);
+        }
+        finally
+        {
+            await EnableWorker();
+        }
+
+        await Task.Delay(5000);
+
+        var userFoundAfterHashing = await context.RemovedUsers
+               .AnyAsync(x => x.HashedEmail == email);
+
+        // Assert
+        Assert.True(userExistsBefore);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.False(userDoesNotExistAfter);
+        Assert.True(removedUserExists);
+        Assert.True(emailSend);
+        Assert.False(userFoundAfterHashing);
+
+        await Assert.ThrowsAnyAsync<HttpRequestException>(async () =>
+        {
+            await client.PostLogin(email, password);
+        });
     }
 
     [Fact]
@@ -178,6 +247,47 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         Assert.False(invitation2NotExistAfter);
         Assert.False(sharingDoesNotExist);
         Assert.False(dataSourceReferenceNotExists);
+    }
+
+    [Fact]
+    public async Task HomeData_SharedHomeNotRemoved()
+    {
+        // Arrange
+        var (client, _, _) = await CreateClientWithConsent();
+        var (sharedClient, sharedClientEmail, _) = await CreateClientWithConsent();
+        var scope = Factory.Server.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
+
+        // Act
+        var dataSourceId = await client.PostDataSourceBroker();
+        var homeId = await client.PostHome();
+        var roomId = await client.PostRoom(homeId, "test1");
+        await client.PutDataSourceForHome(dataSourceId, homeId);
+
+        var invitationResponse1 = await client.PostHomeInvitation(homeId, sharedClientEmail);
+        await sharedClient.AcceptHomeInvitation(invitationResponse1.Password);
+
+        var response = await sharedClient.DeleteAsync(Path);
+
+        var homeExists = await context.Homes
+            .AnyAsync(x => x.Id == homeId);
+
+        var roomExists = await context.Rooms
+            .AnyAsync(x => x.Id == roomId);
+
+        var sharingDoesNotExist = await context.HomeSharings
+            .Where(x => x.HomeId == homeId)
+            .AnyAsync();
+
+        var dataSourceReferenceExists = await context.DataSourceReferences
+            .AnyAsync(x => x.HomeId == homeId);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.True(homeExists);
+        Assert.True(roomExists);
+        Assert.False(sharingDoesNotExist);
+        Assert.True(dataSourceReferenceExists);
     }
 
     [Fact]

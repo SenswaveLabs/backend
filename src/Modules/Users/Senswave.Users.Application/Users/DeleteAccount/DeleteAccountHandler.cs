@@ -19,11 +19,6 @@ internal sealed class DeleteAccountHandler(
 {
     public async Task<Result> Handle(DeleteAccountCommand request, CancellationToken cancellationToken)
     {
-        // TODO: Implement remove clients - add tests
-        // add global test for this method note that brokers must be stopped 
-        // remove dataosuces consumer
-        // remember to stop brokers after - after db removal check if not started aain
-
         var user = await repository.GetUser(request.UserId, cancellationToken);
 
         if (user is null)

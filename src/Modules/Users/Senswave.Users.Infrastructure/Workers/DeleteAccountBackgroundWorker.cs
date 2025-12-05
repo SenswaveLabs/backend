@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting; 
+using Microsoft.Extensions.Hosting;
 using Senswave.Users.Domain;
 using Senswave.Users.Domain.Diagnostics;
 using Senswave.Users.Domain.Enums;
@@ -29,46 +29,44 @@ public class DeleteAccountBackgroundWorker(
     {
         while (!cancellationToken.IsCancellationRequested)
         {
-            using var scope = serviceProvider.CreateScope();
-
-            var context = scope.ServiceProvider.GetRequiredService<UsersContext>();
-            var options = scope.ServiceProvider.GetRequiredService<IOptionsSnapshot<UsersOptions>>();
-
-            using var activity = activityProvider.StartActivity("DeleteAccountLoop", ActivityKind.Internal);
-
-            try
+            using (var scope = serviceProvider.CreateScope())
             {
-                var hasUsersWithMessageToSend = await context.RemovedUsers
-                    .AnyAsync(x => x.Status == UserRemovalStatus.UserDataRemoved, cancellationToken);
+                var context = scope.ServiceProvider.GetRequiredService<UsersContext>();
+                var options = scope.ServiceProvider.GetRequiredService<IOptionsSnapshot<UsersOptions>>();
 
-                if (hasUsersWithMessageToSend && options.Value.DeleteAccount.WorkerEnabled)
+                using var activity = activityProvider.StartActivity("DeleteAccountLoop", ActivityKind.Internal);
+
+                try
                 {
-                    var emailService = scope.ServiceProvider.GetRequiredService<IDeleteAccountService>();
+                    var hasUsersWithMessageToSend = await context.RemovedUsers
+                        .AnyAsync(x => x.Status == UserRemovalStatus.UserDataRemoved, cancellationToken);
 
-                    await RemoveUsers(context, options.Value, emailService, cancellationToken);
+                    if (hasUsersWithMessageToSend && options.Value.DeleteAccount.WorkerEnabled)
+                    {
+                        var emailService = scope.ServiceProvider.GetRequiredService<IDeleteAccountService>();
+
+                        await RemoveUsers(context, options.Value, emailService, cancellationToken);
+                    }
+
+                    logger.LogDebug("Delete account background worker check finished");
+                    await Task.Delay(TimeSpan.FromSeconds(options.Value.DeleteAccount.DelaySeconds), cancellationToken);
                 }
+                catch (Exception ex)
+                {
+                    logger.LogError(ex, "Exception occurred in delete account background worker.");
+                }
+            }
 
-                logger.LogDebug("Delete account background worker check finished");
-                await Task.Delay(TimeSpan.FromSeconds(options.Value.DeleteAccount.DelaySeconds), cancellationToken);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Exception occurred in delete account background worker.");
-            }
+
         }
     }
 
     private async Task RemoveUsers(
-        UsersContext context, 
-        UsersOptions options, 
-        IDeleteAccountService deleteAccountService, 
+        UsersContext context,
+        UsersOptions options,
+        IDeleteAccountService deleteAccountService,
         CancellationToken cancellationToken)
     {
-        // TODO: Provide tests for worker
-        // TODO: Extend tests and code with shoudlworkflag ?
-        // TODO: Add more testing scenarios like separate used data when removing - different user data should be intact
-        // TODO: Add in tests that user is in home sharing - check if device is not removed by mistake
-
         while (true)
         {
             var userToRemove = await context.RemovedUsers
@@ -107,7 +105,7 @@ public class DeleteAccountBackgroundWorker(
             catch (Exception ex)
             {
                 logger.LogError(ex, "Exception occurred while removing user account data.");
-                
+
                 if (DateTime.UtcNow - userToRemove.CreatedAtUtc > TimeSpan.FromSeconds(15 * options.DeleteAccount.DelaySeconds))
                 {
                     userToRemove.Status = UserRemovalStatus.Error;

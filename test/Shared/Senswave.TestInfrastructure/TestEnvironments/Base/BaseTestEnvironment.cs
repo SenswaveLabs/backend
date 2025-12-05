@@ -17,6 +17,7 @@ using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
 using Senswave.TestInfrastructure.TestSetup.Initializers;
 using Senswave.Users.Application.Auth.Google;
+using Senswave.Users.Domain.Interfaces;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
@@ -98,6 +99,8 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
     
     public Mock<IGoogleService> GoogleServiceMock { get; } = new();
 
+    public Mock<IEmailService> EmailServiceMock { get; } = new();
+
     #endregion
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -121,6 +124,7 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
             services.ReplaceOptions(AutomationOptions);
 
             services.ReplaceService(GoogleServiceMock.Object);
+            services.ReplaceService(EmailServiceMock.Object);
         });
 
 
