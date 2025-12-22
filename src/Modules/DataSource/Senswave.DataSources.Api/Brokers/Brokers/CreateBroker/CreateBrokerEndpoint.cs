@@ -5,6 +5,7 @@ internal sealed class CreateBrokerEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPost($"datasources/brokers", Create)
+            .MapToApiVersion(1)
             .WithTags(DataSourcesModule.BrokersTag)
             .WithGroupName(DataSourcesModule.GroupName)
             .Produces<BrokerCreatedResponse>(201)

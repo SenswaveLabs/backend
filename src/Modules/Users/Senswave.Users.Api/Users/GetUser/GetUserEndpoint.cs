@@ -7,6 +7,7 @@ internal sealed class GetUserEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapGet("users", GetSettings)
+            .MapToApiVersion(1)
             .WithTags(UsersModule.UserTag)
             .WithGroupName(UsersModule.GroupName)
             .Produces<GetUserResponse>(200)

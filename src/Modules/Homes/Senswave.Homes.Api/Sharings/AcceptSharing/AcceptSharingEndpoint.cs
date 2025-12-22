@@ -5,6 +5,7 @@ internal sealed class AcceptSharingEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPut("homes/sharings", AcceptSharing)
+            .MapToApiVersion(1)
             .WithTags(HomesModule.SharingTag)
             .WithGroupName(HomesModule.GroupName)
             .Produces(204)

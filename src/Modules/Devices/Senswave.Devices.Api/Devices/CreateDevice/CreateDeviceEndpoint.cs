@@ -5,6 +5,7 @@ internal sealed class CreateDeviceEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPost("devices", CreateDevice)
+            .MapToApiVersion(1)
             .WithTags(DevicesModule.DevicesTag)
             .WithGroupName(DevicesModule.GroupName)
             .Produces<DeviceCreatedResponse>(201)

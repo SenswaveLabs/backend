@@ -7,6 +7,7 @@ internal sealed class GetDeviceEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapGet("devices/{deviceId:guid}", GetDevice)
+            .MapToApiVersion(1)
             .WithTags(DevicesModule.DevicesTag)
             .WithGroupName(DevicesModule.GroupName)
             .Produces<DeviceDto>(200)

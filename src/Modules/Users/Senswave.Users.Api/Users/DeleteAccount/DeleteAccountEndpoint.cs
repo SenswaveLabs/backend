@@ -7,6 +7,7 @@ internal class DeleteAccountEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapDelete("users/account", DeleteAccountAsync)
+            .MapToApiVersion(1)
             .WithTags(UsersModule.UserTag)
             .WithGroupName(UsersModule.GroupName)
             .Produces(204)

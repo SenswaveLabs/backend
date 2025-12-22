@@ -7,6 +7,7 @@ public class GetTermsAndConditionsEndpoint : IEndpoint, IPublicEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapGet("legal/terms", GetTerms)
+            .MapToApiVersion(1)
             .WithTags(UsersModule.LegalTag)
             .WithGroupName(UsersModule.GroupName)
             .Produces<GetTermsAndConditionsResponse>(200)

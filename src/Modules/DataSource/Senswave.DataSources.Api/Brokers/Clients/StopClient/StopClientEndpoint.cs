@@ -5,6 +5,7 @@ internal sealed class StopClientEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapDelete("datasources/brokers/{brokerId:guid}/clients", StopConnection)
+            .MapToApiVersion(1)
             .WithTags(DataSourcesModule.BrokerClientTag)
             .WithGroupName(DataSourcesModule.GroupName)
             .Produces(204)

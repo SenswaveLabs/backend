@@ -8,6 +8,7 @@ internal sealed class GetCurrentHomeEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapGet("homes/current", GetCurrentHome)
+            .MapToApiVersion(1)
             .WithTags(HomesModule.HomesTag)
             .WithGroupName(HomesModule.GroupName)
             .Produces<GetCurrentHomeResponse>(200)

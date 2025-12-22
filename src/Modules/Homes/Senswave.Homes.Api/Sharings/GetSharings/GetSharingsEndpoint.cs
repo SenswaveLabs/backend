@@ -7,6 +7,7 @@ internal sealed class GetSharingsEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapGet("homes/sharings", GetHomeSharings)
+            .MapToApiVersion(1)
             .WithTags(HomesModule.SharingTag)
             .WithGroupName(HomesModule.GroupName)
             .Produces<GetShraingsResponse>(200)

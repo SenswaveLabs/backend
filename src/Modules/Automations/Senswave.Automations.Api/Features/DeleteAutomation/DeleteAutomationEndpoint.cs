@@ -5,6 +5,7 @@ internal sealed class DeleteAutomationEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapDelete("automations/{automationId:guid}", DeleteAutomation)
+            .MapToApiVersion(1)
             .WithTags(AutomationsModule.AutomationsTag)
             .WithGroupName(AutomationsModule.GroupName)
             .Produces(204)

@@ -7,6 +7,7 @@ internal sealed class DeleteDashboardEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapDelete("devices/dashboards/{dashboardId:guid}", DeleteDashboard)
+            .MapToApiVersion(1)
             .WithTags(DevicesModule.DashboardsTag)
             .WithGroupName(DevicesModule.GroupName)
             .Produces(204)

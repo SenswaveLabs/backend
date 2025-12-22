@@ -249,6 +249,7 @@ public class Startup
         {
             var apiVersionSet = endpoints.NewApiVersionSet()
                 .HasApiVersion(new ApiVersion(1))
+                .HasApiVersion(new ApiVersion(2))
                 .ReportApiVersions()
                 .Build();
 

@@ -7,6 +7,7 @@ internal sealed class DeviceTileActionEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPost("devices/{deviceId:guid}/tile/action", DeviceTileAction)
+            .MapToApiVersion(1)
             .WithTags(DevicesModule.DevicesTag)
             .WithGroupName(DevicesModule.GroupName)
             .Produces<DisplayDeviceDto>(200)

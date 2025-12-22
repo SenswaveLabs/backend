@@ -7,6 +7,7 @@ internal sealed class GetWidgetEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapGet("devices/widgets/{widgetId:guid}", GetWidget)
+            .MapToApiVersion(1)
             .WithTags(DevicesModule.WidgetsTag)
             .WithGroupName(DevicesModule.GroupName)
             .Produces<GetWidgetResponse>(200)

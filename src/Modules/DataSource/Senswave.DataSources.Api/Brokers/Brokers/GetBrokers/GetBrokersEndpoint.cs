@@ -7,6 +7,7 @@ internal sealed class GetBrokersEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapGet("datasources/brokers", GetBrokers)
+            .MapToApiVersion(1)
             .WithTags(DataSourcesModule.BrokersTag)
             .WithGroupName(DataSourcesModule.GroupName)
             .Produces<GetBrokersResponse>(200)

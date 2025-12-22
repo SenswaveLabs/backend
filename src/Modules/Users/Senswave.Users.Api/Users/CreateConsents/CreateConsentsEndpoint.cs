@@ -7,6 +7,7 @@ public class CreateConsentsEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPost("users/consents", CreateConsents)
+            .MapToApiVersion(1)
             .WithTags(UsersModule.UserTag)
             .WithGroupName(UsersModule.GroupName)
             .Produces(204)

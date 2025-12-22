@@ -5,6 +5,7 @@ internal sealed class UpdateBrokerEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPatch("datasources/brokers/{brokerId:guid}", UpdateBroker)
+            .MapToApiVersion(1)
             .WithTags(DataSourcesModule.BrokersTag)
             .WithGroupName(DataSourcesModule.GroupName)
             .Produces(204)

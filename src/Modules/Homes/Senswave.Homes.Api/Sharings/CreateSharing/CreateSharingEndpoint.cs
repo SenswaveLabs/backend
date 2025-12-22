@@ -5,6 +5,7 @@ internal sealed class CreateSharingEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPost("homes/sharings", CreateSharing)
+            .MapToApiVersion(1)
             .WithTags(HomesModule.SharingTag)
             .WithGroupName(HomesModule.GroupName)
             .Produces<HomeSharingCreatedResponse>(201)

@@ -5,6 +5,7 @@ internal sealed class DeleteHomeEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapDelete("homes/{homeId:guid}", DeleteHome)
+            .MapToApiVersion(1)
             .WithTags(HomesModule.HomesTag)
             .WithGroupName(HomesModule.GroupName)
             .Produces(204)

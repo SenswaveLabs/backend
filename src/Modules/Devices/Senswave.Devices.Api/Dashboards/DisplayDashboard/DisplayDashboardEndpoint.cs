@@ -7,6 +7,7 @@ internal class DisplayDashboardEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapGet("devices/dashboards/{dashboardId}/display", DisplayDashboard)
+            .MapToApiVersion(1)
             .WithTags(DevicesModule.DashboardsTag)
             .WithGroupName(DevicesModule.GroupName)
             .Produces<DisplayDashboardResponse>(200)
