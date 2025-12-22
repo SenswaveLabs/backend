@@ -44,7 +44,7 @@
       },
       "dotnetRunMessages": true,
       "launchUrl": "http://localhost:7070/swagger",
-      "applicationUrl": "http://localhost:7001;http://localhost:7070;"
+      "applicationUrl": "http://localhost:7001;http://localhost:7070;http://localhost:6060;"
     }
   }
 }
