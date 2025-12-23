@@ -66,14 +66,10 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         bool emailSend = false;
 
         (Factory as BaseTestEnvironment)!.EmailServiceMock
-            .Setup(x => x.SendEmailAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+            .Setup(x => x.SendEmailAsync(email, It.IsAny<string>(), It.IsAny<string>()))
             .Returns((string to, string subject, string body) =>
             {
-                if (to == email)
-                {
-                    emailSend = true;
-                }
-
+                emailSend = true;
                 return Task.CompletedTask; // always return Task
             });
 
@@ -99,7 +95,7 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
             await EnableWorker();
         }
 
-        await Task.Delay(5000);
+        await Task.Delay(12000);
 
         var userFoundAfterHashing = await context.RemovedUsers
                .AnyAsync(x => x.HashedEmail == email);

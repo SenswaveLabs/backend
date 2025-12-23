@@ -16,6 +16,23 @@ public class Tests
 {
     #region Authorization
 
+    public static async Task RegisterClient(HttpClient client, string email, string password)
+    {
+        var registerRequest = new
+        {
+            Email = email,
+            Password = password,
+            ConfirmPassword = password
+        };
+
+        //Act
+        var response = await client.PostAsJsonAsync("/api/v1/auth/register", registerRequest);
+
+        //Assert
+        var responseContent = await response.Content.ReadAsStringAsync();
+        Assert.True(response.IsSuccessStatusCode, $"Failed to register reason: ({response.StatusCode}) {responseContent}");
+    }
+
     public static async Task AuthorizeClientAsUser(HttpClient client) => await AuthorizeClientWithConsent(client);
 
     public static async Task AuthorizeClientWithConsent(HttpClient client, string email = "user@gmail.com", string password = "User123456!")

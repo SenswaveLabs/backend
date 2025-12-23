@@ -27,15 +27,18 @@ public class ConfirmEmailV2Endpoint : IEndpoint
         [FromQuery] string userId, 
         [FromQuery] string code)
     {
-        var user = await userManager.FindByIdAsync(userId);
-        if (user is null)
-        {
-            logger.LogWarning("[User: {userId}] User not found.", userId);
-            return TypedResults.Unauthorized();
-        }
+        User? user = null;
 
         try
         {
+            user = await userManager.FindByIdAsync(userId);
+
+            if (user is null)
+            {
+                logger.LogWarning("[User: {userId}] User not found.", userId);
+                return TypedResults.Unauthorized();
+            }
+
             code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
         }
         catch (FormatException)
