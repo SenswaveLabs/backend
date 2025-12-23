@@ -5,6 +5,7 @@ internal sealed class CreateAutomationEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPost("automations", CreateAutomation)
+            .MapToApiVersion(1)
             .WithTags(AutomationsModule.AutomationsTag)
             .WithGroupName(AutomationsModule.GroupName)
             .Produces<AutomationCreatedResponse>(201)

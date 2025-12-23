@@ -5,6 +5,7 @@ internal sealed class CreateOperationEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPost("devices/operations", PostOperation)
+            .MapToApiVersion(1)
             .WithTags(DevicesModule.OperationsTag)
             .WithGroupName(DevicesModule.GroupName)
             .Produces<OperationCreatedResponse>(201)

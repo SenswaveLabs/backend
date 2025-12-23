@@ -5,6 +5,7 @@ internal sealed class SetHomeDataSourceEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPut("homes/{homeId:guid}/datasource", AssignHomeDataSource)
+            .MapToApiVersion(1)
             .WithTags(HomesModule.HomesTag)
             .WithGroupName(HomesModule.GroupName)
             .Produces(204)

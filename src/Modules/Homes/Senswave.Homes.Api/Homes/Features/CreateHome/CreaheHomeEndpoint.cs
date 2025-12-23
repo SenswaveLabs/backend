@@ -5,6 +5,7 @@ internal sealed class CreateHomeEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPost("homes", CreateHome)
+            .MapToApiVersion(1)
             .WithTags(HomesModule.HomesTag)
             .WithGroupName(HomesModule.GroupName)
             .Produces(201)

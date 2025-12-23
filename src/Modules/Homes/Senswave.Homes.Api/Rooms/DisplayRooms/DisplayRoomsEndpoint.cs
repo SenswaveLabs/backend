@@ -7,6 +7,7 @@ internal sealed class GetRoomsEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapGet("homes/{homeId:guid}/rooms/display", GetRooms)
+            .MapToApiVersion(1)
             .WithTags(HomesModule.RoomsTag)
             .WithGroupName(HomesModule.GroupName)
             .Produces<DisplayRoomsResponse>(200)

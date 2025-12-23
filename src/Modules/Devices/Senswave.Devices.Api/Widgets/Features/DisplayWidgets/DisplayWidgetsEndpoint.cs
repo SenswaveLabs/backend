@@ -7,6 +7,7 @@ internal sealed class DisplayWidgetsEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapGet("devices/widgets/display", DisplayWidgets)
+            .MapToApiVersion(1)
             .WithDescription("Display available widgets for device groupped with main operation.")
             .WithTags(DevicesModule.WidgetsTag)
             .WithGroupName(DevicesModule.GroupName)

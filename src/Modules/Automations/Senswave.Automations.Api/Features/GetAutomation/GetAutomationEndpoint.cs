@@ -8,6 +8,7 @@ internal sealed class GetAutomationEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapGet("automations/{automationId:guid}", GetAutomation)
+            .MapToApiVersion(1)
             .WithTags(AutomationsModule.AutomationsTag)
             .WithGroupName(AutomationsModule.GroupName)
             .Produces<AutomationModel>(200)

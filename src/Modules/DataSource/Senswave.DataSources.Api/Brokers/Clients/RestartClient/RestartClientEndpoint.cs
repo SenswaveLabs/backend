@@ -5,6 +5,7 @@ internal sealed class RestartClientEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPatch("datasources/brokers/{brokerId:guid}/clients/restart", RestartClient)
+            .MapToApiVersion(1)
             .WithTags(DataSourcesModule.BrokerClientTag)
             .WithGroupName(DataSourcesModule.GroupName)
             .Produces(204)

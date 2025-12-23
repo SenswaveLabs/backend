@@ -5,6 +5,7 @@ public class SetWidgetOnDashboardEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPut("devices/dashboards/{dashboardId}/widgets", SetWidgetOnDashboard)
+            .MapToApiVersion(1)
             .WithTags(DevicesModule.DashboardsTag)
             .WithGroupName(DevicesModule.GroupName)
             .Produces(StatusCodes.Status204NoContent)

@@ -7,6 +7,7 @@ internal sealed class GetClientStateEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapGet("datasources/brokers/{brokerId:guid}/clients", GetStatus)
+            .MapToApiVersion(1)
             .WithTags(DataSourcesModule.BrokerClientTag)
             .WithGroupName(DataSourcesModule.GroupName)
             .Produces<GetClientStateResponse>(200)

@@ -7,6 +7,7 @@ internal sealed class DisplayAutomationsEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapGet("automations/display", DisplayAutomations)
+            .MapToApiVersion(1)
             .WithTags(AutomationsModule.AutomationsTag)
             .WithGroupName(AutomationsModule.GroupName)
             .Produces<DisplayAutomationsResponse>(200)

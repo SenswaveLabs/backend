@@ -7,6 +7,7 @@ internal sealed class DisplayDashboardsEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapGet("devices/dashboards/display", DisplayDashboards)
+            .MapToApiVersion(1)
             .WithTags(DevicesModule.DashboardsTag)
             .WithGroupName(DevicesModule.GroupName)
             .Produces<DisplayDashboardsResponse>(200)

@@ -7,6 +7,7 @@ internal sealed class SetDeviceSharingsEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPut("devices/sharings", PutDeviceSharings)
+            .MapToApiVersion(1)
             .WithTags(DevicesModule.SharingTag)
             .WithGroupName(DevicesModule.GroupName)
             .Produces(204)

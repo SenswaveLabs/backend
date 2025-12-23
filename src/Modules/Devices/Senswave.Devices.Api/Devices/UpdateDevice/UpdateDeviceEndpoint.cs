@@ -5,6 +5,7 @@ internal sealed class UpdateDeviceEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPatch("devices/{deviceId:guid}", UpdateDevice)
+            .MapToApiVersion(1)
             .WithTags(DevicesModule.DevicesTag)
             .WithGroupName(DevicesModule.GroupName)
             .Produces(204)

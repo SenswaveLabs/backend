@@ -5,6 +5,7 @@ internal class LeaveSharingEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapDelete("homes/sharings/leave/{homeId}", LeaveSharing)
+            .MapToApiVersion(1)
             .WithTags(HomesModule.SharingTag)
             .WithGroupName(HomesModule.GroupName)
             .WithDescription("Allows user to leave home that he was invited to.")

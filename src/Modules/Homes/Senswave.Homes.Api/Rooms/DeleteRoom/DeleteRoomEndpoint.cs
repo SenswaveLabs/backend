@@ -5,6 +5,7 @@ internal class DeleteRoomEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapDelete("homes/{homeId:guid}/rooms/{roomId:guid}", DeleteRoom)
+            .MapToApiVersion(1)
             .WithTags(HomesModule.RoomsTag)
             .WithGroupName(HomesModule.GroupName)
             .WithDescription("Delete a room from a home.")

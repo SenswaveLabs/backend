@@ -5,6 +5,7 @@ internal sealed class UpdateRoomEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPatch("homes/{homeId:guid}/rooms/{roomId:guid}", UpdateRoom)
+            .MapToApiVersion(1)
             .WithTags(HomesModule.RoomsTag)
             .WithGroupName(HomesModule.GroupName)
             .Produces(204)

@@ -17,8 +17,10 @@
         "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:18889",
         "Diagnostics__Health__Port": "7001",
 
-        "Modules__Users__Sender__ConfirmationUrl": "https://api-dev.senswave.net/confirmEmail",
-        "Modules__Users__Sender__ResetUrl": "https://api-dev.senswave.net/resetPassword"
+        "Modules__Users__Sender__ConfirmationUrl": "http://localhost:7070/api/v2/auth/confirmEmail",
+        "Modules__Users__Sender__ResetUrl": "http://api-dev.senswave.net/resetPassword",
+        "Modules__Users__ConfirmEmailV2__SuccessRedirect": "http://senswave.net/account/confirmation?status=success",
+        "Modules__Users__ConfirmEmailV2__FailureRedirect": "http://senswave.net/account/confirmation?status=failure"
       },
       "dotnetRunMessages": true,
       "launchUrl": "http://localhost:7070/swagger",
@@ -36,15 +38,18 @@
         "MessageBus__Type": "RabbitMq",
 
         "Modules__DataSource__Brokers__IsCluster": "true",
-        "Modules__Users__Sender__ConfirmationUrl": "https://api-dev.senswave.net/confirmEmail",
-        "Modules__Users__Sender__ResetUrl": "https://api-dev.senswave.net/resetPassword",
+        "Modules__Users__Sender__ConfirmationUrl": "http://localhost:7070/api/v2/auth/confirmEmail",
+        "Modules__Users__Sender__ResetUrl": "http://api-dev.senswave.net/resetPassword",
+
+        "Modules__Users__ConfirmEmailV2__SuccessRedirect": "http://senswave.net/account/confirmation?status=success",
+        "Modules__Users__ConfirmEmailV2__FailureRedirect": "http://senswave.net/account/confirmation?status=failure",
 
         "PostgreSql__ErrorDetail": "true",
         "Smtp__Enabled": "true"
       },
       "dotnetRunMessages": true,
       "launchUrl": "http://localhost:7070/swagger",
-      "applicationUrl": "http://localhost:7001;http://localhost:7070;"
+      "applicationUrl": "http://localhost:7001;http://localhost:7070;http://localhost:6060;"
     }
   }
 }

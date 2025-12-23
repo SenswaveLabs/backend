@@ -5,6 +5,7 @@ internal sealed class AutomationStateEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPut("automations/{automationId:guid}/state", UpdateAutomationState)
+            .MapToApiVersion(1)
             .WithTags(AutomationsModule.AutomationsTag)
             .WithGroupName(AutomationsModule.GroupName)
             .Produces(204)

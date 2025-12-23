@@ -7,6 +7,7 @@ internal sealed class GetOperationEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapGet("devices/operations/{operationId:guid}", GetOperation)
+            .MapToApiVersion(1)
             .WithTags(DevicesModule.OperationsTag)
             .WithGroupName(DevicesModule.GroupName)
             .Produces<GetOperationResponse>(200)

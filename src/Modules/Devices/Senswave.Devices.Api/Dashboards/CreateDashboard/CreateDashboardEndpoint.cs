@@ -5,6 +5,7 @@ internal sealed class CreateDashboardEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPost("devices/dashboards", PostDashboard)
+            .MapToApiVersion(1)
             .WithTags(DevicesModule.DashboardsTag)
             .WithGroupName(DevicesModule.GroupName)
             .Produces<CreateDashboardRequest>(201)

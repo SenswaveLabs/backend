@@ -8,7 +8,7 @@ namespace Senswave.Users.EndTests.Base.Legal;
 [Trait("Collection", "EndTest")]
 public class GetTermsAndConditionsTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
-    private const string CurrentVersion = "1.0.0";
+    private const string CurrentVersion = "1.0.1";
 
     [Fact]
     public async Task AnyoneCanGetPrivacyPolicy()

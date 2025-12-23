@@ -45,6 +45,7 @@ public class Paths
     public const string UsersPath = "api/v1/users";
 
     public const string AuthPath = "api/v1/auth";
+    public const string AuthPathV2 = "api/v2/auth";
     public const string LegalPath = "api/v1/legal";
 
     #endregion

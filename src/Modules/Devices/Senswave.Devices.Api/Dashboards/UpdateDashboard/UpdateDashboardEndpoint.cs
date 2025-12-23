@@ -5,6 +5,7 @@ internal sealed class UpdateDashboardEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPatch("devices/dashboards/{dashboardId:guid}", PatchDashboard)
+            .MapToApiVersion(1)
             .WithTags(DevicesModule.DashboardsTag)
             .WithGroupName(DevicesModule.GroupName)
             .Produces(204)

@@ -5,6 +5,7 @@ internal class StateEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPut("devices/widgets/{widgetId:guid}/state", StateAction)
+            .MapToApiVersion(1)
             .WithTags(DevicesModule.WidgetsTag)
             .WithGroupName(DevicesModule.GroupName)
             .Produces(204)

@@ -5,6 +5,7 @@ internal sealed class ActionEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPost("devices/widgets/{widgetId:guid}/action", Action)
+            .MapToApiVersion(1)
             .WithTags(DevicesModule.WidgetsTag)
             .WithGroupName(DevicesModule.GroupName)
             .Produces(204)

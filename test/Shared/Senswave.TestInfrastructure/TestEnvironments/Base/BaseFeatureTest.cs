@@ -56,7 +56,18 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     protected IServiceProvider Services => Factory.Server.Services;
 
-    protected HttpClient CreateUnauthorizedClient() => Factory.CreateClient();
+    protected HttpClient CreateUnauthorizedClient(bool allowRedirect = true)
+    {
+        if (allowRedirect)
+            return Factory.CreateClient();
+
+        var options = new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        };
+
+        return Factory.CreateClient(options);
+    }
 
     protected async Task<HttpClient> CreateAdmin()
     {

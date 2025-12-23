@@ -5,6 +5,7 @@ internal sealed class DeleteSharingEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapDelete("homes/sharings/{homeSharingId:guid}", DeleteSharing)
+            .MapToApiVersion(1)
             .WithTags(HomesModule.SharingTag)
             .WithGroupName(HomesModule.GroupName)
             .Produces(204)

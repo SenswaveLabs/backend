@@ -7,6 +7,7 @@ internal sealed class GetSessionEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapGet("datasources/brokers/{brokerId:guid}/sessions/{sessionId:guid}", GetSession)
+            .MapToApiVersion(1)
             .WithTags(DataSourcesModule.BrokerSessionsTag)
             .WithGroupName(DataSourcesModule.GroupName)
             .Produces<GetSessionResponse>(200)

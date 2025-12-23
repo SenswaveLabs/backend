@@ -5,6 +5,7 @@ internal sealed class CreateWidgetEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPost("devices/widgets", CreateWidget)
+            .MapToApiVersion(1)
             .WithTags(DevicesModule.WidgetsTag)
             .WithGroupName(DevicesModule.GroupName)
             .Produces<WidgetCreatedResponse>(201)

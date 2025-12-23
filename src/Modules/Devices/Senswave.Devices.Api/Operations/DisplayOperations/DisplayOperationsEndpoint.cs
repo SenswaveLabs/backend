@@ -7,6 +7,7 @@ internal sealed class DisplayOperationsEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapGet("devices/operations/display", DisplayOperations)
+            .MapToApiVersion(1)
             .WithTags(DevicesModule.OperationsTag)
             .WithGroupName(DevicesModule.GroupName)
             .Produces<DisplayOperationsResponse>(200)

@@ -5,6 +5,7 @@ internal sealed class UpdateSettingsEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPatch("users/settings", UpdateSettings)
+            .MapToApiVersion(1)
             .WithTags(UsersModule.UserTag)
             .WithGroupName(UsersModule.GroupName)
             .Produces(204)

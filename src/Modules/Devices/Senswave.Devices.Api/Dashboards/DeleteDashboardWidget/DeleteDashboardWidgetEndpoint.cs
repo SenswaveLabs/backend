@@ -7,6 +7,7 @@ public class DeleteDashboardWidgetEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapDelete("devices/dashboards/{dashboardId}/widgets/{widgetId}", DeleteDashboardWidget)
+            .MapToApiVersion(1)
             .WithTags(DevicesModule.DashboardsTag)
             .WithGroupName(DevicesModule.GroupName)
             .Produces(StatusCodes.Status204NoContent)

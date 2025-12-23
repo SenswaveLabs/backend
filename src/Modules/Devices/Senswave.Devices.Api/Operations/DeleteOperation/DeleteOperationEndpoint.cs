@@ -5,6 +5,7 @@ internal sealed class DeleteOperationEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapDelete("devices/operations/{operationId:guid}", DeleteOperation)
+            .MapToApiVersion(1)
             .WithTags(DevicesModule.OperationsTag)
             .WithGroupName(DevicesModule.GroupName)
             .Produces(204)

@@ -5,6 +5,7 @@ internal sealed class DeleteWidgetEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapDelete("devices/widgets/{widgetId:guid}", DeleteWidget)
+            .MapToApiVersion(1)
             .WithTags(DevicesModule.WidgetsTag)
             .WithGroupName(DevicesModule.GroupName)
             .Produces(204)

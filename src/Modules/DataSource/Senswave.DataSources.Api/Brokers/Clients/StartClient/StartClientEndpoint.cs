@@ -5,6 +5,7 @@ internal sealed class StartClientEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPost("datasources/brokers/{brokerId:guid}/clients", StartClient)
+            .MapToApiVersion(1)
             .WithTags(DataSourcesModule.BrokerClientTag)
             .WithGroupName(DataSourcesModule.GroupName)
             .Produces(204)

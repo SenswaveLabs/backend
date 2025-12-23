@@ -5,6 +5,7 @@ internal sealed class DeleteBrokerEndpoint : IEndpoint
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapDelete("datasources/brokers/{brokerId:guid}", DeleteBroker)
+            .MapToApiVersion(1)
             .WithTags(DataSourcesModule.BrokersTag)
             .WithGroupName(DataSourcesModule.GroupName)
             .Produces(204)
