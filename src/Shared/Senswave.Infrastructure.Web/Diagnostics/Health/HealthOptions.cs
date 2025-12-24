@@ -6,7 +6,7 @@ public class HealthOptions
 
     public string MainPortAccessToken { get; set; } = string.Empty;
 
-    public string MainPortQueryKey { get; set; } = "token";
+    public string MainPortHeaderName { get; set; } = "X-API-KEY";
 
     public string Path { get; set; } = "health";
 
