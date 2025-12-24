@@ -16,13 +16,10 @@ public class HealthEndpointDocumentFilter : IDocumentFilter
                 [OperationType.Get] = new OpenApiOperation
                 {
                     Summary = "Health Check",
-                    Description = "Returns application health status in HealthChecks.UI format. Be aware that endpoint works on Helath port not default http port",
+                    Description = "Returns application health status in HealthChecks.UI format. Endpoint works on internal port, on extenral port it requires proper header to authorize.",
                     Tags =
                     [
                         new() { Name = "System" }
-                    ],
-                    Parameters = [
-                        new() { Name = "token", AllowEmptyValue = true, In = ParameterLocation.Query }
                     ],
                     Responses = {
                         ["200"] = new OpenApiResponse { Description = "Healthy" },

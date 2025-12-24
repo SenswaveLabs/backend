@@ -12,32 +12,32 @@ public class HealthCheckMiddleware(IOptionsSnapshot<HealthOptions> options) : IM
 {
     public async Task InvokeAsync(HttpContext context, RequestDelegate next)
     {
-        if (context.Request.Path == options.Value.Path)
+        if (IsHealthRequest(context))
         {
-            if (IsHealthRequest(context))
-            {
-                await MeasureHealth(context);
-                return;
-            }
+            await MeasureHealth(context);
+            return;
         }
-
+        
         await next(context);
     }
 
     private bool IsHealthRequest(HttpContext context)
     {
+        if (context.Request.Path != options.Value.Path)
+            return false;
+
         if (context.Connection.LocalPort == options.Value.Port)
             return true;
 
-        if (string.IsNullOrEmpty(options.Value.MainPortQueryKey))
+        var token = context.Request.Headers.Authorization.ToString();
+
+        if (!token.Contains("Bearer "))
             return false;
 
-        var status = context.Request.Query.TryGetValue(options.Value.MainPortQueryKey, out var token);
+        token = token.Replace("Bearer ", string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Trim();
 
-        if (!status)
-            return false;
-
-        if (token != options.Value.MainPortAccessToken)
+        if (token.ToString() != options.Value.MainPortAccessToken)
             return false;
 
         return true;
