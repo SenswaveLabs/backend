@@ -1,46 +1,122 @@
 name: Production - Deploy Senswave Api 🚀
 
 on:
-  workflow_dispatch:
   release:
-    types: [created]
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag to deploy (e.g. v1.2.3). If empty, uses the tag from the Release event."
+        required: false
+        type: string
 
-# TODO: Images should have some specific names with versions and be pushed to a registry
-# Here could be runned some tests on the built images before deploying to production
-# Make release to production more manual ? 
-# - change images tags to specific versions ?
-# - run upgrade
-# - run tests
-# - if ok, deploy to production ?
+env:
+  PROD_REGISTRY: localhost:5000
+  API_IMAGE_REPO_PROD: senswave-api-prod
+  VPS_DEPLOY_DIR: /opt/senswave-api
+  VPS_TMP_DIR: /tmp/senswave-deploy
+  VPS_SSH_KEY_PATH: ${{ vars.VPS_SSH_KEY_PATH }}
 
 jobs:
-  build_and_push:
+  build_api_image:
     runs-on: self-hosted
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Resolve release tag
+        id: vars
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "${{ github.event.inputs.release_tag || '' }}" ]]; then
+            RELEASE_TAG="${{ github.event.inputs.release_tag }}"
+          else
+            RELEASE_TAG="${{ github.event.release.tag_name }}"
+          fi
+          if [[ -z "$RELEASE_TAG" ]]; then
+            echo "Release tag is empty. Provide workflow_dispatch input 'release_tag' or run from a Release event."
+            exit 1
+          fi
+          echo "release_tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build and push Docker image
+      - name: Build API image (production)
+        shell: bash
         run: |
-          docker build -f src/Presentation/Senswave.Presentation.Api/Dockerfile -t localhost:5000/senswave-api:${{ github.sha }} .
-          docker push localhost:5000/senswave-api:${{ github.sha }}
-          docker tag localhost:5000/senswave-api:${{ github.sha }} localhost:5000/senswave-api:latest
-          docker push localhost:5000/senswave-api:latest
+          set -euo pipefail
+          IMAGE="${PROD_REGISTRY}/${API_IMAGE_REPO_PROD}:${{ steps.vars.outputs.release_tag }}"
+          docker build -f src/Presentation/Senswave.Presentation.Api/Dockerfile -t "$IMAGE" .
+          docker push "$IMAGE"
+
+      - name: Export API image as tar.gz for VPS (no registry there)
+        id: export
+        shell: bash
+        run: |
+          set -euo pipefail
+          IMAGE="${PROD_REGISTRY}/${API_IMAGE_REPO_PROD}:${{ steps.vars.outputs.release_tag }}"
+          ARCHIVE="senswave-api-${{ steps.vars.outputs.release_tag }}.tar.gz"
+          docker save "$IMAGE" | gzip -1 > "$ARCHIVE"
+          echo "archive=$ARCHIVE" >> "$GITHUB_OUTPUT"
 
   deploy:
-    needs: build_and_push
+    needs: build_api_image
     runs-on: self-hosted
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Deploy new version
-        env:
-          IMAGE_TAG: ${{ github.sha }}
+      - name: Resolve release tag
+        id: vars
+        shell: bash
         run: |
-          cd /opt/senswave-api
-          docker compose -f docker-compose.yml pull
-          docker compose -f docker-compose.yml up -d --no-build
+          set -euo pipefail
+          if [[ -n "${{ github.event.inputs.release_tag || '' }}" ]]; then
+            RELEASE_TAG="${{ github.event.inputs.release_tag }}"
+          else
+            RELEASE_TAG="${{ github.event.release.tag_name }}"
+          fi
+          if [[ -z "$RELEASE_TAG" ]]; then
+            echo "Release tag is empty. Provide workflow_dispatch input 'release_tag' or run from a Release event."
+            exit 1
+          fi
+          echo "release_tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Upload image archive to VPS
+        shell: bash
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+        run: |
+          set -euo pipefail
+          PORT="${VPS_SSH_PORT:-22}"
+          ARCHIVE="senswave-api-${{ steps.vars.outputs.release_tag }}.tar.gz"
+          ssh -i "${VPS_SSH_KEY_PATH}" -o BatchMode=yes -o StrictHostKeyChecking=no -p "$PORT" "${VPS_USER}@${VPS_HOST}" "mkdir -p '${VPS_TMP_DIR}'"
+          scp -B -i "${VPS_SSH_KEY_PATH}" -o BatchMode=yes -o StrictHostKeyChecking=no -P "$PORT" "$ARCHIVE" "${VPS_USER}@${VPS_HOST}:${VPS_TMP_DIR}/$ARCHIVE"
+
+      - name: Load image and deploy API on VPS (API only)
+        shell: bash
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+        run: |
+          set -euo pipefail
+          PORT="${VPS_SSH_PORT:-22}"
+          RELEASE_TAG="${{ steps.vars.outputs.release_tag }}"
+          ARCHIVE="senswave-api-${RELEASE_TAG}.tar.gz"
+
+          ssh -i "${VPS_SSH_KEY_PATH}" -o BatchMode=yes -o StrictHostKeyChecking=no -p "$PORT" "${VPS_USER}@${VPS_HOST}" bash -lc '
+            set -euo pipefail
+            VPS_TMP_DIR='"$(printf %q "$VPS_TMP_DIR")"'
+            VPS_DEPLOY_DIR='"$(printf %q "$VPS_DEPLOY_DIR")"'
+            PROD_REGISTRY='"$(printf %q "$PROD_REGISTRY")"'
+            API_IMAGE_REPO_PROD='"$(printf %q "$API_IMAGE_REPO_PROD")"'
+            RELEASE_TAG='"$(printf %q "$RELEASE_TAG")"'
+            ARCHIVE='"$(printf %q "$ARCHIVE")"'
+            mkdir -p "$VPS_TMP_DIR"
+            gunzip -c "$VPS_TMP_DIR/$ARCHIVE" | docker load
+            docker tag "$PROD_REGISTRY/$API_IMAGE_REPO_PROD:$RELEASE_TAG" "senswave-api:$RELEASE_TAG"
+            cd "$VPS_DEPLOY_DIR"
+            IMAGE_TAG="$RELEASE_TAG" docker compose up -d --no-deps senswave.api
+          '
