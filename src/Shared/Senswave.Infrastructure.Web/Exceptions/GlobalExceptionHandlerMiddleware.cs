@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 
-namespace Senswave.Api.Service;
+namespace Senswave.Infrastructure.Web.Exceptions;
 
-public class GlobalExceptionHandlerService(ILogger<GlobalExceptionHandlerService> logger) : IExceptionHandler
+public class GlobalExceptionHandlerMiddleware(ILogger<GlobalExceptionHandlerMiddleware> logger) : IExceptionHandler
 {
 
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)

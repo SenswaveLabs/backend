@@ -8,6 +8,7 @@ using Senswave.Infrastructure;
 using Senswave.Infrastructure.Diagnostics.OpenTelemetry;
 using Senswave.Infrastructure.Web.Diagnostics;
 using Senswave.Infrastructure.Web.Diagnostics.Health;
+using Senswave.Infrastructure.Web.Exceptions;
 using Senswave.Presentation.DataSource.Worker;
 using Senswave.Presentation.DataSource.Worker.Diagnostics;
 using Senswave.Presentation.DataSource.Worker.Public;
@@ -139,7 +140,9 @@ builder.Services.AddSwaggerGen(options =>
     });
 
     options.DocumentFilter<HealthEndpointDocumentFilter>();
-});
+}); 
+builder.Services.AddExceptionHandler<GlobalExceptionHandlerMiddleware>();
+builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 

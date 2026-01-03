@@ -16,9 +16,6 @@ namespace Senswave.Users.EndTests.Base.Users;
 [Trait("Collection", "EndTest")]
 public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
-    // TODO: Add more testing scenarios like separate used data when removing - different user data should be intact
-    // TODO: Add in tests that user is in home sharing - check if device is not removed by mistake
-
     public const string Path = $"{Paths.UsersPath}/account";
 
     private Task EnableWorker() => UpdateSetting("Modules:Users:DeleteAccount:WorkerEnabled", true);
@@ -75,7 +72,7 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         await DisableWorker();
-        await Task.Delay(1000);
+        await Task.Delay(2000);
 
         try
         {
@@ -95,7 +92,7 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
             await EnableWorker();
         }
 
-        await Task.Delay(12000);
+        await Task.Delay(3000);
 
         var userFoundAfterHashing = await context.RemovedUsers
                .AnyAsync(x => x.HashedEmail == email);
@@ -129,7 +126,7 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         await DisableWorker();
-        await Task.Delay(1000);
+        await Task.Delay(2000);
 
         try
         {
@@ -147,7 +144,7 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         finally
         {
             await EnableWorker();
-            await Task.Delay(1000);
+            await Task.Delay(2000);
         }
 
         // Assert
