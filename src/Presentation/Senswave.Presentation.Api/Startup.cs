@@ -7,7 +7,6 @@ using Senswave.Api.Public;
 using Senswave.Api.RateLimiters;
 using Senswave.Api.RateLimiters.Anonymous;
 using Senswave.Api.RateLimiters.User;
-using Senswave.Api.Service;
 using Senswave.Automations.Api;
 using Senswave.DataSources.Api;
 using Senswave.Devices.Api;
@@ -26,6 +25,7 @@ using System.Reflection;
 using Microsoft.AspNetCore.DataProtection;
 using Senswave.Infrastructure.Web.Diagnostics.Health;
 using Senswave.Infrastructure.Web.Diagnostics;
+using Senswave.Infrastructure.Web.Exceptions;
 
 namespace Senswave.Api;
 
@@ -190,7 +190,7 @@ public class Startup
         services.AddPublicModule(_configuration);
 
         services.AddScoped<LegalMiddleware>();
-        services.AddExceptionHandler<GlobalExceptionHandlerService>();
+        services.AddExceptionHandler<GlobalExceptionHandlerMiddleware>();
         services.AddTransient<DatabaseContextInitializer>();
 
         services.AddDataProtection()

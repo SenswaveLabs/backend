@@ -8,6 +8,7 @@ using Senswave.Infrastructure;
 using Senswave.Infrastructure.Diagnostics.OpenTelemetry;
 using Senswave.Infrastructure.Web.Diagnostics;
 using Senswave.Infrastructure.Web.Diagnostics.Health;
+using Senswave.Infrastructure.Web.Exceptions;
 using Senswave.Presentation.DataSource.Worker;
 using Senswave.Presentation.DataSource.Worker.Diagnostics;
 using Senswave.Presentation.DataSource.Worker.Public;
@@ -22,6 +23,7 @@ builder.Services.AddDataSourcesDomain(builder.Configuration);
 builder.Services.AddBrokerClientServices(builder.Configuration);
 builder.Services.AddDiagnostics(builder.Configuration);
 builder.Services.AddPublicModule(builder.Configuration);
+builder.Services.AddExceptionHandler<GlobalExceptionHandlerMiddleware>();
 builder.Services.AddMediatR(cfg =>
 {
     cfg.RegisterServicesFromAssembly(typeof(TerminateHandler).Assembly);
