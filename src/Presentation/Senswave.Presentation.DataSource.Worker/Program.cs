@@ -23,7 +23,6 @@ builder.Services.AddDataSourcesDomain(builder.Configuration);
 builder.Services.AddBrokerClientServices(builder.Configuration);
 builder.Services.AddDiagnostics(builder.Configuration);
 builder.Services.AddPublicModule(builder.Configuration);
-builder.Services.AddExceptionHandler<GlobalExceptionHandlerMiddleware>();
 builder.Services.AddMediatR(cfg =>
 {
     cfg.RegisterServicesFromAssembly(typeof(TerminateHandler).Assembly);
@@ -141,7 +140,9 @@ builder.Services.AddSwaggerGen(options =>
     });
 
     options.DocumentFilter<HealthEndpointDocumentFilter>();
-});
+}); 
+builder.Services.AddExceptionHandler<GlobalExceptionHandlerMiddleware>();
+builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
