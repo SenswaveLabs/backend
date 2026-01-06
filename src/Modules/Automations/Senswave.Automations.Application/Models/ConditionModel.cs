@@ -5,6 +5,7 @@ namespace Senswave.Automations.Application.Models;
 
 public class ConditionModel
 {
+    public Guid Id { get; set; } = Guid.Empty;
     public Guid OperationId { get; set; } = Guid.Empty;
 
     public string OperationName { get; set; } = string.Empty;
@@ -16,6 +17,7 @@ public class ConditionModel
 
     public static ConditionModel ToDto(AutomationCondition condition, IDictionary<Guid, string> operationIdToOperationName) => new()
     {
+        Id = condition.Id,
         OperationId = condition.OperationId,
         OperationName = operationIdToOperationName[condition.OperationId],
         ConditionType = condition.ConditionType.ToString(),
