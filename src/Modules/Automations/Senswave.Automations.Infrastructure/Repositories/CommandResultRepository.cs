@@ -33,4 +33,22 @@ public class CommandResultRepository(
             return Result.Failure(Error.ServerError("TransactionError"));
         }
     }
+
+    public async Task<Result> AddResult(AutomationResult result, CancellationToken cancellationToken)
+    {
+        var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            context.AutomationResults.Add(result);
+            await context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return Result.Success();
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            logger.LogError(ex, "[AutomationResult: {automationId}] Failed to add automationResult.", result.Id);
+            return Result.Failure(Error.ServerError("TransactionError"));
+        }
+    }
 }
