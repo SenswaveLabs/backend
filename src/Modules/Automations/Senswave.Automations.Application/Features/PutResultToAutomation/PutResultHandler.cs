@@ -26,6 +26,12 @@ public class PutResultHandler(
         if (!isOwner)
             return Result.Failure([PutResultErrors.UserHasNoAccess]);
 
+        var canActOperation =
+            await automationAccessService.CanActDevices([request.Result!.OperationId], request.UserId, cancellationToken);
+        
+        if (!canActOperation)
+            return Result.Failure([PutResultErrors.UserHasNoAccess]);
+        
         var operationExists =
             await operationExistsClient.GetResponse<OperationExistsResponse>(
                 new OperationExistsRequest() { OperationId = request.Result!.OperationId }, cancellationToken);
