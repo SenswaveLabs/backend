@@ -14,6 +14,7 @@ public static class AutomationsExtensions
 
         services.AddScoped<IQueryAutomationRepository, QueryAutomationRepository>();
         services.AddScoped<ICommandAutomationRepository, CommandAutomationRepository>();
+        services.AddScoped<ICommandResultRepository, CommandResultRepository>();
 
         services.RegisterConsumer<AutomationTriggerConsumer>();
         services.RegisterConsumer<AutomationsRemovalConsumer>();

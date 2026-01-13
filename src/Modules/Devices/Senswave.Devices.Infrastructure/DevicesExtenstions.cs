@@ -48,6 +48,7 @@ public static class DevicesExtenstions
         services.RegisterConsumer<OperationNameByIdConsumer>();
         services.RegisterConsumer<OperationAssembleConsumer>();
         services.RegisterConsumer<RemoveDeviceSharingConsumer>();
+        services.RegisterConsumer<OperationExists>();
 
         return services;
     }
