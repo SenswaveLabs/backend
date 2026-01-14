@@ -9,4 +9,8 @@ public static class DeleteResultErrors
 
     public static Error CanNotDeleteResult => Error.Failure("CanNotDeleteResult",
         "Can not perform result deletion from database");
+
+    public static Error CanNotDeleteResultIfThereIsOnlyResultInAutomation => Error.Failure(
+        "CanNotDeleteResultIfThereIsOnlyResultInAutomation",
+        "Can not perform Result deletion from Automation if there is only one Result");
 }
