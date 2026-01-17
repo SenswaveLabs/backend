@@ -7,12 +7,12 @@ using Senswave.Users.Infrastructure.Options;
 namespace Senswave.Users.Infrastructure.Services;
 
 internal class MailkitEmailService(
-    IOptions<EmailServiceOptions> options,
+    IOptionsMonitor<EmailServiceOptions> options,
     ILogger<MailkitEmailService> logger) : IEmailService
 {
     public async Task SendEmailAsync(string to, string subject, string body)
     {
-        if (!options.Value.Enabled)
+        if (!options.CurrentValue.Enabled)
         {
             logger.LogWarning("Email service is disabled. Email not sent.");
             return;
@@ -29,11 +29,22 @@ internal class MailkitEmailService(
                 Body = new TextPart(TextFormat.Html) { Text = body }
             };
             message.To.Add(MailboxAddress.Parse(to));
-            message.From.Add(MailboxAddress.Parse(options.Value.SenderEmail));
+
+            if (string.IsNullOrEmpty(options.CurrentValue.SenderName))
+            {
+                message.From.Add(MailboxAddress.Parse(options.CurrentValue.SenderEmail));
+            }
+            else
+            {
+                message.From.Add(new MailboxAddress(
+                    options.CurrentValue.SenderName,
+                    options.CurrentValue.SenderEmail
+                ));
+            }
 
             using var smtp = new SmtpClient();
-            await smtp.ConnectAsync(options.Value.Host, options.Value.Port, options.Value.UseSsl, cts.Token);
-            await smtp.AuthenticateAsync(options.Value.User, options.Value.Password, cts.Token);
+            await smtp.ConnectAsync(options.CurrentValue.Host, options.CurrentValue.Port, options.CurrentValue.UseSsl, cts.Token);
+            await smtp.AuthenticateAsync(options.CurrentValue.User, options.CurrentValue.Password, cts.Token);
             await smtp.SendAsync(message, cts.Token);
             await smtp.DisconnectAsync(true, cts.Token);
 
