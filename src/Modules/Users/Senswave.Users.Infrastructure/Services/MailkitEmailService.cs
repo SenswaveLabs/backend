@@ -29,7 +29,18 @@ internal class MailkitEmailService(
                 Body = new TextPart(TextFormat.Html) { Text = body }
             };
             message.To.Add(MailboxAddress.Parse(to));
-            message.From.Add(MailboxAddress.Parse(options.Value.SenderEmail));
+
+            if (string.IsNullOrEmpty(options.Value.SenderName))
+            {
+                message.From.Add(MailboxAddress.Parse(options.Value.SenderEmail));
+            }
+            else
+            {
+                message.From.Add(new MailboxAddress(
+                    options.Value.SenderName,
+                    options.Value.SenderEmail
+                ));
+            }
 
             using var smtp = new SmtpClient();
             await smtp.ConnectAsync(options.Value.Host, options.Value.Port, options.Value.UseSsl, cts.Token);
