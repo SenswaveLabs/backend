@@ -26,11 +26,14 @@ using Microsoft.AspNetCore.DataProtection;
 using Senswave.Infrastructure.Web.Diagnostics.Health;
 using Senswave.Infrastructure.Web.Diagnostics;
 using Senswave.Infrastructure.Web.Exceptions;
+using Senswave.Api.Cors;
 
 namespace Senswave.Api;
 
 public class Startup
 {
+    private const string SenswaveNetWebsitePolicy = "SenswaveWebsitePolicy";
+
     private readonly IList<Assembly> _senswaveAssemblies;
     private readonly IList<ISenswaveModule> _modules;
     private readonly IConfiguration _configuration;
@@ -196,6 +199,8 @@ public class Startup
         services.AddDataProtection()
             .PersistKeysToDbContext<UsersContext>();
 
+        services.AddCors(_configuration);
+
         foreach (var module in _modules)
         {
             module.Register(services, _configuration);
@@ -235,6 +240,9 @@ public class Startup
         }
 
         app.UseHttpsRedirection();
+
+        app.UseCors(SenswaveNetWebsitePolicy);
+
         app.UseRouting();
 
         if (rateLimitingOptions.Value.Enabled)
