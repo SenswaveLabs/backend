@@ -30,15 +30,12 @@ public class GetCurrentHomeHandler(
         {
             if (longitude.HasValue && latitude.HasValue)
             {
-                var current = homes
+                return homes
                     .OrderBy(x => x.Location != null ? x.Location.CalculateDistanceTo(latitude.Value, longitude.Value) : double.MaxValue)
                     .ThenBy(x => x.Location == null ? 1 : 0)
                     .ThenBy(x => x.OwnerId == userId ? 0 : 1)
                     .ThenBy(x => x.CreatedAtUtc)
                     .First();
-
-                if (IsUserAtHome(current, latitude.Value, longitude.Value))
-                    return current;
             }
 
             return homes
@@ -51,14 +48,5 @@ public class GetCurrentHomeHandler(
             logger.LogError(ex, "Error while getting current home that requires investigation.");
             return homes.First();
         }
-    }
-
-    private static bool IsUserAtHome(Home home, double latitude, double longitude)
-    {
-        var currentDistance = home.Location != null ? home.Location.CalculateDistanceTo(latitude, longitude) : double.MaxValue;
-
-        var currentDistanceMeters = currentDistance * 1000;
-
-        return currentDistanceMeters <= 100;
     }
 }
