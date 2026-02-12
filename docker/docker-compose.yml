@@ -7,6 +7,7 @@ services:
       dockerfile: src/Presentation/Senswave.Presentation.Api/Dockerfile
       args:
         BUILD_CONFIGURATION: ${BUILD_CONFIGURATION}
+        BUILD_IMAGE_CONFIGURATION: ${BUILD_IMAGE_CONFIGURATION}
     container_name: Senswave.Api
     hostname: api
     networks:
@@ -42,6 +43,7 @@ services:
       dockerfile: src/Presentation/Senswave.Presentation.DataSource.Worker/Dockerfile
       args:
         BUILD_CONFIGURATION: ${BUILD_CONFIGURATION}
+        BUILD_IMAGE_CONFIGURATION: ${BUILD_IMAGE_CONFIGURATION}
     container_name: Senswave.DataSource.Worker
     hostname: datasource-worker
     networks:
