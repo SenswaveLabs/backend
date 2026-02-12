@@ -14,6 +14,54 @@ namespace Senswave.Users.EndTests.Base.Auth;
 public class GoogleAuthTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
+    public async Task AutomaticAccountLinking()
+    {
+        // Arrange
+        var (client, email, _) = await CreateClientWithRoleWithoutConsent();
+        var validCode = "valid-code";
+        var userId = Guid.NewGuid().ToString();
+        using var scope = Factory.Server.Services.CreateScope();
+        var request = new JsonObject()
+        {
+            ["Code"] = validCode
+        }.Serialize();
+
+        (Factory as BaseTestEnvironment)!.GoogleServiceMock
+            .Setup(x => x.RetriverExternalUserInfo(validCode, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<ExternalUserDataModel>.Success(
+                new ExternalUserDataModel
+                {
+                    Email = email,
+                    Subject = userId
+                }));
+
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+
+        // Act
+        var loginResponse = await client.PostAsync($"{Paths.AuthPath}/login/google", request);
+        var content = await loginResponse.Content.ReadAsStringAsync();
+        var contentData = JsonSerializer.Deserialize<JsonObject>(content);
+        var token = contentData?["accessToken"]?.GetValue<string>();
+
+        client.DefaultRequestHeaders.Authorization =
+            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+
+        var userDataResponse = await client.GetAsync(Paths.UsersPath);
+        var userDataContent = await userDataResponse.Content.ReadAsStringAsync();
+        var userExists = await userManager.FindByEmailAsync(email);
+        var userLogins = await userManager.GetLoginsAsync(userExists);
+        var userFoundByExternalId = await userManager.FindByLoginAsync("Google", userId);
+
+        // Assert
+        Assert.NotNull(token);
+        Assert.True(userDataResponse.IsSuccessStatusCode, $"Response code: {userDataResponse.StatusCode}, Content {userDataContent}");
+        Assert.Equal(HttpStatusCode.OK, userDataResponse.StatusCode);
+        Assert.NotNull(userExists);
+        Assert.Single(userLogins);
+        Assert.NotNull(userFoundByExternalId);
+    }
+
+    [Fact]
     public async Task NewUserCanAuthenticate()
     {
         // Arrange
