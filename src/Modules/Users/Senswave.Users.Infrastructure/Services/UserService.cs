@@ -105,7 +105,7 @@ internal sealed class UserService(
 
             var userLoginInfoResult = await userManager.AddLoginAsync(user, userLoginInfo);
 
-            if (result.Errors.Any())
+            if (userLoginInfoResult.Errors.Any())
             {
                 logger.LogError("[Subject: {subject}]Failed to add login info to google user. {result}", 
                     subject, result.ToString());
@@ -128,6 +128,55 @@ internal sealed class UserService(
             await transaction.RollbackAsync(cancellationToken);
 
             return Result<User>.Failure(ExternalUserServiceErrors.ExternalUserRegistrationFailed);
+        }
+    }
+
+    public async Task<Result> LinkExtenralProvider(ExternalProvider provider, User user, string subject, CancellationToken cancellationToken = default)
+    {
+        var providerName = provider.FromExternalProvider();
+
+        var logins = await userManager.GetLoginsAsync(user);
+
+        if (logins.Any(x => x.LoginProvider == providerName))
+        {
+            logger.LogInformation("[Subject: {subject}][Provider: {provider}] User already linked with provider.", 
+                subject, providerName);
+            return Result.Success();
+        }
+
+        using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+
+        try
+        {
+            var userLoginInfo = new UserLoginInfo(providerName, subject, providerName);
+
+            var userLoginInfoResult = await userManager
+                .AddLoginAsync(user, userLoginInfo);
+
+            if (userLoginInfoResult.Errors.Any())
+            {
+                logger.LogError("[Subject: {subject}] Failed to add login info to existing user. {result}",
+                    subject, userLoginInfoResult.ToString());
+
+                await transaction.RollbackAsync(cancellationToken);
+                return Result<User>.Failure(ExternalUserServiceErrors.FailedToAttachUserInfo);
+            }
+
+            await transaction.CommitAsync(cancellationToken);
+
+            logger.LogInformation("[UserId: {UserId}] [Subject: {subject}] External user linked successfully.",
+                user.Id, subject);
+
+            return Result<User>.Success(user);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "[Subject: {subject}] An error occurred while linking user.",
+                subject);
+
+            await transaction.RollbackAsync(cancellationToken);
+
+            return Result<User>.Failure(ExternalUserServiceErrors.ExternalUserLinkingFailed);
         }
     }
 }
