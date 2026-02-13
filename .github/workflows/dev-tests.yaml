@@ -209,6 +209,10 @@ jobs:
           echo "📜 Logs from Senswave.Seed:"
           docker logs Senswave.Seed || true
 
+          echo "📜 Logs from Senswave.DataSource.Worker:"
+          docker logs Senswave.DataSource.Worker || true
+
+
       - name: Teardown containers
         working-directory: docker
         if: always()

@@ -14,6 +14,8 @@ FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS build-release
 WORKDIR /app
 COPY --from=build /app/publish .
 
+RUN apt-get update && apt-get install -y curl
+
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS build-debug
 WORKDIR /app
 COPY --from=build /app/publish .
