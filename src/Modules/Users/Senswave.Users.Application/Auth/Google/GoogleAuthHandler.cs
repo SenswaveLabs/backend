@@ -40,6 +40,20 @@ internal sealed class GoogleAuthHandler(
                 }
 
                 user = registerResult.Data;
+            } 
+            else
+            {
+                var registerResult = await externalUserService.LinkExtenralProvider(
+                    ExternalProvider.Google,
+                    user,
+                    externalUserResult.Data.Subject,
+                    cancellationToken);
+
+                if (registerResult.IsFailure)
+                {
+                    logger.LogWarning("Failed to register google user.");
+                    return Result.Failure(registerResult.Errors);
+                }
             }
 
             singInManager.AuthenticationScheme = IdentityConstants.BearerScheme;

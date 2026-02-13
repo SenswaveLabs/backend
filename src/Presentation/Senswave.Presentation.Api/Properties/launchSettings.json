@@ -14,8 +14,7 @@
         "MessageBus__Type": "InMemory",
 
         "Diagnostics__OpenTelemetry__Enabled": "true",
-        "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:18889",
-        "Diagnostics__Health__Port": "7001",
+        "Diagnostics__Health__Port": "5001",
 
         "Modules__Users__Sender__ConfirmationUrl": "http://localhost:7070/api/v2/auth/confirmEmail",
         "Modules__Users__Sender__ResetUrl": "http://api-dev.senswave.net/resetPassword",
@@ -23,17 +22,16 @@
         "Modules__Users__ConfirmEmailV2__FailureRedirect": "http://senswave.net/account/confirmation?status=failure"
       },
       "dotnetRunMessages": true,
-      "launchUrl": "http://localhost:7070/swagger",
-      "applicationUrl": "http://localhost:7001;http://localhost:7070;"
+      "launchUrl": "http://localhost:8080/swagger",
+      "applicationUrl": "http://localhost:5001;http://localhost:8080;"
     },
     "Cluster Deployment - Development": {
       "commandName": "Project",
       "launchBrowser": true,
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "Diagnostics__Health__Port": "7001",
+        "Diagnostics__Health__Port": "5001",
         "Diagnostics__OpenTelemetry__Enabled": "true",
-        "Diagnostics__OpenTelemetry__ExporterUrl": "http://localhost:18889",
 
         "MessageBus__Type": "RabbitMq",
 
@@ -48,8 +46,8 @@
         "Smtp__Enabled": "true"
       },
       "dotnetRunMessages": true,
-      "launchUrl": "http://localhost:7070/swagger",
-      "applicationUrl": "http://localhost:7001;http://localhost:7070;http://localhost:6060;"
+      "launchUrl": "http://localhost:8080/swagger",
+      "applicationUrl": "http://localhost:5001;http://localhost:8080;"
     }
   }
 }
