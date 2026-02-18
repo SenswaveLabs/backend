@@ -15,6 +15,8 @@ env:
   API_IMAGE_REPO_PROD: senswave-api-prod
   VPS_DEPLOY_DIR: /opt/senswave-api
   VPS_TMP_DIR: /tmp/senswave-deploy
+  VPS_BACKUP_DIR: /opt/senswave-api/backups
+  VPS_BACKUP_PASSPHRASE: /opt/senswave-api/.backup-passphrase
   VPS_SSH_KEY_PATH: ${{ vars.VPS_SSH_KEY_PATH }}
 
 jobs:
@@ -94,7 +96,7 @@ jobs:
           ssh -i "${VPS_SSH_KEY_PATH}" -o BatchMode=yes -o StrictHostKeyChecking=no -p "$PORT" "${VPS_USER}@${VPS_HOST}" "mkdir -p '${VPS_TMP_DIR}'"
           scp -B -i "${VPS_SSH_KEY_PATH}" -o BatchMode=yes -o StrictHostKeyChecking=no -P "$PORT" "$ARCHIVE" "${VPS_USER}@${VPS_HOST}:${VPS_TMP_DIR}/$ARCHIVE"
 
-      - name: Load image and deploy API on VPS (API only)
+      - name: Backup database, deploy API, rollback on failure
         shell: bash
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
@@ -106,17 +108,104 @@ jobs:
           RELEASE_TAG="${{ steps.vars.outputs.release_tag }}"
           ARCHIVE="senswave-api-${RELEASE_TAG}.tar.gz"
 
-          ssh -i "${VPS_SSH_KEY_PATH}" -o BatchMode=yes -o StrictHostKeyChecking=no -p "$PORT" "${VPS_USER}@${VPS_HOST}" bash -lc '
-            set -euo pipefail
-            VPS_TMP_DIR='"$(printf %q "$VPS_TMP_DIR")"'
-            VPS_DEPLOY_DIR='"$(printf %q "$VPS_DEPLOY_DIR")"'
-            PROD_REGISTRY='"$(printf %q "$PROD_REGISTRY")"'
-            API_IMAGE_REPO_PROD='"$(printf %q "$API_IMAGE_REPO_PROD")"'
-            RELEASE_TAG='"$(printf %q "$RELEASE_TAG")"'
-            ARCHIVE='"$(printf %q "$ARCHIVE")"'
-            mkdir -p "$VPS_TMP_DIR"
-            gunzip -c "$VPS_TMP_DIR/$ARCHIVE" | docker load
-            docker tag "$PROD_REGISTRY/$API_IMAGE_REPO_PROD:$RELEASE_TAG" "senswave-api:$RELEASE_TAG"
-            cd "$VPS_DEPLOY_DIR"
-            IMAGE_TAG="$RELEASE_TAG" docker compose up -d --no-deps senswave.api
-          '
+          ssh -i "${VPS_SSH_KEY_PATH}" -o BatchMode=yes -o StrictHostKeyChecking=no -p "$PORT" \
+            "${VPS_USER}@${VPS_HOST}" bash -l <<REMOTE_SCRIPT
+          set -euo pipefail
+
+          cd "${VPS_DEPLOY_DIR}"
+
+          echo "Creating database backup..."
+          mkdir -p "${VPS_BACKUP_DIR}"
+
+          TIMESTAMP=\$(date +%Y%m%d_%H%M%S)
+          BACKUP_FILE="${VPS_BACKUP_DIR}/backup-${RELEASE_TAG}-\${TIMESTAMP}.sql.gz.enc"
+
+          DB_NAME=\$(grep -oP "^PostgreSql__Database=\K.*" .env)
+          DB_USER=\$(grep -oP "^PostgreSql__Username=\K.*" .env)
+
+          docker exec Senswave.Database.Production \
+            pg_dump -U "\$DB_USER" -d "\$DB_NAME" --clean --if-exists \
+            | gzip \
+            | openssl enc -aes-256-cbc -salt -pbkdf2 -pass file:"${VPS_BACKUP_PASSPHRASE}" \
+            > "\$BACKUP_FILE"
+
+          echo "Backup saved: \$BACKUP_FILE"
+
+          PREVIOUS_TAG=\$(docker inspect --format="{{.Config.Image}}" Senswave.Api.Production \
+            | sed "s/.*://") || PREVIOUS_TAG=""
+          echo "Previous API image tag: \${PREVIOUS_TAG:-none}"
+
+          echo "Deploying new API version (${RELEASE_TAG})..."
+          mkdir -p "${VPS_TMP_DIR}"
+          gunzip -c "${VPS_TMP_DIR}/${ARCHIVE}" | docker load
+          docker tag "${PROD_REGISTRY}/${API_IMAGE_REPO_PROD}:${RELEASE_TAG}" "senswave-api:${RELEASE_TAG}"
+
+          IMAGE_TAG="${RELEASE_TAG}" docker compose up -d --no-deps senswave.api
+
+          echo "Waiting for API health check..."
+          HEALTHY=false
+          for i in \$(seq 1 12); do
+            sleep 10
+            STATUS=\$(docker inspect --format="{{.State.Health.Status}}" Senswave.Api.Production 2>/dev/null || echo "unknown")
+            echo "Attempt \$i/12: status=\$STATUS"
+            if [ "\$STATUS" = "healthy" ]; then
+              HEALTHY=true
+              break
+            fi
+          done
+
+          if [ "\$HEALTHY" = true ]; then
+            echo "API is healthy. Deploy succeeded."
+            exit 0
+          fi
+          echo "API health check failed after 120s. Starting rollback..."
+
+          echo "Stopping failed API container..."
+          docker compose stop senswave.api
+
+          echo "Restoring database from backup..."
+          openssl enc -d -aes-256-cbc -pbkdf2 -pass file:"${VPS_BACKUP_PASSPHRASE}" -in "\$BACKUP_FILE" \
+            | gunzip \
+            | docker exec -i Senswave.Database.Production \
+                psql -U "\$DB_USER" -d "\$DB_NAME" --single-transaction -q
+          echo "Database restored."
+
+          if [ -n "\$PREVIOUS_TAG" ]; then
+            echo "Rolling back API to previous version (\$PREVIOUS_TAG)..."
+            IMAGE_TAG="\$PREVIOUS_TAG" docker compose up -d --no-deps senswave.api
+
+            echo "Waiting for rollback API health check..."
+            for i in \$(seq 1 12); do
+              sleep 10
+              STATUS=\$(docker inspect --format="{{.State.Health.Status}}" Senswave.Api.Production 2>/dev/null || echo "unknown")
+              echo "Attempt \$i/12: status=\$STATUS"
+              if [ "\$STATUS" = "healthy" ]; then
+                echo "Rollback API is healthy."
+                break
+              fi
+            done
+          else
+            echo "No previous image tag found, skipping API rollback."
+          fi
+
+          echo "Deploy failed and rollback completed. Failing the pipeline."
+          exit 1
+          REMOTE_SCRIPT
+
+      - name: Cleanup old backups (older than 7 days)
+        if: always()
+        shell: bash
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+        run: |
+          set -euo pipefail
+          PORT="${VPS_SSH_PORT:-22}"
+          ssh -i "${VPS_SSH_KEY_PATH}" -o BatchMode=yes -o StrictHostKeyChecking=no -p "$PORT" \
+            "${VPS_USER}@${VPS_HOST}" bash -l <<REMOTE_SCRIPT
+          if [ -d "${VPS_BACKUP_DIR}" ]; then
+            find "${VPS_BACKUP_DIR}" -name "backup-*.sql.gz.enc" -mtime +7 -delete -print
+            echo "Old backups cleaned up."
+          fi
+          REMOTE_SCRIPT
