@@ -13,7 +13,9 @@ public class CommandResultRepository(
         await context.AutomationResults
             .Where(x => x.Id == resultId)
             .Include(x => x.Automation)
-            .ThenInclude(automation => automation.HomesReference)
+                .ThenInclude(automation => automation.HomesReference)
+            .Include(x => x.Automation)
+                .ThenInclude(a => a.Results)
             .FirstOrDefaultAsync(cancellationToken);
     
     public async Task<Result> DeleteResult(AutomationResult result, CancellationToken cancellationToken)

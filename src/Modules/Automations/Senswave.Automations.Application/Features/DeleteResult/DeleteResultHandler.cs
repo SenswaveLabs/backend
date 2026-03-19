@@ -20,7 +20,11 @@ public class DeleteResultHandler(
 
         if (!isOwner)
             return Result.Failure([DeleteResultErrors.UserHasNoAccess]);
-
+        
+        // User can not delete AutomationResult if there is only one AutomationResult in Automation
+        if (automationResult.Automation.Results.Count == 1)
+            return Result.Failure([DeleteResultErrors.CanNotDeleteResultIfThereIsOnlyResultInAutomation]);
+        
         var transactionResult = await commandResultRepository.DeleteResult(automationResult, cancellationToken);
         
         if (transactionResult.IsFailure)

@@ -6,6 +6,8 @@ public class Paths
 
     public const string AutomationPath = "api/v1/automations";
     public const string AutomationResultsPath = "api/v1/automations/results";
+    public const string AutomationConditionsPath = "api/v1/automations/conditions";
+
 
     #endregion
 
