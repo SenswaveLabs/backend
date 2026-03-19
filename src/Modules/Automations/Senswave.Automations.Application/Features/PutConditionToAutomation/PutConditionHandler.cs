@@ -1,16 +1,15 @@
-using Senswave.Automations.Application.Features.CreateAutomation;
-using Senswave.Automations.Application.Features.PutResultToAutomation;
 using Senswave.Automations.Application.Services;
 using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Factory;
 using Senswave.Automations.Domain.Repositories;
+using Senswave.Automations.Domain.Services;
 using Senswave.Integration.Devices.OperationExists;
 
 namespace Senswave.Automations.Application.Features.PutConditionToAutomation;
 
 public class PutConditionHandler(
     ICommandAutomationRepository commandAutomationRepository,
-    AutomationAccessService automationAccessService,
+    IAutomationAccessService automationAccessService,
     IRequestClient<OperationExistsRequest> operationExistsClient,
     ConditionFactory conditionFactory,
     ICommandConditionRepository commandConditionRepository)
@@ -45,9 +44,9 @@ public class PutConditionHandler(
         if (condition.Any(c => c.IsFailure))
             return Result<Automation>.Failure(PutConditionErrors.ConditionConfigurationValidationError);
 
-        // TODO: Check if there is need for creating new AutomationCondition ( we can use this from request and add only dates)
         var automationCondition = new AutomationCondition
         {
+            Automation = automation,
             OperationId = request.AutomationCondition.OperationId,
             ConditionConfiguration = request.AutomationCondition.ConditionConfiguration,
             ConditionType = request.AutomationCondition.ConditionType,
