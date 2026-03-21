@@ -63,6 +63,25 @@ public class PatchUserTests(BaseTestEnvironment factory) : BaseFeatureTest(facto
     }
 
     [Fact]
+    public async Task CanUpdateToHighContrast()
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
+        var request = new
+        {
+            Theme = "HighContrast"
+        }.Serialize();
+
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PatchAsync($"{Paths.UsersPath}/settings", request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
+    [Fact]
     public async Task FailsWhenOneArgumentIsInvalid()
     {
         // Arrange

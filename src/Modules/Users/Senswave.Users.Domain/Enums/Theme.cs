@@ -8,4 +8,5 @@ public enum Theme
     Default = 1,
     Light = 2,
     Dark = 3,
+    HighContrast = 4,
 }
