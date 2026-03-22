@@ -1,21 +1,24 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using Senswave.Users.Application.Auth.Google;
+using Senswave.Users.Application.Auth.Google.Login;
+using Senswave.Users.Application.Auth.Google.Services;
 using Senswave.Users.Domain.Entity;
 using Senswave.Users.Domain.Enums;
 using Senswave.Users.Domain.Interfaces;
 
-internal sealed class GoogleAuthHandler(
+namespace Senswave.Users.Application.Auth.Google.LoginV2;
+
+internal sealed class GoogleJwtAuthHandler(
     UserManager<User> userManager,
     SignInManager<User> singInManager,
     IUserService externalUserService,
     IGoogleService googleService,
-    ILogger<GoogleAuthHandler> logger) : ICommandHandler<GoogleAuthCommand>
+    ILogger<GoogleJwtAuthHandler> logger) : ICommandHandler<GoogleJwtAuthCommand>
 {
-    public async Task<Result> Handle(GoogleAuthCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(GoogleJwtAuthCommand request, CancellationToken cancellationToken)
     {
         try
         {
-            var externalUserResult = await googleService.RetriverExternalUserInfo(request.Code, cancellationToken);
+            var externalUserResult = await googleService.RetriveExternalUserInfoFromJwt(request.JwtToken, cancellationToken);
 
             if (externalUserResult.IsFailure)
             {
@@ -67,7 +70,7 @@ internal sealed class GoogleAuthHandler(
         {
             logger.LogError(ex, "Error during google authentication.");
 
-            return Result.Failure(GoogleAuthErrors.FailedToAuthenticate);
+            return Result.Failure(GoogleJwtAuthErrors.FailedToAuthenticate);
         }
     }
 }

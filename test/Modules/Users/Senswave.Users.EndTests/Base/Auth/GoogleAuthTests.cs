@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using Senswave.Abstractions.Resulting;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.Users.Application.Auth;
+using Senswave.Users.Application.Auth.Google;
 using Senswave.Users.Domain.Entity;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -27,7 +27,7 @@ public class GoogleAuthTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
         }.Serialize();
 
         (Factory as BaseTestEnvironment)!.GoogleServiceMock
-            .Setup(x => x.RetriverExternalUserInfo(validCode, It.IsAny<CancellationToken>()))
+            .Setup(x => x.RetriveExternalUserInfo(validCode, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result<ExternalUserDataModel>.Success(
                 new ExternalUserDataModel
                 {
@@ -76,7 +76,7 @@ public class GoogleAuthTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
         }.Serialize();
 
         (Factory as BaseTestEnvironment)!.GoogleServiceMock
-            .Setup(x => x.RetriverExternalUserInfo(validCode, It.IsAny<CancellationToken>()))
+            .Setup(x => x.RetriveExternalUserInfo(validCode, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result<ExternalUserDataModel>.Success(
                 new ExternalUserDataModel
                 {
@@ -124,7 +124,7 @@ public class GoogleAuthTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
         }.Serialize();
 
         (Factory as BaseTestEnvironment)!.GoogleServiceMock
-            .Setup(x => x.RetriverExternalUserInfo(validCode, It.IsAny<CancellationToken>()))
+            .Setup(x => x.RetriveExternalUserInfo(validCode, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result<ExternalUserDataModel>.Success(
                 new ExternalUserDataModel
                 {
@@ -182,7 +182,7 @@ public class GoogleAuthTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
         }.Serialize();
 
         (Factory as BaseTestEnvironment)!.GoogleServiceMock
-            .Setup(x => x.RetriverExternalUserInfo(validCode, It.IsAny<CancellationToken>()))
+            .Setup(x => x.RetriveExternalUserInfo(validCode, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result<ExternalUserDataModel>.Success(
                 new ExternalUserDataModel
                 {
@@ -219,7 +219,7 @@ public class GoogleAuthTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
         }.Serialize();
 
         (Factory as BaseTestEnvironment)!.GoogleServiceMock
-            .Setup(x => x.RetriverExternalUserInfo(invalidCode, It.IsAny<CancellationToken>()))
+            .Setup(x => x.RetriveExternalUserInfo(invalidCode, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result<ExternalUserDataModel>.Failure());
 
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();

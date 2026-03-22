@@ -1,4 +1,4 @@
-﻿ using Microsoft.AspNetCore.Hosting;
+﻿using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
@@ -16,7 +16,7 @@ using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
 using Senswave.TestInfrastructure.TestSetup.Initializers;
-using Senswave.Users.Application.Auth.Google;
+using Senswave.Users.Application.Auth.Google.Services;
 using Senswave.Users.Domain.Interfaces;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Base;

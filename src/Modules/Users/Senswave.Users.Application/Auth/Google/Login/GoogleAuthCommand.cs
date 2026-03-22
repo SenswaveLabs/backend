@@ -1,4 +1,4 @@
-﻿namespace Senswave.Users.Application.Auth.Google;
+﻿namespace Senswave.Users.Application.Auth.Google.Login;
 
 public class GoogleAuthCommand : ICommand
 {

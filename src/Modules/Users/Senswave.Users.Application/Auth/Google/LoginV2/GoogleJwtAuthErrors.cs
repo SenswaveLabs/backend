@@ -1,6 +1,6 @@
-﻿namespace Senswave.Users.Application.Auth.Google;
+﻿namespace Senswave.Users.Application.Auth.Google.Login;
 
-internal class GoogleAuthErrors
+internal class GoogleJwtAuthErrors
 {
     public static Error FailedToRetriveGoogleToken = Error.Failure("FailedToRetriveGoogleToken", "Failed to authenticate with google using provided user code.");
 
