@@ -9,7 +9,7 @@
         "Smtp__Port": "6065",
 
         "PostgreSql__ErrorDetail": "true",
-        "PostgreSql__Port": "6061",
+        "PostgreSql__Port": "5432",
 
         "MessageBus__Type": "InMemory",
 
