@@ -1,4 +1,4 @@
-﻿namespace Senswave.Users.Application.Auth;
+﻿namespace Senswave.Users.Application.Auth.Google;
 
 public class ExternalUserDataModel
 {

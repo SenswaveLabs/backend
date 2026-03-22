@@ -2,8 +2,9 @@
 using Google.Apis.Auth.OAuth2;
 using Google.Apis.Auth.OAuth2.Flows;
 using Google.Apis.Auth.OAuth2.Responses;
+using Senswave.Users.Application.Auth.Google.Login;
 
-namespace Senswave.Users.Application.Auth.Google;
+namespace Senswave.Users.Application.Auth.Google.Services;
 
 internal sealed class GoogleService(
     IOptionsSnapshot<AuthOptions> authOptions, 
@@ -11,7 +12,34 @@ internal sealed class GoogleService(
 {
     private readonly GoogleAuthOptions options = authOptions.Value.Google;
 
-    public async Task<Result<ExternalUserDataModel>> RetriverExternalUserInfo(string code, CancellationToken cancellationToken = default)
+    public async Task<Result<ExternalUserDataModel>> RetriveExternalUserInfoFromJwt(string jwtToken, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var payload = await GoogleJsonWebSignature.ValidateAsync(
+                jwtToken,
+                new GoogleJsonWebSignature.ValidationSettings
+                {
+                    Audience = [options.ClientId]
+                });
+
+            logger.LogInformation("[Subject: {subject}] Retrieved external user info successfully.", payload.Subject);
+
+            return Result<ExternalUserDataModel>.Success(
+                new ExternalUserDataModel
+                {
+                    Email =  payload.Email,
+                    Subject = payload.Subject
+                });
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "An error occurred while retrieving google external user info.");
+            return Result<ExternalUserDataModel>.Failure(GoogleAuthErrors.FailedToRetriveGoogleToken);
+        }
+    }
+
+    public async Task<Result<ExternalUserDataModel>> RetriveExternalUserInfo(string code, CancellationToken cancellationToken = default)
     {
         try
         {

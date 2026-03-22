@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Users.Application.Auth;
-using Senswave.Users.Application.Auth.Google;
+using Senswave.Users.Application.Auth.Google.Services;
 using Senswave.Users.Domain;
 using Senswave.Users.Domain.Diagnostics;
 

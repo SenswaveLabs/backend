@@ -5,7 +5,7 @@ using Senswave.Infrastructure.Messaging.Options;
 using Senswave.Infrastructure.Persistence;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
-using Senswave.Users.Application.Auth.Google;
+using Senswave.Users.Application.Auth.Google.Services;
 
 namespace Senswave.TestInfrastructure.Extensions;
 
