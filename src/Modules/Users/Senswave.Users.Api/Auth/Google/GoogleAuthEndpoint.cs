@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authentication.BearerToken;
-using Senswave.Users.Application.Auth.Google;
+using Senswave.Users.Application.Auth.Google.Login;
 
 namespace Senswave.Users.Api.Auth.Google;
 
