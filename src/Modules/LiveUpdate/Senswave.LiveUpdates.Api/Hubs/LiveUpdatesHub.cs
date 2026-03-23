@@ -14,7 +14,6 @@ namespace Senswave.LiveUpdates.Api.Hubs;
 [Authorize(AuthenticationSchemes = "Identity.Bearer")]
 [SignalRHub(autoDiscover: AutoDiscover.MethodsAndParams, documentNames: [LiveUpdatesModule.GroupName], tag: LiveUpdatesModule.InitializationTag)]
 public class LiveUpdatesHub(
-    IRequestContext requestContext,
     IRequestClient<HomeRequest> homeRequestCLient,
     IRequestClient<DevicesRequest> devicesRequestClient,
     IRateLimiterService rateLimiterService,
@@ -25,7 +24,7 @@ public class LiveUpdatesHub(
     public override async Task OnConnectedAsync()
     {
         logger.LogInformation("[User: {user}][ConnectionId: {connnectionId}] User connected to live update hub.",
-            requestContext.UserId,
+            Context.UserIdentifier,
             Context.ConnectionId);
 
         await base.OnConnectedAsync();
@@ -35,13 +34,13 @@ public class LiveUpdatesHub(
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
         logger.LogInformation("[User: {userId}] User disconnected to live update hub with {connnectionId}.",
-            requestContext.UserId,
+            Context.UserIdentifier,
             Context.ConnectionId);
 
         if (exception != null)
         {
             logger.LogError("[User: {userId}] User disconnected to live update hub with {connnectionId}.",
-                requestContext.UserId,
+                Context.UserIdentifier,
                 Context.ConnectionId);
         }
 
@@ -58,7 +57,7 @@ public class LiveUpdatesHub(
             var errorMessage = rateLimiting.Errors.FirstOrDefault()?.ToString() ?? "Rate limiting error occurred.";
 
             logger.LogWarning("[User: {userId}][ConnectionId: {connectionId}] Rate limiting prevents to work: {error}",
-                requestContext.UserId,
+                Context.UserIdentifier,
                 Context.ConnectionId,
                 errorMessage);
 
@@ -71,7 +70,7 @@ public class LiveUpdatesHub(
         if (!Guid.TryParse(homeReferenceId, out var homeId))
         {
             logger.LogWarning("[User: {userId}] Argument is not valid home guid: {homeReferenceId}",
-                requestContext.UserId,
+                Context.UserIdentifier,
                 homeReferenceId);
 
             return;
@@ -89,17 +88,23 @@ public class LiveUpdatesHub(
             if (homeResponse.Message.IsFailure)
             {
                 logger.LogWarning("[User: {userId}][Home: {homeId}] Home not found.",
-                    requestContext.UserId,
+                    Context.UserIdentifier,
                     homeId);
 
                 await Clients.Caller.FailedToInitialize("No access to home.");
                 return;
             }
 
-            if (homeResponse.Message.OwnerId != requestContext.UserId && !homeResponse.Message.AllowedUsers.Contains(requestContext.UserId))
+            if (!Guid.TryParse(Context.UserIdentifier, out var userId))
+            {
+                logger.LogCritical("[User: {userId}] Failed to parse UserIdentifier.", Context.UserIdentifier);
+                return;
+            }
+
+            if (homeResponse.Message.OwnerId != userId && !homeResponse.Message.AllowedUsers.Contains(userId))
             {
                 logger.LogWarning("[User: {userId}][Home: {homeId}] User is not allowed to access home.",
-                    requestContext.UserId,
+                    Context.UserIdentifier,
                     homeId);
 
                 await Clients.Caller.FailedToInitialize("No access to home.");
@@ -108,7 +113,7 @@ public class LiveUpdatesHub(
 
             var devicesRequest = new DevicesRequest
             {
-                UserId = requestContext.UserId,
+                UserId = userId,
                 HomeId = homeId,
             };
 
@@ -117,7 +122,7 @@ public class LiveUpdatesHub(
             if (devicesResponse.Message.IsSuccess)
             {
                 logger.LogInformation("[User: {userId}][Home: {homeId}] Adding user to devices groups.",
-                    requestContext.UserId,
+                    Context.UserIdentifier,
                     homeId);
 
                 foreach (var device in devicesResponse.Message.Devices)
@@ -130,7 +135,7 @@ public class LiveUpdatesHub(
             if (homeResponse.Message.DataSourceId.HasValue)
             {
                 logger.LogInformation("[User: {userId}][Home: {homeId}] Adding user to data sources groups.",
-                    requestContext.UserId,
+                    Context.UserIdentifier,
                     homeId);
 
                 var dataSourceGroupName = homeResponse.Message.DataSourceId.Value.ToDataSourcesGroupName();
@@ -140,13 +145,13 @@ public class LiveUpdatesHub(
             await Clients.Caller.Initialized();
 
             logger.LogInformation("[User: {userId}][Home: {homeId}] Initialized live update.",
-                requestContext.UserId,
+                Context.UserIdentifier,
                 homeId);
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "[User: {userId}][Home: {homeId}] Failed to initialize live update.",
-                requestContext.UserId,
+                Context.UserIdentifier,
                 homeId);
         }
     }
