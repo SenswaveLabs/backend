@@ -1,6 +1,5 @@
 ﻿using Asp.Versioning;
 using Microsoft.Extensions.Options;
-using Microsoft.OpenApi.Models;
 using Senswave.Abstractions.Modules;
 using Senswave.Api.Diagnostics;
 using Senswave.Api.Public;
@@ -27,6 +26,7 @@ using Senswave.Infrastructure.Web.Diagnostics.Health;
 using Senswave.Infrastructure.Web.Diagnostics;
 using Senswave.Infrastructure.Web.Exceptions;
 using Senswave.Api.Cors;
+using Microsoft.OpenApi;
 
 namespace Senswave.Api;
 
@@ -134,22 +134,9 @@ public class Startup
                 Scheme = "Bearer"
             });
 
-            options.AddSecurityRequirement(new OpenApiSecurityRequirement()
+            options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
             {
-                {
-                    new OpenApiSecurityScheme
-                    {
-                        Reference = new OpenApiReference
-                        {
-                            Type = ReferenceType.SecurityScheme,
-                            Id = "Bearer"
-                        },
-                        Scheme = "oauth2",
-                        Name = "Bearer",
-                        In = ParameterLocation.Header,
-                    },
-                    new List<string>()
-                }
+                [new OpenApiSecuritySchemeReference("bearer", document)] = []
             });
 
             options.DocInclusionPredicate((docName, apiDesc) =>

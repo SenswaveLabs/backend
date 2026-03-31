@@ -1,6 +1,6 @@
 using Asp.Versioning;
 using MassTransit;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using Senswave.DataSources.BrokerConnection;
 using Senswave.DataSources.BrokerConnection.Features.Terminate;
 using Senswave.DataSources.Domain;
@@ -97,23 +97,10 @@ builder.Services.AddSwaggerGen(options =>
         Scheme = "Bearer"
     });
 
-    options.AddSecurityRequirement(new OpenApiSecurityRequirement()
-            {
-                {
-                    new OpenApiSecurityScheme
-                    {
-                        Reference = new OpenApiReference
-                        {
-                            Type = ReferenceType.SecurityScheme,
-                            Id = "Bearer"
-                        },
-                        Scheme = "oauth2",
-                        Name = "Bearer",
-                        In = ParameterLocation.Header,
-                    },
-                    new List<string>()
-                }
-            });
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("bearer", document)] = []
+    });
 
     options.DocInclusionPredicate((docName, apiDesc) =>
     {
