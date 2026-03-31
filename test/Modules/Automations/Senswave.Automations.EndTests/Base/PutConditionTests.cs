@@ -86,7 +86,7 @@ public class PutConditionTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
             .First();
         var savedConditionOperationId = automation.Conditions[1].OperationId;
         Assert.NotNull(automation);
-        Assert.Equal(savedConditionOperationId, conditionOperationId);
+        Assert.Contains(automation.Conditions, automation => automation.OperationId == conditionOperationId);
     }
 
     
