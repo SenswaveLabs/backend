@@ -37,7 +37,6 @@
 - use `dotnet user-secrets init` to initialize storing secrets
 - use `dotnet user-secrets set "Modules:Users:Auth:Google:ClientSecret" "<value>"` for adding secret
 
-
 ### Development Module Conventions
 
 - Module is splited mainly into 4 projects
