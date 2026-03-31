@@ -18,6 +18,6 @@ public class Automation : AuditableEntity
     public bool IsEnabled { get; set; } = true;
 
     public AutomationConditionConnector ConditionsConnector { get; set; }
-    public IList<AutomationCondition> Conditions { get; set; }
-    public IList<AutomationResult> Results { get; set; }
+    public IList<AutomationCondition> Conditions { get; set; } = [];
+    public IList<AutomationResult> Results { get; set; } = [];
 }
