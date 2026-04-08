@@ -20,7 +20,7 @@ public class GetDeviceHandler(
             return Result<Device>.Failure(GetDeviceErrors.NoAccess, canDisplay.Errors);
         }
 
-        var device = await repository.GetDeviceWithTile(request.DeviceId, cancellationToken);
+        var device = await repository.GetDevice(request.DeviceId, cancellationToken);
 
         if (device is null)
         {

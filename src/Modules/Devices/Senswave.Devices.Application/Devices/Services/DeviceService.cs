@@ -26,7 +26,7 @@ public sealed class DeviceService(
 
     public async Task<Result<DisplayDeviceModel>> Interpret(Guid deviceId, CancellationToken cancellationToken)
     {
-        var device = await devicesQueryRepository.GetDeviceWithTile(deviceId, cancellationToken);
+        var device = await devicesQueryRepository.GetDevice(deviceId, cancellationToken);
 
         if (device is null)
         {
@@ -90,7 +90,7 @@ public sealed class DeviceService(
     {
         try
         {
-            var device = await devicesQueryRepository.GetDeviceWithTile(deviceId, cancellationToken);
+            var device = await devicesQueryRepository.GetDevice(deviceId, cancellationToken);
 
             if (device is null)
             {

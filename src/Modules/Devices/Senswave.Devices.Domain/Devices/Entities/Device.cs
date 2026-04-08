@@ -6,14 +6,7 @@ namespace Senswave.Devices.Domain.Devices.Entities;
 
 public class Device : AuditableEntity
 {
-    // Used in ThenInclude cannot be nullable
-    public Guid HomeReferenceId { get; set; }
-
-    public HomeReference HomeReference { get; set; } = new();
-
-    // Reference is not needed it is used like a tag
-    public Guid? RoomReferenceId { get; set; }
-
+    /* Base Fields */
     [MaxLength(AllowedLengths.Icons.MaxLength)]
     public string Icon { get; set; } = string.Empty;
 
@@ -22,8 +15,20 @@ public class Device : AuditableEntity
     [MaxLength(AllowedLengths.Names.MaxLength)]
     public string Name { get; set; } = string.Empty;
 
+    /* Required References */
+    public Guid HomeReferenceId { get; set; }
+    public HomeReference HomeReference { get; set; } = new();
+
     [Required]
     public DeviceTile Tile { get; set; } = new();
+
+    /* Future Required References */
+    public Guid? PresenceId { get; set; }
+    public DevicePresence? Presence { get; set; }
+
+    /* Optional References */
+
+    public Guid? RoomReferenceId { get; set; }
 
     public IList<DeviceSharing> DeviceSharings { get; set; } = [];
 

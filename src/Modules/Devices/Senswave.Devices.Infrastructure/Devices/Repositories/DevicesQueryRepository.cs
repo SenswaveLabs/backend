@@ -18,10 +18,12 @@ internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepo
         .AsNoTracking()
         .CountAsync(cancellationToken);
 
-    public Task<Device?> GetDeviceWithTile(Guid deviceId, CancellationToken cancellationToken) => context.Devices
+    public Task<Device?> GetDevice(Guid deviceId, CancellationToken cancellationToken) => context.Devices
         .Where(x => x.Id == deviceId)
         .Include(x => x.Tile)
             .ThenInclude(x => x.Operation)
+        .Include(x => x.Presence)
+            .ThenInclude(x => x!.Operation)
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 

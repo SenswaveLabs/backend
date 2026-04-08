@@ -18,7 +18,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("Devices")
-                .HasAnnotation("ProductVersion", "9.0.9")
+                .HasAnnotation("ProductVersion", "10.0.5")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -85,6 +85,9 @@ namespace Senswave.Devices.Infrastructure.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
 
+                    b.Property<Guid?>("PresenceId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("RoomReferenceId")
                         .HasColumnType("uuid");
 
@@ -96,6 +99,37 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.HasIndex("HomeReferenceId");
 
                     b.ToTable("Devices", "Devices");
+                });
+
+            modelBuilder.Entity("Senswave.Devices.Domain.Devices.Entities.DevicePresence", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("DeviceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("OperationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeviceId")
+                        .IsUnique();
+
+                    b.HasIndex("OperationId");
+
+                    b.ToTable("DevicePresence", "Devices");
                 });
 
             modelBuilder.Entity("Senswave.Devices.Domain.Devices.Entities.DeviceTile", b =>
@@ -301,6 +335,24 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.Navigation("HomeReference");
                 });
 
+            modelBuilder.Entity("Senswave.Devices.Domain.Devices.Entities.DevicePresence", b =>
+                {
+                    b.HasOne("Senswave.Devices.Domain.Devices.Entities.Device", "Device")
+                        .WithOne("Presence")
+                        .HasForeignKey("Senswave.Devices.Domain.Devices.Entities.DevicePresence", "DeviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Senswave.Devices.Domain.Operations.Entities.Operation", "Operation")
+                        .WithMany()
+                        .HasForeignKey("OperationId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Device");
+
+                    b.Navigation("Operation");
+                });
+
             modelBuilder.Entity("Senswave.Devices.Domain.Devices.Entities.DeviceTile", b =>
                 {
                     b.HasOne("Senswave.Devices.Domain.Devices.Entities.Device", "Device")
@@ -409,6 +461,8 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.Navigation("DeviceSharings");
 
                     b.Navigation("Operations");
+
+                    b.Navigation("Presence");
 
                     b.Navigation("Tile")
                         .IsRequired();

@@ -22,7 +22,7 @@ public interface IDeviceQueryRepository
 
     Task<List<Device>> GetDevicesWithTiles(Guid homeId, CancellationToken cancellationToken);
 
-    Task<Device?> GetDeviceWithTile(Guid deviceId, CancellationToken cancellationToken);
+    Task<Device?> GetDevice(Guid deviceId, CancellationToken cancellationToken);
 
     Task<Device?> GetDeviceByName(Guid homeId, string name, CancellationToken cancellationToken);
 

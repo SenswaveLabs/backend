@@ -97,6 +97,8 @@ public class DevicesCommandRepository(
         .Include(x => x.HomeReference)
         .Include(x => x.Tile)
             .ThenInclude(x => x!.Operation)
+        .Include(x => x.Presence)
+            .ThenInclude(x => x!.Operation)
         .FirstOrDefaultAsync(x => x.Id == deviceId, cancellationToken);
 
     public Task<Device?> GetDeviceForDeletion(Guid deviceId, CancellationToken cancellationToken) => context.Devices

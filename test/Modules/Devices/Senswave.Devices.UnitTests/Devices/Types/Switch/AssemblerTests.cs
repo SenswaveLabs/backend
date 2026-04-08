@@ -42,7 +42,7 @@ public class AssemblerTests
         };
 
         _devicesQueryRepositoryMock
-            .Setup(repo => repo.GetDeviceWithTile(deviceId, It.IsAny<CancellationToken>()))
+            .Setup(repo => repo.GetDevice(deviceId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(device);
 
         // Act
@@ -76,7 +76,7 @@ public class AssemblerTests
         };
 
         _devicesQueryRepositoryMock
-            .Setup(repo => repo.GetDeviceWithTile(deviceId, It.IsAny<CancellationToken>()))
+            .Setup(repo => repo.GetDevice(deviceId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(device);
 
         // Act
@@ -110,7 +110,7 @@ public class AssemblerTests
         };
 
         _devicesQueryRepositoryMock
-            .Setup(repo => repo.GetDeviceWithTile(deviceId, It.IsAny<CancellationToken>()))
+            .Setup(repo => repo.GetDevice(deviceId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(device);
 
         // Act
@@ -144,7 +144,7 @@ public class AssemblerTests
         };
 
         _devicesQueryRepositoryMock
-            .Setup(repo => repo.GetDeviceWithTile(deviceId, It.IsAny<CancellationToken>()))
+            .Setup(repo => repo.GetDevice(deviceId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(device);
 
         // Act
@@ -178,7 +178,7 @@ public class AssemblerTests
         };
 
         _devicesQueryRepositoryMock
-            .Setup(repo => repo.GetDeviceWithTile(deviceId, It.IsAny<CancellationToken>()))
+            .Setup(repo => repo.GetDevice(deviceId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(device);
 
         // Act

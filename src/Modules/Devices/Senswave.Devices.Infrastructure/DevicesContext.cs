@@ -18,6 +18,8 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
 
     public DbSet<DeviceTile> DeviceTiles { get; set; }
 
+    public DbSet<DevicePresence> DevicePresence { get; set; }
+
     public DbSet<Dashboard> Dashboards { get; set; }
 
     public DbSet<Widget> Widgets { get; set; }
@@ -32,7 +34,7 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
     {
         modelBuilder.HasDefaultSchema("Devices");
 
-        // Devices Entity
+        // Device Entities
         modelBuilder.Entity<Device>(entity =>
         {
             entity.ToTable("Devices");
@@ -40,6 +42,11 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
             entity.HasOne(d => d.Tile)
                 .WithOne(t => t.Device)
                 .HasForeignKey<DeviceTile>(t => t.DeviceId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(d => d.Presence)
+                .WithOne(t => t.Device)
+                .HasForeignKey<DevicePresence>(t => t.DeviceId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasMany(d => d.Operations)
@@ -63,7 +70,6 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
-        // DeviceTiles Entity
         modelBuilder.Entity<DeviceTile>(entity =>
         {
             entity.ToTable("DeviceTiles");
@@ -71,6 +77,17 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
             entity.HasOne(t => t.Operation)
                 .WithMany()
                 .HasForeignKey(t => t.OperationId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<DevicePresence>(entity =>
+        {
+            entity.ToTable("DevicePresence");
+
+            entity.HasOne(p => p.Operation)
+                .WithMany()
+                .HasForeignKey(p => p.OperationId)
                 .IsRequired(false)
                 .OnDelete(DeleteBehavior.Cascade);
         });
