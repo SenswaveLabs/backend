@@ -80,8 +80,9 @@ public static class RequestFactory
         => CreateDashboard(deviceId, name, icon, configuration);
 
     public static JsonObject CreatePatchDevice(Guid? roomId = default, string name = "", string icon = "",
-        Guid operationId = default, string type = "")
-        => CreateDevice(roomId, name, icon, operationId, type);
+        Guid operationId = default, string type = "",
+        Guid presenceOperationId = default, string presenceType = "")
+        => CreateDevice(roomId, name, icon, operationId, type, presenceOperationId: presenceOperationId, presenceType: presenceType);
 
     public static JsonObject CreatePostDevice(Guid roomId = default, string name = "",
         string icon = "", Guid operationId = default, string type = "", Guid homeId = default)
@@ -126,7 +127,8 @@ public static class RequestFactory
 
 
     private static JsonObject CreateDevice(Guid? roomId = default, string name = "",
-        string icon = "", Guid operationId = default, string type = "", Guid homeId = default)
+        string icon = "", Guid operationId = default, string type = "", Guid homeId = default,
+        Guid presenceOperationId = default, string presenceType = "")
         => new()
         {
             ["homeId"] = homeId,
@@ -134,7 +136,9 @@ public static class RequestFactory
             ["name"] = name,
             ["icon"] = icon,
             ["operationId"] = operationId,
-            ["type"] = type
+            ["type"] = type,
+            ["presenceOperationId"] = presenceOperationId,
+            ["presenceType"] = presenceType
         };
 
     private static JsonObject CreateDashboard(Guid deviceId = default, string name = "", string icon = "",
