@@ -69,6 +69,11 @@
     - `End` - API tests for Modules
 - code coverage target is `70%`
 
+### API Contract Guidelines
+
+- REST request DTOs (`*Request` classes in `Api` projects) represent a public contract — existing fields must never be renamed or removed, only new fields can be added
+- When application commands evolve (e.g. renamed fields), map old DTO field names to new command field names in the `*Extensions` mapping class
+
 ### Code style Guidelines
 
 - use `.editorconfig` suggestions
