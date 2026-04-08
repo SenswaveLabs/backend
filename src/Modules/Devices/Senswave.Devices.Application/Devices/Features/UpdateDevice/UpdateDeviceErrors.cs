@@ -18,8 +18,16 @@ public class UpdateDeviceErrors
 
     public static Error RoomNotFound =>
         Error.NotFound("RoomNotFound", "Room with provided id not found in the database.");
-    public static Error OperationNotFound =>
-        Error.NotFound("OperationNotFound", "Not found operation for device.");
-    public static Error InvalidOperationType =>
-        Error.NotFound("InvalidOperationType", "Operation is not boolean operation.");
+
+    public static Error TileOperationNotFound =>
+        Error.NotFound("TileOperationNotFound", "Tile operation is not found for device.");
+
+    public static Error InvalidTileOperationType =>
+        Error.Validation("InvalidTileOperationType", "Operation for tile must be boolean operation.");
+
+    public static Error PresenceOperationNotFound =>
+        Error.NotFound("PresenceOperationNotFound", "Presence operation is not found for device.");
+
+    public static Error InvalidPresenceOperationType =>
+        Error.Validation("InvalidPresenceOperationType", "Operation for presence must be boolean operation.");
 }

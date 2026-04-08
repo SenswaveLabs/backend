@@ -67,6 +67,9 @@ public class CreateDeviceHandler(
             Icon = request.Icon,
             Name = request.Name,
 
+            Tile = new(),
+            Presence = new(),
+
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow
         };

@@ -44,32 +44,61 @@ public class UpdateDeviceHandler(
             return Result.Failure(UpdateDeviceErrors.RoomNotFound);
         }
 
-
-        if (request.Type == DeviceTileType.Default)
+        // TODO: Introduce service when more tile types are added, to avoid this if-elseology - 89
+        if (request.TileType == DeviceTileType.Default)
         {
             device.Tile.Operation = null;
             device.Tile.OperationId = null;
             device.Tile.Type = DeviceTileType.Default;
         }
-        else if (request.Type == DeviceTileType.Switch)
+        else if (request.TileType == DeviceTileType.Switch)
         {
-            var operation = device.Operations.FirstOrDefault(x => x.Id == request.OperationId);
+            var operation = device.Operations.FirstOrDefault(x => x.Id == request.TileOperationId);
 
             if (operation == null)
             {
                 logger.LogWarning("[User: {userId}] [Device: {deviceId}] Operation not found for switch tile.", request.UserId, request.DeviceId);
-                return Result.Failure(UpdateDeviceErrors.OperationNotFound);
+                return Result.Failure(UpdateDeviceErrors.TileOperationNotFound);
             }
 
             if (operation.Type != OperationType.Boolean)
             {
                 logger.LogWarning("[User: {userId}] [Device: {deviceId}] Invalid operation type for switch tile.", request.UserId, request.DeviceId);
-                return Result.Failure(UpdateDeviceErrors.InvalidOperationType);
+                return Result.Failure(UpdateDeviceErrors.InvalidTileOperationType);
             }
 
             device.Tile.Operation = operation;
-            device.Tile.OperationId = request.OperationId;
-            device.Tile.Type = request.Type;
+            device.Tile.OperationId = request.TileOperationId;
+            device.Tile.Type = request.TileType;
+        }
+
+        // TODO: Solve with Github - 187
+        device.Presence ??= new();
+
+        if (request.PresenceType == DevicePresenceType.Default)
+        {
+            device.Presence.OperationId = null;
+            device.Presence.Type = DevicePresenceType.Default;
+        }
+        else
+        {
+            var presenceOperation = device.Operations.FirstOrDefault(x => x.Id == request.PresenceOperationId);
+
+            if (presenceOperation == null)
+            {
+                logger.LogWarning("[User: {userId}] [Device: {deviceId}] Operation not found for presence.", request.UserId, request.DeviceId);
+                return Result.Failure(UpdateDeviceErrors.PresenceOperationNotFound);
+            }
+
+            if (presenceOperation.Type != OperationType.Boolean)
+            {
+                logger.LogWarning("[User: {userId}] [Device: {deviceId}] Invalid operation type for presence.", request.UserId, request.DeviceId);
+                return Result.Failure(UpdateDeviceErrors.InvalidPresenceOperationType);
+            }
+
+            device.Presence.Operation = presenceOperation;
+            device.Presence.OperationId = request.PresenceOperationId;
+            device.Presence.Type = request.PresenceType;
         }
 
         var result = await commandRepository.UpdateDevice(device, cancellationToken);
@@ -83,6 +112,7 @@ public class UpdateDeviceHandler(
         logger.LogInformation("[User: {userId}] [Device: {deviceId}] Device updated successfully.", request.UserId, request.DeviceId);
         return Result.Success();
     }
+
 
     private async Task<bool> RoomToChange(Device device, UpdateDeviceCommand request, CancellationToken cancellationToken)
     {

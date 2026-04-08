@@ -25,7 +25,10 @@ public class UpdateDeviceValidator : AbstractValidator<UpdateDeviceCommand>
             .StandardCharacterSet()
             .MaximumLength(AllowedLengths.Icons.MaxLength);
 
-        RuleFor(x => x.Type)
+        RuleFor(x => x.TileType)
             .NotEqual(DeviceTileType.Invalid);
+
+        RuleFor(x => x.PresenceType)
+            .NotEqual(DevicePresenceType.Invalid);
     }
 }
