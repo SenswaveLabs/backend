@@ -37,12 +37,12 @@ public sealed class DeviceService(
             return Result<DisplayDeviceModel>.Failure(DeviceServiceErrors.FailedToFindDevice);
         }
 
-        return await IsDevicePresent(device, cancellationToken);
+        return await IsDevicePresent(device);
     }
 
-    private async Task<Result> IsDevicePresent(Device device, CancellationToken cancellationToken)
+    private async Task<Result> IsDevicePresent(Device device)
     {
-        if (device.PresenceId is null || device.Presence is null)
+        if (device.Presence is null)
         {
             logger.LogWarning("[Device: {deviceId}] Device does not have presence information.", device.Id);
             return Result.Success();
@@ -104,7 +104,7 @@ public sealed class DeviceService(
 
         try
         {
-            if (device.PresenceId is null || device.Presence is null || device.Presence.Type == DevicePresenceType.Default)
+            if (device.Presence is null || device.Presence.Type == DevicePresenceType.Default)
             {
                 model.Presence = new DisplayPresenceModel
                 {

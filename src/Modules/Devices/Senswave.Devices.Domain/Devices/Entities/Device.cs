@@ -23,7 +23,6 @@ public class Device : AuditableEntity
     public DeviceTile Tile { get; set; } = new();
 
     /* Future Required References */
-    public Guid? PresenceId { get; set; }
     public DevicePresence? Presence { get; set; }
 
     /* Optional References */

@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MQTTnet;
+using Senswave.Devices.Domain.Operations.ValueObjects;
 using MQTTnet.Client;
 using MQTTnet.Formatter;
 using Senswave.DataSources.BrokerConnection.Interfaces;
@@ -407,6 +408,29 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
     protected Task<Guid> PostRadioWidget(Guid operationId)
         => Tests.CreateRadioWidget(Factory.CreateClient(), operationId);
+
+    protected async Task PatchDeviceWithBooleanPresence(Guid deviceId, Guid presenceOperationId)
+    {
+        var client = Factory.CreateClient();
+        await Tests.AuthorizeClientAsUser(client);
+        var request = RequestFactory.CreatePatchDevice(presenceType: "BooleanOperation", presenceOperationId: presenceOperationId);
+        var json = JsonSerializer.Serialize(request);
+        await client.PatchAsync($"{Paths.DevicesPath}/{deviceId}", new StringContent(json, System.Text.Encoding.UTF8, "application/json"));
+    }
+
+    protected async Task SetPresenceOperationValue(Guid operationId, bool value, DateTime? at = null)
+    {
+        using var scope = Factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+        var operation = await context.Operations.FirstAsync(x => x.Id == operationId);
+        operation.Values.Add(new OperationValue
+        {
+            Operation = operation,
+            InternalValue = new JsonObject { ["value"] = value },
+            ProcessedAtUtc = at ?? DateTime.UtcNow
+        });
+        await context.SaveChangesAsync();
+    }
 
     #endregion
 

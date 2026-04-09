@@ -51,6 +51,51 @@ public class ColorActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest
     }
 
     [Fact]
+    public async Task PresenceGatesColorAction()
+    {
+        // Arrange
+        var client = CreateClient();
+        var broker = await PostMqttBroker();
+        var home = await PostAndPutBrokerForHome(broker);
+        var device = await PostDevice(home);
+        var widgetOperation = await PostHexColorOperation(device);
+        var presenceOperation = await PostBooleanOperation(device);
+        var widget = await PostColorWidget(widgetOperation);
+        await PatchDeviceWithBooleanPresence(device, presenceOperation);
+
+        var clients = Services.GetRequiredService<IClientService>();
+        await StartBrokerClient(broker);
+        var connection = clients.GetClient(broker);
+
+        var action = RequestFactory.CreateActionRequest(value: "#FF0000").Serialize();
+        await AuthorizeClientAsUser(client);
+
+        // Act 1 — no presence values → 409
+        var response1 = await client.PostAsync($"{Paths.WidgetsPath}/{widget}/action", action);
+
+        // Set presence to true
+        await SetPresenceOperationValue(presenceOperation, true);
+
+        // Act 2 — presence true → 204
+        var response2 = await client.PostAsync($"{Paths.WidgetsPath}/{widget}/action", action);
+
+        // Set presence to false (newer)
+        await SetPresenceOperationValue(presenceOperation, false, DateTime.UtcNow.AddSeconds(1));
+
+        // Act 3 — presence false → 409
+        var response3 = await client.PostAsync($"{Paths.WidgetsPath}/{widget}/action", action);
+
+        // Assert
+        Assert.True(connection.IsSuccess);
+        Assert.Equal(HttpStatusCode.Conflict, response1.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, response2.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, response3.StatusCode);
+
+        // Cleanup
+        await StopBrokerClientInternal(broker);
+    }
+
+    [Fact]
     public async Task EmptyIsInvalidColor()
     {
         // Arrange

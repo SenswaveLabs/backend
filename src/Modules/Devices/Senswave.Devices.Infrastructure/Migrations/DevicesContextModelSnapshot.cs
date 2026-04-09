@@ -85,9 +85,6 @@ namespace Senswave.Devices.Infrastructure.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
 
-                    b.Property<Guid?>("PresenceId")
-                        .HasColumnType("uuid");
-
                     b.Property<Guid?>("RoomReferenceId")
                         .HasColumnType("uuid");
 
