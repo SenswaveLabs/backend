@@ -1,6 +1,7 @@
 ﻿using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Devices.Extensions;
 using Senswave.Devices.Domain.Devices.Models;
+using Senswave.Devices.Domain.Devices.Enums;
 
 namespace Senswave.Devices.Api.Devices.DisplayDevice;
 
@@ -17,6 +18,13 @@ internal static class DsiplayDeviceExtensions
         {
             Type = model.Tile.Type.FromDeviceTileType(),
             Value = model.Tile.Value,
+        },
+
+        Presence = new DevicePresenceDto()
+        {
+            Type = model.Presence.Type.FromDevicePresenceType(),
+            Value = model.Presence.Type == DevicePresenceType.BooleanOperation ? model.Presence.Value : null,
+            LastSeenAtUtc = model.Presence.Type == DevicePresenceType.BooleanOperation ? model.Presence.LastSeenAtUtc : null,
         },
 
         CreatedAtUtc = model.CreatedAtUtc,
