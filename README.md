@@ -7,6 +7,11 @@
 
 <br/>
 
+## Status
+
+![Build](https://github.com/SenswaveLabs/Backend/actions/workflows/dev-tests.yaml/badge.svg)
+![Latest Release](https://img.shields.io/github/v/release/SenswaveLabs/Backend?label=version)
+
 ## Build With
 
 ![C#](https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=c-sharp&logoColor=white&style=flat)

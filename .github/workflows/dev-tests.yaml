@@ -277,7 +277,7 @@ jobs:
 
       - name: Generate Coverage Report
         continue-on-error: true
-        run: reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:"coveragereport" -reporttypes:"Html;Badges;TextSummary"
+        run: reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:"coveragereport" -reporttypes:"Html;Badges;TextSummary" -classfilters:"-*.Migrations.*"
 
       - name: Display Coverage Summary
         continue-on-error: true
@@ -289,3 +289,4 @@ jobs:
           name: coverage-report
           path: coveragereport
           retention-days: 1
+          
