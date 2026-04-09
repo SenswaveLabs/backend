@@ -109,6 +109,11 @@ internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepo
         .Select(x => x.Device!.Id)
         .FirstOrDefaultAsync(cancellationToken);
 
+    public Task<Guid> GetDeviceIdByOperationId(Guid operationId, CancellationToken cancellationToken) => context.Operations
+        .Where(x => x.Id == operationId)
+        .Select(x => x.Device!.Id)
+        .FirstOrDefaultAsync(cancellationToken);
+
     public Task<Device?> GetDeviceForOnlineStatus(Guid deviceId, CancellationToken cancellationToken) => context.Devices
         .Where(x => x.Id == deviceId)
         .Include(x => x.Presence)

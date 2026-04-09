@@ -6,6 +6,14 @@ namespace Senswave.Devices.Domain.Devices.Services;
 public interface IDeviceService
 {
     /// <summary>
+    /// Checks if device is connected with service linked by operationId.
+    /// </summary>
+    /// <param name="operationId"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    Task<Result> IsDevicePresentByOperationId(Guid operationId, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Checks if device is connected with service linked by widgetId.
     /// </summary>
     /// <param name="widgetId"></param>

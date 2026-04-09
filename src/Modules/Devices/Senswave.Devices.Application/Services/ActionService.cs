@@ -1,11 +1,14 @@
 ﻿using Senswave.Devices.Domain.Devices.Services;
+using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Devices.Domain.Services;
+using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Services;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Application.Services;
 
 internal class ActionService(
+    IOperationActionService operationActionService,
     IWidgetActionService widgetActionService,
     IDeviceActionService deviceActionService,
     IDeviceService deviceService,
@@ -64,7 +67,31 @@ internal class ActionService(
 
         await deviceActionService.DeviceTileActionEvent([result.Data], cancellationToken);
 
-        logger.LogInformation("[Widget: {widgetId}] Starting widget action.", widgetId);
+        logger.LogInformation("[Widget: {widgetId} Widget action finished.", widgetId);
+        return Result.Success();
+    }
+
+    public async Task<Result> ExternalAction(Guid operationId, JsonValue value, CancellationToken cancellationToken)
+    {
+        logger.LogDebug("[Operation: {operationId}] Starting external action.", operationId);
+
+        var presence = await deviceService.IsDevicePresentByOperationId(operationId, cancellationToken);
+
+        if (presence.IsFailure)
+            return presence;
+
+        var result = await operationActionService.AssembleMessageAndSendToDevice(operationId, value, cancellationToken);
+
+        if (result.IsFailure)
+        {
+            logger.LogInformation("[Operation: {operationId}] External action failed.", operationId);
+            return result;
+        }
+
+        await deviceActionService.DeviceTileActionEvent([operationId], cancellationToken);
+        await widgetActionService.WidgetActionEvent([operationId], cancellationToken);
+
+        logger.LogInformation("[Operation: {operationId}] External action finished.", operationId);
         return Result.Success();
     }
 }

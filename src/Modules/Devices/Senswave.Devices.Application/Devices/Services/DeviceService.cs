@@ -20,7 +20,20 @@ public sealed class DeviceService(
 
         if (deviceId == Guid.Empty)
         {
-            logger.LogWarning("[Widget: {widgetId}] Device was not found for widget.", widgetId);
+            logger.LogCritical("[Widget: {widgetId}] Device was not found for widget.", widgetId);
+            return Result<DisplayDeviceModel>.Failure(DeviceServiceErrors.FailedToFindDevice);
+        }
+
+        return await IsDevicePresent(deviceId, cancellationToken);
+    }
+
+    public async Task<Result> IsDevicePresentByOperationId(Guid operationId, CancellationToken cancellationToken)
+    {
+        var deviceId = await devicesQueryRepository.GetDeviceIdByOperationId(operationId, cancellationToken);
+
+        if (deviceId == Guid.Empty)
+        {
+            logger.LogCritical("[Operation: {operationId}] Device was not found for operation.", operationId);
             return Result<DisplayDeviceModel>.Failure(DeviceServiceErrors.FailedToFindDevice);
         }
 
@@ -33,7 +46,7 @@ public sealed class DeviceService(
 
         if (device is null)
         {
-            logger.LogWarning("[Device: {deviceId}] Device was not found.", deviceId);
+            logger.LogCritical("[Device: {deviceId}] Device was not found.", deviceId);
             return Result<DisplayDeviceModel>.Failure(DeviceServiceErrors.FailedToFindDevice);
         }
 
