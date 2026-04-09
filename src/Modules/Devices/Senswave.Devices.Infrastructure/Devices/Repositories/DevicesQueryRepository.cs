@@ -72,27 +72,27 @@ internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepo
 
     public Task<bool> IsDeviceShared(Guid userId, Guid deviceId, CancellationToken cancellationToken) => context.DeviceSharings
         .Where(x => x.UserId == userId)
-        .Where(x => x.Device.Id == deviceId)
+        .Where(x => x.Device!.Id == deviceId)
         .AsNoTracking()
         .AnyAsync(cancellationToken);
 
     public Task<bool> HasDisplayAccessToDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken) => context.DeviceSharings
         .Where(x => x.UserId == userId)
-        .Where(x => x.Device.Id == deviceId)
+        .Where(x => x.Device!.Id == deviceId)
         .Where(x => x.SharingType >= DeviceSharingType.Display)
         .AsNoTracking()
         .AnyAsync(cancellationToken);
 
     public Task<bool> HasActionAccessToDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken) => context.DeviceSharings
         .Where(x => x.UserId == userId)
-        .Where(x => x.Device.Id == deviceId)
+        .Where(x => x.Device!.Id == deviceId)
         .Where(x => x.SharingType >= DeviceSharingType.Action)
         .AsNoTracking()
         .AnyAsync(cancellationToken);
 
     public Task<bool> HasManageAccessToDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken) => context.DeviceSharings
         .Where(x => x.UserId == userId)
-        .Where(x => x.Device.Id == deviceId)
+        .Where(x => x.Device!.Id == deviceId)
         .Where(x => x.SharingType >= DeviceSharingType.Manage)
         .AsNoTracking()
         .AnyAsync(cancellationToken);
@@ -102,4 +102,17 @@ internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepo
         .Where(x => x.Name == name)
         .AsNoTracking()
         .AnyAsync(cancellationToken);
+
+    public Task<Guid> GetDeviceIdByWidgetId(Guid widgetId, CancellationToken cancellationToken) => context.Widgets
+        .Where(x => x.Id == widgetId)
+        .Select(x => x.Operation!)
+        .Select(x => x.Device!.Id)
+        .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<Device?> GetDeviceForOnlineStatus(Guid deviceId, CancellationToken cancellationToken) => context.Devices
+        .Where(x => x.Id == deviceId)
+        .Include(x => x.Presence)
+            .ThenInclude(x => x!.Operation)
+        .AsNoTracking()
+        .FirstOrDefaultAsync(cancellationToken);
 }

@@ -4,6 +4,10 @@ namespace Senswave.Devices.Domain.Devices.Repositories;
 
 public interface IDeviceQueryRepository
 {
+    Task<Guid> GetDeviceIdByWidgetId(Guid widgetId, CancellationToken cancellationToken);
+
+    Task<Device?> GetDeviceForOnlineStatus(Guid deviceId, CancellationToken cancellationToken);
+
     Task<bool> IsDeviceOwner(Guid userId, Guid deviceId, CancellationToken cancellationToken);
 
     Task<bool> IsDeviceShared(Guid userId, Guid deviceId, CancellationToken cancellationToken);

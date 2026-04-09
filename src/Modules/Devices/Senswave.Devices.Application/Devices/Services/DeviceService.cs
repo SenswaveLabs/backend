@@ -1,4 +1,5 @@
-﻿using Senswave.Devices.Domain.Devices.Entities;
+﻿using Senswave.Devices.Application.Devices.Errors;
+using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.Repositories;
@@ -13,16 +14,58 @@ public sealed class DeviceService(
     IDeviceQueryRepository devicesQueryRepository,
     ILogger<DeviceService> logger) : IDeviceService
 {
-    #region Errors
+    public async Task<Result> IsDevicePresentByWidgetId(Guid widgetId, CancellationToken cancellationToken)
+    {
+        var deviceId = await devicesQueryRepository.GetDeviceIdByWidgetId(widgetId, cancellationToken);
 
-    public Error UnsupportedDeviceTileType = Error.Failure("UnsupportedDeviceTileType");
-    public Error FailedToFindDevice = Error.Failure("FailedToFindDevice");
+        if (deviceId == Guid.Empty)
+        {
+            logger.LogWarning("[Widget: {widgetId}] Device was not found for widget.", widgetId);
+            return Result<DisplayDeviceModel>.Failure(DeviceServiceErrors.FailedToFindDevice);
+        }
 
+        return await IsDevicePresent(deviceId, cancellationToken);
+    }
 
-    private readonly Error FailedToCaluclateValueToInvokeOperation = Error.Failure("FailedToCaluclateValueToInvokeOperation");
-    private readonly Error DeviceWasRemoved = Error.Failure("DeviceWasRemoved");
+    public async Task<Result> IsDevicePresent(Guid deviceId, CancellationToken cancellationToken)
+    {
+        var device = await devicesQueryRepository.GetDeviceForOnlineStatus(deviceId, cancellationToken);
 
-    #endregion
+        if (device is null)
+        {
+            logger.LogWarning("[Device: {deviceId}] Device was not found.", deviceId);
+            return Result<DisplayDeviceModel>.Failure(DeviceServiceErrors.FailedToFindDevice);
+        }
+
+        return await IsDevicePresent(device, cancellationToken);
+    }
+
+    private async Task<Result> IsDevicePresent(Device device, CancellationToken cancellationToken)
+    {
+        if (device.PresenceId is null || device.Presence is null)
+        {
+            logger.LogWarning("[Device: {deviceId}] Device does not have presence information.", device.Id);
+            return Result.Success();
+        }
+
+        if (device.Presence.OperationId is null || device.Presence.Operation is null)
+        {
+            logger.LogInformation("[Device: {deviceId}] Device presence type.", device.Id);
+            return Result.Success();
+        }
+
+        // TODO: 188 - use operation factory
+        var currentValueResult = device.Presence.Operation.GetLatestValue();
+
+        if (currentValueResult.IsSuccess && currentValueResult.Data.Value.GetValueKind() == JsonValueKind.True)
+        {
+            logger.LogInformation("[Device: {deviceId}] Device is present.", device.Id);
+            return Result.Success();
+        }
+
+        logger.LogInformation("[Device: {deviceId}] Device is not present.", device.Id);
+        return Result.Failure(DeviceServiceErrors.DeviceIsNotPresent);
+    }
 
     public async Task<Result<DisplayDeviceModel>> Interpret(Guid deviceId, CancellationToken cancellationToken)
     {
@@ -31,7 +74,7 @@ public sealed class DeviceService(
         if (device is null)
         {
             logger.LogWarning("[Device: {deviceId}] Device not found.", deviceId);
-            return Result<DisplayDeviceModel>.Failure(FailedToFindDevice);
+            return Result<DisplayDeviceModel>.Failure(DeviceServiceErrors.FailedToFindDevice);
         }
 
         var interpreted = await Interpret(device);
@@ -61,9 +104,27 @@ public sealed class DeviceService(
 
         try
         {
+            if (device.PresenceId is null || device.Presence is null || device.Presence.Type == DevicePresenceType.Default)
+            {
+                model.Presence = new DisplayPresenceModel
+                {
+                    Type = DevicePresenceType.Default
+                };
+            }
+            else if (device.Presence.Type == DevicePresenceType.BooleanOperation)
+            {
+                var lastValueResult = device.Tile.Operation!.GetLatestValue();
+
+                model.Presence = new DisplayPresenceModel
+                {
+                    Type = DevicePresenceType.BooleanOperation,
+                    Value = lastValueResult.IsSuccess && lastValueResult.Data.Value.GetValueKind() == JsonValueKind.True,
+                    LastSeenAtUtc = lastValueResult.IsSuccess ? lastValueResult.Data.ProcessedAtUtc : null
+                };
+            }
+
             if (device.Tile.Type == DeviceTileType.Switch)
             {
-
                 var lastValueResult = device.Tile.Operation!.GetLatestValue();
 
                 if (lastValueResult.IsSuccess)
@@ -88,52 +149,48 @@ public sealed class DeviceService(
 
     public async Task<Result<JsonValue>> Assemble(Guid deviceId, JsonValue value, CancellationToken cancellationToken)
     {
-        try
-        {
-            var device = await devicesQueryRepository.GetDevice(deviceId, cancellationToken);
+        var device = await devicesQueryRepository.GetDevice(deviceId, cancellationToken);
 
-            if (device is null)
+        if (device is null)
+        {
+            logger.LogWarning("[Device: {deviceId}] Device is not found.", deviceId);
+            return Result<JsonValue>.Failure(DeviceServiceErrors.FailedToFindDevice);
+        }
+
+        if (device.Tile.Type == DeviceTileType.Switch)
+        {
+            if (value.GetValueKind() == JsonValueKind.String && value.GetValue<string>() == string.Empty)
             {
-                logger.LogWarning("[Device: {deviceId}] Device was removed.", deviceId);
-                return Result<JsonValue>.Failure(DeviceWasRemoved);
+                var lastValue = device.Tile.Operation!.Values
+                    .OrderByDescending(x => x.ProcessedAtUtc)
+                    .FirstOrDefault();
+
+                if (lastValue is not null)
+                {
+                    var reverseValue = !lastValue.Value
+                        .GetValue<bool>();
+
+                    var jsonValue = JsonValue.Create(reverseValue);
+
+                    logger.LogWarning("[Device: {deviceId}] No value provided for switch tile, using last value: {lastValue}.", deviceId, lastValue.Value);
+                    return Result<JsonValue>.Success(jsonValue);
+                }
+                else
+                {
+                    var jsonValue = JsonValue.Create(true);
+                    logger.LogWarning("[Device: {deviceId}] No last value found for switch tile, defaulting to true.", deviceId);
+                    return Result<JsonValue>.Success(jsonValue);
+                }
             }
 
-            if (device.Tile.Type == DeviceTileType.Switch)
+            if (value.GetValueKind() == JsonValueKind.True || value.GetValueKind() == JsonValueKind.False)
             {
-                if (value.GetValueKind() == JsonValueKind.String && value.GetValue<string>() == string.Empty)
-                {
-                    var lastValue = device.Tile.Operation!.Values
-                        .OrderByDescending(x => x.ProcessedAtUtc)
-                        .FirstOrDefault();
-
-                    if (lastValue is not null)
-                    {
-                        var reverseValue = !lastValue.Value
-                            .GetValue<bool>();
-
-                        var jsonValue = JsonValue.Create(reverseValue);
-
-                        logger.LogWarning("[Device: {deviceId}] No value provided for switch tile, using last value: {lastValue}.", deviceId, lastValue.Value);
-                        return Result<JsonValue>.Success(jsonValue);
-                    }
-                    else
-                    {
-                        var jsonValue = JsonValue.Create(true);
-                        logger.LogWarning("[Device: {deviceId}] No last value found for switch tile, defaulting to true.", deviceId);
-                        return Result<JsonValue>.Success(jsonValue);
-                    }
-                }
-
+                logger.LogInformation("[Device: {deviceId}] Successfully assembled value for switch tile.", deviceId);
                 return Result<JsonValue>.Success(value);
             }
+        }
 
-            logger.LogWarning("[Device: {deviceId}] Unsupported device tile type: {tileType}.", deviceId, device.Tile.Type);
-            return Result<JsonValue>.Failure(Error.Failure("InvalidDeviceTileType"));
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "[Device: {deviceId}] Failed to calculate device tile value.", deviceId);
-            return Result<JsonValue>.Failure(FailedToCaluclateValueToInvokeOperation);
-        }
+        logger.LogCritical("[Device: {deviceId}] Unsupported device tile type: {tileType}.", deviceId, device.Tile.Type);
+        return Result<JsonValue>.Failure(DeviceServiceErrors.UnsupportedDeviceTileType);
     }
 }
