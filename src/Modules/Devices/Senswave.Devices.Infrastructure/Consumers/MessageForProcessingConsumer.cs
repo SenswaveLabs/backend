@@ -2,7 +2,7 @@
 using Senswave.Devices.Domain.Services;
 using Senswave.Integration.DataTransfer.MessageReceivedFromDevice;
 
-namespace Senswave.Devices.Infrastructure.Operations.Consumers;
+namespace Senswave.Devices.Infrastructure.Consumers;
 
 public class MessageForProcessingConsumer(
     IOperationActionService operationService,

@@ -248,13 +248,13 @@ dotnet_diagnostic.xUnit1042.severity = none
 
 # CA1859: Use concrete types when possible for improved performance
 dotnet_diagnostic.CA1859.severity = silent
+# CA1873: Avoid potentially expensive logging
+dotnet_diagnostic.CA1873.severity = silent
 
 # IDE0079: Remove unnecessary suppression
 dotnet_diagnostic.IDE0079.severity = none
 # IDE0305: Collection initialization can be simplified
 dotnet_diagnostic.IDE0305.severity = silent
-# IDE0305: Collection initialization can be simplified
-dotnet_diagnostic.IDE0300.severity = silent
 
 [*.{cs,vb}]
 dotnet_style_operator_placement_when_wrapping = beginning_of_line

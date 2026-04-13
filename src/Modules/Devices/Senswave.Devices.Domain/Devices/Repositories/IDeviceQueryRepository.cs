@@ -4,6 +4,12 @@ namespace Senswave.Devices.Domain.Devices.Repositories;
 
 public interface IDeviceQueryRepository
 {
+    Task<Guid> GetDeviceIdByOperationId(Guid operationId, CancellationToken cancellationToken);
+
+    Task<Guid> GetDeviceIdByWidgetId(Guid widgetId, CancellationToken cancellationToken);
+
+    Task<Device?> GetDeviceForOnlineStatus(Guid deviceId, CancellationToken cancellationToken);
+
     Task<bool> IsDeviceOwner(Guid userId, Guid deviceId, CancellationToken cancellationToken);
 
     Task<bool> IsDeviceShared(Guid userId, Guid deviceId, CancellationToken cancellationToken);
@@ -22,7 +28,7 @@ public interface IDeviceQueryRepository
 
     Task<List<Device>> GetDevicesWithTiles(Guid homeId, CancellationToken cancellationToken);
 
-    Task<Device?> GetDeviceWithTile(Guid deviceId, CancellationToken cancellationToken);
+    Task<Device?> GetDevice(Guid deviceId, CancellationToken cancellationToken);
 
     Task<Device?> GetDeviceByName(Guid homeId, string name, CancellationToken cancellationToken);
 

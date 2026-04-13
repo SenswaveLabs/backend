@@ -81,6 +81,42 @@ public class SliderTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     }
 
 
+    [Fact]
+    public async Task PresenceGatesSliderAction()
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
+        await AuthorizeClientAsUser(client);
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        var widgetOperation = await PostIntegerRangedOperation(device);
+        var presenceOperation = await PostBooleanOperation(device);
+        var widgetId = await PostSliderWidget(widgetOperation);
+        await PatchDeviceWithBooleanPresence(device, presenceOperation);
+
+        var action = RequestFactory.CreateActionRequest(value: JsonValue.Create(5)).Serialize();
+
+        // Act 1 — no presence values yet → 409
+        var response1 = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
+
+        // Set presence to true
+        await SetPresenceOperationValue(presenceOperation, true);
+
+        // Act 2 — presence = true → passes presence check, fails at broker → 400
+        var response2 = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
+
+        // Set presence to false (newer)
+        await SetPresenceOperationValue(presenceOperation, false, DateTime.UtcNow.AddSeconds(1));
+
+        // Act 3 — presence = false → 409
+        var response3 = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Conflict, response1.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response2.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, response3.StatusCode);
+    }
+
     private static JsonObject CreateRequest(Guid operationId) => RequestFactory.CreatePostWidget(
         operationId: operationId,
         type: "Slider",

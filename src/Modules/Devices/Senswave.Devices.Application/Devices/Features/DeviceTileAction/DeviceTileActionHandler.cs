@@ -22,7 +22,7 @@ public sealed class DeviceTileActionHandler(
             return Result<DisplayDeviceModel>.Failure(DeviceTileActionErrors.NoAccess, canAct.Errors);
         }
 
-        var device = await repository.GetDeviceWithTile(request.DeviceId, cancellationToken);
+        var device = await repository.GetDevice(request.DeviceId, cancellationToken);
 
         if (device is null)
             return Result<DisplayDeviceModel>.Failure([DeviceTileActionErrors.DeviceNotFound]);

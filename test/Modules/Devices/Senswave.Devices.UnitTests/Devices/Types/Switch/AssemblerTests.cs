@@ -42,7 +42,7 @@ public class AssemblerTests
         };
 
         _devicesQueryRepositoryMock
-            .Setup(repo => repo.GetDeviceWithTile(deviceId, It.IsAny<CancellationToken>()))
+            .Setup(repo => repo.GetDevice(deviceId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(device);
 
         // Act
@@ -76,7 +76,7 @@ public class AssemblerTests
         };
 
         _devicesQueryRepositoryMock
-            .Setup(repo => repo.GetDeviceWithTile(deviceId, It.IsAny<CancellationToken>()))
+            .Setup(repo => repo.GetDevice(deviceId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(device);
 
         // Act
@@ -110,7 +110,7 @@ public class AssemblerTests
         };
 
         _devicesQueryRepositoryMock
-            .Setup(repo => repo.GetDeviceWithTile(deviceId, It.IsAny<CancellationToken>()))
+            .Setup(repo => repo.GetDevice(deviceId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(device);
 
         // Act
@@ -144,7 +144,7 @@ public class AssemblerTests
         };
 
         _devicesQueryRepositoryMock
-            .Setup(repo => repo.GetDeviceWithTile(deviceId, It.IsAny<CancellationToken>()))
+            .Setup(repo => repo.GetDevice(deviceId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(device);
 
         // Act
@@ -178,7 +178,7 @@ public class AssemblerTests
         };
 
         _devicesQueryRepositoryMock
-            .Setup(repo => repo.GetDeviceWithTile(deviceId, It.IsAny<CancellationToken>()))
+            .Setup(repo => repo.GetDevice(deviceId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(device);
 
         // Act
@@ -187,5 +187,20 @@ public class AssemblerTests
         // Assert
         Assert.True(result.IsSuccess);
         Assert.False(result.Data.GetValue<bool>());
+    }
+
+    [Fact]
+    public async Task FailsWhenInvalidValueType()
+    {
+        // Arrange
+        var deviceId = Guid.NewGuid();
+        var tileAction = JsonValue.Create(1);
+        _devicesQueryRepositoryMock
+            .Setup(repo => repo.GetDevice(deviceId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Device?)null);
+        // Act
+        var result = await assembler.Assemble(deviceId, tileAction!, CancellationToken.None);
+        // Assert
+        Assert.True(result.IsFailure);
     }
 }

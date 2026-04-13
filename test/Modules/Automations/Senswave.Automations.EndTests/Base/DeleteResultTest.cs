@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Automations.Api.Features.PutResultToAutomation;
+using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 
@@ -57,16 +58,19 @@ public class DeleteResultTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var entities = await SetUpTestEntities();
         await PrepareHomeSharingForAdmin(entities.HomeId, privilege);
         var automationResultId = GetAutomationResultId(entities.AutomationId);
-            
+        var scope = Factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<AutomationsContext>();
+
         // Act
-        await client.PutAsync(
-            $"{Paths.AutomationResultsPath}/{entities.AutomationId}", 
-            PutAdditionalResultToAutomationRequest(entities.OperationId2, "newValue").Serialize());
         var response = await notOwner.DeleteAsync($"{Paths.AutomationResultsPath}/{automationResultId}");
 
+        var automationResultExists = await context.Automations
+            .Where(x => x.Results.Any(x=> x.Id == automationResultId))
+            .AnyAsync();
+
         // Assert
-        Assert.Equal(automationResultId, GetAutomationResultId(entities.AutomationId));
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True(automationResultExists);
     }
 
     [Fact]

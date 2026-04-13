@@ -5,13 +5,14 @@ namespace Senswave.Devices.Domain.Devices.Entities;
 
 public class DeviceTile : AuditableEntity
 {
-    public Guid DeviceId { get; set; }
-
-    public Device? Device { get; set; }
-
+    /* Base Fields */
     public DeviceTileType Type { get; set; } = DeviceTileType.Default;
 
-    public Guid? OperationId { get; set; } = null;
+    /* Required References */
+    public Guid DeviceId { get; set; }
+    public Device? Device { get; set; }
 
+    /* Optional References */
+    public Guid? OperationId { get; set; } = null;
     public Operation? Operation { get; set; } = null;
 }

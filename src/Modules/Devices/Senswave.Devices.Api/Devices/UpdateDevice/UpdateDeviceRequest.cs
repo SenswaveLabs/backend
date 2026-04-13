@@ -10,6 +10,8 @@ public class UpdateDeviceRequest
 
 
     public Guid OperationId { get; set; } = Guid.Empty;
-
     public string Type { get; set; } = string.Empty;
+
+    public Guid PresenceOperationId { get; set; } = Guid.Empty;
+    public string PresenceType { get; set; } = string.Empty;
 }

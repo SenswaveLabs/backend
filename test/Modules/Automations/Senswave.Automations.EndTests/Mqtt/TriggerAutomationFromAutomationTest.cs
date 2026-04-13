@@ -1,6 +1,8 @@
 using MassTransit.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.BrokerConnection.Interfaces;
+using Senswave.Integration.Automations.TriggerOperationEvent;
 using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
 using Senswave.Integration.DataTransfer.PublishMessageToDevice;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
@@ -31,7 +33,6 @@ public class TriggerAutomationFromAutomationTest(MqttTestEnvironment factory) : 
 
         var conditionAction = RequestFactory.CreateActionRequest(value: true).Serialize();
 
-        await testHarrness.Start();
         await StartBrokerClient(guids["broker"]);
         var connection = clients.GetClient(guids["broker"]);
 
@@ -53,7 +54,7 @@ public class TriggerAutomationFromAutomationTest(MqttTestEnvironment factory) : 
         var conditionResponse = await client.PostAsync($"{Paths.WidgetsPath}/{guids["widget"]}/action", conditionAction);
         Assert.Equal(HttpStatusCode.NoContent, conditionResponse.StatusCode);
 
-        Thread.Sleep(4000);
+        await Task.Delay(4000);
 
         // Assert
         await CheckIfBooleanAutomationResultSaved(guids["result"], firstAutomationExpectedResult);
@@ -65,7 +66,5 @@ public class TriggerAutomationFromAutomationTest(MqttTestEnvironment factory) : 
 
         //Cleanup
         await StopBrokerClientInternal(guids["broker"]);
-        await testHarrness.Stop();
     }
-
 }

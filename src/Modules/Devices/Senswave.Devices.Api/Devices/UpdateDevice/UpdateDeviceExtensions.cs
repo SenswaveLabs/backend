@@ -15,7 +15,10 @@ internal static class UpdateDeviceExtensions
         Icon = dto.Icon,
         Name = dto.Name,
 
-        OperationId = dto.OperationId,
-        Type = dto.Type.ToDeviceTileType()
+        TileOperationId = dto.OperationId,
+        TileType = dto.Type.ToDeviceTileType(),
+
+        PresenceOperationId = dto.PresenceOperationId,
+        PresenceType = dto.PresenceType.ToDevicePresenceType()
     };
 }

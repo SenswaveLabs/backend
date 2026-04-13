@@ -101,6 +101,14 @@ jobs:
       - name: Run MQTT End Tests
         run: dotnet test --no-build --configuration Release --filter "Collection=MqttEndTest" --collect:"XPlat Code Coverage" --results-directory TestResults
 
+      - name: Upload MQTT End Test Logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mqtt-end-test-logs
+          path: "**/bin/Release/net*/logs/*.txt"
+          retention-days: 3
+
       - name: Cache MQTT End Test Results
         uses: actions/cache@v4
         with:
@@ -277,7 +285,7 @@ jobs:
 
       - name: Generate Coverage Report
         continue-on-error: true
-        run: reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:"coveragereport" -reporttypes:"Html;Badges;TextSummary"
+        run: reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:"coveragereport" -reporttypes:"Html;Badges;TextSummary" -classfilters:"-*.Migrations.*"
 
       - name: Display Coverage Summary
         continue-on-error: true
@@ -289,3 +297,4 @@ jobs:
           name: coverage-report
           path: coveragereport
           retention-days: 1
+          

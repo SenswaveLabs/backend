@@ -5,6 +5,7 @@ using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Text.Json.Nodes;
+using Senswave.Devices.Domain.Devices.Entities;
 
 namespace Senswave.Devices.EndTests.Base.Devices;
 
@@ -429,11 +430,120 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
+    [Fact]
+    public async Task CanSetDevicePresence()
+    {
+        // Arrange
+        var user = CreateUnauthorizedClient();
+        await AuthorizeClientAsUser(user);
+
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        var deviceId = await PostDevice(home);
+        var operation = await PostBooleanOperation(deviceId);
+
+        var request = ToRequest(presenceType: "BooleanOperation", presenceOperationId: operation);
+
+        using var scope = Factory.Server.Services.CreateScope();
+        var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+
+        // Act
+        var response = await user.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request.Serialize());
+        var device = await devicesContext.Devices
+            .Include(x => x.Presence)
+            .FirstAsync(x => x.Id == deviceId);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.NotNull(device.Presence);
+        Assert.Equal(DevicePresenceType.BooleanOperation, device.Presence.Type);
+        Assert.Equal(operation, device.Presence.OperationId);
+    }
+
+    [Fact]
+    public async Task CanRevokeDevicePresence()
+    {
+        // Arrange
+        var user = CreateUnauthorizedClient();
+        await AuthorizeClientAsUser(user);
+
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        var deviceId = await PostDevice(home);
+        var operation = await PostBooleanOperation(deviceId);
+
+        var setRequest = ToRequest(presenceType: "BooleanOperation", presenceOperationId: operation);
+        var revokeRequest = ToRequest(presenceType: "Default");
+
+        using var scope = Factory.Server.Services.CreateScope();
+        var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+
+        // Act
+        await user.PatchAsync($"{Paths.DevicesPath}/{deviceId}", setRequest.Serialize());
+        var revokeResponse = await user.PatchAsync($"{Paths.DevicesPath}/{deviceId}", revokeRequest.Serialize());
+
+        var device = await devicesContext.Devices
+            .Include(x => x.Presence)
+            .FirstAsync(x => x.Id == deviceId);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, revokeResponse.StatusCode);
+        Assert.NotNull(device.Presence);
+        Assert.Equal(DevicePresenceType.Default, device.Presence.Type);
+        Assert.Null(device.Presence.OperationId);
+    }
+
+    [Fact]
+    public async Task CanUpdateDeviceWithMissingPresenceEntity()
+    {
+        // Arrange
+        var user = CreateUnauthorizedClient();
+        await AuthorizeClientAsUser(user);
+
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        var deviceId = await PostDevice(home);
+        var operation = await PostBooleanOperation(deviceId);
+
+        // Simulate old system state: remove presence entity directly from DB
+        using var setupScope = Factory.Server.Services.CreateScope();
+        var setupContext = setupScope.ServiceProvider.GetRequiredService<DevicesContext>();
+        var presenceToRemove = await setupContext.Set<DevicePresence>().FirstOrDefaultAsync(x => x.DeviceId == deviceId);
+        if (presenceToRemove != null)
+        {
+            setupContext.Set<DevicePresence>().Remove(presenceToRemove);
+            await setupContext.SaveChangesAsync();
+        }
+
+        var request = ToRequest(presenceType: "BooleanOperation", presenceOperationId: operation);
+
+        using var assertScope = Factory.Server.Services.CreateScope();
+        var devicesContext = assertScope.ServiceProvider.GetRequiredService<DevicesContext>();
+
+        // Act
+        var response = await user.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request.Serialize());
+        var device = await devicesContext.Devices
+            .Include(x => x.Presence)
+            .FirstAsync(x => x.Id == deviceId);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.NotNull(device.Presence);
+        Assert.Equal(DevicePresenceType.BooleanOperation, device.Presence.Type);
+        Assert.Equal(operation, device.Presence.OperationId);
+    }
+
     private static JsonObject ToRequest(Guid? roomId = default, string name = "", string icon = "",
-        string type = "", Guid operationId = default) => RequestFactory.CreatePatchDevice(
+        string type = "", Guid operationId = default,
+        string presenceType = "", Guid presenceOperationId = default) => RequestFactory.CreatePatchDevice(
         roomId: roomId,
         name: name,
         icon: icon,
         operationId: operationId,
-        type: type);
+        type: type,
+        presenceOperationId: presenceOperationId,
+        presenceType: presenceType);
 }

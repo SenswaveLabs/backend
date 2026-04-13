@@ -20,7 +20,7 @@ internal sealed class DisplayDeviceHandler(
             return Result<DisplayDeviceModel>.Failure(DisplayDeviceErrors.NoAccess, canDisplay.Errors);
         }
 
-        var device = await queryRepository.GetDeviceWithTile(request.DeviceId, cancellationToken);
+        var device = await queryRepository.GetDevice(request.DeviceId, cancellationToken);
 
         if (device is null)
         {

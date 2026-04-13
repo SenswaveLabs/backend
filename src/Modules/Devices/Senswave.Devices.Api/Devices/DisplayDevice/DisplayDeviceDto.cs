@@ -9,6 +9,7 @@ public class DisplayDeviceDto
     public string Icon { get; set; } = string.Empty;
 
     public DeviceTileDto Tile { get; set; } = new();
+    public DevicePresenceDto Presence { get; set; } = new();
 
     public DateTime CreatedAtUtc { get; set; }
 

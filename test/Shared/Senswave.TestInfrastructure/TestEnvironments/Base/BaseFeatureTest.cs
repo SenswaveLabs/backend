@@ -6,6 +6,8 @@ using Senswave.Api;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 using Senswave.DataSources.Infrastructure;
+using Senswave.Devices.Domain.Operations.ValueObjects;
+using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Common;
 using Senswave.TestInfrastructure.TestSetup.Initializers;
 using Senswave.TestInfrastructure.TestSetup.Models;
@@ -374,6 +376,41 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     protected async Task<Guid> PostButtonWidget(Guid operationId)
         => await Tests.CreateButtonWidget(Factory.CreateClient(), operationId, new() { ["value"] = true });
+
+    protected async Task<Guid> PostSwitchWidget(Guid operationId)
+        => await Tests.CreateSwitchWidget(Factory.CreateClient(), operationId);
+
+    protected async Task<Guid> PostSliderWidget(Guid operationId)
+        => await Tests.CreateSliderWidget(Factory.CreateClient(), operationId);
+
+    protected async Task<Guid> PostColorWidget(Guid operationId)
+        => await Tests.PostColorWidget(Factory.CreateClient(), operationId);
+
+    protected async Task<Guid> PostRadioWidget(Guid operationId)
+        => await Tests.CreateRadioWidget(Factory.CreateClient(), operationId);
+
+    protected async Task PatchDeviceWithBooleanPresence(Guid deviceId, Guid presenceOperationId)
+    {
+        var client = Factory.CreateClient();
+        await Tests.AuthorizeClientAsUser(client);
+        var request = RequestFactory.CreatePatchDevice(presenceType: "BooleanOperation", presenceOperationId: presenceOperationId);
+        var json = JsonSerializer.Serialize(request);
+        await client.PatchAsync($"{Paths.DevicesPath}/{deviceId}", new StringContent(json, System.Text.Encoding.UTF8, "application/json"));
+    }
+
+    protected async Task SetPresenceOperationValue(Guid operationId, bool value, DateTime? at = null)
+    {
+        using var scope = Factory.Server.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+        var operation = await context.Operations.FirstAsync(x => x.Id == operationId);
+        operation.Values.Add(new OperationValue
+        {
+            Operation = operation,
+            InternalValue = new JsonObject { ["value"] = value },
+            ProcessedAtUtc = at ?? DateTime.UtcNow
+        });
+        await context.SaveChangesAsync();
+    }
 
     #endregion
 

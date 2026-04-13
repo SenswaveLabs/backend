@@ -43,7 +43,7 @@ public class AutomationActionService(
             .Select(TriggerOperationWithValue)
             .ToList();
 
-        var eventMessage = new TriggerOperationByAutomationRequest { OperationsWithValues = operationsWithValues };
+        var eventMessage = new ExternalDeviceActionRequest { OperationsWithValues = operationsWithValues };
 
         await bus.Publish(eventMessage, cancellationToken);
     }

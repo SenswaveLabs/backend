@@ -229,6 +229,7 @@ public class Tests
         var response = await client.PutAsync($"{Paths.HomesPath}/{homeId}/datasource", request);
 
         //Assert
+        Assert.True(response.IsSuccessStatusCode, $"Failed to assign broker to home. Status code: {response.StatusCode}, Response: {await response.Content.ReadAsStringAsync()}");
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 
         return homeId;

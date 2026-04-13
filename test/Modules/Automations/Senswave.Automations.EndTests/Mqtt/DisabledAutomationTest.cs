@@ -32,7 +32,6 @@ public class DisabledAutomationTest(MqttTestEnvironment factory) : MqttFeatureTe
         var resultAction = RequestFactory.CreateActionRequest(value: expectedResultValue).Serialize();
         var resultWidget = await PostSwitchWidget(guids["result"]);
 
-        await testHarrness.Start();
         await StartBrokerClient(guids["broker"]);
         var connection = clients.GetClient(guids["broker"]);
 
@@ -61,7 +60,6 @@ public class DisabledAutomationTest(MqttTestEnvironment factory) : MqttFeatureTe
 
         //Cleanup
         await StopBrokerClientInternal(guids["broker"]);
-        await testHarrness.Stop();
     }
 
     private async Task DisableAutomation(HttpClient client, Guid automationId)
