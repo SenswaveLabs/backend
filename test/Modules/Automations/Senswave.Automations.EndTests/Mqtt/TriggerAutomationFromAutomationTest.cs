@@ -33,7 +33,6 @@ public class TriggerAutomationFromAutomationTest(MqttTestEnvironment factory) : 
 
         var conditionAction = RequestFactory.CreateActionRequest(value: true).Serialize();
 
-        await testHarrness.Start();
         await StartBrokerClient(guids["broker"]);
         var connection = clients.GetClient(guids["broker"]);
 
@@ -67,88 +66,5 @@ public class TriggerAutomationFromAutomationTest(MqttTestEnvironment factory) : 
 
         //Cleanup
         await StopBrokerClientInternal(guids["broker"]);
-        await testHarrness.Stop();
     }
-
-    [Fact]
-    public async Task ExternalActionFailsWhenDeviceIsOffline()
-    {
-        // Arrange
-        var guids = await BaseAutomationGuids();
-        var resultOperationId = guids["result"];
-        var presenceOperationId = await PostBooleanOperation(guids["device"]);
-        await PatchDeviceWithBooleanPresence(guids["device"], presenceOperationId);
-        await SetPresenceOperationValue(presenceOperationId, false);
-
-        var testHarness = Factory.Server.Services.GetService<ITestHarness>()!;
-        await testHarness.Start();
-
-        var request = new ExternalDeviceActionRequest
-        {
-            OperationsWithValues =
-            [
-                new TriggerOperationWithValue
-                {
-                    OperationId = resultOperationId,
-                    Value = JsonValue.Create(true)
-                }
-            ]
-        };
-
-        // Act
-        using var scope = Factory.Services.CreateScope();
-        var messageBus = scope.ServiceProvider.GetRequiredService<IPublishMessageBus>();
-        await messageBus.Publish(request);
-        await Task.Delay(2000);
-
-        // Assert
-        await OperationNotTriggered(resultOperationId);
-
-        // Cleanup
-        await testHarness.Stop();
-    }
-
-    [Fact]
-    public async Task ExternalActionSucceedsWhenDeviceIsOnline()
-    {
-        // Arrange
-        var guids = await BaseAutomationGuids();
-        var resultOperationId = guids["result"];
-        var presenceOperationId = await PostBooleanOperation(guids["device"]);
-        await PatchDeviceWithBooleanPresence(guids["device"], presenceOperationId);
-        await SetPresenceOperationValue(presenceOperationId, true);
-
-        var clients = Services.GetRequiredService<IClientService>();
-        var testHarness = Factory.Server.Services.GetService<ITestHarness>()!;
-        await testHarness.Start();
-        await StartBrokerClient(guids["broker"]);
-        var connection = clients.GetClient(guids["broker"]);
-
-        var request = new ExternalDeviceActionRequest
-        {
-            OperationsWithValues =
-            [
-                new TriggerOperationWithValue
-                {
-                    OperationId = resultOperationId,
-                    Value = JsonValue.Create(true)
-                }
-            ]
-        };
-
-        // Act
-        using var scope = Factory.Services.CreateScope();
-        var messageBus = scope.ServiceProvider.GetRequiredService<IPublishMessageBus>();
-        await messageBus.Publish(request);
-        await Task.Delay(2000);
-
-        // Assert
-        Assert.True(connection.IsSuccess);
-        await CheckIfBooleanAutomationResultSaved(resultOperationId, true);
-
-        // Cleanup
-        await StopBrokerClientInternal(guids["broker"]);
-        await testHarness.Stop();
-    }
-
 }

@@ -196,11 +196,12 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         //Act
         await Tests.AuthorizeClientAsUser(client);
         var response = await client.PostAsync(Paths.BrokersPath, request);
+        var responseContent = await response.Content.ReadAsStringAsync();
 
         //Assert
+        Assert.True(response.IsSuccessStatusCode, responseContent);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
-        var responseContent = await response.Content.ReadAsStringAsync();
         var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
         Assert.NotNull(postResponse);
         Assert.False(postResponse!.Id == Guid.Empty);
