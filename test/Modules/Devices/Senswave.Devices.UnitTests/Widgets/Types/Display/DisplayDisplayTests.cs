@@ -7,7 +7,7 @@ public class DisplayDisplayTests : BaseDisplayTests
     {
         // Arrange
         var widget = NumberRangedWidget;
-        var newestValue = NumberRangedWidget.Operation.Values
+        var newestValue = NumberRangedWidget.Operation!.Values
             .OrderByDescending(x => x.ProcessedAtUtc)
             .First();
 

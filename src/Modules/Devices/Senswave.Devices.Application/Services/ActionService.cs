@@ -19,6 +19,7 @@ internal class ActionService(
     {
         logger.LogInformation("Sending update events after processing.");
 
+        await deviceService.DevicePresenceEvent(operationIds, cancellationToken);
         await deviceActionService.DeviceTileActionEvent(operationIds, cancellationToken);
         await widgetActionService.WidgetActionEvent(operationIds, cancellationToken);
 

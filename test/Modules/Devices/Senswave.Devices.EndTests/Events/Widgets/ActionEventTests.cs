@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
+using Senswave.Integration.DataTransfer.Devices;
 using Senswave.Integration.DataTransfer.PublishMessageToDevice;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using Senswave.TestInfrastructure.TestSetup.Models;
@@ -28,7 +29,6 @@ public class ActionEventTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
 
         var action = RequestFactory.CreateActionRequest(value: "").Serialize();
 
-        await testHarrness.Start();
         await StartBrokerClient(broker);
         var connection = clients.GetClient(broker);
 
@@ -36,16 +36,16 @@ public class ActionEventTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
         await AuthorizeClientAsUser(client);
         var response = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
 
+        await Task.Delay(4000);
+
         // Assert
         Assert.True(connection.IsSuccess);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.True(testHarrness.Consumed.Select<PublishMessageToDeviceRequest>().Any());
         Assert.True(testHarrness.Consumed.Select<PublishMessageRequest>().Any());
-        //Assert.True(testHarrness.IsMessageInSystem<MessageOperationProcessedEvent>(), "Operation processed event was not published.");
-        //Assert.True(testHarrness.IsMessageInSystem<WidgetActionEvent>(), "Widget action event was not published.");
+        Assert.True(testHarrness.IsMessageInSystem<WidgetActionEvent>(), "Event was not published.");
 
         //Cleanup
         await StopBrokerClientInternal(broker);
-        await testHarrness.Stop();
     }
 }

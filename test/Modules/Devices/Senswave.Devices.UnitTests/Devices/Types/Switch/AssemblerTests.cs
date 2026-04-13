@@ -1,4 +1,5 @@
-﻿using Senswave.Devices.Application.Devices.Services;
+﻿using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Devices.Application.Devices.Services;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Repositories;
@@ -12,13 +13,14 @@ public class AssemblerTests
 {
     private readonly Mock<IDeviceQueryRepository> _devicesQueryRepositoryMock;
     private readonly Mock<ILogger<DeviceService>> _loggerMock;
+    private readonly Mock<IPublishMessageBus> _publishMessageBus = new();
     private readonly DeviceService assembler;
 
     public AssemblerTests()
     {
         _devicesQueryRepositoryMock = new Mock<IDeviceQueryRepository>();
         _loggerMock = new Mock<ILogger<DeviceService>>();
-        assembler = new DeviceService(_devicesQueryRepositoryMock.Object, _loggerMock.Object);
+        assembler = new DeviceService(_publishMessageBus.Object, _devicesQueryRepositoryMock.Object, _loggerMock.Object);
     }
 
     [Fact]

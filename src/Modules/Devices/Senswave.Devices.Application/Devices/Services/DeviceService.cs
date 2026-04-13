@@ -1,16 +1,19 @@
-﻿using Senswave.Devices.Application.Devices.Errors;
+﻿using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Devices.Application.Devices.Errors;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Extensions;
+using Senswave.Integration.DataTransfer.Devices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Application.Devices.Services;
 
 public sealed class DeviceService(
+    IPublishMessageBus bus,
     IDeviceQueryRepository devicesQueryRepository,
     ILogger<DeviceService> logger) : IDeviceService
 {
@@ -205,5 +208,32 @@ public sealed class DeviceService(
 
         logger.LogCritical("[Device: {deviceId}] Unsupported device tile type: {tileType}.", deviceId, device.Tile.Type);
         return Result<JsonValue>.Failure(DeviceServiceErrors.UnsupportedDeviceTileType);
+    }
+
+    public async Task DevicePresenceEvent(List<Guid> operationIds, CancellationToken cancellationToken)
+    {
+        if (operationIds.Count == 0)
+        {
+            logger.LogDebug("DevicePresenceEvent called with empty operation IDs list.");
+            return;
+        }
+
+        var device = await devicesQueryRepository.GetDeviceIdByOperationIds(operationIds, cancellationToken);
+
+        if (device is null)
+        {
+            logger.LogWarning("[Operations: {operationIds}] Failed to find device for operations or operations are not used in device presence.",
+                string.Join(", ", operationIds));
+            return;
+        }
+
+        var message = new DevicePresenceEvent()
+        {
+            DeviceId = device.Id
+        };
+
+        logger.LogInformation("[Device: {deviceId}] Publishing device presence  event.", device.Id);
+
+        await bus.Publish(message, cancellationToken);
     }
 }

@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using Senswave.Users.Application.Auth.Google.Login;
 using Senswave.Users.Application.Auth.Google.Services;
 using Senswave.Users.Domain.Entity;
 using Senswave.Users.Domain.Enums;

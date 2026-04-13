@@ -2,7 +2,7 @@
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Services;
-using Senswave.Integration.DataTransfer.Action;
+using Senswave.Integration.DataTransfer.Devices;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Application.Devices.Services;

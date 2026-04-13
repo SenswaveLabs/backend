@@ -1,4 +1,4 @@
-﻿using Senswave.Integration.DataTransfer.Action;
+﻿using Senswave.Integration.DataTransfer.Devices;
 using Senswave.LiveUpdates.Api.Services.DevicesUpdates;
 
 namespace Senswave.LiveUpdates.Api.Consumers;

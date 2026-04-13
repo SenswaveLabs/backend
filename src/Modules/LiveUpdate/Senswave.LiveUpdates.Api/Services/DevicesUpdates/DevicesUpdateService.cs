@@ -15,6 +15,8 @@ public sealed class DevicesUpdateService(
 
     private const string DeviceTileUpdateType = "deviceTileActionUpdate";
 
+    private const string DevicePresenceUpdateType = "devicePresenceUpdate";
+
     public Task UpdateDeviceTile(Guid deviceId)
     {
         using var activity = activityProvider.StartActivity("SignalR /update");
@@ -70,5 +72,25 @@ public sealed class DevicesUpdateService(
         return context.Clients
             .Group(groupName)
             .Update(WidgetsUpdateType, message);
+    }
+
+    public Task UpdateDevicePresence(Guid deviceId)
+    {
+        using var activity = activityProvider.StartActivity("SignalR /update");
+
+        var groupName = deviceId.ToDevicesGroupName();
+
+        activity?.AddTag("signalr.group", groupName);
+        activity?.AddTag("signalr.request.type", DevicePresenceUpdateType);
+        activity?.AddTag("signalr.request.device_id", deviceId);
+
+        var message = new JsonObject()
+        {
+            ["deviceId"] = deviceId
+        };
+
+        return context.Clients
+            .Group(groupName)
+            .Update(DevicePresenceUpdateType, message);
     }
 }

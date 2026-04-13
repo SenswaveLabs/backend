@@ -1,4 +1,4 @@
-﻿namespace Senswave.Users.Application.Auth.Google.Login;
+﻿namespace Senswave.Users.Application.Auth.Google.LoginV2;
 
 internal class GoogleJwtAuthErrors
 {
