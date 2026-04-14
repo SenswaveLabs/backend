@@ -4,7 +4,7 @@ using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Devices.Domain.Widgets.Factory;
 using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
-using Senswave.Integration.DataTransfer.Action;
+using Senswave.Integration.DataTransfer.Devices;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Application.Widgets.Services;

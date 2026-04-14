@@ -6,6 +6,17 @@ namespace Senswave.Devices.Domain.Devices.Services;
 public interface IDeviceService
 {
     /// <summary>
+    /// Sends a presence update event associated with the specified operation identifier.
+    /// </summary>
+    /// <remarks>This method is typically used to notify other components of a change in presence status.
+    /// Ensure that the operationId is valid and corresponds to an active session.</remarks>
+    /// <param name="operationId">The unique identifier for the operation that this presence update event corresponds to. Must be a valid and
+    /// active operation identifier.</param>
+    /// <returns>A task that represents the asynchronous operation. The task result contains a value indicating the outcome of
+    /// the presence update event.</returns>
+    Task DevicePresenceEvent(List<Guid> operationIds, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Checks if device is connected with service linked by operationId.
     /// </summary>
     /// <param name="operationId"></param>

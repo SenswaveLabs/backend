@@ -37,4 +37,6 @@ public interface IDeviceQueryRepository
     Task<List<Guid>> GetDevicesByHome(Guid homeId, CancellationToken cancellationToken);
 
     Task<Device?> GetDeviceByOperationsIfTileOperationAction(List<Guid> operationIds, CancellationToken cancellationToken);
+
+    Task<Device?> GetDeviceIdByOperationIds(List<Guid> operationIds, CancellationToken cancellationToken);
 }

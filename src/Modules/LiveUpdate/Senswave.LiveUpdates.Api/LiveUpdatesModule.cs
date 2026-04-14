@@ -29,6 +29,7 @@ public class LiveUpdatesModule : ISenswaveModule
         services.RegisterConsumer<DeviceTileActionEventConsumer>();
         services.RegisterConsumer<WidgetActionEventConsumer>();
         services.RegisterConsumer<DataSourceStateConsumer>();
+        services.RegisterConsumer<DevicePresenceEventConsumer>();
 
         services.AddScoped<IDevicesUpdateService, DevicesUpdateService>();
         services.AddScoped<IDataSourcesUpdateService, DataSourcesUpdateService>();

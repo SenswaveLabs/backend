@@ -120,4 +120,10 @@ internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepo
             .ThenInclude(x => x!.Operation)
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<Device?> GetDeviceIdByOperationIds(List<Guid> operationIds, CancellationToken cancellationToken) => context.DevicePresence
+        .Where(x => operationIds.Any(y => y == x.Operation!.Id))
+        .Select(x => x.Device!)
+        .AsNoTracking()
+        .FirstOrDefaultAsync(cancellationToken);
 }

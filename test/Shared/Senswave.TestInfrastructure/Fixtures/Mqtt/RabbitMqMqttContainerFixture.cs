@@ -15,8 +15,7 @@ public class RabbitMqMqttContainerFixture : RabbitMqContainerFixture, IMqttFixtu
 
     public RabbitMqMqttContainerFixture()
     {
-        var builder = new RabbitMqBuilder()
-            .WithImage("rabbitmq:latest")
+        var builder = new RabbitMqBuilder("rabbitmq:latest")
             .WithPortBinding(15672, true)
             .WithPortBinding(5672, true)
             .WithPortBinding(1883, true)

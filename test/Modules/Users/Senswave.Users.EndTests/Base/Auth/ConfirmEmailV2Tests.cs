@@ -59,7 +59,7 @@ public class ConfirmEmailV2Tests(BaseTestEnvironment environment) : BaseFeatureT
         var doc = new HtmlDocument();
         doc.LoadHtml(bodyEmail);
         var linkNode = doc.DocumentNode.SelectSingleNode("(//a)[3]");
-        var confirmationLink = linkNode?.GetAttributeValue("href", null).Replace("&amp;","&");
+        var confirmationLink = linkNode?.GetAttributeValue("href", string.Empty).Replace("&amp;","&")!;
         var confirmationResult = await client.GetAsync(confirmationLink);
 
         var user = await userManager.FindByNameAsync(username);
@@ -113,12 +113,12 @@ public class ConfirmEmailV2Tests(BaseTestEnvironment environment) : BaseFeatureT
         var doc = new HtmlDocument();
         doc.LoadHtml(user1Text);
         var linkNode = doc.DocumentNode.SelectSingleNode("(//a)[3]");
-        var confirmationLink = linkNode?.GetAttributeValue("href", null).Replace("&amp;", "&");
+        var confirmationLink = linkNode?.GetAttributeValue("href", string.Empty).Replace("&amp;", "&")!;
 
         var doc2 = new HtmlDocument();
         doc2.LoadHtml(user2Text);
         var linkNode2 = doc2.DocumentNode.SelectSingleNode("(//a)[3]");
-        var confirmationLink2 = linkNode2?.GetAttributeValue("href", null).Replace("&amp;", "&");
+        var confirmationLink2 = linkNode2?.GetAttributeValue("href", string.Empty).Replace("&amp;", "&")!;
 
         var uri2 = new Uri(confirmationLink2);
         var queryDict2 = QueryHelpers.ParseQuery(uri2.Query);
@@ -126,7 +126,7 @@ public class ConfirmEmailV2Tests(BaseTestEnvironment environment) : BaseFeatureT
         var uri = new Uri(confirmationLink);
         var queryDict = QueryHelpers.ParseQuery(uri.Query);
         queryDict["userId"] = queryDict2["userId"];
-        var newQuery = QueryString.Create(queryDict.Select(kvp => new KeyValuePair<string, string>(kvp.Key, kvp.Value.ToString())));
+        var newQuery = QueryString.Create(queryDict.Select(kvp => new KeyValuePair<string, string>(kvp.Key, kvp.Value.ToString()))!);
         var newUri = uri.GetLeftPart(UriPartial.Path) + newQuery;
 
         var confirmationResult = await client.GetAsync(newUri);
@@ -175,12 +175,12 @@ public class ConfirmEmailV2Tests(BaseTestEnvironment environment) : BaseFeatureT
         var doc = new HtmlDocument();
         doc.LoadHtml(bodyEmail);
         var linkNode = doc.DocumentNode.SelectSingleNode("(//a)[3]");
-        var confirmationLink = linkNode?.GetAttributeValue("href", null).Replace("&amp;", "&");
+        var confirmationLink = linkNode?.GetAttributeValue("href", string.Empty).Replace("&amp;", "&");
 
-        var uri = new Uri(confirmationLink);
+        var uri = new Uri(confirmationLink!);
         var queryDict = QueryHelpers.ParseQuery(uri.Query);
         queryDict["userId"] = "notExistingId";
-        var newQuery = QueryString.Create(queryDict.Select(kvp => new KeyValuePair<string, string>(kvp.Key, kvp.Value.ToString())));
+        var newQuery = QueryString.Create(queryDict.Select(kvp => new KeyValuePair<string, string>(kvp.Key, kvp.Value.ToString()))!);
         var newUri = uri.GetLeftPart(UriPartial.Path) + newQuery;
 
         var confirmationResult = await client.GetAsync(newUri);

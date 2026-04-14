@@ -1,4 +1,4 @@
-﻿namespace Senswave.Integration.DataTransfer.Action;
+﻿namespace Senswave.Integration.DataTransfer.Devices;
 
 public class WidgetActionEvent
 {

@@ -1,5 +1,5 @@
 ﻿using MassTransit.Testing;
-using Senswave.Integration.DataTransfer.Action;
+using Senswave.Integration.DataTransfer.Devices;
 
 namespace Senswave.TestInfrastructure.Extensions;
 

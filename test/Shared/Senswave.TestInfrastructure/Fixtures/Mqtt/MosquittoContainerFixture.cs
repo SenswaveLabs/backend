@@ -33,8 +33,7 @@ public class MosquittoContainerFixture : IMqttFixture
 
         await _image.CreateAsync();
 
-        var builder = new ContainerBuilder()
-            .WithImage(_image)
+        var builder = new ContainerBuilder(_image)
             .WithPortBinding(1883, true)
             .WithWaitStrategy(Wait.ForUnixContainer().UntilInternalTcpPortIsAvailable(1883));
 

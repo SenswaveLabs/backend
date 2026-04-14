@@ -22,9 +22,8 @@ public class PostgreSqlContainerFixture : IDatabase
     {
         database = databaseName;
 
-        var builder = new PostgreSqlBuilder()
+        var builder = new PostgreSqlBuilder(Image)
                     .WithPortBinding(5432, true)
-                    .WithImage(Image)
                     .WithDatabase(databaseName)
                     .WithUsername(Username)
                     .WithPassword(Password)
