@@ -10,4 +10,7 @@ public class BaseOperationConfiguration : IOperationConfiguration
 
     [JsonPropertyName("jsonNames")]
     public string[] JsonNames { get; set; } = [];
+
+    [JsonPropertyName("saveOnlyOnIncomingMessage")]
+    public bool SaveOnlyOnIncomingMessage { get; set; } = false;
 }

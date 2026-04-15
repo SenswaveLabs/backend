@@ -19,6 +19,7 @@ internal static class CreateOperationsExtensions
         Configuration = request.Configuration,
         UserId = userId,
         Topic = request.Topic,
-        Type = request.Type.ToOperationType()
+        Type = request.Type.ToOperationType(),
+        SaveOnlyOnIncomingMessage = request.SaveOnlyOnIncomingMessage
     };
 }

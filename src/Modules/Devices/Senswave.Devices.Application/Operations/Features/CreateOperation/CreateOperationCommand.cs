@@ -14,4 +14,5 @@ public class CreateOperationCommand : ICommand<Operation>
 
     public JsonObject Configuration { get; set; } = [];
     public OperationType Type { get; set; }
+    public bool SaveOnlyOnIncomingMessage { get; set; } = false;
 }

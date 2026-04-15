@@ -63,6 +63,8 @@ public class CreateOperationHandler(
             return Result<Operation>.Failure(CreateOperationErrors.BrokerNotFound);
         }
 
+        request.Configuration["saveOnlyOnIncomingMessage"] = request.SaveOnlyOnIncomingMessage;
+
         var initializationResult = await factory
             .Initialize(request.DeviceId, subscriptionResponse.Message.SubscriptionId, request.Name, request.Type, request.Configuration, cancellationToken);
 
