@@ -5,6 +5,12 @@ using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Services;
 using System.Text.Json.Nodes;
 
+// TODO:
+// Update ActionEndpoints to return whats needed and if send events further
+// Action service needs to react properly
+// Add Test for operation, widget, device tile not sending event 
+// Persistence should always send event
+
 namespace Senswave.Devices.Application.Services;
 
 internal class ActionService(
@@ -81,7 +87,7 @@ internal class ActionService(
         if (presence.IsFailure)
             return presence;
 
-        var result = await operationActionService.AssembleMessageAndSendToDevice(operationId, value, cancellationToken);
+        var result = await operationActionService.OperationAction(operationId, value, cancellationToken);
 
         if (result.IsFailure)
         {

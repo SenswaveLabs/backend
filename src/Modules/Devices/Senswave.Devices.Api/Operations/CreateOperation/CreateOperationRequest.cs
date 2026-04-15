@@ -14,5 +14,5 @@ public class CreateOperationRequest
 
     public string Topic { get; set; } = string.Empty;
 
-    public bool SaveOnlyOnIncomingMessage { get; set; } = false;
+    public bool SaveOnlyOnIncomingOperationAction { get; set; } = false;
 }

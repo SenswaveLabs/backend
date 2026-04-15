@@ -51,7 +51,7 @@ internal static class BaseOperationExtensions
     {
         ["isJson"] = configuration.IsJson,
         ["jsonNames"] = new JsonArray(configuration.JsonNames.Select(x => JsonValue.Create(x)).ToArray()),
-        ["saveOnlyOnIncomingMessage"] = configuration.SaveOnlyOnIncomingMessage
+        ["SaveOnlyOnIncomingOperationAction"] = configuration.SaveOnlyOnIncomingOperationAction
     };
 
     internal static Result<JsonNode> FromJsonStringPayload(this BaseOperationConfiguration configuration, string payload)

@@ -24,12 +24,20 @@ public sealed class DeviceActionService(
             return Result.Failure(assembingResult.Errors);
         }
 
-        var result = await operationService.AssembleMessageSendToDeviceWithAutomationNotification(operationId, assembingResult.Data, cancellationToken);
+        var result = await operationService.OperationActionWithEvent(operationId, assembingResult.Data, cancellationToken);
 
         if (!result)
         {
             logger.LogError("[Device: {deviceId}][Operation: {operationId}] Failed to send message to device.", deviceId, operationId);
             return Result.Failure(result.Errors);
+        }
+
+        if (!result.Data.SendEvents)
+        {
+            logger.LogInformation("[Device: {deviceId}] Successfully executed tile action without events.",
+                deviceId);
+
+            return result;
         }
 
         await PublishEvent(deviceId, cancellationToken);

@@ -14,7 +14,7 @@ public class MessageForProcessingConsumer(
         logger.LogDebug("[Subscribtion: {subscribtionId}] Processing message from data source module.",
             context.Message.SubscribtionId);
 
-        var result = await operationService.ProcessOperationsWithEvent(
+        var result = await operationService.IncomingOperationActionProcessing(
             context.Message.SubscribtionId,
             context.Message.Payload,
             context.CancellationToken);

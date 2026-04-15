@@ -1,5 +1,7 @@
 ﻿using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Devices.Application.Devices.Services;
+using Senswave.Devices.Domain.Devices.Entities;
+using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Devices.Domain.Widgets.Factory;
 using Senswave.Devices.Domain.Widgets.Repositories;
@@ -16,7 +18,10 @@ public class WidgetActionService(
     IPublishMessageBus bus,
     ILogger<DeviceActionService> logger) : IWidgetActionService
 {
-    public async Task<Result<Guid>> WidgetAction(Guid widgetId, JsonValue value, CancellationToken cancellationToken)
+    public async Task<Result<Guid>> WidgetAction(
+        Guid widgetId, 
+        JsonValue value, 
+        CancellationToken cancellationToken)
     {
         var widget = await factory.Create(widgetId, cancellationToken);
 
@@ -36,7 +41,7 @@ public class WidgetActionService(
         }
 
         var result = await operationService
-            .AssembleMessageSendToDeviceWithAutomationNotification(widget.Data.OperationId, preprocessingResult.Data, cancellationToken);
+            .OperationActionWithEvent(widget.Data.OperationId, preprocessingResult.Data, cancellationToken);
 
         if (!result)
         {
@@ -44,17 +49,16 @@ public class WidgetActionService(
             return Result<Guid>.Failure(result.Errors);
         }
 
-        var widgetsIds = await repository.GetWidgetsByOperationId(widget.Data.OperationId, cancellationToken);
-
-        var message = new WidgetActionEvent()
+        if (!result.Data.SendEvents)
         {
-            DeviceId = widget.Data.DeviceId,
-            WidgetIds = widgetsIds
-        };
+            logger.LogInformation("[Widget: {widgetId}] Successfully executed widget action without events.",
+                widgetId);
 
-        await bus.Publish(message, cancellationToken);
+            return Result<Guid>.Success(widget.Data.OperationId);
+        }
 
-        logger.LogInformation("[Widget: {widgetId}] Successfully sent action to device.", widgetId);
+        await SendEvent(widget.Data.DeviceId, [widget.Data.OperationId], cancellationToken);
+
         return Result<Guid>.Success(widget.Data.OperationId);
     }
 
@@ -74,6 +78,11 @@ public class WidgetActionService(
             return;
         }
 
+        await SendEvent(deviceId, operationIds, cancellationToken);
+    }
+
+    public async Task SendEvent(Guid deviceId, List<Guid> operationIds, CancellationToken cancellationToken)
+    {
         var widgetIds = await repository.GetWidgetsByOperationIds(operationIds, cancellationToken);
 
         var message = new WidgetActionEvent()
