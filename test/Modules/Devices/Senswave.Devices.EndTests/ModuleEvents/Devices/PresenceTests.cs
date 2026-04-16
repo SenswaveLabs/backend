@@ -12,10 +12,10 @@ namespace Senswave.Devices.EndTests.ModuleEvents.Devices;
 
 [Collection("Mqtt E2E Tests Collection")]
 [Trait("Collection", "MqttEndTest")]
-public class PresenceEventTests(MqttTestEnvironment factory) : MqttFeatureTest(factory)
+public class PresenceTests(MqttTestEnvironment factory) : MqttFeatureTest(factory)
 {
     [Fact]
-    public async Task EventsAreFired()
+    public async Task EventFiredOnIncomingAction()
     {
         // Arrange
         var client = CreateClient();
@@ -48,7 +48,7 @@ public class PresenceEventTests(MqttTestEnvironment factory) : MqttFeatureTest(f
 
         // Act
         await brokerClient.PublishAsync(message, default);
-        await Task.Delay(5000);
+        await Task.Delay(1000);
 
         // Assert
         Assert.True(testHarrness.Published.Select<DevicePresenceEvent>().Any(), "Presence event was not published.");

@@ -1,20 +1,26 @@
 ﻿using MassTransit.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using MQTTnet;
 using Senswave.DataSources.BrokerConnection.Interfaces;
+using Senswave.DataSources.Infrastructure;
+using Senswave.Devices.Infrastructure;
 using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
 using Senswave.Integration.DataTransfer.Devices;
+using Senswave.Integration.DataTransfer.MessageOperationProcessed;
 using Senswave.Integration.DataTransfer.PublishMessageToDevice;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using Senswave.TestInfrastructure.TestSetup.Models;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.EndTests.ModuleEvents.Widgets;
 
 [Collection("Mqtt E2E Tests Collection")]
 [Trait("Collection", "MqttEndTest")]
-public class ActionEventTests(MqttTestEnvironment factory) : MqttFeatureTest(factory)
+public class ActionTests(MqttTestEnvironment factory) : MqttFeatureTest(factory)
 {
     [Fact]
-    public async Task EventsAreFired()
+    public async Task EventsFiredOnAction()
     {
         // Arrange
         var client = CreateClient();
@@ -36,7 +42,7 @@ public class ActionEventTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
         await AuthorizeClientAsUser(client);
         var response = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
 
-        await Task.Delay(4000);
+        await Task.Delay(1000);
 
         // Assert
         Assert.True(connection.IsSuccess);
@@ -50,7 +56,7 @@ public class ActionEventTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
     }
 
     [Fact]
-    public async Task EventsNotFiredWhenOperationConfiguredProperly()
+    public async Task EventFiredOnIncomingAction()
     {
         // Arrange
         var client = CreateClient();
@@ -61,27 +67,34 @@ public class ActionEventTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
         var widgetId = await PostBooleanButtonWidget(operationId);
 
         var testHarrness = Factory.Server.Services.GetService<ITestHarness>()!;
-        var clients = Services.GetRequiredService<IClientService>();
-
-        var action = RequestFactory.CreateActionRequest(value: "").Serialize();
-
         await StartBrokerClient(broker);
-        var connection = clients.GetClient(broker);
+
+        using var scope = Factory.Server.Services.CreateScope();
+        var devicesContext = scope.ServiceProvider.GetService<DevicesContext>()!;
+        var dataSourcesContext = scope.ServiceProvider.GetService<DataSourcesContext>()!;
+
+        var operation = await devicesContext.Operations
+            .Include(x => x.DataReference)
+            .FirstAsync(x => x.Id == operationId);
+
+        var subscribtion = await dataSourcesContext.Subscribtions
+            .FirstAsync(x => x.Id == operation.DataReference!.DataSourceDataReferenceId);
+
+        var brokerClient = await StartSepareateBrokerClient();
+
+        var message = new MqttApplicationMessageBuilder()
+            .WithTopic(subscribtion.Topic)
+            .WithPayload(new JsonObject { ["value"] = false }.ToJsonString())
+            .Build();
 
         // Act
-        await AuthorizeClientAsUser(client);
-        var response = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
-
-        await Task.Delay(4000);
+        await brokerClient.PublishAsync(message, default);
+        await Task.Delay(1000);
 
         // Assert
-        Assert.True(connection.IsSuccess);
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.True(testHarrness.Consumed.Select<PublishMessageToDeviceRequest>().Any());
-        Assert.True(testHarrness.Consumed.Select<PublishMessageRequest>().Any());
-        Assert.True(testHarrness.IsMessageInSystem<WidgetActionEvent>(), "Event was not published.");
+        Assert.True(testHarrness.Published.Select<WidgetActionEvent>().Any(), "ProcessedOperationTriggerAutomationEvent event was not published.");
 
-        //Cleanup
-        await StopBrokerClientInternal(broker);
+        // Cleanup
+        await MqttHelpers.Cleanup(brokerClient);
     }
 }

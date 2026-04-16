@@ -11,10 +11,10 @@ namespace Senswave.Devices.EndTests.ModuleEvents.Devices;
 
 [Collection("Mqtt E2E Tests Collection")]
 [Trait("Collection", "MqttEndTest")]
-public class TileActionEventTests(MqttTestEnvironment factory) : MqttFeatureTest(factory)
+public class TileActionTestsNoEvent(MqttTestEnvironment factory) : MqttFeatureTest(factory)
 {
     [Fact]
-    public async Task EventNotFiredOnActionWithOnlyIncomingOperation()
+    public async Task EventNotFiredOnAction()
     {
         // Arrange
         var client = CreateClient();
@@ -39,7 +39,7 @@ public class TileActionEventTests(MqttTestEnvironment factory) : MqttFeatureTest
         await AuthorizeClientAsUser(client);
         var response = await client.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction);
 
-        await Task.Delay(4000);
+        await Task.Delay(1000);
 
         // Assert
         Assert.True(connection.IsSuccess);

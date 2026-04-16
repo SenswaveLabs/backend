@@ -31,7 +31,7 @@ internal class WidgetService(
         var message = new WidgetMessageModel
         {
             OperationId = widget.Data.OperationId,
-            Value = value
+            Value = preprocessingResult.Data
         };
 
         return Result<WidgetMessageModel>.Success(message);
