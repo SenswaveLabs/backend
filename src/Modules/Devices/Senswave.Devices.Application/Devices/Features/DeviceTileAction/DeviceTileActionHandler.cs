@@ -7,9 +7,8 @@ namespace Senswave.Devices.Application.Devices.Features.DeviceTileAction;
 
 public sealed class DeviceTileActionHandler(
     IDeviceAccessService accessService,
-    IDeviceQueryRepository repository,
     IActionService actionService,
-    IDeviceService interpreter,
+    IDeviceService deviceService,
     ILogger<DeviceTileActionHandler> logger) : ICommandHandler<DeviceTileActionCommand, DisplayDeviceModel>
 {
     public async Task<Result<DisplayDeviceModel>> Handle(DeviceTileActionCommand request, CancellationToken cancellationToken)
@@ -22,20 +21,7 @@ public sealed class DeviceTileActionHandler(
             return Result<DisplayDeviceModel>.Failure(DeviceTileActionErrors.NoAccess, canAct.Errors);
         }
 
-        var device = await repository.GetDevice(request.DeviceId, cancellationToken);
-
-        if (device is null)
-            return Result<DisplayDeviceModel>.Failure([DeviceTileActionErrors.DeviceNotFound]);
-
-        if (!device.Tile.OperationId.HasValue)
-        {
-            logger.LogError("[Device: {deviceId}] Device has no tile action however tried to act.", request.DeviceId);
-            return Result<DisplayDeviceModel>.Failure(DeviceTileActionErrors.DeviceHasNoTile);
-        }
-
-#pragma warning disable CS8604 // Possible null reference argument.
-        var sendingResult = await actionService.TileAction(device.Id, device.Tile.OperationId!.Value, request.Value, cancellationToken);
-#pragma warning restore CS8604 // Possible null reference argument.
+        var sendingResult = await actionService.TileAction(request.DeviceId, request.Value, cancellationToken);
 
         if (!sendingResult)
         {
@@ -44,6 +30,6 @@ public sealed class DeviceTileActionHandler(
         }
 
         logger.LogInformation("[Device: {deviceId}] Successfully send information to device.", request.DeviceId);
-        return await interpreter.Interpret(device.Id, cancellationToken);
+        return await deviceService.Interpret(request.DeviceId, cancellationToken);
     }
 }

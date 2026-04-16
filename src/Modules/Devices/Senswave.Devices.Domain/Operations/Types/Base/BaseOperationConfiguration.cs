@@ -8,8 +8,8 @@ public class BaseOperationConfiguration : IOperationConfiguration
     [JsonPropertyName("jsonNames")]
     public string[] JsonNames { get; set; } = [];
 
-    [JsonPropertyName("SaveOnlyOnIncomingOperationAction")]
-    public bool SaveOnlyOnIncomingOperationAction { get; set; } = true;
+    [JsonPropertyName("saveOnUserAction")]
+    public bool SaveOnUserAction { get; set; } = true;
 
 
     [JsonIgnore]

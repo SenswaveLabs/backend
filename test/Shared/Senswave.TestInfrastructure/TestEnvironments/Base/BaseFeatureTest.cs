@@ -351,7 +351,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         => await Tests.SetWidgetOnDashboard(Factory.CreateClient(), dashboardId, widgetId);
 
     protected async Task<Guid> PostBooleanOperation(Guid deviceId)
-        => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId);
+        => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId, true);
 
     protected async Task<Guid> PostHexColorOperation(Guid deviceId)
         => await Tests.PostHexColorOperation(Factory.CreateClient(), deviceId);

@@ -25,12 +25,11 @@ public static class DevicesExtensions
 
         services.AddScoped<IDeviceService, DeviceService>();
         services.AddScoped<IDeviceAccessService, DeviceAccessService>();
-        services.AddScoped<IDeviceActionService, DeviceActionService>();
 
         services.AddScoped<IDashboardAccessService, DashboardAccessService>();
 
         services.AddScoped<IWidgetAccessService, WidgetAccessService>();
-        services.AddScoped<IWidgetActionService, WidgetActionService>();
+        services.AddScoped<IWidgetService, WidgetService>();
 
         services.AddScoped<IActionService, ActionService>();
 

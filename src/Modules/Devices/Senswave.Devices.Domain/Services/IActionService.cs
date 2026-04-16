@@ -2,9 +2,9 @@
 
 public interface IActionService
 {
-    Task<Result> SendEventsByOperationIds(List<Guid> operationIds, CancellationToken cancellationToken);
+    Task<Result> IncomingActionProcessing(List<Guid> operationIds, CancellationToken cancellationToken);
 
-    Task<Result> TileAction(Guid deviceId, Guid operationId, JsonValue value, CancellationToken cancellationToken);
+    Task<Result> TileAction(Guid deviceId, JsonValue value, CancellationToken cancellationToken);
 
     Task<Result> WidgetAction(Guid widgetId, JsonValue value, CancellationToken cancellationToken);
 

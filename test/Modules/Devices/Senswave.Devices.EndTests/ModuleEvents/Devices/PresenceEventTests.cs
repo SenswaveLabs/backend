@@ -8,7 +8,7 @@ using Senswave.Integration.DataTransfer.Devices;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using System.Text.Json.Nodes;
 
-namespace Senswave.Devices.EndTests.Events.Devices;
+namespace Senswave.Devices.EndTests.ModuleEvents.Devices;
 
 [Collection("Mqtt E2E Tests Collection")]
 [Trait("Collection", "MqttEndTest")]

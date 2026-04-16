@@ -30,13 +30,16 @@ public class AssemblerTests
         var tileAction = JsonValue.Create("");
 
         var deviceId = Guid.NewGuid();
+        var operationId = Guid.NewGuid();
         var device = new Device
         {
             Tile = new DeviceTile
             {
                 Type = DeviceTileType.Switch,
+                OperationId = operationId,
                 Operation = new()
                 {
+                    Id = operationId,
                     Type = OperationType.Boolean,
                     Values = []
                 }
@@ -48,11 +51,11 @@ public class AssemblerTests
             .ReturnsAsync(device);
 
         // Act
-        var result = await assembler.Assemble(deviceId, tileAction!, CancellationToken.None);
+        var result = await assembler.PreprocessValueForTileMessage(deviceId, tileAction!, CancellationToken.None);
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.True(result.Data.GetValue<bool>());
+        Assert.True(result.Data.Value.GetValue<bool>());
     }
 
     [Fact]
@@ -61,13 +64,17 @@ public class AssemblerTests
         // Arrange
         var tileAction = JsonValue.Create("");
         var deviceId = Guid.NewGuid();
+        var operationId = Guid.NewGuid();
+
         var device = new Device
         {
             Tile = new DeviceTile
             {
                 Type = DeviceTileType.Switch,
+                OperationId = operationId,
                 Operation = new()
                 {
+                    Id = operationId,
                     Type = OperationType.Boolean,
                     Values = [
                         new(){ ProcessedAtUtc = DateTime.UtcNow, Value = true },
@@ -82,11 +89,11 @@ public class AssemblerTests
             .ReturnsAsync(device);
 
         // Act
-        var result = await assembler.Assemble(deviceId, tileAction!, CancellationToken.None);
+        var result = await assembler.PreprocessValueForTileMessage(deviceId, tileAction!, CancellationToken.None);
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.False(result.Data.GetValue<bool>());
+        Assert.False(result.Data.Value.GetValue<bool>());
     }
 
     [Fact]
@@ -95,13 +102,16 @@ public class AssemblerTests
         // Arrange
         var tileAction = JsonValue.Create("");
         var deviceId = Guid.NewGuid();
+        var operationId = Guid.NewGuid();
         var device = new Device
         {
             Tile = new DeviceTile
             {
                 Type = DeviceTileType.Switch,
+                OperationId=operationId,
                 Operation = new()
                 {
+                    Id = operationId,
                     Type = OperationType.Boolean,
                     Values = [
                         new(){ ProcessedAtUtc = DateTime.UtcNow, Value = false },
@@ -116,11 +126,11 @@ public class AssemblerTests
             .ReturnsAsync(device);
 
         // Act
-        var result = await assembler.Assemble(deviceId, tileAction!, CancellationToken.None);
+        var result = await assembler.PreprocessValueForTileMessage(deviceId, tileAction!, CancellationToken.None);
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.True(result.Data.GetValue<bool>());
+        Assert.True(result.Data.Value.GetValue<bool>());
     }
 
     [Fact]
@@ -129,13 +139,16 @@ public class AssemblerTests
         // Arrange
         var tileAction = JsonValue.Create(true);
         var deviceId = Guid.NewGuid();
+        var operationId = Guid.NewGuid();
         var device = new Device
         {
             Tile = new DeviceTile
             {
                 Type = DeviceTileType.Switch,
+                OperationId = operationId,
                 Operation = new()
                 {
+                    Id = operationId,
                     Type = OperationType.Boolean,
                     Values = [
                         new(){ ProcessedAtUtc = DateTime.UtcNow, Value = false},
@@ -150,11 +163,11 @@ public class AssemblerTests
             .ReturnsAsync(device);
 
         // Act
-        var result = await assembler.Assemble(deviceId, tileAction!, CancellationToken.None);
+        var result = await assembler.PreprocessValueForTileMessage(deviceId, tileAction!, CancellationToken.None);
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.True(result.Data.GetValue<bool>());
+        Assert.True(result.Data.Value.GetValue<bool>());
     }
 
     [Fact]
@@ -163,13 +176,16 @@ public class AssemblerTests
         // Arrange
         var deviceId = Guid.NewGuid();
         var tileAction = JsonValue.Create(false);
+        var operationId = Guid.NewGuid();
         var device = new Device
         {
             Tile = new DeviceTile
             {
                 Type = DeviceTileType.Switch,
+                OperationId = operationId,
                 Operation = new()
                 {
+                    Id = operationId,
                     Type = OperationType.Boolean,
                     Values = [
                         new(){ ProcessedAtUtc = DateTime.UtcNow, Value = false},
@@ -184,11 +200,11 @@ public class AssemblerTests
             .ReturnsAsync(device);
 
         // Act
-        var result = await assembler.Assemble(deviceId, tileAction!, CancellationToken.None);
+        var result = await assembler.PreprocessValueForTileMessage(deviceId, tileAction!, CancellationToken.None);
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.False(result.Data.GetValue<bool>());
+        Assert.False(result.Data.Value.GetValue<bool>());
     }
 
     [Fact]
@@ -201,7 +217,7 @@ public class AssemblerTests
             .Setup(repo => repo.GetDevice(deviceId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((Device?)null);
         // Act
-        var result = await assembler.Assemble(deviceId, tileAction!, CancellationToken.None);
+        var result = await assembler.PreprocessValueForTileMessage(deviceId, tileAction!, CancellationToken.None);
         // Assert
         Assert.True(result.IsFailure);
     }

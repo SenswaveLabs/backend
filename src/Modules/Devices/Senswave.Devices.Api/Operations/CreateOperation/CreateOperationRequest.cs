@@ -13,6 +13,4 @@ public class CreateOperationRequest
     public JsonObject Configuration { get; set; } = [];
 
     public string Topic { get; set; } = string.Empty;
-
-    public bool SaveOnlyOnIncomingOperationAction { get; set; } = false;
 }

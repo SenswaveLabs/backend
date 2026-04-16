@@ -196,9 +196,9 @@ public class OperationActionService(
                 return Result<OperationAssembledModel>.Failure(FailedToPublishMessage, [published.Message.Error]);
             }
 
-            var persistData = operationImplementation.Configuration.SaveOnlyOnIncomingOperationAction;
+            var saveOperationValueOnUserAction = operationImplementation.Configuration.SaveOnUserAction;
 
-            if (persistData)
+            if (saveOperationValueOnUserAction)
             {
                 logger.LogInformation("[Operation: {operationId}] Using data persistence on action.", operationId);
                 

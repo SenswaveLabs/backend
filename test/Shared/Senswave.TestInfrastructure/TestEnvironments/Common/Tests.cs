@@ -391,7 +391,7 @@ public class Tests
     }
 
     #region Operations
-    public static async Task<Guid> PostBooleanOperation(HttpClient client, Guid deviceId)
+    public static async Task<Guid> PostBooleanOperation(HttpClient client, Guid deviceId, bool withEvents)
     {
         // Arrange
         var request = RequestFactory.CreatePostOperation(
@@ -401,7 +401,8 @@ public class Tests
             configuration: new JsonObject
             {
                 ["jsonNames"] = new JsonArray("value"),
-                ["isJson"] = true
+                ["isJson"] = true,
+                ["saveOnUserAction"] = withEvents
             },
             topic: Guid.NewGuid().ToString().Replace("-", "/"));
 

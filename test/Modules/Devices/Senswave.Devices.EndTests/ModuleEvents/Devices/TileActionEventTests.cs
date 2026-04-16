@@ -7,14 +7,14 @@ using Senswave.Integration.DataTransfer.PublishMessageToDevice;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using System.Text.Json.Nodes;
 
-namespace Senswave.Devices.EndTests.Events.Devices;
+namespace Senswave.Devices.EndTests.ModuleEvents.Devices;
 
 [Collection("Mqtt E2E Tests Collection")]
 [Trait("Collection", "MqttEndTest")]
-public class TileActionEventTests(MqttTestEnvironment factory) : MqttFeatureTest(factory)
+public class TileActionEventTests2(MqttTestEnvironment factory) : MqttFeatureTest(factory)
 {
     [Fact]
-    public async Task EventsAreFired()
+    public async Task EventFiredOnAction()
     {
         // Arrange
         var client = CreateClient();
@@ -50,5 +50,11 @@ public class TileActionEventTests(MqttTestEnvironment factory) : MqttFeatureTest
 
         //Cleanup
         await StopBrokerClientInternal(broker);
+    }
+
+    [Fact]
+    public async Task EventFiredOnIncomingAction() 
+    {
+        // TODO: Implement
     }
 }
