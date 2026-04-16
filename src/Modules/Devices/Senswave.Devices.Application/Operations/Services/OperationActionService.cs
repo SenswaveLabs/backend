@@ -38,7 +38,7 @@ public class OperationActionService(
 
     private readonly int _maxOperationValues = options.Value.Limits.OperationValuesPerOperation;
 
-    public async Task<Result<List<Guid>>> ProcessOperationsWithEvent(Guid dataSourceSubscribtionReferenceId, string payload, CancellationToken cancellationToken)
+    public async Task<Result<List<Guid>>> IncomingOperationActionProcessing(Guid dataSourceSubscribtionReferenceId, string payload, CancellationToken cancellationToken)
     {
         var operations = await commandRepository.GetOperationsByReference(dataSourceSubscribtionReferenceId, cancellationToken);
 
@@ -96,12 +96,12 @@ public class OperationActionService(
         return Result<List<Guid>>.Success(operationIds);
     }
 
-    public async Task<Result<OperationAssembledModel>> AssembleMessageSendToDeviceWithAutomationNotification(
+    public async Task<Result<OperationAssembledModel>> OperationActionWithEvent(
         Guid operationId,
         JsonValue value,
         CancellationToken cancellationToken)
     {
-        var sendingResult = await AssembleMessageAndSendToDevice(operationId, value, cancellationToken);
+        var sendingResult = await OperationAction(operationId, value, cancellationToken);
 
         if (!sendingResult)
         {
@@ -109,6 +109,14 @@ public class OperationActionService(
             return sendingResult;
         }
         
+        if (!sendingResult.Data.SendEvents)
+        {
+            logger.LogInformation("[Operation: {operationId}] Successfully sent updates to device without events.",
+                operationId);
+
+            return sendingResult;
+        }
+
         try
         {
             var operation = await queryRepository.GetOperation(operationId, cancellationToken);
@@ -123,10 +131,11 @@ public class OperationActionService(
             var processedEvent = new ProcessedOperationTriggerAutomationEvent
             {
                 OperationId = operationId,
-                HomeId = operation.Device.HomeReference.HomeId,
+                HomeId = operation.Device?.HomeReference?.HomeId ?? Guid.Empty,
             };
 
             await bus.Publish(processedEvent, cancellationToken);
+
             logger.LogInformation("[Operation: {operationId}] Successfully sent updates to device.",
                 operationId);
 
@@ -140,7 +149,7 @@ public class OperationActionService(
         }
     }
 
-    public async Task<Result<OperationAssembledModel>> AssembleMessageAndSendToDevice(
+    public async Task<Result<OperationAssembledModel>> OperationAction(
         Guid operationId,
         JsonValue value,
         CancellationToken cancellationToken)
@@ -155,23 +164,23 @@ public class OperationActionService(
                 return Result<OperationAssembledModel>.Failure(FailedToFindOperation);
             }
 
-            var operationImplementation = factory.Create(operation);
+            var operationImplementationResult = factory.Create(operation);
 
-            if (operationImplementation.IsFailure)
+            if (operationImplementationResult.IsFailure)
             {
                 logger.LogCritical("[Operation: {operationId}] Failed to create operation implementation when creating payload.", operationId);
                 return Result<OperationAssembledModel>.Failure(FailedToCreateOperationForCreatingPayload);
             }
 
-            var assemblingResult = operationImplementation.Data.CreatePayload(value);
+            var operationImplementation = operationImplementationResult.Data;
+
+            var assemblingResult = operationImplementation.CreatePayload(value);
 
             if (!assemblingResult)
             {
                 logger.LogError("[Operation: {operationId}] Failed to assemble message.", operationId);
                 return Result<OperationAssembledModel>.Failure(AssemblingError);
             }
-
-            // TODO: Home DataSource Migration
 
             var publishMessageEvent = new PublishMessageToDeviceRequest()
             {
@@ -187,10 +196,16 @@ public class OperationActionService(
                 return Result<OperationAssembledModel>.Failure(FailedToPublishMessage, [published.Message.Error]);
             }
 
-            await commandRepository.UpdateOperationWithValue(operation, assemblingResult.Data.Value, cancellationToken);
+            var saveOperationValueOnUserAction = operationImplementation.Configuration.SaveOnUserAction;
 
-            await cleanupRepository
-                .RemoveOperationValues(operation.Id, _maxOperationValues, cancellationToken);
+            if (saveOperationValueOnUserAction)
+            {
+                logger.LogInformation("[Operation: {operationId}] Using data persistence on action.", operationId);
+                
+                await commandRepository.UpdateOperationWithValue(operation, assemblingResult.Data.Value, cancellationToken);
+                await cleanupRepository.RemoveOperationValues(operation.Id, _maxOperationValues, cancellationToken);
+                assemblingResult.Data.SendEvents = true;
+            }
 
             logger.LogInformation("[Operation: {operationId}] Successfully assembled and sent message to device.", operationId);
             return Result<OperationAssembledModel>.Success(assemblingResult.Data);

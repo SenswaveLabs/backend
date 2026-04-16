@@ -360,8 +360,8 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     protected async Task PatchDeviceWithSwitchTile(Guid deviceId, Guid operationId)
         => await Tests.AssingSwitchTile(Factory.CreateClient(), deviceId, operationId);
 
-    protected async Task<Guid> PostBooleanOperation(Guid deviceId)
-        => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId);
+    protected async Task<Guid> PostBooleanOperation(Guid deviceId, bool withEvents = true)
+        => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId, withEvents);
 
     protected async Task<Guid> PostHexColorOperation(Guid deviceId)
         => await Tests.PostHexColorOperation(Factory.CreateClient(), deviceId);

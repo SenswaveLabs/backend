@@ -50,7 +50,8 @@ internal static class BaseOperationExtensions
     internal static JsonObject ToBaseConfiguration(this BaseOperationConfiguration configuration) => new()
     {
         ["isJson"] = configuration.IsJson,
-        ["jsonNames"] = new JsonArray(configuration.JsonNames.Select(x => JsonValue.Create(x)).ToArray())
+        ["jsonNames"] = new JsonArray(configuration.JsonNames.Select(x => JsonValue.Create(x)).ToArray()),
+        ["saveOnUserAction"] = configuration.SaveOnUserAction
     };
 
     internal static Result<JsonNode> FromJsonStringPayload(this BaseOperationConfiguration configuration, string payload)

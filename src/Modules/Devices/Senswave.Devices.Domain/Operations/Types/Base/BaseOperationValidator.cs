@@ -34,5 +34,8 @@ public class BaseOperationValidator<T> : AbstractValidator<T> where T : BaseOper
                      .Length(1, 64);
             })
             .When(x => x.Configuration.IsJson);
+
+        RuleFor(x => x.Configuration.SaveOnUserAction)
+            .Must(x => x == true || x == false);
     }
 }

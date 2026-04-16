@@ -109,7 +109,7 @@ public class LimitFeatureTest(WebApplicationFactory<Program> factory) : IClassFi
         => await Tests.PostDeviceNoChecks(Factory.CreateClient(), homeId);
 
     protected async Task<Guid> PostBooleanOperation(Guid deviceId)
-        => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId);
+        => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId, true);
 
     protected async Task<HttpResponseMessage> PostBooleanOperationNoChecks(Guid deviceId)
         => await Tests.PostBooleanOperationNoChecks(Factory.CreateClient(), deviceId);

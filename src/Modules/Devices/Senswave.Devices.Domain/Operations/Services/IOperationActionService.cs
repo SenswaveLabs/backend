@@ -4,10 +4,18 @@ namespace Senswave.Devices.Domain.Operations.Services;
 
 public interface IOperationActionService
 {
-    Task<Result<List<Guid>>> ProcessOperationsWithEvent(Guid dataSourceReferenceId, string payload,
+    Task<Result<List<Guid>>> IncomingOperationActionProcessing(
+        Guid dataSourceReferenceId, 
+        string payload,
         CancellationToken cancellationToken);
-    Task<Result<OperationAssembledModel>> AssembleMessageSendToDeviceWithAutomationNotification(Guid operationId, JsonValue value,
+
+    Task<Result<OperationAssembledModel>> OperationActionWithEvent(
+        Guid operationId, 
+        JsonValue value,
         CancellationToken cancellationToken);
-    Task<Result<OperationAssembledModel>> AssembleMessageAndSendToDevice(Guid operationId, JsonValue value,
+
+    Task<Result<OperationAssembledModel>> OperationAction(
+        Guid operationId, 
+        JsonValue value,
         CancellationToken cancellationToken);
 }
