@@ -3,17 +3,10 @@ using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Devices.Domain.Services;
-using Senswave.Devices.Domain.Widgets.Factory;
 using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
 using Senswave.Integration.DataTransfer.Devices;
 using System.Text.Json.Nodes;
-
-// TODO:
-// Update ActionEndpoints to return whats needed and if send events further
-// Action service needs to react properly
-// Add Test for operation, widget, device tile not sending event 
-// Persistence should always send event
 
 namespace Senswave.Devices.Application.Services;
 
