@@ -9,8 +9,11 @@ namespace Senswave.DataSources.Infrastructure;
 public class DataSourcesContext(IOptions<PostgreSqlOptions> options) : DbContext(options.GetPostgresOptions<DataSourcesContext>())
 {
     public DbSet<Broker> Brokers { get; set; }
+
     public DbSet<Subscribtion> Subscribtions { get; set; }
+
     public DbSet<Session> Sessions { get; set; }
+
     public DbSet<Log> Logs { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
