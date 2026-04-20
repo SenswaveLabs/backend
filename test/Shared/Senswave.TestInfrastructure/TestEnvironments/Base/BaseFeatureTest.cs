@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Senswave.Api;
+using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 using Senswave.DataSources.Infrastructure;
@@ -272,6 +273,28 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         await context.SaveChangesAsync();
 
         return session.Id;
+    }
+
+    protected async Task<Guid> PrepareSubscribtion(Guid brokerId, string? topic = null)
+    {
+        using var scope = Factory.Server.Services.CreateScope();
+
+        var context = scope.ServiceProvider.GetRequiredService<DataSourcesContext>();
+
+        var broker = await context.Brokers.FindAsync(brokerId);
+
+        var subscribtion = new Subscribtion
+        {
+            Broker = broker!,
+            Topic = topic ?? $"test/{Guid.NewGuid()}",
+            CreatedAtUtc = DateTime.UtcNow,
+            UpdatedAtUtc = DateTime.UtcNow,
+        };
+
+        context.Subscribtions.Add(subscribtion);
+        await context.SaveChangesAsync();
+
+        return subscribtion.Id;
     }
 
     protected async Task<Guid> FinishSession(Guid sessionId)

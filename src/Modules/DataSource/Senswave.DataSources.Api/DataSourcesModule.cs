@@ -19,6 +19,7 @@ public class DataSourcesModule : ISenswaveModule
     public const string BrokersTag = $"{ModuleName} - Brokers";
     public const string BrokerClientTag = $"{ModuleName} - Broker Clients";
     public const string BrokerSessionsTag = $"{ModuleName} - Broker Sessions";
+    public const string BrokerSubscribtionsTag = $"{ModuleName} - Broker Subscriptions";
 
     public static string GroupName => ModuleName.ToLower();
 
