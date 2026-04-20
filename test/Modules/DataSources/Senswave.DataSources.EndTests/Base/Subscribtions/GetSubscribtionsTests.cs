@@ -1,7 +1,7 @@
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models.DataSources;
 
-namespace Senswave.DataSources.EndTests.Base.Brokers;
+namespace Senswave.DataSources.EndTests.Base.Subscribtions;
 
 [Trait("Collection", "EndTest")]
 public class GetSubscribtionsTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
