@@ -5,6 +5,7 @@ using Senswave.Abstractions.Resulting;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.Users.Application.Auth.Google;
 using Senswave.Users.Domain.Entity;
+using Senswave.Users.Infrastructure.Migrations;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -48,15 +49,22 @@ public class GoogleJwtAuthTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         var userDataResponse = await client.GetAsync(Paths.UsersPath);
         var userDataContent = await userDataResponse.Content.ReadAsStringAsync();
-        var userExists = await userManager.FindByEmailAsync(email);
-        var userLogins = await userManager.GetLoginsAsync(userExists);
+        var user = await userManager.FindByEmailAsync(email);
+
+        IList<UserLoginInfo> userLogins = [];
+
+        if (user != null)
+        {
+            userLogins = await userManager.GetLoginsAsync(user);
+        }
+
         var userFoundByExternalId = await userManager.FindByLoginAsync("Google", userId);
 
         // Assert
         Assert.NotNull(token);
         Assert.True(userDataResponse.IsSuccessStatusCode, $"Response code: {userDataResponse.StatusCode}, Content {userDataContent}");
         Assert.Equal(HttpStatusCode.OK, userDataResponse.StatusCode);
-        Assert.NotNull(userExists);
+        Assert.NotNull(user);
         Assert.Single(userLogins);
         Assert.NotNull(userFoundByExternalId);
     }
