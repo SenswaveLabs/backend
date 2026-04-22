@@ -1,4 +1,4 @@
-﻿namespace Senswave.DataSources.Application.DataSources.Features.CreateSubscribtion;
+﻿namespace Senswave.DataSources.Application.Brokers.Brokers.Features.CreateSubscribtion;
 
 public sealed class CreateSubscribtionCommand : ICommand<Guid>
 {

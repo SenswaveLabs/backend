@@ -42,6 +42,12 @@ public static class RequestFactory
             ["password"] = password
         };
 
+    public static JsonObject CreatePostSubscribtionRequest(string topic = "")
+        => new()
+        {
+            ["topic"] = topic
+        };
+
     private static JsonObject CreateBrokerRequest(
         string name = "",
         string url = "",

@@ -11,6 +11,12 @@ public class SubscribtionQueryRepository(DataSourcesContext context) : ISubscrib
         .AsNoTracking()
         .AnyAsync(cancellationToken);
 
+    public Task<bool> BrokerExistsForOwner(Guid brokerId, Guid userId, CancellationToken cancellationToken) => context.Brokers
+        .Where(x => x.Id == brokerId)
+        .Where(x => x.OwnerId == userId)
+        .AsNoTracking()
+        .AnyAsync(cancellationToken);
+
     public Task<int> CountSubscribtions(Guid brokerId, CancellationToken cancellationToken) => context.Subscribtions
         .Where(x => x.BrokerId ==  brokerId)
         .AsNoTracking()

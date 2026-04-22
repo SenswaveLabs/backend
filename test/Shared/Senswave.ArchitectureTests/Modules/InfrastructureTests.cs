@@ -38,7 +38,7 @@ public class InfrastructureTests : BaseModuleTest
         foreach (var infraRef in infraRefs)
         {
             if (infraRef.Key.ToString().Contains("User"))
-                infraRef.Value.Remove(infraRef.Value.FirstOrDefault(x => x.Name.Contains("Infrastructure.Web")));
+                infraRef.Value.Remove(infraRef.Value.First(x => x.Name!.Contains("Infrastructure.Web")));
 
             Assert.Empty(infraRef.Value);
         }

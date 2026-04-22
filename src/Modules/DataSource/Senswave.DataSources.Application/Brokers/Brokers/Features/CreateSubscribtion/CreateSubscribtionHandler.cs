@@ -2,7 +2,7 @@
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.Integration.DataSource.BrokerConnection.Notifications;
 
-namespace Senswave.DataSources.Application.DataSources.Features.CreateSubscribtion;
+namespace Senswave.DataSources.Application.Brokers.Brokers.Features.CreateSubscribtion;
 
 internal sealed class CreateSubscribtionHandler(
     IMessageBus messageBus,

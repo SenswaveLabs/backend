@@ -61,7 +61,6 @@ public class PutConditionTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
     public async Task MaliciousUserCanNotPutResult(string privilege)
     {
         // Arrange
-        const string valueToSend = "newValueToSend124";
         var notOwner = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(notOwner);
         var entities = await SetUpTestEntities();

@@ -1,9 +1,9 @@
 using MediatR;
-using Senswave.DataSources.Application.DataSources.Features.CreateSubscribtion;
+using Senswave.DataSources.Application.Brokers.Brokers.Features.CreateSubscribtion;
 using Senswave.Integration.DataSource.CreateSubscription;
 using Senswave.Integration.Shared;
 
-namespace Senswave.DataSources.Infrastructure.DataSources.Consumers;
+namespace Senswave.DataSources.Infrastructure.Brokers.Features;
 
 public class CreateSubscriptionConsumer(
     IMediator mediator,

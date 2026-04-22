@@ -78,7 +78,7 @@ public class ApplicationTests : BaseModuleTest
     }
 
     [Fact]
-    public async void AllCommandImplementICommand()
+    public async Task AllCommandImplementICommand()
     {
         //Arrange
         var application = GetApplicationAssemblies();
