@@ -1,4 +1,4 @@
-﻿using Senswave.DataSources.Application.DataSources.Features.CreateSubscribtion;
+﻿using Senswave.DataSources.Application.Brokers.Brokers.Features.CreateSubscribtion;
 
 namespace Senswave.DataSources.UnitTests.DataSources.Features.CreateSubscribtion;
 

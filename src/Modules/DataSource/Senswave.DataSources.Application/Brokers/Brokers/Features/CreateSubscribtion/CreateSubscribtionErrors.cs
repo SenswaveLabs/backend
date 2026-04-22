@@ -1,4 +1,4 @@
-﻿namespace Senswave.DataSources.Application.DataSources.Features.CreateSubscribtion;
+﻿namespace Senswave.DataSources.Application.Brokers.Brokers.Features.CreateSubscribtion;
 internal class CreateSubscribtionErrors
 {
     public static Error BrokerNotFound = Error.Failure("BrokerNotFound", "Broker was not found.");

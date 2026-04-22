@@ -1,10 +1,10 @@
-﻿using System.Text;
+using System.Text;
 
-namespace Senswave.DataSources.Application.DataSources.Features.CreateSubscribtion;
+namespace Senswave.DataSources.Application.Brokers.Brokers.Features.CreateSubscribtionForUser;
 
-public class CreateSubscribtionValidator : AbstractValidator<CreateSubscribtionCommand>
+public class CreateSubscribtionForUserValidator : AbstractValidator<CreateSubscribtionForUserCommand>
 {
-    public CreateSubscribtionValidator()
+    public CreateSubscribtionForUserValidator()
     {
         RuleFor(x => x.BrokerId)
             .NotEmpty();
