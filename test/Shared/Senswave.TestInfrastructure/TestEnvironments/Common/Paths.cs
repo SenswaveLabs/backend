@@ -17,6 +17,7 @@ public class Paths
     public static string ClientsPath(Guid brokerId) => $"api/v1/datasources/brokers/{brokerId}/clients";
     public static string SessionsPath(Guid brokerId) => $"api/v1/datasources/brokers/{brokerId}/sessions";
     public static string SubscribtionsPath(Guid brokerId) => $"api/v1/datasources/brokers/{brokerId}/subscriptions";
+    public static string SubscribtionPath(Guid brokerId, Guid subscriptionId) => $"api/v1/datasources/brokers/{brokerId}/subscriptions/{subscriptionId}";
 
     #endregion
 
