@@ -49,6 +49,7 @@ public static class DevicesExtenstions
         services.RegisterConsumer<ExternalDeviceActionConsumer>();
         services.RegisterConsumer<RemoveDeviceSharingConsumer>();
         services.RegisterConsumer<OperationExists>();
+        services.RegisterConsumer<SubscriptionUsageConsumer>();
 
         return services;
     }

@@ -9,5 +9,6 @@ public interface ISubscribtionCommandRepository
     Task<Subscribtion?> GetSubscriptionByTopic(Guid dataSourceId, string topic, CancellationToken cancellationToken);
 
     Task<Result> CreateSubscribtion(Guid dataSourceId, string topic, CancellationToken cancellationToken);
+    Task<Result> DeleteSubscribtion(Guid subscriptionId, CancellationToken cancellationToken);
     Task<Result> DeleteAllSubscribtions(Guid dataSourceId, CancellationToken cancellationToken);
 }
