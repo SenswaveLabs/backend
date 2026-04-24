@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v3
         with:
-          dotnet-version: '9.x'
+          dotnet-version: '10.x'
 
       - name: Restore Senswave
         run: dotnet restore ./Senswave.sln
@@ -34,12 +34,11 @@ jobs:
 
   integration:
     runs-on: ubuntu-latest
-    needs: unit
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v3
         with:
-          dotnet-version: '9.x'
+          dotnet-version: '10.x'
 
       - name: Restore Senswave
         run: dotnet restore ./Senswave.sln
@@ -61,12 +60,11 @@ jobs:
 
   end:
     runs-on: ubuntu-latest
-    needs: unit
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v3
         with:
-          dotnet-version: '9.x'
+          dotnet-version: '10.x'
 
       - name: Restore Senswave
         run: dotnet restore ./Senswave.sln
@@ -85,12 +83,11 @@ jobs:
 
   mqtt-end:
     runs-on: ubuntu-latest
-    needs: unit
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v3
         with:
-          dotnet-version: '9.x'
+          dotnet-version: '10.x'
 
       - name: Restore Senswave
         run: dotnet restore ./Senswave.sln
@@ -117,12 +114,11 @@ jobs:
 
   limits-end:
     runs-on: ubuntu-latest
-    needs: unit
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v3
         with:
-          dotnet-version: '9.x'
+          dotnet-version: '10.x'
 
       - name: Restore Senswave
         run: dotnet restore ./Senswave.sln
@@ -141,7 +137,6 @@ jobs:
 
   seed:
     runs-on: ubuntu-latest
-    needs: unit
     steps:
       - uses: actions/checkout@v4
 
@@ -151,7 +146,7 @@ jobs:
       - name: Set up .NET
         uses: actions/setup-dotnet@v3
         with:
-          dotnet-version: '9.x'
+          dotnet-version: '10.x'
 
       - name: Restore cache
         uses: actions/cache@v4
@@ -234,7 +229,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v3
         with:
-          dotnet-version: '9.x'
+          dotnet-version: '10.x'
 
       - name: Restore Unit Test Results
         uses: actions/cache@v4
@@ -285,7 +280,7 @@ jobs:
 
       - name: Generate Coverage Report
         continue-on-error: true
-        run: reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:"coveragereport" -reporttypes:"Html;Badges;TextSummary" -classfilters:"-*.Migrations.*" -assemblyfilters:"-*.EndTest;-Senswave.TestInfrastructure"
+        run: reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:"coveragereport" -reporttypes:"Html;Badges;TextSummary" -classfilters:"-*.Migrations.*" -assemblyfilters:"-*.EndTests;-Senswave.TestInfrastructure"
 
       - name: Display Coverage Summary
         continue-on-error: true
