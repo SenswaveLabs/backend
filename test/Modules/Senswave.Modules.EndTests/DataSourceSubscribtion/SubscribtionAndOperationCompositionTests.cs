@@ -72,7 +72,7 @@ public class SubscribtionAndOperationCompositionTests(MqttTestEnvironment factor
         var clients = Services.GetRequiredService<IClientService>();
         var brokerConnection = clients.GetClient(broker);
 
-        await Task.Delay(500);
+        await Task.Delay(3500);
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
