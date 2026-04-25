@@ -75,6 +75,12 @@ public class LimitFeatureTest(WebApplicationFactory<Program> factory) : IClassFi
     protected async Task<HttpResponseMessage> PostBrokerNoChecksPreLogged(HttpClient client)
         => await Tests.PostBrokerNoChecksPreLogged(client);
 
+    protected async Task<Guid> PostSubscribtion(Guid brokerId)
+        => await Tests.PostSubscribtion(Factory.CreateClient(), brokerId);
+
+    protected async Task<HttpResponseMessage> PostSubscribtionNoChecks(Guid brokerId)
+        => await Tests.PostSubscribtionNoChecks(Factory.CreateClient(), brokerId);
+
     #endregion
 
     #region Homes

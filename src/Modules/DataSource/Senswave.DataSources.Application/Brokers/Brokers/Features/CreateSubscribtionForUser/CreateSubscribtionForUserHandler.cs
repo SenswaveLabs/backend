@@ -1,4 +1,5 @@
 using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.Integration.DataSource.BrokerConnection.Notifications;
 
@@ -8,6 +9,7 @@ internal sealed class CreateSubscribtionForUserHandler(
     IMessageBus messageBus,
     ISubscribtionCommandRepository commandRepository,
     ISubscribtionQueryRepository queryRepository,
+    IOptionsSnapshot<BrokerOptions> options,
     ILogger<CreateSubscribtionForUserHandler> logger) : ICommandHandler<CreateSubscribtionForUserCommand, Guid>
 {
     public async Task<Result<Guid>> Handle(CreateSubscribtionForUserCommand request, CancellationToken cancellationToken)
@@ -32,6 +34,16 @@ internal sealed class CreateSubscribtionForUserHandler(
                 request.BrokerId, request.Topic);
 
             return Result<Guid>.Failure(CreateSubscribtionForUserErrors.SubscribtionAlreadyExists);
+        }
+
+        var currentCount = await queryRepository.CountSubscribtions(request.BrokerId, cancellationToken);
+
+        if (options.Value.Limits.BrokerSubscribtions <= currentCount)
+        {
+            logger.LogWarning("[Broker: {brokerId}] Maximum number of subscriptions reached: {maxSubscriptions}.",
+                request.BrokerId, options.Value.Limits.BrokerSubscribtions);
+
+            return Result<Guid>.Failure(CreateSubscribtionForUserErrors.MaximalNumberOfSubscribtions);
         }
 
         await commandRepository.CreateSubscribtion(request.BrokerId, request.Topic, cancellationToken);

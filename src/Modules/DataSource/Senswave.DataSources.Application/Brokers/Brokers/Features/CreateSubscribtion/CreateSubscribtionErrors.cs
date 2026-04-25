@@ -7,4 +7,5 @@ internal class CreateSubscribtionErrors
 
     public static Error FailedToCreateSubscribtion = Error.ServerError("SubscribtionNotCreaded", "Failed to create subscription.");
 
+    public static Error MaximalNumberOfSubscribtions = Error.Conflict("MaximalNumberOfSubscribtions", "Maximal number of subscriptions per data source reached.");
 }

@@ -60,7 +60,8 @@ public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifeti
         Limits = new()
         {
             Brokers = 2,
-            InstanceMaxBrokerClients = 3 // kEEP IT Brokers + 1
+            InstanceMaxBrokerClients = 3, // kEEP IT Brokers + 1
+            BrokerSubscribtions = 5
         },
         TestConnectionOnChange = false
     };
