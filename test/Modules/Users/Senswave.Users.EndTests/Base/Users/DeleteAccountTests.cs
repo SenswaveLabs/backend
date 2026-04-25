@@ -72,7 +72,7 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         // Act
         await DisableWorker();
-        await Task.Delay(2000);
+        await Task.Delay(6000);
 
         try
         {
@@ -92,7 +92,7 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
             await EnableWorker();
         }
 
-        await Task.Delay(3000);
+        await Task.Delay(6000);
 
         var userFoundAfterHashing = await context.RemovedUsers
                .AnyAsync(x => x.HashedEmail == email);

@@ -155,6 +155,25 @@ public class Tests
         return await client.DeleteAsync($"{Paths.BrokersPath}/{brokerId}");
     }
 
+    public static async Task<Guid> PostSubscribtion(HttpClient client, Guid brokerId)
+    {
+        var request = RequestFactory.CreatePostSubscribtionRequest($"test/{Guid.NewGuid()}").Serialize();
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.SubscribtionsPath(brokerId), request);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        return postResponse!.Id;
+    }
+
+    public static async Task<HttpResponseMessage> PostSubscribtionNoChecks(HttpClient client, Guid brokerId)
+    {
+        var request = RequestFactory.CreatePostSubscribtionRequest($"test/{Guid.NewGuid()}").Serialize();
+        await AuthorizeClientAsUser(client);
+        return await client.PostAsync(Paths.SubscribtionsPath(brokerId), request);
+    }
+
     #endregion
 
     #region Base Homes

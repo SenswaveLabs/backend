@@ -8,4 +8,6 @@ public class LimitsOptions
     public int InstanceMaxBrokerClients { get; set; } = 5000;
 
     public int Brokers { get; set; } = 2;
+
+    public int BrokerSubscribtions { get; set; } = 300;
 }
