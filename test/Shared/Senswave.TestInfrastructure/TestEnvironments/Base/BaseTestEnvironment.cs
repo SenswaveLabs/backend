@@ -96,7 +96,7 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
     #endregion
 
     #region ServicesMocks
-    
+
     public Mock<IGoogleService> GoogleServiceMock { get; } = new();
 
     public Mock<IEmailService> EmailServiceMock { get; } = new();

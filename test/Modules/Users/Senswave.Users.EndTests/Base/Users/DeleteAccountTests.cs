@@ -130,16 +130,16 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         try
         {
-             userExistsBefore = await context.Users
-                .AnyAsync(x => x.Email == email);
+            userExistsBefore = await context.Users
+               .AnyAsync(x => x.Email == email);
 
-             response = await client.DeleteAsync(Path);
+            response = await client.DeleteAsync(Path);
 
-             userDoesNotExistAfter = await context.Users
-                .AnyAsync(x => x.Email == email);
+            userDoesNotExistAfter = await context.Users
+               .AnyAsync(x => x.Email == email);
 
-             removedUserExists = await context.RemovedUsers
-                .AnyAsync(x => x.HashedEmail == email);
+            removedUserExists = await context.RemovedUsers
+               .AnyAsync(x => x.HashedEmail == email);
         }
         finally
         {
@@ -309,7 +309,7 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var roomId = await client.PostRoom(homeId, "test1");
         await client.PutDataSourceForHome(dataSourceId, homeId);
 
-        var deviceId =  await client.PostDevice(homeId, roomId);
+        var deviceId = await client.PostDevice(homeId, roomId);
         var operationId = await client.PostBooleanOperation(deviceId);
         var widgetId = await client.PostBooleanButtonWidget(operationId);
         var dashboardId = await client.PostDashboard(deviceId);
@@ -434,7 +434,7 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         Assert.True(homeReferenceExists);
         Assert.True(dataSourceReferenceExists);
         Assert.Single(correctSharingsExists);
-        Assert.Equal(sharedUserEntity.Id , correctSharingsExists.First().UserId);
+        Assert.Equal(sharedUserEntity.Id, correctSharingsExists.First().UserId);
     }
 
     [Fact]

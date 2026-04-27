@@ -1,8 +1,8 @@
 namespace Senswave.Automations.Api.Features.PutResultToAutomation;
 
-internal sealed class PutResultEndpoint: IEndpoint
+internal sealed class PutResultEndpoint : IEndpoint
 {
-    
+
     public void Map(IEndpointRouteBuilder app)
     {
         app.MapPut("automations/results/{automationId:guid}", PutResultToAutomation)
@@ -14,8 +14,8 @@ internal sealed class PutResultEndpoint: IEndpoint
             .Produces<ErrorProblemDetails>(400)
             .Produces<ErrorProblemDetails>(404);
     }
-    
-    
+
+
     [Authorize(AuthenticationSchemes = "Identity.Bearer")]
     private async Task<IResult> PutResultToAutomation(
         [FromRoute] Guid automationId,
@@ -24,13 +24,13 @@ internal sealed class PutResultEndpoint: IEndpoint
         IRequestContext context)
     {
         var command = automationId.ToCommand(context.UserId, request.OperationId, request.Value);
-        
+
         var result = await mediator.Send(command);
-        
+
         if (result.IsFailure)
             return result.ToResultsDetails();
-        
+
         return Results.Ok();
     }
-    
+
 }

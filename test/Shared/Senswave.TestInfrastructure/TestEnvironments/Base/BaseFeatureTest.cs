@@ -18,7 +18,6 @@ using Senswave.TestInfrastructure.TestSetup.Models.Users;
 using Senswave.Users.Domain.ValueObjects;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Text.Json.Serialization.Metadata;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
@@ -154,7 +153,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         {
             current = current?[parts[i]];
 
-            if (current == null) 
+            if (current == null)
                 throw new ArgumentNullException(nameof(current));
         }
 

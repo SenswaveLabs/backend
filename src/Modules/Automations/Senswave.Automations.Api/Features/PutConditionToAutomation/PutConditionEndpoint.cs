@@ -1,6 +1,6 @@
 namespace Senswave.Automations.Api.Features.PutConditionToAutomation;
 
-internal sealed class PutConditionEndpoint: IEndpoint
+internal sealed class PutConditionEndpoint : IEndpoint
 {
     public void Map(IEndpointRouteBuilder app)
     {
@@ -13,7 +13,7 @@ internal sealed class PutConditionEndpoint: IEndpoint
             .Produces<ErrorProblemDetails>(400)
             .Produces<ErrorProblemDetails>(404);
     }
-    
+
     [Authorize(AuthenticationSchemes = "Identity.Bearer")]
     private async Task<IResult> PutConditionToAutomation(
         [FromRoute] Guid automationId,
@@ -22,12 +22,12 @@ internal sealed class PutConditionEndpoint: IEndpoint
         IRequestContext context)
     {
         var command = automationId.ToCommand(context.UserId, request.OperationId, request.ConditionType, request.ConditionConfiguration);
-        
+
         var result = await mediator.Send(command);
-        
+
         if (result.IsFailure)
             return result.ToResultsDetails();
-        
+
         return Results.Ok();
     }
 }

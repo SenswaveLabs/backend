@@ -79,7 +79,7 @@ internal class ActionService(
 
         if (preprocessingResult.IsFailure)
             return Result<Guid>.Failure(preprocessingResult.Errors);
-        
+
         var result = await operationActionService
             .OperationActionWithEvent(preprocessingResult.Data.OperationId, preprocessingResult.Data.Value, cancellationToken);
 

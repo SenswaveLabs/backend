@@ -5,17 +5,17 @@ namespace Senswave.Devices.Domain.Operations.Services;
 public interface IOperationActionService
 {
     Task<Result<List<Guid>>> IncomingOperationActionProcessing(
-        Guid dataSourceReferenceId, 
+        Guid dataSourceReferenceId,
         string payload,
         CancellationToken cancellationToken);
 
     Task<Result<OperationAssembledModel>> OperationActionWithEvent(
-        Guid operationId, 
+        Guid operationId,
         JsonValue value,
         CancellationToken cancellationToken);
 
     Task<Result<OperationAssembledModel>> OperationAction(
-        Guid operationId, 
+        Guid operationId,
         JsonValue value,
         CancellationToken cancellationToken);
 }

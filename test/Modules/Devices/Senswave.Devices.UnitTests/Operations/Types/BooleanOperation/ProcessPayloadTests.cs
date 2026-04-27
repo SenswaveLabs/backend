@@ -45,7 +45,7 @@ public class ProcessPayloadTests : BaseBooleanTest
     public void ProcessPayloadMappedText(string payload, JsonValueKind expected)
     {
         // Arrange
-        var operation = Operation; 
+        var operation = Operation;
         operation.Configuration["trueValue"] = "No";
         operation.Configuration["falseValue"] = "Yes";
 

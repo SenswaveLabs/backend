@@ -42,7 +42,8 @@ public class ConfirmEmailV2Tests(BaseTestEnvironment environment) : BaseFeatureT
                 username,
                 It.IsAny<string>(),
                 It.IsAny<string>()))
-            .Returns((string to, string subject, string body) => {
+            .Returns((string to, string subject, string body) =>
+            {
                 bodyEmail = body;
                 toEmail = to;
 
@@ -59,7 +60,7 @@ public class ConfirmEmailV2Tests(BaseTestEnvironment environment) : BaseFeatureT
         var doc = new HtmlDocument();
         doc.LoadHtml(bodyEmail);
         var linkNode = doc.DocumentNode.SelectSingleNode("(//a)[3]");
-        var confirmationLink = linkNode?.GetAttributeValue("href", string.Empty).Replace("&amp;","&")!;
+        var confirmationLink = linkNode?.GetAttributeValue("href", string.Empty).Replace("&amp;", "&")!;
         var confirmationResult = await client.GetAsync(confirmationLink);
 
         var user = await userManager.FindByNameAsync(username);
@@ -92,7 +93,8 @@ public class ConfirmEmailV2Tests(BaseTestEnvironment environment) : BaseFeatureT
                 It.IsIn(username, username2),
                 It.IsAny<string>(),
                 It.IsAny<string>()))
-            .Returns((string to, string subject, string body) => {
+            .Returns((string to, string subject, string body) =>
+            {
                 bodyEmail = body;
                 toEmail = to;
 
@@ -158,7 +160,8 @@ public class ConfirmEmailV2Tests(BaseTestEnvironment environment) : BaseFeatureT
                 username,
                 It.IsAny<string>(),
                 It.IsAny<string>()))
-            .Returns((string to, string subject, string body) => {
+            .Returns((string to, string subject, string body) =>
+            {
                 bodyEmail = body;
                 toEmail = to;
 

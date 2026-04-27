@@ -1,6 +1,8 @@
 ﻿using MailKit;
 using MassTransit.Logging;
 using Npgsql;
+using OpenTelemetry.Logs;
+using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 using Senswave.DataSources.Api;
 using Senswave.Infrastructure;
@@ -8,8 +10,6 @@ using Senswave.Infrastructure.Diagnostics.OpenTelemetry;
 using Senswave.Infrastructure.Web.Diagnostics;
 using Senswave.Infrastructure.Web.Diagnostics.Health;
 using Senswave.LiveUpdates.Api;
-using OpenTelemetry.Logs;
-using OpenTelemetry.Metrics;
 
 namespace Senswave.Api.Diagnostics;
 

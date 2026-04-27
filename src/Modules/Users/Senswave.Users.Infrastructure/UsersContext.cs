@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Senswave.Infrastructure.Extensions;
 using Senswave.Infrastructure.Persistence;
@@ -33,7 +33,7 @@ public class UsersContext(IOptions<PostgreSqlOptions> options) : IdentityDbConte
             x.ToTable("RemovedUsers");
         });
 
-        modelBuilder.Entity<PrivacyPolicy>(x =>         
+        modelBuilder.Entity<PrivacyPolicy>(x =>
         {
             x.ToTable("PrivacyPolicies", x =>
             {

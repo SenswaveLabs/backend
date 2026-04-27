@@ -1,7 +1,6 @@
 ﻿using Senswave.TestInfrastructure.TestEnvironments.Common;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using Senswave.TestInfrastructure.TestSetup.Models.Common;
-using System.Net;
 using System.Text.Json;
 
 namespace Senswave.TestInfrastructure.Extensions;

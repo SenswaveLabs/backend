@@ -1,6 +1,9 @@
 ﻿using Asp.Versioning;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Options;
+using Microsoft.OpenApi;
 using Senswave.Abstractions.Modules;
+using Senswave.Api.Cors;
 using Senswave.Api.Diagnostics;
 using Senswave.Api.Public;
 using Senswave.Api.RateLimiters;
@@ -14,19 +17,16 @@ using Senswave.Infrastructure;
 using Senswave.Infrastructure.Module;
 using Senswave.Infrastructure.Persistence;
 using Senswave.Infrastructure.Web;
+using Senswave.Infrastructure.Web.Diagnostics;
+using Senswave.Infrastructure.Web.Diagnostics.Health;
 using Senswave.Infrastructure.Web.Endpoints;
+using Senswave.Infrastructure.Web.Exceptions;
 using Senswave.LiveUpdates.Api;
 using Senswave.Users.Api;
 using Senswave.Users.Infrastructure;
 using Senswave.Users.Infrastructure.Middlewares;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using System.Reflection;
-using Microsoft.AspNetCore.DataProtection;
-using Senswave.Infrastructure.Web.Diagnostics.Health;
-using Senswave.Infrastructure.Web.Diagnostics;
-using Senswave.Infrastructure.Web.Exceptions;
-using Senswave.Api.Cors;
-using Microsoft.OpenApi;
 
 namespace Senswave.Api;
 

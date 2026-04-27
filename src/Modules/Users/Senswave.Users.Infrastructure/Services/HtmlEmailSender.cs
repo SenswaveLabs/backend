@@ -4,6 +4,7 @@ using Senswave.Users.Domain.Interfaces;
 using Senswave.Users.Infrastructure.Options;
 
 namespace Senswave.Users.Infrastructure.Services;
+
 internal class HtmlEmailSender(
     IOptionsMonitor<EmailSenderOptions> emailOptions,
     IEmailService emailService,

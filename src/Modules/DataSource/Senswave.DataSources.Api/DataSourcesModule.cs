@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using Senswave.Abstractions.Modules;
 using Senswave.DataSources.Application;
 using Senswave.DataSources.BrokerConnection;

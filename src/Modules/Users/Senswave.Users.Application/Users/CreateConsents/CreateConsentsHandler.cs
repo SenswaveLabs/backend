@@ -4,8 +4,8 @@ using Senswave.Users.Domain.Repositories;
 namespace Senswave.Users.Application.Users.CreateConsents;
 
 internal sealed class CreateConsentsHandler(
-    ICommandUserRepository commandUserRepository, 
-    IQueryLegalRepository queryLegalRepository, 
+    ICommandUserRepository commandUserRepository,
+    IQueryLegalRepository queryLegalRepository,
     ILogger<CreateConsentsCommand> logger) : ICommandHandler<CreateConsentsCommand>
 {
     public async Task<Result> Handle(CreateConsentsCommand request, CancellationToken cancellationToken)
@@ -26,8 +26,8 @@ internal sealed class CreateConsentsHandler(
             .OrderByDescending(x => x.CreatedAtUtc)
             .FirstOrDefault();
 
-        if (lastConsent is not null && 
-            lastConsent.TermsAndConditionsId == terms.Id && 
+        if (lastConsent is not null &&
+            lastConsent.TermsAndConditionsId == terms.Id &&
             lastConsent.PrivacyPolicyId == privacy.Id)
         {
             logger.LogInformation("[User: {userId}] User has already accepted the conditions.", request.UserId);

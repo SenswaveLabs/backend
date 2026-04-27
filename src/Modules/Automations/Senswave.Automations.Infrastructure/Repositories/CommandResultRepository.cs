@@ -17,7 +17,7 @@ public class CommandResultRepository(
             .Include(x => x.Automation)
                 .ThenInclude(a => a.Results)
             .FirstOrDefaultAsync(cancellationToken);
-    
+
     public async Task<Result> DeleteResult(AutomationResult result, CancellationToken cancellationToken)
     {
         var transaction = await context.Database.BeginTransactionAsync(cancellationToken);

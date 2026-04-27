@@ -7,7 +7,6 @@ using Senswave.DataSources.Infrastructure;
 using Senswave.Devices.Infrastructure;
 using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
 using Senswave.Integration.DataTransfer.Devices;
-using Senswave.Integration.DataTransfer.MessageOperationProcessed;
 using Senswave.Integration.DataTransfer.PublishMessageToDevice;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using Senswave.TestInfrastructure.TestSetup.Models;

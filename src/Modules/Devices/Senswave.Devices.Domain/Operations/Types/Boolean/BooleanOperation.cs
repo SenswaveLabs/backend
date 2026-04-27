@@ -126,22 +126,23 @@ public sealed class BooleanOperation(
         }
     }
 
-    public override Operation ToOperation()
+    public override Operation AsOperationEntity()
     {
         var preparedConfiguration = configuration.ToBaseConfiguration();
-        if (configuration.TrueValue != null)
-            preparedConfiguration["trueValue"] = configuration.TrueValue.DeepClone();
-        if (configuration.FalseValue != null)
-            preparedConfiguration["falseValue"] = configuration.FalseValue.DeepClone();
+
+        preparedConfiguration["trueValue"] = configuration.EffectiveTrueValue;
+        preparedConfiguration["falseValue"] = configuration.EffectiveFalseValue;
+
         _operation.Configuration = preparedConfiguration;
+
         return _operation;
     }
 
     private static Result<bool> Resolve(string payload, string trueComparable, string falseComparable)
     {
-        if (payload == trueComparable) 
+        if (payload == trueComparable)
             return Result<bool>.Success(true);
-        if (payload == falseComparable) 
+        if (payload == falseComparable)
             return Result<bool>.Success(false);
 
         return Result<bool>.Failure(Error.Failure("PayloadIsNotValidBoolean", "Processed value is not valid type."));

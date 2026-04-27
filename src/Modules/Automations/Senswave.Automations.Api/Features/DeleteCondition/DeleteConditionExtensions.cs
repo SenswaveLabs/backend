@@ -6,6 +6,7 @@ internal static class DeleteConditionExtensions
 {
     public static DeleteConditionCommand ToDeleteConditionCommand(this Guid conditionId, Guid userId) => new()
     {
-        ConditionId = conditionId, UserId = userId
+        ConditionId = conditionId,
+        UserId = userId
     };
 }

@@ -8,7 +8,7 @@ public sealed class LagalPpAndTcService(
     UsersContext context, ILogger<LagalPpAndTcService> logger) : ILegalService
 {
     public static string PrivacyPolicyDirPath = Path.Combine(AppContext.BaseDirectory, "Resources", "PrivacyPolicy");
-    
+
     public static string TermsAndConditionsDirPath = Path.Combine(AppContext.BaseDirectory, "Resources", "TermsAndConditions");
 
     private const string MainFileName = "main.md";

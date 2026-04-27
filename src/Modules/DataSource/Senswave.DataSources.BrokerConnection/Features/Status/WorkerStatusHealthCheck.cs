@@ -19,7 +19,7 @@ public class WorkerStatusHealthCheck(IRequestClient<WorkerStatusRequest> request
                 logger.LogDebug("Data source worker health check succeeded.");
                 return HealthCheckResult.Healthy("Data source worker is healthy");
             }
-            
+
             logger.LogDebug("Data source worker health check reported unhealthy status.");
             return HealthCheckResult.Unhealthy("Data source worker is unhealthy.");
         }

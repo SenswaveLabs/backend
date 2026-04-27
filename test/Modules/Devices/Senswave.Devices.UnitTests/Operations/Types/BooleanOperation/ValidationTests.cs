@@ -14,7 +14,7 @@ public class ValidationTests : BaseBooleanTest
         // Act
         var implementation = factory.Create(operation).Data;
         var result = await implementation.Validate();
-        var parsedOperation = implementation.ToOperation();
+        var parsedOperation = implementation.AsOperationEntity();
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -30,7 +30,7 @@ public class ValidationTests : BaseBooleanTest
         // Act
         var implementation = factory.Create(operation).Data;
         var result = await implementation.Validate();
-        var parsedOperation = implementation.ToOperation();
+        var parsedOperation = implementation.AsOperationEntity();
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -91,7 +91,7 @@ public class ValidationTests : BaseBooleanTest
         //Act
         var implementation = factory.Create(operation).Data;
         var result = await implementation.Validate();
-        var parsedOperation = implementation.ToOperation();
+        var parsedOperation = implementation.AsOperationEntity();
 
         //Assert
         Assert.True(result.IsSuccess);
@@ -123,7 +123,7 @@ public class ValidationTests : BaseBooleanTest
         //Act
         var implementation = factory.Create(operation).Data;
         var result = await implementation.Validate();
-        var parsedOperation = implementation.ToOperation();
+        var parsedOperation = implementation.AsOperationEntity();
 
         //Assert
         Assert.True(result.IsSuccess);
@@ -140,7 +140,6 @@ public class ValidationTests : BaseBooleanTest
         //Act
         var implementation = factory.Create(operation).Data;
         var result = await implementation.Validate();
-        var parsedOperation = implementation.ToOperation();
 
         //Assert
         Assert.True(result.IsFailure);
@@ -156,7 +155,6 @@ public class ValidationTests : BaseBooleanTest
         //Act
         var implementation = factory.Create(operation).Data;
         var result = await implementation.Validate();
-        var parsedOperation = implementation.ToOperation();
 
         //Assert
         Assert.False(result.IsSuccess);
@@ -173,7 +171,6 @@ public class ValidationTests : BaseBooleanTest
         //Act
         var implementation = factory.Create(operation).Data;
         var result = await implementation.Validate();
-        var parsedOperation = implementation.ToOperation();
 
         //Assert
         Assert.False(result.IsSuccess);
@@ -192,7 +189,6 @@ public class ValidationTests : BaseBooleanTest
         //Act
         var implementation = factory.Create(operation).Data;
         var result = await implementation.Validate();
-        var parsedOperation = implementation.ToOperation();
 
         //Assert
         Assert.False(result.IsSuccess);

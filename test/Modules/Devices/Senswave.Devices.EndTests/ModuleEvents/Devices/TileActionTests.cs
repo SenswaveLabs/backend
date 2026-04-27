@@ -57,7 +57,7 @@ public class TileActionTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
     }
 
     [Fact]
-    public async Task EventFiredOnIncomingAction() 
+    public async Task EventFiredOnIncomingAction()
     {
         // Arrange
         var client = CreateClient();

@@ -1,4 +1,5 @@
 namespace Senswave.Integration.DataSource.CreateSubscription;
+
 using Senswave.Integration.Shared;
 
 public record CreateSubscriptionResponse : BaseInternalResponse

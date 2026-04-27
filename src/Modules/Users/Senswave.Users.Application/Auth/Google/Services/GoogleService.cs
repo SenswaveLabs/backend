@@ -7,7 +7,7 @@ using Senswave.Users.Application.Auth.Google.Login;
 namespace Senswave.Users.Application.Auth.Google.Services;
 
 internal sealed class GoogleService(
-    IOptionsSnapshot<AuthOptions> authOptions, 
+    IOptionsSnapshot<AuthOptions> authOptions,
     ILogger<GoogleService> logger) : IGoogleService
 {
     private readonly GoogleAuthOptions options = authOptions.Value.Google;

@@ -130,7 +130,7 @@ public sealed class TextOperation(
         }
     }
 
-    public override Operation ToOperation()
+    public override Operation AsOperationEntity()
     {
         _operation.Configuration = configuration.ToBaseConfiguration();
         return _operation;

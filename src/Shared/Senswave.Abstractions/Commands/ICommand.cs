@@ -2,6 +2,7 @@
 using Senswave.Abstractions.Resulting;
 
 namespace Senswave.Abstractions.Commands;
+
 public interface ICommand : IRequest<Result>
 {
 }

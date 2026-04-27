@@ -185,7 +185,7 @@ public class HexColorOperation(
         }
     }
 
-    public override Operation ToOperation()
+    public override Operation AsOperationEntity()
     {
         var preparedConfiguration = configuration.ToBaseConfiguration();
         _operation.Configuration = preparedConfiguration;

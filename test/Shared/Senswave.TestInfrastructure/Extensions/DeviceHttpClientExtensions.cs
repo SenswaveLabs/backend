@@ -1,9 +1,6 @@
-﻿using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
-using Senswave.Homes.Domain.Homes.Entities;
-using Senswave.TestInfrastructure.TestEnvironments.Common;
+﻿using Senswave.TestInfrastructure.TestEnvironments.Common;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using Senswave.TestInfrastructure.TestSetup.Models.Common;
-using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 

@@ -3,8 +3,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Senswave.Automations.Api.Features.PutResultToAutomation;
 using Senswave.Automations.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestSetup.Models.Common;
-using System.Text.Json.Nodes;
 
 namespace Senswave.Automations.EndTests.Base;
 
@@ -25,40 +23,40 @@ public class PutResultTests(BaseTestEnvironment factory) : BaseFeatureTest(facto
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
-    
+
     [Fact]
     public async Task UserCanPutResultToAutomation()
     {
         // Arrange
-        const string valueToSend = "newValueToSend124"; 
+        const string valueToSend = "newValueToSend124";
         var client = await CreateUser();
         var entities = await SetUpTestEntities();
 
         // Act
         var request = Request(entities.OperationId2, valueToSend);
         var response = await client.PutAsync($"{Paths.AutomationResultsPath}/{entities.AutomationId}", request.Serialize());
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         CheckResultPutted(entities.AutomationId, valueToSend);
     }
-    
+
     [Fact]
     public async Task UserCanNotPutNotExistingOperation()
     {
         // Arrange
-        const string valueToSend = "newValueToSend124"; 
+        const string valueToSend = "newValueToSend124";
         var client = await CreateUser();
         var entities = await SetUpTestEntities();
 
         // Act
         var request = Request(Guid.NewGuid(), valueToSend);
         var response = await client.PutAsync($"{Paths.AutomationResultsPath}/{entities.AutomationId}", request.Serialize());
-    
+
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
-    
+
     [Theory]
     [MemberData(nameof(HomePriviliges))]
     public async Task MaliciousUserCanNotPutResult(string privilege)
@@ -73,11 +71,11 @@ public class PutResultTests(BaseTestEnvironment factory) : BaseFeatureTest(facto
         // Act
         var request = Request(entities.OperationId2, valueToSend);
         var response = await notOwner.PutAsync($"{Paths.AutomationResultsPath}/{entities.AutomationId}", request.Serialize());
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
-    
+
     private static PutResultRequest Request(Guid operationId, string value) => new()
     {
         OperationId = operationId,

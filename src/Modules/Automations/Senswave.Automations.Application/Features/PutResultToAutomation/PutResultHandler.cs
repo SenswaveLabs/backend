@@ -10,7 +10,7 @@ public class PutResultHandler(
     ICommandAutomationRepository commandAutomationRepository,
     ICommandResultRepository commandResultRepository,
     ILogger<PutResultHandler> logger,
-    IRequestClient<OperationExistsRequest> operationExistsClient) 
+    IRequestClient<OperationExistsRequest> operationExistsClient)
     : ICommandHandler<PutResultCommand>
 {
     public async Task<Result> Handle(PutResultCommand request, CancellationToken cancellationToken)
@@ -20,7 +20,7 @@ public class PutResultHandler(
         var automation = await commandAutomationRepository.GetAutomation(request.AutomationId, cancellationToken);
         if (automation is null)
             return Result.Failure([PutResultErrors.AutomationNotFound]);
-        
+
         var isOwner = automationAccessService.IsOwner(automation.HomesReference, request.UserId);
 
         if (!isOwner)
@@ -28,10 +28,10 @@ public class PutResultHandler(
 
         var canActOperation =
             await automationAccessService.CanActDevices([request.Result!.OperationId], request.UserId, cancellationToken);
-        
+
         if (!canActOperation)
             return Result.Failure([PutResultErrors.UserHasNoAccess]);
-        
+
         var operationExists =
             await operationExistsClient.GetResponse<OperationExistsResponse>(
                 new OperationExistsRequest() { OperationId = request.Result!.OperationId }, cancellationToken);
@@ -50,7 +50,7 @@ public class PutResultHandler(
         var response = await commandResultRepository.AddResult(automationResult, cancellationToken);
         if (response.IsFailure)
             return Result.Failure([PutResultErrors.DatabaseError]);
-        
+
         return Result.Success();
     }
 }

@@ -78,7 +78,7 @@ internal sealed class DeleteAccountHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[User: {userId}] Failed to delete user account. Errors: {Errors}", 
+            logger.LogError("[User: {userId}] Failed to delete user account. Errors: {Errors}",
                 request.UserId, result.Errors.FirstOrDefault()?.Description);
 
             return Result.Failure(Error.ServerError("UserDeletionFailed", "An error occurred while deleting the user account."));

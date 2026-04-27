@@ -17,7 +17,7 @@ public class HealthCheckMiddleware(IOptionsSnapshot<HealthOptions> options) : IM
             await MeasureHealth(context);
             return;
         }
-        
+
         await next(context);
     }
 

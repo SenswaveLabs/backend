@@ -1,8 +1,6 @@
-﻿using MassTransit.Futures.Contracts;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Automations.Api.Features.PutResultToAutomation;
-using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 
@@ -11,7 +9,7 @@ namespace Senswave.Automations.EndTests.Base;
 [Trait("Collection", "EndTest")]
 public class DeleteResultTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
-    
+
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
@@ -19,15 +17,15 @@ public class DeleteResultTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var client = CreateUnauthorizedClient();
         var entities = await SetUpTestEntities();
         var automationResultId = GetAutomationResultId(entities.AutomationId);
-            
+
         // Act
         var response = await client.DeleteAsync($"{Paths.AutomationResultsPath}/{automationResultId}");
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
-    
-    
+
+
     [Fact]
     public async Task OwnerCanDeleteResultFromAutomation()
     {
@@ -35,10 +33,10 @@ public class DeleteResultTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var client = await CreateUser();
         var entities = await SetUpTestEntities();
         var automationResultId = GetAutomationResultId(entities.AutomationId);
-            
+
         // Act
         await client.PutAsync(
-            $"{Paths.AutomationResultsPath}/{entities.AutomationId}", 
+            $"{Paths.AutomationResultsPath}/{entities.AutomationId}",
             PutAdditionalResultToAutomationRequest(entities.OperationId2, "newValue").Serialize());
         var response = await client.DeleteAsync($"{Paths.AutomationResultsPath}/{automationResultId}");
 
@@ -46,7 +44,7 @@ public class DeleteResultTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         AutomationResultDeleted(entities.AutomationId, automationResultId);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
-    
+
     [Theory]
     [MemberData(nameof(HomePriviliges))]
     public async Task FriendCanNotDeleteResultFromAutomation(string privilege)
@@ -65,7 +63,7 @@ public class DeleteResultTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var response = await notOwner.DeleteAsync($"{Paths.AutomationResultsPath}/{automationResultId}");
 
         var automationResultExists = await context.Automations
-            .Where(x => x.Results.Any(x=> x.Id == automationResultId))
+            .Where(x => x.Results.Any(x => x.Id == automationResultId))
             .AnyAsync();
 
         // Assert
@@ -80,14 +78,14 @@ public class DeleteResultTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var client = await CreateUser();
         var entities = await SetUpTestEntities();
         var automationResultId = GetAutomationResultId(entities.AutomationId);
-            
+
         // Act
         var response = await client.DeleteAsync($"{Paths.AutomationResultsPath}/{automationResultId}");
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
-    
+
     [Fact]
     public async Task CanNotDeleteNotExistingResultFromAutomation()
     {
@@ -95,10 +93,10 @@ public class DeleteResultTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var client = await CreateUser();
         var entities = await SetUpTestEntities();
         var automationResultId = GetAutomationResultId(entities.AutomationId);
-            
+
         // Act
         await client.PutAsync(
-            $"{Paths.AutomationResultsPath}/{entities.AutomationId}", 
+            $"{Paths.AutomationResultsPath}/{entities.AutomationId}",
             PutAdditionalResultToAutomationRequest(entities.OperationId2, "newValue").Serialize());
         var response = await client.DeleteAsync($"{Paths.AutomationResultsPath}/{automationResultId}");
         var response2 = await client.DeleteAsync($"{Paths.AutomationResultsPath}/{automationResultId}");
@@ -118,10 +116,10 @@ public class DeleteResultTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
             .Where(automation => automation.Id == automationId)
             .Include(automation => automation.Results)
             .First();
-        
+
         Assert.NotNull(automation);
         Assert.NotEmpty(automation.Results);
-        
+
         return automation.Results.First().Id;
     }
 
@@ -134,15 +132,15 @@ public class DeleteResultTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
             .Where(automation => automation.Id == automationId)
             .Include(automation => automation.Results)
             .First();
-        
+
         Assert.NotNull(automation);
         Assert.DoesNotContain(automation.Results, result => result.Id == resultId);
     }
-    
+
     private static PutResultRequest PutAdditionalResultToAutomationRequest(Guid operationId, string value) => new()
     {
         OperationId = operationId,
         Value = value
     };
-    
+
 }

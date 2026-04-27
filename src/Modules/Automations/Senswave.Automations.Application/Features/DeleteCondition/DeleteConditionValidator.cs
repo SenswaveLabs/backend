@@ -1,6 +1,6 @@
 namespace Senswave.Automations.Application.Features.DeleteCondition;
 
-public class DeleteConditionValidator: AbstractValidator<DeleteConditionCommand>
+public class DeleteConditionValidator : AbstractValidator<DeleteConditionCommand>
 {
     public DeleteConditionValidator()
     {

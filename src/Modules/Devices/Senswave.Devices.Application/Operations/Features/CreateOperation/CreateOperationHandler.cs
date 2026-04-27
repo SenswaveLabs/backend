@@ -82,7 +82,7 @@ public class CreateOperationHandler(
             return Result<Operation>.Failure(CreateOperationErrors.OperationsLimitReached);
         }
 
-        var operation = initializationResult.Data.ToOperation();
+        var operation = initializationResult.Data.AsOperationEntity();
 
         var createResult = await commandRepository.CreateOperation(
             request.DeviceId,
