@@ -1,11 +1,11 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MQTTnet;
-using Senswave.Devices.Domain.Operations.ValueObjects;
 using MQTTnet.Client;
 using MQTTnet.Formatter;
 using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.DataSources.Infrastructure;
+using Senswave.Devices.Domain.Operations.ValueObjects;
 using Senswave.Devices.Infrastructure;
 using Senswave.Homes.Infrastructure;
 using Senswave.TestInfrastructure.Extensions;

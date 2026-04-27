@@ -14,7 +14,7 @@ public class ValidateConfigurationTests : BaseTextTest
         // Act
         var implementation = factory.Create(operation).Data;
         var result = await implementation.Validate();
-        var parsedOperation = implementation.ToOperation();
+        var parsedOperation = implementation.AsOperationEntity();
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -30,7 +30,7 @@ public class ValidateConfigurationTests : BaseTextTest
         // Act
         var implementation = factory.Create(operation).Data;
         var result = await implementation.Validate();
-        var parsedOperation = implementation.ToOperation();
+        var parsedOperation = implementation.AsOperationEntity();
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -91,7 +91,7 @@ public class ValidateConfigurationTests : BaseTextTest
         //Act
         var implementation = factory.Create(operation).Data;
         var result = await implementation.Validate();
-        var parsedOperation = implementation.ToOperation();
+        var parsedOperation = implementation.AsOperationEntity();
 
         //Assert
         Assert.True(result.IsSuccess);
@@ -123,7 +123,7 @@ public class ValidateConfigurationTests : BaseTextTest
         //Act
         var implementation = factory.Create(operation).Data;
         var result = await implementation.Validate();
-        var parsedOperation = implementation.ToOperation();
+        var parsedOperation = implementation.AsOperationEntity();
 
         //Assert
         Assert.True(result.IsSuccess);

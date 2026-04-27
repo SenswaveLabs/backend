@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
-using Senswave.Abstractions.Contexts;
 using Senswave.Integration.Devices.Devices;
 using Senswave.Integration.Homes.Home;
 using Senswave.LiveUpdates.Api.Extensions;

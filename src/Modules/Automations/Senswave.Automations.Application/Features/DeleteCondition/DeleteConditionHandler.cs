@@ -5,7 +5,7 @@ namespace Senswave.Automations.Application.Features.DeleteCondition;
 
 public class DeleteConditionHandler(
     ICommandConditionRepository commandConditionRepository,
-    IAutomationAccessService  automationAccessService)
+    IAutomationAccessService automationAccessService)
     : ICommandHandler<DeleteConditionCommand>
 {
     public async Task<Result> Handle(DeleteConditionCommand request, CancellationToken cancellationToken)
@@ -19,7 +19,7 @@ public class DeleteConditionHandler(
         var isOwner = automationAccessService.IsOwner(automationCondition.Automation.HomesReference, request.UserId);
         if (!isOwner)
             return Result.Failure([DeleteConditionErrors.UserHasNoAccess]);
-        
+
         // TODO: Uncomment after implementing Put Condition(test issue)
         // User can not delete last condition from automation
         // if (automationCondition.Automation.Conditions.Count == 1)
@@ -30,7 +30,7 @@ public class DeleteConditionHandler(
 
         if (dbTransactionResult.IsFailure)
             return Result.Failure([DeleteConditionErrors.CanNotDeleteCondition]);
-        
+
         return Result.Success();
     }
 }

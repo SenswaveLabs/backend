@@ -1,7 +1,7 @@
 ﻿using Senswave.Abstractions.Resulting;
+using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Extensions;
 using Senswave.Devices.Domain.Devices.Models;
-using Senswave.Devices.Domain.Devices.Enums;
 
 namespace Senswave.Devices.Api.Devices.DisplayDevice;
 

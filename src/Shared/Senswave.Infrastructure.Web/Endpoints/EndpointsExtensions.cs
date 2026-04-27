@@ -32,7 +32,7 @@ public static class EndpointsExtensions
         }
     }
 
-    public static void MapPublicEndpoints (this IEndpointRouteBuilder endpointRouteBuilder, IEnumerable<IEndpoint> endpoints)
+    public static void MapPublicEndpoints(this IEndpointRouteBuilder endpointRouteBuilder, IEnumerable<IEndpoint> endpoints)
     {
         foreach (IEndpoint endpoint in endpoints)
         {

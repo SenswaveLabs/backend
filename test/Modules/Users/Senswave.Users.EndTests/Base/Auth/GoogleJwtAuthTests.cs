@@ -5,7 +5,6 @@ using Senswave.Abstractions.Resulting;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.Users.Application.Auth.Google;
 using Senswave.Users.Domain.Entity;
-using Senswave.Users.Infrastructure.Migrations;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -100,7 +99,7 @@ public class GoogleJwtAuthTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var contentData = JsonSerializer.Deserialize<JsonObject>(content);
         var token = contentData?["accessToken"]?.GetValue<string>();
 
-        client.DefaultRequestHeaders.Authorization = 
+        client.DefaultRequestHeaders.Authorization =
             new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
 
         var userDataResponse = await client.GetAsync(Paths.UsersPath);

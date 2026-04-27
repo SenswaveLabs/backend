@@ -11,7 +11,7 @@ public class SwitchDisplayTests : BaseSwitchTests
         widgetQueryRepository.Setup(x => x.GetWidgetWithOperation(widget.Id, default))
             .ReturnsAsync(widget);
 
-        var latestValue = widget.Operation.Values
+        var latestValue = widget.Operation!.Values
             .OrderBy(x => x.ProcessedAtUtc)
             .Last();
 
@@ -30,7 +30,7 @@ public class SwitchDisplayTests : BaseSwitchTests
     {
         // Arrange
         var widget = BooleanWidget;
-        widget.Operation.Values = [];
+        widget.Operation!.Values = [];
         widgetQueryRepository.Setup(x => x.GetWidgetWithOperation(widget.Id, default))
             .ReturnsAsync(widget);
 

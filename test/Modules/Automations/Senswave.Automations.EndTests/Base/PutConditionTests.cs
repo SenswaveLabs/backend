@@ -24,7 +24,7 @@ public class PutConditionTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
-    
+
     [Fact]
     public async Task UserCanPutConditionToAutomation()
     {
@@ -35,12 +35,12 @@ public class PutConditionTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
         // Act
         var request = Request(entities.OperationId2);
         var response = await client.PutAsync($"{Paths.AutomationConditionsPath}/{entities.AutomationId}", request.Serialize());
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         CheckConditionPutted(entities.AutomationId, entities.OperationId2);
     }
-    
+
     [Fact]
     public async Task UserCanNotPutNotExistingOperation()
     {
@@ -51,11 +51,11 @@ public class PutConditionTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
         // Act
         var request = Request(Guid.NewGuid());
         var response = await client.PutAsync($"{Paths.AutomationConditionsPath}/{entities.AutomationId}", request.Serialize());
-    
+
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
-    
+
     [Theory]
     [MemberData(nameof(HomePriviliges))]
     public async Task MaliciousUserCanNotPutResult(string privilege)
@@ -69,11 +69,11 @@ public class PutConditionTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
         // Act
         var request = Request(entities.OperationId2);
         var response = await notOwner.PutAsync($"{Paths.AutomationConditionsPath}/{entities.AutomationId}", request.Serialize());
-        
+
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
-    
+
     private void CheckConditionPutted(Guid automationId, Guid conditionOperationId)
     {
         var scope = Factory.Services.CreateScope();
@@ -88,7 +88,7 @@ public class PutConditionTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
         Assert.Contains(automation.Conditions, automation => automation.OperationId == conditionOperationId);
     }
 
-    
+
     private static PutConditionRequest Request(Guid operationId) => new()
     {
         OperationId = operationId,

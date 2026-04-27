@@ -1,4 +1,3 @@
-using Senswave.Automations.Application.Services;
 using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Factory;
 using Senswave.Automations.Domain.Repositories;
@@ -21,7 +20,7 @@ public class PutConditionHandler(
 
         if (automation is null)
             return Result.Failure([PutConditionErrors.AutomationNotFound]);
-        
+
         var isOwner = automationAccessService.IsOwner(automation.HomesReference, request.UserId);
 
         if (!isOwner)
@@ -29,17 +28,17 @@ public class PutConditionHandler(
 
         var canActOperation =
             await automationAccessService.CanActDevices([request.AutomationCondition!.OperationId], request.UserId, cancellationToken);
-        
+
         if (!canActOperation)
             return Result.Failure([PutConditionErrors.UserHasNoAccess]);
-        
+
         var operationExists =
             await operationExistsClient.GetResponse<OperationExistsResponse>(
                 new OperationExistsRequest() { OperationId = request.AutomationCondition!.OperationId }, cancellationToken);
 
         if (operationExists.Message.IsFailure)
             return Result.Failure([PutConditionErrors.OperationNotFound]);
-        
+
         var condition = await conditionFactory.Create([request.AutomationCondition], cancellationToken);
         if (condition.Any(c => c.IsFailure))
             return Result<Automation>.Failure(PutConditionErrors.ConditionConfigurationValidationError);
@@ -59,7 +58,7 @@ public class PutConditionHandler(
 
         if (dbTransaction.IsFailure)
             return Result.Failure([PutConditionErrors.DatabaseError]);
-        
+
         return Result.Success();
     }
 }

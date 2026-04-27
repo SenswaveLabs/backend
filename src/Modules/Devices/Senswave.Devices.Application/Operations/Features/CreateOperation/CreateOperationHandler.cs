@@ -60,7 +60,7 @@ public class CreateOperationHandler(
         if (subscriptionResponse.Message.IsFailure)
         {
             logger.LogWarning("[User: {UserId}] Failed to create subscription for device: {DeviceId}.", request.UserId, request.DeviceId);
-            return Result<Operation>.Failure(CreateOperationErrors.BrokerNotFound);
+            return Result<Operation>.Failure(subscriptionResponse.Message.Error);
         }
 
         var initializationResult = await factory
@@ -82,7 +82,7 @@ public class CreateOperationHandler(
             return Result<Operation>.Failure(CreateOperationErrors.OperationsLimitReached);
         }
 
-        var operation = initializationResult.Data.ToOperation();
+        var operation = initializationResult.Data.AsOperationEntity();
 
         var createResult = await commandRepository.CreateOperation(
             request.DeviceId,

@@ -165,7 +165,7 @@ public sealed class IntegerOperation(
         }
     }
 
-    public override Operation ToOperation()
+    public override Operation AsOperationEntity()
     {
         var preparedConfiguration = configuration.ToBaseConfiguration();
         preparedConfiguration["min"] = Configuration.Min;

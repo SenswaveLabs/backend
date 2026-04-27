@@ -65,5 +65,5 @@ public interface IOperation
     /// Converts data to operation entity.
     /// </summary>
     /// <returns></returns>
-    Operation ToOperation();
+    Operation AsOperationEntity();
 }

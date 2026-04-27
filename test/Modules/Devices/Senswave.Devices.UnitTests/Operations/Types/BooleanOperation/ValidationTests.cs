@@ -14,7 +14,7 @@ public class ValidationTests : BaseBooleanTest
         // Act
         var implementation = factory.Create(operation).Data;
         var result = await implementation.Validate();
-        var parsedOperation = implementation.ToOperation();
+        var parsedOperation = implementation.AsOperationEntity();
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -30,7 +30,7 @@ public class ValidationTests : BaseBooleanTest
         // Act
         var implementation = factory.Create(operation).Data;
         var result = await implementation.Validate();
-        var parsedOperation = implementation.ToOperation();
+        var parsedOperation = implementation.AsOperationEntity();
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -91,7 +91,7 @@ public class ValidationTests : BaseBooleanTest
         //Act
         var implementation = factory.Create(operation).Data;
         var result = await implementation.Validate();
-        var parsedOperation = implementation.ToOperation();
+        var parsedOperation = implementation.AsOperationEntity();
 
         //Assert
         Assert.True(result.IsSuccess);
@@ -123,10 +123,74 @@ public class ValidationTests : BaseBooleanTest
         //Act
         var implementation = factory.Create(operation).Data;
         var result = await implementation.Validate();
-        var parsedOperation = implementation.ToOperation();
+        var parsedOperation = implementation.AsOperationEntity();
 
         //Assert
         Assert.True(result.IsSuccess);
         Assert.Equal(5, parsedOperation.Configuration["jsonNames"]!.AsArray().Count);
+    }
+
+    [Fact]
+    public async Task MissingFalseValue()
+    {
+        // Arange
+        var operation = JsonOperation;
+        operation.Configuration["trueValue"] = -1;
+
+        //Act
+        var implementation = factory.Create(operation).Data;
+        var result = await implementation.Validate();
+
+        //Assert
+        Assert.True(result.IsFailure);
+    }
+
+    [Fact]
+    public async Task MissingTrueValue()
+    {
+        // Arange
+        var operation = JsonOperation;
+        operation.Configuration["falseValue"] = 1;
+
+        //Act
+        var implementation = factory.Create(operation).Data;
+        var result = await implementation.Validate();
+
+        //Assert
+        Assert.False(result.IsSuccess);
+    }
+
+    [Fact]
+    public async Task ValuesCannotBeEqual()
+    {
+        // Arange
+        var operation = JsonOperation;
+        operation.Configuration["falseValue"] = 1;
+        operation.Configuration["trueValue"] = 1;
+
+        //Act
+        var implementation = factory.Create(operation).Data;
+        var result = await implementation.Validate();
+
+        //Assert
+        Assert.False(result.IsSuccess);
+    }
+
+    [Theory]
+    [InlineData("tolongfieldnametopersistindatbaseforoperationtolongfieldnametopersistindatbaseforoperationtolongfieldnametopersistindatbaseforoperationtolongfieldnametopersistindatbaseforoperation")]
+    [InlineData("")]
+    public async Task InvalidArgumentLength(string data)
+    {
+        // Arange
+        var operation = JsonOperation;
+        operation.Configuration["trueValue"] = 1;
+        operation.Configuration["trueValue"] = data;
+
+        //Act
+        var implementation = factory.Create(operation).Data;
+        var result = await implementation.Validate();
+
+        //Assert
+        Assert.False(result.IsSuccess);
     }
 }

@@ -44,7 +44,7 @@ internal sealed class GoogleAuthHandler(
                 }
 
                 user = registerResult.Data;
-            } 
+            }
             else
             {
                 var registerResult = await externalUserService.LinkExtenralProvider(

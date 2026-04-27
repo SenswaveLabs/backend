@@ -1,8 +1,6 @@
 using MassTransit.Testing;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.BrokerConnection.Interfaces;
-using Senswave.Integration.Automations.TriggerOperationEvent;
 using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
 using Senswave.Integration.DataTransfer.PublishMessageToDevice;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
@@ -23,7 +21,7 @@ public class TriggerAutomationFromAutomationTest(MqttTestEnvironment factory) : 
         // Arrange
         const bool firstAutomationExpectedResult = true;
         const bool secondAutomationTriggeredResult = true;
-        
+
         var client = CreateClient();
 
         var guids = await BaseAutomationGuids();

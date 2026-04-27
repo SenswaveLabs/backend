@@ -61,7 +61,7 @@ public class InterpreterTests
         Assert.Equal("SwitchDevice", model.Name);
         Assert.Equal("switch-icon.png", model.Icon);
         Assert.NotNull(model.Tile);
-        Assert.True(model.Tile.Value.GetValue<bool>());
+        Assert.True(model.Tile.Value!.GetValue<bool>());
     }
 
     [Fact]
@@ -102,7 +102,7 @@ public class InterpreterTests
         Assert.Equal("SwitchDevice", model.Name);
         Assert.Equal("switch-icon.png", model.Icon);
         Assert.NotNull(model.Tile);
-        Assert.False(model.Tile.Value.GetValue<bool>());
+        Assert.False(model.Tile.Value!.GetValue<bool>());
     }
 
     [Fact]

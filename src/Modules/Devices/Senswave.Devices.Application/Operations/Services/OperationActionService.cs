@@ -108,7 +108,7 @@ public class OperationActionService(
             logger.LogError("[Operation: {operationId}] Failed to send message to device", operationId);
             return sendingResult;
         }
-        
+
         if (!sendingResult.Data.SendEvents)
         {
             logger.LogInformation("[Operation: {operationId}] Successfully sent updates to device without events.",
@@ -127,7 +127,7 @@ public class OperationActionService(
                     operationId);
                 return Result<OperationAssembledModel>.Success(sendingResult.Data);
             }
-            
+
             var processedEvent = new ProcessedOperationTriggerAutomationEvent
             {
                 OperationId = operationId,
@@ -201,7 +201,7 @@ public class OperationActionService(
             if (saveOperationValueOnUserAction)
             {
                 logger.LogInformation("[Operation: {operationId}] Using data persistence on action.", operationId);
-                
+
                 await commandRepository.UpdateOperationWithValue(operation, assemblingResult.Data.Value, cancellationToken);
                 await cleanupRepository.RemoveOperationValues(operation.Id, _maxOperationValues, cancellationToken);
                 assemblingResult.Data.SendEvents = true;

@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 namespace Senswave.Devices.Application.Widgets.Services;
 
 internal class WidgetService(
-    WidgetFactory widgetFactory, 
+    WidgetFactory widgetFactory,
     ILogger<WidgetService> logger) : IWidgetService
 {
     public async Task<Result<WidgetMessageModel>> PreprocessValueForWidgetMessage(Guid widgetId, JsonValue value, CancellationToken cancellationToken)

@@ -6,9 +6,9 @@ internal static class DeleteSubscribtionExtensions
 {
     internal static DeleteSubscribtionCommand ToDeleteSubscribtionCommand(
         this Guid subscriptionId, Guid brokerId, Guid userId) => new()
-    {
-        SubscriptionId = subscriptionId,
-        BrokerId = brokerId,
-        UserId = userId
-    };
+        {
+            SubscriptionId = subscriptionId,
+            BrokerId = brokerId,
+            UserId = userId
+        };
 }

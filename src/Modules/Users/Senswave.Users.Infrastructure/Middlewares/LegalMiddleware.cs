@@ -7,11 +7,11 @@ using System.Text.RegularExpressions;
 namespace Senswave.Users.Infrastructure.Middlewares;
 
 public class LegalMiddleware(
-    IRequestContext requestContext, 
-    IUserService legalService, 
+    IRequestContext requestContext,
+    IUserService legalService,
     ILogger<LegalMiddleware> logger) : IMiddleware
 {
-    private static readonly Regex ApiPathToCheck = 
+    private static readonly Regex ApiPathToCheck =
         new(@"^/api/v\d+/(?!users|auth|legal)[^/]+(?:/.*)?$", RegexOptions.IgnoreCase | RegexOptions.Compiled, TimeSpan.FromMilliseconds(100));
 
     public async Task InvokeAsync(HttpContext context, RequestDelegate next)

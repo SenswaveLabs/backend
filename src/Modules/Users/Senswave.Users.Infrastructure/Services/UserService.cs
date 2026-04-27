@@ -42,12 +42,12 @@ internal sealed class UserService(
 
         if (privacy.IsFailure)
             return Result.Failure(privacy.Errors);
-        
+
         var terms = await legalService.GetTermsAndConditions(cancellationToken);
 
         if (terms.IsFailure)
             return Result.Failure(terms.Errors);
-        
+
         var user = await queryUserRepository.GetUserWithConsentsAndLegal(userId, cancellationToken);
 
         if (user is null)
@@ -79,7 +79,7 @@ internal sealed class UserService(
         var providerName = provider.FromExternalProvider();
         var userLoginInfo = new UserLoginInfo(providerName, subject, providerName);
 
-        logger.LogDebug("[Provider: {provider}] [Subject: {subject}] Starting register of external user.", 
+        logger.LogDebug("[Provider: {provider}] [Subject: {subject}] Starting register of external user.",
             providerName, subject);
 
         using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
@@ -97,7 +97,7 @@ internal sealed class UserService(
 
             if (result.Errors.Any())
             {
-                logger.LogError("[Subject: {subject}]Failed to create google user. {result}", 
+                logger.LogError("[Subject: {subject}]Failed to create google user. {result}",
                     subject, result.ToString());
                 await transaction.RollbackAsync(cancellationToken);
                 return Result<User>.Failure(ExternalUserServiceErrors.FailedToCreateUser);
@@ -107,7 +107,7 @@ internal sealed class UserService(
 
             if (userLoginInfoResult.Errors.Any())
             {
-                logger.LogError("[Subject: {subject}]Failed to add login info to google user. {result}", 
+                logger.LogError("[Subject: {subject}]Failed to add login info to google user. {result}",
                     subject, result.ToString());
                 await transaction.RollbackAsync(cancellationToken);
                 return Result<User>.Failure(ExternalUserServiceErrors.FailedToAttachUserInfo);
@@ -115,14 +115,14 @@ internal sealed class UserService(
 
             await transaction.CommitAsync(cancellationToken);
 
-            logger.LogInformation("[UserId: {UserId}] [Subject: {subject}] External user registered successfully.", 
+            logger.LogInformation("[UserId: {UserId}] [Subject: {subject}] External user registered successfully.",
                 user.Id, subject);
 
             return Result<User>.Success(user);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Subject: {subject}]An error occurred while registering external user.", 
+            logger.LogError(ex, "[Subject: {subject}]An error occurred while registering external user.",
                 subject);
 
             await transaction.RollbackAsync(cancellationToken);
@@ -139,7 +139,7 @@ internal sealed class UserService(
 
         if (logins.Any(x => x.LoginProvider == providerName))
         {
-            logger.LogInformation("[Subject: {subject}][Provider: {provider}] User already linked with provider.", 
+            logger.LogInformation("[Subject: {subject}][Provider: {provider}] User already linked with provider.",
                 subject, providerName);
             return Result.Success();
         }

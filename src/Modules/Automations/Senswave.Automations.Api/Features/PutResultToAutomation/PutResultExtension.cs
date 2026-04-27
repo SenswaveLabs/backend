@@ -8,9 +8,9 @@ internal static class PutResultExtension
 {
     public static PutResultCommand
         ToCommand(this Guid automationId, Guid userId, Guid operationId, String valueToSend) => new()
-    {
-        AutomationId = automationId,
-        UserId = userId,
-        Result = new AutomationResult { OperationId = operationId, ValueToSend = JsonValue.Create(valueToSend) }
-    };
+        {
+            AutomationId = automationId,
+            UserId = userId,
+            Result = new AutomationResult { OperationId = operationId, ValueToSend = JsonValue.Create(valueToSend) }
+        };
 }

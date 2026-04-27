@@ -1,6 +1,7 @@
 ﻿using Senswave.Users.Domain;
 
 namespace Senswave.Users.Infrastructure.Options;
+
 public class UserServiceOptions
 {
     public const string SectionName = $"{UsersOptions.SectionName}:UserService";

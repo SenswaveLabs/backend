@@ -1,8 +1,6 @@
-﻿using Senswave.Automations.Api.Features.DeleteAutomation;
+﻿namespace Senswave.Automations.Api.Features.DeleteResult;
 
-namespace Senswave.Automations.Api.Features.DeleteResult;
-
-internal sealed class DeleteResultEndpoint: IEndpoint
+internal sealed class DeleteResultEndpoint : IEndpoint
 {
     public void Map(IEndpointRouteBuilder app)
     {
@@ -22,7 +20,7 @@ internal sealed class DeleteResultEndpoint: IEndpoint
         var command = resultId.ToDeleteCommand(context.UserId);
 
         var result = await mediator.Send(command);
-        
+
         if (result.IsFailure)
             return result.ToResultsDetails();
 

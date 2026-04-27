@@ -12,8 +12,8 @@ public class OperationExists(
     public async Task Consume(ConsumeContext<OperationExistsRequest> context)
     {
         logger.LogInformation("[OperationExists] Received operation exists request");
-        
-        var operation = await queryRepository.GetOperation(context.Message.OperationId,  context.CancellationToken);
+
+        var operation = await queryRepository.GetOperation(context.Message.OperationId, context.CancellationToken);
 
         if (operation is null)
         {

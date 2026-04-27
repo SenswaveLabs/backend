@@ -1,4 +1,5 @@
-﻿using Senswave.Users.Domain.Entity;
+﻿using Senswave.Abstractions.Resulting;
+using Senswave.Users.Domain.Entity;
 
 namespace Senswave.Users.Domain.Repositories;
 

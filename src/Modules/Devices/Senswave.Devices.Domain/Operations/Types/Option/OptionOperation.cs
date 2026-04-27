@@ -196,7 +196,7 @@ public class OptionOperation(
         }
     }
 
-    public override Operation ToOperation()
+    public override Operation AsOperationEntity()
     {
         var preparedConfiguration = configuration.ToBaseConfiguration();
 

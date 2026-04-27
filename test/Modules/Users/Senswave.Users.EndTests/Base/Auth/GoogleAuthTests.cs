@@ -98,7 +98,7 @@ public class GoogleAuthTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var contentData = JsonSerializer.Deserialize<JsonObject>(content);
         var token = contentData?["accessToken"]?.GetValue<string>();
 
-        client.DefaultRequestHeaders.Authorization = 
+        client.DefaultRequestHeaders.Authorization =
             new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
 
         var userDataResponse = await client.GetAsync(Paths.UsersPath);

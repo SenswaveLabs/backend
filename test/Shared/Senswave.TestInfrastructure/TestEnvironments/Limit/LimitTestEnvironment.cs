@@ -40,7 +40,7 @@ public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifeti
     {
         Limits = new()
         {
-            AutomationsPerHome = 2,
+            AutomationsPerHome = 1,
         }
     };
 

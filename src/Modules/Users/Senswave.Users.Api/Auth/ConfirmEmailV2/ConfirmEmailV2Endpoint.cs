@@ -23,8 +23,8 @@ public class ConfirmEmailV2Endpoint : IEndpoint
     private async Task<IResult> ConfirmEmailV2(
         IOptionsSnapshot<UsersOptions> options,
         ILogger<ConfirmEmailV2Endpoint> logger,
-        UserManager<User> userManager, 
-        [FromQuery] string userId, 
+        UserManager<User> userManager,
+        [FromQuery] string userId,
         [FromQuery] string code)
     {
         User? user = null;

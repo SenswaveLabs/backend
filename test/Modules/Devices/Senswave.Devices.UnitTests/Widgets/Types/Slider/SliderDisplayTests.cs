@@ -11,7 +11,7 @@ public class SliderDisplayTests : BaseSliderTests
         widgetQueryRepository.Setup(x => x.GetWidgetWithOperation(widget.Id, default))
             .ReturnsAsync(widget);
 
-        var latestValue = widget.Operation.Values
+        var latestValue = widget.Operation!.Values
             .OrderBy(x => x.ProcessedAtUtc)
             .Last();
 
@@ -33,7 +33,7 @@ public class SliderDisplayTests : BaseSliderTests
     {
         // Arrange
         var widget = NumberRangedWidget;
-        widget.Operation.Values = [];
+        widget.Operation!.Values = [];
         widgetQueryRepository.Setup(x => x.GetWidgetWithOperation(widget.Id, default))
             .ReturnsAsync(widget);
 

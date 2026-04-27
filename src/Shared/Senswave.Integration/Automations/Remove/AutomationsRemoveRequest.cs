@@ -1,6 +1,4 @@
-﻿using Senswave.Integration.Shared;
-
-namespace Senswave.Integration.Automations.Remove;
+﻿namespace Senswave.Integration.Automations.Remove;
 
 public record AutomationsRemoveRequest
 {

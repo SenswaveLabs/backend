@@ -7,7 +7,7 @@ namespace Senswave.DataSources.Infrastructure.Consumers;
 
 public class DataSourcesRemoveConsumer(
     IClientProxy clientProxy,
-    DataSourcesContext dataSourcesContext, 
+    DataSourcesContext dataSourcesContext,
     ILogger<DataSourcesRemoveConsumer> logger) : IConsumer<DataSourcesRemoveRequest>
 {
     public async Task Consume(ConsumeContext<DataSourcesRemoveRequest> context)

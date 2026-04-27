@@ -37,5 +37,5 @@ public abstract class BaseOperation(
 
     public abstract Task<Result> IsValueCompliant(JsonValue value);
 
-    public abstract Operation ToOperation();
+    public abstract Operation AsOperationEntity();
 }

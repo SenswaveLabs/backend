@@ -127,7 +127,7 @@ jobs:
         run: dotnet build ./Senswave.sln --no-restore --configuration Release
 
       - name: Run Limits End Tests
-        run: dotnet test --no-build --configuration Release --filter "Collection=LimitsEndTest" --collect:"XPlat Code Coverage" --results-directory TestResults
+        run: dotnet test --no-build --configuration Release --filter "Collection=LimitsEndTests" --collect:"XPlat Code Coverage" --results-directory TestResults
 
       - name: Cache Limits End Test Results
         uses: actions/cache@v4

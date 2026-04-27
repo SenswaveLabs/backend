@@ -127,7 +127,7 @@ builder.Services.AddSwaggerGen(options =>
     });
 
     options.DocumentFilter<HealthEndpointDocumentFilter>();
-}); 
+});
 builder.Services.AddExceptionHandler<GlobalExceptionHandlerMiddleware>();
 builder.Services.AddProblemDetails();
 

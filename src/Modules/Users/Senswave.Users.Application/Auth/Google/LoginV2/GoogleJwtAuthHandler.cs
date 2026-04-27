@@ -42,7 +42,7 @@ internal sealed class GoogleJwtAuthHandler(
                 }
 
                 user = registerResult.Data;
-            } 
+            }
             else
             {
                 var registerResult = await externalUserService.LinkExtenralProvider(

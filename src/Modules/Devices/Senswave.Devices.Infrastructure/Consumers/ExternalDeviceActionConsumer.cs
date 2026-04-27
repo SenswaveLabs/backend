@@ -14,20 +14,20 @@ public class ExternalDeviceActionConsumer(
 
         foreach (var operationWithValue in request.OperationsWithValues)
         {
-            logger.LogInformation("[Operation: {operation}] Assembling opration with automation.", 
+            logger.LogInformation("[Operation: {operation}] Assembling opration with automation.",
                 operationWithValue.OperationId);
 
             var result = await actionService.ExternalAction(
                 operationWithValue.OperationId,
-                operationWithValue.Value, 
+                operationWithValue.Value,
                 context.CancellationToken);
 
             if (result.IsFailure)
             {
                 // TODO: 189 Automation History
                 logger.LogError("[Operation: {operation}] Failed to assemble opration with automation. Error code : {error}. Error description : {errorDesc}",
-                    operationWithValue.OperationId, 
-                    result.Errors.FirstOrDefault()?.Code, 
+                    operationWithValue.OperationId,
+                    result.Errors.FirstOrDefault()?.Code,
                     result.Errors.FirstOrDefault()?.Description);
             }
         }

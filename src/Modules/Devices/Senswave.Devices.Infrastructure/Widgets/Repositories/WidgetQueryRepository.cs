@@ -9,13 +9,13 @@ internal class WidgetQueryRepository(DevicesContext context) : IWidgetQueryRepos
 {
     public Task<Widget?> GetWidgetWithOperation(Guid widgetId, CancellationToken cancellationToken) => context.Widgets
         .Where(x => x.Id == widgetId)
-        .Include(x => x.Operation)
+        .Include(x => x.Operation!)
             .ThenInclude(x => x.Values)
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 
     public Task<List<Guid>> GetWidgetsByOperationId(Guid operationId, CancellationToken cancellationToken) => context.Widgets
-        .Where(x => x.Operation.Id == operationId)
+        .Where(x => x.Operation!.Id == operationId)
         .AsNoTracking()
         .Select(x => x.Id)
         .ToListAsync(cancellationToken);
@@ -23,11 +23,11 @@ internal class WidgetQueryRepository(DevicesContext context) : IWidgetQueryRepos
     public Task<Guid> GetDeviceIdByOperations(List<Guid> operationIds, CancellationToken cancellationToken) => context.Operations
         .Where(x => operationIds.Contains(x.Id))
         .AsNoTracking()
-        .Select(x => x.Device.Id)
+        .Select(x => x.Device!.Id)
         .FirstOrDefaultAsync(cancellationToken);
 
     public Task<List<Guid>> GetWidgetsByOperationIds(List<Guid> operationIds, CancellationToken cancellationToken) => context.Widgets
-        .Where(x => operationIds.Contains(x.Operation.Id))
+        .Where(x => operationIds.Contains(x.Operation!.Id))
         .AsNoTracking()
         .Select(x => x.Id)
         .ToListAsync(cancellationToken);
@@ -35,7 +35,7 @@ internal class WidgetQueryRepository(DevicesContext context) : IWidgetQueryRepos
     public Task<Guid> GetDeviceIdByWidgetId(Guid widgetId, CancellationToken cancellationToken) => context.Widgets
         .Where(x => x.Id == widgetId)
         .AsNoTracking()
-        .Select(x => x.Operation.Device.Id)
+        .Select(x => x.Operation!.Device!.Id)
         .FirstOrDefaultAsync(cancellationToken);
 
     public Task<List<Operation>> GetOperationWithWidgets(Guid deviceId, CancellationToken cancellationToken) => context.Operations

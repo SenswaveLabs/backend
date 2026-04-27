@@ -5,7 +5,7 @@ using Senswave.Integration.Shared;
 namespace Senswave.Automations.Infrastructure.Consumers;
 
 public class AutomationsRemovalConsumer(
-    AutomationsContext automationsContext, 
+    AutomationsContext automationsContext,
     ILogger<AutomationsRemovalConsumer> logger) : IConsumer<AutomationsRemoveRequest>
 {
     public async Task Consume(ConsumeContext<AutomationsRemoveRequest> context)
