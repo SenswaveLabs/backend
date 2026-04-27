@@ -7,7 +7,7 @@ namespace Senswave.Devices.Infrastructure.Dashboards.Repositories;
 internal class DashboardsQueryRepository(DevicesContext context) : IDashboardsQueryRespository
 {
     public Task<List<Dashboard>> GetDashboards(Guid deviceId, CancellationToken cancellation) => context.Dashboards
-        .Where(x => x.Device.Id == deviceId)
+        .Where(x => x.Device!.Id == deviceId)
         .AsNoTracking()
         .ToListAsync(cancellation);
 
@@ -17,7 +17,7 @@ internal class DashboardsQueryRepository(DevicesContext context) : IDashboardsQu
         .FirstOrDefaultAsync(cancellation);
 
     public async Task<bool> NameUsed(Guid deviceId, string dashboardName, CancellationToken cancellationToken) => await context.Dashboards
-        .Where(x => x.Device.Id == deviceId)
+        .Where(x => x.Device!.Id == deviceId)
         .Where(x => x.Name == dashboardName)
         .AsNoTracking()
         .AnyAsync(cancellationToken);
@@ -49,7 +49,7 @@ internal class DashboardsQueryRepository(DevicesContext context) : IDashboardsQu
             return false;
 
         return await context.Widgets
-            .Where(x => x.Operation.DeviceId == dashboard.DeviceId)
+            .Where(x => x.Operation!.DeviceId == dashboard.DeviceId)
             .Where(x => x.Id == widgetId)
             .AsNoTracking()
             .AnyAsync(cancellationToken);

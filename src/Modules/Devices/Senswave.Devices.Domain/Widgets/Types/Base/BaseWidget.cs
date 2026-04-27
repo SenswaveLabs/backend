@@ -14,17 +14,17 @@ public abstract class BaseWidget(Widget widget) : IWidget
 
     protected readonly Widget _widget = widget;
 
-    protected readonly Operation _operation = widget.Operation;
+    protected readonly Operation _operation = widget.Operation!;
 
     public string Name => _widget.Name;
 
     public WidgetType Type => _widget.Type;
 
-    public Guid DeviceId => _widget.Operation.DeviceId;
+    public Guid DeviceId => _widget.Operation!.DeviceId;
 
     public Guid OperationId => _widget.OperationId;
 
-    public OperationType OperationType => _widget.Operation.Type;
+    public OperationType OperationType => _widget.Operation!.Type;
 
     #endregion
 

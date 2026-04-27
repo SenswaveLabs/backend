@@ -11,7 +11,7 @@ public class ColorDisplayTests : BaseColorTests
         widgetQueryRepository.Setup(x => x.GetWidgetWithOperation(widget.Id, default))
             .ReturnsAsync(widget);
 
-        var latestValue = widget.Operation.Values
+        var latestValue = widget.Operation!.Values
             .OrderBy(x => x.ProcessedAtUtc)
             .Last();
 
@@ -32,7 +32,7 @@ public class ColorDisplayTests : BaseColorTests
     {
         // Arrange
         var widget = ColorWidget;
-        widget.Operation.Values = []; // No values
+        widget.Operation!.Values = []; // No values
 
         widgetQueryRepository.Setup(x => x.GetWidgetWithOperation(widget.Id, default))
             .ReturnsAsync(widget);

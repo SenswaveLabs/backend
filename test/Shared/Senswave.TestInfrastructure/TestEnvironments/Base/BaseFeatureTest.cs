@@ -99,15 +99,15 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
         var scope = Factory.Services.CreateScope();
         var initializer = new TestUsersInitializer(scope);
-        await initializer.InitializeUsers(new[]
-        {
+        await initializer.InitializeUsers(
+        [
             new TestUser
             {
                 Email = email,
                 Password = password,
                 Role = RoleTypes.User
             }
-        });
+        ]);
 
         var client = CreateUnauthorizedClient();
         await Tests.AuthorizeClientWithConsent(client, email, password);
@@ -121,15 +121,15 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
         var scope = Factory.Services.CreateScope();
         var initializer = new TestUsersInitializer(scope);
-        await initializer.InitializeUsers(new[]
-        {
+        await initializer.InitializeUsers(
+        [
             new TestUser
             {
                 Email = email,
                 Password = password,
                 Role = RoleTypes.User
             }
-        });
+        ]);
 
         var client = CreateUnauthorizedClient();
         await Tests.AuthorizeClient(client, email, password);
@@ -141,7 +141,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected async Task UpdateSetting(string keyPath, object newValue)
     {
         var baserPath = Factory.Server.Services.GetService<IHostEnvironment>();
-        var filePath = Path.Combine(baserPath.ContentRootPath, "appsettings.Test.json");
+        var filePath = Path.Combine(baserPath!.ContentRootPath, "appsettings.Test.json");
         var json = await File.ReadAllTextAsync(filePath);
 
         var root = JsonNode.Parse(json)!;
@@ -151,10 +151,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
         for (int i = 0; i < parts.Length - 1; i++)
         {
-            current = current?[parts[i]];
-
-            if (current == null)
-                throw new ArgumentNullException(nameof(current));
+            current = (current?[parts[i]]) ?? throw new ArgumentNullException(nameof(current));
         }
 
         var finalKey = parts[^1];
@@ -468,11 +465,10 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected async Task<Guid> PostAutomation(Guid homeId, IList<PostConditionItemRequest> conditions, IList<PostResultItemRequest> results)
         => await Tests.PostAutomation(Factory.CreateClient(), homeId, conditions, results);
 
-    protected PostConditionItemRequest CreateCondition(Guid operationId, string conditionType = "BooleanCondition",
+    protected static PostConditionItemRequest CreateCondition(Guid operationId, string conditionType = "BooleanCondition",
         JsonObject? conditionConfig = null)
     {
-        if (conditionConfig is null)
-            conditionConfig = new JsonObject { ["isOn"] = true };
+        conditionConfig ??= new JsonObject { ["isOn"] = true };
 
         return new PostConditionItemRequest
         {
@@ -483,7 +479,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     }
 
-    protected PostResultItemRequest CreateResult(Guid operationId, JsonValue? valueToSend = null) => new()
+    protected static PostResultItemRequest CreateResult(Guid operationId, JsonValue? valueToSend = null) => new()
     {
         OperationId = operationId,
         ValueToSend = valueToSend ?? JsonValue.Create(string.Empty)
