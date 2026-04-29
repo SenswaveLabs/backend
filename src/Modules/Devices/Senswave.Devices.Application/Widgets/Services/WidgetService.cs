@@ -30,10 +30,25 @@ internal class WidgetService(
 
         var message = new WidgetMessageModel
         {
-            OperationId = widget.Data.OperationId,
+            OperationId = widget.Data.Operation.Id,
             Value = preprocessingResult.Data
         };
 
         return Result<WidgetMessageModel>.Success(message);
+    }
+
+    public async Task<Result<DisplayWidgetModel>> Interpret(Guid widgetId, CancellationToken cancellationToken)
+    {
+        var widget = await widgetFactory.Create(widgetId, cancellationToken);
+
+        if (widget.IsFailure)
+        {
+            logger.LogError("[Widget: {widgetId}] Failed to create widget for interpretation.", widgetId);
+            return Result<DisplayWidgetModel>.Failure(widget.Errors);
+        }
+
+        var displayModel = await widget.Data.ToDisplay();
+
+        return Result<DisplayWidgetModel>.Success(displayModel);
     }
 }

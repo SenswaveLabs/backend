@@ -1,4 +1,5 @@
 ﻿using Senswave.Devices.Domain.Operations.Enums;
+using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Enums;
 using Senswave.Devices.Domain.Widgets.Extensions;
@@ -8,9 +9,7 @@ namespace Senswave.Devices.Domain.Widgets.Types.Empty;
 
 public class EmptyWidget : IWidget
 {
-    public Guid OperationId => Guid.Empty;
-
-    public Guid DeviceId => Guid.Empty;
+    public IOperation Operation => throw new InvalidOperationException("Cannot access Operation field of empty widget.");
 
     public List<OperationType> AllowedOperationTypes => [];
 

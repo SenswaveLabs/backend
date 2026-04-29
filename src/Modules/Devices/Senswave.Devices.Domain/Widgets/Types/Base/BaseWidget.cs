@@ -6,23 +6,18 @@ using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Enums;
 using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Models;
-using static Senswave.Abstractions.Entities.AllowedLengths;
 
 namespace Senswave.Devices.Domain.Widgets.Types.Base;
 
 public abstract class BaseWidget(Widget widget, IOperation operation) : IWidget
 {
-    public readonly IOperation Operation = operation;
+    public IOperation Operation => operation;
 
     public Guid Id => widget.Id;
 
     public string Name => widget.Name;
 
     public WidgetType Type => widget.Type;
-
-    public Guid DeviceId => widget.Operation!.DeviceId;
-
-    public Guid OperationId => widget.OperationId;
 
     public bool Enabled => widget.Enabled;
 

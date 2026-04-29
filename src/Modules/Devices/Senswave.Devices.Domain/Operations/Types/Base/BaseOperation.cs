@@ -43,5 +43,14 @@ public abstract class BaseOperation(
     public abstract Operation AsOperationEntity();
 
     public virtual Task<Result<OperationValue>> GetCurrentValue(CancellationToken cancellationToken = default)
-        => Task.FromResult(_operation.GetLatestValue());
+    {
+        if (operation.Values.Count == 0)
+            return Task.FromResult(Result<OperationValue>.Failure(Error.Failure("OperationHasNoValues", "Operation has no operation values yet.")));
+
+        var latest = operation.Values
+            .OrderByDescending(x => x.ProcessedAtUtc)
+            .First();
+
+        return Task.FromResult(Result<OperationValue>.Success(latest));
+    }
 }

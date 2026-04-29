@@ -4,6 +4,8 @@ namespace Senswave.Devices.Application.Devices.Errors;
 
 internal class DeviceServiceErrors
 {
+    public static Error FailedToCreateOperationForDevicePresence = Error.ServerError("FailedToCreateOperationForDevicePresence", "Failed to create operation for device presence, please try again or try to reassign operation.");
+
     public static Error InvalidValueTypeForOpeation = Error.Validation("InvalidValueTypeForOpeation", "The value type provided for the operation is invalid, please verify the device tile configuration.");
 
     public static Error FailedToFindDevice = Error.NotFound("FailedToFindDevice", "Device not found as a user device.");

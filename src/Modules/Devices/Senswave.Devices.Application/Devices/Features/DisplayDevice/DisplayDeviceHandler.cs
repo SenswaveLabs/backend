@@ -30,7 +30,13 @@ internal sealed class DisplayDeviceHandler(
 
         var interpreted = await interpreter.Interpret(device);
 
+        if (interpreted.IsFailure)
+        {
+            logger.LogError("[UserId: {UserId}][DeviceId: {DeviceId}] Failed to interpret device. Errors: {Errors}", request.UserId, request.DeviceId, interpreted.Errors);
+            return interpreted;
+        }
+
         logger.LogInformation("[UserId: {UserId}][DeviceId: {DeviceId}] Device interpreted successfully.", request.UserId, request.DeviceId);
-        return Result<DisplayDeviceModel>.Success(interpreted);
+        return interpreted;
     }
 }

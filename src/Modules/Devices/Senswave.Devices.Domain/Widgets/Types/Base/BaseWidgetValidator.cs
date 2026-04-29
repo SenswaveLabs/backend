@@ -7,7 +7,7 @@ public class BaseWidgetValidator<T> : AbstractValidator<T> where T : BaseWidget
 {
     public BaseWidgetValidator()
     {
-        RuleFor(x => x.OperationId)
+        RuleFor(x => x.Operation.Id)
             .NotEmpty();
 
         RuleFor(x => x.Name)

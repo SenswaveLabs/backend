@@ -52,7 +52,15 @@ public sealed class DisplayDevicesHandler(
         foreach (var device in devices)
         {
             var result = await interpreter.Interpret(device);
-            interpreted.Add(result);
+
+            if (result.IsSuccess)
+                interpreted.Add(result.Data);
+            else
+                logger.LogError("[UserId: {UserId}][HomeReferenceId: {HomeReferenceId}] Failed to interpret device with id {DeviceId}. Errors: {Errors}",
+                    request.UserId,
+                    request.HomeReferenceId,
+                    device.Id,
+                    result.Errors);
         }
 
         logger.LogInformation("[UserId: {UserId}][HomeReferenceId: {HomeReferenceId}] Successfully retrieved {Count} devices.",
