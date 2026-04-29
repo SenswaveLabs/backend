@@ -22,9 +22,9 @@ public class SliderWidget(Widget widget,
 
     public override Result<JsonValue> PreprocessAction(JsonValue incomingValue)
     {
-        if (!_widgetEntity.Enabled)
+        if (!Enabled)
         {
-            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", _widgetEntity.Id);
+            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", Id);
             return Result<JsonValue>.Failure(BaseWidgetErrors.WidgetIsNotEnabled);
         }
 
@@ -92,8 +92,8 @@ public class SliderWidget(Widget widget,
         if (validationResult.IsFailure)
         {
             logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.",
-                _widgetEntity.Id,
-                _widgetEntity.Type);
+                Id,
+                Type);
 
             return validationResult;
         }
@@ -105,8 +105,8 @@ public class SliderWidget(Widget widget,
             if (characteristicResult.IsFailure)
             {
                 logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Failed to validate characteristic.",
-                _widgetEntity.Id,
-                _widgetEntity.Type);
+                Id,
+                Type);
             }
 
             return characteristicResult;

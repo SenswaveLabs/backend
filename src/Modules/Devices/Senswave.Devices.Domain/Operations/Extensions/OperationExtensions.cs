@@ -7,6 +7,7 @@ public static class OperationExtensions
 {
     public static Result<OperationValue> GetLatestValue(this Operation operation)
     {
+        //TODO: Remove ? 
         if (!operation.Values.Any())
             return Result<OperationValue>.Failure(Error.Failure("OperationHasNoValues", "Operation has no operation values yet."));
 

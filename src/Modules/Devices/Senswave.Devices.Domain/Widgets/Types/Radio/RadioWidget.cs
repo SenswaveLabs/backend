@@ -22,9 +22,9 @@ public class RadioWidget(
 
     public override Result<JsonValue> PreprocessAction(JsonValue incomingValue)
     {
-        if (!_widgetEntity.Enabled)
+        if (!Enabled)
         {
-            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", _widgetEntity.Id);
+            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", Id);
             return Result<JsonValue>.Failure(BaseWidgetErrors.WidgetIsNotEnabled);
         }
 
@@ -85,7 +85,7 @@ public class RadioWidget(
             if (isCompliant.IsFailure)
             {
                 logger.LogWarning("[Widget: {widgetId}] [Operation: {operationId}] Option value '{optionValue}' is not compliant with operation type '{operationType}'.",
-                    _widgetEntity.Id,
+                    Id,
                     Operation.Id,
                     optionValue,
                     Operation.Type);

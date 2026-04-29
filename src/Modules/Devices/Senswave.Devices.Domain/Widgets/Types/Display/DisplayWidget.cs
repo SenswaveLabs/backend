@@ -71,8 +71,8 @@ public sealed class DisplayWidget(
         if (result.IsFailure)
         {
             logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.",
-                _widgetEntity.Id,
-                _widgetEntity.Type);
+                Id,
+                Type);
         }
 
         return result;

@@ -20,9 +20,9 @@ public class SwitchWidget(
 
     public override Result<JsonValue> PreprocessAction(JsonValue incomingValue)
     {
-        if (!_widgetEntity.Enabled)
+        if (!Enabled)
         {
-            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", _widgetEntity.Id);
+            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", Id);
             return Result<JsonValue>.Failure(BaseWidgetErrors.WidgetIsNotEnabled);
         }
 
@@ -69,8 +69,8 @@ public class SwitchWidget(
         if (result.IsFailure)
         {
             logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.",
-                _widgetEntity.Id,
-                _widgetEntity.Type);
+                Id,
+                Type);
         }
 
         return result;
