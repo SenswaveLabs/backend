@@ -1,18 +1,17 @@
-﻿using FluentValidation;
+using FluentValidation;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Enums;
+using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Models;
+using static Senswave.Abstractions.Entities.AllowedLengths;
 
 namespace Senswave.Devices.Domain.Widgets.Types.Base;
 
 public abstract class BaseWidget(Widget widget, IOperation operation) : IWidget
 {
-    //TODO:
-    protected readonly Widget _widgetEntity = widget;
-
     public readonly IOperation Operation = operation;
 
     public Guid Id => widget.Id;
@@ -31,7 +30,6 @@ public abstract class BaseWidget(Widget widget, IOperation operation) : IWidget
 
     public DateTime UpdatedAtUtc => widget.UpdatedAtUtc;
 
-
     public abstract List<OperationType> AllowedOperationTypes { get; }
 
     public abstract IWidgetConfiguration Configuration { get; }
@@ -40,9 +38,18 @@ public abstract class BaseWidget(Widget widget, IOperation operation) : IWidget
 
     public abstract Result<JsonValue> PreprocessAction(JsonValue incomingValue);
 
-    public abstract Task<DisplayWidgetModel> ToDisplay();
+    public virtual Task<DisplayWidgetModel> ToDisplay() => Task.FromResult(new DisplayWidgetModel()
+    {
+        Id = Id,
+        Name = Name,
+        Enabled = Enabled,
+        Type = Type.FromWidgetType(),
+        Configuration = [],
+        CreatedAtUtc = CreatedAtUtc,
+        UpdatedAtUtc = UpdatedAtUtc,
+    });
 
-    public abstract Widget ToWidget();
+    public virtual Widget AsWidget() => widget;
 
     #region Protected
 

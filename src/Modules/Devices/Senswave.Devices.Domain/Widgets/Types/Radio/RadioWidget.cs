@@ -1,7 +1,6 @@
-﻿using Senswave.Devices.Domain.Operations.Enums;
+using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Widgets.Entities;
-using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Models;
 using Senswave.Devices.Domain.Widgets.Types.Base;
 using System.Text.Json;
@@ -33,41 +32,29 @@ public class RadioWidget(
 
     public override async Task<DisplayWidgetModel> ToDisplay()
     {
-        var displayOptions = JsonSerializer.SerializeToNode(Configuration.Options);
+        var displayModel = await base.ToDisplay();
 
-        var configuration = new JsonObject
+        var config = new JsonObject
         {
-            ["options"] = displayOptions
+            ["options"] = JsonSerializer.SerializeToNode(Configuration.Options)
         };
 
         var getValueResult = await Operation.GetCurrentValue();
 
         if (getValueResult.IsSuccess)
-        {
-            configuration["runtime"] = getValueResult.Data.InternalValue;
-        }
+            config["runtime"] = getValueResult.Data.InternalValue;
 
-        var displayWidgetModel = new DisplayWidgetModel
-        {
-            Id = _widgetEntity.Id,
-            Name = _widgetEntity.Name,
-            Enabled = _widgetEntity.Enabled,
-            Type = _widgetEntity.Type.FromWidgetType(),
-            Configuration = configuration,
-            CreatedAtUtc = _widgetEntity.CreatedAtUtc,
-            UpdatedAtUtc = _widgetEntity.UpdatedAtUtc,
-        };
+        displayModel.Configuration = config;
 
-        return displayWidgetModel;
+        return displayModel;
     }
 
-    public override Widget ToWidget()
+    public override Widget AsWidget()
     {
-        var configuration = JsonSerializer.SerializeToNode(Configuration);
+        var widget = base.AsWidget();
+        widget.Configuration = (JsonSerializer.SerializeToNode(Configuration) as JsonObject)!;
 
-        _widgetEntity.Configuration = (configuration as JsonObject)!;
-
-        return _widgetEntity;
+        return widget;
     }
 
     public override async Task<Result> Validate()
@@ -85,13 +72,9 @@ public class RadioWidget(
             if (isCompliant.IsFailure)
             {
                 logger.LogWarning("[Widget: {widgetId}] [Operation: {operationId}] Option value '{optionValue}' is not compliant with operation type '{operationType}'.",
-                    Id,
-                    Operation.Id,
-                    optionValue,
-                    Operation.Type);
+                    Id, Operation.Id, optionValue, Operation.Type);
 
                 return Result.Failure(BaseWidgetErrors.ValueIsNotCompliantWithOperation);
-
             }
         }
 

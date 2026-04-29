@@ -1,7 +1,6 @@
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Widgets.Entities;
-using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Models;
 using Senswave.Devices.Domain.Widgets.Types.Base;
 
@@ -32,34 +31,18 @@ public class ColorWidget(
 
     public override async Task<DisplayWidgetModel> ToDisplay()
     {
-        var configuration = new JsonObject();
+        var displayModel = await base.ToDisplay();
+
+        var config = new JsonObject();
 
         var getValueResult = await Operation.GetCurrentValue();
 
         if (getValueResult.IsSuccess)
-        {
-            configuration["runtime"] = getValueResult.Data.InternalValue;
-        }
+            config["runtime"] = getValueResult.Data.InternalValue;
 
-        var displayWidgetModel = new DisplayWidgetModel
-        {
-            Id = _widgetEntity.Id,
-            Name = _widgetEntity.Name,
-            Enabled = _widgetEntity.Enabled,
-            Type = _widgetEntity.Type.FromWidgetType(),
-            Configuration = configuration,
-            CreatedAtUtc = _widgetEntity.CreatedAtUtc,
-            UpdatedAtUtc = _widgetEntity.UpdatedAtUtc,
-        };
+        displayModel.Configuration = config;
 
-        return displayWidgetModel;
-    }
-
-    public override Widget ToWidget()
-    {
-        _widgetEntity.Configuration = [];
-
-        return _widgetEntity;
+        return displayModel;
     }
 
     public override async Task<Result> Validate()
@@ -67,11 +50,7 @@ public class ColorWidget(
         var result = await ValidateInternal<ColorWidget, ColorWidgetValidator>();
 
         if (result.IsFailure)
-        {
-            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.",
-                Id,
-                Type);
-        }
+            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.", Id, Type);
 
         return result;
     }

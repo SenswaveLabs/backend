@@ -68,7 +68,7 @@ public class WidgetFactory(
             return Result<Widget>.Failure(WidgetValidationFailed);
         }
 
-        var returnWidget = createWidgetResult.Data.ToWidget();
+        var returnWidget = createWidgetResult.Data.AsWidget();
 
         return Result<Widget>.Success(returnWidget);
     }

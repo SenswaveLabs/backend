@@ -1,9 +1,9 @@
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Widgets.Entities;
-using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Models;
 using Senswave.Devices.Domain.Widgets.Types.Base;
+using System.Text.Json;
 
 namespace Senswave.Devices.Domain.Widgets.Types.Button;
 
@@ -30,10 +30,7 @@ public sealed class ButtonWidget(
 
         if (validationResult.IsFailure)
         {
-            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.",
-                Id,
-                Type);
-
+            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.", Id, Type);
             return validationResult;
         }
 
@@ -41,11 +38,8 @@ public sealed class ButtonWidget(
 
         if (!isValueCompliant)
         {
-            logger.LogError(" [Widget: {widgetId}] [WidgetType: {widgetType}] Value '{value}' is not compliant with operation type '{operationType}'.",
-                Id,
-                Type,
-                Configuration.Value,
-                Operation.Type);
+            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Value '{value}' is not compliant with operation type '{operationType}'.",
+                Id, Type, Configuration.Value, Operation.Type);
 
             return Result.Failure(BaseWidgetErrors.ValueIsNotCompliantWithOperation);
         }
@@ -64,27 +58,26 @@ public sealed class ButtonWidget(
         return Result<JsonValue>.Success(configuration.Value);
     }
 
-    public override Task<DisplayWidgetModel> ToDisplay() => Task.FromResult(new DisplayWidgetModel
+    public override async Task<DisplayWidgetModel> ToDisplay()
     {
-        Id = _widgetEntity.Id,
-        Name = _widgetEntity.Name,
-        Enabled = _widgetEntity.Enabled,
-        Type = _widgetEntity.Type.FromWidgetType(),
+        var displayModel = await base.ToDisplay();
 
-        Configuration = [],
+        var config = (JsonSerializer.SerializeToNode(Configuration) as JsonObject)!;
 
-        CreatedAtUtc = _widgetEntity.CreatedAtUtc,
-        UpdatedAtUtc = _widgetEntity.UpdatedAtUtc,
-    });
+        displayModel.Configuration = config;
 
+        return displayModel;
+    }
 
-    public override Widget ToWidget()
+    public override Widget AsWidget()
     {
-        _widgetEntity.Configuration = new JsonObject
-        {
-            ["value"] = Configuration.Value
+        var widget = base.AsWidget();
+
+        widget.Configuration = new JsonObject 
+        { 
+            ["value"] = Configuration.Value 
         };
 
-        return _widgetEntity;
+        return widget;
     }
 }

@@ -39,5 +39,5 @@ public interface IWidget
     /// Important! This removes unwanted fields in json configuration!.
     /// </summary>
     /// <returns> Widget Entity </returns>
-    Widget ToWidget();
+    Widget AsWidget();
 }

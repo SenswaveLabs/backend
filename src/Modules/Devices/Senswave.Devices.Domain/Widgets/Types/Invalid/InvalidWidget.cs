@@ -29,7 +29,7 @@ public class InvalidWidget : IWidget
         UpdatedAtUtc = DateTime.UtcNow
     });
 
-    public Widget ToWidget() => new();
+    public Widget AsWidget() => new();
 
     public Task<Result> Validate() => Task.FromResult(Result.Failure(Error.Failure("InvalidWidget")));
 }
