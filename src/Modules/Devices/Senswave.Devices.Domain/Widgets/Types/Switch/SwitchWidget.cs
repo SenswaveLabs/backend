@@ -1,5 +1,5 @@
-﻿using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Devices.Domain.Operations.Extensions;
+using Senswave.Devices.Domain.Operations.Enums;
+using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Models;
 using Senswave.Devices.Domain.Widgets.Types.Base;
@@ -9,7 +9,8 @@ namespace Senswave.Devices.Domain.Widgets.Types.Switch;
 public class SwitchWidget(
     Widget widget,
     SwitchWidgetConfiguration configuration,
-    ILogger<IWidget> logger) : BaseWidget(widget)
+    IOperation operation,
+    ILogger<IWidget> logger) : BaseWidget(widget, operation)
 {
     public override List<OperationType> AllowedOperationTypes => [
         OperationType.Boolean,
@@ -28,11 +29,11 @@ public class SwitchWidget(
         return Result<JsonValue>.Success(incomingValue);
     }
 
-    public override Task<DisplayWidgetModel> ToDisplay()
+    public override async Task<DisplayWidgetModel> ToDisplay()
     {
         var configuration = new JsonObject();
 
-        var getValueResult = _operation.GetLatestValue();
+        var getValueResult = await Operation.GetCurrentValue();
 
         if (getValueResult.IsSuccess)
         {
@@ -52,7 +53,7 @@ public class SwitchWidget(
             CreatedAtUtc = _widgetEntity.CreatedAtUtc
         };
 
-        return Task.FromResult(displayWidgetModel);
+        return displayWidgetModel;
     }
 
     public override Widget ToWidget()

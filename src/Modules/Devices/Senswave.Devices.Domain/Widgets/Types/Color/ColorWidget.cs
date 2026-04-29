@@ -1,5 +1,5 @@
-﻿using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Devices.Domain.Operations.Extensions;
+using Senswave.Devices.Domain.Operations.Enums;
+using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Models;
@@ -10,7 +10,8 @@ namespace Senswave.Devices.Domain.Widgets.Types.Color;
 public class ColorWidget(
     Widget widget,
     ColorWidgetConfiguration configuration,
-    ILogger<IWidget> logger) : BaseWidget(widget)
+    IOperation operation,
+    ILogger<IWidget> logger) : BaseWidget(widget, operation)
 {
     public override List<OperationType> AllowedOperationTypes => [
         OperationType.HexColor,
@@ -29,11 +30,11 @@ public class ColorWidget(
         return Result<JsonValue>.Success(incomingValue);
     }
 
-    public override Task<DisplayWidgetModel> ToDisplay()
+    public override async Task<DisplayWidgetModel> ToDisplay()
     {
         var configuration = new JsonObject();
 
-        var getValueResult = _operation.GetLatestValue();
+        var getValueResult = await Operation.GetCurrentValue();
 
         if (getValueResult.IsSuccess)
         {
@@ -51,7 +52,7 @@ public class ColorWidget(
             UpdatedAtUtc = _widgetEntity.UpdatedAtUtc,
         };
 
-        return Task.FromResult(displayWidgetModel);
+        return displayWidgetModel;
     }
 
     public override Widget ToWidget()

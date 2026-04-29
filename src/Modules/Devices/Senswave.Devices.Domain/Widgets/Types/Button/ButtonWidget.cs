@@ -1,5 +1,5 @@
-﻿using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Devices.Domain.Operations.Factory;
+using Senswave.Devices.Domain.Operations.Enums;
+using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Models;
@@ -10,8 +10,8 @@ namespace Senswave.Devices.Domain.Widgets.Types.Button;
 public sealed class ButtonWidget(
     Widget widget,
     ButtonWidgetConfiguration configuration,
-    OperationFactory operationFactory,
-    ILogger<IWidget> logger) : BaseWidget(widget)
+    IOperation operation,
+    ILogger<IWidget> logger) : BaseWidget(widget, operation)
 {
     public override ButtonWidgetConfiguration Configuration => configuration;
 
@@ -37,18 +37,7 @@ public sealed class ButtonWidget(
             return validationResult;
         }
 
-        var factoryResult = operationFactory.Create(_operation);
-
-        if (factoryResult.IsFailure)
-        {
-            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Failed to create operation.",
-                _widgetEntity.Id,
-                _widgetEntity.Type);
-
-            return Result.Failure(factoryResult.Errors);
-        }
-
-        var isValueCompliant = await factoryResult.Data.IsValueCompliant(Configuration.Value);
+        var isValueCompliant = await Operation.IsValueCompliant(Configuration.Value);
 
         if (!isValueCompliant)
         {
@@ -56,7 +45,7 @@ public sealed class ButtonWidget(
                 _widgetEntity.Id,
                 _widgetEntity.Type,
                 Configuration.Value,
-                _operation.Type);
+                Operation.Type);
 
             return Result.Failure(BaseWidgetErrors.ValueIsNotCompliantWithOperation);
         }

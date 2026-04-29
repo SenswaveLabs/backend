@@ -1,6 +1,5 @@
-﻿using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Devices.Domain.Operations.Extensions;
-using Senswave.Devices.Domain.Operations.Factory;
+using Senswave.Devices.Domain.Operations.Enums;
+using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Operations.Types.Characteristics.Range;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Extensions;
@@ -11,8 +10,8 @@ namespace Senswave.Devices.Domain.Widgets.Types.Slider;
 
 public class SliderWidget(Widget widget,
     SliderWidgetConfiguration configuration,
-    OperationFactory operationFactory,
-    ILogger<IWidget> logger) : BaseWidget(widget)
+    IOperation operation,
+    ILogger<IWidget> logger) : BaseWidget(widget, operation)
 {
     public override List<OperationType> AllowedOperationTypes => [
         OperationType.Integer,
@@ -39,13 +38,9 @@ public class SliderWidget(Widget widget,
             ["step"] = JsonValue.Create(Configuration.Step)
         };
 
-        var operationResult = operationFactory.Create(_operation);
-
-        if (operationResult.IsSuccess)
+        if (Operation is IRangeCharacteristic rangeCharacteristic)
         {
-            var rangeCharacteristic = operationResult.Data as IRangeCharacteristic;
-
-            var rangeResult = await rangeCharacteristic!.GetDisplayRange();
+            var rangeResult = await rangeCharacteristic.GetDisplayRange();
 
             if (rangeResult.IsFailure)
             {
@@ -55,7 +50,7 @@ public class SliderWidget(Widget widget,
             configuration["range"] = rangeResult.Data;
         }
 
-        var getValueResult = _operation.GetLatestValue();
+        var getValueResult = await Operation.GetCurrentValue();
 
         if (getValueResult.IsSuccess)
         {
@@ -103,20 +98,7 @@ public class SliderWidget(Widget widget,
             return validationResult;
         }
 
-        var factoryResult = operationFactory.Create(_operation);
-
-        if (factoryResult.IsFailure)
-        {
-            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Failed to create operation.",
-                _widgetEntity.Id,
-                _widgetEntity.Type);
-
-            return Result.Failure(factoryResult.Errors);
-        }
-
-        var operation = factoryResult.Data;
-
-        if (operation is IRangeCharacteristic rangeCharacteristic)
+        if (Operation is IRangeCharacteristic rangeCharacteristic)
         {
             var characteristicResult = await rangeCharacteristic.ValidateStep(Configuration.Step!);
 

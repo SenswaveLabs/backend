@@ -1,6 +1,5 @@
-﻿using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Devices.Domain.Operations.Extensions;
-using Senswave.Devices.Domain.Operations.Factory;
+using Senswave.Devices.Domain.Operations.Enums;
+using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Models;
@@ -10,9 +9,9 @@ namespace Senswave.Devices.Domain.Widgets.Types.Display;
 
 public sealed class DisplayWidget(
     Widget widget,
-    OperationFactory operationFactory,
+    IOperation operation,
     DisplayWidgetConfiguration configuration,
-    ILogger<IWidget> logger) : BaseWidget(operationFactory, widget)
+    ILogger<IWidget> logger) : BaseWidget(widget, operation)
 {
     public override DisplayWidgetConfiguration Configuration => configuration;
 
@@ -24,9 +23,9 @@ public sealed class DisplayWidget(
 
     public override Result<JsonValue> PreprocessAction(JsonValue incomingValue) => Result<JsonValue>.Failure(BaseWidgetErrors.ActionIsNotSupported);
 
-    public override Task<DisplayWidgetModel> ToDisplay()
+    public override async Task<DisplayWidgetModel> ToDisplay()
     {
-        var getValueResult = _operation.GetLatestValue();
+        var getValueResult = await Operation.GetCurrentValue();
 
         var configuration = new JsonObject()
         {
@@ -52,7 +51,7 @@ public sealed class DisplayWidget(
             UpdatedAtUtc = _widgetEntity.UpdatedAtUtc,
         };
 
-        return Task.FromResult(displayWidgetModel);
+        return displayWidgetModel;
     }
 
     public override Widget ToWidget()
