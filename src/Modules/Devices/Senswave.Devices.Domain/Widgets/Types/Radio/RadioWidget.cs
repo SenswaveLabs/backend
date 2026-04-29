@@ -1,8 +1,6 @@
-﻿using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Devices.Domain.Operations.Extensions;
-using Senswave.Devices.Domain.Operations.Factory;
+using Senswave.Devices.Domain.Operations.Enums;
+using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Widgets.Entities;
-using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Models;
 using Senswave.Devices.Domain.Widgets.Types.Base;
 using System.Text.Json;
@@ -12,8 +10,8 @@ namespace Senswave.Devices.Domain.Widgets.Types.Radio;
 public class RadioWidget(
     Widget widget,
     RadioWidgetConfiguration configuration,
-    OperationFactory operationFactory,
-    ILogger<IWidget> logger) : BaseWidget(widget)
+    IOperation opeartion,
+    ILogger<IWidget> logger) : BaseWidget(widget, opeartion)
 {
     public override List<OperationType> AllowedOperationTypes => [
         OperationType.Options
@@ -23,52 +21,40 @@ public class RadioWidget(
 
     public override Result<JsonValue> PreprocessAction(JsonValue incomingValue)
     {
-        if (!_widget.Enabled)
+        if (!Enabled)
         {
-            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", _widget.Id);
+            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", Id);
             return Result<JsonValue>.Failure(BaseWidgetErrors.WidgetIsNotEnabled);
         }
 
         return Result<JsonValue>.Success(incomingValue);
     }
 
-    public override Task<DisplayWidgetModel> ToDisplay()
+    public override async Task<DisplayWidgetModel> ToDisplay()
     {
-        var displayOptions = JsonSerializer.SerializeToNode(Configuration.Options);
+        var displayModel = await base.ToDisplay();
 
-        var configuration = new JsonObject
+        var config = new JsonObject
         {
-            ["options"] = displayOptions
+            ["options"] = JsonSerializer.SerializeToNode(Configuration.Options)
         };
 
-        var getValueResult = _operation.GetLatestValue();
+        var getValueResult = await Operation.GetCurrentValue();
 
         if (getValueResult.IsSuccess)
-        {
-            configuration["runtime"] = getValueResult.Data.InternalValue;
-        }
+            config["runtime"] = getValueResult.Data.InternalValue;
 
-        var displayWidgetModel = new DisplayWidgetModel
-        {
-            Id = _widget.Id,
-            Name = _widget.Name,
-            Enabled = _widget.Enabled,
-            Type = _widget.Type.FromWidgetType(),
-            Configuration = configuration,
-            CreatedAtUtc = _widget.CreatedAtUtc,
-            UpdatedAtUtc = _widget.UpdatedAtUtc,
-        };
+        displayModel.Configuration = config;
 
-        return Task.FromResult(displayWidgetModel);
+        return displayModel;
     }
 
-    public override Widget ToWidget()
+    public override Widget AsWidget()
     {
-        var configuration = JsonSerializer.SerializeToNode(Configuration);
+        var widget = base.AsWidget();
+        widget.Configuration = (JsonSerializer.SerializeToNode(Configuration) as JsonObject)!;
 
-        _widget.Configuration = (configuration as JsonObject)!;
-
-        return _widget;
+        return widget;
     }
 
     public override async Task<Result> Validate()
@@ -78,28 +64,17 @@ public class RadioWidget(
         if (validationResult.IsFailure)
             return validationResult;
 
-        var factoryResult = operationFactory.Create(_operation);
-
-        if (factoryResult.IsFailure)
-            return Result.Failure(factoryResult.Errors);
-
-        var operation = factoryResult.Data;
-
         foreach (var option in Configuration.Options)
         {
             var optionValue = JsonValue.Create(option.OptionName);
-            var isCompliant = await operation.IsValueCompliant(optionValue);
+            var isCompliant = await Operation.IsValueCompliant(optionValue);
 
             if (isCompliant.IsFailure)
             {
                 logger.LogWarning("[Widget: {widgetId}] [Operation: {operationId}] Option value '{optionValue}' is not compliant with operation type '{operationType}'.",
-                    _widget.Id,
-                    _operation.Id,
-                    optionValue,
-                    _operation.Type);
+                    Id, Operation.Id, optionValue, Operation.Type);
 
                 return Result.Failure(BaseWidgetErrors.ValueIsNotCompliantWithOperation);
-
             }
         }
 

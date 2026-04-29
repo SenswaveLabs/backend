@@ -6,6 +6,7 @@ using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Extensions;
+using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Integration.DataTransfer.Devices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -13,6 +14,7 @@ using System.Text.Json.Nodes;
 namespace Senswave.Devices.Application.Devices.Services;
 
 public sealed class DeviceService(
+    OperationFactory operationFactory,
     IPublishMessageBus bus,
     IDeviceQueryRepository devicesQueryRepository,
     ILogger<DeviceService> logger) : IDeviceService
@@ -70,8 +72,15 @@ public sealed class DeviceService(
             return Result.Success();
         }
 
-        // TODO: 188 - use operation factory
-        var currentValueResult = device.Presence.Operation.GetLatestValue();
+        var operation = operationFactory.Create(device.Presence.Operation!);
+
+        if (operation.IsFailure)
+        {
+            logger.LogError("[Device: {deviceId}] Failed to create operation for device presence.", device.Id);
+            return Result<DisplayDeviceModel>.Failure(DeviceServiceErrors.FailedToCreateOperationForDevicePresence);
+        }
+
+        var currentValueResult = await operation.Data.GetCurrentValue();
 
         if (currentValueResult.IsSuccess && currentValueResult.Data.Value.GetValueKind() == JsonValueKind.True)
         {
@@ -95,11 +104,17 @@ public sealed class DeviceService(
 
         var interpreted = await Interpret(device);
 
+        if (interpreted.IsFailure)
+        {
+            logger.LogError("[Device: {deviceId}] Failed to interpret device tile.", deviceId);
+            return interpreted;
+        }
+
         logger.LogInformation("[Device: {deviceId}] Successfully interpreted device tile.", deviceId);
-        return Result<DisplayDeviceModel>.Success(interpreted);
+        return interpreted;
     }
 
-    public Task<DisplayDeviceModel> Interpret(Device device)
+    public async Task<Result<DisplayDeviceModel>> Interpret(Device device)
     {
         var model = new DisplayDeviceModel
         {
@@ -129,7 +144,15 @@ public sealed class DeviceService(
             }
             else if (device.Presence.Type == DevicePresenceType.BooleanOperation)
             {
-                var lastValueResult = device.Tile.Operation!.GetLatestValue();
+                var operation = operationFactory.Create(device.Presence.Operation!);
+
+                if (operation.IsFailure)
+                {
+                    logger.LogError("[Device: {deviceId}] Failed to create operation for device presence.", device.Id);
+                    return Result<DisplayDeviceModel>.Failure(DeviceServiceErrors.FailedToCreateOperationForDevicePresence);
+                }
+
+                var lastValueResult = await operation.Data.GetCurrentValue();
 
                 model.Presence = new DisplayPresenceModel
                 {
@@ -141,18 +164,20 @@ public sealed class DeviceService(
 
             if (device.Tile.Type == DeviceTileType.Switch)
             {
-                var lastValueResult = device.Tile.Operation!.GetLatestValue();
+                var operation = operationFactory.Create(device.Tile.Operation!);
+
+                var lastValueResult = await operation.Data.GetCurrentValue();
 
                 if (lastValueResult.IsSuccess)
                 {
                     model.Tile.Value = lastValueResult.Data!.Value;
                 }
 
-                return Task.FromResult(model);
+                return Result<DisplayDeviceModel>.Success(model);
             }
 
             if (device.Tile.Type == DeviceTileType.Default)
-                return Task.FromResult(model);
+                return Result<DisplayDeviceModel>.Success(model);
         }
         catch (Exception ex)
         {
@@ -160,7 +185,7 @@ public sealed class DeviceService(
         }
 
         model.Tile.Type = DeviceTileType.Invalid;
-        return Task.FromResult(model);
+        return Result<DisplayDeviceModel>.Success(model);
     }
 
     public async Task<Result<DeviceTileMessageModel>> PreprocessValueForTileMessage(Guid deviceId, JsonValue value, CancellationToken cancellationToken)

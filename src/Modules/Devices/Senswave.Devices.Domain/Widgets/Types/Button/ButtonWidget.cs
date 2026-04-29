@@ -1,17 +1,17 @@
-﻿using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Devices.Domain.Operations.Factory;
+using Senswave.Devices.Domain.Operations.Enums;
+using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Widgets.Entities;
-using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Models;
 using Senswave.Devices.Domain.Widgets.Types.Base;
+using System.Text.Json;
 
 namespace Senswave.Devices.Domain.Widgets.Types.Button;
 
 public sealed class ButtonWidget(
     Widget widget,
     ButtonWidgetConfiguration configuration,
-    OperationFactory operationFactory,
-    ILogger<IWidget> logger) : BaseWidget(widget)
+    IOperation operation,
+    ILogger<IWidget> logger) : BaseWidget(widget, operation)
 {
     public override ButtonWidgetConfiguration Configuration => configuration;
 
@@ -30,33 +30,16 @@ public sealed class ButtonWidget(
 
         if (validationResult.IsFailure)
         {
-            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.",
-                _widget.Id,
-                _widget.Type);
-
+            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.", Id, Type);
             return validationResult;
         }
 
-        var factoryResult = operationFactory.Create(_operation);
-
-        if (factoryResult.IsFailure)
-        {
-            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Failed to create operation.",
-                _widget.Id,
-                _widget.Type);
-
-            return Result.Failure(factoryResult.Errors);
-        }
-
-        var isValueCompliant = await factoryResult.Data.IsValueCompliant(Configuration.Value);
+        var isValueCompliant = await Operation.IsValueCompliant(Configuration.Value);
 
         if (!isValueCompliant)
         {
-            logger.LogError(" [Widget: {widgetId}] [WidgetType: {widgetType}] Value '{value}' is not compliant with operation type '{operationType}'.",
-                _widget.Id,
-                _widget.Type,
-                Configuration.Value,
-                _operation.Type);
+            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Value '{value}' is not compliant with operation type '{operationType}'.",
+                Id, Type, Configuration.Value, Operation.Type);
 
             return Result.Failure(BaseWidgetErrors.ValueIsNotCompliantWithOperation);
         }
@@ -66,36 +49,35 @@ public sealed class ButtonWidget(
 
     public override Result<JsonValue> PreprocessAction(JsonValue value)
     {
-        if (!_widget.Enabled)
+        if (!Enabled)
         {
-            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", _widget.Id);
+            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", Id);
             return Result<JsonValue>.Failure(BaseWidgetErrors.WidgetIsNotEnabled);
         }
 
         return Result<JsonValue>.Success(configuration.Value);
     }
 
-    public override Task<DisplayWidgetModel> ToDisplay() => Task.FromResult(new DisplayWidgetModel
+    public override async Task<DisplayWidgetModel> ToDisplay()
     {
-        Id = _widget.Id,
-        Name = _widget.Name,
-        Enabled = _widget.Enabled,
-        Type = _widget.Type.FromWidgetType(),
+        var displayModel = await base.ToDisplay();
 
-        Configuration = [],
+        var config = (JsonSerializer.SerializeToNode(Configuration) as JsonObject)!;
 
-        CreatedAtUtc = _widget.CreatedAtUtc,
-        UpdatedAtUtc = _widget.UpdatedAtUtc,
-    });
+        displayModel.Configuration = config;
 
+        return displayModel;
+    }
 
-    public override Widget ToWidget()
+    public override Widget AsWidget()
     {
-        _widget.Configuration = new JsonObject
-        {
-            ["value"] = Configuration.Value
+        var widget = base.AsWidget();
+
+        widget.Configuration = new JsonObject 
+        { 
+            ["value"] = Configuration.Value 
         };
 
-        return _widget;
+        return widget;
     }
 }

@@ -1,4 +1,5 @@
 ﻿using Senswave.Devices.Domain.Operations.Enums;
+using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Models;
 
@@ -6,9 +7,10 @@ namespace Senswave.Devices.Domain.Widgets.Types;
 
 public interface IWidget
 {
-    Guid OperationId { get; }
-
-    Guid DeviceId { get; }
+    /// <summary>
+    /// Operation instance for accessing operation related data and methods.
+    /// </summary>
+    IOperation Operation { get; }
 
     /// <summary>
     /// List of allowed Operation Types for this widget.
@@ -39,5 +41,5 @@ public interface IWidget
     /// Important! This removes unwanted fields in json configuration!.
     /// </summary>
     /// <returns> Widget Entity </returns>
-    Widget ToWidget();
+    Widget AsWidget();
 }

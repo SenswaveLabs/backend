@@ -52,7 +52,7 @@ public interface IDeviceService
     /// </summary>
     /// <param name="device"></param>
     /// <returns></returns>
-    Task<DisplayDeviceModel> Interpret(Device device);
+    Task<Result<DisplayDeviceModel>> Interpret(Device device);
 
     /// <summary>
     /// Assembles value to send based on device configuration. This is used when sending command to device.

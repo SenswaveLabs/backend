@@ -1,5 +1,6 @@
 ﻿using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
+using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Models;
 using Senswave.Devices.Domain.Operations.ValueObjects;
 
@@ -18,6 +19,8 @@ public abstract class BaseOperation(
     protected static readonly Error ValueNotCompliant = Error.Validation("ValueNotCompliant", "Received value is not matching operation type.");
 
     protected readonly Operation _operation = operation;
+
+    public Guid Id => _operation.Id;
 
     public Guid DeviceId => _operation.DeviceId;
 
@@ -38,4 +41,16 @@ public abstract class BaseOperation(
     public abstract Task<Result> IsValueCompliant(JsonValue value);
 
     public abstract Operation AsOperationEntity();
+
+    public virtual Task<Result<OperationValue>> GetCurrentValue(CancellationToken cancellationToken = default)
+    {
+        if (operation.Values.Count == 0)
+            return Task.FromResult(Result<OperationValue>.Failure(Error.Failure("OperationHasNoValues", "Operation has no operation values yet.")));
+
+        var latest = operation.Values
+            .OrderByDescending(x => x.ProcessedAtUtc)
+            .First();
+
+        return Task.FromResult(Result<OperationValue>.Success(latest));
+    }
 }

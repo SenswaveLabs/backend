@@ -68,7 +68,7 @@ public class WidgetFactory(
             return Result<Widget>.Failure(WidgetValidationFailed);
         }
 
-        var returnWidget = createWidgetResult.Data.ToWidget();
+        var returnWidget = createWidgetResult.Data.AsWidget();
 
         return Result<Widget>.Success(returnWidget);
     }
@@ -139,23 +139,32 @@ public class WidgetFactory(
                 return Result<IWidget>.Failure(FailedToCreateWidget);
             }
 
+            var operation = operationFactory.Create(widget.Operation);
+
+            if (operation.IsFailure)
+            {
+                logger.LogError("[Widget: {widget}] [Operation: {operation}] Failed to create instance of operation.", widget.Id, widget.Operation.Id);
+
+                return Result<IWidget>.Failure(operation.Errors);
+            }
+
             if (widget.Type == WidgetType.Button)
-                return Result<IWidget>.Success(widget.ToButtonWidget(operationFactory, widgetLogger));
+                return Result<IWidget>.Success(widget.ToButtonWidget(operation.Data, widgetLogger));
 
             if (widget.Type == WidgetType.Display)
-                return Result<IWidget>.Success(widget.ToDisplayWidget(widgetLogger));
+                return Result<IWidget>.Success(widget.ToDisplayWidget(operation.Data, widgetLogger));
 
             if (widget.Type == WidgetType.Slider)
-                return Result<IWidget>.Success(widget.ToSliderWidget(operationFactory, widgetLogger));
+                return Result<IWidget>.Success(widget.ToSliderWidget(operation.Data, widgetLogger));
 
             if (widget.Type == WidgetType.Switch)
-                return Result<IWidget>.Success(widget.ToSwitchWidget(widgetLogger));
+                return Result<IWidget>.Success(widget.ToSwitchWidget(operation.Data, widgetLogger));
 
             if (widget.Type == WidgetType.Radio)
-                return Result<IWidget>.Success(widget.ToRadioWidget(operationFactory, widgetLogger));
+                return Result<IWidget>.Success(widget.ToRadioWidget(operation.Data, widgetLogger));
 
             if (widget.Type == WidgetType.Color)
-                return Result<IWidget>.Success(widget.ToColorWidget(widgetLogger));
+                return Result<IWidget>.Success(widget.ToColorWidget(operation.Data, widgetLogger));
 
             logger.LogError("[Widget: {widget}] [Widget Type: {widgetType}] Unknown widget type when creating.",
                 widget.Id,

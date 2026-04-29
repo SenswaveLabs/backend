@@ -4,6 +4,8 @@ using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Operations.Enums;
+using Senswave.Devices.Domain.Operations.Factory;
+using Senswave.Devices.Domain.Operations.Types;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.UnitTests.Devices.Types.Switch;
@@ -20,7 +22,10 @@ public class AssemblerTests
     {
         _devicesQueryRepositoryMock = new Mock<IDeviceQueryRepository>();
         _loggerMock = new Mock<ILogger<DeviceService>>();
-        assembler = new DeviceService(_publishMessageBus.Object, _devicesQueryRepositoryMock.Object, _loggerMock.Object);
+        var operationFactory = new OperationFactory(
+            new Mock<ILogger<IOperation>>().Object,
+            new Mock<ILogger<OperationFactory>>().Object);
+        assembler = new DeviceService(operationFactory, _publishMessageBus.Object, _devicesQueryRepositoryMock.Object, _loggerMock.Object);
     }
 
     [Fact]

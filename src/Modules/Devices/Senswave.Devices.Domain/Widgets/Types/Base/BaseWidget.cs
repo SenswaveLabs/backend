@@ -1,32 +1,29 @@
-﻿using FluentValidation;
-using Senswave.Devices.Domain.Operations.Entities;
+using FluentValidation;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Extensions;
+using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Enums;
+using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Models;
 
 namespace Senswave.Devices.Domain.Widgets.Types.Base;
 
-public abstract class BaseWidget(Widget widget) : IWidget
+public abstract class BaseWidget(Widget widget, IOperation operation) : IWidget
 {
-    #region Properties
+    public IOperation Operation => operation;
 
-    protected readonly Widget _widget = widget;
+    public Guid Id => widget.Id;
 
-    protected readonly Operation _operation = widget.Operation!;
+    public string Name => widget.Name;
 
-    public string Name => _widget.Name;
+    public WidgetType Type => widget.Type;
 
-    public WidgetType Type => _widget.Type;
+    public bool Enabled => widget.Enabled;
 
-    public Guid DeviceId => _widget.Operation!.DeviceId;
+    public DateTime CreatedAtUtc => widget.CreatedAtUtc;
 
-    public Guid OperationId => _widget.OperationId;
-
-    public OperationType OperationType => _widget.Operation!.Type;
-
-    #endregion
+    public DateTime UpdatedAtUtc => widget.UpdatedAtUtc;
 
     public abstract List<OperationType> AllowedOperationTypes { get; }
 
@@ -36,9 +33,18 @@ public abstract class BaseWidget(Widget widget) : IWidget
 
     public abstract Result<JsonValue> PreprocessAction(JsonValue incomingValue);
 
-    public abstract Task<DisplayWidgetModel> ToDisplay();
+    public virtual Task<DisplayWidgetModel> ToDisplay() => Task.FromResult(new DisplayWidgetModel()
+    {
+        Id = Id,
+        Name = Name,
+        Enabled = Enabled,
+        Type = Type.FromWidgetType(),
+        Configuration = [],
+        CreatedAtUtc = CreatedAtUtc,
+        UpdatedAtUtc = UpdatedAtUtc,
+    });
 
-    public abstract Widget ToWidget();
+    public virtual Widget AsWidget() => widget;
 
     #region Protected
 
@@ -46,7 +52,7 @@ public abstract class BaseWidget(Widget widget) : IWidget
        where TValidator : AbstractValidator<T>, new()
        where T : BaseWidget
     {
-        if (!AllowedOperationTypes.Contains(_operation.Type))
+        if (!AllowedOperationTypes.Contains(Operation.Type))
             return Result.Failure(BaseWidgetErrors.OperationTypeNotSupported);
 
         var validator = new TValidator();

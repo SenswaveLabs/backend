@@ -1,9 +1,7 @@
-﻿using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Devices.Domain.Operations.Extensions;
-using Senswave.Devices.Domain.Operations.Factory;
+using Senswave.Devices.Domain.Operations.Enums;
+using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Operations.Types.Characteristics.Range;
 using Senswave.Devices.Domain.Widgets.Entities;
-using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Models;
 using Senswave.Devices.Domain.Widgets.Types.Base;
 
@@ -11,8 +9,8 @@ namespace Senswave.Devices.Domain.Widgets.Types.Slider;
 
 public class SliderWidget(Widget widget,
     SliderWidgetConfiguration configuration,
-    OperationFactory operationFactory,
-    ILogger<IWidget> logger) : BaseWidget(widget)
+    IOperation operation,
+    ILogger<IWidget> logger) : BaseWidget(widget, operation)
 {
     public override List<OperationType> AllowedOperationTypes => [
         OperationType.Integer,
@@ -23,9 +21,9 @@ public class SliderWidget(Widget widget,
 
     public override Result<JsonValue> PreprocessAction(JsonValue incomingValue)
     {
-        if (!_widget.Enabled)
+        if (!Enabled)
         {
-            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", _widget.Id);
+            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", Id);
             return Result<JsonValue>.Failure(BaseWidgetErrors.WidgetIsNotEnabled);
         }
 
@@ -34,60 +32,44 @@ public class SliderWidget(Widget widget,
 
     public override async Task<DisplayWidgetModel> ToDisplay()
     {
-        var configuration = new JsonObject()
+        var displayModel = await base.ToDisplay();
+
+        var config = new JsonObject()
         {
             ["step"] = JsonValue.Create(Configuration.Step)
         };
 
-        var operationResult = operationFactory.Create(_operation);
-
-        if (operationResult.IsSuccess)
+        if (Operation is IRangeCharacteristic rangeCharacteristic)
         {
-            var rangeCharacteristic = operationResult.Data as IRangeCharacteristic;
-
-            var rangeResult = await rangeCharacteristic!.GetDisplayRange();
+            var rangeResult = await rangeCharacteristic.GetDisplayRange();
 
             if (rangeResult.IsFailure)
             {
                 // todo log failure
             }
 
-            configuration["range"] = rangeResult.Data;
+            config["range"] = rangeResult.Data;
         }
 
-        var getValueResult = _operation.GetLatestValue();
+        var getValueResult = await Operation.GetCurrentValue();
 
         if (getValueResult.IsSuccess)
-        {
-            configuration["runtime"] = getValueResult.Data.InternalValue;
-        }
+            config["runtime"] = getValueResult.Data.InternalValue;
 
-        var displayWidgetModel = new DisplayWidgetModel()
-        {
-            Id = _widget.Id,
+        displayModel.Configuration = config;
 
-            Name = _widget.Name,
-            Enabled = _widget.Enabled,
-            Type = _widget.Type.FromWidgetType(),
-
-            Configuration = configuration,
-
-            CreatedAtUtc = _widget.CreatedAtUtc,
-            UpdatedAtUtc = _widget.UpdatedAtUtc,
-        };
-
-
-        return displayWidgetModel;
+        return displayModel;
     }
 
-    public override Widget ToWidget()
+    public override Widget AsWidget()
     {
-        _widget.Configuration = new JsonObject
-        {
-            ["step"] = JsonValue.Create(Configuration.Step)
+        var widget = base.AsWidget();
+        widget.Configuration = new JsonObject 
+        { 
+            ["step"] = JsonValue.Create(Configuration.Step) 
         };
 
-        return _widget;
+        return widget;
     }
 
     public override async Task<Result> Validate()
@@ -96,36 +78,16 @@ public class SliderWidget(Widget widget,
 
         if (validationResult.IsFailure)
         {
-            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.",
-                _widget.Id,
-                _widget.Type);
-
+            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.", Id, Type);
             return validationResult;
         }
 
-        var factoryResult = operationFactory.Create(_operation);
-
-        if (factoryResult.IsFailure)
-        {
-            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Failed to create operation.",
-                _widget.Id,
-                _widget.Type);
-
-            return Result.Failure(factoryResult.Errors);
-        }
-
-        var operation = factoryResult.Data;
-
-        if (operation is IRangeCharacteristic rangeCharacteristic)
+        if (Operation is IRangeCharacteristic rangeCharacteristic)
         {
             var characteristicResult = await rangeCharacteristic.ValidateStep(Configuration.Step!);
 
             if (characteristicResult.IsFailure)
-            {
-                logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Failed to validate characteristic.",
-                _widget.Id,
-                _widget.Type);
-            }
+                logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Failed to validate characteristic.", Id, Type);
 
             return characteristicResult;
         }
