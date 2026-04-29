@@ -1,32 +1,36 @@
 ﻿using FluentValidation;
-using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Extensions;
+using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Enums;
 using Senswave.Devices.Domain.Widgets.Models;
 
 namespace Senswave.Devices.Domain.Widgets.Types.Base;
 
-public abstract class BaseWidget(Widget widget) : IWidget
+public abstract class BaseWidget(Widget widget, IOperation operation) : IWidget
 {
-    #region Properties
+    //TODO:
+    protected readonly Widget _widgetEntity = widget;
 
-    protected readonly Widget _widget = widget;
+    public readonly IOperation Operation = operation;
 
-    protected readonly Operation _operation = widget.Operation!;
+    public Guid Id => widget.Id;
 
-    public string Name => _widget.Name;
+    public string Name => widget.Name;
 
-    public WidgetType Type => _widget.Type;
+    public WidgetType Type => widget.Type;
 
-    public Guid DeviceId => _widget.Operation!.DeviceId;
+    public Guid DeviceId => widget.Operation!.DeviceId;
 
-    public Guid OperationId => _widget.OperationId;
+    public Guid OperationId => widget.OperationId;
 
-    public OperationType OperationType => _widget.Operation!.Type;
+    public bool Enabled => widget.Enabled;
 
-    #endregion
+    public DateTime CreatedAtUtc => widget.CreatedAtUtc;
+
+    public DateTime UpdatedAtUtc => widget.UpdatedAtUtc;
+
 
     public abstract List<OperationType> AllowedOperationTypes { get; }
 
@@ -46,7 +50,7 @@ public abstract class BaseWidget(Widget widget) : IWidget
        where TValidator : AbstractValidator<T>, new()
        where T : BaseWidget
     {
-        if (!AllowedOperationTypes.Contains(_operation.Type))
+        if (!AllowedOperationTypes.Contains(Operation.Type))
             return Result.Failure(BaseWidgetErrors.OperationTypeNotSupported);
 
         var validator = new TValidator();

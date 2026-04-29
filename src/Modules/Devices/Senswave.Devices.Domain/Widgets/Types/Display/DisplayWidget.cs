@@ -1,5 +1,6 @@
 ﻿using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Extensions;
+using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Extensions;
 using Senswave.Devices.Domain.Widgets.Models;
@@ -9,8 +10,9 @@ namespace Senswave.Devices.Domain.Widgets.Types.Display;
 
 public sealed class DisplayWidget(
     Widget widget,
+    OperationFactory operationFactory,
     DisplayWidgetConfiguration configuration,
-    ILogger<IWidget> logger) : BaseWidget(widget)
+    ILogger<IWidget> logger) : BaseWidget(operationFactory, widget)
 {
     public override DisplayWidgetConfiguration Configuration => configuration;
 
@@ -38,16 +40,16 @@ public sealed class DisplayWidget(
 
         var displayWidgetModel = new DisplayWidgetModel()
         {
-            Id = _widget.Id,
+            Id = _widgetEntity.Id,
 
-            Name = _widget.Name,
-            Enabled = _widget.Enabled,
-            Type = _widget.Type.FromWidgetType(),
+            Name = _widgetEntity.Name,
+            Enabled = _widgetEntity.Enabled,
+            Type = _widgetEntity.Type.FromWidgetType(),
 
             Configuration = configuration,
 
-            CreatedAtUtc = _widget.CreatedAtUtc,
-            UpdatedAtUtc = _widget.UpdatedAtUtc,
+            CreatedAtUtc = _widgetEntity.CreatedAtUtc,
+            UpdatedAtUtc = _widgetEntity.UpdatedAtUtc,
         };
 
         return Task.FromResult(displayWidgetModel);
@@ -55,12 +57,12 @@ public sealed class DisplayWidget(
 
     public override Widget ToWidget()
     {
-        _widget.Configuration = new JsonObject
+        _widgetEntity.Configuration = new JsonObject
         {
             ["unit"] = Configuration.Unit
         };
 
-        return _widget;
+        return _widgetEntity;
     }
 
     public override async Task<Result> Validate()
@@ -70,8 +72,8 @@ public sealed class DisplayWidget(
         if (result.IsFailure)
         {
             logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.",
-                _widget.Id,
-                _widget.Type);
+                _widgetEntity.Id,
+                _widgetEntity.Type);
         }
 
         return result;

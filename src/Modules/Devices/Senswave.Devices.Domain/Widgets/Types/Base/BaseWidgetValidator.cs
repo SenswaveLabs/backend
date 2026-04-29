@@ -18,7 +18,7 @@ public class BaseWidgetValidator<T> : AbstractValidator<T> where T : BaseWidget
             .NotEqual(WidgetType.Empty);
 
         RuleFor(x => x)
-            .Must(x => x.AllowedOperationTypes.Contains(x.OperationType))
+            .Must(x => x.AllowedOperationTypes.Contains(x.Operation.Type))
             .WithMessage("Operation type is not allowed by allowed operation types.");
     }
 }

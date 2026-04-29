@@ -23,9 +23,9 @@ public class SliderWidget(Widget widget,
 
     public override Result<JsonValue> PreprocessAction(JsonValue incomingValue)
     {
-        if (!_widget.Enabled)
+        if (!_widgetEntity.Enabled)
         {
-            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", _widget.Id);
+            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", _widgetEntity.Id);
             return Result<JsonValue>.Failure(BaseWidgetErrors.WidgetIsNotEnabled);
         }
 
@@ -64,16 +64,16 @@ public class SliderWidget(Widget widget,
 
         var displayWidgetModel = new DisplayWidgetModel()
         {
-            Id = _widget.Id,
+            Id = _widgetEntity.Id,
 
-            Name = _widget.Name,
-            Enabled = _widget.Enabled,
-            Type = _widget.Type.FromWidgetType(),
+            Name = _widgetEntity.Name,
+            Enabled = _widgetEntity.Enabled,
+            Type = _widgetEntity.Type.FromWidgetType(),
 
             Configuration = configuration,
 
-            CreatedAtUtc = _widget.CreatedAtUtc,
-            UpdatedAtUtc = _widget.UpdatedAtUtc,
+            CreatedAtUtc = _widgetEntity.CreatedAtUtc,
+            UpdatedAtUtc = _widgetEntity.UpdatedAtUtc,
         };
 
 
@@ -82,12 +82,12 @@ public class SliderWidget(Widget widget,
 
     public override Widget ToWidget()
     {
-        _widget.Configuration = new JsonObject
+        _widgetEntity.Configuration = new JsonObject
         {
             ["step"] = JsonValue.Create(Configuration.Step)
         };
 
-        return _widget;
+        return _widgetEntity;
     }
 
     public override async Task<Result> Validate()
@@ -97,8 +97,8 @@ public class SliderWidget(Widget widget,
         if (validationResult.IsFailure)
         {
             logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.",
-                _widget.Id,
-                _widget.Type);
+                _widgetEntity.Id,
+                _widgetEntity.Type);
 
             return validationResult;
         }
@@ -108,8 +108,8 @@ public class SliderWidget(Widget widget,
         if (factoryResult.IsFailure)
         {
             logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Failed to create operation.",
-                _widget.Id,
-                _widget.Type);
+                _widgetEntity.Id,
+                _widgetEntity.Type);
 
             return Result.Failure(factoryResult.Errors);
         }
@@ -123,8 +123,8 @@ public class SliderWidget(Widget widget,
             if (characteristicResult.IsFailure)
             {
                 logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Failed to validate characteristic.",
-                _widget.Id,
-                _widget.Type);
+                _widgetEntity.Id,
+                _widgetEntity.Type);
             }
 
             return characteristicResult;

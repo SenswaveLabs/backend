@@ -19,9 +19,9 @@ public class SwitchWidget(
 
     public override Result<JsonValue> PreprocessAction(JsonValue incomingValue)
     {
-        if (!_widget.Enabled)
+        if (!_widgetEntity.Enabled)
         {
-            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", _widget.Id);
+            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", _widgetEntity.Id);
             return Result<JsonValue>.Failure(BaseWidgetErrors.WidgetIsNotEnabled);
         }
 
@@ -41,15 +41,15 @@ public class SwitchWidget(
 
         var displayWidgetModel = new DisplayWidgetModel()
         {
-            Id = _widget.Id,
-            Name = _widget.Name,
-            Type = _widget.Type.ToString(),
-            Enabled = _widget.Enabled,
+            Id = _widgetEntity.Id,
+            Name = _widgetEntity.Name,
+            Type = _widgetEntity.Type.ToString(),
+            Enabled = _widgetEntity.Enabled,
 
             Configuration = configuration,
 
-            UpdatedAtUtc = _widget.UpdatedAtUtc,
-            CreatedAtUtc = _widget.CreatedAtUtc
+            UpdatedAtUtc = _widgetEntity.UpdatedAtUtc,
+            CreatedAtUtc = _widgetEntity.CreatedAtUtc
         };
 
         return Task.FromResult(displayWidgetModel);
@@ -57,8 +57,8 @@ public class SwitchWidget(
 
     public override Widget ToWidget()
     {
-        _widget.Configuration = [];
-        return _widget;
+        _widgetEntity.Configuration = [];
+        return _widgetEntity;
     }
 
     public override async Task<Result> Validate()
@@ -68,8 +68,8 @@ public class SwitchWidget(
         if (result.IsFailure)
         {
             logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.",
-                _widget.Id,
-                _widget.Type);
+                _widgetEntity.Id,
+                _widgetEntity.Type);
         }
 
         return result;

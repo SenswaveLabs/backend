@@ -31,8 +31,8 @@ public sealed class ButtonWidget(
         if (validationResult.IsFailure)
         {
             logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.",
-                _widget.Id,
-                _widget.Type);
+                _widgetEntity.Id,
+                _widgetEntity.Type);
 
             return validationResult;
         }
@@ -42,8 +42,8 @@ public sealed class ButtonWidget(
         if (factoryResult.IsFailure)
         {
             logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Failed to create operation.",
-                _widget.Id,
-                _widget.Type);
+                _widgetEntity.Id,
+                _widgetEntity.Type);
 
             return Result.Failure(factoryResult.Errors);
         }
@@ -53,8 +53,8 @@ public sealed class ButtonWidget(
         if (!isValueCompliant)
         {
             logger.LogError(" [Widget: {widgetId}] [WidgetType: {widgetType}] Value '{value}' is not compliant with operation type '{operationType}'.",
-                _widget.Id,
-                _widget.Type,
+                _widgetEntity.Id,
+                _widgetEntity.Type,
                 Configuration.Value,
                 _operation.Type);
 
@@ -66,9 +66,9 @@ public sealed class ButtonWidget(
 
     public override Result<JsonValue> PreprocessAction(JsonValue value)
     {
-        if (!_widget.Enabled)
+        if (!_widgetEntity.Enabled)
         {
-            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", _widget.Id);
+            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", _widgetEntity.Id);
             return Result<JsonValue>.Failure(BaseWidgetErrors.WidgetIsNotEnabled);
         }
 
@@ -77,25 +77,25 @@ public sealed class ButtonWidget(
 
     public override Task<DisplayWidgetModel> ToDisplay() => Task.FromResult(new DisplayWidgetModel
     {
-        Id = _widget.Id,
-        Name = _widget.Name,
-        Enabled = _widget.Enabled,
-        Type = _widget.Type.FromWidgetType(),
+        Id = _widgetEntity.Id,
+        Name = _widgetEntity.Name,
+        Enabled = _widgetEntity.Enabled,
+        Type = _widgetEntity.Type.FromWidgetType(),
 
         Configuration = [],
 
-        CreatedAtUtc = _widget.CreatedAtUtc,
-        UpdatedAtUtc = _widget.UpdatedAtUtc,
+        CreatedAtUtc = _widgetEntity.CreatedAtUtc,
+        UpdatedAtUtc = _widgetEntity.UpdatedAtUtc,
     });
 
 
     public override Widget ToWidget()
     {
-        _widget.Configuration = new JsonObject
+        _widgetEntity.Configuration = new JsonObject
         {
             ["value"] = Configuration.Value
         };
 
-        return _widget;
+        return _widgetEntity;
     }
 }

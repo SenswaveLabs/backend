@@ -9,6 +9,11 @@ namespace Senswave.Devices.Domain.Operations.Types;
 public interface IOperation
 {
     /// <summary>
+    /// Returns id for operation.
+    /// </summary>
+    Guid Id { get; }
+
+    /// <summary>
     /// Returns device id for operation.
     /// </summary>
     Guid DeviceId { get; }
@@ -66,4 +71,9 @@ public interface IOperation
     /// </summary>
     /// <returns></returns>
     Operation AsOperationEntity();
+
+    /// <summary>
+    /// Returns the latest operation value ordered by processed time.
+    /// </summary>
+    Task<Result<OperationValue>> GetCurrentValue(CancellationToken cancellationToken = default);
 }
