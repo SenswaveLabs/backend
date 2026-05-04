@@ -3,6 +3,7 @@ using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Models;
 using Senswave.Devices.Domain.Widgets.Types.Base;
+using System.Text.Json;
 
 namespace Senswave.Devices.Domain.Widgets.Types.TimeSeriesGraph;
 
@@ -30,15 +31,27 @@ public sealed class TimeSeriesGraphWidget(
         {
             ["displayUnit"] = Configuration.DisplayUnit,
             ["defaultDisplayTimeRangeSeconds"] = Configuration.DefaultDisplayTimeRangeSeconds,
-            ["displayType"] = Configuration.DisplayTypeString
+            ["displayType"] = Configuration.DisplayTypeString,
+            ["maximalDisplayNumberOfData"] = Configuration.MaximalDisplayNumberOfData
         };
 
-        // TODO: Load values from default display time range
+        var pastTime = DateTime.UtcNow.AddSeconds(-Configuration.DefaultDisplayTimeRangeSeconds);
 
-        var getValueResult = await Operation.GetCurrentValue();
+        var getValueResult = await Operation.GetValuesToPastTime(pastTime, Configuration.MaximalDisplayNumberOfData);
 
         if (getValueResult.IsSuccess)
-            config["runtime"] = getValueResult.Data.InternalValue;
+        {
+            config["runtime"] = new JsonObject();
+
+            var valuesArray = new JsonArray();
+
+            foreach (var item in getValueResult.Data)
+            {
+                valuesArray.Add(JsonSerializer.SerializeToNode(item));
+            }
+
+            config["runtime"]!["values"] = valuesArray;
+        }
 
         displayModel.Configuration = config;
 
@@ -52,7 +65,8 @@ public sealed class TimeSeriesGraphWidget(
         {
             ["displayUnit"] = Configuration.DisplayUnit,
             ["defaultDisplayTimeRangeSeconds"] = Configuration.DefaultDisplayTimeRangeSeconds,
-            ["displayType"] = Configuration.DisplayTypeString
+            ["displayType"] = Configuration.DisplayTypeString,
+            ["maximalDisplayNumberOfData"] = Configuration.MaximalDisplayNumberOfData
         };
 
         return widget;
