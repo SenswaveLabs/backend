@@ -20,15 +20,15 @@ public abstract class BaseOperation(
 
     protected readonly Operation _operation = operation;
 
-    public Guid Id => _operation.Id;
+    public Guid Id => operation.Id;
 
-    public Guid DeviceId => _operation.DeviceId;
+    public Guid DeviceId => operation.DeviceId;
 
-    public Guid? DataReferenceId => _operation.DataReferenceId;
+    public Guid? DataReferenceId => operation.DataReferenceId;
 
-    public string Name => _operation.Name;
+    public string Name => operation.Name;
 
-    public OperationType Type => _operation.Type;
+    public OperationType Type => operation.Type;
 
     public BaseOperationConfiguration Configuration => configuration;
 
@@ -52,5 +52,16 @@ public abstract class BaseOperation(
             .First();
 
         return Task.FromResult(Result<OperationValue>.Success(latest));
+    }
+
+    public virtual Task<Result<List<OperationValue>>> GetValuesToPastTime(DateTime toUtc, int maxRows, CancellationToken cancellationToken = default)
+    {
+        var valuesInRange = operation.Values
+            .Where(x => x.ProcessedAtUtc >= DateTime.UtcNow && x.ProcessedAtUtc <= toUtc)
+            .OrderByDescending(x => x.ProcessedAtUtc)
+            .Take(maxRows)
+            .ToList();
+
+        return Task.FromResult(Result<List<OperationValue>>.Success(valuesInRange));
     }
 }
