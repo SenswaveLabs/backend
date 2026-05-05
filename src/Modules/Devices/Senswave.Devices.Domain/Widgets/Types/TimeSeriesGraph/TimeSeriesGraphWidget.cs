@@ -30,14 +30,11 @@ public sealed class TimeSeriesGraphWidget(
         var config = new JsonObject()
         {
             ["displayUnit"] = Configuration.DisplayUnit,
-            ["defaultDisplayTimeRangeSeconds"] = Configuration.DefaultDisplayTimeRangeSeconds,
             ["displayType"] = Configuration.DisplayTypeString,
-            ["maximalDisplayNumberOfData"] = Configuration.MaximalDisplayNumberOfData
+            ["initialNumberOfData"] = Configuration.InitialNumberOfData
         };
 
-        var pastTime = DateTime.UtcNow.AddSeconds(-Configuration.DefaultDisplayTimeRangeSeconds);
-
-        var getValueResult = await Operation.GetValuesToPastTime(pastTime, Configuration.MaximalDisplayNumberOfData);
+        var getValueResult = await Operation.GetValuesToPastTime(Configuration.InitialNumberOfData);
 
         if (getValueResult.IsSuccess)
         {
@@ -47,7 +44,13 @@ public sealed class TimeSeriesGraphWidget(
 
             foreach (var item in getValueResult.Data)
             {
-                valuesArray.Add(JsonSerializer.SerializeToNode(item));
+                var dataToAdd = new JsonObject()
+                {
+                    ["value"] = item.Value.DeepClone(),
+                    ["processedAtUtc"] = item.ProcessedAtUtc
+                };
+
+                valuesArray.Add(dataToAdd);
             }
 
             config["runtime"]!["values"] = valuesArray;
@@ -64,9 +67,8 @@ public sealed class TimeSeriesGraphWidget(
         widget.Configuration = new JsonObject
         {
             ["displayUnit"] = Configuration.DisplayUnit,
-            ["defaultDisplayTimeRangeSeconds"] = Configuration.DefaultDisplayTimeRangeSeconds,
             ["displayType"] = Configuration.DisplayTypeString,
-            ["maximalDisplayNumberOfData"] = Configuration.MaximalDisplayNumberOfData
+            ["initialNumberOfData"] = Configuration.InitialNumberOfData
         };
 
         return widget;

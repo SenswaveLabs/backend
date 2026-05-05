@@ -410,6 +410,9 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     protected Task<Guid> PostRadioWidget(Guid operationId)
         => Tests.CreateRadioWidget(Factory.CreateClient(), operationId);
 
+    protected Task<Guid> PostTimeSeriesGraphWidget(Guid operationId)
+        => Tests.CreateTimeSeriesGraphWidget(Factory.CreateClient(), operationId);
+
     protected async Task PatchDeviceWithBooleanPresence(Guid deviceId, Guid presenceOperationId)
     {
         var client = Factory.CreateClient();

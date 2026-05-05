@@ -7,11 +7,8 @@ public sealed class TimeSeriesGraphWidgetConfiguration : BaseWidgetConfiguration
     [JsonPropertyName("displayUnit")]
     public string DisplayUnit { get; set; } = string.Empty;
 
-    [JsonPropertyName("defaultDisplayTimeRangeSeconds")]
-    public double DefaultDisplayTimeRangeSeconds { get; set; } = 60 * 60 * 12;
-
-    [JsonPropertyName("maximalDisplayNumberOfData")]
-    public int MaximalDisplayNumberOfData { get; set; } = 100;
+    [JsonPropertyName("initialNumberOfData")]
+    public int InitialNumberOfData { get; set; } = 100;
 
     [JsonPropertyName("displayType")]
     public string DisplayTypeString { get; set; } = "lines";

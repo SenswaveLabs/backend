@@ -18,9 +18,9 @@ public class TimeSeriesGraphDisplayTests : BaseTimeSeriesGraphTests
         // Assert
         Assert.True(createdWidget.IsSuccess);
         Assert.NotNull(display.Configuration["displayUnit"]);
-        Assert.NotNull(display.Configuration["defaultDisplayTimeRangeSeconds"]);
-        Assert.NotNull(display.Configuration["maximalDisplayNumberOfData"]);
+        Assert.NotNull(display.Configuration["initialNumberOfData"]);
         Assert.NotNull(display.Configuration["displayType"]);
+        Assert.NotEmpty(display.Configuration["runtime"]!["values"]!.AsArray());
     }
 
     [Fact]
@@ -42,11 +42,11 @@ public class TimeSeriesGraphDisplayTests : BaseTimeSeriesGraphTests
     }
 
     [Fact]
-    public async Task RuntimeValuesNotExceedMaximalDisplayNumberOfData()
+    public async Task RuntimeValuesNotExceedinitialNumberOfData()
     {
         // Arrange
         var widget = IntegerWidget;
-        widget.Configuration["maximalDisplayNumberOfData"] = 2;
+        widget.Configuration["initialNumberOfData"] = 2;
         widgetQueryRepository.Setup(x => x.GetWidgetWithOperation(widget.Id, default))
             .ReturnsAsync(widget);
 

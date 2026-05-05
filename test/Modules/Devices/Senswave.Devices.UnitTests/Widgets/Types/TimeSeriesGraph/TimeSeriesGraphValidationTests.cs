@@ -57,42 +57,13 @@ public class TimeSeriesGraphValidationTests : BaseTimeSeriesGraphTests
     }
 
     [Theory]
-    [InlineData(60)]
-    [InlineData(3600)]
-    [InlineData(604800)]
-    public async Task ValidTimeRange(double timeRange)
-    {
-        var widget = IntegerWidget;
-        widget.Configuration["defaultDisplayTimeRangeSeconds"] = timeRange;
-
-        var result = await BaseValidationTest(widget);
-
-        Assert.True(result.IsSuccess);
-    }
-
-    [Theory]
-    [InlineData(0)]
-    [InlineData(59)]
-    [InlineData(-1)]
-    [InlineData(604801)]
-    public async Task InvalidTimeRange(double timeRange)
-    {
-        var widget = IntegerWidget;
-        widget.Configuration["defaultDisplayTimeRangeSeconds"] = timeRange;
-
-        var result = await BaseValidationTest(widget);
-
-        Assert.True(result.IsFailure);
-    }
-
-    [Theory]
     [InlineData(1)]
     [InlineData(100)]
     [InlineData(1000)]
-    public async Task ValidMaximalDisplayNumberOfData(int maxData)
+    public async Task ValidInitialNumberOfData(int maxData)
     {
         var widget = IntegerWidget;
-        widget.Configuration["maximalDisplayNumberOfData"] = maxData;
+        widget.Configuration["initialNumberOfData"] = maxData;
 
         var result = await BaseValidationTest(widget);
 
@@ -103,10 +74,10 @@ public class TimeSeriesGraphValidationTests : BaseTimeSeriesGraphTests
     [InlineData(0)]
     [InlineData(-1)]
     [InlineData(1001)]
-    public async Task InvalidMaximalDisplayNumberOfData(int maxData)
+    public async Task InvalidInitialNumberOfData(int maxData)
     {
         var widget = IntegerWidget;
-        widget.Configuration["maximalDisplayNumberOfData"] = maxData;
+        widget.Configuration["initialNumberOfData"] = maxData;
 
         var result = await BaseValidationTest(widget);
 
@@ -157,6 +128,28 @@ public class TimeSeriesGraphValidationTests : BaseTimeSeriesGraphTests
     {
         var widget = IntegerWidget;
         widget.Operation = TextOperation;
+
+        var result = await BaseValidationTest(widget);
+
+        Assert.True(result.IsFailure);
+    }
+
+    [Fact]
+    public async Task OptionsOperationNotSupported()
+    {
+        var widget = IntegerWidget;
+        widget.Operation = OptionsOperation;
+
+        var result = await BaseValidationTest(widget);
+
+        Assert.True(result.IsFailure);
+    }
+
+    [Fact]
+    public async Task HexColorOperationNotSupported()
+    {
+        var widget = IntegerWidget;
+        widget.Operation = HexColorOperation;
 
         var result = await BaseValidationTest(widget);
 

@@ -11,11 +11,7 @@ public sealed class TimeSeriesGraphWidgetValidator : BaseWidgetValidator<TimeSer
         RuleFor(x => x.Configuration.DisplayUnit)
             .Matches(ValidationUtils.UnitRegex);
 
-        RuleFor(x => x.Configuration.DefaultDisplayTimeRangeSeconds)
-            .GreaterThan(59)
-            .LessThanOrEqualTo(60 * 60 * 24 * 7);
-
-        RuleFor(x => x.Configuration.MaximalDisplayNumberOfData)
+        RuleFor(x => x.Configuration.InitialNumberOfData)
             .GreaterThan(0)
             .LessThanOrEqualTo(1000);
 

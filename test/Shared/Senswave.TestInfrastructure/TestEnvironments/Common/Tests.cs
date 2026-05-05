@@ -804,6 +804,34 @@ public class Tests
         return postResponse!.Id;
     }
 
+    public static async Task<Guid> CreateTimeSeriesGraphWidget(HttpClient client, Guid operationId, JsonObject? config = null)
+    {
+        config ??= new JsonObject
+        {
+            ["displayUnit"] = "%",
+            ["initialNumberOfData"] = 100,
+            ["displayType"] = "lines"
+        };
+
+        var request = RequestFactory.CreatePostWidget(
+            operationId: operationId,
+            name: "Widget" + Guid.NewGuid(),
+            type: "TimeSeriesGraph",
+            config: config);
+
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.WidgetsPath, request.Serialize());
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
+    }
+
     public static async Task<Guid> CreateRadioWidget(HttpClient client, Guid operationId, JsonObject? config = null)
     {
         config ??= new JsonObject

@@ -54,10 +54,9 @@ public abstract class BaseOperation(
         return Task.FromResult(Result<OperationValue>.Success(latest));
     }
 
-    public virtual Task<Result<List<OperationValue>>> GetValuesToPastTime(DateTime toUtc, int maxRows, CancellationToken cancellationToken = default)
+    public virtual Task<Result<List<OperationValue>>> GetValuesToPastTime(int maxRows, CancellationToken cancellationToken = default)
     {
         var valuesInRange = operation.Values
-            .Where(x => x.ProcessedAtUtc >= DateTime.UtcNow && x.ProcessedAtUtc <= toUtc)
             .OrderByDescending(x => x.ProcessedAtUtc)
             .Take(maxRows)
             .ToList();

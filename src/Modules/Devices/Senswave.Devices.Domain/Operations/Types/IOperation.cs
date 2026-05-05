@@ -83,5 +83,5 @@ public interface IOperation
     /// <param name="toUtc"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<Result<List<OperationValue>>> GetValuesToPastTime(DateTime toUtc, int maxRows, CancellationToken cancellationToken = default);
+    Task<Result<List<OperationValue>>> GetValuesToPastTime(int maxRows, CancellationToken cancellationToken = default);
 }

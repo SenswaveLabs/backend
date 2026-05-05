@@ -408,6 +408,9 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected async Task<Guid> PostRadioWidget(Guid operationId)
         => await Tests.CreateRadioWidget(Factory.CreateClient(), operationId);
 
+    protected async Task<Guid> PostTimeSeriesGraphWidget(Guid operationId)
+        => await Tests.CreateTimeSeriesGraphWidget(Factory.CreateClient(), operationId);
+
     protected async Task PatchDeviceWithBooleanPresence(Guid deviceId, Guid presenceOperationId)
     {
         var client = Factory.CreateClient();

@@ -36,7 +36,7 @@ public abstract class BaseTimeSeriesGraphTests : BaseWidgetTests
     {
         ["displayUnit"] = unit,
         ["defaultDisplayTimeRangeSeconds"] = timeRangeSeconds,
-        ["maximalDisplayNumberOfData"] = maxData,
+        ["initialNumberOfData"] = maxData,
         ["displayType"] = displayType
     };
 }
