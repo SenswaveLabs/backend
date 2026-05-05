@@ -13,6 +13,7 @@ using Senswave.Devices.Domain.Widgets.Types.Invalid;
 using Senswave.Devices.Domain.Widgets.Types.Radio;
 using Senswave.Devices.Domain.Widgets.Types.Slider;
 using Senswave.Devices.Domain.Widgets.Types.Switch;
+using Senswave.Devices.Domain.Widgets.Types.TimeSeriesGraph;
 
 namespace Senswave.Devices.Domain.Widgets.Factory;
 
@@ -165,6 +166,9 @@ public class WidgetFactory(
 
             if (widget.Type == WidgetType.Color)
                 return Result<IWidget>.Success(widget.ToColorWidget(operation.Data, widgetLogger));
+
+            if (widget.Type == WidgetType.TimeSeriesGraph)
+                return Result<IWidget>.Success(widget.ToGraphWidget(operation.Data, widgetLogger));
 
             logger.LogError("[Widget: {widget}] [Widget Type: {widgetType}] Unknown widget type when creating.",
                 widget.Id,

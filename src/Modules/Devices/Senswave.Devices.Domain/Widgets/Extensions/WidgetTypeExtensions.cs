@@ -12,6 +12,7 @@ public static class WidgetTypeExtensions
         "switch" => WidgetType.Switch,
         "radio" => WidgetType.Radio,
         "color" => WidgetType.Color,
+        "timeseriesgraph" => WidgetType.TimeSeriesGraph,
 
         "" => WidgetType.Empty,
         _ => WidgetType.Invalid
@@ -25,6 +26,7 @@ public static class WidgetTypeExtensions
         WidgetType.Switch => "Switch",
         WidgetType.Radio => "Radio",
         WidgetType.Color => "Color",
+        WidgetType.TimeSeriesGraph => "TimeSeriesGraph",
 
         _ => ""
     };
