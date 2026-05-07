@@ -141,6 +141,9 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.Property<Guid>("DeviceId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("DisplayableOperationId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("SwitchOperationId")
                         .HasColumnType("uuid");
 
@@ -154,6 +157,8 @@ namespace Senswave.Devices.Infrastructure.Migrations
 
                     b.HasIndex("DeviceId")
                         .IsUnique();
+
+                    b.HasIndex("DisplayableOperationId");
 
                     b.HasIndex("SwitchOperationId");
 
@@ -358,12 +363,19 @@ namespace Senswave.Devices.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Senswave.Devices.Domain.Operations.Entities.Operation", "DisplayableOperation")
+                        .WithMany()
+                        .HasForeignKey("DisplayableOperationId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.HasOne("Senswave.Devices.Domain.Operations.Entities.Operation", "SwitchOperation")
                         .WithMany()
                         .HasForeignKey("SwitchOperationId")
                         .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Device");
+
+                    b.Navigation("DisplayableOperation");
 
                     b.Navigation("SwitchOperation");
                 });

@@ -79,6 +79,12 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
                 .HasForeignKey(t => t.SwitchOperationId)
                 .IsRequired(false)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(t => t.DisplayableOperation)
+                .WithMany()
+                .HasForeignKey(t => t.DisplayableOperationId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<DevicePresence>(entity =>

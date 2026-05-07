@@ -15,4 +15,7 @@ public class DeviceTile : AuditableEntity
     /* Optional References */
     public Guid? SwitchOperationId { get; set; } = null;
     public Operation? SwitchOperation { get; set; } = null;
+
+    public Guid? DisplayableOperationId { get; set; } = null;
+    public Operation? DisplayableOperation { get; set; } = null;
 }
