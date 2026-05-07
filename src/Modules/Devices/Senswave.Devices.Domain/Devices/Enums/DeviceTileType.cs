@@ -6,5 +6,11 @@ public enum DeviceTileType
     Empty = 0,
 
     Default = 1,
+
     Switch = 2,
+    Display = 3,
+    // Slider
+    // Option Selector
+
+    SwitchAndDisplay = 100,
 }

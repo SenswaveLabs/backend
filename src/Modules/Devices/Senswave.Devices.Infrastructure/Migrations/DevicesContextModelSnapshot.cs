@@ -18,7 +18,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("Devices")
-                .HasAnnotation("ProductVersion", "10.0.5")
+                .HasAnnotation("ProductVersion", "10.0.7")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -141,7 +141,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.Property<Guid>("DeviceId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("OperationId")
+                    b.Property<Guid?>("SwitchOperationId")
                         .HasColumnType("uuid");
 
                     b.Property<int>("Type")
@@ -155,7 +155,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.HasIndex("DeviceId")
                         .IsUnique();
 
-                    b.HasIndex("OperationId");
+                    b.HasIndex("SwitchOperationId");
 
                     b.ToTable("DeviceTiles", "Devices");
                 });
@@ -358,14 +358,14 @@ namespace Senswave.Devices.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Senswave.Devices.Domain.Operations.Entities.Operation", "Operation")
+                    b.HasOne("Senswave.Devices.Domain.Operations.Entities.Operation", "SwitchOperation")
                         .WithMany()
-                        .HasForeignKey("OperationId")
+                        .HasForeignKey("SwitchOperationId")
                         .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Device");
 
-                    b.Navigation("Operation");
+                    b.Navigation("SwitchOperation");
                 });
 
             modelBuilder.Entity("Senswave.Devices.Domain.Operations.Entities.DataSourceDataReference", b =>

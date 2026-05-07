@@ -164,7 +164,7 @@ public sealed class DeviceService(
 
             if (device.Tile.Type == DeviceTileType.Switch)
             {
-                var operation = operationFactory.Create(device.Tile.Operation!);
+                var operation = operationFactory.Create(device.Tile.SwitchOperation!);
 
                 var lastValueResult = await operation.Data.GetCurrentValue();
 
@@ -202,7 +202,7 @@ public sealed class DeviceService(
         {
             if (value.GetValueKind() == JsonValueKind.String && value.GetValue<string>() == string.Empty)
             {
-                var lastValue = device.Tile.Operation!.Values
+                var lastValue = device.Tile.SwitchOperation!.Values
                     .OrderByDescending(x => x.ProcessedAtUtc)
                     .FirstOrDefault();
 
@@ -217,7 +217,7 @@ public sealed class DeviceService(
 
                     var message = new DeviceTileMessageModel
                     {
-                        OperationId = device.Tile.OperationId!.Value,
+                        OperationId = device.Tile.SwitchOperationId!.Value,
                         Value = jsonValue,
                     };
 
@@ -229,7 +229,7 @@ public sealed class DeviceService(
                     logger.LogWarning("[Device: {deviceId}] No last value found for switch tile, defaulting to true.", deviceId);
                     var message = new DeviceTileMessageModel
                     {
-                        OperationId = device.Tile.OperationId!.Value,
+                        OperationId = device.Tile.SwitchOperationId!.Value,
                         Value = jsonValue,
                     };
                     return Result<DeviceTileMessageModel>.Success(message);
@@ -241,7 +241,7 @@ public sealed class DeviceService(
                 logger.LogInformation("[Device: {deviceId}] Successfully assembled value for switch tile.", deviceId);
                 var message = new DeviceTileMessageModel
                 {
-                    OperationId = device.Tile.OperationId!.Value,
+                    OperationId = device.Tile.SwitchOperationId!.Value,
                     Value = value,
                 };
 

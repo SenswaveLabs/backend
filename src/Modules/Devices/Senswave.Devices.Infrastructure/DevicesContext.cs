@@ -74,9 +74,9 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
         {
             entity.ToTable("DeviceTiles");
 
-            entity.HasOne(t => t.Operation)
+            entity.HasOne(t => t.SwitchOperation)
                 .WithMany()
-                .HasForeignKey(t => t.OperationId)
+                .HasForeignKey(t => t.SwitchOperationId)
                 .IsRequired(false)
                 .OnDelete(DeleteBehavior.Cascade);
         });

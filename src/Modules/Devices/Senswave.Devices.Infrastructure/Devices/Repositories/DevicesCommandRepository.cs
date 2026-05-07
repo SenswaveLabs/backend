@@ -96,7 +96,7 @@ public class DevicesCommandRepository(
         .Include(x => x.Operations)
         .Include(x => x.HomeReference)
         .Include(x => x.Tile)
-            .ThenInclude(x => x!.Operation)
+            .ThenInclude(x => x!.SwitchOperation)
         .Include(x => x.Presence)
             .ThenInclude(x => x!.Operation)
         .FirstOrDefaultAsync(x => x.Id == deviceId, cancellationToken);
@@ -107,7 +107,7 @@ public class DevicesCommandRepository(
         .Include(x => x.DataReferences)
         .Include(x => x.Dashboards)
         .Include(x => x.Tile)
-            .ThenInclude(x => x!.Operation)
+            .ThenInclude(x => x!.SwitchOperation)
         .FirstOrDefaultAsync(cancellationToken);
 
     public async Task<Result> UpdateDeviceWithAddingPresence(Device device, CancellationToken cancellationToken)

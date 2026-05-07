@@ -41,8 +41,8 @@ public class AssemblerTests
             Tile = new DeviceTile
             {
                 Type = DeviceTileType.Switch,
-                OperationId = operationId,
-                Operation = new()
+                SwitchOperationId = operationId,
+                SwitchOperation = new()
                 {
                     Id = operationId,
                     Type = OperationType.Boolean,
@@ -76,8 +76,8 @@ public class AssemblerTests
             Tile = new DeviceTile
             {
                 Type = DeviceTileType.Switch,
-                OperationId = operationId,
-                Operation = new()
+                SwitchOperationId = operationId,
+                SwitchOperation = new()
                 {
                     Id = operationId,
                     Type = OperationType.Boolean,
@@ -113,8 +113,8 @@ public class AssemblerTests
             Tile = new DeviceTile
             {
                 Type = DeviceTileType.Switch,
-                OperationId=operationId,
-                Operation = new()
+                SwitchOperationId=operationId,
+                SwitchOperation = new()
                 {
                     Id = operationId,
                     Type = OperationType.Boolean,
@@ -150,8 +150,8 @@ public class AssemblerTests
             Tile = new DeviceTile
             {
                 Type = DeviceTileType.Switch,
-                OperationId = operationId,
-                Operation = new()
+                SwitchOperationId = operationId,
+                SwitchOperation = new()
                 {
                     Id = operationId,
                     Type = OperationType.Boolean,
@@ -187,8 +187,8 @@ public class AssemblerTests
             Tile = new DeviceTile
             {
                 Type = DeviceTileType.Switch,
-                OperationId = operationId,
-                Operation = new()
+                SwitchOperationId = operationId,
+                SwitchOperation = new()
                 {
                     Id = operationId,
                     Type = OperationType.Boolean,

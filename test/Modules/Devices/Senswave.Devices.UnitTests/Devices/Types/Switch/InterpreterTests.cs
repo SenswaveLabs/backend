@@ -44,7 +44,7 @@ public class InterpreterTests
             Tile = new DeviceTile
             {
                 Type = DeviceTileType.Switch,
-                Operation = new Operation
+                SwitchOperation = new Operation
                 {
                     Type = OperationType.Boolean,
                     Values =
@@ -86,7 +86,7 @@ public class InterpreterTests
             Tile = new DeviceTile
             {
                 Type = DeviceTileType.Switch,
-                Operation = new Operation
+                SwitchOperation = new Operation
                 {
                     Type = OperationType.Boolean,
                     Values =
@@ -128,7 +128,7 @@ public class InterpreterTests
             Tile = new DeviceTile
             {
                 Type = DeviceTileType.Switch,
-                Operation = new Operation { Type = OperationType.Boolean }
+                SwitchOperation = new Operation { Type = OperationType.Boolean }
             },
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow
