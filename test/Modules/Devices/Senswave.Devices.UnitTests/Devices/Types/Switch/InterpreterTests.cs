@@ -2,7 +2,9 @@ using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Devices.Application.Devices.Services;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
+using Senswave.Devices.Domain.Devices.Factory;
 using Senswave.Devices.Domain.Devices.Repositories;
+using Senswave.Devices.Domain.Devices.TileTypes;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Factory;
@@ -22,8 +24,13 @@ public class InterpreterTests
             new Mock<ILogger<IOperation>>().Object,
             new Mock<ILogger<OperationFactory>>().Object);
 
+        var deviceTileFactory = new DeviceTileFactory(
+            operationFactory,
+            new Mock<ILogger<DeviceTileFactory>>().Object,
+            new Mock<ILogger<IDeviceTile>>().Object);
         _interpreter = new DeviceService(
             operationFactory,
+            deviceTileFactory,
             new Mock<IPublishMessageBus>().Object,
             new Mock<IDeviceQueryRepository>().Object,
             new Mock<ILogger<DeviceService>>().Object);

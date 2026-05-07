@@ -2,7 +2,9 @@
 using Senswave.Devices.Application.Devices.Services;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
+using Senswave.Devices.Domain.Devices.Factory;
 using Senswave.Devices.Domain.Devices.Repositories;
+using Senswave.Devices.Domain.Devices.TileTypes;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Operations.Types;
@@ -25,7 +27,11 @@ public class AssemblerTests
         var operationFactory = new OperationFactory(
             new Mock<ILogger<IOperation>>().Object,
             new Mock<ILogger<OperationFactory>>().Object);
-        assembler = new DeviceService(operationFactory, _publishMessageBus.Object, _devicesQueryRepositoryMock.Object, _loggerMock.Object);
+        var deviceTileFactory = new DeviceTileFactory(
+            operationFactory,
+            new Mock<ILogger<DeviceTileFactory>>().Object,
+            new Mock<ILogger<IDeviceTile>>().Object);
+        assembler = new DeviceService(operationFactory, deviceTileFactory, _publishMessageBus.Object, _devicesQueryRepositoryMock.Object, _loggerMock.Object);
     }
 
     [Fact]
