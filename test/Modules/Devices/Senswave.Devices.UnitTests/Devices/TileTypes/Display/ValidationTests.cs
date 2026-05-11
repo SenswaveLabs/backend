@@ -1,44 +1,19 @@
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
-using Senswave.Devices.Domain.Devices.Factory;
 using Senswave.Devices.Domain.Devices.TileTypes;
 using Senswave.Devices.Domain.Devices.TileTypes.Display;
 using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Operations.Types;
 
 namespace Senswave.Devices.UnitTests.Devices.TileTypes.Display;
 
 [Trait("Collection", "UnitTests")]
-public class ValidationTests
+public class ValidationTests : BaseDisplayTileTests
 {
-    private readonly DeviceTileFactory _factory;
-
-    public ValidationTests()
-    {
-        var operationFactory = new OperationFactory(
-            new Mock<ILogger<IOperation>>().Object,
-            new Mock<ILogger<OperationFactory>>().Object);
-
-        _factory = new DeviceTileFactory(
-            operationFactory,
-            new Mock<ILogger<DeviceTileFactory>>().Object,
-            new Mock<ILogger<IDeviceTile>>().Object);
-    }
-
     [Fact]
     public async Task Validate_NumberOperation_ReturnsSuccess()
     {
-        var device = new Device
-        {
-            Tile = new DeviceTile
-            {
-                Type = DeviceTileType.Display,
-                DisplayableOperation = new() { Type = OperationType.Number }
-            }
-        };
-
-        var tileResult = _factory.Create(device);
+        var tileResult = deviceTileFactory.Create(NumberDisplayDevice());
 
         Assert.True(tileResult.IsSuccess);
         var result = await tileResult.Data.Validate();
@@ -48,16 +23,7 @@ public class ValidationTests
     [Fact]
     public async Task Validate_IntegerOperation_ReturnsSuccess()
     {
-        var device = new Device
-        {
-            Tile = new DeviceTile
-            {
-                Type = DeviceTileType.Display,
-                DisplayableOperation = new() { Type = OperationType.Integer }
-            }
-        };
-
-        var tileResult = _factory.Create(device);
+        var tileResult = deviceTileFactory.Create(IntegerDisplayDevice());
 
         Assert.True(tileResult.IsSuccess);
         var result = await tileResult.Data.Validate();
@@ -90,17 +56,7 @@ public class ValidationTests
     [Fact]
     public async Task Validate_UnitTooLong_ReturnsFailure()
     {
-        var device = new Device
-        {
-            Tile = new DeviceTile
-            {
-                Type = DeviceTileType.Display,
-                Configuration = new() { ["unit"] = "meters/s" },
-                DisplayableOperation = new() { Type = OperationType.Number }
-            }
-        };
-
-        var tileResult = _factory.Create(device);
+        var tileResult = deviceTileFactory.Create(NumberDisplayDevice(unit: "meters/s"));
 
         Assert.True(tileResult.IsSuccess);
         var result = await tileResult.Data.Validate();

@@ -1,79 +1,31 @@
-using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.Devices.Application.Devices.Services;
-using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
-using Senswave.Devices.Domain.Devices.Factory;
-using Senswave.Devices.Domain.Devices.Repositories;
-using Senswave.Devices.Domain.Devices.TileTypes;
-using Senswave.Devices.Domain.Devices.Types;
-using Senswave.Devices.Domain.Operations.Entities;
-using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Devices.Domain.Operations.Factory;
-using Senswave.Devices.Domain.Operations.Types;
+using Senswave.Devices.Domain.Operations.ValueObjects;
 
 namespace Senswave.Devices.UnitTests.Devices.TileTypes.Display;
 
 [Trait("Collection", "UnitTests")]
-public class ToDisplayTests
+public class ToDisplayTests : BaseDisplayTileTests
 {
-    private readonly DeviceService _interpreter;
-
-    public ToDisplayTests()
-    {
-        var operationFactory = new OperationFactory(
-            new Mock<ILogger<IOperation>>().Object,
-            new Mock<ILogger<OperationFactory>>().Object);
-
-        var deviceTileFactory = new DeviceTileFactory(
-            operationFactory,
-            new Mock<ILogger<DeviceTileFactory>>().Object,
-            new Mock<ILogger<IDeviceTile>>().Object);
-        var deviceFactory = new DeviceFactory(
-            deviceTileFactory,
-            operationFactory,
-            new Mock<IDeviceQueryRepository>().Object,
-            new Mock<ILogger<DeviceFactory>>().Object,
-            new Mock<ILogger<IDevice>>().Object);
-        _interpreter = new DeviceService(
-            operationFactory,
-            deviceFactory,
-            new Mock<IPublishMessageBus>().Object,
-            new Mock<IDeviceQueryRepository>().Object,
-            new Mock<ILogger<DeviceService>>().Object);
-    }
-
     [Fact]
     public async Task InterpretedWithNumericValue()
     {
         // Arrange
         var deviceId = Guid.NewGuid();
         var roomId = Guid.NewGuid();
-        var device = new Device
-        {
-            Id = deviceId,
-            RoomReferenceId = roomId,
-            Name = "DisplayDevice",
-            Icon = "display-icon.png",
-            Tile = new DeviceTile
-            {
-                Type = DeviceTileType.Display,
-                Configuration = new() { ["unit"] = "°C" },
-                DisplayableOperation = new Operation
-                {
-                    Type = OperationType.Number,
-                    Values =
-                    [
-                        new() { Value = 21.5, ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-1) },
-                        new() { Value = 20.0, ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-5) }
-                    ]
-                }
-            },
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow
-        };
+        var device = NumberDisplayDevice(
+            unit: "°C",
+            values:
+            [
+                new() { Value = 21.5, ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-1) },
+                new() { Value = 20.0, ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-5) }
+            ]);
+        device.Id = deviceId;
+        device.RoomReferenceId = roomId;
+        device.Name = "DisplayDevice";
+        device.Icon = "display-icon.png";
 
         // Act
-        var result = await _interpreter.Interpret(device);
+        var result = await deviceService.Interpret(device);
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -88,22 +40,10 @@ public class ToDisplayTests
     public async Task InterpretedWithNullValue()
     {
         // Arrange
-        var deviceId = Guid.NewGuid();
-        var device = new Device
-        {
-            Id = deviceId,
-            Tile = new DeviceTile
-            {
-                Type = DeviceTileType.Display,
-                Configuration = new() { ["unit"] = "km/h" },
-                DisplayableOperation = new Operation { Type = OperationType.Number }
-            },
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow
-        };
+        var device = NumberDisplayDevice(unit: "km/h");
 
         // Act
-        var result = await _interpreter.Interpret(device);
+        var result = await deviceService.Interpret(device);
 
         // Assert
         Assert.True(result.IsSuccess);
