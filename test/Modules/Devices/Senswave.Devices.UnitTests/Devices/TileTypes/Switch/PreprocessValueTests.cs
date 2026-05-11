@@ -1,26 +1,27 @@
-﻿using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Devices.Application.Devices.Services;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Factory;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.TileTypes;
+using Senswave.Devices.Domain.Devices.Types;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Operations.Types;
 using System.Text.Json.Nodes;
 
-namespace Senswave.Devices.UnitTests.Devices.Types.Switch;
+namespace Senswave.Devices.UnitTests.Devices.TileTypes.Switch;
 
 [Trait("Collection", "UnitTests")]
-public class AssemblerTests
+public class PreprocessValueTests
 {
     private readonly Mock<IDeviceQueryRepository> _devicesQueryRepositoryMock;
     private readonly Mock<ILogger<DeviceService>> _loggerMock;
     private readonly Mock<IPublishMessageBus> _publishMessageBus = new();
     private readonly DeviceService assembler;
 
-    public AssemblerTests()
+    public PreprocessValueTests()
     {
         _devicesQueryRepositoryMock = new Mock<IDeviceQueryRepository>();
         _loggerMock = new Mock<ILogger<DeviceService>>();
@@ -31,7 +32,13 @@ public class AssemblerTests
             operationFactory,
             new Mock<ILogger<DeviceTileFactory>>().Object,
             new Mock<ILogger<IDeviceTile>>().Object);
-        assembler = new DeviceService(operationFactory, deviceTileFactory, _publishMessageBus.Object, _devicesQueryRepositoryMock.Object, _loggerMock.Object);
+        var deviceFactory = new DeviceFactory(
+            deviceTileFactory,
+            operationFactory,
+            _devicesQueryRepositoryMock.Object,
+            new Mock<ILogger<DeviceFactory>>().Object,
+            new Mock<ILogger<IDevice>>().Object);
+        assembler = new DeviceService(operationFactory, deviceFactory, _publishMessageBus.Object, _devicesQueryRepositoryMock.Object, _loggerMock.Object);
     }
 
     [Fact]
@@ -119,7 +126,7 @@ public class AssemblerTests
             Tile = new DeviceTile
             {
                 Type = DeviceTileType.Switch,
-                SwitchOperationId=operationId,
+                SwitchOperationId = operationId,
                 SwitchOperation = new()
                 {
                     Id = operationId,

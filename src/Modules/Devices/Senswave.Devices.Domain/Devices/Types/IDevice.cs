@@ -10,7 +10,7 @@ public interface IDevice
 
     IDeviceTile Tile { get; }
 
-    Result<DisplayDeviceModel> ToDisplay();
+    Task<Result<DisplayDeviceModel>> ToDisplay();
 
     Device AsEntity();
 }

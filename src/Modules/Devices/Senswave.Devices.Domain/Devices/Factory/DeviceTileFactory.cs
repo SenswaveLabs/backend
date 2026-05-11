@@ -1,6 +1,7 @@
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.TileTypes;
+using Senswave.Devices.Domain.Devices.TileTypes.Default;
 using Senswave.Devices.Domain.Devices.TileTypes.Switch;
 using Senswave.Devices.Domain.Operations.Factory;
 
@@ -23,6 +24,7 @@ public class DeviceTileFactory(
         {
             return device.Tile.Type switch
             {
+                DeviceTileType.Default => Result<IDeviceTile>.Success(new DefaultDeviceTile(device.Tile)),
                 DeviceTileType.Switch => CreateSwitch(device.Tile),
                 _ => Result<IDeviceTile>.Failure(UnsupportedTileType),
             };

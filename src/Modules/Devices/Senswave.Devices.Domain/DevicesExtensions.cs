@@ -18,6 +18,7 @@ public static class DevicesExtensions
         services.AddScoped<DashboardFactory>();
         services.AddScoped<WidgetFactory>();
         services.AddScoped<DeviceTileFactory>();
+        services.AddScoped<DeviceFactory>();
 
         return services;
     }

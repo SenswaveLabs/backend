@@ -5,17 +5,18 @@ using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Factory;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.TileTypes;
+using Senswave.Devices.Domain.Devices.Types;
 using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Operations.Types;
 
-namespace Senswave.Devices.UnitTests.Devices.Types;
+namespace Senswave.Devices.UnitTests.Devices.TileTypes.Default;
 
 [Trait("Collection", "UnitTests")]
-public class InterpreterTests
+public class ToDisplayTests
 {
     private readonly DeviceService _interpreter;
 
-    public InterpreterTests()
+    public ToDisplayTests()
     {
         var operationFactory = new OperationFactory(
             new Mock<ILogger<IOperation>>().Object,
@@ -25,25 +26,33 @@ public class InterpreterTests
             operationFactory,
             new Mock<ILogger<DeviceTileFactory>>().Object,
             new Mock<ILogger<IDeviceTile>>().Object);
+        var deviceFactory = new DeviceFactory(
+            deviceTileFactory,
+            operationFactory,
+            new Mock<IDeviceQueryRepository>().Object,
+            new Mock<ILogger<DeviceFactory>>().Object,
+            new Mock<ILogger<IDevice>>().Object);
         _interpreter = new DeviceService(
             operationFactory,
-            deviceTileFactory,
+            deviceFactory,
             new Mock<IPublishMessageBus>().Object,
             new Mock<IDeviceQueryRepository>().Object,
             new Mock<ILogger<DeviceService>>().Object);
     }
 
     [Fact]
-    public async Task InterpretationFailReturnsInvalidWidget()
+    public async Task InterpretedCorrectly()
     {
         // Arrange
+        var deviceId = Guid.NewGuid();
+        var roomId = Guid.NewGuid();
         var device = new Device
         {
-            Id = Guid.NewGuid(),
-            RoomReferenceId = Guid.NewGuid(),
-            Name = "UnsupportedDevice",
-            Icon = "unsupported-icon.png",
-            Tile = new DeviceTile { Type = (DeviceTileType)999 },
+            Id = deviceId,
+            RoomReferenceId = roomId,
+            Name = "Device1",
+            Icon = "icon.png",
+            Tile = new DeviceTile { Type = DeviceTileType.Default },
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow
         };
@@ -53,6 +62,10 @@ public class InterpreterTests
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.Equal(DeviceTileType.Invalid, result.Data.Tile.Type);
+        Assert.Equal(deviceId, result.Data.Id);
+        Assert.Equal(roomId, result.Data.RoomId);
+        Assert.Equal("Device1", result.Data.Name);
+        Assert.Equal("icon.png", result.Data.Icon);
+        Assert.Null(result.Data.Tile.Value);
     }
 }
