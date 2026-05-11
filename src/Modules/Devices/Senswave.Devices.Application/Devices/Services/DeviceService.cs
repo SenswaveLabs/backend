@@ -1,7 +1,8 @@
-﻿using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Devices.Application.Devices.Errors;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
+using Senswave.Devices.Domain.Devices.Factory;
 using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
@@ -15,6 +16,7 @@ namespace Senswave.Devices.Application.Devices.Services;
 
 public sealed class DeviceService(
     OperationFactory operationFactory,
+    DeviceFactory deviceFactory,
     IPublishMessageBus bus,
     IDeviceQueryRepository devicesQueryRepository,
     ILogger<DeviceService> logger) : IDeviceService
@@ -94,163 +96,51 @@ public sealed class DeviceService(
 
     public async Task<Result<DisplayDeviceModel>> Interpret(Guid deviceId, CancellationToken cancellationToken)
     {
-        var device = await devicesQueryRepository.GetDevice(deviceId, cancellationToken);
+        var deviceResult = await deviceFactory.Create(deviceId, cancellationToken);
 
-        if (device is null)
+        if (deviceResult.IsFailure)
         {
             logger.LogWarning("[Device: {deviceId}] Device not found.", deviceId);
             return Result<DisplayDeviceModel>.Failure(DeviceServiceErrors.FailedToFindDevice);
         }
 
-        var interpreted = await Interpret(device);
-
-        if (interpreted.IsFailure)
-        {
-            logger.LogError("[Device: {deviceId}] Failed to interpret device tile.", deviceId);
-            return interpreted;
-        }
-
-        logger.LogInformation("[Device: {deviceId}] Successfully interpreted device tile.", deviceId);
-        return interpreted;
+        logger.LogInformation("[Device: {deviceId}] Successfully interpreted device.", deviceId);
+        return await deviceResult.Data.ToDisplay();
     }
 
     public async Task<Result<DisplayDeviceModel>> Interpret(Device device)
     {
-        var model = new DisplayDeviceModel
+        var deviceResult = deviceFactory.Create(device);
+
+        if (deviceResult.IsFailure)
         {
-            Id = device.Id,
-            RoomId = device.RoomReferenceId,
-
-            Name = device.Name,
-            Icon = device.Icon,
-
-            Tile = new()
+            logger.LogError("[Device: {deviceId}] Unsupported tile type, returning invalid.", device.Id);
+            return Result<DisplayDeviceModel>.Success(new DisplayDeviceModel
             {
-                Type = device.Tile.Type
-            },
-
-            CreatedAtUtc = device.CreatedAtUtc,
-            UpdatedAtUtc = device.UpdatedAtUtc
-        };
-
-        try
-        {
-            if (device.Presence is null || device.Presence.Type == DevicePresenceType.Default)
-            {
-                model.Presence = new DisplayPresenceModel
-                {
-                    Type = DevicePresenceType.Default
-                };
-            }
-            else if (device.Presence.Type == DevicePresenceType.BooleanOperation)
-            {
-                var operation = operationFactory.Create(device.Presence.Operation!);
-
-                if (operation.IsFailure)
-                {
-                    logger.LogError("[Device: {deviceId}] Failed to create operation for device presence.", device.Id);
-                    return Result<DisplayDeviceModel>.Failure(DeviceServiceErrors.FailedToCreateOperationForDevicePresence);
-                }
-
-                var lastValueResult = await operation.Data.GetCurrentValue();
-
-                model.Presence = new DisplayPresenceModel
-                {
-                    Type = DevicePresenceType.BooleanOperation,
-                    Value = lastValueResult.IsSuccess && lastValueResult.Data.Value.GetValueKind() == JsonValueKind.True,
-                    LastSeenAtUtc = lastValueResult.IsSuccess ? lastValueResult.Data.ProcessedAtUtc : null
-                };
-            }
-
-            if (device.Tile.Type == DeviceTileType.Switch)
-            {
-                var operation = operationFactory.Create(device.Tile.Operation!);
-
-                var lastValueResult = await operation.Data.GetCurrentValue();
-
-                if (lastValueResult.IsSuccess)
-                {
-                    model.Tile.Value = lastValueResult.Data!.Value;
-                }
-
-                return Result<DisplayDeviceModel>.Success(model);
-            }
-
-            if (device.Tile.Type == DeviceTileType.Default)
-                return Result<DisplayDeviceModel>.Success(model);
-        }
-        catch (Exception ex)
-        {
-            logger.LogCritical(ex, "[Device: {deviceId}] Error while assembling device tile data.", device.Id);
+                Id = device.Id,
+                RoomId = device.RoomReferenceId,
+                Name = device.Name,
+                Icon = device.Icon,
+                Tile = new() { Type = DeviceTileType.Invalid },
+                CreatedAtUtc = device.CreatedAtUtc,
+                UpdatedAtUtc = device.UpdatedAtUtc
+            });
         }
 
-        model.Tile.Type = DeviceTileType.Invalid;
-        return Result<DisplayDeviceModel>.Success(model);
+        return await deviceResult.Data.ToDisplay();
     }
 
     public async Task<Result<DeviceTileMessageModel>> PreprocessValueForTileMessage(Guid deviceId, JsonValue value, CancellationToken cancellationToken)
     {
-        var device = await devicesQueryRepository.GetDevice(deviceId, cancellationToken);
+        var deviceResult = await deviceFactory.Create(deviceId, cancellationToken);
 
-        if (device is null)
+        if (deviceResult.IsFailure)
         {
-            logger.LogWarning("[Device: {deviceId}] Device is not found.", deviceId);
+            logger.LogWarning("[Device: {deviceId}] Device not found.", deviceId);
             return Result<DeviceTileMessageModel>.Failure(DeviceServiceErrors.FailedToFindDevice);
         }
 
-        if (device.Tile.Type == DeviceTileType.Switch)
-        {
-            if (value.GetValueKind() == JsonValueKind.String && value.GetValue<string>() == string.Empty)
-            {
-                var lastValue = device.Tile.Operation!.Values
-                    .OrderByDescending(x => x.ProcessedAtUtc)
-                    .FirstOrDefault();
-
-                if (lastValue is not null)
-                {
-                    var reverseValue = !lastValue.Value
-                        .GetValue<bool>();
-
-                    var jsonValue = JsonValue.Create(reverseValue)!;
-
-                    logger.LogWarning("[Device: {deviceId}] No value provided for switch tile, using last value: {lastValue}.", deviceId, lastValue.Value);
-
-                    var message = new DeviceTileMessageModel
-                    {
-                        OperationId = device.Tile.OperationId!.Value,
-                        Value = jsonValue,
-                    };
-
-                    return Result<DeviceTileMessageModel>.Success(message);
-                }
-                else
-                {
-                    var jsonValue = JsonValue.Create(true);
-                    logger.LogWarning("[Device: {deviceId}] No last value found for switch tile, defaulting to true.", deviceId);
-                    var message = new DeviceTileMessageModel
-                    {
-                        OperationId = device.Tile.OperationId!.Value,
-                        Value = jsonValue,
-                    };
-                    return Result<DeviceTileMessageModel>.Success(message);
-                }
-            }
-
-            if (value.GetValueKind() == JsonValueKind.True || value.GetValueKind() == JsonValueKind.False)
-            {
-                logger.LogInformation("[Device: {deviceId}] Successfully assembled value for switch tile.", deviceId);
-                var message = new DeviceTileMessageModel
-                {
-                    OperationId = device.Tile.OperationId!.Value,
-                    Value = value,
-                };
-
-                return Result<DeviceTileMessageModel>.Success(message);
-            }
-        }
-
-        logger.LogCritical("[Device: {deviceId}] Unsupported device tile type: {tileType}.", deviceId, device.Tile.Type);
-        return Result<DeviceTileMessageModel>.Failure(DeviceServiceErrors.UnsupportedDeviceTileType);
+        return await deviceResult.Data.Tile.Preprocess(value);
     }
 
     public async Task DevicePresenceEvent(List<Guid> operationIds, CancellationToken cancellationToken)
@@ -275,7 +165,7 @@ public sealed class DeviceService(
             DeviceId = device.Id
         };
 
-        logger.LogInformation("[Device: {deviceId}] Publishing device presence  event.", device.Id);
+        logger.LogInformation("[Device: {deviceId}] Publishing device presence event.", device.Id);
 
         await bus.Publish(message, cancellationToken);
     }

@@ -14,7 +14,7 @@ internal static class GetDeviceExtensions
         Tile = new DeviceTileDto
         {
             Type = result.Data.Tile.Type.FromDeviceTileType(),
-            OperationId = result.Data.Tile.OperationId.ToString() ?? string.Empty,
+            OperationId = result.Data.Tile.SwitchOperationId.ToString() ?? string.Empty,
         },
         RoomId = result.Data.RoomReferenceId
     };

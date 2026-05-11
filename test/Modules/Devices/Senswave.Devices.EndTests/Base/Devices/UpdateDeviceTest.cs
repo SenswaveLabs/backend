@@ -214,7 +214,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
 
         Assert.Equal(name, device.Name);
         Assert.Equal(DeviceTileType.Switch, device.Tile.Type);
-        Assert.Equal(operation, device.Tile.OperationId);
+        Assert.Equal(operation, device.Tile.SwitchOperationId);
     }
 
     [Fact]
@@ -260,7 +260,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         Assert.Equal(HttpStatusCode.NoContent, response2.StatusCode);
         Assert.Equal(name, device.Name);
         Assert.Equal(DeviceTileType.Switch, device.Tile.Type);
-        Assert.Equal(operation2, device.Tile.OperationId);
+        Assert.Equal(operation2, device.Tile.SwitchOperationId);
     }
 
     [Fact]
@@ -334,7 +334,7 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         Assert.Equal(HttpStatusCode.NoContent, response2.StatusCode);
 
         Assert.Equal(DeviceTileType.Default, device.Tile.Type);
-        Assert.Null(device.Tile.OperationId);
+        Assert.Null(device.Tile.SwitchOperationId);
     }
 
     [Theory]

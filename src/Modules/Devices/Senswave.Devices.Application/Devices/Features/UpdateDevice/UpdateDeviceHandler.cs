@@ -47,8 +47,8 @@ public class UpdateDeviceHandler(
         // TODO: Introduce service when more tile types are added, to avoid this if-elseology - 89
         if (request.TileType == DeviceTileType.Default)
         {
-            device.Tile.Operation = null;
-            device.Tile.OperationId = null;
+            device.Tile.SwitchOperation = null;
+            device.Tile.SwitchOperationId = null;
             device.Tile.Type = DeviceTileType.Default;
         }
         else if (request.TileType == DeviceTileType.Switch)
@@ -67,8 +67,8 @@ public class UpdateDeviceHandler(
                 return Result.Failure(UpdateDeviceErrors.InvalidTileOperationType);
             }
 
-            device.Tile.Operation = operation;
-            device.Tile.OperationId = request.TileOperationId;
+            device.Tile.SwitchOperation = operation;
+            device.Tile.SwitchOperationId = request.TileOperationId;
             device.Tile.Type = request.TileType;
         }
 
