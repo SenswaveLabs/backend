@@ -76,4 +76,21 @@ public class ToDisplayTests : BaseSwitchTileTests
         Assert.NotNull(result.Data.Tile);
         Assert.Null(result.Data.Tile.Value);
     }
+
+    [Fact]
+    public void ReturnsLatestValueByTimestamp()
+    {
+        var device = BooleanSwitchDevice(values:
+        [
+            new() { Value = true, ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-5) },
+            new() { Value = false, ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-1) }
+        ]);
+
+        var tileResult = deviceTileFactory.Create(device);
+
+        Assert.True(tileResult.IsSuccess);
+        var result = tileResult.Data.ToDisplay();
+        Assert.True(result.IsSuccess);
+        Assert.False(result.Data.Value!.GetValue<bool>());
+    }
 }

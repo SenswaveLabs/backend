@@ -22,6 +22,8 @@ internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepo
         .Where(x => x.Id == deviceId)
         .Include(x => x.Tile)
             .ThenInclude(x => x.SwitchOperation)
+        .Include(x => x.Tile)
+            .ThenInclude(x => x.DisplayableOperation)
         .Include(x => x.Presence)
             .ThenInclude(x => x!.Operation)
         .AsNoTracking()
@@ -34,6 +36,8 @@ internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepo
         .Take(size)
         .Include(x => x.Tile)
             .ThenInclude(x => x.SwitchOperation)
+        .Include(x => x.Tile)
+            .ThenInclude(x => x.DisplayableOperation)
         .AsNoTracking()
         .ToListAsync(cancellationToken);
 
@@ -42,6 +46,8 @@ internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepo
         .OrderBy(x => x.Name)
         .Include(x => x.Tile)
             .ThenInclude(x => x.SwitchOperation)
+        .Include(x => x.Tile)
+            .ThenInclude(x => x.DisplayableOperation)
         .AsNoTracking()
         .ToListAsync(cancellationToken);
 

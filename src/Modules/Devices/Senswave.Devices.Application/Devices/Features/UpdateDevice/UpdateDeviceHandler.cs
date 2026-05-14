@@ -49,6 +49,8 @@ public class UpdateDeviceHandler(
         {
             device.Tile.SwitchOperation = null;
             device.Tile.SwitchOperationId = null;
+            device.Tile.DisplayableOperation = null;
+            device.Tile.DisplayableOperationId = null;
             device.Tile.Type = DeviceTileType.Default;
         }
         else if (request.TileType == DeviceTileType.Switch)
@@ -69,6 +71,26 @@ public class UpdateDeviceHandler(
 
             device.Tile.SwitchOperation = operation;
             device.Tile.SwitchOperationId = request.TileOperationId;
+            device.Tile.Type = request.TileType;
+        }
+        else if (request.TileType == DeviceTileType.Display)
+        {
+            var operation = device.Operations.FirstOrDefault(x => x.Id == request.TileOperationId);
+
+            if (operation == null)
+            {
+                logger.LogWarning("[User: {userId}] [Device: {deviceId}] Operation not found for display tile.", request.UserId, request.DeviceId);
+                return Result.Failure(UpdateDeviceErrors.TileOperationNotFound);
+            }
+
+            if (operation.Type != OperationType.Number && operation.Type != OperationType.Integer)
+            {
+                logger.LogWarning("[User: {userId}] [Device: {deviceId}] Invalid operation type for display tile.", request.UserId, request.DeviceId);
+                return Result.Failure(UpdateDeviceErrors.InvalidDisplayTileOperationType);
+            }
+
+            device.Tile.DisplayableOperation = operation;
+            device.Tile.DisplayableOperationId = request.TileOperationId;
             device.Tile.Type = request.TileType;
         }
 

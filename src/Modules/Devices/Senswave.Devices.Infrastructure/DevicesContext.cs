@@ -74,6 +74,13 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
         {
             entity.ToTable("DeviceTiles");
 
+            entity.Property(t => t.Configuration)
+                .HasConversion(
+                    v => v.ToJsonString(null),
+                    v => JsonObject.Parse(v, null, default)!.AsObject()
+                )
+                .HasColumnType("jsonb");
+
             entity.HasOne(t => t.SwitchOperation)
                 .WithMany()
                 .HasForeignKey(t => t.SwitchOperationId)

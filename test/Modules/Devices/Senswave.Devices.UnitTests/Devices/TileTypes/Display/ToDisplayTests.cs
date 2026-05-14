@@ -51,4 +51,21 @@ public class ToDisplayTests : BaseDisplayTileTests
         Assert.Equal("km/h", result.Data.Tile.Configuration!["unit"]!.GetValue<string>());
         Assert.Null(result.Data.Tile.Value);
     }
+
+    [Fact]
+    public void ReturnsLatestValueByTimestamp()
+    {
+        var device = NumberDisplayDevice(values:
+        [
+            new() { Value = 20.0, ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-5) },
+            new() { Value = 21.5, ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-1) }
+        ]);
+
+        var tileResult = deviceTileFactory.Create(device);
+
+        Assert.True(tileResult.IsSuccess);
+        var result = tileResult.Data.ToDisplay();
+        Assert.True(result.IsSuccess);
+        Assert.Equal(21.5, result.Data.Value!.GetValue<double>());
+    }
 }
