@@ -19,8 +19,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Folder Include="Devices\TileTypes\Displayable\" />
-	  <Folder Include="Devices\TileTypes\SwitchAndDisplayable\" />
+	  <Folder Include="Devices\TileTypes\SwitchAndDisplay\" />
 	  <Folder Include="Devices\TileTypes\Switch\" />
 	</ItemGroup>
 

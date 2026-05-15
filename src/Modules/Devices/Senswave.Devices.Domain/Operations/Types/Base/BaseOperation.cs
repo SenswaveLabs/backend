@@ -1,6 +1,5 @@
 ﻿using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Models;
 using Senswave.Devices.Domain.Operations.ValueObjects;
 
@@ -20,15 +19,15 @@ public abstract class BaseOperation(
 
     protected readonly Operation _operation = operation;
 
-    public Guid Id => operation.Id;
+    public Guid Id => _operation.Id;
 
-    public Guid DeviceId => operation.DeviceId;
+    public Guid DeviceId => _operation.DeviceId;
 
-    public Guid? DataReferenceId => operation.DataReferenceId;
+    public Guid? DataReferenceId => _operation.DataReferenceId;
 
-    public string Name => operation.Name;
+    public string Name => _operation.Name;
 
-    public OperationType Type => operation.Type;
+    public OperationType Type => _operation.Type;
 
     public BaseOperationConfiguration Configuration => configuration;
 
@@ -44,10 +43,10 @@ public abstract class BaseOperation(
 
     public virtual Task<Result<OperationValue>> GetCurrentValue(CancellationToken cancellationToken = default)
     {
-        if (operation.Values.Count == 0)
+        if (_operation.Values.Count == 0)
             return Task.FromResult(Result<OperationValue>.Failure(Error.Failure("OperationHasNoValues", "Operation has no operation values yet.")));
 
-        var latest = operation.Values
+        var latest = _operation.Values
             .OrderByDescending(x => x.ProcessedAtUtc)
             .First();
 
@@ -56,7 +55,7 @@ public abstract class BaseOperation(
 
     public virtual Task<Result<List<OperationValue>>> GetValuesToPastTime(int maxRows, CancellationToken cancellationToken = default)
     {
-        var valuesInRange = operation.Values
+        var valuesInRange = _operation.Values
             .OrderByDescending(x => x.ProcessedAtUtc)
             .Take(maxRows)
             .ToList();

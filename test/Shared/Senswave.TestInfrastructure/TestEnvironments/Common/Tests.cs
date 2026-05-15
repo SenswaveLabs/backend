@@ -343,6 +343,21 @@ public class Tests
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 
+    public static async Task AssingDisplayTile(HttpClient client, Guid deviceId, Guid operationId)
+    {
+        await AuthorizeClientAsUser(client);
+
+        var request = RequestFactory.CreateAssignOperationToDevice(
+            operationId: operationId.ToString(),
+            type: "Display");
+
+        // Act
+        var response = await client.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
     public static async Task<Guid> PostDashboard(HttpClient client, Guid deviceId)
     {
         // Arrange

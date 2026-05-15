@@ -60,14 +60,15 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         HttpResponseMessage? response;
         bool userDoesNotExistAfter = false;
         bool removedUserExists = false;
-        bool emailSend = false;
+
+        var emailTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
         (Factory as BaseTestEnvironment)!.EmailServiceMock
             .Setup(x => x.SendEmailAsync(email, It.IsAny<string>(), It.IsAny<string>()))
             .Returns((string to, string subject, string body) =>
             {
-                emailSend = true;
-                return Task.CompletedTask; // always return Task
+                emailTcs.TrySetResult(true);
+                return Task.CompletedTask;
             });
 
         // Act
@@ -91,6 +92,9 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         {
             await EnableWorker();
         }
+
+        var emailCompleted = await Task.WhenAny(emailTcs.Task, Task.Delay(12000));
+        bool emailSend = emailCompleted == emailTcs.Task;
 
         await Task.Delay(6000);
 

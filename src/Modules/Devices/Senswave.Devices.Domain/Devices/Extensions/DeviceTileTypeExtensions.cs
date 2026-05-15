@@ -4,10 +4,11 @@ namespace Senswave.Devices.Domain.Devices.Extensions;
 
 public static class DeviceTileTypeExtensions
 {
-    public static DeviceTileType ToDeviceTileType(this string type) => type switch
+    public static DeviceTileType ToDeviceTileType(this string type) => type.ToLowerInvariant() switch
     {
-        "Switch" => DeviceTileType.Switch,
-        "Default" => DeviceTileType.Default,
+        "display" => DeviceTileType.Display, 
+        "switch" => DeviceTileType.Switch,
+        "default" => DeviceTileType.Default,
         "" => DeviceTileType.Empty,
         _ => DeviceTileType.Invalid
     };
@@ -15,6 +16,7 @@ public static class DeviceTileTypeExtensions
     public static string FromDeviceTileType(this DeviceTileType type) => type switch
     {
         DeviceTileType.Switch => "Switch",
+        DeviceTileType.Display => "Display",
         DeviceTileType.Default => "Default",
         _ => "",
     };

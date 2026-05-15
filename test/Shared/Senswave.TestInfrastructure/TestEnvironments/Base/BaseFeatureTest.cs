@@ -363,6 +363,9 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected async Task PatchDeviceWithSwitchTile(Guid deviceId, Guid operationId)
         => await Tests.AssingSwitchTile(Factory.CreateClient(), deviceId, operationId);
 
+    protected async Task PatchDeviceWithDisplayTile(Guid deviceId, Guid operationId)
+        => await Tests.AssingDisplayTile(Factory.CreateClient(), deviceId, operationId);
+
     protected async Task<Guid> PostDashboard(Guid deviceId)
         => await Tests.PostDashboard(Factory.CreateClient(), deviceId);
 

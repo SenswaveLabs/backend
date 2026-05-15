@@ -18,4 +18,6 @@ public class DeviceTile : AuditableEntity
 
     public Guid? DisplayableOperationId { get; set; } = null;
     public Operation? DisplayableOperation { get; set; } = null;
+
+    public JsonObject Configuration { get; set; } = [];
 }

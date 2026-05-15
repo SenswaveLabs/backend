@@ -88,5 +88,9 @@ public sealed class SwitchDeviceTile(
         return Result<DisplayDeviceTileModel>.Success(model);
     }
 
-    public override DeviceTile AsEntity() => _tile;
+    public override DeviceTile AsEntity()
+    {
+        _tile.Configuration = JsonSerializer.SerializeToNode(configuration)!.AsObject();
+        return _tile;
+    }
 }

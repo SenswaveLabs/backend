@@ -1,77 +1,28 @@
-using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.Devices.Application.Devices.Services;
 using Senswave.Devices.Domain.Devices.Entities;
-using Senswave.Devices.Domain.Devices.Enums;
-using Senswave.Devices.Domain.Devices.Factory;
-using Senswave.Devices.Domain.Devices.Repositories;
-using Senswave.Devices.Domain.Devices.TileTypes;
-using Senswave.Devices.Domain.Devices.Types;
-using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Devices.Domain.Operations.Factory;
-using Senswave.Devices.Domain.Operations.Types;
+using Senswave.Devices.Domain.Operations.ValueObjects;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.UnitTests.Devices.TileTypes.Switch;
 
 [Trait("Collection", "UnitTests")]
-public class PreprocessValueTests
+public class PreprocessValueTests : BaseSwitchTileTests
 {
-    private readonly Mock<IDeviceQueryRepository> _devicesQueryRepositoryMock;
-    private readonly Mock<ILogger<DeviceService>> _loggerMock;
-    private readonly Mock<IPublishMessageBus> _publishMessageBus = new();
-    private readonly DeviceService assembler;
-
-    public PreprocessValueTests()
+    private void SetupDevice(Guid deviceId, IList<OperationValue>? values = null)
     {
-        _devicesQueryRepositoryMock = new Mock<IDeviceQueryRepository>();
-        _loggerMock = new Mock<ILogger<DeviceService>>();
-        var operationFactory = new OperationFactory(
-            new Mock<ILogger<IOperation>>().Object,
-            new Mock<ILogger<OperationFactory>>().Object);
-        var deviceTileFactory = new DeviceTileFactory(
-            operationFactory,
-            new Mock<ILogger<DeviceTileFactory>>().Object,
-            new Mock<ILogger<IDeviceTile>>().Object);
-        var deviceFactory = new DeviceFactory(
-            deviceTileFactory,
-            operationFactory,
-            _devicesQueryRepositoryMock.Object,
-            new Mock<ILogger<DeviceFactory>>().Object,
-            new Mock<ILogger<IDevice>>().Object);
-        assembler = new DeviceService(operationFactory, deviceFactory, _publishMessageBus.Object, _devicesQueryRepositoryMock.Object, _loggerMock.Object);
+        var device = BooleanSwitchDevice(deviceId, values: values);
+        deviceQueryRepository
+            .Setup(r => r.GetDevice(deviceId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(device);
     }
 
     [Fact]
     public async Task ReturnsTrueWhenHasNoOperationValue()
     {
-        // Arrange
-        var tileAction = JsonValue.Create("");
-
         var deviceId = Guid.NewGuid();
-        var operationId = Guid.NewGuid();
-        var device = new Device
-        {
-            Tile = new DeviceTile
-            {
-                Type = DeviceTileType.Switch,
-                SwitchOperationId = operationId,
-                SwitchOperation = new()
-                {
-                    Id = operationId,
-                    Type = OperationType.Boolean,
-                    Values = []
-                }
-            }
-        };
+        SetupDevice(deviceId, values: []);
 
-        _devicesQueryRepositoryMock
-            .Setup(repo => repo.GetDevice(deviceId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(device);
+        var result = await deviceService.PreprocessValueForTileMessage(deviceId, JsonValue.Create("")!, CancellationToken.None);
 
-        // Act
-        var result = await assembler.PreprocessValueForTileMessage(deviceId, tileAction!, CancellationToken.None);
-
-        // Assert
         Assert.True(result.IsSuccess);
         Assert.True(result.Data.Value.GetValue<bool>());
     }
@@ -79,37 +30,15 @@ public class PreprocessValueTests
     [Fact]
     public async Task ReturnsFalseWhenLastValueTrue()
     {
-        // Arrange
-        var tileAction = JsonValue.Create("");
         var deviceId = Guid.NewGuid();
-        var operationId = Guid.NewGuid();
+        SetupDevice(deviceId, values:
+        [
+            new() { Value = true, ProcessedAtUtc = DateTime.UtcNow },
+            new() { Value = false, ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-1) }
+        ]);
 
-        var device = new Device
-        {
-            Tile = new DeviceTile
-            {
-                Type = DeviceTileType.Switch,
-                SwitchOperationId = operationId,
-                SwitchOperation = new()
-                {
-                    Id = operationId,
-                    Type = OperationType.Boolean,
-                    Values = [
-                        new(){ ProcessedAtUtc = DateTime.UtcNow, Value = true },
-                        new(){ ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-1), Value = false }
-                    ]
-                }
-            }
-        };
+        var result = await deviceService.PreprocessValueForTileMessage(deviceId, JsonValue.Create("")!, CancellationToken.None);
 
-        _devicesQueryRepositoryMock
-            .Setup(repo => repo.GetDevice(deviceId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(device);
-
-        // Act
-        var result = await assembler.PreprocessValueForTileMessage(deviceId, tileAction!, CancellationToken.None);
-
-        // Assert
         Assert.True(result.IsSuccess);
         Assert.False(result.Data.Value.GetValue<bool>());
     }
@@ -117,36 +46,15 @@ public class PreprocessValueTests
     [Fact]
     public async Task ReturnsTrueWhenLastValueFalse()
     {
-        // Arrange
-        var tileAction = JsonValue.Create("");
         var deviceId = Guid.NewGuid();
-        var operationId = Guid.NewGuid();
-        var device = new Device
-        {
-            Tile = new DeviceTile
-            {
-                Type = DeviceTileType.Switch,
-                SwitchOperationId = operationId,
-                SwitchOperation = new()
-                {
-                    Id = operationId,
-                    Type = OperationType.Boolean,
-                    Values = [
-                        new(){ ProcessedAtUtc = DateTime.UtcNow, Value = false },
-                        new(){ ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-1), Value = true }
-                    ]
-                }
-            }
-        };
+        SetupDevice(deviceId, values:
+        [
+            new() { Value = false, ProcessedAtUtc = DateTime.UtcNow },
+            new() { Value = true, ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-1) }
+        ]);
 
-        _devicesQueryRepositoryMock
-            .Setup(repo => repo.GetDevice(deviceId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(device);
+        var result = await deviceService.PreprocessValueForTileMessage(deviceId, JsonValue.Create("")!, CancellationToken.None);
 
-        // Act
-        var result = await assembler.PreprocessValueForTileMessage(deviceId, tileAction!, CancellationToken.None);
-
-        // Assert
         Assert.True(result.IsSuccess);
         Assert.True(result.Data.Value.GetValue<bool>());
     }
@@ -154,36 +62,15 @@ public class PreprocessValueTests
     [Fact]
     public async Task UsesProvidedTrueValue()
     {
-        // Arrange
-        var tileAction = JsonValue.Create(true);
         var deviceId = Guid.NewGuid();
-        var operationId = Guid.NewGuid();
-        var device = new Device
-        {
-            Tile = new DeviceTile
-            {
-                Type = DeviceTileType.Switch,
-                SwitchOperationId = operationId,
-                SwitchOperation = new()
-                {
-                    Id = operationId,
-                    Type = OperationType.Boolean,
-                    Values = [
-                        new(){ ProcessedAtUtc = DateTime.UtcNow, Value = false},
-                        new(){ ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-1), Value = true}
-                    ]
-                }
-            }
-        };
+        SetupDevice(deviceId, values:
+        [
+            new() { Value = false, ProcessedAtUtc = DateTime.UtcNow },
+            new() { Value = true, ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-1) }
+        ]);
 
-        _devicesQueryRepositoryMock
-            .Setup(repo => repo.GetDevice(deviceId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(device);
+        var result = await deviceService.PreprocessValueForTileMessage(deviceId, JsonValue.Create(true)!, CancellationToken.None);
 
-        // Act
-        var result = await assembler.PreprocessValueForTileMessage(deviceId, tileAction!, CancellationToken.None);
-
-        // Assert
         Assert.True(result.IsSuccess);
         Assert.True(result.Data.Value.GetValue<bool>());
     }
@@ -191,52 +78,29 @@ public class PreprocessValueTests
     [Fact]
     public async Task UsesProvidedFalseValue()
     {
-        // Arrange
         var deviceId = Guid.NewGuid();
-        var tileAction = JsonValue.Create(false);
-        var operationId = Guid.NewGuid();
-        var device = new Device
-        {
-            Tile = new DeviceTile
-            {
-                Type = DeviceTileType.Switch,
-                SwitchOperationId = operationId,
-                SwitchOperation = new()
-                {
-                    Id = operationId,
-                    Type = OperationType.Boolean,
-                    Values = [
-                        new(){ ProcessedAtUtc = DateTime.UtcNow, Value = false},
-                        new(){ ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-1), Value = true}
-                    ]
-                }
-            }
-        };
+        SetupDevice(deviceId, values:
+        [
+            new() { Value = false, ProcessedAtUtc = DateTime.UtcNow },
+            new() { Value = true, ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-1) }
+        ]);
 
-        _devicesQueryRepositoryMock
-            .Setup(repo => repo.GetDevice(deviceId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(device);
+        var result = await deviceService.PreprocessValueForTileMessage(deviceId, JsonValue.Create(false)!, CancellationToken.None);
 
-        // Act
-        var result = await assembler.PreprocessValueForTileMessage(deviceId, tileAction!, CancellationToken.None);
-
-        // Assert
         Assert.True(result.IsSuccess);
         Assert.False(result.Data.Value.GetValue<bool>());
     }
 
     [Fact]
-    public async Task FailsWhenInvalidValueType()
+    public async Task FailsWhenDeviceNotFound()
     {
-        // Arrange
         var deviceId = Guid.NewGuid();
-        var tileAction = JsonValue.Create(1);
-        _devicesQueryRepositoryMock
-            .Setup(repo => repo.GetDevice(deviceId, It.IsAny<CancellationToken>()))
+        deviceQueryRepository
+            .Setup(r => r.GetDevice(deviceId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((Device?)null);
-        // Act
-        var result = await assembler.PreprocessValueForTileMessage(deviceId, tileAction!, CancellationToken.None);
-        // Assert
+
+        var result = await deviceService.PreprocessValueForTileMessage(deviceId, JsonValue.Create(1)!, CancellationToken.None);
+
         Assert.True(result.IsFailure);
     }
 }
