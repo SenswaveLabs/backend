@@ -93,8 +93,10 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
             await EnableWorker();
         }
 
-        var emailCompleted = await Task.WhenAny(emailTcs.Task, Task.Delay(22000));
+        var emailCompleted = await Task.WhenAny(emailTcs.Task, Task.Delay(12000));
         bool emailSend = emailCompleted == emailTcs.Task;
+
+        await Task.Delay(6000);
 
         var userFoundAfterHashing = await context.RemovedUsers
                .AnyAsync(x => x.HashedEmail == email);
