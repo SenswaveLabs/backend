@@ -23,9 +23,9 @@ public class ProcessPayloadTests : BaseNumberTest
     }
 
     [Theory]
-    [InlineData("1,234")]
-    [InlineData("-234,234")]
-    public void ProcessCommaPayload(string payload)
+    [InlineData("1,234", 1.234)]
+    [InlineData("-234,234", -234.234)]
+    public void ProcessCommaPayload(string payload, double expectedValue)
     {
         // Arrange
         var operation = CommaOperation;
@@ -36,6 +36,7 @@ public class ProcessPayloadTests : BaseNumberTest
 
         // Assert
         Assert.True(result.IsSuccess);
+        Assert.Equal(expectedValue, result.Data.Value.GetValue<double>());
         Assert.Equal(payload, result.Data.Value.GetValue<double>().ToString(new NumberFormatInfo { NumberDecimalSeparator = "," }));
     }
 
