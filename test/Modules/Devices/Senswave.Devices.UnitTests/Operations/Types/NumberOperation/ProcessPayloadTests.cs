@@ -36,7 +36,7 @@ public class ProcessPayloadTests : BaseNumberTest
 
         // Assert
         Assert.True(result.IsSuccess);
-        Assert.Equal(payload, result.Data.Value.GetValue<double>().ToString(new CultureInfo("pl-PL")));
+        Assert.Equal(payload, result.Data.Value.GetValue<double>().ToString(new NumberFormatInfo { NumberDecimalSeparator = "," }));
     }
 
     [Theory]
