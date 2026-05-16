@@ -33,7 +33,7 @@ public class DeleteAccountBackgroundWorker(
             var context = scope.ServiceProvider.GetRequiredService<UsersContext>();
             var options = scope.ServiceProvider.GetRequiredService<IOptionsSnapshot<UsersOptions>>();
 
-            using var activity = activityProvider.StartActivity("DeleteAccountLoop", ActivityKind.Internal);
+            using var activity = activityProvider.StartActivity("WORKER /user/removal", ActivityKind.Internal);
 
             try
             {

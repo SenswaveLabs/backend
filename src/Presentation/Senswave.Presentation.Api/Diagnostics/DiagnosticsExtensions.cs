@@ -10,6 +10,7 @@ using Senswave.Infrastructure.Diagnostics.OpenTelemetry;
 using Senswave.Infrastructure.Web.Diagnostics;
 using Senswave.Infrastructure.Web.Diagnostics.Health;
 using Senswave.LiveUpdates.Api;
+using Senswave.Users.Api;
 
 namespace Senswave.Api.Diagnostics;
 
@@ -31,6 +32,7 @@ public static class DiagnosticsExtensions
                 .AddSource(InfrastructureModule.DefaultListenerName)
                 .AddSource(DataSourcesModule.DefaultListenerName)
                 .AddSource(LiveUpdatesModule.DefaultListenerName)
+                .AddSource(UsersModule.DefaultListenerName)
                 .AddSource(DiagnosticHeaders.DefaultListenerName)
                 .AddSource(Telemetry.SmtpClient.ActivitySourceName)
                 .AddAspNetCoreInstrumentation(x =>

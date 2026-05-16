@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Senswave.Abstractions.Modules;
 using Senswave.Abstractions.Persistence;
 using Senswave.Users.Application;
+using Senswave.Users.Domain.Diagnostics;
 using Senswave.Users.Domain.ValueObjects;
 using Senswave.Users.Infrastructure;
 
@@ -12,6 +13,8 @@ namespace Senswave.Users.Api;
 public class UsersModule : ISenswaveModule
 {
     public const string ModuleName = "User";
+
+    public const string DefaultListenerName = UsersActivityProvider.DefaultListenerName;
 
     public const string UserTag = $"{ModuleName} - Users";
     public const string AuthorizationTag = $"{ModuleName} - Authorization";
