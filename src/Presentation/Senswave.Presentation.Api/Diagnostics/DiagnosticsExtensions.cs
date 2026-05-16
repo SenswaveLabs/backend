@@ -47,6 +47,15 @@ public static class DiagnosticsExtensions
 
                         return true;
                     };
+
+                    x.EnrichWithHttpResponse = (activity, response) =>
+                    {
+                        if (activity.GetTagItem("http.route") is string route &&
+                            activity.DisplayName == response.HttpContext.Request.Method.ToUpperInvariant())
+                        {
+                            activity.DisplayName = $"{response.HttpContext.Request.Method.ToUpperInvariant()} {route}";
+                        }
+                    };
                 })
                 .AddHttpClientInstrumentation()
                 .AddEntityFrameworkCoreInstrumentation()
