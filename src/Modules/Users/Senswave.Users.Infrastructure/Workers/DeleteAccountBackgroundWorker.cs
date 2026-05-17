@@ -33,29 +33,29 @@ public class DeleteAccountBackgroundWorker(
             var context = scope.ServiceProvider.GetRequiredService<UsersContext>();
             var options = scope.ServiceProvider.GetRequiredService<IOptionsSnapshot<UsersOptions>>();
 
-            using var activity = activityProvider.StartActivity("DeleteAccountLoop", ActivityKind.Internal);
-
-            try
+            using (var activity = activityProvider.StartActivity("WORKER /users/removal", ActivityKind.Internal))
             {
-                var hasUsersWithMessageToSend = await context.RemovedUsers
-                    .AnyAsync(x => x.Status == UserRemovalStatus.UserDataRemoved, cancellationToken);
-
-                if (hasUsersWithMessageToSend && options.Value.DeleteAccount.WorkerEnabled)
+                try
                 {
-                    var emailService = scope.ServiceProvider.GetRequiredService<IDeleteAccountService>();
+                    var hasUsersWithMessageToSend = await context.RemovedUsers
+                        .AnyAsync(x => x.Status == UserRemovalStatus.UserDataRemoved, cancellationToken);
 
-                    await RemoveUsers(context, options.Value, emailService, cancellationToken);
+                    if (hasUsersWithMessageToSend && options.Value.DeleteAccount.WorkerEnabled)
+                    {
+                        var emailService = scope.ServiceProvider.GetRequiredService<IDeleteAccountService>();
+
+                        await RemoveUsers(context, options.Value, emailService, cancellationToken);
+                    }
+
+                    logger.LogDebug("Delete account background worker check finished");
                 }
-
-                logger.LogDebug("Delete account background worker check finished");
-                await Task.Delay(TimeSpan.FromSeconds(options.Value.DeleteAccount.DelaySeconds), cancellationToken);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Exception occurred in delete account background worker.");
+                catch (Exception ex)
+                {
+                    logger.LogError(ex, "Exception occurred in delete account background worker.");
+                }
             }
 
-
+            await Task.Delay(TimeSpan.FromSeconds(options.Value.DeleteAccount.DelaySeconds), cancellationToken);
         }
     }
 

@@ -15,6 +15,8 @@ public sealed class NumberOperation(
     NumberOperationConfiguration configuration,
     ILogger<IOperation> logger) : BaseOperation(operation, configuration), IRangeCharacteristic<double>
 {
+    private static readonly NumberFormatInfo _commaFormatInfo = new() { NumberDecimalSeparator = "," };
+
     #region Errors
 
     private static readonly Error NumberIsNotInRange = Error.Failure("NumberIsNotInRange", "Number is not matching provided operation range.");
@@ -92,7 +94,7 @@ public sealed class NumberOperation(
                     if (payload.Contains('.'))
                         return Result<OperationValue>.Failure(PayloadIsNotValidNumber);
 
-                    result = double.TryParse(payload, new CultureInfo("pl-PL"), out parsedValue);
+                    result = double.TryParse(payload, _commaFormatInfo, out parsedValue);
                 }
                 else
                 {
@@ -238,7 +240,7 @@ public sealed class NumberOperation(
     private string ToStringDouble(double value)
     {
         if (configuration.DecimalSeparator.ToDecimalSeparator() == DecimalSeparatorType.Comma)
-            return value.ToString(new CultureInfo("pl-PL"));
+            return value.ToString(_commaFormatInfo);
 
         return value.ToString(CultureInfo.InvariantCulture);
     }

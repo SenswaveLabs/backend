@@ -73,7 +73,7 @@ public class CreatePayloadTests : BaseNumberTest
         //Assert
         Assert.True(value.IsSuccess);
         Assert.Contains(",", value.Data.Payload);
-        Assert.Equal(input.ToString(new CultureInfo("pl-PL")), value.Data.Payload);
+        Assert.Equal(input.ToString(new NumberFormatInfo { NumberDecimalSeparator = "," }), value.Data.Payload);
     }
 
     [Theory]

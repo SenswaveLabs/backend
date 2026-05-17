@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System.Diagnostics;
 
 namespace Senswave.Infrastructure.Web.Diagnostics.Health;
 
@@ -45,6 +46,10 @@ public class HealthCheckMiddleware(IOptionsSnapshot<HealthOptions> options) : IM
 
     private async Task MeasureHealth(HttpContext context)
     {
+        var route = options.Value.Path;
+        Activity.Current?.SetTag("http.route", route);
+        Activity.Current?.SetTag("url.path", context.Request.Path);
+
         var logger = context.RequestServices
             .GetRequiredService<ILogger<HealthCheckMiddleware>>();
 

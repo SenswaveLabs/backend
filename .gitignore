@@ -410,3 +410,4 @@ docker/mosquitto/data/mosquitto.db
 /coverage-report
 /coveragereport
 /coveragereport2
+*.lscache
