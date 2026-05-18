@@ -14,7 +14,7 @@ public class StopClientConsumer(
 {
     #region Error
 
-    private static readonly Error FailedToStart = Error.Failure("FailedToStart");
+    private static readonly Error FailedToStart = Error.Failure("FailedToStart", "Failed to stop the client.");
 
     #endregion
 

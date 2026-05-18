@@ -14,10 +14,10 @@ internal sealed class BrokerService(
 {
     #region Error
 
-    private readonly static Error UnknowErrorWhenTestingConnection = Error.ServerError("UnknowErrorWhenTestingConnection");
-    private readonly static Error FailedToConnectWithServer = Error.Failure("FailedToConnectWithServer");
-    private readonly static Error YourServerIsNotReachable = Error.Failure("YourServerIsNotReachable");
-    private readonly static Error UnexpectedDisconnection = Error.Failure("UnexpectedDisconnection");
+    private readonly static Error UnknowErrorWhenTestingConnection = Error.ServerError("UnknowErrorWhenTestingConnection", "An unknown error occurred while testing the broker connection.");
+    private readonly static Error FailedToConnectWithServer = Error.Failure("FailedToConnectWithServer", "Failed to connect with the broker server.");
+    private readonly static Error YourServerIsNotReachable = Error.Failure("YourServerIsNotReachable", "The server is not reachable. Please check host and port settings.");
+    private readonly static Error UnexpectedDisconnection = Error.Failure("UnexpectedDisconnection", "Client disconnected unexpectedly.");
     private readonly static Error OperationTimedout = Error.Failure("OperationTimedout", "Please try again.");
 
     #endregion

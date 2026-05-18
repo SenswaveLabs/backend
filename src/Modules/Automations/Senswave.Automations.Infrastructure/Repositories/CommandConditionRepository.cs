@@ -32,7 +32,7 @@ public class CommandConditionRepository(
         {
             await transaction.RollbackAsync(cancellationToken);
             logger.LogError(ex, "[AutomationCondition: {conditionId}] Failed to delete automation condition.", automationCondition.Id);
-            return Result.Failure(Error.ServerError("TransactionError"));
+            return Result.Failure(Error.ServerError("TransactionError", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -50,7 +50,7 @@ public class CommandConditionRepository(
         {
             await transaction.RollbackAsync(cancellationToken);
             logger.LogError(ex, "[AutomationCondition: {automationId}] Failed to add automation condition.", automationCondition.Id);
-            return Result.Failure(Error.ServerError("TransactionError"));
+            return Result.Failure(Error.ServerError("TransactionError", "Unexpected error occurred. Please try again."));
         }
     }
 }

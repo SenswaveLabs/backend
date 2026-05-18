@@ -29,7 +29,7 @@ public class DeviceSharingCommandRepository(
         {
             await transaction.RollbackAsync(cancellationToken);
             logger.LogError(ex, "Failed to create device sharing");
-            return Result.Failure(Error.Failure("TransactionFailed"));
+            return Result.Failure(Error.Failure("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -69,7 +69,7 @@ public class DeviceSharingCommandRepository(
         {
             await transaction.RollbackAsync(cancellationToken);
             logger.LogError(ex, "Failed to create device sharing");
-            return Result.Failure(Error.Failure("TransactionFailed"));
+            return Result.Failure(Error.Failure("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -92,7 +92,7 @@ public class DeviceSharingCommandRepository(
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to delete device sharings");
-            return Result.Failure(Error.Failure("TransactionFailed"));
+            return Result.Failure(Error.Failure("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 }

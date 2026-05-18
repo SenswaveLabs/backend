@@ -186,7 +186,7 @@ public sealed class NumberOperation(
                 _operation.Id,
                 _operation.Type);
 
-            return Task.FromResult(Result.Failure(Error.Failure("ErroWhenCheckingCompliance")));
+            return Task.FromResult(Result.Failure(Error.Failure("ErroWhenCheckingCompliance", "An error occurred while checking value compliance.")));
         }
     }
 

@@ -101,7 +101,7 @@ public class GridDashboard(
     public override Result AddWidget(PositionedWidget widget)
     {
         if (Configuration.PositionedWidgets.Any(x => x.WidgetId == widget.WidgetId))
-            return Result.Failure(Error.Conflict("WidgetAlreadyFoundOnDasboard"));
+            return Result.Failure(Error.Conflict("WidgetAlreadyFoundOnDasboard", "Widget is already placed on this dashboard."));
 
         Configuration.PositionedWidgets.Add(widget);
 
@@ -116,7 +116,7 @@ public class GridDashboard(
     public override Result RemoveWidget(Guid widgetId)
     {
         if (!Configuration.PositionedWidgets.Any(x => x.WidgetId == widgetId))
-            return Result.Failure(Error.Failure("WidgetNotFoundOnDashboard"));
+            return Result.Failure(Error.Failure("WidgetNotFoundOnDashboard", "Widget was not found on this dashboard."));
 
         Configuration.PositionedWidgets.RemoveAll(x => x.WidgetId == widgetId);
 
@@ -137,7 +137,7 @@ public class GridDashboard(
             int endColumn = widget.Column + widget.ColumnSpan - 1;
 
             if (startRow < 0 || endRow >= rows || startColumn < 0 || endColumn >= columns)
-                return Result.Failure(Error.Failure("WidgetOutOfDashboardBonds"));
+                return Result.Failure(Error.Failure("WidgetOutOfDashboardBonds", "Widget position is outside dashboard boundaries."));
 
             for (int i = startRow; i <= endRow; i++)
             {
@@ -145,7 +145,7 @@ public class GridDashboard(
                 {
                     if (grid[i, j])
                     {
-                        return Result.Failure(Error.Failure("OverlappingWidget"));
+                        return Result.Failure(Error.Failure("OverlappingWidget", "Widget position overlaps with an existing widget."));
                     }
 
                     grid[i, j] = true;

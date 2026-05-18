@@ -6,5 +6,5 @@ internal class DeleteHomeDataSourceErrors
 
     public static Error DevicesExist = Error.Conflict("DevicesExist", "Cannot change data source because there are devices in the home.");
 
-    public static Error FailedToCleanSubscribtionsForDataSource = Error.Conflict("FailedToCleanSubscribtionsForDataSource");
+    public static Error FailedToCleanSubscribtionsForDataSource = Error.Conflict("FailedToCleanSubscribtionsForDataSource", "Failed to clean subscriptions for the data source.");
 }

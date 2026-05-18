@@ -23,7 +23,7 @@ internal sealed class DashboardCommandRepository(
         {
             await transaction.RollbackAsync(cancellationToken);
             logger.LogError(ex, "Failed to create dashboard.");
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -45,7 +45,7 @@ internal sealed class DashboardCommandRepository(
             await transaction.RollbackAsync(cancellationToken);
             logger.LogError(ex, "Failed to create dashboard.");
 
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -59,7 +59,7 @@ internal sealed class DashboardCommandRepository(
                 .FirstOrDefaultAsync(x => x.Id == dashboardId, cancellationToken);
 
             if (dashboard == null)
-                return Result.Failure(Error.NotFound("DashboardNotFound"));
+                return Result.Failure(Error.NotFound("DashboardNotFound", "Dashboard not found."));
 
             context.Dashboards.Remove(dashboard);
             await context.SaveChangesAsync(cancellationToken);
@@ -70,7 +70,7 @@ internal sealed class DashboardCommandRepository(
         {
             await transaction.RollbackAsync(cancellationToken);
             logger.LogError(ex, "[Dashborad: {dashboardId}] Failed to delete dashboard with widgets.", dashboardId);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 

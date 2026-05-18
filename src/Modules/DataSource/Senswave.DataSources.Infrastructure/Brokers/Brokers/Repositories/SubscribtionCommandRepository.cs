@@ -30,7 +30,7 @@ internal class SubscribtionCommandRepository(
         {
             logger.LogError(ex, "[Broker: {brokerId}][Topic: {topic}] Failed to create subscribtion for broker.", brokerId, topic);
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -54,7 +54,7 @@ internal class SubscribtionCommandRepository(
                 .FirstOrDefaultAsync(x => x.Id == subscriptionId, cancellationToken);
 
             if (subscribtion is null)
-                return Result.Failure(Error.NotFound("SubscribtionNotFound"));
+                return Result.Failure(Error.NotFound("SubscribtionNotFound", "The subscription was not found."));
 
             context.Subscribtions.Remove(subscribtion);
             await context.SaveChangesAsync(cancellationToken);
@@ -66,7 +66,7 @@ internal class SubscribtionCommandRepository(
         {
             logger.LogError(ex, "[Subscription: {subscriptionId}] Failed to delete subscribtion.", subscriptionId);
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -87,7 +87,7 @@ internal class SubscribtionCommandRepository(
         {
             logger.LogError(ex, "[Data Source: {brokerId}] Failed to remove all subscribtion for data source.", dataSourceId);
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 }

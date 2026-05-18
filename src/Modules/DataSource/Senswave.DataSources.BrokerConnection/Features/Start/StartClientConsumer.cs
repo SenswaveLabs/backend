@@ -13,7 +13,7 @@ public class StartClientConsumer(
 {
     #region Error
 
-    private static readonly Error FailedToStart = Error.Failure("FailedToStart");
+    private static readonly Error FailedToStart = Error.Failure("FailedToStart", "Failed to start the client.");
 
     #endregion
 

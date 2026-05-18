@@ -17,13 +17,13 @@ public class ClientService(ILogger<ClientService> logger,
 {
     #region Errors
 
-    private static Error ConnectionAlreadyExists => Error.Failure("ConnectionAlreadyExists");
+    private static Error ConnectionAlreadyExists => Error.Failure("ConnectionAlreadyExists", "A connection to this broker already exists.");
 
-    private static Error FailedToStartConnection => Error.Failure("FailedToStartConnection");
+    private static Error FailedToStartConnection => Error.Failure("FailedToStartConnection", "Failed to start the broker connection.");
 
-    private static Error ClientNotFound => Error.NotFound("ClientDoesNotExist");
+    private static Error ClientNotFound => Error.NotFound("ClientDoesNotExist", "The MQTT client does not exist.");
 
-    private static Error ServiceIsStopped => Error.NotFound("ServiceIsStopped");
+    private static Error ServiceIsStopped => Error.NotFound("ServiceIsStopped", "The connection service is stopped.");
 
     #endregion
 

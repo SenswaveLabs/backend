@@ -28,7 +28,7 @@ internal class SessionCommandRepository(
         {
             logger.LogError(ex, "[Session: {sessionId}] Failed to create log for session.", sessionId);
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.Failure("TransactionFailed"));
+            return Result.Failure(Error.Failure("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -54,7 +54,7 @@ internal class SessionCommandRepository(
         {
             logger.LogError(ex, "[Broker: {brokerId}] Failed to create log for broker session.", brokerId);
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.Failure("TransactionFailed"));
+            return Result.Failure(Error.Failure("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -87,7 +87,7 @@ internal class SessionCommandRepository(
         {
             logger.LogError(ex, "[Broker: {brokerId}] Failed to end sessions.", brokerId);
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.Failure("TransactionFailed"));
+            return Result.Failure(Error.Failure("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -108,7 +108,7 @@ internal class SessionCommandRepository(
         {
             logger.LogError(ex, "[Session: {sessionId}] Failed to end session.", session.Id);
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.Failure("TransactionFailed"));
+            return Result.Failure(Error.Failure("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -132,7 +132,7 @@ internal class SessionCommandRepository(
         {
             logger.LogError(ex, "[Session: {sessionId}] Failed to end session.", sessionId);
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.Failure("TransactionFailed"));
+            return Result.Failure(Error.Failure("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -152,7 +152,7 @@ internal class SessionCommandRepository(
         {
             logger.LogError(ex, "[Session: {sessionId}] Failed to create session", session.Id);
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.Failure("TransactionFailed"));
+            return Result.Failure(Error.Failure("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 }

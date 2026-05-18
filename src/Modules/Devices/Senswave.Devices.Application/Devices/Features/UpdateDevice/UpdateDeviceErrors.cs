@@ -2,7 +2,7 @@ namespace Senswave.Devices.Application.Devices.Features.UpdateDevice;
 
 public class UpdateDeviceErrors
 {
-    public static Error FailedToUpdate => Error.Failure("FailedToUpdate");
+    public static Error FailedToUpdate => Error.Failure("FailedToUpdate", "Failed to update device.");
 
     public static Error HomeNotFound =>
         Error.NotFound("HomeNotFound", "Home with provided id not found in the database.");

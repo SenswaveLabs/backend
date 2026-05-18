@@ -13,7 +13,7 @@ public class EmptyWidget : IWidget
 
     public List<OperationType> AllowedOperationTypes => [];
 
-    public Result<JsonValue> PreprocessAction(JsonValue incomingValue) => Result<JsonValue>.Failure(Error.Failure("OperationNotImplemented"));
+    public Result<JsonValue> PreprocessAction(JsonValue incomingValue) => Result<JsonValue>.Failure(Error.Failure("OperationNotImplemented", "This operation is not implemented for empty widgets."));
 
     public Task<DisplayWidgetModel> ToDisplay() => Task.FromResult<DisplayWidgetModel>(new()
     {
@@ -30,5 +30,5 @@ public class EmptyWidget : IWidget
 
     public Widget AsWidget() => new();
 
-    public Task<Result> Validate() => Task.FromResult(Result.Failure(Error.Failure("EmptyWidget")));
+    public Task<Result> Validate() => Task.FromResult(Result.Failure(Error.Failure("EmptyWidget", "Widget is empty and cannot be validated.")));
 }

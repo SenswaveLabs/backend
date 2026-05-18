@@ -24,7 +24,7 @@ public sealed class LagalPpAndTcService(
         if (latestDatbaseEntry is null)
         {
             logger.LogError("Latest version of terms and conditions not found.");
-            return Result<PrivacyPolicy>.Failure(Error.ServerError("PrivacyPolicyVersionMissing"));
+            return Result<PrivacyPolicy>.Failure(Error.ServerError("PrivacyPolicyVersionMissing", "Privacy policy version is missing or could not be retrieved."));
         }
 
         logger.LogDebug("[Version: {version}] Privacy policy found.", latestDatbaseEntry.Version);
@@ -41,7 +41,7 @@ public sealed class LagalPpAndTcService(
         if (latestDatbaseEntry is null)
         {
             logger.LogError("Latest version of terms and conditions not found.");
-            return Result<TermsAndConditions>.Failure(Error.ServerError("TermsAndCondtionsVersionMissing"));
+            return Result<TermsAndConditions>.Failure(Error.ServerError("TermsAndCondtionsVersionMissing", "Terms and conditions version is missing or could not be retrieved."));
         }
 
         logger.LogDebug("[Version: {version}] Terms and condtions found.", latestDatbaseEntry.Version);

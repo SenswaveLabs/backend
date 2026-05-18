@@ -3,5 +3,5 @@
 internal sealed class ClientStateErrors
 {
     public static Error BrokerNotFound => Error.NotFound("BrokerNotFound", "Broker not found.");
-    public static Error FailedToGetStatus => Error.NotFound("FailedToGetStatus");
+    public static Error FailedToGetStatus => Error.NotFound("FailedToGetStatus", "Failed to retrieve client status.");
 }

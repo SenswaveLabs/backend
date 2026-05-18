@@ -10,5 +10,5 @@ public static class CreateSharingErrors
 
     public static Error UserIsOwner => Error.Conflict("UserIsOwner", "User is the owner of the home");
 
-    public static Error InvitationAlreadyExists => Error.Conflict("InvitationAlreadyExists");
+    public static Error InvitationAlreadyExists => Error.Conflict("InvitationAlreadyExists", "An invitation for this user already exists.");
 }
