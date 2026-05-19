@@ -29,12 +29,12 @@ public sealed class DisplayDevicesHandler(
         if (request.Page != int.MaxValue && request.Size != int.MaxValue && request.Page > 0 && request.Page > 0)
         {
             devices = await devicesQueryRepository
-                .GetDevicesWithTiles(request.HomeReferenceId, request.Page, request.Size, cancellationToken);
+                .GetDevices(request.HomeReferenceId, request.Page, request.Size, cancellationToken);
         }
         else
         {
             devices = await devicesQueryRepository
-                .GetDevicesWithTiles(request.HomeReferenceId, cancellationToken);
+                .GetDevices(request.HomeReferenceId, cancellationToken);
         }
 
 

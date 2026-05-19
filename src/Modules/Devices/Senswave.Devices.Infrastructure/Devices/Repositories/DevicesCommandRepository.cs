@@ -60,6 +60,7 @@ public class DevicesCommandRepository(
         {
             context.Update(device);
             context.Update(device.Tile);
+            context.Update(device.Presence!);
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             return Result.Success();

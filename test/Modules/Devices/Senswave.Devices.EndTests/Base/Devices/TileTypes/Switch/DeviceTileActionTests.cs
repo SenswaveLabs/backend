@@ -4,7 +4,7 @@ using Senswave.TestInfrastructure.TestSetup.Models;
 namespace Senswave.Devices.EndTests.Base.Devices.TileTypes.Switch;
 
 [Trait("Collection", "EndTest")]
-public class SwitchTileActionTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+public class DeviceTileActionTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndpoint()

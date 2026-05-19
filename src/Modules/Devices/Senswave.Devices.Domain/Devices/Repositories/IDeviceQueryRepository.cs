@@ -24,9 +24,9 @@ public interface IDeviceQueryRepository
 
     Task<bool> DeviceNameUsedInHome(Guid homeId, string name, CancellationToken cancellationToken);
 
-    Task<List<Device>> GetDevicesWithTiles(Guid homeId, int page, int size, CancellationToken cancellationToken);
+    Task<List<Device>> GetDevices(Guid homeId, int page, int size, CancellationToken cancellationToken);
 
-    Task<List<Device>> GetDevicesWithTiles(Guid homeId, CancellationToken cancellationToken);
+    Task<List<Device>> GetDevices(Guid homeId, CancellationToken cancellationToken);
 
     Task<Device?> GetDevice(Guid deviceId, CancellationToken cancellationToken);
 

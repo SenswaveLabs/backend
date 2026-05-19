@@ -7,7 +7,7 @@ using Senswave.TestInfrastructure.TestSetup.Models.Devices;
 namespace Senswave.Devices.EndTests.Base.Devices.TileTypes.Switch;
 
 [Trait("Collection", "EndTest")]
-public class SwitchTileGetDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+public class GetDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task SwitchTileTypeAndOperationReturnedInGetDevice()

@@ -2,14 +2,50 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Infrastructure;
+using Senswave.Homes.Domain.Rooms.Entities;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.Base.Devices.TileTypes.Switch;
 
 [Trait("Collection", "EndTest")]
-public class SwitchTileUpdateTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+public class UpdateDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
+    [Fact]
+    public async Task ValidatesDeviceTile()
+    {
+        var user = CreateUnauthorizedClient();
+        await AuthorizeClientAsUser(user);
+
+        var userHome = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, userHome);
+        var userRoom = await PostRoom(userHome);
+        var deviceId = await PostDevice(userHome);
+        var operation = await PostBooleanOperation(deviceId);
+
+        var request = RequestFactory.CreatePatchDevice(
+            roomId: default,
+            name: "",
+            icon: "",
+            type: "Switches",
+            operationId: operation);
+
+        using var scope = Factory.Server.Services.CreateScope();
+        var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+
+        // Act
+        var response = await user.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request.Serialize());
+        var device = await devicesContext.Devices
+            .Include(x => x.Tile)
+            .FirstAsync(x => x.Id == deviceId);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(DeviceTileType.Default, device.Tile.Type);
+    }
+
+
     [Fact]
     public async Task CanAssignSwitchTile()
     {

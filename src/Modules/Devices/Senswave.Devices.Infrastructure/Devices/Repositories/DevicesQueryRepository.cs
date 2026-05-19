@@ -29,7 +29,7 @@ internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepo
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 
-    public Task<List<Device>> GetDevicesWithTiles(Guid homeId, int page, int size, CancellationToken cancellationToken) => context.Devices
+    public Task<List<Device>> GetDevices(Guid homeId, int page, int size, CancellationToken cancellationToken) => context.Devices
         .Where(x => x.HomeReference.HomeId == homeId)
         .OrderBy(x => x.Name)
         .Skip((page - 1) * size)
@@ -38,16 +38,20 @@ internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepo
             .ThenInclude(x => x.SwitchOperation)
         .Include(x => x.Tile)
             .ThenInclude(x => x.DisplayableOperation)
+        .Include(x => x.Presence)
+            .ThenInclude(x => x!.Operation)
         .AsNoTracking()
         .ToListAsync(cancellationToken);
 
-    public Task<List<Device>> GetDevicesWithTiles(Guid homeId, CancellationToken cancellationToken) => context.Devices
+    public Task<List<Device>> GetDevices(Guid homeId, CancellationToken cancellationToken) => context.Devices
         .Where(x => x.HomeReference.HomeId == homeId)
         .OrderBy(x => x.Name)
         .Include(x => x.Tile)
             .ThenInclude(x => x.SwitchOperation)
         .Include(x => x.Tile)
             .ThenInclude(x => x.DisplayableOperation)
+        .Include(x => x.Presence)
+            .ThenInclude(x => x!.Operation)
         .AsNoTracking()
         .ToListAsync(cancellationToken);
 

@@ -12,7 +12,7 @@ using System.Text.Json.Nodes;
 namespace Senswave.Devices.EndTests.Base.Devices.TileTypes.Switch;
 
 [Trait("Collection", "EndTest")]
-public class SwitchTileDisplayTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+public class DeviceDisplayTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task SwitchTileTypeReturnedInResponse()

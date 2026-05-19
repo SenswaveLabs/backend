@@ -7,7 +7,7 @@ using Senswave.TestInfrastructure.TestSetup.Models.Devices;
 namespace Senswave.Devices.EndTests.Base.Devices.TileTypes.Display;
 
 [Trait("Collection", "EndTest")]
-public class DisplayTileGetDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+public class GetDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task DisplayTileTypeAndOperationReturnedInGetDevice()

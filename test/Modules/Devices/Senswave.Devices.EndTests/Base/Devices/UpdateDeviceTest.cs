@@ -10,7 +10,7 @@ using System.Text.Json.Nodes;
 namespace Senswave.Devices.EndTests.Base.Devices;
 
 [Trait("Collection", "EndTest")]
-public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+public class UpdateDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
@@ -178,38 +178,6 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         Assert.Equal(HttpStatusCode.NoContent, patchResponse.StatusCode);
         Assert.NotNull(assignData!["roomId"]);
         Assert.Null(unassignData!["roomId"]);
-    }
-
-    [Fact]
-    public async Task ValidatesDeviceTile()
-    {
-        var user = CreateUnauthorizedClient();
-        await AuthorizeClientAsUser(user);
-
-        var userHome = await PostHome();
-        var broker = await PostBroker();
-        await PutBrokerForHome(broker, userHome);
-        var userRoom = await PostRoom(userHome);
-        var deviceId = await PostDevice(userHome);
-        var operation = await PostBooleanOperation(deviceId);
-
-        var request = ToRequest(
-            roomId: userRoom,
-            type: "Switches",
-            operationId: operation);
-
-        using var scope = Factory.Server.Services.CreateScope();
-        var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
-
-        // Act
-        var response = await user.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request.Serialize());
-        var device = await devicesContext.Devices
-            .Include(x => x.Tile)
-            .FirstAsync(x => x.Id == deviceId);
-
-        // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(DeviceTileType.Default, device.Tile.Type);
     }
 
     [Theory]

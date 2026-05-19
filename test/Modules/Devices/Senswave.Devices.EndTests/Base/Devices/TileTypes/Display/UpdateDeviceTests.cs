@@ -8,7 +8,7 @@ using Senswave.TestInfrastructure.TestSetup.Models;
 namespace Senswave.Devices.EndTests.Base.Devices.TileTypes.Display;
 
 [Trait("Collection", "EndTest")]
-public class DisplayTileUpdateTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+public class UpdateDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task CanAssignDisplayTile()
