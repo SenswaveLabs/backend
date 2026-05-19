@@ -1,7 +1,7 @@
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using System.Text.Json.Nodes;
 
-namespace Senswave.Devices.EndTests.Mqtt.Devices;
+namespace Senswave.Devices.EndTests.Mqtt.Devices.Presence;
 
 [Collection("Mqtt E2E Tests Collection")]
 [Trait("Collection", "MqttEndTest")]
