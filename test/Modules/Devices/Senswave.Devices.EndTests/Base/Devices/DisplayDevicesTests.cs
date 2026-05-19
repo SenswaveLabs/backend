@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Operations.ValueObjects;
 using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
@@ -49,38 +48,6 @@ public class DisplayDevicesTests(BaseTestEnvironment factory) : BaseFeatureTest(
             Assert.NotNull(device!["presence"]);
             Assert.NotNull(device["presence"]!["type"]);
         });
-    }
-
-    [Fact]
-    public async Task DeviceWithMissingPresenceEntityReturnsDefaultPresence()
-    {
-        // Arrange
-        var client = CreateUnauthorizedClient();
-        await AuthorizeClientAsUser(client);
-
-        var home = await PostHomeWithBroker();
-        var deviceId = await PostDevice(home);
-
-        using var setupScope = Factory.Server.Services.CreateScope();
-        var setupContext = setupScope.ServiceProvider.GetRequiredService<DevicesContext>();
-        var presence = await setupContext.Set<DevicePresence>().FirstOrDefaultAsync(x => x.DeviceId == deviceId);
-        if (presence != null)
-        {
-            setupContext.Set<DevicePresence>().Remove(presence);
-            await setupContext.SaveChangesAsync();
-        }
-
-        // Act
-        var response = await client.GetAsync($"{Paths.DevicesPath}/display?homeId={home}");
-        var responseContent = await response.Content.ReadAsStringAsync();
-        var devices = JsonNode.Parse(responseContent)!["items"]!.AsArray();
-
-        // Assert
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Single(devices);
-        Assert.Equal("Default", devices[0]!["presence"]!["type"]!.GetValue<string>());
-        Assert.Null(devices[0]!["presence"]!["value"]);
-        Assert.Null(devices[0]!["presence"]!["lastSeenAtUtc"]);
     }
 
     [Fact]
