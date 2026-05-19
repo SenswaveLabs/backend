@@ -1,7 +1,7 @@
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
-namespace Senswave.Devices.EndTests.Base.Devices.TileTypes;
+namespace Senswave.Devices.EndTests.Base.Devices.TileTypes.Display;
 
 [Trait("Collection", "EndTest")]
 public class DisplayTileActionTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)

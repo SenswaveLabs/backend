@@ -1,10 +1,10 @@
-﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
-namespace Senswave.Devices.EndTests.Base.Devices;
+namespace Senswave.Devices.EndTests.Base.Devices.TileTypes.Switch;
 
 [Trait("Collection", "EndTest")]
-public class TileActionTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+public class SwitchTileActionTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
@@ -84,7 +84,6 @@ public class TileActionTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var deviceId = await PostDevice(home);
         var operationId = await PostBooleanOperation(deviceId);
         await PatchDeviceWithSwitchTile(deviceId, operationId);
-        // Presence stays at Default (no BooleanOperation configured)
 
         var tileAction = RequestFactory.CreateActionRequest(value: false).Serialize();
 

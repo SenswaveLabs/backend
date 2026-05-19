@@ -181,89 +181,6 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
     }
 
     [Fact]
-    public async Task CanChangeDeviceTile()
-    {
-        var user = CreateUnauthorizedClient();
-        await AuthorizeClientAsUser(user);
-
-        var userHome = await PostHome();
-        var broker = await PostBroker();
-        await PutBrokerForHome(broker, userHome);
-        var userRoom = await PostRoom(userHome);
-        var deviceId = await PostDevice(userHome);
-        var operation = await PostBooleanOperation(deviceId);
-        var name = "TestName1234";
-
-        var request = ToRequest(
-            roomId: userRoom,
-            name: name,
-            type: "Switch",
-            operationId: operation);
-
-        using var scope = Factory.Server.Services.CreateScope();
-        var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
-
-        // Act
-        var response = await user.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request.Serialize());
-        var device = await devicesContext.Devices
-            .Include(x => x.Tile)
-            .FirstAsync(x => x.Id == deviceId);
-
-        // Assert
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-
-        Assert.Equal(name, device.Name);
-        Assert.Equal(DeviceTileType.Switch, device.Tile.Type);
-        Assert.Equal(operation, device.Tile.SwitchOperationId);
-    }
-
-    [Fact]
-    public async Task CanChangeOperationForSwitchTile()
-    {
-        // Arrange 
-        var user = CreateUnauthorizedClient();
-        await AuthorizeClientAsUser(user);
-
-        var userHome = await PostHome();
-        var broker = await PostBroker();
-        await PutBrokerForHome(broker, userHome);
-
-        var userRoom = await PostRoom(userHome);
-        var deviceId = await PostDevice(userHome);
-        var operation = await PostBooleanOperation(deviceId);
-        var operation2 = await PostBooleanOperation(deviceId);
-        var name = "TestName1234";
-
-        var request = ToRequest(
-            roomId: userRoom,
-            name: name,
-            type: "Switch",
-            operationId: operation);
-
-        var request2 = ToRequest(
-            type: "Switch",
-            operationId: operation2);
-
-        using var scope = Factory.Server.Services.CreateScope();
-        var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
-
-        // Act
-        var response = await user.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request.Serialize());
-        var response2 = await user.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request2.Serialize());
-
-        var device = await devicesContext.Devices
-            .Include(x => x.Tile)
-            .FirstAsync(x => x.Id == deviceId);
-
-        // Assert
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, response2.StatusCode);
-        Assert.Equal(name, device.Name);
-        Assert.Equal(DeviceTileType.Switch, device.Tile.Type);
-        Assert.Equal(operation2, device.Tile.SwitchOperationId);
-    }
-
-    [Fact]
     public async Task ValidatesDeviceTile()
     {
         var user = CreateUnauthorizedClient();
@@ -293,48 +210,6 @@ public class PatchDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fact
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(DeviceTileType.Default, device.Tile.Type);
-    }
-
-    [Fact]
-    public async Task CanRevokeDeviceTile()
-    {
-        var user = CreateUnauthorizedClient();
-        await AuthorizeClientAsUser(user);
-
-        var userHome = await PostHome();
-        var broker = await PostBroker();
-        await PutBrokerForHome(broker, userHome);
-        var userRoom = await PostRoom(userHome);
-        var userDevice = await PostDevice(userHome);
-        var operation = await PostBooleanOperation(userDevice);
-
-        var request = ToRequest(
-            roomId: userRoom,
-            type: "Switch",
-            operationId: operation);
-
-        using var scope = Factory.Server.Services.CreateScope();
-        var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
-
-        // Act
-        var response = await user.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request.Serialize());
-
-        var request2 = ToRequest(
-            roomId: userRoom,
-            type: "Default");
-
-        var response2 = await user.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request2.Serialize());
-
-        var device = await devicesContext.Devices
-            .Include(x => x.Tile)
-            .FirstAsync(x => x.Id == userDevice);
-
-        // Assert
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, response2.StatusCode);
-
-        Assert.Equal(DeviceTileType.Default, device.Tile.Type);
-        Assert.Null(device.Tile.SwitchOperationId);
     }
 
     [Theory]

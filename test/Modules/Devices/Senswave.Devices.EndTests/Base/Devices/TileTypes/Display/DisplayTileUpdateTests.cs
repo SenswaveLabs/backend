@@ -5,7 +5,7 @@ using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
-namespace Senswave.Devices.EndTests.Base.Devices.TileTypes;
+namespace Senswave.Devices.EndTests.Base.Devices.TileTypes.Display;
 
 [Trait("Collection", "EndTest")]
 public class DisplayTileUpdateTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
@@ -133,5 +133,11 @@ public class DisplayTileUpdateTests(BaseTestEnvironment factory) : BaseFeatureTe
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task CanOverrideDisplayTileUnit()
+    {
+        // TODO
     }
 }

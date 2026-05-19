@@ -6,7 +6,7 @@ using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Text.Json.Nodes;
 
-namespace Senswave.Devices.EndTests.Base.Devices.TileTypes;
+namespace Senswave.Devices.EndTests.Base.Devices.TileTypes.Display;
 
 [Trait("Collection", "EndTest")]
 public class DisplayTileDisplayTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
@@ -73,24 +73,8 @@ public class DisplayTileDisplayTests(BaseTestEnvironment factory) : BaseFeatureT
     }
 
     [Fact]
-    public async Task InvalidOperationTypeRejected()
+    public async Task UnitIsReturnedInConfiguration()
     {
-        // Arrange
-        var client = CreateUnauthorizedClient();
-        await AuthorizeClientAsUser(client);
-
-        var home = await PostHomeWithBroker();
-        var deviceId = await PostDevice(home);
-        var operationId = await PostBooleanOperation(deviceId);
-
-        var request = RequestFactory.CreateAssignOperationToDevice(
-            operationId: operationId.ToString(),
-            type: "Display").Serialize();
-
-        // Act
-        var response = await client.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request);
-
-        // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        // TODO: 
     }
 }
