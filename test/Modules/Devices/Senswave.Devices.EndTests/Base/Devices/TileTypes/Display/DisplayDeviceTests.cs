@@ -81,8 +81,8 @@ public class DisplayDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var deviceId = await PostDevice(home);
         var operationId = await PostIntegerRangedOperation(deviceId);
 
-        var patchRequest = RequestFactory.CreatePatchDevice(
-            operationId: operationId,
+        var patchRequest = RequestFactory.CreateAssignOperationToDevice(
+            displayableOperationId: operationId.ToString(),
             type: "Display");
 
         await AuthorizeClientAsUser(client);

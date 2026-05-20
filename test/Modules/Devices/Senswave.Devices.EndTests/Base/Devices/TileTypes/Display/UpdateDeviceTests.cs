@@ -1,9 +1,7 @@
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Senswave.Devices.Domain.Devices.Enums;
-using Senswave.Devices.Infrastructure;
+using System.Text.Json.Nodes;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
+using Senswave.TestInfrastructure.TestSetup.Models.Devices;
 
 namespace Senswave.Devices.EndTests.Base.Devices.TileTypes.Display;
 
@@ -22,22 +20,18 @@ public class UpdateDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var operationId = await PostNumberOperation(deviceId);
 
         var request = RequestFactory.CreateAssignOperationToDevice(
-            operationId: operationId.ToString(),
+            displayableOperationId: operationId.ToString(),
             type: "Display").Serialize();
-
-        using var scope = Factory.Server.Services.CreateScope();
-        var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
 
         // Act
         var response = await user.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request);
-        var device = await devicesContext.Devices
-            .Include(x => x.Tile)
-            .FirstAsync(x => x.Id == deviceId);
+        var getResponse = await user.GetAsync($"{Paths.DevicesPath}/{deviceId}");
+        var device = JsonSerializer.Deserialize<GetDeviceResponse>(await getResponse.Content.ReadAsStringAsync());
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Equal(DeviceTileType.Display, device.Tile.Type);
-        Assert.Equal(operationId, device.Tile.DisplayableOperationId);
+        Assert.Equal("Display", device!.Tile.Type);
+        Assert.Equal(operationId.ToString(), device.Tile.DisplayableOperationId);
     }
 
     [Fact]
@@ -53,28 +47,24 @@ public class UpdateDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var operationId2 = await PostIntegerOperation(deviceId);
 
         var request1 = RequestFactory.CreateAssignOperationToDevice(
-            operationId: operationId1.ToString(),
+            displayableOperationId: operationId1.ToString(),
             type: "Display").Serialize();
 
         var request2 = RequestFactory.CreateAssignOperationToDevice(
-            operationId: operationId2.ToString(),
+            displayableOperationId: operationId2.ToString(),
             type: "Display").Serialize();
-
-        using var scope = Factory.Server.Services.CreateScope();
-        var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
 
         // Act
         var response1 = await user.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request1);
         var response2 = await user.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request2);
-        var device = await devicesContext.Devices
-            .Include(x => x.Tile)
-            .FirstAsync(x => x.Id == deviceId);
+        var getResponse = await user.GetAsync($"{Paths.DevicesPath}/{deviceId}");
+        var device = JsonSerializer.Deserialize<GetDeviceResponse>(await getResponse.Content.ReadAsStringAsync());
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response1.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, response2.StatusCode);
-        Assert.Equal(DeviceTileType.Display, device.Tile.Type);
-        Assert.Equal(operationId2, device.Tile.DisplayableOperationId);
+        Assert.Equal("Display", device!.Tile.Type);
+        Assert.Equal(operationId2.ToString(), device.Tile.DisplayableOperationId);
     }
 
     [Fact]
@@ -89,27 +79,22 @@ public class UpdateDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var operationId = await PostNumberOperation(deviceId);
 
         var assignRequest = RequestFactory.CreateAssignOperationToDevice(
-            operationId: operationId.ToString(),
+            displayableOperationId: operationId.ToString(),
             type: "Display").Serialize();
 
         var revokeRequest = RequestFactory.CreateAssignOperationToDevice(
-            operationId: Guid.Empty.ToString(),
             type: "Default").Serialize();
-
-        using var scope = Factory.Server.Services.CreateScope();
-        var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
 
         // Act
         var assignResponse = await user.PatchAsync($"{Paths.DevicesPath}/{deviceId}", assignRequest);
         var revokeResponse = await user.PatchAsync($"{Paths.DevicesPath}/{deviceId}", revokeRequest);
-        var device = await devicesContext.Devices
-            .Include(x => x.Tile)
-            .FirstAsync(x => x.Id == deviceId);
+        var getResponse = await user.GetAsync($"{Paths.DevicesPath}/{deviceId}");
+        var device = JsonSerializer.Deserialize<GetDeviceResponse>(await getResponse.Content.ReadAsStringAsync());
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, assignResponse.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, revokeResponse.StatusCode);
-        Assert.Equal(DeviceTileType.Default, device.Tile.Type);
+        Assert.Equal("Default", device!.Tile.Type);
         Assert.Null(device.Tile.DisplayableOperationId);
     }
 
@@ -125,7 +110,7 @@ public class UpdateDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var operationId = await PostBooleanOperation(deviceId);
 
         var request = RequestFactory.CreateAssignOperationToDevice(
-            operationId: operationId.ToString(),
+            displayableOperationId: operationId.ToString(),
             type: "Display").Serialize();
 
         // Act
@@ -136,8 +121,64 @@ public class UpdateDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
     }
 
     [Fact]
+    public async Task CanAssignDisplayTileWithUnit()
+    {
+        // Arrange
+        var user = CreateUnauthorizedClient();
+        await AuthorizeClientAsUser(user);
+
+        var home = await PostHomeWithBroker();
+        var deviceId = await PostDevice(home);
+        var operationId = await PostNumberOperation(deviceId);
+
+        var request = RequestFactory.CreateAssignOperationToDevice(
+            displayableOperationId: operationId.ToString(),
+            type: "Display",
+            configuration: new JsonObject { ["unit"] = "°C" }).Serialize();
+
+        // Act
+        var response = await user.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request);
+        var getResponse = await user.GetAsync($"{Paths.DevicesPath}/{deviceId}");
+        var device = JsonSerializer.Deserialize<GetDeviceResponse>(await getResponse.Content.ReadAsStringAsync());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal("Display", device!.Tile.Type);
+        Assert.Equal(operationId.ToString(), device.Tile.DisplayableOperationId);
+        Assert.Equal("°C", device.Tile.Configuration?["unit"]?.GetValue<string>());
+    }
+
+    [Fact]
     public async Task CanOverrideDisplayTileUnit()
     {
-        // TODO
+        // Arrange
+        var user = CreateUnauthorizedClient();
+        await AuthorizeClientAsUser(user);
+
+        var home = await PostHomeWithBroker();
+        var deviceId = await PostDevice(home);
+        var operationId = await PostNumberOperation(deviceId);
+
+        var assignRequest = RequestFactory.CreateAssignOperationToDevice(
+            displayableOperationId: operationId.ToString(),
+            type: "Display",
+            configuration: new JsonObject { ["unit"] = "°C" }).Serialize();
+
+        var overrideRequest = RequestFactory.CreateAssignOperationToDevice(
+            displayableOperationId: operationId.ToString(),
+            type: "Display",
+            configuration: new JsonObject { ["unit"] = "°F" }).Serialize();
+
+        // Act
+        var assignResponse = await user.PatchAsync($"{Paths.DevicesPath}/{deviceId}", assignRequest);
+        var overrideResponse = await user.PatchAsync($"{Paths.DevicesPath}/{deviceId}", overrideRequest);
+        var getResponse = await user.GetAsync($"{Paths.DevicesPath}/{deviceId}");
+        var device = JsonSerializer.Deserialize<GetDeviceResponse>(await getResponse.Content.ReadAsStringAsync());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, assignResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, overrideResponse.StatusCode);
+        Assert.Equal("Display", device!.Tile.Type);
+        Assert.Equal("°F", device.Tile.Configuration?["unit"]?.GetValue<string>());
     }
 }
