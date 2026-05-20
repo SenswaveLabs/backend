@@ -48,7 +48,7 @@ public class DevicesCommandRepository(
         {
             logger.LogError(ex, "Error while creating device.");
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -60,6 +60,7 @@ public class DevicesCommandRepository(
         {
             context.Update(device);
             context.Update(device.Tile);
+            context.Update(device.Presence!);
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             return Result.Success();
@@ -68,7 +69,7 @@ public class DevicesCommandRepository(
         {
             logger.LogError(ex, "Error while updating device.");
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -87,7 +88,7 @@ public class DevicesCommandRepository(
         {
             logger.LogError(ex, "Error while deleting device.");
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
 
         }
     }
@@ -131,7 +132,7 @@ public class DevicesCommandRepository(
         {
             logger.LogError(ex, "Error while updating device.");
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 }

@@ -16,7 +16,7 @@ internal sealed class DeleteAllSubscribtionsConsumer(
 
         if (removeResult.IsFailure)
         {
-            var error = removeResult?.Errors[0] ?? Error.Failure("UnexpectedDeleteSubscribtionsError");
+            var error = removeResult?.Errors[0] ?? Error.Failure("UnexpectedDeleteSubscribtionsError", "An unexpected error occurred while deleting subscriptions.");
             logger.LogError("[DataSource: {dataSourceId}] Failed to delete all subscriptions. Error: {error}", context.Message.DataSourceId, error);
             response = BaseInternalResponse.Failure(error);
         }

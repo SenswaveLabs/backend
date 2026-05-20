@@ -18,6 +18,7 @@ internal static class DsiplayDeviceExtensions
         {
             Type = model.Tile.Type.FromDeviceTileType(),
             Value = model.Tile.Value,
+            Configuration = model.Tile.Configuration,
         },
 
         Presence = new DevicePresenceDto()

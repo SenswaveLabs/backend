@@ -161,7 +161,7 @@ public sealed class IntegerOperation(
                 _operation.Id,
                 _operation.Type);
 
-            return Task.FromResult(Result.Failure(Error.Failure("ErroWhenCheckingCompliance")));
+            return Task.FromResult(Result.Failure(Error.Failure("ErrorWhenCheckingCompliance", "An error occurred while checking value compliance.")));
         }
     }
 

@@ -67,7 +67,7 @@ public class DashboardFactory(
                 .GetDashboard(dashboardId, cancellationToken);
 
             if (dashboard is null)
-                return Result<IDashboard>.Failure(Error.NotFound("DashboardNotFound"));
+                return Result<IDashboard>.Failure(Error.NotFound("DashboardNotFound", "Dashboard not found."));
 
             return Create(dashboard);
         }

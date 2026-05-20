@@ -8,5 +8,5 @@ public static class DeleteDeviceErrors
     public static Error DeviceIsFull =>
         Error.Conflict("DeviceIsFull", "Can not delete device with existing operation or dashboards");
 
-    public static Error FailedToRemove = Error.ServerError("FailedToRemove");
+    public static Error FailedToRemove = Error.ServerError("FailedToRemove", "Failed to remove device from database.");
 }

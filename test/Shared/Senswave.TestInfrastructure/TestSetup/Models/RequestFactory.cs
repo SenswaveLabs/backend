@@ -124,10 +124,13 @@ public static class RequestFactory
             ["configuration"] = config
         };
 
-    public static JsonObject CreateAssignOperationToDevice(string operationId = "", string type = "")
+    public static JsonObject CreateAssignOperationToDevice(string operationId = "", string type = "",
+        string displayableOperationId = "", JsonObject? configuration = null)
         => new()
         {
-            ["operationId"] = operationId,
+            ["operationId"] = string.IsNullOrEmpty(operationId) ? null : (JsonNode)operationId,
+            ["displayableOperationId"] = string.IsNullOrEmpty(displayableOperationId) ? null : (JsonNode)displayableOperationId,
+            ["configuration"] = configuration,
             ["type"] = type
         };
 

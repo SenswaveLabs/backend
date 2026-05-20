@@ -17,7 +17,7 @@ internal sealed class HomeDataSourceConsumer(
             var response = new HomeDataSourceResponse
             {
                 StatusCode = InternalRequestStatus.Failure,
-                Error = Error.NotFound("HomeNotFound")
+                Error = Error.NotFound("HomeNotFound", "Home not found.")
             };
 
             logger.LogWarning("[Home: {homeId}] Home not found.", context.Message.HomeId);
@@ -30,7 +30,7 @@ internal sealed class HomeDataSourceConsumer(
             var response = new HomeDataSourceResponse
             {
                 StatusCode = InternalRequestStatus.Failure,
-                Error = Error.Conflict("DataSourceNotSet")
+                Error = Error.Conflict("DataSourceNotSet", "No data source is assigned to this home.")
             };
 
             logger.LogWarning("[Home: {homeId}] Home does not have a data source set.", context.Message.HomeId);

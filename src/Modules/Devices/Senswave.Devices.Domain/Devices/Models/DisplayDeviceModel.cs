@@ -1,6 +1,4 @@
-﻿using Senswave.Devices.Domain.Devices.Enums;
-
-namespace Senswave.Devices.Domain.Devices.Models;
+﻿namespace Senswave.Devices.Domain.Devices.Models;
 
 public class DisplayDeviceModel
 {
@@ -17,13 +15,4 @@ public class DisplayDeviceModel
     public DateTime CreatedAtUtc { get; set; }
 
     public DateTime UpdatedAtUtc { get; set; }
-}
-
-public record DisplayPresenceModel
-{
-    public DevicePresenceType Type { get; init; }
-
-    public bool? Value { get; init; }
-
-    public DateTime? LastSeenAtUtc { get; init; }
 }

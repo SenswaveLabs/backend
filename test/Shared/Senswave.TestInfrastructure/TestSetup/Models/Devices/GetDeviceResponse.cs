@@ -14,6 +14,9 @@ public class GetDeviceResponse
     [JsonPropertyName("tile")]
     public DeviceTileResponse Tile { get; set; } = new();
 
+    [JsonPropertyName("presence")]
+    public DevicePresenceResponse Presence { get; set; } = new();
+
     [JsonPropertyName("roomId")]
     public Guid? RoomId { get; set; }
 }

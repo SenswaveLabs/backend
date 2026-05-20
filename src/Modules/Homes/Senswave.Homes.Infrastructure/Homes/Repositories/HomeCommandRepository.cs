@@ -23,7 +23,7 @@ internal class HomeCommandRepository(
         {
             logger.LogError(e, "Error while creating home");
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -38,7 +38,7 @@ internal class HomeCommandRepository(
                 .FirstOrDefaultAsync(cancellationToken);
 
             if (home is null)
-                return Result.Failure(Error.NotFound("HomeNotFound"));
+                return Result.Failure(Error.NotFound("HomeNotFound", "Home not found."));
 
             context.Homes.Remove(home);
             await context.SaveChangesAsync(cancellationToken);
@@ -48,7 +48,7 @@ internal class HomeCommandRepository(
         catch (Exception e)
         {
             logger.LogError(e, "[Home: {homeId}] Error while removing home", homeId);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -68,7 +68,7 @@ internal class HomeCommandRepository(
         {
             logger.LogError(e, "[Home: {homeId}] Error while updating home", home.Id);
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -99,7 +99,7 @@ internal class HomeCommandRepository(
         {
             logger.LogError(e, "[Home: {homeId}] Error while assigning data source to home.", home.Id);
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -119,7 +119,7 @@ internal class HomeCommandRepository(
         {
             logger.LogError(e, "[Home: {homeId}] Error while assigning data source to home.", home.Id);
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 

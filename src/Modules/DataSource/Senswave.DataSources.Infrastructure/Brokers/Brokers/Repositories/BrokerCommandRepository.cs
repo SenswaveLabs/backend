@@ -24,7 +24,7 @@ internal class BrokerCommandRepository(
         {
             logger.LogError(ex, "[Broker: {brokerId}] Error while deleting broker.", broker.Id);
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -45,7 +45,7 @@ internal class BrokerCommandRepository(
         {
             logger.LogError(ex, "[Broker: {brokerId}] Error while deleting broker.", broker.Id);
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -65,7 +65,7 @@ internal class BrokerCommandRepository(
         {
             logger.LogError(ex, "[Broker: {brokerId}] Error while deleting broker.", broker.Id);
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 

@@ -33,7 +33,7 @@ internal sealed class CommandUserRepository(
         {
             logger.LogError(ex, "Failed to update user consents");
             await tranasaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -53,7 +53,7 @@ internal sealed class CommandUserRepository(
         {
             logger.LogError(ex, "Failed to update user");
             await tranasaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 

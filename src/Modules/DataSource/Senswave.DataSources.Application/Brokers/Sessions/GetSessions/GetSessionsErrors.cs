@@ -2,5 +2,5 @@
 
 public class GetSessionsErrors
 {
-    public static Error SessionsNotFound => Error.NotFound("SessionsNotFound");
+    public static Error SessionsNotFound => Error.NotFound("SessionsNotFound", "No sessions found.");
 }

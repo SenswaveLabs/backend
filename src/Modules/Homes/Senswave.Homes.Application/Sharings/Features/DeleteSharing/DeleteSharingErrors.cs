@@ -6,5 +6,5 @@ public static class DeleteSharingErrors
         => Error.NotFound("HomeSharingNotFound", "HomeSharing with provided Id does not found in the database");
 
     public static Error FailedToRemoveSharing
-        => Error.Failure("FailedToRemoveSharing");
+        => Error.Failure("FailedToRemoveSharing", "Failed to remove home sharing.");
 }

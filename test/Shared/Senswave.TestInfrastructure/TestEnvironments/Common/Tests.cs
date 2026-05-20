@@ -348,7 +348,7 @@ public class Tests
         await AuthorizeClientAsUser(client);
 
         var request = RequestFactory.CreateAssignOperationToDevice(
-            operationId: operationId.ToString(),
+            displayableOperationId: operationId.ToString(),
             type: "Display");
 
         // Act

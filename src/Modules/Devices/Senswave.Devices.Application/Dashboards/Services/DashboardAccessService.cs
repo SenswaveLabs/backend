@@ -11,7 +11,7 @@ public class DashboardAccessService(
 {
     #region Errors
 
-    private readonly Error DashboardNotFound = Error.NotFound("DashboardNotFound");
+    private readonly Error DashboardNotFound = Error.NotFound("DashboardNotFound", "Dashboard not found.");
 
     #endregion
 

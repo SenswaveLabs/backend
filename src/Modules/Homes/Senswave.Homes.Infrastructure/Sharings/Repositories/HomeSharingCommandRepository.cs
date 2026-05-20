@@ -34,7 +34,7 @@ internal sealed class HomeSharingCommandRepository(
         {
             logger.LogError(ex, "Failed to create HomeSharing");
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -53,7 +53,7 @@ internal sealed class HomeSharingCommandRepository(
         {
             logger.LogError(ex, "Failed to create HomeSharingInvitation");
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -72,7 +72,7 @@ internal sealed class HomeSharingCommandRepository(
         {
             logger.LogError(ex, "Failed to delete HomeSharing");
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -91,7 +91,7 @@ internal sealed class HomeSharingCommandRepository(
         {
             logger.LogError(ex, "Failed to delete HomeSharingInvitation");
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 

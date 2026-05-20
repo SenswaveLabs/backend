@@ -30,8 +30,8 @@ public class ClientFactory(
 {
     #region Errors
 
-    private static readonly Error FailedToCreateClient = Error.Failure("FailedToCreateClient");
-    private static readonly Error ClientHasInvalidConfigration = Error.Failure("ClientHasInvalidConfigration");
+    private static readonly Error FailedToCreateClient = Error.Failure("FailedToCreateClient", "Failed to create MQTT client.");
+    private static readonly Error ClientHasInvalidConfigration = Error.Failure("ClientHasInvalidConfigration", "Client has an invalid configuration.");
 
     #endregion
 

@@ -23,7 +23,7 @@ internal sealed class RoomCommandRepository(
         {
             logger.LogError(ex, "Failed to create room");
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -42,7 +42,7 @@ internal sealed class RoomCommandRepository(
         {
             logger.LogError(ex, "[Room: {roomId}] Failed to update room.", room.Id);
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -61,7 +61,7 @@ internal sealed class RoomCommandRepository(
         {
             logger.LogError(ex, "[Room: {roomId}] Failed to remove room.", room.Id);
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed"));
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 

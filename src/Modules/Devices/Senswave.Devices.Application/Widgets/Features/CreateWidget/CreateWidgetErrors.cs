@@ -9,5 +9,5 @@ public class CreateWidgetErrors
         Error.Conflict("WidgetNameAlreadyUsed", "Widget with provided name has already exists for operation");
 
     public static Error FailedToSaveWidget =>
-        Error.Conflict("FailedToSaveWidget");
+        Error.Conflict("FailedToSaveWidget", "Failed to save widget to database.");
 }

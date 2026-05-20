@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Senswave.Devices.Domain.Devices.Enums;
 
 namespace Senswave.Devices.Application.Devices.Features.UpdateDevice;
@@ -11,7 +12,9 @@ public class UpdateDeviceCommand : ICommand
     public string Name { get; set; } = string.Empty;
     public string Icon { get; set; } = string.Empty;
 
-    public Guid TileOperationId { get; set; } = Guid.Empty;
+    public Guid? TileOperationId { get; set; } = null;
+    public Guid? TileDisplayableOperationId { get; set; } = null;
+    public JsonObject? TileConfiguration { get; set; } = null;
     public DeviceTileType TileType { get; set; } = DeviceTileType.Empty;
 
     public Guid PresenceOperationId { get; set; } = Guid.Empty;

@@ -72,7 +72,7 @@ internal class OperationCommandRepository(
                 if (dataReference.DeviceId != deviceId)
                 {
                     await transaction.RollbackAsync(cancellationToken);
-                    return Result.Failure(Error.Conflict("TopicAlreadyInUse"));
+                    return Result.Failure(Error.Conflict("DataSourceReferenceAlreadyInUse", "The topic is already in use by another device operation. Topics cannot be shared."));
                 }
             }
 
@@ -86,7 +86,7 @@ internal class OperationCommandRepository(
         {
             await transaction.RollbackAsync(cancellationToken);
             logger.LogError(ex, "[Device: {deviceId}] Failed to commit changes for new operation.", deviceId);
-            return Result.Failure(Error.ServerError("TransactionError"));
+            return Result.Failure(Error.ServerError("TransactionError", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -126,7 +126,7 @@ internal class OperationCommandRepository(
         {
             await transaction.RollbackAsync(cancellationToken);
             logger.LogError(ex, "[Operation: {operationId}] Failed to commit changes.", operationId);
-            return Result.Failure(Error.ServerError("TransactionError"));
+            return Result.Failure(Error.ServerError("TransactionError", "Unexpected error occurred. Please try again."));
         }
     }
 

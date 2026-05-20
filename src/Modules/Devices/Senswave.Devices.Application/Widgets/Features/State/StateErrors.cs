@@ -2,7 +2,7 @@
 
 internal class StateErrors
 {
-    internal static Error WidgetNotFound = Error.Failure("WidgetNotFound");
+    internal static Error WidgetNotFound = Error.Failure("WidgetNotFound", "Widget not found.");
 
-    internal static Error FailedToUpdateWidget = Error.Failure("FailedToUpdateWidget");
+    internal static Error FailedToUpdateWidget = Error.Failure("FailedToUpdateWidget", "Failed to update widget state.");
 }

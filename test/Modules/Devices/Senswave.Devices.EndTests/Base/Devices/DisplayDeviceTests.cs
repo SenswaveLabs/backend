@@ -1,4 +1,8 @@
-﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Senswave.Devices.Infrastructure;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.EndTests.Base.Devices;
@@ -23,7 +27,7 @@ public class DisplayDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     }
 
     [Fact]
-    public async Task GetDevice()
+    public async Task OwnerCanGetDevice()
     {
         // Arrange
         var client = CreateUnauthorizedClient();

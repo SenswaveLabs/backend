@@ -32,7 +32,7 @@ public class CommandResultRepository(
         {
             await transaction.RollbackAsync(cancellationToken);
             logger.LogError(ex, "[AutomationResult: {resultId}] Failed to delete automation result.", result.Id);
-            return Result.Failure(Error.ServerError("TransactionError"));
+            return Result.Failure(Error.ServerError("TransactionError", "Unexpected error occurred. Please try again."));
         }
     }
 
@@ -50,7 +50,7 @@ public class CommandResultRepository(
         {
             await transaction.RollbackAsync(cancellationToken);
             logger.LogError(ex, "[AutomationResult: {automationId}] Failed to add automationResult.", result.Id);
-            return Result.Failure(Error.ServerError("TransactionError"));
+            return Result.Failure(Error.ServerError("TransactionError", "Unexpected error occurred. Please try again."));
         }
     }
 }

@@ -26,7 +26,7 @@ public class MqttV3Client(
 {
 
     #region Errors
-    protected static Error FailedToSendMessage => Error.Failure("FailedToSendMessage");
+    protected static Error FailedToSendMessage => Error.Failure("FailedToSendMessage", "Failed to send message to the device.");
 
     #endregion
 

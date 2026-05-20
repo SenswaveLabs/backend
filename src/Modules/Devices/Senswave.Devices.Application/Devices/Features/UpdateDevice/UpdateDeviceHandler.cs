@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Repositories;
@@ -75,7 +76,7 @@ public class UpdateDeviceHandler(
         }
         else if (request.TileType == DeviceTileType.Display)
         {
-            var operation = device.Operations.FirstOrDefault(x => x.Id == request.TileOperationId);
+            var operation = device.Operations.FirstOrDefault(x => x.Id == request.TileDisplayableOperationId);
 
             if (operation == null)
             {
@@ -90,7 +91,9 @@ public class UpdateDeviceHandler(
             }
 
             device.Tile.DisplayableOperation = operation;
-            device.Tile.DisplayableOperationId = request.TileOperationId;
+            device.Tile.DisplayableOperationId = request.TileDisplayableOperationId;
+            if (request.TileConfiguration is not null)
+                device.Tile.Configuration = JsonNode.Parse(request.TileConfiguration.ToJsonString())!.AsObject();
             device.Tile.Type = request.TileType;
         }
 

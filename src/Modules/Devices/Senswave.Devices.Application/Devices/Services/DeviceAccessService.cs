@@ -13,7 +13,7 @@ public class DeviceAccessService(
 {
     #region Errors
 
-    private readonly Error UserHasNoAccess = Error.Failure("UserHasNoAccessToDevice");
+    private readonly Error UserHasNoAccess = Error.Failure("UserHasNoAccessToDevice", "User does not have access to this device.");
 
     #endregion
 

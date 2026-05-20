@@ -53,7 +53,7 @@ internal sealed class UserService(
         if (user is null)
         {
             logger.LogWarning("[UserId: {UserId}] User not found when checking consents.", userId);
-            return Result.Failure(Error.ServerError("UserNotFound"));
+            return Result.Failure(Error.ServerError("UserNotFound", "User not found."));
         }
 
         var lastConsent = user.UserConsents

@@ -16,6 +16,8 @@ internal static class UpdateDeviceExtensions
         Name = dto.Name,
 
         TileOperationId = dto.OperationId,
+        TileDisplayableOperationId = dto.DisplayableOperationId,
+        TileConfiguration = dto.Configuration,
         TileType = dto.Type.ToDeviceTileType(),
 
         PresenceOperationId = dto.PresenceOperationId,

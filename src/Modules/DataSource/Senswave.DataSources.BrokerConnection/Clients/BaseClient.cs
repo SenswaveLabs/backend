@@ -23,14 +23,14 @@ public abstract class BaseClient : IClient
     private const int MaxTimeoutMiliseconds = 1000;
 
     #region Errors
-    protected static Error AlreadyConnected => Error.Failure("AlreadyConnected");
-    protected static Error AlreadyDisconnected => Error.Failure("AlreadyDisconnected");
-    protected static Error ClientNotConnected => Error.Failure("ClientNotConnected");
-    protected static Error FailedToAddSubscribtion => Error.Failure("FailedToAddSubscribtion");
+    protected static Error AlreadyConnected => Error.Failure("AlreadyConnected", "Client is already connected.");
+    protected static Error AlreadyDisconnected => Error.Failure("AlreadyDisconnected", "Client is already disconnected.");
+    protected static Error ClientNotConnected => Error.Failure("ClientNotConnected", "Client is not connected.");
+    protected static Error FailedToAddSubscribtion => Error.Failure("FailedToAddSubscribtion", "Failed to add subscription to the broker client.");
     protected static Error FailedToManageClientState => Error.Failure("FailedToManageClientState", "Client state is managed by someone else, please try again.");
-    protected static Error OperationCancelled => Error.Failure("OperationCancelled");
-    protected static Error FailedToReconnect => Error.Failure("FailedToReconnect");
-    protected static Error FailedToStartConnectionWithBroker => Error.Failure("FailedToStartConnectionWithBroker");
+    protected static Error OperationCancelled => Error.Failure("OperationCancelled", "The operation was cancelled.");
+    protected static Error FailedToReconnect => Error.Failure("FailedToReconnect", "Failed to reconnect to the broker.");
+    protected static Error FailedToStartConnectionWithBroker => Error.Failure("FailedToStartConnectionWithBroker", "Failed to start connection with the broker.");
 
     #endregion
 

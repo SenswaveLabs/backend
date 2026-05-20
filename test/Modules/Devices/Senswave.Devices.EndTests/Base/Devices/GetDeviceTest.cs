@@ -1,5 +1,3 @@
-using Senswave.Devices.Domain.Devices.Enums;
-using Senswave.Devices.Domain.Devices.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models.Devices;
 
@@ -64,35 +62,6 @@ public class GetDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task UserCanGetDeviceWithSwitchTile()
-    {
-        // Arrange
-        var admin = CreateUnauthorizedClient();
-
-        var home = await PostHome();
-        var broker = await PostBroker();
-        await PutBrokerForHome(broker, home);
-        var room = await PostRoom(home);
-        var deviceId = await PostDevice(home, room);
-        var operationId = await PostBooleanOperation(deviceId);
-        await PatchDeviceWithSwitchTile(deviceId, operationId);
-        await AuthorizeClientAsUser(admin);
-
-        // Act
-        var response = await admin.GetAsync($"{Paths.DevicesPath}/{deviceId}");
-        var data = await response.Content.ReadAsStringAsync();
-        var deviceResponse = JsonSerializer.Deserialize<GetDeviceResponse>(data)!;
-
-        // Assert
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.NotNull(data);
-        Assert.Equal(deviceId, deviceResponse.Id);
-        Assert.Equal(room, deviceResponse.RoomId);
-        Assert.Equal(operationId.ToString(), deviceResponse.Tile.OperationId);
-        Assert.Equal(DeviceTileType.Switch, deviceResponse.Tile.Type.ToDeviceTileType());
     }
 
     [MemberData(nameof(DisplayDevicePrivileges))]

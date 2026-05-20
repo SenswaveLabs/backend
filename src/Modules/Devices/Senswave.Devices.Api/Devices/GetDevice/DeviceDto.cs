@@ -8,4 +8,5 @@ public record DeviceDto
     public Guid? RoomId { get; set; }
 
     public DeviceTileDto Tile { get; set; } = new DeviceTileDto();
+    public DevicePresenceDto Presence { get; set; } = new DevicePresenceDto();
 }

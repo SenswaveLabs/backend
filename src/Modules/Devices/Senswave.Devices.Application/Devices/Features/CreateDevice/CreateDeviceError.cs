@@ -9,13 +9,13 @@ public class CreateDeviceError
         => Error.Conflict("DeviceLimitReached", "Limit of devices per home reached");
 
     public static Error FailedToCreate
-        => Error.Failure("FailedToCreate");
+        => Error.Failure("FailedToCreate", "Failed to create device.");
 
     public static Error AccessDeniedToHome
-        => Error.Failure("AccessDeniedToHome");
+        => Error.Failure("AccessDeniedToHome", "Access to this home is denied.");
 
     public static Error HomeNotFound
-        => Error.Failure("HomeNotFound");
+        => Error.Failure("HomeNotFound", "Home not found.");
 
     public static Error NameAlreadyUsed
         => Error.Conflict("NameAlreadyUsed", "Device with provided name has already exists in this home");
