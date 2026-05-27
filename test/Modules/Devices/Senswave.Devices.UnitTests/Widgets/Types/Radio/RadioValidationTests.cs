@@ -162,4 +162,24 @@ public class RadioValidationTests : BaseRadioTests
         // Assert
         Assert.False(result.IsSuccess);
     }
+
+    [Fact]
+    public async Task OptionNameNotInOperationOptionsIsInvalid()
+    {
+        // Arrange
+        var widget = RadioWidget;
+        var options = new List<RadioOption>
+        {
+            new() { DisplayName = "Option 1", OptionName = "Option1", Icon = "Icon1" },
+            new() { DisplayName = "Option 2", OptionName = "NonExistentOption", Icon = "Icon2" }
+        };
+
+        widget.Configuration["options"] = JsonSerializer.SerializeToNode(options);
+
+        // Act
+        var result = await BaseValidationTest(widget);
+
+        // Assert
+        Assert.False(result.IsSuccess);
+    }
 }
