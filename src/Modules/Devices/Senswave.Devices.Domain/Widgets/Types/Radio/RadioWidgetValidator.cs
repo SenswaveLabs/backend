@@ -26,10 +26,7 @@ public class RadioWidgetValidator : AbstractValidator<RadioWidget>
                 .Length(1, 12).WithMessage("DisplayName must be 1 to 12 characters.")
                 .Matches(@"^[\p{L}\p{N}\p{M} -]+$").WithMessage("Value has invalid character.");
 
-            // OptionName: a-zA-Z0-9
-            option.RuleFor(x => x.OptionName)
-                .NotEmpty()
-                .Matches(@"^[\p{L}\p{N}\p{M}]+$").WithMessage("Value has invalid character.");
+            // OptionName: is validated with operation existence - operation itself tests if it valid
 
             option.RuleFor(x => x.Icon)
                 .MaximumLength(AllowedLengths.Icons.MaxLength)
