@@ -8,6 +8,10 @@ public class UpdateHomeCommand : ICommand<Home>
 
     public Guid UserId { get; set; } = Guid.Empty;
 
+    public Guid? DataSourceId { get; set; }
+
+    public bool DataSourceIdSpecified { get; set; }
+
     public string Name { get; set; } = string.Empty;
 
     public string Icon { get; set; } = string.Empty;

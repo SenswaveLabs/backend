@@ -13,6 +13,10 @@ public class UpdateHomeValidator : AbstractValidator<UpdateHomeCommand>
         RuleFor(h => h.UserId)
             .NotEmpty();
 
+        RuleFor(h => h.DataSourceId)
+            .NotEqual(Guid.Empty)
+            .When(h => h.DataSourceIdSpecified && h.DataSourceId.HasValue);
+
         RuleFor(h => h.Name)
             .StandardCharacterSetWithSpace()
             .Length(AllowedLengths.Names.MinLength, AllowedLengths.Names.MaxLength)
