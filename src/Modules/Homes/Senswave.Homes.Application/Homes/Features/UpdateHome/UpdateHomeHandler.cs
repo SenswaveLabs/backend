@@ -1,13 +1,23 @@
+using MassTransit;
+using Senswave.Homes.Application.Homes.Features.AssignHomeDataSource;
+using Senswave.Homes.Application.Homes.Features.DeleteHomeDataSource;
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Homes.Domain.Homes.ValueObjects;
+using Senswave.Integration.DataSource.BrokerAccess;
+using Senswave.Integration.DataSource.DeleteAllSubscribtions;
+using Senswave.Integration.Devices.DevicesInHome;
+using Senswave.Integration.Homes.Events;
 
 namespace Senswave.Homes.Application.Homes.Features.UpdateHome;
 
 public class UpdateHomeHandler(
     IHomeAccessService accessService,
     IHomeCommandRepository repository,
+    IRequestClient<BrokerAccessRequest> brokerAccessClient,
+    IRequestClient<DevicesInHomeRequest> devicesClient,
+    IRequestClient<DeleteAllSubscribtionsRequest> subscriptionsClient,
     IPublishMessageBus messageBus,
     ILogger<UpdateHomeHandler> logger) : ICommandHandler<UpdateHomeCommand, Home>
 {
@@ -26,7 +36,8 @@ public class UpdateHomeHandler(
             return Result<Home>.Failure(UpdateHomeError.HomeNotFound);
         }
 
-        if (!string.IsNullOrEmpty(request.Name) && request.Name != home.Name)
+        var nameChanged = !string.IsNullOrEmpty(request.Name) && request.Name != home.Name;
+        if (nameChanged)
         {
             var homeWithNameExists = await repository.HomeExists(request.UserId, request.Name, cancellationToken);
 
@@ -39,9 +50,64 @@ public class UpdateHomeHandler(
 
                 return Result<Home>.Failure(UpdateHomeError.HomeNameUsed);
             }
-
-            home.Name = request.Name;
         }
+
+        var previousDataSourceId = home.DataSourceReference?.DataSourceId;
+        var dataSourceChanged = request.DataSourceIdSpecified && previousDataSourceId != request.DataSourceId;
+
+        if (dataSourceChanged)
+        {
+            var isOwner = await accessService.IsOwner(request.UserId, request.HomeId, cancellationToken);
+
+            if (!isOwner)
+                return Result<Home>.Failure(isOwner.Errors);
+
+            var devices = await devicesClient.GetResponse<DevicesInHomeResponse>(new DevicesInHomeRequest
+            {
+                HomeId = request.HomeId
+            }, cancellationToken);
+
+            if (devices.Message.DevicesCount > 0)
+                return Result<Home>.Failure(AssignHomeDataSourceErrors.DevicesExist);
+
+            if (request.DataSourceId is Guid dataSourceId)
+            {
+                var brokerAccess = await brokerAccessClient.GetResponse<BrokerAccessResponse>(new BrokerAccessRequest
+                {
+                    BrokerId = dataSourceId,
+                    UserId = request.UserId
+                }, cancellationToken);
+
+                if (brokerAccess.Message.IsFailure)
+                    return Result<Home>.Failure(AssignHomeDataSourceErrors.DataSourceIsNotOwned);
+
+                if (await repository.CountHomeByDataSourceId(dataSourceId, cancellationToken) > 0)
+                    return Result<Home>.Failure(AssignHomeDataSourceErrors.DataSourceAlreadyUsed);
+            }
+
+            if (previousDataSourceId is Guid oldDataSourceId)
+            {
+                var cleanup = await subscriptionsClient.GetResponse<DeleteAllSubscribtionsResponse>(new DeleteAllSubscribtionsRequest
+                {
+                    DataSourceId = oldDataSourceId
+                }, cancellationToken);
+
+                if (cleanup.Message.IsFailure)
+                    return Result<Home>.Failure(DeleteHomeDataSourceErrors.FailedToCleanSubscribtionsForDataSource);
+            }
+
+            home.DataSourceReference = request.DataSourceId is Guid newDataSourceId
+                ? new DataSourceReference
+                {
+                    HomeId = home.Id,
+                    Home = home,
+                    DataSourceId = newDataSourceId
+                }
+                : null;
+        }
+
+        if (nameChanged)
+            home.Name = request.Name;
 
         if (!string.IsNullOrEmpty(request.Icon))
             home.Icon = request.Icon;
@@ -69,6 +135,19 @@ public class UpdateHomeHandler(
             Resource = HomeChangeResource.Metadata,
             Change = HomeChangeKind.Updated
         }, cancellationToken);
+
+        if (dataSourceChanged)
+        {
+            await messageBus.Publish(new HomeDataSourceTopologyChangedEvent
+            {
+                HomeId = request.HomeId,
+                PreviousDataSourceId = previousDataSourceId,
+                CurrentDataSourceId = request.DataSourceId,
+                Change = request.DataSourceId is null
+                    ? HomeChangeKind.Deleted
+                    : previousDataSourceId is null ? HomeChangeKind.Created : HomeChangeKind.Updated
+            }, cancellationToken);
+        }
 
         return Result<Home>.Success(home);
     }
