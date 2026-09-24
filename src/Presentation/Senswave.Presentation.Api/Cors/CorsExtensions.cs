@@ -26,7 +26,8 @@ public static class CorsExtensions
 
                 builder.WithOrigins(corsOptions!.AllowedOrigins)
                        .AllowAnyHeader()
-                       .AllowAnyMethod();
+                       .AllowAnyMethod()
+                       .AllowCredentials();
             });
         });
 

@@ -44,8 +44,8 @@ public class GetDeviceSharingsHandler(
 
         if (homeUsers.Message.Users.Count == 0)
         {
-            logger.LogWarning("[User: {UserId}] Home not shared: {HomeId}", request.UserId, device.HomeReference.HomeId);
-            return Result<List<DeviceSharingModel>>.Failure(SetDeviceSharingsErrors.HomeNotShared);
+            logger.LogInformation("[User: {UserId}] Home has no shared users: {HomeId}", request.UserId, device.HomeReference.HomeId);
+            return Result<List<DeviceSharingModel>>.Success([]);
         }
 
         var emailsRequest = new EmailRequest
