@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Senswave.Devices.Domain.Devices;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Repositories;
@@ -32,6 +33,9 @@ public class UpdateDeviceHandler(
             logger.LogWarning("[User: {userId}] [Device: {deviceId}] Device not found.", request.UserId, request.DeviceId);
             return Result.Failure(UpdateDeviceErrors.DeviceNotFound);
         }
+
+        if (!string.IsNullOrEmpty(request.Icon) && request.Icon != device.Icon && !DeviceIconCatalog.Keys.Contains(request.Icon))
+            return Result.Failure(UpdateDeviceErrors.UnsupportedIcon);
 
         if (!await NameToChange(device, request, cancellationToken))
         {

@@ -173,7 +173,7 @@ public class PatchHomeCommandHandlerTests
         // Arrange
         var userId = Guid.NewGuid();
         var homeId = Guid.NewGuid();
-        var command = new UpdateHomeCommand { UserId = userId, HomeId = homeId, Icon = "newIcon" };
+        var command = new UpdateHomeCommand { UserId = userId, HomeId = homeId, Icon = "business-outline" };
         var home = new Home { Id = homeId };
         _commandRepository.Setup(r => r.GetHome(command.HomeId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(home);
@@ -187,6 +187,49 @@ public class PatchHomeCommandHandlerTests
         // Assert
         Assert.True(result.IsSuccess);
         Assert.Equal(command.Icon, home.Icon);
+    }
+
+    [Fact]
+    public async Task UnsupportedIconIsRejectedBeforeChangingHome()
+    {
+        var home = new Home { Id = Guid.NewGuid(), Name = "Existing home", Icon = "home-outline" };
+        var command = new UpdateHomeCommand
+        {
+            UserId = Guid.NewGuid(), HomeId = home.Id, Name = "Changed home", Icon = "bulb-outline"
+        };
+        _homeAccesService.Setup(x => x.CanManage(command.UserId, home.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result.Success());
+        _commandRepository.Setup(x => x.GetHome(home.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(home);
+
+        var result = await _handler.Handle(command, CancellationToken.None);
+
+        Assert.True(result.IsFailure);
+        Assert.Contains(result.Errors, error => error.Code == "UnsupportedHomeIcon");
+        Assert.Equal("home-outline", home.Icon);
+        Assert.Equal("Existing home", home.Name);
+        _commandRepository.Verify(x => x.UpdateHome(It.IsAny<Home>(), It.IsAny<CancellationToken>()), Times.Never);
+        _messageBus.Verify(x => x.Publish(It.IsAny<HomeChangedEvent>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task UnchangedLegacyIconDoesNotBlockRenamingHome()
+    {
+        var home = new Home { Id = Guid.NewGuid(), Name = "Existing home", Icon = "legacy-icon" };
+        var command = new UpdateHomeCommand
+        {
+            UserId = Guid.NewGuid(), HomeId = home.Id, Name = "Changed home", Icon = "legacy-icon"
+        };
+        _homeAccesService.Setup(x => x.CanManage(command.UserId, home.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result.Success());
+        _commandRepository.Setup(x => x.GetHome(home.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(home);
+
+        var result = await _handler.Handle(command, CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal("legacy-icon", home.Icon);
+        Assert.Equal("Changed home", home.Name);
     }
 
     [Fact]
