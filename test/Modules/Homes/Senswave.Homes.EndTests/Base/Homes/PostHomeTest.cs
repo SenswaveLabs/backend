@@ -33,7 +33,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
 
         var request = RequestFactory.CreatePostHome(
             name: Guid.NewGuid().ToString(),
-            icon: "ikonka",
+            icon: "home-outline",
             latitude: 220,
             longitude: 190).Serialize();
 
@@ -53,7 +53,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
 
         var request = RequestFactory.CreatePostHome(
             name: "",
-            icon: "default-icon").Serialize();
+            icon: "home-outline").Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -70,7 +70,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePostHome(
             name: Guid.NewGuid().ToString(),
-            icon: "default-icon",
+            icon: "home-outline",
             latitude: 76).Serialize();
 
         // Act
@@ -88,7 +88,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePostHome(
             name: $"Home {Guid.NewGuid()}",
-            icon: "default-icon");
+            icon: "home-outline");
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -105,7 +105,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePostHome(
             name: Guid.NewGuid().ToString(),
-            icon: "default-icon",
+            icon: "home-outline",
             latitude: 81,
             longitude: 78).Serialize();
 
@@ -124,7 +124,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         var client = CreateUnauthorizedClient();
         var request = RequestFactory.CreatePostHome(
             name: Guid.NewGuid().ToString(),
-            icon: "ikonka",
+            icon: "home-outline",
             latitude: 76,
             longitude: 51).Serialize();
 

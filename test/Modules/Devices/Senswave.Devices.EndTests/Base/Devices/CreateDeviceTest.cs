@@ -164,5 +164,5 @@ public class CreateDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         RequestFactory.CreatePostDevice(
             homeId: homeId,
             name: name,
-            icon: "default-icon");
+            icon: "bulb-outline");
 }

@@ -1,4 +1,5 @@
 using Senswave.Abstractions.Entities;
+using Senswave.Devices.Domain.Devices;
 using Senswave.Infrastructure.Validation;
 
 namespace Senswave.Devices.Application.Devices.Features.CreateDevice;
@@ -16,7 +17,11 @@ public class CreateDeviceValidator : AbstractValidator<CreateDeviceCommand>
 
         RuleFor(x => x.Icon)
             .StandardCharacterSet()
-            .MaximumLength(AllowedLengths.Icons.MaxLength);
+            .NotEmpty()
+            .MaximumLength(AllowedLengths.Icons.MaxLength)
+            .Must(icon => DeviceIconCatalog.Keys.Contains(icon))
+            .WithMessage("The icon key is not supported for devices.")
+            .WithErrorCode("UnsupportedDeviceIcon");
 
         RuleFor(x => x.Name)
             .NotEmpty()

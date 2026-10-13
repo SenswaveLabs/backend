@@ -1,4 +1,5 @@
 using Senswave.Abstractions.Entities;
+using Senswave.Homes.Domain.Homes;
 using Senswave.Infrastructure.Validation;
 
 namespace Senswave.Homes.Application.Homes.Features.CreateHome;
@@ -18,7 +19,10 @@ public class CreateHomeValidator : AbstractValidator<CreateHomeCommand>
         RuleFor(x => x.Icon)
             .StandardCharacterSetWithSpace()
             .NotEmpty()
-            .MaximumLength(AllowedLengths.Icons.MaxLength);
+            .MaximumLength(AllowedLengths.Icons.MaxLength)
+            .Must(icon => HomeIconCatalog.Keys.Contains(icon))
+            .WithMessage("The icon key is not supported for homes.")
+            .WithErrorCode("UnsupportedHomeIcon");
 
         RuleFor(h => h.Longitude)
             .InclusiveBetween(-180, 180)

@@ -2,6 +2,8 @@ namespace Senswave.Devices.Application.Devices.Features.UpdateDevice;
 
 public class UpdateDeviceErrors
 {
+    public static Error UnsupportedIcon => Error.Validation("UnsupportedDeviceIcon", "The icon key is not supported for devices.");
+
     public static Error FailedToUpdate => Error.Failure("FailedToUpdate", "Failed to update device.");
 
     public static Error HomeNotFound =>
