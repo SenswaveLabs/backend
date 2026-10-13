@@ -1,6 +1,7 @@
 using MassTransit;
 using Senswave.Homes.Application.Homes.Features.AssignHomeDataSource;
 using Senswave.Homes.Application.Homes.Features.DeleteHomeDataSource;
+using Senswave.Homes.Domain.Homes;
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Homes.Services;
@@ -35,6 +36,9 @@ public class UpdateHomeHandler(
             logger.LogError("[User: {UserId}] [Home: {HomeId}] Home not found.", request.UserId, request.HomeId);
             return Result<Home>.Failure(UpdateHomeError.HomeNotFound);
         }
+
+        if (!string.IsNullOrEmpty(request.Icon) && request.Icon != home.Icon && !HomeIconCatalog.Keys.Contains(request.Icon))
+            return Result<Home>.Failure(UpdateHomeError.UnsupportedIcon);
 
         var nameChanged = !string.IsNullOrEmpty(request.Name) && request.Name != home.Name;
         if (nameChanged)

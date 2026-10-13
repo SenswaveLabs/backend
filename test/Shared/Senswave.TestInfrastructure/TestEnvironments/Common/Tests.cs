@@ -200,7 +200,7 @@ public class Tests
         // Arrange
         var request = RequestFactory.CreatePostHome(
             name: Guid.NewGuid().ToString()[..29],
-            icon: "default-icon",
+            icon: "home-outline",
             latitude: latitude,
             longitude: longitude).Serialize();
 
@@ -223,7 +223,7 @@ public class Tests
     {
         var request = RequestFactory.CreatePostHome(
             name: Guid.NewGuid().ToString()[..29],
-            icon: "default-icon",
+            icon: "home-outline",
             latitude: latitude,
             longitude: longitude).Serialize();
 
@@ -236,7 +236,7 @@ public class Tests
         // Arrange
         var request = RequestFactory.CreatePostHome(
             name: Guid.NewGuid().ToString()[..29],
-            icon: "default-icon",
+            icon: "home-outline",
             latitude: latitude,
             longitude: longitude).Serialize();
 
@@ -311,7 +311,7 @@ public class Tests
 
         var request = RequestFactory.CreatePostDevice(
             homeId: homeId,
-            icon: "default-icon",
+            icon: "bulb-outline",
             name: uniqueName);
 
         if (roomId != Guid.Empty)
@@ -339,7 +339,7 @@ public class Tests
 
         var request = RequestFactory.CreatePostDevice(
             homeId: homeId,
-            icon: "default-icon",
+            icon: "bulb-outline",
             name: uniqueName);
 
         await AuthorizeClientAsUser(client);

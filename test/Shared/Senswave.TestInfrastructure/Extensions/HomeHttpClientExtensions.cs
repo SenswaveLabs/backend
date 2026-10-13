@@ -12,7 +12,7 @@ public static class HomeHttpClientExtensions
     {
         var request = RequestFactory.CreatePostHome(
             name: Guid.NewGuid().ToString()[..29],
-            icon: "default-icon",
+            icon: "home-outline",
             latitude: latitude,
             longitude: longitude)
             .Serialize();

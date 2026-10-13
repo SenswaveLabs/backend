@@ -12,7 +12,7 @@ public static class DeviceHttpClientExtensions
     {
         var request = RequestFactory.CreatePostDevice(
             homeId: homeId,
-            icon: "default-icon",
+            icon: "bulb-outline",
             name: Guid.NewGuid().ToString());
 
         if (roomId != Guid.Empty)

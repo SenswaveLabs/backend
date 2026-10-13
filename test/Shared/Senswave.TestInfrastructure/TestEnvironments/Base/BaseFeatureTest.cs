@@ -400,7 +400,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     {
         var request = RequestFactory.CreatePostDevice(
             homeId: homeId,
-            icon: "default-icon",
+            icon: "bulb-outline",
             name: name);
 
         if (roomId != Guid.Empty)
