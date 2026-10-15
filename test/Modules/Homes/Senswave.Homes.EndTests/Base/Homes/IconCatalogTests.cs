@@ -4,7 +4,6 @@ using Senswave.Homes.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Net;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Homes.EndTests.Base.Homes;
@@ -12,6 +11,32 @@ namespace Senswave.Homes.EndTests.Base.Homes;
 [Trait("Collection", "EndTest")]
 public class IconCatalogTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
+    private static readonly (string Key, string LabelKey)[] ExpectedIcons =
+    [
+        ("home-outline", "icons.homes.home-outline"),
+        ("home", "icons.homes.home"),
+        ("business-outline", "icons.homes.business-outline"),
+        ("building", "icons.homes.building"),
+        ("building-2", "icons.homes.building-2"),
+        ("factory", "icons.homes.factory"),
+        ("warehouse", "icons.homes.warehouse"),
+        ("castle", "icons.homes.castle"),
+        ("hotel", "icons.homes.hotel"),
+        ("storefront-outline", "icons.homes.storefront-outline"),
+        ("store", "icons.homes.store"),
+        ("location-outline", "icons.homes.location-outline"),
+        ("map-pin", "icons.homes.map-pin"),
+        ("pin-outline", "icons.homes.pin-outline"),
+        ("map-outline", "icons.homes.map-outline"),
+        ("people-outline", "icons.homes.people-outline"),
+        ("heart-outline", "icons.homes.heart-outline"),
+        ("leaf-outline", "icons.homes.leaf-outline"),
+        ("trees", "icons.homes.trees"),
+        ("sunny-outline", "icons.homes.sunny-outline"),
+        ("sun", "icons.homes.sun"),
+        ("globe-outline", "icons.homes.globe-outline")
+    ];
+
     [Fact]
     public async Task CatalogRequiresAuthentication()
     {
@@ -29,16 +54,11 @@ public class IconCatalogTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var response = await client.GetAsync($"{Paths.HomesPath}/icons");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var keys = JsonSerializer.Deserialize<string[]>(await response.Content.ReadAsStringAsync());
-        Assert.NotNull(keys);
-        Assert.Contains("home-outline", keys);
-        Assert.Contains("home", keys);
-        Assert.DoesNotContain("bulb-outline", keys);
-        Assert.DoesNotContain("add-outline", keys);
-        Assert.Equal(keys.Length, keys.Distinct(StringComparer.Ordinal).Count());
+        var icons = AssertCanonicalCatalog(await response.Content.ReadAsStringAsync());
 
-        foreach (var key in keys)
+        foreach (var icon in icons)
         {
+            var key = icon!["key"]!.GetValue<string>();
             var request = RequestFactory.CreatePostHome(name: Guid.NewGuid().ToString(), icon: key);
             var created = await client.PostAsync(Paths.HomesPath, request.Serialize());
 
@@ -106,5 +126,26 @@ public class IconCatalogTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal("legacy-icon", saved.Icon);
         Assert.Equal(updatedName, saved.Name);
+    }
+
+    private static JsonArray AssertCanonicalCatalog(string json)
+    {
+        var icons = Assert.IsType<JsonArray>(JsonNode.Parse(json));
+        Assert.Equal(ExpectedIcons.Length, icons.Count);
+        var keys = new string[icons.Count];
+
+        for (var index = 0; index < icons.Count; index++)
+        {
+            var icon = Assert.IsType<JsonObject>(icons[index]);
+            Assert.Equal(2, icon.Count);
+            Assert.Equal(new[] { "key", "labelKey" }, icon.Select(property => property.Key).OrderBy(key => key, StringComparer.Ordinal));
+            keys[index] = icon["key"]!.GetValue<string>();
+            Assert.Equal(ExpectedIcons[index].Key, keys[index]);
+            Assert.Equal(ExpectedIcons[index].LabelKey, icon["labelKey"]!.GetValue<string>());
+        }
+
+        Assert.Equal(icons.Count, keys.Distinct(StringComparer.Ordinal).Count());
+
+        return icons;
     }
 }
