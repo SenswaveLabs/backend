@@ -1,0 +1,354 @@
+{
+  "homes": [
+    {
+      "key": "home-outline",
+      "labelKey": "icons.homes.home-outline",
+      "symbol": "HousePlug",
+      "labelEn": "Home"
+    },
+    {
+      "key": "home",
+      "labelKey": "icons.homes.home",
+      "symbol": "House",
+      "labelEn": "House"
+    },
+    {
+      "key": "business-outline",
+      "labelKey": "icons.homes.business-outline",
+      "symbol": "Landmark",
+      "labelEn": "Business"
+    },
+    {
+      "key": "building",
+      "labelKey": "icons.homes.building",
+      "symbol": "Building",
+      "labelEn": "Building"
+    },
+    {
+      "key": "building-2",
+      "labelKey": "icons.homes.building-2",
+      "symbol": "Building2",
+      "labelEn": "Apartment building"
+    },
+    {
+      "key": "factory",
+      "labelKey": "icons.homes.factory",
+      "symbol": "Factory",
+      "labelEn": "Factory"
+    },
+    {
+      "key": "warehouse",
+      "labelKey": "icons.homes.warehouse",
+      "symbol": "Warehouse",
+      "labelEn": "Warehouse"
+    },
+    {
+      "key": "castle",
+      "labelKey": "icons.homes.castle",
+      "symbol": "Castle",
+      "labelEn": "Castle"
+    },
+    {
+      "key": "hotel",
+      "labelKey": "icons.homes.hotel",
+      "symbol": "Hotel",
+      "labelEn": "Hotel"
+    },
+    {
+      "key": "storefront-outline",
+      "labelKey": "icons.homes.storefront-outline",
+      "symbol": "ShoppingBag",
+      "labelEn": "Storefront"
+    },
+    {
+      "key": "store",
+      "labelKey": "icons.homes.store",
+      "symbol": "Store",
+      "labelEn": "Store"
+    },
+    {
+      "key": "location-outline",
+      "labelKey": "icons.homes.location-outline",
+      "symbol": "LocateFixed",
+      "labelEn": "Location"
+    },
+    {
+      "key": "map-pin",
+      "labelKey": "icons.homes.map-pin",
+      "symbol": "MapPin",
+      "labelEn": "Map pin"
+    },
+    {
+      "key": "pin-outline",
+      "labelKey": "icons.homes.pin-outline",
+      "symbol": "Pin",
+      "labelEn": "Pin"
+    },
+    {
+      "key": "map-outline",
+      "labelKey": "icons.homes.map-outline",
+      "symbol": "Map",
+      "labelEn": "Map"
+    },
+    {
+      "key": "people-outline",
+      "labelKey": "icons.homes.people-outline",
+      "symbol": "Users",
+      "labelEn": "People"
+    },
+    {
+      "key": "heart-outline",
+      "labelKey": "icons.homes.heart-outline",
+      "symbol": "Heart",
+      "labelEn": "Heart"
+    },
+    {
+      "key": "leaf-outline",
+      "labelKey": "icons.homes.leaf-outline",
+      "symbol": "Leaf",
+      "labelEn": "Leaf"
+    },
+    {
+      "key": "trees",
+      "labelKey": "icons.homes.trees",
+      "symbol": "Trees",
+      "labelEn": "Trees"
+    },
+    {
+      "key": "sunny-outline",
+      "labelKey": "icons.homes.sunny-outline",
+      "symbol": "SunDim",
+      "labelEn": "Sunny"
+    },
+    {
+      "key": "sun",
+      "labelKey": "icons.homes.sun",
+      "symbol": "Sun",
+      "labelEn": "Sun"
+    },
+    {
+      "key": "globe-outline",
+      "labelKey": "icons.homes.globe-outline",
+      "symbol": "Globe",
+      "labelEn": "Globe"
+    }
+  ],
+  "devices": [
+    {
+      "key": "bulb-outline",
+      "labelKey": "icons.devices.bulb-outline",
+      "symbol": "Lightbulb",
+      "labelEn": "Light bulb"
+    },
+    {
+      "key": "thermometer-outline",
+      "labelKey": "icons.devices.thermometer-outline",
+      "symbol": "Thermometer",
+      "labelEn": "Thermometer"
+    },
+    {
+      "key": "lock-closed-outline",
+      "labelKey": "icons.devices.lock-closed-outline",
+      "symbol": "LockKeyhole",
+      "labelEn": "Closed lock"
+    },
+    {
+      "key": "lock-outline",
+      "labelKey": "icons.devices.lock-outline",
+      "symbol": "Lock",
+      "labelEn": "Lock"
+    },
+    {
+      "key": "key-outline",
+      "labelKey": "icons.devices.key-outline",
+      "symbol": "Key",
+      "labelEn": "Key"
+    },
+    {
+      "key": "camera-outline",
+      "labelKey": "icons.devices.camera-outline",
+      "symbol": "Camera",
+      "labelEn": "Camera"
+    },
+    {
+      "key": "shield",
+      "labelKey": "icons.devices.shield",
+      "symbol": "Shield",
+      "labelEn": "Shield"
+    },
+    {
+      "key": "power-outline",
+      "labelKey": "icons.devices.power-outline",
+      "symbol": "Power",
+      "labelEn": "Power"
+    },
+    {
+      "key": "plug-outline",
+      "labelKey": "icons.devices.plug-outline",
+      "symbol": "Plug",
+      "labelEn": "Plug"
+    },
+    {
+      "key": "zap-outline",
+      "labelKey": "icons.devices.zap-outline",
+      "symbol": "Zap",
+      "labelEn": "Electricity"
+    },
+    {
+      "key": "fan-outline",
+      "labelKey": "icons.devices.fan-outline",
+      "symbol": "Fan",
+      "labelEn": "Fan"
+    },
+    {
+      "key": "hardware-chip-outline",
+      "labelKey": "icons.devices.hardware-chip-outline",
+      "symbol": "CircuitBoard",
+      "labelEn": "Hardware chip"
+    },
+    {
+      "key": "cpu-outline",
+      "labelKey": "icons.devices.cpu-outline",
+      "symbol": "Cpu",
+      "labelEn": "CPU"
+    },
+    {
+      "key": "wifi-outline",
+      "labelKey": "icons.devices.wifi-outline",
+      "symbol": "Wifi",
+      "labelEn": "Wi-Fi"
+    },
+    {
+      "key": "radio-outline",
+      "labelKey": "icons.devices.radio-outline",
+      "symbol": "Radio",
+      "labelEn": "Radio"
+    },
+    {
+      "key": "phone-portrait-outline",
+      "labelKey": "icons.devices.phone-portrait-outline",
+      "symbol": "Smartphone",
+      "labelEn": "Phone"
+    },
+    {
+      "key": "laptop-outline",
+      "labelKey": "icons.devices.laptop-outline",
+      "symbol": "LaptopMinimal",
+      "labelEn": "Laptop computer"
+    },
+    {
+      "key": "laptop",
+      "labelKey": "icons.devices.laptop",
+      "symbol": "Laptop",
+      "labelEn": "Laptop"
+    },
+    {
+      "key": "desktop-outline",
+      "labelKey": "icons.devices.desktop-outline",
+      "symbol": "Monitor",
+      "labelEn": "Desktop"
+    },
+    {
+      "key": "tv-outline",
+      "labelKey": "icons.devices.tv-outline",
+      "symbol": "Tv",
+      "labelEn": "TV"
+    },
+    {
+      "key": "server-outline",
+      "labelKey": "icons.devices.server-outline",
+      "symbol": "ServerCog",
+      "labelEn": "Server rack"
+    },
+    {
+      "key": "server",
+      "labelKey": "icons.devices.server",
+      "symbol": "Server",
+      "labelEn": "Server"
+    },
+    {
+      "key": "cloud",
+      "labelKey": "icons.devices.cloud",
+      "symbol": "Cloud",
+      "labelEn": "Cloud"
+    },
+    {
+      "key": "battery-charging-outline",
+      "labelKey": "icons.devices.battery-charging-outline",
+      "symbol": "BatteryCharging",
+      "labelEn": "Charging battery"
+    },
+    {
+      "key": "battery",
+      "labelKey": "icons.devices.battery",
+      "symbol": "Battery",
+      "labelEn": "Battery"
+    },
+    {
+      "key": "alarm-outline",
+      "labelKey": "icons.devices.alarm-outline",
+      "symbol": "AlarmClock",
+      "labelEn": "Alarm"
+    },
+    {
+      "key": "mic-outline",
+      "labelKey": "icons.devices.mic-outline",
+      "symbol": "Mic",
+      "labelEn": "Microphone"
+    },
+    {
+      "key": "finger-print-outline",
+      "labelKey": "icons.devices.finger-print-outline",
+      "symbol": "Fingerprint",
+      "labelEn": "Fingerprint"
+    },
+    {
+      "key": "water-outline",
+      "labelKey": "icons.devices.water-outline",
+      "symbol": "Waves",
+      "labelEn": "Water"
+    },
+    {
+      "key": "droplet-outline",
+      "labelKey": "icons.devices.droplet-outline",
+      "symbol": "Droplet",
+      "labelEn": "Droplet"
+    },
+    {
+      "key": "leaf-outline",
+      "labelKey": "icons.devices.leaf-outline",
+      "symbol": "Leaf",
+      "labelEn": "Leaf"
+    },
+    {
+      "key": "snow-outline",
+      "labelKey": "icons.devices.snow-outline",
+      "symbol": "Snowflake",
+      "labelEn": "Snow"
+    },
+    {
+      "key": "flame-outline",
+      "labelKey": "icons.devices.flame-outline",
+      "symbol": "Flame",
+      "labelEn": "Flame"
+    },
+    {
+      "key": "gauge",
+      "labelKey": "icons.devices.gauge",
+      "symbol": "Gauge",
+      "labelEn": "Gauge"
+    },
+    {
+      "key": "box",
+      "labelKey": "icons.devices.box",
+      "symbol": "Box",
+      "labelEn": "Box"
+    },
+    {
+      "key": "wrench",
+      "labelKey": "icons.devices.wrench",
+      "symbol": "Wrench",
+      "labelEn": "Wrench"
+    }
+  ]
+}

@@ -10,7 +10,7 @@ internal sealed class GetDeviceIconsEndpoint : IEndpoint
             .MapToApiVersion(1)
             .WithTags(DevicesModule.DevicesTag)
             .WithGroupName(DevicesModule.GroupName)
-            .Produces<IReadOnlyList<string>>(200)
+            .Produces<IReadOnlyList<DeviceIconResponse>>(200)
             .Produces(401);
     }
 
@@ -18,6 +18,8 @@ internal sealed class GetDeviceIconsEndpoint : IEndpoint
     private async Task<IResult> GetIcons(IMediator mediator, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new GetDeviceIconsQuery(), cancellationToken);
-        return result.IsFailure ? result.ToResultsDetails() : Results.Ok(result.Data);
+        return result.IsFailure
+            ? result.ToResultsDetails()
+            : Results.Ok(result.Data.Select(key => new DeviceIconResponse(key, $"icons.devices.{key}")).ToArray());
     }
 }

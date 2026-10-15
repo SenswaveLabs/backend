@@ -10,7 +10,7 @@ internal sealed class GetHomeIconsEndpoint : IEndpoint
             .MapToApiVersion(1)
             .WithTags(HomesModule.HomesTag)
             .WithGroupName(HomesModule.GroupName)
-            .Produces<IReadOnlyList<string>>(200)
+            .Produces<IReadOnlyList<HomeIconResponse>>(200)
             .Produces(401);
     }
 
@@ -18,6 +18,8 @@ internal sealed class GetHomeIconsEndpoint : IEndpoint
     private async Task<IResult> GetIcons(IMediator mediator, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new GetHomeIconsQuery(), cancellationToken);
-        return result.IsFailure ? result.ToResultsDetails() : Results.Ok(result.Data);
+        return result.IsFailure
+            ? result.ToResultsDetails()
+            : Results.Ok(result.Data.Select(key => new HomeIconResponse(key, $"icons.homes.{key}")).ToArray());
     }
 }
