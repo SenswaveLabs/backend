@@ -1,7 +1,7 @@
-using System.Text.Json.Nodes;
 using Senswave.Devices.Domain.Devices;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
+using Senswave.Devices.Domain.Devices.Factory;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Enums;
@@ -16,6 +16,7 @@ public class UpdateDeviceHandler(
     IRequestClient<RoomAccessRequest> roomAccessClient,
     IDeviceQueryRepository queryRepository,
     IDeviceCommandRepository commandRepository,
+    DeviceTileFactory tileFactory,
     ILogger<UpdateDeviceHandler> logger,
     IPublishMessageBus messageBus) : ICommandHandler<UpdateDeviceCommand>
 {
@@ -52,7 +53,6 @@ public class UpdateDeviceHandler(
             return Result.Failure(UpdateDeviceErrors.RoomNotFound);
         }
 
-        // TODO: Introduce service when more tile types are added, to avoid this if-elseology - 89
         if (request.TileType == DeviceTileType.Default)
         {
             device.Tile.SwitchOperation = null;
@@ -61,25 +61,45 @@ public class UpdateDeviceHandler(
             device.Tile.DisplayableOperationId = null;
             device.Tile.Type = DeviceTileType.Default;
         }
-        else if (request.TileType == DeviceTileType.Switch)
+        else if (request.TileType is DeviceTileType.Switch or DeviceTileType.Slider or DeviceTileType.Options)
         {
             var operation = device.Operations.FirstOrDefault(x => x.Id == request.TileOperationId);
 
             if (operation == null)
             {
-                logger.LogWarning("[User: {userId}] [Device: {deviceId}] Operation not found for switch tile.", request.UserId, request.DeviceId);
+                logger.LogWarning("[User: {userId}] [Device: {deviceId}] Operation not found for action tile.", request.UserId, request.DeviceId);
                 return Result.Failure(UpdateDeviceErrors.TileOperationNotFound);
             }
 
-            if (operation.Type != OperationType.Boolean)
+            var supported = request.TileType switch
             {
-                logger.LogWarning("[User: {userId}] [Device: {deviceId}] Invalid operation type for switch tile.", request.UserId, request.DeviceId);
+                DeviceTileType.Slider => operation.Type is OperationType.Number or OperationType.Integer,
+                DeviceTileType.Options => operation.Type == OperationType.Options,
+                _ => operation.Type == OperationType.Boolean
+            };
+            if (!supported)
+            {
+                logger.LogWarning("[User: {userId}] [Device: {deviceId}] Invalid operation type for action tile.", request.UserId, request.DeviceId);
                 return Result.Failure(UpdateDeviceErrors.InvalidTileOperationType);
             }
 
             device.Tile.SwitchOperation = operation;
             device.Tile.SwitchOperationId = request.TileOperationId;
+            device.Tile.DisplayableOperation = null;
+            device.Tile.DisplayableOperationId = null;
+            if (device.Tile.Type != request.TileType) device.Tile.Configuration = [];
             device.Tile.Type = request.TileType;
+            if (request.TileConfiguration is not null)
+                device.Tile.Configuration = request.TileConfiguration.DeepClone().AsObject();
+
+            if (request.TileType is DeviceTileType.Slider or DeviceTileType.Options)
+            {
+                var interpreted = tileFactory.Create(device);
+                if (interpreted.IsFailure) return Result.Failure(interpreted.Errors);
+                var validation = await interpreted.Data.Validate();
+                if (validation.IsFailure) return validation;
+                interpreted.Data.AsEntity();
+            }
         }
         else if (request.TileType == DeviceTileType.Display)
         {
@@ -91,7 +111,7 @@ public class UpdateDeviceHandler(
                 return Result.Failure(UpdateDeviceErrors.TileOperationNotFound);
             }
 
-            if (operation.Type != OperationType.Number && operation.Type != OperationType.Integer)
+            if (operation.Type is not (OperationType.Number or OperationType.Integer or OperationType.Boolean))
             {
                 logger.LogWarning("[User: {userId}] [Device: {deviceId}] Invalid operation type for display tile.", request.UserId, request.DeviceId);
                 return Result.Failure(UpdateDeviceErrors.InvalidDisplayTileOperationType);
@@ -99,9 +119,18 @@ public class UpdateDeviceHandler(
 
             device.Tile.DisplayableOperation = operation;
             device.Tile.DisplayableOperationId = request.TileDisplayableOperationId;
+            device.Tile.SwitchOperation = null;
+            device.Tile.SwitchOperationId = null;
+            if (device.Tile.Type != request.TileType) device.Tile.Configuration = [];
             if (request.TileConfiguration is not null)
-                device.Tile.Configuration = JsonNode.Parse(request.TileConfiguration.ToJsonString())!.AsObject();
+                device.Tile.Configuration = request.TileConfiguration.DeepClone().AsObject();
             device.Tile.Type = request.TileType;
+
+            var interpreted = tileFactory.Create(device);
+            if (interpreted.IsFailure) return Result.Failure(interpreted.Errors);
+            var validation = await interpreted.Data.Validate();
+            if (validation.IsFailure) return validation;
+            interpreted.Data.AsEntity();
         }
 
         // TODO: Solve with Github - 187

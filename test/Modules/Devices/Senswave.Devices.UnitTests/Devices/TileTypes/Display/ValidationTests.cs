@@ -31,13 +31,12 @@ public class ValidationTests : BaseDisplayTileTests
     }
 
     [Theory]
-    [InlineData(OperationType.Boolean)]
     [InlineData(OperationType.Text)]
     [InlineData(OperationType.Options)]
     [InlineData(OperationType.HexColor)]
     [InlineData(OperationType.Invalid)]
     [InlineData(OperationType.Empty)]
-    public async Task Validate_NonNumericOperation_ReturnsFailure(OperationType operationType)
+    public async Task Validate_UnsupportedOperation_ReturnsFailure(OperationType operationType)
     {
         var mockOperation = new Mock<IOperation>();
         mockOperation.Setup(o => o.Type).Returns(operationType);

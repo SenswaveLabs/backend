@@ -4,7 +4,10 @@ using Senswave.Devices.Domain.Devices.TileTypes;
 using Senswave.Devices.Domain.Devices.TileTypes.Default;
 using Senswave.Devices.Domain.Devices.TileTypes.Display;
 using Senswave.Devices.Domain.Devices.TileTypes.Switch;
+using Senswave.Devices.Domain.Devices.TileTypes.Slider;
+using Senswave.Devices.Domain.Devices.TileTypes.Options;
 using Senswave.Devices.Domain.Operations.Factory;
+using System.Text.Json;
 
 namespace Senswave.Devices.Domain.Devices.Factory;
 
@@ -26,10 +29,15 @@ public class DeviceTileFactory(
             return device.Tile.Type switch
             {
                 DeviceTileType.Default => Result<IDeviceTile>.Success(new DefaultDeviceTile(device.Tile)),
-                DeviceTileType.Switch => CreateSwitch(device.Tile),
-                DeviceTileType.Display => CreateDisplay(device.Tile),
+                DeviceTileType.Switch or DeviceTileType.Slider or DeviceTileType.Options => CreateAction(device.Tile),
+                DeviceTileType.Display => CreateDisplay(device),
                 _ => Result<IDeviceTile>.Failure(UnsupportedTileType),
             };
+        }
+        catch (JsonException ex)
+        {
+            logger.LogWarning(ex, "[Device: {deviceId}] Invalid tile configuration.", device.Id);
+            return Result<IDeviceTile>.Failure(Error.Validation("InvalidDeviceTileConfiguration", "Device tile configuration is invalid."));
         }
         catch (Exception ex)
         {
@@ -39,27 +47,36 @@ public class DeviceTileFactory(
         }
     }
 
-    private Result<IDeviceTile> CreateSwitch(DeviceTile tile)
+    private Result<IDeviceTile> CreateAction(DeviceTile tile)
     {
         if (tile.SwitchOperation is null)
         {
-            logger.LogError("[Tile: {tileId}] Switch operation is null.", tile.Id);
-            return Result<IDeviceTile>.Failure(Error.Failure("MissingSwitchOperation", "Switch tile requires an operation."));
+            logger.LogError("[Tile: {tileId}] Action operation is null.", tile.Id);
+            return Result<IDeviceTile>.Failure(Error.Failure("MissingSwitchOperation", "Action tile requires an operation."));
         }
 
         var operationResult = operationFactory.Create(tile.SwitchOperation);
 
         if (operationResult.IsFailure)
         {
-            logger.LogError("[Tile: {tileId}] Failed to create operation for switch tile.", tile.Id);
+            logger.LogError("[Tile: {tileId}] Failed to create operation for action tile.", tile.Id);
             return Result<IDeviceTile>.Failure(operationResult.Errors);
         }
 
-        return Result<IDeviceTile>.Success(tile.ToSwitchDeviceTile(operationResult.Data, tileLogger));
+        IDeviceTile interpreted = tile.Type switch
+        {
+            DeviceTileType.Slider => new SliderDeviceTile(tile,
+                JsonSerializer.Deserialize<SliderDeviceTileConfiguration>(tile.Configuration, JsonSerializerOptions.Web)
+                    ?? new SliderDeviceTileConfiguration(), operationResult.Data),
+            DeviceTileType.Options => new OptionsDeviceTile(tile, operationResult.Data),
+            _ => tile.ToSwitchDeviceTile(operationResult.Data, tileLogger)
+        };
+        return Result<IDeviceTile>.Success(interpreted);
     }
 
-    private Result<IDeviceTile> CreateDisplay(DeviceTile tile)
+    private Result<IDeviceTile> CreateDisplay(Device device)
     {
+        var tile = device.Tile;
         if (tile.DisplayableOperation is null)
         {
             logger.LogError("[Tile: {tileId}] Display operation is null.", tile.Id);
@@ -74,6 +91,6 @@ public class DeviceTileFactory(
             return Result<IDeviceTile>.Failure(operationResult.Errors);
         }
 
-        return Result<IDeviceTile>.Success(tile.ToDisplayDeviceTile(operationResult.Data, tileLogger));
+        return Result<IDeviceTile>.Success(tile.ToDisplayDeviceTile(operationResult.Data, tileLogger, device.Operations));
     }
 }
