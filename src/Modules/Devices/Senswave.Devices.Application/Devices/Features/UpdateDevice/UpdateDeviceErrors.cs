@@ -25,10 +25,10 @@ public class UpdateDeviceErrors
         Error.NotFound("TileOperationNotFound", "Tile operation is not found for device.");
 
     public static Error InvalidTileOperationType =>
-        Error.Validation("InvalidTileOperationType", "Operation for tile must be boolean operation.");
+        Error.Validation("InvalidTileOperationType", "Selected operation type is not supported by this tile.");
 
     public static Error InvalidDisplayTileOperationType =>
-        Error.Validation("InvalidDisplayTileOperationType", "Operation for display tile must be a numeric operation (Number or Integer).");
+        Error.Validation("InvalidDisplayTileOperationType", "Operation for display tile must be Number, Integer or Boolean.");
 
     public static Error PresenceOperationNotFound =>
         Error.NotFound("PresenceOperationNotFound", "Presence operation is not found for device.");

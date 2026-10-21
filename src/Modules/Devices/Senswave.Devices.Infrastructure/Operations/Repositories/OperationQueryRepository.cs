@@ -2,6 +2,9 @@
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Repositories;
+using Senswave.Devices.Domain.Devices.Enums;
+using Senswave.Devices.Domain.Devices.TileTypes.Display;
+using System.Text.Json;
 
 namespace Senswave.Devices.Infrastructure.Operations.Repositories;
 
@@ -40,9 +43,20 @@ internal class OperationRepository(DevicesContext context) : IOperationQueryRepo
         .Where(x => x.Operation!.Id == operationId)
         .AnyAsync(cancellationToken);
 
-    public Task<bool> OperationHasDeviceTile(Guid operationId, CancellationToken cancellationToken) => context.DeviceTiles
-        .Where(x => x.SwitchOperationId == operationId)
-        .AnyAsync(cancellationToken);
+    public async Task<bool> OperationHasDeviceTile(Guid operationId, CancellationToken cancellationToken)
+    {
+        if (await context.DeviceTiles.AnyAsync(tile => tile.SwitchOperationId == operationId || tile.DisplayableOperationId == operationId, cancellationToken))
+            return true;
+
+        var configuration = await context.DeviceTiles
+            .Where(tile => tile.Type == DeviceTileType.Display && tile.Device!.Operations.Any(operation => operation.Id == operationId))
+            .AsNoTracking()
+            .Select(tile => tile.Configuration)
+            .FirstOrDefaultAsync(cancellationToken);
+        return configuration is not null &&
+            JsonSerializer.Deserialize<DisplayDeviceTileConfiguration>(configuration, JsonSerializerOptions.Web)!
+                .Readings.Any(reading => reading.OperationId == operationId);
+    }
 
     public Task<Guid> GetDeviceIdByOperationId(Guid operationId, CancellationToken cancellationToken) => context.Operations
         .Where(x => x.Id == operationId)

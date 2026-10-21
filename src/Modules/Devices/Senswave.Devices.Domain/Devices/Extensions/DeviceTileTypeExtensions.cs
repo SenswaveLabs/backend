@@ -7,6 +7,8 @@ public static class DeviceTileTypeExtensions
     public static DeviceTileType ToDeviceTileType(this string type) => type.ToLowerInvariant() switch
     {
         "display" => DeviceTileType.Display, 
+        "slider" => DeviceTileType.Slider,
+        "options" => DeviceTileType.Options,
         "switch" => DeviceTileType.Switch,
         "default" => DeviceTileType.Default,
         "" => DeviceTileType.Empty,
@@ -17,6 +19,8 @@ public static class DeviceTileTypeExtensions
     {
         DeviceTileType.Switch => "Switch",
         DeviceTileType.Display => "Display",
+        DeviceTileType.Slider => "Slider",
+        DeviceTileType.Options => "Options",
         DeviceTileType.Default => "Default",
         _ => "",
     };
