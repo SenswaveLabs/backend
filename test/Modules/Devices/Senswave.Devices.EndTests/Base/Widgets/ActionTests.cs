@@ -1,4 +1,4 @@
-﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
 namespace Senswave.Devices.EndTests.Base.Widgets;
@@ -62,6 +62,6 @@ public class ActionTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var response = await malcious.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }

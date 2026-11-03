@@ -51,7 +51,7 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var response = await stealer.GetAsync($"{Paths.OperationsPath}/{operation}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Theory]

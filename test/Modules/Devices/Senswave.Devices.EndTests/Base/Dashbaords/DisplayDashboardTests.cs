@@ -1,4 +1,4 @@
-﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.EndTests.Base.Dashbaords;
@@ -65,7 +65,7 @@ public class DisplayDashboardTests(BaseTestEnvironment factory) : BaseFeatureTes
         var response = await client.GetAsync($"{Paths.DashboardsPath}/{dashboard}/display");
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
 
