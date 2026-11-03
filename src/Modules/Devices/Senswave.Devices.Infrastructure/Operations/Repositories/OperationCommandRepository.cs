@@ -3,11 +3,13 @@ using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.ValueObjects;
+using Senswave.Devices.Domain.Devices.Options;
 
 namespace Senswave.Devices.Infrastructure.Operations.Repositories;
 
 internal class OperationCommandRepository(
     DevicesContext context,
+    IOptions<DevicesOptions> options,
     ILogger<OperationCommandRepository> logger) : IOperationCommandRepository
 {
     public async Task<bool> UpdateOperationsWithValue(List<Operation> operations, CancellationToken cancellationToken)
@@ -53,6 +55,19 @@ internal class OperationCommandRepository(
         var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
         try
         {
+            var lockKey = BitConverter.ToInt64(deviceId.ToByteArray(), 0);
+            await context.Database.ExecuteSqlInterpolatedAsync(
+                $"SELECT pg_advisory_xact_lock({lockKey})",
+                cancellationToken);
+
+            var operationCount = await context.Operations
+                .CountAsync(item => item.DeviceId == deviceId, cancellationToken);
+            if (operationCount >= options.Value.Limits.OperationsPerDevice)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return Result.Failure(Error.Conflict("OperationsLimitReached", "The device operation limit has been reached."));
+            }
+
             var dataReference = await context.DataReferences
                 .Where(x => x.DataSourceDataReferenceId == operation.DataReferenceId)
                 .FirstOrDefaultAsync(cancellationToken);

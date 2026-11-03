@@ -119,6 +119,8 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
 
             entity.HasIndex(x => new { x.DeviceId, x.Name })
                 .IsUnique();
+
+            entity.Property(x => x.UpdatedAtUtc).IsConcurrencyToken();
         });
 
         // Widgets Entity
