@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -9,13 +9,18 @@ using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 using Senswave.DataSources.Infrastructure;
 using Senswave.Devices.Domain.Operations.ValueObjects;
 using Senswave.Devices.Infrastructure;
+using Senswave.Homes.Domain.Homes.Entities;
+using Senswave.Homes.Infrastructure;
+using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Common;
 using Senswave.TestInfrastructure.TestSetup.Initializers;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using Senswave.TestInfrastructure.TestSetup.Models.Automations;
+using Senswave.TestInfrastructure.TestSetup.Models.Common;
 using Senswave.TestInfrastructure.TestSetup.Models.Homes;
 using Senswave.TestInfrastructure.TestSetup.Models.Users;
 using Senswave.Users.Domain.ValueObjects;
+using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -350,8 +355,36 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         return homeId;
     }
 
-    protected async Task<Guid> PostRoom(Guid homeId)
-        => await Tests.PostRoom(Factory.CreateClient(), homeId);
+    protected async Task<Guid> PostRoom(Guid homeId, string? name = null)
+        => await Tests.PostRoom(Factory.CreateClient(), homeId, name);
+
+    protected async Task AssignDataSourceDirectly(Guid homeId, Guid dataSourceId)
+    {
+        using var scope = Factory.Server.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
+        await context.Database.ExecuteSqlRawAsync("DROP INDEX IF EXISTS \"Homes\".\"IX_DataSourceReference_DataSourceId\";");
+
+        var home = await context.Homes
+            .Include(h => h.DataSourceReference)
+            .FirstAsync(h => h.Id == homeId);
+
+        if (home.DataSourceReference != null)
+        {
+            context.Remove(home.DataSourceReference);
+            await context.SaveChangesAsync();
+        }
+
+        var reference = new DataSourceReference
+        {
+            DataSourceId = dataSourceId,
+            Home = home,
+            HomeId = homeId
+        };
+
+        home.DataSourceReference = reference;
+        await context.DataSourceReferences.AddAsync(reference);
+        await context.SaveChangesAsync();
+    }
 
     #endregion
 
@@ -360,11 +393,52 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected async Task<Guid> PostDevice(Guid homeId, Guid roomId = default)
         => await Tests.PostDevice(Factory.CreateClient(), homeId, roomId);
 
+    protected async Task<Guid> PostDeviceWithName(HttpClient client, Guid homeId, string name, Guid roomId = default)
+    {
+        var request = RequestFactory.CreatePostDevice(
+            homeId: homeId,
+            icon: "default-icon",
+            name: name);
+
+        if (roomId != Guid.Empty)
+            request["roomId"] = roomId;
+
+        var response = await client.PostAsync(Paths.DevicesPath, request.Serialize());
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
+    }
+
+    protected async Task<Guid> PostDeviceWithName(Guid homeId, string name, Guid roomId = default)
+    {
+        var client = Factory.CreateClient();
+        await Tests.AuthorizeClientAsUser(client);
+        return await PostDeviceWithName(client, homeId, name, roomId);
+    }
+
     protected async Task PatchDeviceWithSwitchTile(Guid deviceId, Guid operationId)
         => await Tests.AssingSwitchTile(Factory.CreateClient(), deviceId, operationId);
 
     protected async Task PatchDeviceWithDisplayTile(Guid deviceId, Guid operationId)
         => await Tests.AssingDisplayTile(Factory.CreateClient(), deviceId, operationId);
+
+    protected async Task PatchDeviceWithDisplayTile(Guid deviceId, Guid operationId, JsonObject? configuration)
+    {
+        var client = Factory.CreateClient();
+        await Tests.AuthorizeClientAsUser(client);
+        var request = RequestFactory.CreateAssignOperationToDevice(
+            displayableOperationId: operationId.ToString(),
+            type: "Display",
+            configuration: configuration);
+
+        var response = await client.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request.Serialize());
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
 
     protected async Task<Guid> PostDashboard(Guid deviceId)
         => await Tests.PostDashboard(Factory.CreateClient(), deviceId);
@@ -432,6 +506,20 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         {
             Operation = operation,
             InternalValue = new JsonObject { ["value"] = value },
+            ProcessedAtUtc = at ?? DateTime.UtcNow
+        });
+        await context.SaveChangesAsync();
+    }
+
+    protected async Task SetOperationValue(Guid operationId, JsonNode value, DateTime? at = null)
+    {
+        using var scope = Factory.Server.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+        var operation = await context.Operations.FirstAsync(x => x.Id == operationId);
+        operation.Values.Add(new OperationValue
+        {
+            Operation = operation,
+            InternalValue = new JsonObject { ["value"] = value.DeepClone() },
             ProcessedAtUtc = at ?? DateTime.UtcNow
         });
         await context.SaveChangesAsync();

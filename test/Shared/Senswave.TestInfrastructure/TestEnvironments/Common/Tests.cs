@@ -1,4 +1,4 @@
-﻿using Senswave.TestInfrastructure.Extensions;
+using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using Senswave.TestInfrastructure.TestSetup.Models.Automations;
 using Senswave.TestInfrastructure.TestSetup.Models.Common;
@@ -29,6 +29,23 @@ public class Tests
         var response = await client.PostAsJsonAsync("/api/v1/auth/register", registerRequest);
 
         //Assert
+        var responseContent = await response.Content.ReadAsStringAsync();
+        Assert.True(response.IsSuccessStatusCode, $"Failed to register reason: ({response.StatusCode}) {responseContent}");
+    }
+
+    public static async Task RegisterClientV2(HttpClient client, string email, string password, string? source = null)
+    {
+        var registerRequest = new Dictionary<string, string>
+        {
+            ["email"] = email,
+            ["password"] = password
+        };
+
+        if (source is not null)
+            registerRequest["source"] = source;
+
+        var response = await client.PostAsJsonAsync("/api/v2/auth/register", registerRequest);
+
         var responseContent = await response.Content.ReadAsStringAsync();
         Assert.True(response.IsSuccessStatusCode, $"Failed to register reason: ({response.StatusCode}) {responseContent}");
     }
@@ -254,10 +271,11 @@ public class Tests
         return homeId;
     }
 
-    public static async Task<Guid> PostRoom(HttpClient client, Guid homeId)
+    public static async Task<Guid> PostRoom(HttpClient client, Guid homeId, string? name = null)
     {
         // Arrange
-        var request = RequestFactory.CreatePostRoom("Testowy room" + Guid.NewGuid()).Serialize();
+        var roomName = name ?? ("Testowy room" + Guid.NewGuid());
+        var request = RequestFactory.CreatePostRoom(roomName).Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);
