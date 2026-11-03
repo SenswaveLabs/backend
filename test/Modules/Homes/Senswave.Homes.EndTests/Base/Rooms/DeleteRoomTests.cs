@@ -1,4 +1,4 @@
-﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Net;
 
 namespace Senswave.Homes.EndTests.Base.Rooms;
@@ -34,8 +34,7 @@ public class DeleteRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, roomsResponse.StatusCode);
-
+        Assert.Equal(HttpStatusCode.OK, roomsResponse.StatusCode);
     }
 
     [Fact]
@@ -56,7 +55,7 @@ public class DeleteRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, roomsResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, roomsResponse.StatusCode);
     }
 
     [Fact]

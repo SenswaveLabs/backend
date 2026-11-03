@@ -1,13 +1,18 @@
-﻿
+
+using MassTransit;
 using Senswave.Homes.Domain.Rooms.Entities;
 using Senswave.Homes.Domain.Rooms.Repositories;
 using Senswave.Homes.Domain.Rooms.Services;
+using Senswave.Integration.Devices.UnassignRoomDevices;
 
 namespace Senswave.Homes.Application.Rooms.Features.DeleteRoom;
 
 public class DeleteRoomHandler(
     IRoomAccessService accessService,
-    IRoomCommandRepository repository,
+    IRoomQueryRepository queryRepository,
+    IRoomCommandRepository commandRepository,
+    IRequestClient<UnassignRoomDevicesRequest> unassignClient,
+    IPublishMessageBus messageBus,
     ILogger<DeleteRoomHandler> logger)
     : ICommandHandler<DeleteRoomCommand>
 {
@@ -21,7 +26,7 @@ public class DeleteRoomHandler(
             return Result<Room>.Failure(canManage.Errors);
         }
 
-        var room = await repository.GetRoom(request.RoomId, cancellationToken);
+        var room = await queryRepository.GetRoom(request.HomeId, request.RoomId, cancellationToken);
 
         if (room is null)
         {
@@ -29,13 +34,41 @@ public class DeleteRoomHandler(
             return Result.Failure(DeleteRoomErrors.RoomNotFound);
         }
 
-        var result = await repository.DeleteRoom(room, cancellationToken);
+        try
+        {
+            var unassignResponse = await unassignClient.GetResponse<UnassignRoomDevicesResponse>(new UnassignRoomDevicesRequest
+            {
+                HomeId = request.HomeId,
+                RoomId = request.RoomId
+            }, cancellationToken);
+
+            if (unassignResponse.Message.IsFailure)
+            {
+                logger.LogError("[Delete Room] Unassigning devices failed for room {roomId} in home {homeId}.", request.RoomId, request.HomeId);
+                return Result.Failure(DeleteRoomErrors.UnassignDevicesFailed);
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "[Delete Room] Exception while unassigning devices for room {roomId} in home {homeId}.", request.RoomId, request.HomeId);
+            return Result.Failure(DeleteRoomErrors.UnassignDevicesFailed);
+        }
+
+        var result = await commandRepository.DeleteRoom(room, cancellationToken);
 
         if (result.IsFailure)
         {
             logger.LogError("[Delete Room] Failed to delete room {roomId} in home {homeId}.", request.RoomId, request.HomeId);
             return Result.Failure(result.Errors);
         }
+
+        await messageBus.Publish(new HomeChangedEvent
+        {
+            HomeId = request.HomeId,
+            Resource = HomeChangeResource.Rooms,
+            ResourceId = request.RoomId,
+            Change = HomeChangeKind.Deleted
+        }, cancellationToken);
 
         return Result.Success();
     }

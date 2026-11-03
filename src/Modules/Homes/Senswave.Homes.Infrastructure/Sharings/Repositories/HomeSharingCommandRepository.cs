@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Senswave.Homes.Domain.Sharings.Entities;
 using Senswave.Homes.Domain.Sharings.Repositories;
 
@@ -8,16 +8,25 @@ internal sealed class HomeSharingCommandRepository(
     ILogger<HomeSharingCommandRepository> logger,
     HomesContext context) : IHomeSharingCommandRepository
 {
-    public async Task<Result> CreateHomeSharing(HomeSharing homeSharing, CancellationToken cancellationToken)
+    public async Task<Result> CreateHomeSharing(HomeSharing homeSharing, int maxUsersPerHome, CancellationToken cancellationToken)
     {
         using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
 
         try
         {
+            var currentUserCount = await context.HomeSharings
+                .Where(x => x.HomeId == homeSharing.HomeId)
+                .CountAsync(cancellationToken);
+
+            if (maxUsersPerHome <= currentUserCount)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return Result.Failure(Error.Conflict("TooManyUsersInHome", "Too many users in the home."));
+            }
+
             var invitation = await context.HomeInvitations
                 .Where(x => x.HomeId == homeSharing.HomeId)
                 .Where(x => x.FriendId == homeSharing.UserId)
-                .Where(x => x.Type == homeSharing.SharingType)
                 .FirstOrDefaultAsync(cancellationToken);
 
             if (invitation is not null)
@@ -38,12 +47,40 @@ internal sealed class HomeSharingCommandRepository(
         }
     }
 
-    public async Task<Result> CreateHomeSharingInvitation(HomeSharingInvitation invitation, CancellationToken cancellationToken)
+    public async Task<Result> CreateHomeSharingInvitation(Guid ownerId, HomeSharingInvitation invitation, int maxActiveInvitations, CancellationToken cancellationToken)
     {
         using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
 
         try
         {
+            var expiredInvitations = await context.HomeInvitations
+                .Where(x => x.Home!.OwnerId == ownerId && x.ExpirationTimeUtc <= DateTime.UtcNow)
+                .ToListAsync(cancellationToken);
+
+            if (expiredInvitations.Count > 0)
+            {
+                context.HomeInvitations.RemoveRange(expiredInvitations);
+            }
+
+            var existingInvitation = await context.HomeInvitations
+                .Where(x => x.HomeId == invitation.HomeId && x.FriendId == invitation.FriendId)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (existingInvitation is not null)
+            {
+                context.HomeInvitations.Remove(existingInvitation);
+            }
+
+            var activeCount = await context.HomeInvitations
+                .Where(x => x.Home!.OwnerId == ownerId && x.ExpirationTimeUtc > DateTime.UtcNow)
+                .CountAsync(cancellationToken);
+
+            if (activeCount >= maxActiveInvitations)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return Result.Failure(Error.Conflict("ActiveInvitationLimitReached", "Owner has reached maximum active invitations limit."));
+            }
+
             await context.HomeInvitations.AddAsync(invitation, cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
@@ -106,6 +143,9 @@ internal sealed class HomeSharingCommandRepository(
 
     public Task<List<HomeSharingInvitation>> GetInvitationsByUser(Guid currentRequestUserId, CancellationToken cancellationToken) => context.HomeInvitations
         .Where(x => x.FriendId == currentRequestUserId)
+        .Where(x => x.Home != null)
+        .OrderByDescending(x => x.CreatedAtUtc)
+        .Include(x => x.Home)
         .ToListAsync(cancellationToken);
 
 }

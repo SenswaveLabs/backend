@@ -26,9 +26,12 @@ public class GetHomeHandler(
             return Result<GetHomeModel>.Failure(GetHomeErrors.HomeNotFound);
         }
 
+        var canManage = await accessService.CanManage(request.UserId, request.HomeId, cancellationToken);
+
         var model = new GetHomeModel
         {
             Home = home,
+            CanManage = canManage.IsSuccess
         };
 
         if (home.DataSourceReference is not null)

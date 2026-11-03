@@ -1,7 +1,8 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Senswave.Homes.Domain;
 using Senswave.Homes.Infrastructure;
+using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Net;
@@ -104,20 +105,30 @@ public class AcceptInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest
     public async Task InvitationExpires()
     {
         // Arrange
+        var (owner, _, _) = await CreateClientWithConsent();
         var user = await CreateAdmin();
-        var home = await PostHome();
+
+        var createHomeRequest = RequestFactory.CreatePostHome(
+            name: Guid.NewGuid().ToString()[..29],
+            icon: "home-outline",
+            latitude: 51,
+            longitude: 76).Serialize();
+        var createHomeResponse = await owner.PostAsync(Paths.HomesPath, createHomeRequest);
+        Assert.Equal(HttpStatusCode.Created, createHomeResponse.StatusCode);
+        var home = (await createHomeResponse.Deserialize<Senswave.TestInfrastructure.TestSetup.Models.Common.IdResponse>()).Id;
 
         using var scope = Factory.Server.Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
         var options = scope.ServiceProvider.GetRequiredService<IOptions<HomeModuleOptions>>();
-        context.RemoveRange(context.HomeSharings.ToList());
 
-        var passwordResponse = await InviteFriend(home, "admin@gmail.com", "Display");
+        var inviteRequest = RequestFactory.CreateFriendInvitation(home, "admin@gmail.com", "Display").Serialize();
+        var inviteResponse = await owner.PostAsync($"{Paths.HomesPath}/sharings", inviteRequest);
+        Assert.Equal(HttpStatusCode.Created, inviteResponse.StatusCode);
+        var passwordResponse = await inviteResponse.Deserialize<Senswave.TestInfrastructure.TestSetup.Models.Homes.InviteFriendResponse>();
 
         var invitation = RequestFactory.CreateAcceptInvitation(passwordResponse.Password);
 
         // Act
-        await Task.Delay(TimeSpan.FromSeconds(options.Value.Sharings.InvitationExpiresInSeconds+1));
+        await Task.Delay(TimeSpan.FromSeconds(options.Value.Sharings.InvitationExpiresInSeconds + 1));
         var response = await user.PutAsync($"{Paths.HomesPath}/sharings", invitation.Serialize());
 
         // Assert

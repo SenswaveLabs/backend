@@ -16,6 +16,7 @@ public static class GetHomeExtensionsHomeExtensions
             Name = result.Data.Home.Name,
             Icon = result.Data.Home.Icon,
             IsOwner = result.Data.Home.OwnerId == userId,
+            CanManage = result.Data.CanManage
         };
 
         if (result.Data.Home.DataSourceReference is not null)

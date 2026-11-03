@@ -16,6 +16,7 @@ public static class CreateHomeExtensions
         var postHomeCommand = new CreateHomeCommand()
         {
             UserId = userId,
+            DataSourceId = request.DataSourceId,
             Name = request.Name,
             Icon = request.Icon,
         };

@@ -13,6 +13,8 @@ public class GetHomeResponse
 
     public bool IsOwner { get; init; }
 
+    public bool CanManage { get; init; }
+
 
     public DataSourceDto? DataSource { get; set; }
 
