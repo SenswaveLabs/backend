@@ -1,9 +1,10 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Senswave.Integration.Devices.Devices;
 using Senswave.Integration.Homes.Home;
 using Senswave.LiveUpdates.Api.Extensions;
 using Senswave.LiveUpdates.Api.Services.RateLimiter;
+using Senswave.LiveUpdates.Api.Services.Subscriptions;
 using SignalRSwaggerGen.Attributes;
 using SignalRSwaggerGen.Enums;
 
@@ -16,12 +17,24 @@ public class LiveUpdatesHub(
     IRequestClient<HomeRequest> homeRequestCLient,
     IRequestClient<DevicesRequest> devicesRequestClient,
     IRateLimiterService rateLimiterService,
-    ILogger<LiveUpdatesHub> logger)
+    ILogger<LiveUpdatesHub> logger,
+    IActiveLiveUpdatesSubscriptionService subscriptions)
     : Hub<ILiveUpdatesHub>
 {
     [SignalRHidden]
     public override async Task OnConnectedAsync()
     {
+        if (!Guid.TryParse(Context.UserIdentifier, out var userId))
+        {
+            logger.LogCritical("[User: {userId}][ConnectionId: {connectionId}] Failed to parse SignalR user identifier.",
+                Context.UserIdentifier,
+                Context.ConnectionId);
+            Context.Abort();
+            return;
+        }
+
+        await Groups.AddToGroupAsync(Context.ConnectionId, userId.ToUsersGroupName(), Context.ConnectionAborted);
+
         logger.LogInformation("[User: {user}][ConnectionId: {connnectionId}] User connected to live update hub.",
             Context.UserIdentifier,
             Context.ConnectionId);
@@ -32,6 +45,7 @@ public class LiveUpdatesHub(
     [SignalRHidden]
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
+        await subscriptions.UntrackAsync(Context.ConnectionId, CancellationToken.None);
         logger.LogInformation("[User: {userId}] User disconnected to live update hub with {connnectionId}.",
             Context.UserIdentifier,
             Context.ConnectionId);
@@ -53,7 +67,9 @@ public class LiveUpdatesHub(
 
         if (rateLimiting.IsFailure)
         {
-            var errorMessage = rateLimiting.Errors.FirstOrDefault()?.ToString() ?? "Rate limiting error occurred.";
+            var errorMessage = rateLimiting.Errors.FirstOrDefault()?.Description
+                ?? rateLimiting.Errors.FirstOrDefault()?.ToString()
+                ?? "Rate limiting error occurred.";
 
             logger.LogWarning("[User: {userId}][ConnectionId: {connectionId}] Rate limiting prevents to work: {error}",
                 Context.UserIdentifier,
@@ -61,10 +77,8 @@ public class LiveUpdatesHub(
                 errorMessage);
 
             await Clients.Caller.FailedToInitialize(errorMessage);
-
             return;
         }
-
 
         if (!Guid.TryParse(homeReferenceId, out var homeId))
         {
@@ -72,6 +86,14 @@ public class LiveUpdatesHub(
                 Context.UserIdentifier,
                 homeReferenceId);
 
+            await Clients.Caller.FailedToInitialize("Invalid home reference ID.");
+            return;
+        }
+
+        if (!Guid.TryParse(Context.UserIdentifier, out var userId))
+        {
+            logger.LogCritical("[User: {userId}] Failed to parse UserIdentifier.", Context.UserIdentifier);
+            await Clients.Caller.FailedToInitialize("Invalid user identifier.");
             return;
         }
 
@@ -94,12 +116,6 @@ public class LiveUpdatesHub(
                 return;
             }
 
-            if (!Guid.TryParse(Context.UserIdentifier, out var userId))
-            {
-                logger.LogCritical("[User: {userId}] Failed to parse UserIdentifier.", Context.UserIdentifier);
-                return;
-            }
-
             if (homeResponse.Message.OwnerId != userId && !homeResponse.Message.AllowedUsers.Contains(userId))
             {
                 logger.LogWarning("[User: {userId}][Home: {homeId}] User is not allowed to access home.",
@@ -118,28 +134,31 @@ public class LiveUpdatesHub(
 
             var devicesResponse = await devicesRequestClient.GetResponse<DevicesResponse>(devicesRequest, Context.ConnectionAborted);
 
-            if (devicesResponse.Message.IsSuccess)
+            if (devicesResponse.Message.IsFailure)
             {
-                logger.LogInformation("[User: {userId}][Home: {homeId}] Adding user to devices groups.",
+                logger.LogWarning("[User: {userId}][Home: {homeId}] Failed to retrieve devices for home.",
                     Context.UserIdentifier,
                     homeId);
 
-                foreach (var device in devicesResponse.Message.Devices)
-                {
-                    var groupName = device.ToDevicesGroupName();
-                    await Groups.AddToGroupAsync(Context.ConnectionId, groupName, Context.ConnectionAborted);
-                }
+                await Clients.Caller.FailedToInitialize("Failed to retrieve devices.");
+                return;
+            }
+
+            var newGroups = new HashSet<string>
+            {
+                homeId.ToHomesGroupName()
+            };
+            foreach (var device in devicesResponse.Message.Devices)
+            {
+                newGroups.Add(device.ToDevicesGroupName());
             }
 
             if (homeResponse.Message.DataSourceId.HasValue)
             {
-                logger.LogInformation("[User: {userId}][Home: {homeId}] Adding user to data sources groups.",
-                    Context.UserIdentifier,
-                    homeId);
-
-                var dataSourceGroupName = homeResponse.Message.DataSourceId.Value.ToDataSourcesGroupName();
-                await Groups.AddToGroupAsync(Context.ConnectionId, dataSourceGroupName, Context.ConnectionAborted);
+                newGroups.Add(homeResponse.Message.DataSourceId.Value.ToDataSourcesGroupName());
             }
+
+            await subscriptions.SetSubscriptionAsync(Context.ConnectionId, userId, homeId, newGroups, Context.ConnectionAborted);
 
             await Clients.Caller.Initialized();
 
@@ -149,9 +168,24 @@ public class LiveUpdatesHub(
         }
         catch (Exception ex)
         {
+            try { await subscriptions.UntrackAsync(Context.ConnectionId, CancellationToken.None); }
+            catch (Exception cleanupException)
+            {
+                logger.LogError(cleanupException, "[ConnectionId: {connectionId}] Failed to clean live update groups; registry entry is retained for retry.", Context.ConnectionId);
+            }
+
             logger.LogError(ex, "[User: {userId}][Home: {homeId}] Failed to initialize live update.",
                 Context.UserIdentifier,
                 homeId);
+
+            try
+            {
+                await Clients.Caller.FailedToInitialize("Failed to initialize live update.");
+            }
+            catch
+            {
+                // Best-effort response to caller
+            }
         }
     }
 }

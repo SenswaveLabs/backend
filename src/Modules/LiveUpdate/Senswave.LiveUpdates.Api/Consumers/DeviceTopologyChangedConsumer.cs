@@ -1,0 +1,25 @@
+using Senswave.Integration.Devices.Events;
+using Senswave.LiveUpdates.Api.Services.Subscriptions;
+using Senswave.LiveUpdates.Api.Services.DevicesUpdates;
+
+namespace Senswave.LiveUpdates.Api.Consumers;
+
+internal sealed class DeviceTopologyChangedConsumer(
+    IActiveLiveUpdatesSubscriptionService subscriptions,
+    IDevicesUpdateService service,
+    ILogger<DeviceTopologyChangedConsumer> logger) : IConsumer<DeviceTopologyChangedEvent>
+{
+    public async Task Consume(ConsumeContext<DeviceTopologyChangedEvent> context)
+    {
+        var connectionIds = await subscriptions.ApplyDeviceTopologyChange(
+            context.Message.HomeId,
+            context.Message.DeviceId,
+            context.Message.IsDeleted,
+            context.CancellationToken);
+
+        await service.UpdateTopology(context.Message, connectionIds, context.CancellationToken);
+
+        logger.LogInformation("[Home: {homeId}][Device: {deviceId}] Live update topology updated.",
+            context.Message.HomeId, context.Message.DeviceId);
+    }
+}
