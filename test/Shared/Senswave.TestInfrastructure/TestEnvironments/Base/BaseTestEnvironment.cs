@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
@@ -74,7 +74,8 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
         },
         Sharings = new()
         {
-            InvitationExpiresInSeconds = 10
+            InvitationExpiresInSeconds = 10,
+            ActiveInvitationsPerOwner = 10000
         }
     };
 
