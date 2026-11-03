@@ -52,7 +52,7 @@ public class DeleteDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var getDashboardResponse = await client.GetAsync($"{Paths.DashboardsPath}/{dashboard}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, getDashboardResponse.StatusCode);
     }
 

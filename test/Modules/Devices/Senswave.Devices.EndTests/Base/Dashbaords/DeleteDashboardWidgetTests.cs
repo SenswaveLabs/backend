@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
@@ -55,7 +55,7 @@ public class DeleteDashboardWidgetTests(BaseTestEnvironment factory) : BaseFeatu
         var response = await client.DeleteAsync($"{Paths.DashboardsPath}/{dashboard}/widgets/{widget}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
 
@@ -92,7 +92,7 @@ public class DeleteDashboardWidgetTests(BaseTestEnvironment factory) : BaseFeatu
         var response = await client.DeleteAsync($"{Paths.DashboardsPath}/{dashboard}/widgets/{widget}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     private async Task<(Guid, Guid, Guid, Guid)> Arrange()

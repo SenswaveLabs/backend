@@ -1,4 +1,4 @@
-﻿using Senswave.Devices.Domain.Devices.Repositories;
+using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Integration.Homes.CanDisplayHome;
 using Senswave.Integration.Homes.CanManageHome;
@@ -13,7 +13,7 @@ public class DeviceAccessService(
 {
     #region Errors
 
-    private readonly Error UserHasNoAccess = Error.Failure("UserHasNoAccessToDevice", "User does not have access to this device.");
+    private readonly Error UserHasNoAccess = Error.NotFound("UserHasNoAccessToDevice", "User does not have access to this device.");
 
     #endregion
 

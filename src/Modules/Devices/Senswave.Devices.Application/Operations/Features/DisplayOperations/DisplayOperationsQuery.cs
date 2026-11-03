@@ -2,7 +2,7 @@ using Senswave.Devices.Domain.Operations.Entities;
 
 namespace Senswave.Devices.Application.Operations.Features.DisplayOperations;
 
-public class DisplayOperationsQuery : IPagedQuery<IEnumerable<Operation>>
+public class DisplayOperationsQuery : IPagedQuery<DisplayOperationsModel>
 {
     public Guid UserId { get; set; } = Guid.Empty;
 

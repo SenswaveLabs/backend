@@ -1,4 +1,5 @@
-﻿using Senswave.Devices.Domain.Devices.Entities;
+using Senswave.Devices.Domain.Devices.Entities;
+using Senswave.Devices.Domain.Devices.Models;
 
 namespace Senswave.Devices.Domain.Devices.Repositories;
 
@@ -39,4 +40,25 @@ public interface IDeviceQueryRepository
     Task<Device?> GetDeviceByOperationsIfTileOperationAction(List<Guid> operationIds, CancellationToken cancellationToken);
 
     Task<Device?> GetDeviceIdByOperationIds(List<Guid> operationIds, CancellationToken cancellationToken);
+
+    Task<List<Device>> GetDevicesV2(IReadOnlyCollection<Guid> homeIds, Guid? roomId, int page, int size, CancellationToken cancellationToken);
+
+    Task<int> CountDevicesForHomesV2(IReadOnlyCollection<Guid> homeIds, Guid? roomId, CancellationToken cancellationToken);
+
+    Task<Dictionary<Guid, Domain.ShareDevices.Enums.DeviceSharingType>> GetDeviceSharingsForUser(Guid userId, List<Guid> deviceIds, CancellationToken cancellationToken);
+
+    Task<List<DeviceSummary>> GetDeviceSummaries(
+        IReadOnlyCollection<Guid> homeIds,
+        Guid? roomId,
+        int page,
+        int size,
+        CancellationToken cancellationToken);
+
+    Task<int> CountDeviceSummaries(
+        IReadOnlyCollection<Guid> homeIds,
+        Guid? roomId,
+        CancellationToken cancellationToken);
+
+    Task<DeviceSummary?> GetDeviceSummary(Guid deviceId, CancellationToken cancellationToken);
 }
+

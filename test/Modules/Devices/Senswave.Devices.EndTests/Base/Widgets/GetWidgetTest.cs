@@ -50,7 +50,7 @@ public class GetWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var response = await malcious.GetAsync($"{Paths.WidgetsPath}/{widget}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Theory]

@@ -18,7 +18,9 @@ internal class OperationRepository(DevicesContext context) : IOperationQueryRepo
 
     public Task<List<Operation>> GetOperations(Guid deviceId, int page, int size, CancellationToken cancellationToken) => context.Operations
         .Where(x => x.Device!.Id == deviceId)
-        .Skip((page-1) * size)
+        .OrderBy(x => x.Name)
+        .ThenBy(x => x.Id)
+        .Skip((page - 1) * size)
         .Take(size)
         .AsNoTracking()
         .ToListAsync(cancellationToken);
