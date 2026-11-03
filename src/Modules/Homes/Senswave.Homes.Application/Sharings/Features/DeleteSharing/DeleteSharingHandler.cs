@@ -1,6 +1,8 @@
 using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Homes.Domain.Sharings.Repositories;
 using Senswave.Integration.Devices.RemoveDeviceSharings;
+using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Integration.Homes.Events;
 
 namespace Senswave.Homes.Application.Sharings.Features.DeleteSharing;
 
@@ -8,7 +10,8 @@ public class DeleteSharingHandler(
     IHomeAccessService accessService,
     IRequestClient<RemoveDeviceSharingsRequest> removeDeviceSharingsClient,
     IHomeSharingCommandRepository repository,
-    ILogger<DeleteSharingHandler> logger) : ICommandHandler<DeleteSharingCommand, Guid>
+    ILogger<DeleteSharingHandler> logger,
+    IPublishMessageBus messageBus) : ICommandHandler<DeleteSharingCommand, Guid>
 {
     public async Task<Result<Guid>> Handle(DeleteSharingCommand request, CancellationToken cancellationToken)
     {
@@ -48,6 +51,26 @@ public class DeleteSharingHandler(
         }
 
         logger.LogInformation("[HomeSharing: {HomeSharingId}] Home sharing deleted successfully.", request.HomeSharingId);
+        await messageBus.Publish(new HomeChangedEvent
+        {
+            HomeId = homeSharing.HomeId,
+            Resource = HomeChangeResource.Sharings,
+            ResourceId = homeSharing.Id,
+            Change = HomeChangeKind.Deleted,
+            TargetUserIds = [request.UserId, homeSharing.UserId]
+        }, cancellationToken);
+        await messageBus.Publish(new HomeChangedEvent
+        {
+            HomeId = homeSharing.HomeId,
+            Resource = HomeChangeResource.Topology,
+            Change = HomeChangeKind.Deleted,
+            TargetUserIds = [homeSharing.UserId]
+        }, cancellationToken);
+        await messageBus.Publish(new HomeAccessRevokedEvent
+        {
+            HomeId = homeSharing.HomeId,
+            UserId = homeSharing.UserId
+        }, cancellationToken);
         return Result<Guid>.Success(homeSharing.Id);
     }
 }

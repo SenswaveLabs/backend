@@ -7,8 +7,8 @@ namespace Senswave.Homes.Application.Sharings.Features.AcceptSharing;
 
 public class AcceptSharingHandler(
     IOptionsSnapshot<HomeModuleOptions> options,
-    IHomeSharingQueryRepository queryRepository,
     IHomeSharingCommandRepository repository,
+    IPublishMessageBus messageBus,
     IPasswordHashingService hashingService,
     ILogger<AcceptSharingHandler> logger) : ICommandHandler<AcceptSharingCommand>
 {
@@ -37,17 +37,30 @@ public class AcceptSharingHandler(
     {
         if (invitation.ExpirationTimeUtc < DateTime.UtcNow)
         {
-            await repository.DeleteSharingInvitation(invitation, cancellationToken);
+            var deleteResult = await repository.DeleteSharingInvitation(invitation, cancellationToken);
+            if (deleteResult.IsFailure)
+                return deleteResult;
+
+            var expiredRecipients = invitation.Home is null
+                ? new[] { invitation.FriendId }
+                : new[] { invitation.Home.OwnerId, invitation.FriendId };
+
+            await messageBus.Publish(new HomeChangedEvent
+            {
+                HomeId = invitation.HomeId,
+                Resource = HomeChangeResource.SharingInvitations,
+                ResourceId = invitation.Id,
+                Change = HomeChangeKind.Deleted,
+                TargetUserIds = expiredRecipients
+            }, cancellationToken);
             logger.LogError("[Invitation: {InvitationId}] Invitation expired.", invitation.Id);
             return Result.Failure(AcceptSharingErrors.InvitationExpired);
         }
 
-        //TODO: Redis Lock per User
+        if (invitation.Home is null)
+            return Result.Failure(AcceptSharingErrors.InvitationNotFound);
 
-        var currentUserInHome = await queryRepository.CountUsersByHome(invitation.HomeId, cancellationToken);
-
-        if (options.Value.Limits.UsersPerHome <= currentUserInHome)
-            return Result.Failure(AcceptSharingErrors.TooManyUsersInHome);
+        var recipients = new[] { invitation.Home.OwnerId, invitation.FriendId };
 
         var homeSharing = new HomeSharing
         {
@@ -59,7 +72,7 @@ public class AcceptSharingHandler(
             UpdatedAtUtc = DateTime.UtcNow
         };
 
-        var result = await repository.CreateHomeSharing(homeSharing, cancellationToken);
+        var result = await repository.CreateHomeSharing(homeSharing, options.Value.Limits.UsersPerHome, cancellationToken);
 
         if (result.IsFailure)
         {
@@ -68,6 +81,31 @@ public class AcceptSharingHandler(
         }
 
         logger.LogInformation("[HomeSharing: {HomeSharingId}] Home sharing created successfully.", homeSharing.Id);
+
+        await messageBus.Publish(new HomeChangedEvent
+        {
+            HomeId = invitation.HomeId,
+            Resource = HomeChangeResource.SharingInvitations,
+            ResourceId = invitation.Id,
+            Change = HomeChangeKind.Deleted,
+            TargetUserIds = recipients
+        }, cancellationToken);
+        await messageBus.Publish(new HomeChangedEvent
+        {
+            HomeId = invitation.HomeId,
+            Resource = HomeChangeResource.Sharings,
+            ResourceId = homeSharing.Id,
+            Change = HomeChangeKind.Created,
+            TargetUserIds = recipients
+        }, cancellationToken);
+        await messageBus.Publish(new HomeChangedEvent
+        {
+            HomeId = invitation.HomeId,
+            Resource = HomeChangeResource.Topology,
+            Change = HomeChangeKind.Created,
+            TargetUserIds = [invitation.FriendId]
+        }, cancellationToken);
+
         return Result.Success();
     }
 }

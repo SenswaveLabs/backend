@@ -1,4 +1,4 @@
-﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models.Homes;
 using System.Net;
 using System.Text.Json;
@@ -71,5 +71,24 @@ public class GetRoomsTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
         Assert.NotNull(responseContent);
         Assert.Single(dto.Rooms);
         Assert.Equal(room, id);
+    }
+
+    [Fact]
+    public async Task Returns200WithEmptyListWhenNoRoomsExist()
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
+        var home = await PostHome();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.GetAsync($"{Paths.RoomsPath(home)}/display");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var dto = JsonSerializer.Deserialize<RoomListDto>(responseContent) ?? new();
+        Assert.NotNull(responseContent);
+        Assert.Empty(dto.Rooms);
     }
 }

@@ -2,6 +2,8 @@
 using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Integration.DataSource.DeleteAllSubscribtions;
 using Senswave.Integration.Devices.DevicesInHome;
+using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Integration.Homes.Events;
 
 namespace Senswave.Homes.Application.Homes.Features.DeleteHomeDataSource;
 
@@ -10,7 +12,8 @@ internal class DeleteHomeDataSourceHandler(
     IHomeCommandRepository repository,
     IRequestClient<DeleteAllSubscribtionsRequest> deleteAllSubscribtionsRequestClient,
     IRequestClient<DevicesInHomeRequest> devicesRequestClient,
-    ILogger<DeleteHomeDataSourceHandler> logger) : ICommandHandler<DeleteHomeDataSourceCommand>
+    ILogger<DeleteHomeDataSourceHandler> logger,
+    IPublishMessageBus messageBus) : ICommandHandler<DeleteHomeDataSourceCommand>
 {
     public async Task<Result> Handle(DeleteHomeDataSourceCommand command, CancellationToken cancellationToken)
     {
@@ -40,6 +43,7 @@ internal class DeleteHomeDataSourceHandler(
             return Result.Failure(DeleteHomeDataSourceErrors.DevicesExist);
         }
 
+        var previousDataSourceId = home.DataSourceReference?.DataSourceId;
         if (home.DataSourceReference is not null)
         {
             var deleteAllSubscribtionsRequest = new DeleteAllSubscribtionsRequest
@@ -65,6 +69,14 @@ internal class DeleteHomeDataSourceHandler(
         }
 
         logger.LogInformation("[User: {UserId}] [Home: {HomeId}] Data source deleted successfully.", command.UserId, command.HomeId);
+        {
+            await messageBus.Publish(new HomeDataSourceTopologyChangedEvent
+            {
+                HomeId = command.HomeId,
+                PreviousDataSourceId = previousDataSourceId,
+                Change = HomeChangeKind.Deleted
+            }, cancellationToken);
+        }
         return Result.Success();
     }
 }

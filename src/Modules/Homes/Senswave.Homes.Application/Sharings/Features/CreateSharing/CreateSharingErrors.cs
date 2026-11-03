@@ -11,4 +11,8 @@ public static class CreateSharingErrors
     public static Error UserIsOwner => Error.Conflict("UserIsOwner", "User is the owner of the home");
 
     public static Error InvitationAlreadyExists => Error.Conflict("InvitationAlreadyExists", "An invitation for this user already exists.");
+
+    public static Error ActiveInvitationLimitReached => Error.Conflict("ActiveInvitationLimitReached", "Owner has reached maximum active invitations limit.");
+
+    public static Error HomeAlreadyShared => Error.Conflict("HomeAlreadyShared", "User is already a member of this home.");
 }

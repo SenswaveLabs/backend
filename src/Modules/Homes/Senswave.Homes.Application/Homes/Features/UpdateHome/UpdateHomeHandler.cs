@@ -8,6 +8,7 @@ namespace Senswave.Homes.Application.Homes.Features.UpdateHome;
 public class UpdateHomeHandler(
     IHomeAccessService accessService,
     IHomeCommandRepository repository,
+    IPublishMessageBus messageBus,
     ILogger<UpdateHomeHandler> logger) : ICommandHandler<UpdateHomeCommand, Home>
 {
     public async Task<Result<Home>> Handle(UpdateHomeCommand request, CancellationToken cancellationToken)
@@ -61,6 +62,13 @@ public class UpdateHomeHandler(
         logger.LogInformation("[User: {UserId}] [Home: {HomeId}] Home updated successfully.",
             request.UserId,
             request.HomeId);
+
+        await messageBus.Publish(new HomeChangedEvent
+        {
+            HomeId = request.HomeId,
+            Resource = HomeChangeResource.Metadata,
+            Change = HomeChangeKind.Updated
+        }, cancellationToken);
 
         return Result<Home>.Success(home);
     }
