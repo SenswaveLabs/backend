@@ -17,6 +17,8 @@
         "Diagnostics__Health__Port": "5001",
 
         "Modules__Users__Sender__ConfirmationUrl": "http://localhost:7070/api/v2/auth/confirmEmail",
+        "Modules__Users__Sender__ConfirmationUrlMobile": "http://localhost:7070/api/v2/auth/confirmEmail",
+        "Modules__Users__Sender__ConfirmationUrlWeb": "http://localhost:3000/confirm-email",
         "Modules__Users__Sender__ResetUrl": "http://api-dev.senswave.net/resetPassword",
         "Modules__Users__ConfirmEmailV2__SuccessRedirect": "http://senswave.net/account/confirmation?status=success",
         "Modules__Users__ConfirmEmailV2__FailureRedirect": "http://senswave.net/account/confirmation?status=failure"
@@ -37,6 +39,8 @@
 
         "Modules__DataSource__Brokers__IsCluster": "true",
         "Modules__Users__Sender__ConfirmationUrl": "http://localhost:7070/api/v2/auth/confirmEmail",
+        "Modules__Users__Sender__ConfirmationUrlMobile": "http://localhost:7070/api/v2/auth/confirmEmail",
+        "Modules__Users__Sender__ConfirmationUrlWeb": "http://localhost:3000/confirm-email",
         "Modules__Users__Sender__ResetUrl": "http://api-dev.senswave.net/resetPassword",
 
         "Modules__Users__ConfirmEmailV2__SuccessRedirect": "http://senswave.net/account/confirmation?status=success",
