@@ -2,11 +2,13 @@ using MediatR;
 using Senswave.DataSources.Application.Brokers.Brokers.Features.CreateSubscribtion;
 using Senswave.Integration.DataSource.CreateSubscription;
 using Senswave.Integration.Shared;
+using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Features;
 
 public class CreateSubscriptionConsumer(
     IMediator mediator,
+    ISubscribtionQueryRepository queryRepository,
     ILogger<CreateSubscriptionConsumer> logger) : IConsumer<CreateSubscriptionRequest>
 {
     private static CreateSubscriptionResponse Failure(Error error) => new()
@@ -15,14 +17,20 @@ public class CreateSubscriptionConsumer(
         Error = error
     };
 
-    private static CreateSubscriptionResponse Success(Guid subscribtionId) => new()
+    private static CreateSubscriptionResponse Success(Guid subscribtionId, bool created) => new()
     {
         StatusCode = InternalRequestStatus.Success,
-        SubscriptionId = subscribtionId
+        SubscriptionId = subscribtionId,
+        Created = created
     };
 
     public async Task Consume(ConsumeContext<CreateSubscriptionRequest> context)
     {
+        var existedBeforeRequest = await queryRepository.GetSubscribtion(
+            context.Message.BrokerId,
+            context.Message.Topic,
+            context.CancellationToken) is not null;
+
         var command = new CreateSubscribtionCommand
         {
             BrokerId = context.Message.BrokerId,
@@ -37,7 +45,7 @@ public class CreateSubscriptionConsumer(
             logger.LogInformation("[Broker: {brokerId}] Consumer created subscribtion.",
                 context.Message.BrokerId);
 
-            await context.RespondAsync(Success(result.Data));
+            await context.RespondAsync(Success(result.Data, !existedBeforeRequest));
             return;
         }
 

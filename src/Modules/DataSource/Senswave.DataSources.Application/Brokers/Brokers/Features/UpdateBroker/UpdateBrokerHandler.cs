@@ -1,9 +1,11 @@
-﻿using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
+﻿using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.Brokers.Services;
 using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
+using Senswave.Integration.DataSource.Events;
 
 namespace Senswave.DataSources.Application.Brokers.Brokers.Features.UpdateBroker;
 
@@ -12,6 +14,7 @@ public class UpdateBrokerHandler(
     IClientProxy clienProxy,
     IBrokerQueryRepository queryRepository,
     IBrokerCommandRepository commandRepository,
+    IPublishMessageBus messageBus,
     IOptions<BrokerOptions> options,
     ILogger<UpdateBrokerHandler> logger) : ICommandHandler<UpdateBrokerCommand>
 {
@@ -127,6 +130,14 @@ public class UpdateBrokerHandler(
         }
 
         logger.LogInformation("[User: {userId}] [Broker: {brokerId}] Broker sucessfully updated.", request.UserId, broker.Id);
+        await messageBus.Publish(new DataSourceChangedEvent
+        {
+            DataSourceId = broker.Id,
+            OwnerId = broker.OwnerId,
+            Resource = DataSourceChangeResource.Metadata,
+            Change = DataSourceChangeKind.Updated,
+        }, cancellationToken);
+
         return Result.Success();
     }
 }
