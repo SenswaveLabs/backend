@@ -1,12 +1,14 @@
 ﻿using Microsoft.Extensions.Logging;
 using Moq;
 using Senswave.Abstractions.Resulting;
+using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Homes.Application.Homes.Features.UpdateHome;
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Homes.Domain.Homes.ValueObjects;
 using Senswave.Homes.Domain.Sharings.Entities;
+using Senswave.Integration.Homes.Events;
 
 
 namespace Senswave.Homes.UnitTests.Homes.PatchHome;
@@ -15,6 +17,7 @@ public class PatchHomeCommandHandlerTests
 {
     private readonly Mock<IHomeAccessService> _homeAccesService = new();
     private readonly Mock<IHomeCommandRepository> _commandRepository = new();
+    private readonly Mock<IPublishMessageBus> _messageBus = new();
     private readonly Mock<ILogger<UpdateHomeHandler>> _loggerMock = new();
     private readonly UpdateHomeHandler _handler;
 
@@ -22,8 +25,10 @@ public class PatchHomeCommandHandlerTests
     {
         _commandRepository.Setup(x => x.UpdateHome(It.IsAny<Home>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result.Success());
+        _messageBus.Setup(x => x.Publish(It.IsAny<HomeChangedEvent>(), It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
 
-        _handler = new UpdateHomeHandler(_homeAccesService.Object, _commandRepository.Object, _loggerMock.Object);
+        _handler = new UpdateHomeHandler(_homeAccesService.Object, _commandRepository.Object, _messageBus.Object, _loggerMock.Object);
     }
 
     [Fact]
@@ -148,6 +153,9 @@ public class PatchHomeCommandHandlerTests
         // Assert
         Assert.True(result.IsSuccess);
         Assert.Equal(command.Name, home.Name);
+        _messageBus.Verify(bus => bus.Publish(It.Is<HomeChangedEvent>(update =>
+            update.HomeId == homeId && update.Resource == HomeChangeResource.Metadata && update.Change == HomeChangeKind.Updated),
+            It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

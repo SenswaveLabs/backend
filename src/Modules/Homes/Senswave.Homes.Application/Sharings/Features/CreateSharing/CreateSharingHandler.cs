@@ -12,8 +12,8 @@ public class CreateSharingHandler(
     IOptionsSnapshot<HomeModuleOptions> options,
     IHomeAccessService accessService,
     IRequestClient<UserByEmailRequest> userClient,
-    IHomeSharingQueryRepository queryRepository,
     IHomeSharingCommandRepository commandRepository,
+    IPublishMessageBus messageBus,
     ISharingPasswordGeneratorService passwordGeneratorService,
     IPasswordHashingService hashingService,
     ILogger<CreateSharingHandler> logger) : ICommandHandler<CreateSharingCommand, CreateSharingDto>
@@ -46,23 +46,15 @@ public class CreateSharingHandler(
             return Result<CreateSharingDto>.Failure(CreateSharingErrors.UserIsOwner);
         }
 
-        var invitationAlreadyExists = await queryRepository.GetInvitation(
-            response.Message.UserId,
-            request.HomeId,
-            cancellationToken);
-
-        if (invitationAlreadyExists is not null)
+        var existingSharing = await commandRepository.GetHomeSharingForUser(request.HomeId, response.Message.UserId, cancellationToken);
+        if (existingSharing is not null)
         {
-            var removeResult = await commandRepository.DeleteSharingInvitation(invitationAlreadyExists, cancellationToken);
-
-            if (removeResult.IsFailure)
-            {
-                logger.LogError("[User: {UserId}] Failed to remove existing invitation.", response.Message.UserId);
-                return Result<CreateSharingDto>.Failure(removeResult.Errors);
-            }
+            logger.LogWarning("[User: {UserId}] [Home: {HomeId}] User is already a member of this home.", response.Message.UserId, request.HomeId);
+            return Result<CreateSharingDto>.Failure(CreateSharingErrors.HomeAlreadyShared);
         }
 
         var expirationSeconds = options.Value.Sharings.InvitationExpiresInSeconds;
+        var maxActiveInvitations = options.Value.Sharings.ActiveInvitationsPerOwner;
 
         var password = passwordGeneratorService.GeneratePassword();
         var hashedPassword = hashingService.HashPassword(password);
@@ -79,7 +71,7 @@ public class CreateSharingHandler(
             UpdatedAtUtc = DateTime.UtcNow
         };
 
-        var result = await commandRepository.CreateHomeSharingInvitation(invitation, cancellationToken);
+        var result = await commandRepository.CreateHomeSharingInvitation(request.OwnerId, invitation, maxActiveInvitations, cancellationToken);
 
         if (result.IsFailure)
         {
@@ -100,6 +92,15 @@ public class CreateSharingHandler(
 
         logger.LogInformation("[Invitation: {InvitationId}] Home sharing invitation created successfully.",
             dto.Id);
+
+        await messageBus.Publish(new HomeChangedEvent
+        {
+            HomeId = request.HomeId,
+            Resource = HomeChangeResource.SharingInvitations,
+            ResourceId = invitation.Id,
+            Change = HomeChangeKind.Created,
+            TargetUserIds = [request.OwnerId, invitation.FriendId]
+        }, cancellationToken);
 
         return Result<CreateSharingDto>.Success(dto);
     }

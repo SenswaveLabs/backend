@@ -1,10 +1,18 @@
-﻿using Senswave.Homes.Domain.Sharings.Repositories;
+using MassTransit;
+using Senswave.Homes.Domain.Sharings.Repositories;
+using Senswave.Homes.Domain.Homes.Repositories;
+using Senswave.Integration.Devices.RemoveDeviceSharings;
+using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Integration.Homes.Events;
 
 namespace Senswave.Homes.Application.Sharings.Features.LeaveSharing;
 
 public class LeaveSharingHandler(
+    IRequestClient<RemoveDeviceSharingsRequest> removeDeviceSharingsClient,
     IHomeSharingCommandRepository repository,
-    ILogger<LeaveSharingHandler> logger)
+    IHomeQueryRepository homeQueryRepository,
+    ILogger<LeaveSharingHandler> logger,
+    IPublishMessageBus messageBus)
     : ICommandHandler<LeaveSharingCommand>
 {
     public async Task<Result> Handle(LeaveSharingCommand request, CancellationToken cancellationToken)
@@ -17,6 +25,20 @@ public class LeaveSharingHandler(
             return Result.Failure(LeaveSharingErrors.FailedToLeaveHome);
         }
 
+        var removeSharingsRequest = new RemoveDeviceSharingsRequest
+        {
+            UserId = request.UserId,
+            HomeReferenceId = request.HomeId
+        };
+
+        var response = await removeDeviceSharingsClient.GetResponse<RemoveDeviceSharingsResponse>(removeSharingsRequest, cancellationToken);
+
+        if (!response.Message.IsSuccess)
+        {
+            logger.LogError("[Home Sharing] Failed to remove device sharings for user {userId} in home {homeId}", request.UserId, request.HomeId);
+            return Result.Failure(LeaveSharingErrors.FailedToLeaveHome);
+        }
+
         var result = await repository.DeleteSharing(homeSharing, cancellationToken);
 
         if (result.IsFailure)
@@ -26,6 +48,30 @@ public class LeaveSharingHandler(
         }
 
         logger.LogInformation("[Home Sharing] User {userId} left home {homeId} sharing.", request.UserId, request.HomeId);
+        var home = await homeQueryRepository.GetHome(request.HomeId, cancellationToken);
+        var recipients = home is null ? new[] { request.UserId } : new[] { home.OwnerId, request.UserId };
+
+        await messageBus.Publish(new HomeChangedEvent
+        {
+            HomeId = request.HomeId,
+            Resource = HomeChangeResource.Sharings,
+            ResourceId = homeSharing.Id,
+            Change = HomeChangeKind.Deleted,
+            TargetUserIds = recipients
+        }, cancellationToken);
+        await messageBus.Publish(new HomeChangedEvent
+        {
+            HomeId = request.HomeId,
+            Resource = HomeChangeResource.Topology,
+            Change = HomeChangeKind.Deleted,
+            TargetUserIds = [request.UserId]
+        }, cancellationToken);
+        await messageBus.Publish(new HomeAccessRevokedEvent
+        {
+            HomeId = request.HomeId,
+            UserId = request.UserId
+        }, cancellationToken);
         return Result.Success();
     }
 }
+

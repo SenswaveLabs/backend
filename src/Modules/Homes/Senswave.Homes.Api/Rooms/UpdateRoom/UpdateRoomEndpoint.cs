@@ -1,4 +1,4 @@
-﻿namespace Senswave.Homes.Api.Rooms.UpdateRoom;
+namespace Senswave.Homes.Api.Rooms.UpdateRoom;
 
 internal sealed class UpdateRoomEndpoint : IEndpoint
 {
@@ -16,9 +16,9 @@ internal sealed class UpdateRoomEndpoint : IEndpoint
     }
 
     [Authorize(AuthenticationSchemes = "Identity.Bearer")]
-    private async Task<IResult> UpdateRoom([FromBody] UpdateRoomRequest request, [FromRoute] Guid roomId, IMediator mediator, IRequestContext context)
+    private async Task<IResult> UpdateRoom([FromBody] UpdateRoomRequest request, [FromRoute] Guid homeId, [FromRoute] Guid roomId, IMediator mediator, IRequestContext context)
     {
-        var command = request.ToCommand(context.UserId, roomId);
+        var command = request.ToCommand(context.UserId, homeId, roomId);
 
         var result = await mediator.Send(command);
 

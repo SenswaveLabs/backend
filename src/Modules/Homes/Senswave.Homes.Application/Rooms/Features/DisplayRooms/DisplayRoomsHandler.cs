@@ -1,4 +1,4 @@
-﻿using Senswave.Homes.Domain.Rooms.Entities;
+using Senswave.Homes.Domain.Rooms.Entities;
 using Senswave.Homes.Domain.Rooms.Repositories;
 using Senswave.Homes.Domain.Rooms.Services;
 
@@ -16,9 +16,6 @@ internal sealed class DisplayRoomsHandler(
             return Result<List<Room>>.Failure(DisplayRoomsErrors.AccessDeniedForUser, hasAccess.Errors);
 
         var roomsInHome = await repository.GetRooms(request.HomeId, cancellationToken);
-
-        if (roomsInHome.Count == 0)
-            return Result<List<Room>>.Failure([DisplayRoomsErrors.RoomsNotFoundInHome]);
 
         return Result<List<Room>>.Success(roomsInHome);
     }

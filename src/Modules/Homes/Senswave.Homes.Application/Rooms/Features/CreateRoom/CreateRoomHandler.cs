@@ -9,7 +9,8 @@ public sealed class CreateRoomHandler(
     IOptions<HomeModuleOptions> options,
     IRoomAccessService accessService,
     IRoomQueryRepository queryRepository,
-    IRoomCommandRepository commandRespository) : ICommandHandler<CreateRoomCommand, Room>
+    IRoomCommandRepository commandRespository,
+    IPublishMessageBus messageBus) : ICommandHandler<CreateRoomCommand, Room>
 {
     public async Task<Result<Room>> Handle(CreateRoomCommand request, CancellationToken cancellationToken)
     {
@@ -40,6 +41,14 @@ public sealed class CreateRoomHandler(
 
         if (!result)
             return Result<Room>.Failure(result.Errors);
+
+        await messageBus.Publish(new HomeChangedEvent
+        {
+            HomeId = request.HomeId,
+            Resource = HomeChangeResource.Rooms,
+            ResourceId = room.Id,
+            Change = HomeChangeKind.Created
+        }, cancellationToken);
 
         return Result<Room>.Success(room);
     }

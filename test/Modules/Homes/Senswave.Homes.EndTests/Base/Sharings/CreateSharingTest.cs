@@ -261,4 +261,26 @@ public class CreateSharingTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task CannotInviteExistingMember()
+    {
+        // Arrange
+        var user = CreateUnauthorizedClient();
+        await AuthorizeClientAsUser(user);
+
+        var home = await PostHome();
+        await PrepareHomeSharingForAdmin(home);
+
+        var invitation = RequestFactory.CreateFriendInvitation(
+            homeId: home,
+            friendEmail: "admin@gmail.com",
+            sharingType: "Display").Serialize();
+
+        // Act
+        var response = await user.PostAsync($"{Paths.HomesPath}/sharings", invitation);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
 }
