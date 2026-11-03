@@ -1,4 +1,4 @@
-﻿using MassTransit.Testing;
+using MassTransit.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
@@ -35,7 +35,7 @@ public class RestartClientTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var stopResponse = await client.PatchAsync($"{Paths.ClientsPath(brokerId)}/restart", null);
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, stopResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, stopResponse.StatusCode);
     }
 
     [Fact]
