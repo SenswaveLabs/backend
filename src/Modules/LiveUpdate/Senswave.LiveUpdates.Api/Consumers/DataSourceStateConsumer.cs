@@ -9,19 +9,11 @@ internal sealed class DataSourceStateConsumer(
 {
     public async Task Consume(ConsumeContext<DataSourceStateEvent> context)
     {
-        try
-        {
-            var dataSourceId = context.Message.DataSourceId;
-            var state = context.Message.State;
+        await service.UpdateDataSourceState(context.Message, context.CancellationToken);
 
-            await service.UpdateDataSourceState(dataSourceId, state, context.CancellationToken);
-
-            logger.LogInformation("[DataSource: {deviceID}] Device update for data source state: {state}",
-                dataSourceId, state);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "[DataSource: {deviceID}] Failed to send device update", context.Message.DataSourceId);
-        }
+        logger.LogInformation("[DataSource: {dataSourceId}][Event: {eventId}] Sent Data Source state update: {state}",
+            context.Message.DataSourceId,
+            context.Message.EventId,
+            context.Message.State);
     }
 }
