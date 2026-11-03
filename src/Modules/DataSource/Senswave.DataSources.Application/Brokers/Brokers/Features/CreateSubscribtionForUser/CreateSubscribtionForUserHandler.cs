@@ -2,6 +2,7 @@ using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.Integration.DataSource.BrokerConnection.Notifications;
+using Senswave.Integration.DataSource.Events;
 
 namespace Senswave.DataSources.Application.Brokers.Brokers.Features.CreateSubscribtionForUser;
 
@@ -66,6 +67,14 @@ internal sealed class CreateSubscribtionForUserHandler(
         };
 
         await messageBus.Publish(message, cancellationToken);
+        await messageBus.Publish(new DataSourceChangedEvent
+        {
+            DataSourceId = request.BrokerId,
+            OwnerId = request.UserId,
+            Resource = DataSourceChangeResource.Subscriptions,
+            Change = DataSourceChangeKind.Created,
+            SubscriptionId = createdSubscribtion.Id,
+        }, cancellationToken);
 
         logger.LogInformation("[Broker: {brokerId}] Created subscription for topic: {topic}.",
             request.BrokerId, request.Topic);

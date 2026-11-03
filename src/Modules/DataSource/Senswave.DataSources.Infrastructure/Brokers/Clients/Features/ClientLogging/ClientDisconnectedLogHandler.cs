@@ -1,5 +1,6 @@
 ﻿using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.Domain.Brokers.Clients.Enums;
+using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
@@ -12,6 +13,7 @@ namespace Senswave.DataSources.Infrastructure.Brokers.Clients.Features.ClientLog
 public class ClientDisconnectedLogHandler(
     IPublishMessageBus bus,
     ISessionCommandRepository repository,
+    IBrokerQueryRepository brokerQueryRepository,
     ILogger<ClientDisconnectedLogHandler> logger) : IConsumer<DisconnectedLog>
 {
     public async Task Consume(ConsumeContext<DisconnectedLog> context)
@@ -25,9 +27,11 @@ public class ClientDisconnectedLogHandler(
                 context.Message.BrokerId,
                 context.Message.SessionId);
 
+        var broker = await brokerQueryRepository.GetBroker(context.Message.BrokerId, context.CancellationToken);
         var internalEvent = new DataSourceStateEvent
         {
             DataSourceId = context.Message.BrokerId,
+            OwnerId = broker?.OwnerId ?? Guid.Empty,
             State = ClientState.Stopped.ToString()
         };
 

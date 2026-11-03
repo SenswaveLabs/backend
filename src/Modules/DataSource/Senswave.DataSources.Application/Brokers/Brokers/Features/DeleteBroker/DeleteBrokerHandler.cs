@@ -1,9 +1,10 @@
-﻿
+﻿using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.Application.Brokers.Brokers.Features.UpdateBroker;
 using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
 using Senswave.Integration.Homes.BrokerUsedInHome;
+using Senswave.Integration.DataSource.Events;
 
 namespace Senswave.DataSources.Application.Brokers.Brokers.Features.DeleteBroker;
 
@@ -11,6 +12,7 @@ public class DeleteBrokerHandler(
     IClientProxy clienProxy,
     IBrokerCommandRepository repository,
     IRequestClient<BrokerUsageRequest> requestClient,
+    IPublishMessageBus messageBus,
     ILogger<DeleteBrokerHandler> logger) : ICommandHandler<DeleteBrokerCommand>
 {
 
@@ -51,6 +53,14 @@ public class DeleteBrokerHandler(
         }
 
         logger.LogInformation("[User: {userId}] [Broker: {brokerId}] Broker was removed.", request.UserId, request.BrokerId);
+        await messageBus.Publish(new DataSourceChangedEvent
+        {
+            DataSourceId = broker.Id,
+            OwnerId = broker.OwnerId,
+            Resource = DataSourceChangeResource.Topology,
+            Change = DataSourceChangeKind.Deleted,
+        }, cancellationToken);
+
         return Result.Success();
     }
 }

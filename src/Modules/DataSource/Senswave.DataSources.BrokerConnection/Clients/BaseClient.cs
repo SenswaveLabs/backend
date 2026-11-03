@@ -160,6 +160,7 @@ public abstract class BaseClient : IClient
                 return Result.Failure(AlreadyDisconnected);
             }
 
+            await _bus.Publish(ReconnectingLog("Manual restart."), cancellationToken);
             await _client.ReconnectAsync(cancellationToken);
 
             _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Reconnecting client manually.",
@@ -177,6 +178,8 @@ public abstract class BaseClient : IClient
         {
             _logger.LogError(e, "[BrokerId: {brokerId}] [SessionId: {sessionId}] Failed to manually reconnect.",
                 BrokerId, SessionId);
+            await _bus.Publish(Disconnected("Manual restart failed."), CancellationToken.None);
+            Remove = true;
             return Result.Failure(FailedToReconnect);
         }
         finally

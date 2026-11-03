@@ -1,11 +1,14 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
+using Senswave.Integration.DataSource.Events;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Sessions.Repositories;
 
 internal class SessionCommandRepository(
     DataSourcesContext context,
+    IPublishMessageBus messageBus,
     ILogger<SessionCommandRepository> logger) : ISessionCommandRepository
 {
     public async Task<Result> CreateSessionLog(Guid sessionId, Log log, CancellationToken cancellationToken)
@@ -81,6 +84,12 @@ internal class SessionCommandRepository(
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
 
+            await PublishSessionChanges(
+                brokerId,
+                unifinishedSessions.Select(session => session.Id),
+                DataSourceSessionChange.Finished,
+                cancellationToken);
+
             return Result.Success();
         }
         catch (Exception ex)
@@ -101,6 +110,8 @@ internal class SessionCommandRepository(
             context.Update(session);
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
+
+            await PublishSessionChanged(session.BrokerId, session.Id, DataSourceSessionChange.Finished, cancellationToken);
 
             return Result.Success();
         }
@@ -126,6 +137,8 @@ internal class SessionCommandRepository(
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
 
+            await PublishSessionChanged(session.BrokerId, session.Id, DataSourceSessionChange.Finished, cancellationToken);
+
             return Result.Success();
         }
         catch (Exception ex)
@@ -146,6 +159,8 @@ internal class SessionCommandRepository(
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
 
+            await PublishSessionChanged(session.BrokerId, session.Id, DataSourceSessionChange.Created, cancellationToken);
+
             return Result.Success();
         }
         catch (Exception ex)
@@ -155,4 +170,34 @@ internal class SessionCommandRepository(
             return Result.Failure(Error.Failure("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
+
+    private async Task PublishSessionChanges(
+        Guid brokerId,
+        IEnumerable<Guid> sessionIds,
+        DataSourceSessionChange change,
+        CancellationToken cancellationToken)
+    {
+        var ownerId = await context.Brokers
+            .Where(broker => broker.Id == brokerId)
+            .Select(broker => broker.OwnerId)
+            .SingleOrDefaultAsync(cancellationToken);
+
+        foreach (var sessionId in sessionIds)
+        {
+            await messageBus.Publish(new DataSourceSessionChangedEvent
+            {
+                DataSourceId = brokerId,
+                OwnerId = ownerId,
+                SessionId = sessionId,
+                Change = change,
+            }, cancellationToken);
+        }
+    }
+
+    private Task PublishSessionChanged(
+        Guid brokerId,
+        Guid sessionId,
+        DataSourceSessionChange change,
+        CancellationToken cancellationToken) =>
+        PublishSessionChanges(brokerId, [sessionId], change, cancellationToken);
 }

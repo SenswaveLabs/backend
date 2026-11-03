@@ -1,5 +1,6 @@
 ﻿using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.Domain.Brokers.Clients.Enums;
+using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
@@ -12,6 +13,7 @@ namespace Senswave.DataSources.Infrastructure.Brokers.Clients.Features.ClientLog
 internal class ClientReconnectingLogHandler(
     IPublishMessageBus bus,
     ISessionCommandRepository repository,
+    IBrokerQueryRepository brokerQueryRepository,
     ILogger<ClientReconnectingLogHandler> logger)
     : IConsumer<ReconnectingLog>
 {
@@ -26,9 +28,11 @@ internal class ClientReconnectingLogHandler(
                 context.Message.BrokerId,
                 context.Message.SessionId);
 
+        var broker = await brokerQueryRepository.GetBroker(context.Message.BrokerId, context.CancellationToken);
         var internalEvent = new DataSourceStateEvent
         {
             DataSourceId = context.Message.BrokerId,
+            OwnerId = broker?.OwnerId ?? Guid.Empty,
             State = ClientState.Restarting.ToString()
         };
 
