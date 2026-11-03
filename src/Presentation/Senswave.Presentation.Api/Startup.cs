@@ -5,6 +5,7 @@ using Microsoft.OpenApi;
 using Senswave.Abstractions.Modules;
 using Senswave.Api.Cors;
 using Senswave.Api.Diagnostics;
+using Senswave.Api.OpenApi;
 using Senswave.Api.Public;
 using Senswave.Api.RateLimiters;
 using Senswave.Api.RateLimiters.Anonymous;
@@ -72,6 +73,7 @@ public class Startup
             options.AddSignalRSwaggerGen(ssgOptions => ssgOptions.ScanAssemblies(_senswaveAssemblies.Where(x => x.FullName?.Contains("LiveUpdates") ?? false)));
 
             options.CustomSchemaIds(x => x.FullName);
+            options.SchemaFilter<RegisterV2RequestSchemaFilter>();
 
             options.SwaggerDoc(AutomationsModule.GroupName, new OpenApiInfo
             {
