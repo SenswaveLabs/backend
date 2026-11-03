@@ -1,5 +1,6 @@
 ﻿using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.Domain.Brokers.Clients.Enums;
+using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
@@ -11,6 +12,7 @@ namespace Senswave.DataSources.Infrastructure.Brokers.Clients.Features.ClientLog
 public class ClientConnectedLogHandler(
     IPublishMessageBus bus,
     ISessionCommandRepository repository,
+    IBrokerQueryRepository brokerQueryRepository,
     ILogger<ClientConnectedLogHandler> logger) : IConsumer<ConnectedLog>
 {
     public async Task Consume(ConsumeContext<ConnectedLog> context)
@@ -22,9 +24,11 @@ public class ClientConnectedLogHandler(
         else
             logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] Failed to store client connection log.", context.Message.BrokerId, context.Message.SessionId);
 
+        var broker = await brokerQueryRepository.GetBroker(context.Message.BrokerId, context.CancellationToken);
         var internalEvent = new DataSourceStateEvent
         {
             DataSourceId = context.Message.BrokerId,
+            OwnerId = broker?.OwnerId ?? Guid.Empty,
             State = ClientState.Working.ToString()
         };
 

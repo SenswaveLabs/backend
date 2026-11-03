@@ -2,6 +2,7 @@ using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.Integration.DataSource.BrokerConnection.Notifications;
 using Senswave.Integration.Devices.SubscriptionUsage;
+using Senswave.Integration.DataSource.Events;
 
 namespace Senswave.DataSources.Application.Brokers.Brokers.Features.DeleteSubscribtion;
 
@@ -67,6 +68,14 @@ internal sealed class DeleteSubscribtionHandler(
         };
 
         await messageBus.Publish(message, cancellationToken);
+        await messageBus.Publish(new DataSourceChangedEvent
+        {
+            DataSourceId = request.BrokerId,
+            OwnerId = request.UserId,
+            Resource = DataSourceChangeResource.Subscriptions,
+            Change = DataSourceChangeKind.Deleted,
+            SubscriptionId = request.SubscriptionId,
+        }, cancellationToken);
 
         logger.LogInformation("[Broker: {brokerId}] [Subscription: {subscriptionId}] Subscription deleted for topic: {topic}.",
             request.BrokerId, request.SubscriptionId, subscription.Topic);
