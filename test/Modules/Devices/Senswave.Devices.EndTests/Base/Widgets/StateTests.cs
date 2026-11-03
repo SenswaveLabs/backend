@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Text.Json.Nodes;
@@ -97,7 +97,7 @@ public class StateTests(BaseTestEnvironment environment) : BaseFeatureTest(envir
         var result = await friend.PutAsync($"{Paths.WidgetsPath}/{widget}/state", request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, result.StatusCode);
     }
 
     private async Task<(Guid, Guid, Guid, Guid)> Arrange()

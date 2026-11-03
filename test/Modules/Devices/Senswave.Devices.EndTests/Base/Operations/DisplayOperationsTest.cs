@@ -38,10 +38,15 @@ public class DisplayOperationsTest(BaseTestEnvironment factory) : BaseFeatureTes
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(responseContent);
         Assert.Equal(2, data!["items"]!.AsArray().Count());
+        Assert.Equal(1, data["page"]!.GetValue<int>());
+        Assert.Equal(10, data["pageSize"]!.GetValue<int>());
+        Assert.Equal(2, data["totalCount"]!.GetValue<int>());
+        var names = data["items"]!.AsArray().Select(item => item!["name"]!.GetValue<string>()).ToList();
+        Assert.Equal(names.OrderBy(name => name, StringComparer.Ordinal), names);
     }
 
     [Fact]
-    public async Task FailedToGetSecondPage()
+    public async Task EmptySecondPage_ReturnsOkWithPaginationMetadata()
     {
         // Arrange
         var client = CreateUnauthorizedClient();
@@ -51,8 +56,15 @@ public class DisplayOperationsTest(BaseTestEnvironment factory) : BaseFeatureTes
         await AuthorizeClientAsUser(client);
         var response = await client.GetAsync($"{Paths.OperationsPath}/display?deviceId={device}&page=2&size=7");
 
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var data = JsonNode.Parse(responseContent)!;
+
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Empty(data["items"]!.AsArray());
+        Assert.Equal(2, data["page"]!.GetValue<int>());
+        Assert.Equal(7, data["pageSize"]!.GetValue<int>());
+        Assert.Equal(1, data["totalCount"]!.GetValue<int>());
     }
 
     [Theory]

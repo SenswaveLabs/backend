@@ -7,29 +7,36 @@ namespace Senswave.Devices.Application.Operations.Features.DisplayOperations;
 public class DisplayOperationsHandler(
     IOperationAccessService accessService,
     IOperationQueryRepository repository,
-    ILogger<DisplayOperationsHandler> logger) : IQueryHandler<DisplayOperationsQuery, IEnumerable<Operation>>
+    ILogger<DisplayOperationsHandler> logger) : IQueryHandler<DisplayOperationsQuery, DisplayOperationsModel>
 {
-    public async Task<Result<IEnumerable<Operation>>> Handle(DisplayOperationsQuery request, CancellationToken cancellationToken)
+    public async Task<Result<DisplayOperationsModel>> Handle(DisplayOperationsQuery request, CancellationToken cancellationToken)
     {
         var canDisplay = await accessService.CanDisplayDevice(request.UserId, request.DeviceId, cancellationToken);
 
         if (!canDisplay)
-            return Result<IEnumerable<Operation>>.Failure(canDisplay.Errors);
+            return Result<DisplayOperationsModel>.Failure(canDisplay.Errors);
 
+        var totalCount = await repository.CountOperationsByDevice(request.DeviceId, cancellationToken);
         var operations = await repository.GetOperations(request.DeviceId, request.Page, request.Size, cancellationToken);
 
         if (operations.Count == 0)
         {
-            logger.LogWarning("[User: {UserId}] No operations found for device: {DeviceId}.",
+            logger.LogInformation("[User: {UserId}] No operations found for device: {DeviceId} on page {Page}.",
                 request.UserId,
-                request.DeviceId);
-            return Result<IEnumerable<Operation>>.Failure(DisplayOperationsErrors.OperationsNotFound);
+                request.DeviceId,
+                request.Page);
         }
 
         logger.LogInformation("[User: {UserId}] Retrieved {Count} operations for device: {DeviceId}.",
             request.UserId,
             operations.Count,
             request.DeviceId);
-        return Result<IEnumerable<Operation>>.Success(operations);
+        return Result<DisplayOperationsModel>.Success(new DisplayOperationsModel
+        {
+            Items = operations,
+            Page = request.Page,
+            PageSize = request.Size,
+            TotalCount = totalCount
+        });
     }
 }

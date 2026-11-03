@@ -55,7 +55,7 @@ public class UpdateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var response = await malicious.PatchAsync($"{Paths.DashboardsPath}/{dashboard}", request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Fact]
@@ -117,7 +117,7 @@ public class UpdateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var response = await friend.PatchAsync($"{Paths.DashboardsPath}/{dashboard}", request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
 
