@@ -3,6 +3,8 @@ using Senswave.Devices.Domain.Dashboards.Factories;
 using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Dashboards.Services;
 using Senswave.Devices.Domain.Devices.Options;
+using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Integration.Devices.Events;
 
 namespace Senswave.Devices.Application.Dashboards.Features.CreateDashboard;
 
@@ -12,7 +14,8 @@ public class CreateDashboardHandler(
     IDashboardsQueryRespository queryRepository,
     IOptions<DevicesOptions> options,
     IDashboardCommandRepository commandRepository,
-    ILogger<CreateDashboardHandler> logger) : ICommandHandler<CreateDashboardCommand, Dashboard>
+    ILogger<CreateDashboardHandler> logger,
+    IPublishMessageBus messageBus) : ICommandHandler<CreateDashboardCommand, Dashboard>
 {
     public async Task<Result<Dashboard>> Handle(CreateDashboardCommand request, CancellationToken cancellationToken)
     {
@@ -65,6 +68,15 @@ public class CreateDashboardHandler(
         logger.LogInformation("[UserId: {UserId}][DeviceId: {DeviceId}] Dashboard created successfully.",
             request.UserId,
             request.DeviceId);
+        {
+            await messageBus.Publish(new DeviceConfigurationChangedEvent
+            {
+                DeviceId = request.DeviceId,
+                DashboardId = dashboard.Id,
+                ChangeType = DeviceConfigurationChangeType.Dashboards,
+                Change = DeviceChangeKind.Created
+            }, cancellationToken);
+        }
         return Result<Dashboard>.Success(dashboard);
     }
 }

@@ -119,8 +119,10 @@ public class WidgetFactory(
 
                     returnWidgets.Add(new InvalidWidget());
                 }
-
-                returnWidgets.Add(parsedWidget.Data);
+                else
+                {
+                    returnWidgets.Add(parsedWidget.Data);
+                }
             }
         }
 

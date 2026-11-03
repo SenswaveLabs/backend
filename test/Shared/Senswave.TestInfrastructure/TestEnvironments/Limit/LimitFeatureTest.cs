@@ -117,8 +117,15 @@ public class LimitFeatureTest(WebApplicationFactory<Program> factory) : IClassFi
     protected async Task<Guid> PostBooleanOperation(Guid deviceId, string? topic= null)
         => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId, true, topic);
 
-    protected async Task<HttpResponseMessage> PostBooleanOperationNoChecks(Guid deviceId)
-        => await Tests.PostBooleanOperationNoChecks(Factory.CreateClient(), deviceId);
+    protected async Task<HttpResponseMessage> PostBooleanOperationNoChecks(Guid deviceId, string? topic = null)
+        => await Tests.PostBooleanOperationNoChecks(Factory.CreateClient(), deviceId, topic);
+
+    protected async Task<bool> SubscriptionExists(string topic)
+    {
+        using var scope = Factory.Server.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DataSourcesContext>();
+        return await context.Subscribtions.AnyAsync(subscription => subscription.Topic == topic);
+    }
 
     protected async Task<Guid> PostDashboard(Guid deviceId)
         => await Tests.PostDashboard(Factory.CreateClient(), deviceId);

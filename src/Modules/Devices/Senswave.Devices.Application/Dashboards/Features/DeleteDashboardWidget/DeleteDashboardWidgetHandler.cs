@@ -1,6 +1,8 @@
 ﻿using Senswave.Devices.Domain.Dashboards.Factories;
 using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Dashboards.Services;
+using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Integration.Devices.Events;
 
 namespace Senswave.Devices.Application.Dashboards.Features.DeleteDashboardWidget;
 
@@ -8,7 +10,8 @@ internal sealed class DeleteDashboardWidgetHandler(
     IDashboardAccessService accessService,
     IDashboardCommandRepository commandRepository,
     DashboardFactory factory,
-    ILogger<DeleteDashboardWidgetHandler> logger) : ICommandHandler<DeleteDashboardWidgetCommand>
+    ILogger<DeleteDashboardWidgetHandler> logger,
+    IPublishMessageBus messageBus) : ICommandHandler<DeleteDashboardWidgetCommand>
 {
     public async Task<Result> Handle(DeleteDashboardWidgetCommand request, CancellationToken cancellationToken)
     {
@@ -46,6 +49,16 @@ internal sealed class DeleteDashboardWidgetHandler(
         }
 
         logger.LogInformation("[UserId: {UserId}][DashboardId: {DashboardId}] Widget removed successfully from dashboard.", request.UserId, request.DashboardId);
+        {
+            await messageBus.Publish(new DeviceConfigurationChangedEvent
+            {
+                DeviceId = dashboard.DeviceId,
+                DashboardId = dashboard.Id,
+                WidgetId = request.WidgetId,
+                ChangeType = DeviceConfigurationChangeType.Dashboards,
+                Change = DeviceChangeKind.Updated
+            }, cancellationToken);
+        }
         return Result.Success();
     }
 }

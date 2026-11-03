@@ -279,6 +279,13 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         return session.Id;
     }
 
+    protected async Task<bool> SubscriptionExists(string topic)
+    {
+        using var scope = Factory.Server.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DataSourcesContext>();
+        return await context.Subscribtions.AnyAsync(subscription => subscription.Topic == topic);
+    }
+
     protected async Task<Guid> PrepareSubscribtion(Guid brokerId, string? topic = null)
     {
         using var scope = Factory.Server.Services.CreateScope();

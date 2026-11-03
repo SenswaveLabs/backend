@@ -1,12 +1,15 @@
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.ShareDevices.Repositories;
+using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Integration.Devices.Events;
 
 namespace Senswave.Devices.Application.ShareDevices.Features.DeleteDeviceSharing;
 
 public class DeleteDeviceSharingHandler(
     IDeviceAccessService accessService,
     IDeviceSharingCommandRepository sharingRepository,
-    ILogger<DeleteDeviceSharingHandler> logger)
+    ILogger<DeleteDeviceSharingHandler> logger,
+    IPublishMessageBus messageBus)
     : ICommandHandler<DeleteDeviceSharingCommand>
 {
     public async Task<Result> Handle(DeleteDeviceSharingCommand request, CancellationToken cancellationToken)
@@ -33,6 +36,12 @@ public class DeleteDeviceSharingHandler(
         }
 
         logger.LogInformation("[User: {UserId}] Device sharing deleted successfully: {DeviceSharingId}", request.UserId, request.DeviceSharingId);
+        await messageBus.Publish(new DevicePermissionsChangedEvent
+        {
+            DeviceId = deviceSharing.DeviceId,
+            ActorUserId = request.UserId,
+            UserId = deviceSharing.UserId
+        }, cancellationToken);
         return Result.Success();
     }
 }

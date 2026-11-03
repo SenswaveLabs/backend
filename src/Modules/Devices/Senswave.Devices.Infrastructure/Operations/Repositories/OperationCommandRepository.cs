@@ -53,6 +53,7 @@ internal class OperationCommandRepository(
         var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
         try
         {
+
             var dataReference = await context.DataReferences
                 .Where(x => x.DataSourceDataReferenceId == operation.DataReferenceId)
                 .FirstOrDefaultAsync(cancellationToken);
