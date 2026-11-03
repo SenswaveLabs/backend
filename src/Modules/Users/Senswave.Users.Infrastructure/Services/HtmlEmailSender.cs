@@ -1,5 +1,8 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Senswave.Users.Domain;
 using Senswave.Users.Domain.Entity;
+using Senswave.Users.Domain.Enums;
 using Senswave.Users.Domain.Interfaces;
 using Senswave.Users.Infrastructure.Options;
 
@@ -8,6 +11,7 @@ namespace Senswave.Users.Infrastructure.Services;
 internal class HtmlEmailSender(
     IOptionsMonitor<EmailSenderOptions> emailOptions,
     IEmailService emailService,
+    IHttpContextAccessor httpContextAccessor,
     ILogger<HtmlEmailSender> logger) : IEmailSender<User>, IDeleteAccountService
 {
     const string confirmationSubject = "Confirm your email";
@@ -128,7 +132,16 @@ internal class HtmlEmailSender(
 
     private string UpdateConfirmLink(string originalLink)
     {
-        var domain = emailOptions.CurrentValue.ConfirmationUrl;
+        var options = emailOptions.CurrentValue;
+        var domain = httpContextAccessor.HttpContext?.Items[RegistrationContext.SourceItemKey] switch
+        {
+            RegistrationSource.Web => options.ConfirmationUrlWeb,
+            RegistrationSource.Mobile => options.ConfirmationUrlMobile,
+            _ => options.ConfirmationUrl
+        };
+
+        if (string.IsNullOrEmpty(domain))
+            domain = options.ConfirmationUrl;
 
         if (string.IsNullOrEmpty(domain))
             return originalLink;

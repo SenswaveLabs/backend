@@ -14,7 +14,9 @@ public class ConfirmEmailV2Endpoint : IEndpoint
     {
         app.MapGet("auth/confirmEmail", ConfirmEmailV2)
             .MapToApiVersion(2)
+            .Produces(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status302Found)
+            .Produces(StatusCodes.Status400BadRequest)
             .Produces(StatusCodes.Status401Unauthorized)
             .WithTags(UsersModule.AuthorizationTag)
             .WithGroupName(UsersModule.GroupName);
@@ -52,10 +54,18 @@ public class ConfirmEmailV2Endpoint : IEndpoint
         if (!result.Succeeded)
         {
             logger.LogError("[User: {userId}] Failed to confirm email.", userId);
-            return TypedResults.Redirect(options.Value.ConfirmEmailV2.FailureRedirect);
+            return RedirectOrBadRequest(options.Value.ConfirmEmailV2.FailureRedirect);
         }
 
         logger.LogInformation("[User: {userId}] Email confirmed.", userId);
-        return Results.Redirect(options.Value.ConfirmEmailV2.SuccessRedirect);
+        return RedirectOrOk(options.Value.ConfirmEmailV2.SuccessRedirect);
     }
+
+    private static IResult RedirectOrOk(string redirectUrl) => string.IsNullOrWhiteSpace(redirectUrl)
+        ? TypedResults.Ok()
+        : TypedResults.Redirect(redirectUrl);
+
+    private static IResult RedirectOrBadRequest(string redirectUrl) => string.IsNullOrWhiteSpace(redirectUrl)
+        ? TypedResults.BadRequest()
+        : TypedResults.Redirect(redirectUrl);
 }
