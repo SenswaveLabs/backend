@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.AspNetCore.SignalR.Client;
 using Senswave.LiveUpdates.EndTests.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 
@@ -128,4 +128,56 @@ public class LiveUpdatesHubTests(BaseTestEnvironment factory) : BaseFeatureTest(
         Assert.Equal(HubConnectionState.Connected, connection.State);
         Assert.True(initialized);
     }
+
+    [Fact]
+    public async Task InvalidHomeReferenceId_ReturnsFailedToInitialize()
+    {
+        // Arrange
+        string? failureReason = null;
+        var client = CreateUnauthorizedClient();
+        var connection = await client.ToSignalR(CreateHandler());
+
+        connection.On<string>("FailedToInitialize", (message) =>
+        {
+            failureReason = message;
+        });
+
+        // Act
+        await connection.StartAsync();
+        await connection.InvokeAsync("Initialize", "not-a-guid");
+        await Task.Delay(GlobalUsings.DefaultTimeout);
+
+        // Assert
+        Assert.Equal(HubConnectionState.Connected, connection.State);
+        Assert.NotNull(failureReason);
+        Assert.Equal("Invalid home reference ID.", failureReason);
+    }
+
+    [Fact]
+    public async Task ReinitializeSameHome_IsIdempotentAndSucceeds()
+    {
+        // Arrange
+        var initCount = 0;
+        var homeId = await PostHome();
+
+        var client = CreateUnauthorizedClient();
+        var connection = await client.ToSignalR(CreateHandler());
+        connection.On("Initialized", () =>
+        {
+            initCount++;
+        });
+
+        // Act
+        await connection.StartAsync();
+        await connection.InvokeAsync("Initialize", homeId.ToString());
+        await Task.Delay(GlobalUsings.DefaultTimeout);
+
+        await connection.InvokeAsync("Initialize", homeId.ToString());
+        await Task.Delay(GlobalUsings.DefaultTimeout);
+
+        // Assert
+        Assert.Equal(HubConnectionState.Connected, connection.State);
+        Assert.Equal(2, initCount);
+    }
 }
+

@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moq;
 using Senswave.LiveUpdates.Api;
@@ -11,7 +11,7 @@ namespace Senswave.LiveUpdates.UnitTests.Services;
 public class RateLimiterServiceTests
 {
     private const int Tokens = 5;
-    private const int PeriodSeconds = 10;
+    private const int PeriodSeconds = 1;
 
     private readonly RateLimitingService rateLimiterService;
 
@@ -80,7 +80,7 @@ public class RateLimiterServiceTests
         }
 
         // Wait for the period to reset
-        await Task.Delay(TimeSpan.FromSeconds(PeriodSeconds + 1));
+        await Task.Delay(TimeSpan.FromMilliseconds(1200));
 
         var result = await rateLimiterService.RateLimitingAllowsToWork(connectionId);
 
