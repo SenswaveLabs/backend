@@ -2,6 +2,8 @@ using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Factory;
 using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
+using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Integration.Devices.Events;
 
 namespace Senswave.Devices.Application.Widgets.Features.CreateWidget;
 
@@ -9,7 +11,8 @@ public class CreateWidgetHandler(
     WidgetFactory factory,
     IWidgetAccessService widgetAccessService,
     IWidgetCommandRepository repository,
-    ILogger<CreateWidgetHandler> logger) : ICommandHandler<CreateWidgetCommand, Widget>
+    ILogger<CreateWidgetHandler> logger,
+    IPublishMessageBus messageBus) : ICommandHandler<CreateWidgetCommand, Widget>
 {
     public async Task<Result<Widget>> Handle(CreateWidgetCommand request, CancellationToken cancellationToken)
     {
@@ -63,6 +66,13 @@ public class CreateWidgetHandler(
         logger.LogInformation("[Device: {device}] [Operation: {operation}] Widget created successfully.",
             operation.DeviceId,
             operation.Id);
+        await messageBus.Publish(new DeviceConfigurationChangedEvent
+            {
+                DeviceId = operation.DeviceId,
+                WidgetId = widgetResult.Data.Id,
+                ChangeType = DeviceConfigurationChangeType.Widgets,
+                Change = DeviceChangeKind.Created
+            }, cancellationToken);
         return Result<Widget>.Success(widgetResult.Data);
     }
 }

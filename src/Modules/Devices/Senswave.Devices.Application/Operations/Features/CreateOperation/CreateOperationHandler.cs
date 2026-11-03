@@ -4,7 +4,11 @@ using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Integration.DataSource.CreateSubscription;
+using Senswave.Integration.DataSource.DeleteSubscription;
+using Senswave.Integration.Shared;
 using Senswave.Integration.Homes.HomeDataSource;
+using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Integration.Devices.Events;
 
 namespace Senswave.Devices.Application.Operations.Features.CreateOperation;
 
@@ -16,7 +20,9 @@ public class CreateOperationHandler(
     IOptions<DevicesOptions> options,
     IRequestClient<HomeDataSourceRequest> defaultBrokerClient,
     IRequestClient<CreateSubscriptionRequest> subscriptionClient,
-    ILogger<CreateOperationHandler> logger) : ICommandHandler<CreateOperationCommand, Operation>
+    IRequestClient<DeleteSubscriptionRequest> deleteSubscriptionClient,
+    ILogger<CreateOperationHandler> logger,
+    IPublishMessageBus messageBus) : ICommandHandler<CreateOperationCommand, Operation>
 {
 
     public async Task<Result<Operation>> Handle(CreateOperationCommand request, CancellationToken cancellationToken)
@@ -48,6 +54,27 @@ public class CreateOperationHandler(
             return Result<Operation>.Failure(CreateOperationErrors.BrokerNotFound);
         }
 
+        // Validate the complete operation definition before creating an external
+        // subscription. The data-reference value is irrelevant to factory validation.
+        var validationResult = await factory.Initialize(
+            request.DeviceId,
+            Guid.Empty,
+            request.Name,
+            request.Type,
+            request.Configuration,
+            cancellationToken);
+
+        if (validationResult.IsFailure)
+            return Result<Operation>.Failure(validationResult.Errors);
+
+        var operationsCount = await queryRepository.CountOperationsByDevice(request.DeviceId, cancellationToken);
+
+        if (options.Value.Limits.OperationsPerDevice <= operationsCount)
+        {
+            logger.LogWarning("[User: {UserId}] Operations limit reached for device: {DeviceId}.", request.UserId, request.DeviceId);
+            return Result<Operation>.Failure(CreateOperationErrors.OperationsLimitReached);
+        }
+
         var topicRequest = new CreateSubscriptionRequest
         {
             BrokerId = defaultBrokerResponse.Message.DataSourceId,
@@ -69,17 +96,8 @@ public class CreateOperationHandler(
         if (initializationResult.IsFailure)
         {
             logger.LogWarning("[User: {UserId}] Failed to initialize operation for device: {DeviceId}.", request.UserId, request.DeviceId);
+            await CompensateSubscription(subscriptionResponse.Message, cancellationToken);
             return Result<Operation>.Failure(initializationResult.Errors);
-        }
-
-        //TODO: Redis lock for device
-
-        var operationsCount = await queryRepository.CountOperationsByDevice(request.DeviceId, cancellationToken);
-
-        if (options.Value.Limits.OperationsPerDevice <= operationsCount)
-        {
-            logger.LogWarning("[User: {UserId}] Operations limit reached for device: {DeviceId}.", request.UserId, request.DeviceId);
-            return Result<Operation>.Failure(CreateOperationErrors.OperationsLimitReached);
         }
 
         var operation = initializationResult.Data.AsOperationEntity();
@@ -92,10 +110,37 @@ public class CreateOperationHandler(
         if (!createResult)
         {
             logger.LogError("[User: {UserId}] Failed to create operation for device: {DeviceId}.", request.UserId, request.DeviceId);
+            await CompensateSubscription(subscriptionResponse.Message, cancellationToken);
             return Result<Operation>.Failure(createResult.Errors);
         }
 
+        await messageBus.Publish(new DeviceConfigurationChangedEvent
+        {
+            DeviceId = request.DeviceId,
+            OperationId = operation.Id,
+            ChangeType = DeviceConfigurationChangeType.Operations,
+            Change = DeviceChangeKind.Created
+        }, cancellationToken);
+
         logger.LogInformation("[User: {UserId}] Successfully created operation for device: {DeviceId}.", request.UserId, request.DeviceId);
         return Result<Operation>.Success(operation);
+    }
+
+    private async Task CompensateSubscription(CreateSubscriptionResponse subscription, CancellationToken cancellationToken)
+    {
+        if (!subscription.Created)
+            return;
+
+        try
+        {
+            var response = await deleteSubscriptionClient.GetResponse<DeleteSubscriptionResponse>(
+                new DeleteSubscriptionRequest { SubscriptionId = subscription.SubscriptionId }, cancellationToken);
+            if (response.Message.IsFailure)
+                logger.LogError("[Subscription: {subscriptionId}] Compensation failed: {error}.", subscription.SubscriptionId, response.Message.Error);
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "[Subscription: {subscriptionId}] Compensation request failed.", subscription.SubscriptionId);
+        }
     }
 }

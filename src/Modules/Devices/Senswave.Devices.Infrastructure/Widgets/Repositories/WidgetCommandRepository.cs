@@ -2,11 +2,13 @@ using Microsoft.EntityFrameworkCore;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Repositories;
+using Senswave.Devices.Domain.Devices.Options;
 
 namespace Senswave.Devices.Infrastructure.Widgets.Repositories;
 
 public class WidgetCommandRepository(
     DevicesContext context,
+    IOptions<DevicesOptions> options,
     ILogger<WidgetCommandRepository> logger) : IWidgetCommandRepository
 {
     public Task<Operation?> GetOperationWithDevice(Guid operationId, CancellationToken cancellationToken) => context.Operations
@@ -25,6 +27,18 @@ public class WidgetCommandRepository(
 
         try
         {
+            var lockKey = BitConverter.ToInt64(widget.OperationId.ToByteArray(), 0);
+            await context.Database.ExecuteSqlInterpolatedAsync(
+                $"SELECT pg_advisory_xact_lock({lockKey})",
+                cancellationToken);
+
+            var count = await context.Widgets.CountAsync(item => item.OperationId == widget.OperationId, cancellationToken);
+            if (count >= options.Value.Limits.WidgetsPerOperation)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return Result.Failure(Error.Conflict("WidgetsLimitReached", "The operation widget limit has been reached."));
+            }
+
             if (widget.Operation != null)
             {
                 context.Operations.Attach(widget.Operation);

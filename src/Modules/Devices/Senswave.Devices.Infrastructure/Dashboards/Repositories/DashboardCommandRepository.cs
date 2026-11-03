@@ -1,11 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Repositories;
+using Senswave.Devices.Domain.Devices.Options;
 
 namespace Senswave.Devices.Infrastructure.Dashboards.Repositories;
 
 internal sealed class DashboardCommandRepository(
     DevicesContext context,
+    IOptions<DevicesOptions> options,
     ILogger<DashboardCommandRepository> logger) : IDashboardCommandRepository
 {
     public async Task<Result> CreateDashboard(Dashboard dashboard, CancellationToken cancellationToken)
@@ -14,6 +16,18 @@ internal sealed class DashboardCommandRepository(
 
         try
         {
+            var lockKey = BitConverter.ToInt64(dashboard.DeviceId.ToByteArray(), 0);
+            await context.Database.ExecuteSqlInterpolatedAsync(
+                $"SELECT pg_advisory_xact_lock({lockKey})",
+                cancellationToken);
+
+            var count = await context.Dashboards.CountAsync(item => item.DeviceId == dashboard.DeviceId, cancellationToken);
+            if (count >= options.Value.Limits.DashboardsPerDevice)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return Result.Failure(Error.Conflict("DashboardsLimitReached", "The device dashboard limit has been reached."));
+            }
+
             await context.Dashboards.AddAsync(dashboard, cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
@@ -33,12 +47,20 @@ internal sealed class DashboardCommandRepository(
 
         try
         {
+            var expectedUpdatedAtUtc = dashboard.UpdatedAtUtc;
+            dashboard.UpdatedAtUtc = DateTime.UtcNow;
             context.Dashboards.Attach(dashboard);
             context.Dashboards.Update(dashboard);
+            context.Entry(dashboard).Property(item => item.UpdatedAtUtc).OriginalValue = expectedUpdatedAtUtc;
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
 
             return Result.Success();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return Result.Failure(Error.Conflict("DashboardConcurrencyConflict", "The dashboard was changed by another request. Refresh and retry."));
         }
         catch (Exception ex)
         {

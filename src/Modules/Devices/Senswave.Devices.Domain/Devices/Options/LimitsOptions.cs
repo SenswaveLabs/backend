@@ -6,6 +6,7 @@ public class LimitsOptions
 
     public int DevicesPerHome { get; set; } = 30;
     public int OperationsPerDevice { get; set; } = 30;
+    public int WidgetsPerOperation { get; set; } = 30;
     public int OperationValuesPerOperation { get; set; } = 100;
     public int DashboardsPerDevice { get; set; } = 4;
 }

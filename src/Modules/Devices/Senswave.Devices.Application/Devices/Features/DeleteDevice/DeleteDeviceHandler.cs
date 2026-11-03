@@ -1,12 +1,15 @@
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
+using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Integration.Devices.Events;
 
 namespace Senswave.Devices.Application.Devices.Features.DeleteDevice;
 
 public class DeleteDeviceHandler(
     IDeviceAccessService accessService,
     IDeviceCommandRepository commandRepository,
-    ILogger<DeleteDeviceHandler> logger) : ICommandHandler<DeleteDeviceCommand>
+    ILogger<DeleteDeviceHandler> logger,
+    IPublishMessageBus messageBus) : ICommandHandler<DeleteDeviceCommand>
 {
     public async Task<Result> Handle(DeleteDeviceCommand request, CancellationToken cancellationToken)
     {
@@ -43,6 +46,12 @@ public class DeleteDeviceHandler(
         }
 
         logger.LogInformation("[UserId: {UserId}][DeviceId: {DeviceId}] Device deleted successfully.", request.UserId, request.DeviceId);
+        await messageBus.Publish(new DeviceTopologyChangedEvent
+            {
+                HomeId = device.HomeReference.HomeId,
+                DeviceId = device.Id,
+                IsDeleted = true
+            }, cancellationToken);
         return Result.Success();
     }
 }

@@ -4,6 +4,8 @@ using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Integration.Homes.Home;
 using Senswave.Integration.Homes.RoomAccess;
+using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Integration.Devices.Events;
 
 namespace Senswave.Devices.Application.Devices.Features.CreateDevice;
 
@@ -14,7 +16,8 @@ public class CreateDeviceHandler(
     IRequestClient<RoomAccessRequest> roomClient,
     IOptions<DevicesOptions> options,
     IRequestClient<HomeRequest> dataSourceRequestClient,
-    ILogger<CreateDeviceHandler> logger) : ICommandHandler<CreateDeviceCommand, Device>
+    ILogger<CreateDeviceHandler> logger,
+    IPublishMessageBus messageBus) : ICommandHandler<CreateDeviceCommand, Device>
 {
     public async Task<Result<Device>> Handle(CreateDeviceCommand request, CancellationToken cancellationToken)
     {
@@ -101,6 +104,11 @@ public class CreateDeviceHandler(
         }
 
         logger.LogInformation("[User: {userId}][Home: {homeId}] Device created successfully.", request.UserId, request.HomeId);
+        await messageBus.Publish(new DeviceTopologyChangedEvent
+            {
+                HomeId = request.HomeId,
+                DeviceId = device.Id
+            }, cancellationToken);
         return Result<Device>.Success(device);
     }
 }

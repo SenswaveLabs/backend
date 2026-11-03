@@ -1,11 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Repositories;
+using Senswave.Devices.Domain.Devices.Options;
 
 namespace Senswave.Devices.Infrastructure.Devices.Repositories;
 
 public class DevicesCommandRepository(
     DevicesContext context,
+    IOptions<DevicesOptions> options,
     ILogger<DevicesCommandRepository> logger) : IDeviceCommandRepository
 {
     public async Task<Result> CreateDevice(Guid homeId, Guid homeOwnerId, Device device, CancellationToken cancellationToken)
@@ -14,6 +16,19 @@ public class DevicesCommandRepository(
 
         try
         {
+            var lockKey = BitConverter.ToInt64(homeId.ToByteArray(), 0);
+            await context.Database.ExecuteSqlInterpolatedAsync(
+                $"SELECT pg_advisory_xact_lock({lockKey})",
+                cancellationToken);
+
+            var devicesInHome = await context.Devices
+                .CountAsync(item => item.HomeReference!.HomeId == homeId, cancellationToken);
+            if (devicesInHome >= options.Value.Limits.DevicesPerHome)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return Result.Failure(Error.Conflict("DevicesLimitReached", "The home device limit has been reached."));
+            }
+
             var homeReference = await context.HomeReferences
                 .Where(x => x.HomeId  == homeId)
                 .Where(x => x.OwnerId == homeOwnerId)
@@ -106,6 +121,7 @@ public class DevicesCommandRepository(
 
     public Task<Device?> GetDeviceForDeletion(Guid deviceId, CancellationToken cancellationToken) => context.Devices
         .Where(x => x.Id == deviceId)
+        .Include(x => x.HomeReference)
         .Include(x => x.Operations)
         .Include(x => x.DataReferences)
         .Include(x => x.Dashboards)
