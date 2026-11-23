@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
@@ -24,6 +24,7 @@ namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private readonly static SemaphoreSlim _synchronizer = new(1, 1);
+    private static readonly TimeSpan InitializationTimeout = TimeSpan.FromSeconds(45);
 
 #if TESTS
     internal static readonly IDatabase Database = new PostgreSqlFixture("SenswaveEndTests");
@@ -73,7 +74,8 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
         },
         Sharings = new()
         {
-            InvitationExpiresInSeconds = 10
+            InvitationExpiresInSeconds = 10,
+            ActiveInvitationsPerOwner = 10000
         }
     };
 
@@ -137,8 +139,18 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
 
         try
         {
-            await Database.InitializeAsync();
-            await MessageBus.InitializeAsync();
+            try
+            {
+                await Task.WhenAll(Database.InitializeAsync(), MessageBus.InitializeAsync())
+                    .WaitAsync(InitializationTimeout);
+            }
+            catch (TimeoutException exception)
+            {
+                throw new InvalidOperationException(
+                    $"End-test environment did not start PostgreSQL/RabbitMQ within {InitializationTimeout.TotalSeconds} seconds. " +
+                    "Verify Docker daemon access and availability of the postgres:17.6 and rabbitmq:4.1.3-management images.",
+                    exception);
+            }
 
             if (!Database.IsWorking())
             {
