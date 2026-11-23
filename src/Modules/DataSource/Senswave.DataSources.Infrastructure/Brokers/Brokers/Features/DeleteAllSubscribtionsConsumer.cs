@@ -1,15 +1,23 @@
-﻿using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
+﻿using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.Integration.DataSource.DeleteAllSubscribtions;
 using Senswave.Integration.Shared;
+using Senswave.Integration.DataSource.Events;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Brokers.Features;
 
 internal sealed class DeleteAllSubscribtionsConsumer(
     ISubscribtionCommandRepository repository,
+    ISubscribtionQueryRepository queryRepository,
+    IBrokerQueryRepository brokerQueryRepository,
+    IPublishMessageBus messageBus,
     ILogger<DeleteAllSubscribtionsConsumer> logger) : IConsumer<DeleteAllSubscribtionsRequest>
 {
     public async Task Consume(ConsumeContext<DeleteAllSubscribtionsRequest> context)
     {
+        var subscriptionsCount = await queryRepository.CountSubscribtions(
+            context.Message.DataSourceId,
+            context.CancellationToken);
         var removeResult = await repository.DeleteAllSubscribtions(context.Message.DataSourceId, context.CancellationToken);
 
         var response = BaseInternalResponse.Success();
@@ -23,6 +31,18 @@ internal sealed class DeleteAllSubscribtionsConsumer(
         else
         {
             logger.LogInformation("[DataSource: {dataSourceId}] Deleted all subscriptions.", context.Message.DataSourceId);
+
+            var broker = await brokerQueryRepository.GetBroker(context.Message.DataSourceId, context.CancellationToken);
+            if (broker is not null && subscriptionsCount > 0)
+            {
+                await messageBus.Publish(new DataSourceChangedEvent
+                {
+                    DataSourceId = context.Message.DataSourceId,
+                    OwnerId = broker.OwnerId,
+                    Resource = DataSourceChangeResource.Subscriptions,
+                    Change = DataSourceChangeKind.Reset,
+                }, context.CancellationToken);
+            }
         }
 
         await context.RespondAsync<DeleteAllSubscribtionsResponse>(response);

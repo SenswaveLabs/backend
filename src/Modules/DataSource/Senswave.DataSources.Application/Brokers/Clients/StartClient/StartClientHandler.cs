@@ -1,9 +1,11 @@
 ﻿using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
+using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.Domain.Brokers.Brokers.Extensions;
 using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
 using Senswave.Integration.DataSource.BrokerConnection.Start;
+using Senswave.Integration.DataTransfer.DataSourceState;
 
 namespace Senswave.DataSources.Application.Brokers.Clients.StartClient;
 
@@ -11,6 +13,7 @@ internal sealed class StartClientHandler(
     IClientProxy clientProxy,
     ISessionQueryRepository queryRepository,
     ISessionCommandRepository sessionRepository,
+    IPublishMessageBus messageBus,
     ILogger<StartClientHandler> logger) : ICommandHandler<StartClientCommand>
 {
     public async Task<Result> Handle(StartClientCommand request, CancellationToken cancellationToken)
@@ -67,6 +70,12 @@ internal sealed class StartClientHandler(
         }
 
         await sessionRepository.FinishSession(newSession, cancellationToken);
+        await messageBus.Publish(new DataSourceStateEvent
+        {
+            DataSourceId = broker.Id,
+            OwnerId = broker.OwnerId,
+            State = "NotStarted",
+        }, cancellationToken);
         logger.LogError("[User: {userId}] [Broker: {brokerId}] Failed to start client.", request.UserId, request.BrokerId);
 
         return Result.Failure(StartClientErrors.FailedToStartSession);
