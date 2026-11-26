@@ -16,11 +16,16 @@ public class DisplayDevicePresenceV2Dto
     public DateTime? LastSeenAtUtc { get; set; }
 }
 
+public class DisplayDeviceHomeV2Dto
+{
+    public Guid Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+}
+
 public class DisplayDeviceV2Dto
 {
     public Guid Id { get; set; }
-    public Guid HomeId { get; set; }
-    public string HomeName { get; set; } = string.Empty;
+    public DisplayDeviceHomeV2Dto Home { get; set; } = new();
     public Guid? RoomId { get; set; }
     public string Name { get; set; } = string.Empty;
     public string Icon { get; set; } = string.Empty;
@@ -31,9 +36,7 @@ public class DisplayDeviceV2Dto
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
 
-    public bool CanAct { get; set; }
-    public bool CanManage { get; set; }
-    public bool IsOwner { get; set; }
+    public PermissionsDto Permissions { get; set; } = new();
 }
 
 public class DisplayDevicesV2Response
@@ -42,5 +45,5 @@ public class DisplayDevicesV2Response
     public int Page { get; set; }
     public int PageSize { get; set; }
     public int TotalCount { get; set; }
-    public bool CanCreate { get; set; }
+    public ListPermissionsDto Permissions { get; set; } = new();
 }

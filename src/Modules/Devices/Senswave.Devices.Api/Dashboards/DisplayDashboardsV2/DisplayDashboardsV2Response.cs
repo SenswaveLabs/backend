@@ -8,8 +8,7 @@ internal sealed class DisplayDashboardsV2Response
     public int Page { get; init; }
     public int PageSize { get; init; }
     public int TotalCount { get; init; }
-    public bool CanManage { get; init; }
-    public bool IsOwner { get; init; }
+    public ManagementPermissionsDto Permissions { get; init; } = new();
 }
 
 internal sealed class DashboardV2Dto

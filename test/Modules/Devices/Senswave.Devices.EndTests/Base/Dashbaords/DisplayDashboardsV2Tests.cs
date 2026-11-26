@@ -34,8 +34,8 @@ public class DisplayDashboardsV2Tests(BaseTestEnvironment factory) : BaseFeature
         Assert.Equal(0, json["totalCount"]!.GetValue<int>());
         Assert.Equal(1, json["page"]!.GetValue<int>());
         Assert.Equal(20, json["pageSize"]!.GetValue<int>());
-        Assert.True(json["canManage"]!.GetValue<bool>());
-        Assert.True(json["isOwner"]!.GetValue<bool>());
+        Assert.True(json["permissions"]!["manages"]!.GetValue<bool>());
+        Assert.True(json["permissions"]!["owns"]!.GetValue<bool>());
     }
 
     [Fact]
@@ -60,8 +60,8 @@ public class DisplayDashboardsV2Tests(BaseTestEnvironment factory) : BaseFeature
         Assert.Equal(2, json["totalCount"]!.GetValue<int>());
         Assert.Equal(1, json["page"]!.GetValue<int>());
         Assert.Equal(1, json["pageSize"]!.GetValue<int>());
-        Assert.True(json["canManage"]!.GetValue<bool>());
-        Assert.True(json["isOwner"]!.GetValue<bool>());
+        Assert.True(json["permissions"]!["manages"]!.GetValue<bool>());
+        Assert.True(json["permissions"]!["owns"]!.GetValue<bool>());
 
         var item = json["items"]!.AsArray()[0]!;
         Assert.NotNull(item["id"]);
@@ -96,7 +96,7 @@ public class DisplayDashboardsV2Tests(BaseTestEnvironment factory) : BaseFeature
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(2, json["items"]!.AsArray().Count);
-        Assert.False(json["isOwner"]!.GetValue<bool>());
-        Assert.Equal(privilege == "Manage", json["canManage"]!.GetValue<bool>());
+        Assert.False(json["permissions"]!["owns"]!.GetValue<bool>());
+        Assert.Equal(privilege == "Manage", json["permissions"]!["manages"]!.GetValue<bool>());
     }
 }

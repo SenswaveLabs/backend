@@ -38,11 +38,11 @@ public class GetDeviceV2Tests(BaseTestEnvironment factory) : BaseFeatureTest(fac
         Assert.Equal(deviceId, jsonNode["id"]!.GetValue<Guid>());
         Assert.Equal(home, jsonNode["home"]!["id"]!.GetValue<Guid>());
         Assert.False(string.IsNullOrWhiteSpace(jsonNode["home"]!["name"]!.GetValue<string>()));
-        Assert.True(jsonNode["home"]!["isOwner"]!.GetValue<bool>());
-        Assert.True(jsonNode["home"]!["canManage"]!.GetValue<bool>());
+        Assert.True(jsonNode["home"]!["permissions"]!["owns"]!.GetValue<bool>());
+        Assert.True(jsonNode["home"]!["permissions"]!["manages"]!.GetValue<bool>());
         Assert.Null(jsonNode["room"]);
-        Assert.True(jsonNode["canManage"]!.GetValue<bool>());
-        Assert.True(jsonNode["isOwner"]!.GetValue<bool>());
+        Assert.True(jsonNode["permissions"]!["manages"]!.GetValue<bool>());
+        Assert.True(jsonNode["permissions"]!["owns"]!.GetValue<bool>());
         Assert.False(jsonNode.AsObject().ContainsKey("tile"));
         Assert.False(jsonNode.AsObject().ContainsKey("presence"));
     }

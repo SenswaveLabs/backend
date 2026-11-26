@@ -11,8 +11,7 @@ public sealed class DeviceHomeV2Dto
     public Guid Id { get; init; }
     public string Name { get; init; } = string.Empty;
     public string Icon { get; init; } = string.Empty;
-    public bool IsOwner { get; init; }
-    public bool CanManage { get; init; }
+    public ManagementPermissionsDto Permissions { get; init; } = new();
 }
 
 public sealed class DeviceV2Response
@@ -24,7 +23,5 @@ public sealed class DeviceV2Response
     public DeviceHomeV2Dto Home { get; init; } = new();
     public DateTime CreatedAtUtc { get; init; }
     public DateTime UpdatedAtUtc { get; init; }
-    public bool CanAct { get; init; }
-    public bool CanManage { get; init; }
-    public bool IsOwner { get; init; }
+    public PermissionsDto Permissions { get; init; } = new();
 }

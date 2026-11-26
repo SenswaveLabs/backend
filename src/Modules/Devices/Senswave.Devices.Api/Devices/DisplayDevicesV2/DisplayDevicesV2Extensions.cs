@@ -12,8 +12,7 @@ internal static class DisplayDevicesV2Extensions
         Items = [.. model.Items.Select(x => new DisplayDeviceV2Dto
         {
             Id = x.Id,
-            HomeId = x.HomeId,
-            HomeName = x.HomeName,
+            Home = new DisplayDeviceHomeV2Dto { Id = x.HomeId, Name = x.HomeName },
             RoomId = x.RoomId,
             Name = x.Name,
             Icon = x.Icon,
@@ -31,14 +30,12 @@ internal static class DisplayDevicesV2Extensions
             },
             CreatedAtUtc = x.CreatedAtUtc,
             UpdatedAtUtc = x.UpdatedAtUtc,
-            CanAct = x.CanAct,
-            CanManage = x.CanManage,
-            IsOwner = x.IsOwner
+            Permissions = new PermissionsDto { Acts = x.CanAct, Manages = x.CanManage, Owns = x.IsOwner }
         })],
         Page = model.Page,
         PageSize = model.PageSize,
         TotalCount = model.TotalCount,
-        CanCreate = model.CanCreate
+        Permissions = new ListPermissionsDto { Creates = model.CanCreate }
     };
 
     internal static DisplayDevicesV2Response ToResponse(this Result<DisplayDevicesV2Model> result) => result.Data.ToResponse();

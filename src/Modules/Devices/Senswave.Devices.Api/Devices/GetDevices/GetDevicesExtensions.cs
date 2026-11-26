@@ -14,8 +14,7 @@ internal static class GetDevicesExtensions
             Icon = item.Icon,
             CreatedAtUtc = item.CreatedAtUtc,
             UpdatedAtUtc = item.UpdatedAtUtc,
-            CanManage = item.CanManage,
-            IsOwner = item.IsOwner,
+            Permissions = new ManagementPermissionsDto { Manages = item.CanManage, Owns = item.IsOwner },
             Room = item.Room is null
                 ? null
                 : new DeviceListRoomDto { Id = item.Room.Id, Name = item.Room.Name },
@@ -24,7 +23,7 @@ internal static class GetDevicesExtensions
         Page = model.Page,
         PageSize = model.PageSize,
         TotalCount = model.TotalCount,
-        CanCreate = model.CanCreate
+        Permissions = new ListPermissionsDto { Creates = model.CanCreate }
     };
 
     internal static GetDevicesResponse ToResponse(this Result<GetDevicesModel> result) => result.Data.ToResponse();

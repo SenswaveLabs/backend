@@ -38,7 +38,7 @@ public class DisplayDevicesV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
         Assert.NotNull(responseContent);
         Assert.Equal(0, jsonNode["totalCount"]!.GetValue<int>());
         Assert.Empty(jsonNode["items"]!.AsArray());
-        Assert.True(jsonNode["canCreate"]!.GetValue<bool>());
+        Assert.True(jsonNode["permissions"]!["creates"]!.GetValue<bool>());
     }
 
     [Fact]
@@ -59,15 +59,15 @@ public class DisplayDevicesV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(4, jsonNode["totalCount"]!.GetValue<int>());
         Assert.Equal(2, items.Count);
-        Assert.True(jsonNode["canCreate"]!.GetValue<bool>());
+        Assert.True(jsonNode["permissions"]!["creates"]!.GetValue<bool>());
 
         foreach (var item in items)
         {
-            Assert.True(item!["canAct"]!.GetValue<bool>());
-            Assert.True(item["canManage"]!.GetValue<bool>());
-            Assert.True(item["isOwner"]!.GetValue<bool>());
-            Assert.Equal(home, item["homeId"]!.GetValue<Guid>());
-            Assert.False(string.IsNullOrWhiteSpace(item["homeName"]!.GetValue<string>()));
+            Assert.True(item!["permissions"]!["acts"]!.GetValue<bool>());
+            Assert.True(item["permissions"]!["manages"]!.GetValue<bool>());
+            Assert.True(item["permissions"]!["owns"]!.GetValue<bool>());
+            Assert.Equal(home, item["home"]!["id"]!.GetValue<Guid>());
+            Assert.False(string.IsNullOrWhiteSpace(item["home"]!["name"]!.GetValue<string>()));
             Assert.NotNull(item["tile"]);
             Assert.NotNull(item["presence"]);
         }
@@ -103,7 +103,7 @@ public class DisplayDevicesV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
         Assert.Equal(2, items.Count);
         Assert.Equal(1, jsonNode["page"]!.GetValue<int>());
         Assert.Equal(24, jsonNode["pageSize"]!.GetValue<int>());
-        Assert.True(jsonNode["canCreate"]!.GetValue<bool>());
+        Assert.True(jsonNode["permissions"]!["creates"]!.GetValue<bool>());
 
         var returnedIds = items.Select(x => x!["id"]!.GetValue<Guid>()).ToHashSet();
         Assert.Contains(inRoomDevice1, returnedIds);
@@ -114,7 +114,7 @@ public class DisplayDevicesV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
         foreach (var item in items)
         {
             Assert.Equal(room, item!["roomId"]!.GetValue<Guid>());
-            Assert.True(item["canAct"]!.GetValue<bool>());
+            Assert.True(item["permissions"]!["acts"]!.GetValue<bool>());
         }
     }
 
@@ -161,33 +161,33 @@ public class DisplayDevicesV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(4, jsonNode["totalCount"]!.GetValue<int>());
-        Assert.False(jsonNode["canCreate"]!.GetValue<bool>());
+        Assert.False(jsonNode["permissions"]!["creates"]!.GetValue<bool>());
 
         var itemMap = items.ToDictionary(x => x!["id"]!.GetValue<Guid>());
 
         // Regular device: inherits Home Display -> canAct = true, canManage = false, isOwner = false
         var regItem = itemMap[regularDevice]!;
-        Assert.True(regItem["canAct"]!.GetValue<bool>());
-        Assert.False(regItem["canManage"]!.GetValue<bool>());
-        Assert.False(regItem["isOwner"]!.GetValue<bool>());
+        Assert.True(regItem["permissions"]!["acts"]!.GetValue<bool>());
+        Assert.False(regItem["permissions"]!["manages"]!.GetValue<bool>());
+        Assert.False(regItem["permissions"]!["owns"]!.GetValue<bool>());
 
         // Display override: canAct = false, canManage = false, isOwner = false
         var dispItem = itemMap[displayOverrideDevice]!;
-        Assert.False(dispItem["canAct"]!.GetValue<bool>());
-        Assert.False(dispItem["canManage"]!.GetValue<bool>());
-        Assert.False(dispItem["isOwner"]!.GetValue<bool>());
+        Assert.False(dispItem["permissions"]!["acts"]!.GetValue<bool>());
+        Assert.False(dispItem["permissions"]!["manages"]!.GetValue<bool>());
+        Assert.False(dispItem["permissions"]!["owns"]!.GetValue<bool>());
 
         // Action override: canAct = true, canManage = false, isOwner = false
         var actItem = itemMap[actionOverrideDevice]!;
-        Assert.True(actItem["canAct"]!.GetValue<bool>());
-        Assert.False(actItem["canManage"]!.GetValue<bool>());
-        Assert.False(actItem["isOwner"]!.GetValue<bool>());
+        Assert.True(actItem["permissions"]!["acts"]!.GetValue<bool>());
+        Assert.False(actItem["permissions"]!["manages"]!.GetValue<bool>());
+        Assert.False(actItem["permissions"]!["owns"]!.GetValue<bool>());
 
         // Manage override: canAct = true, canManage = true, isOwner = false
         var manItem = itemMap[manageOverrideDevice]!;
-        Assert.True(manItem["canAct"]!.GetValue<bool>());
-        Assert.True(manItem["canManage"]!.GetValue<bool>());
-        Assert.False(manItem["isOwner"]!.GetValue<bool>());
+        Assert.True(manItem["permissions"]!["acts"]!.GetValue<bool>());
+        Assert.True(manItem["permissions"]!["manages"]!.GetValue<bool>());
+        Assert.False(manItem["permissions"]!["owns"]!.GetValue<bool>());
     }
 
     [Fact]
@@ -215,21 +215,21 @@ public class DisplayDevicesV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.True(jsonNode["canCreate"]!.GetValue<bool>());
+        Assert.True(jsonNode["permissions"]!["creates"]!.GetValue<bool>());
 
         var itemMap = items.ToDictionary(x => x!["id"]!.GetValue<Guid>());
 
         // Regular device: inherits Home Manage -> canAct = true, canManage = true, isOwner = false
         var regItem = itemMap[regularDevice]!;
-        Assert.True(regItem["canAct"]!.GetValue<bool>());
-        Assert.True(regItem["canManage"]!.GetValue<bool>());
-        Assert.False(regItem["isOwner"]!.GetValue<bool>());
+        Assert.True(regItem["permissions"]!["acts"]!.GetValue<bool>());
+        Assert.True(regItem["permissions"]!["manages"]!.GetValue<bool>());
+        Assert.False(regItem["permissions"]!["owns"]!.GetValue<bool>());
 
         // Display override on Home Manage: canAct = false, canManage = false
         var dispItem = itemMap[displayOverrideDevice]!;
-        Assert.False(dispItem["canAct"]!.GetValue<bool>());
-        Assert.False(dispItem["canManage"]!.GetValue<bool>());
-        Assert.False(dispItem["isOwner"]!.GetValue<bool>());
+        Assert.False(dispItem["permissions"]!["acts"]!.GetValue<bool>());
+        Assert.False(dispItem["permissions"]!["manages"]!.GetValue<bool>());
+        Assert.False(dispItem["permissions"]!["owns"]!.GetValue<bool>());
     }
 
     [Fact]
@@ -250,8 +250,8 @@ public class DisplayDevicesV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
 
         foreach (var item in items)
         {
-            Assert.Equal(firstHome, item!["homeId"]!.GetValue<Guid>());
-            Assert.NotEqual(secondHome, item["homeId"]!.GetValue<Guid>());
+            Assert.Equal(firstHome, item!["home"]!["id"]!.GetValue<Guid>());
+            Assert.NotEqual(secondHome, item["home"]!["id"]!.GetValue<Guid>());
         }
     }
 
@@ -265,7 +265,7 @@ public class DisplayDevicesV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
         await AuthorizeClientAsUser(client);
         var response = await client.GetAsync($"{Paths.DevicesPathV2}/display?page=1&size=1000");
         var data = JsonNode.Parse(await response.Content.ReadAsStringAsync())!;
-        var homeIds = data["items"]!.AsArray().Select(item => item!["homeId"]!.GetValue<Guid>()).ToHashSet();
+        var homeIds = data["items"]!.AsArray().Select(item => item!["home"]!["id"]!.GetValue<Guid>()).ToHashSet();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.True(data["totalCount"]!.GetValue<int>() >= 8);
@@ -305,7 +305,7 @@ public class DisplayDevicesV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
         Assert.Empty(jsonNode["items"]!.AsArray());
         Assert.Equal(99, jsonNode["page"]!.GetValue<int>());
         Assert.Equal(24, jsonNode["pageSize"]!.GetValue<int>());
-        Assert.True(jsonNode["canCreate"]!.GetValue<bool>());
+        Assert.True(jsonNode["permissions"]!["creates"]!.GetValue<bool>());
     }
 
     [Fact]
@@ -466,22 +466,22 @@ public class DisplayDevicesV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
         Assert.Equal(3, jsonNode["totalCount"]!.GetValue<int>());
         Assert.Equal(1, jsonNode["page"]!.GetValue<int>());
         Assert.Equal(24, jsonNode["pageSize"]!.GetValue<int>());
-        Assert.True(jsonNode["canCreate"]!.GetValue<bool>());
+        Assert.True(jsonNode["permissions"]!["creates"]!.GetValue<bool>());
 
         var itemMap = items.ToDictionary(x => x!["id"]!.GetValue<Guid>());
 
         // 1. Switch device contract assertions
         var switchItem = itemMap[switchDevice]!;
-        Assert.Equal(home, switchItem["homeId"]!.GetValue<Guid>());
-        Assert.False(string.IsNullOrWhiteSpace(switchItem["homeName"]!.GetValue<string>()));
+        Assert.Equal(home, switchItem["home"]!["id"]!.GetValue<Guid>());
+        Assert.False(string.IsNullOrWhiteSpace(switchItem["home"]!["name"]!.GetValue<string>()));
         Assert.Null(switchItem["roomId"]);
         Assert.False(string.IsNullOrWhiteSpace(switchItem["name"]!.GetValue<string>()));
         Assert.False(string.IsNullOrWhiteSpace(switchItem["icon"]!.GetValue<string>()));
         Assert.NotEqual(default, switchItem["createdAtUtc"]!.GetValue<DateTime>());
         Assert.NotEqual(default, switchItem["updatedAtUtc"]!.GetValue<DateTime>());
-        Assert.True(switchItem["canAct"]!.GetValue<bool>());
-        Assert.True(switchItem["canManage"]!.GetValue<bool>());
-        Assert.True(switchItem["isOwner"]!.GetValue<bool>());
+        Assert.True(switchItem["permissions"]!["acts"]!.GetValue<bool>());
+        Assert.True(switchItem["permissions"]!["manages"]!.GetValue<bool>());
+        Assert.True(switchItem["permissions"]!["owns"]!.GetValue<bool>());
 
         // Tile: Switch type, value true, configuration null
         Assert.Equal("Switch", switchItem["tile"]!["type"]!.GetValue<string>());
@@ -497,16 +497,16 @@ public class DisplayDevicesV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
 
         // 2. Display device contract assertions
         var displayItem = itemMap[displayDevice]!;
-        Assert.Equal(home, displayItem["homeId"]!.GetValue<Guid>());
-        Assert.False(string.IsNullOrWhiteSpace(displayItem["homeName"]!.GetValue<string>()));
+        Assert.Equal(home, displayItem["home"]!["id"]!.GetValue<Guid>());
+        Assert.False(string.IsNullOrWhiteSpace(displayItem["home"]!["name"]!.GetValue<string>()));
         Assert.Null(displayItem["roomId"]);
         Assert.False(string.IsNullOrWhiteSpace(displayItem["name"]!.GetValue<string>()));
         Assert.False(string.IsNullOrWhiteSpace(displayItem["icon"]!.GetValue<string>()));
         Assert.NotEqual(default, displayItem["createdAtUtc"]!.GetValue<DateTime>());
         Assert.NotEqual(default, displayItem["updatedAtUtc"]!.GetValue<DateTime>());
-        Assert.True(displayItem["canAct"]!.GetValue<bool>());
-        Assert.True(displayItem["canManage"]!.GetValue<bool>());
-        Assert.True(displayItem["isOwner"]!.GetValue<bool>());
+        Assert.True(displayItem["permissions"]!["acts"]!.GetValue<bool>());
+        Assert.True(displayItem["permissions"]!["manages"]!.GetValue<bool>());
+        Assert.True(displayItem["permissions"]!["owns"]!.GetValue<bool>());
 
         // Tile: Display type, value 23.5, configuration populated
         Assert.Equal("Display", displayItem["tile"]!["type"]!.GetValue<string>());
@@ -523,16 +523,16 @@ public class DisplayDevicesV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
 
         // 3. Default device in room contract assertions
         var defaultItem = itemMap[defaultDevice]!;
-        Assert.Equal(home, defaultItem["homeId"]!.GetValue<Guid>());
-        Assert.False(string.IsNullOrWhiteSpace(defaultItem["homeName"]!.GetValue<string>()));
+        Assert.Equal(home, defaultItem["home"]!["id"]!.GetValue<Guid>());
+        Assert.False(string.IsNullOrWhiteSpace(defaultItem["home"]!["name"]!.GetValue<string>()));
         Assert.Equal(room, defaultItem["roomId"]!.GetValue<Guid>());
         Assert.False(string.IsNullOrWhiteSpace(defaultItem["name"]!.GetValue<string>()));
         Assert.False(string.IsNullOrWhiteSpace(defaultItem["icon"]!.GetValue<string>()));
         Assert.NotEqual(default, defaultItem["createdAtUtc"]!.GetValue<DateTime>());
         Assert.NotEqual(default, defaultItem["updatedAtUtc"]!.GetValue<DateTime>());
-        Assert.True(defaultItem["canAct"]!.GetValue<bool>());
-        Assert.True(defaultItem["canManage"]!.GetValue<bool>());
-        Assert.True(defaultItem["isOwner"]!.GetValue<bool>());
+        Assert.True(defaultItem["permissions"]!["acts"]!.GetValue<bool>());
+        Assert.True(defaultItem["permissions"]!["manages"]!.GetValue<bool>());
+        Assert.True(defaultItem["permissions"]!["owns"]!.GetValue<bool>());
 
         // Tile: Default type, value null, configuration null
         Assert.Equal("Default", defaultItem["tile"]!["type"]!.GetValue<string>());

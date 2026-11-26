@@ -14,8 +14,7 @@ internal static class DisplayDashboardsV2Extensions
         Page = model.Page,
         PageSize = model.PageSize,
         TotalCount = model.TotalCount,
-        CanManage = model.CanManage,
-        IsOwner = model.IsOwner
+        Permissions = new ManagementPermissionsDto { Manages = model.CanManage, Owns = model.IsOwner }
     };
 
     internal static DashboardV2Dto ToDto(this DashboardV2Model dashboard) => new()

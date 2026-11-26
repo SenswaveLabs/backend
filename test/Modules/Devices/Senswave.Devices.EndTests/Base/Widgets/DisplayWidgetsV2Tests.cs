@@ -35,9 +35,9 @@ public class DisplayWidgetsV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
         Assert.Equal(0, json["totalCount"]!.GetValue<int>());
         Assert.Equal(1, json["page"]!.GetValue<int>());
         Assert.Equal(20, json["pageSize"]!.GetValue<int>());
-        Assert.True(json["canAct"]!.GetValue<bool>());
-        Assert.True(json["canManage"]!.GetValue<bool>());
-        Assert.True(json["isOwner"]!.GetValue<bool>());
+        Assert.True(json["permissions"]!["acts"]!.GetValue<bool>());
+        Assert.True(json["permissions"]!["manages"]!.GetValue<bool>());
+        Assert.True(json["permissions"]!["owns"]!.GetValue<bool>());
     }
 
     [Fact]
@@ -59,9 +59,9 @@ public class DisplayWidgetsV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
         Assert.Equal(2, json["totalCount"]!.GetValue<int>());
         Assert.Equal(1, json["page"]!.GetValue<int>());
         Assert.Equal(1, json["pageSize"]!.GetValue<int>());
-        Assert.True(json["canAct"]!.GetValue<bool>());
-        Assert.True(json["canManage"]!.GetValue<bool>());
-        Assert.True(json["isOwner"]!.GetValue<bool>());
+        Assert.True(json["permissions"]!["acts"]!.GetValue<bool>());
+        Assert.True(json["permissions"]!["manages"]!.GetValue<bool>());
+        Assert.True(json["permissions"]!["owns"]!.GetValue<bool>());
     }
 
     [Fact]
@@ -99,9 +99,9 @@ public class DisplayWidgetsV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(2, json["items"]!.AsArray().Count);
-        Assert.False(json["isOwner"]!.GetValue<bool>());
-        Assert.Equal(privilege == "Manage", json["canManage"]!.GetValue<bool>());
-        Assert.Equal(privilege is "Action" or "Manage", json["canAct"]!.GetValue<bool>());
+        Assert.False(json["permissions"]!["owns"]!.GetValue<bool>());
+        Assert.Equal(privilege == "Manage", json["permissions"]!["manages"]!.GetValue<bool>());
+        Assert.Equal(privilege is "Action" or "Manage", json["permissions"]!["acts"]!.GetValue<bool>());
     }
 
     private async Task<(Guid, Guid, Guid, Guid, Guid, Guid)> Arrange()

@@ -29,7 +29,7 @@ public sealed class GetDevicesTests(BaseTestEnvironment factory) : BaseFeatureTe
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(2, data["totalCount"]!.GetValue<int>());
-        Assert.True(data["canCreate"]!.GetValue<bool>());
+        Assert.True(data["permissions"]!["creates"]!.GetValue<bool>());
 
         var assigned = data["items"]!.AsArray().Single(item => item!["id"]!.GetValue<Guid>() == assignedDeviceId)!;
         Assert.Equal(homeId, assigned["home"]!["id"]!.GetValue<Guid>());
@@ -37,8 +37,8 @@ public sealed class GetDevicesTests(BaseTestEnvironment factory) : BaseFeatureTe
         Assert.NotNull(assigned["home"]!["icon"]);
         Assert.Equal(roomId, assigned["room"]!["id"]!.GetValue<Guid>());
         Assert.Equal("Living room", assigned["room"]!["name"]!.GetValue<string>());
-        Assert.True(assigned["canManage"]!.GetValue<bool>());
-        Assert.True(assigned["isOwner"]!.GetValue<bool>());
+        Assert.True(assigned["permissions"]!["manages"]!.GetValue<bool>());
+        Assert.True(assigned["permissions"]!["owns"]!.GetValue<bool>());
         Assert.False(assigned.AsObject().ContainsKey("tile"));
         Assert.False(assigned.AsObject().ContainsKey("presence"));
 
@@ -152,9 +152,9 @@ public sealed class GetDevicesTests(BaseTestEnvironment factory) : BaseFeatureTe
         var items = data["items"]!.AsArray().ToDictionary(item => item!["id"]!.GetValue<Guid>());
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.True(items[regularDeviceId]!["canManage"]!.GetValue<bool>());
-        Assert.False(items[regularDeviceId]!["isOwner"]!.GetValue<bool>());
-        Assert.False(items[displayOnlyDeviceId]!["canManage"]!.GetValue<bool>());
+        Assert.True(items[regularDeviceId]!["permissions"]!["manages"]!.GetValue<bool>());
+        Assert.False(items[regularDeviceId]!["permissions"]!["owns"]!.GetValue<bool>());
+        Assert.False(items[displayOnlyDeviceId]!["permissions"]!["manages"]!.GetValue<bool>());
     }
 
     [Fact]
@@ -172,6 +172,6 @@ public sealed class GetDevicesTests(BaseTestEnvironment factory) : BaseFeatureTe
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Empty(data["items"]!.AsArray());
         Assert.Equal(0, data["totalCount"]!.GetValue<int>());
-        Assert.True(data["canCreate"]!.GetValue<bool>());
+        Assert.True(data["permissions"]!["creates"]!.GetValue<bool>());
     }
 }
