@@ -84,6 +84,23 @@ public class GetHomesV2Test(BaseTestEnvironment factory) : BaseFeatureTest(facto
         Assert.Empty(dto.Homes);
     }
 
+    [Fact]
+    public async Task OwnerGetsHomeWithOwnerPermissions()
+    {
+        // Arrange
+        var home = await PostHome();
+        var client = CreateUnauthorizedClient();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var homeItem = await FindHome(client, home);
+
+        // Assert
+        Assert.NotNull(homeItem);
+        Assert.True(homeItem.Permissions.Owns);
+        Assert.True(homeItem.Permissions.Manages);
+    }
+
     [Theory]
     [MemberData(nameof(HomePriviliges))]
     public async Task FriendCanGetHome(string privilege)
@@ -95,25 +112,37 @@ public class GetHomesV2Test(BaseTestEnvironment factory) : BaseFeatureTest(facto
 
         // Act
         await AuthorizeClientAsAdmin(friend);
-        var response = await friend.GetAsync(Paths.HomesPathV2);
+        var homeItem = await FindHome(friend, home);
 
         // Assert
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-
-        var responseContent = await response.Content.ReadAsStringAsync();
-        var dto = JsonSerializer.Deserialize<HomeV2ListDto>(responseContent) ?? new();
-
-        var homeItem = dto.Homes.FirstOrDefault(x => x.Id == home);
-        Assert.NotNull(responseContent);
         Assert.NotNull(homeItem);
-        Assert.False(homeItem.IsOwner);
+        Assert.False(homeItem.Permissions.Owns);
         if (privilege == "Manage")
         {
-            Assert.True(homeItem.CanManage);
+            Assert.True(homeItem.Permissions.Manages);
         }
         else
         {
-            Assert.False(homeItem.CanManage);
+            Assert.False(homeItem.Permissions.Manages);
+        }
+    }
+
+    /// <summary>
+    /// Pages through GET v2/homes until the home is found. The shared test users own many homes
+    /// (sorted by name), so a new home is not guaranteed to be on the first page.
+    /// </summary>
+    private static async Task<HomeV2ItemDto?> FindHome(HttpClient client, Guid homeId)
+    {
+        const int size = 50;
+        for (var page = 1; ; page++)
+        {
+            var response = await client.GetAsync($"{Paths.HomesPathV2}?page={page}&size={size}");
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            var dto = JsonSerializer.Deserialize<HomeV2ListDto>(await response.Content.ReadAsStringAsync()) ?? new();
+            var home = dto.Homes.FirstOrDefault(x => x.Id == homeId);
+            if (home is not null || dto.Homes.Length < size)
+                return home;
         }
     }
 }
@@ -123,11 +152,17 @@ public class HomeV2ItemDto
     [JsonPropertyName("id")]
     public Guid Id { get; set; }
 
-    [JsonPropertyName("isOwner")]
-    public bool IsOwner { get; set; }
+    [JsonPropertyName("permissions")]
+    public HomeV2PermissionsDto Permissions { get; set; } = new();
+}
 
-    [JsonPropertyName("canManage")]
-    public bool CanManage { get; set; }
+public class HomeV2PermissionsDto
+{
+    [JsonPropertyName("manages")]
+    public bool Manages { get; set; }
+
+    [JsonPropertyName("owns")]
+    public bool Owns { get; set; }
 }
 
 public class HomeV2ListDto

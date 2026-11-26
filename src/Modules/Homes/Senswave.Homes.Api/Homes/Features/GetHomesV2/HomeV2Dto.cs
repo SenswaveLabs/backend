@@ -13,9 +13,7 @@ public record HomeV2Dto
 
     public string Icon { get; init; } = string.Empty;
 
-    public bool IsOwner { get; init; }
-
-    public bool CanManage { get; init; }
+    public ManagementPermissionsDto Permissions { get; init; } = new();
 
     public LocationDto Location { get; set; } = new LocationDto();
 }

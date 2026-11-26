@@ -19,8 +19,11 @@ internal static class GetHomesV2Extensions
             Id = model.Home.Id,
             Name = model.Home.Name,
             Icon = model.Home.Icon,
-            IsOwner = model.Home.OwnerId == userId,
-            CanManage = model.CanManage
+            Permissions = new ManagementPermissionsDto
+            {
+                Manages = model.CanManage,
+                Owns = model.Home.OwnerId == userId
+            }
         };
 
         if (model.DataSource is not null)

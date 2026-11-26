@@ -71,6 +71,7 @@ internal sealed class HomeQueryRepository(HomesContext context) : IHomeQueryRepo
     public Task<List<Home>> GetHomes(Guid userId, int skip, int size, CancellationToken cancellationToken) => context.Homes
         .Where(home => home.OwnerId == userId)
         .OrderBy(home => home.Name)
+        .ThenBy(home => home.Id)
         .Skip(skip)
         .Take(size)
         .Include(home => home.Location)
