@@ -28,7 +28,7 @@ internal sealed class DisplayDevicesV2Endpoint : IEndpoint
         var query = new DisplayDevicesV2Query
         {
             UserId = context.UserId,
-            HomeReferenceId = homeId,
+            HomeReferenceId = homeId ?? Guid.Empty,
             RoomId = roomId,
             Page = page ?? 1,
             Size = size ?? 10

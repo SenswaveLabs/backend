@@ -26,18 +26,14 @@ internal sealed class DisplayWidgetsV2Handler(
             Configuration = widget.Configuration
         })).OrderBy(widget => widget.Name).ThenBy(widget => widget.Id).ToList();
 
-        var canAct = await accessService.CanAct(request.UserId, request.DeviceId, cancellationToken);
-        var canManage = await accessService.CanManage(request.UserId, request.DeviceId, cancellationToken);
-        var isOwner = await accessService.IsOwner(request.UserId, request.DeviceId, cancellationToken);
+        var access = await accessService.GetAccessLevel(request.UserId, request.DeviceId, cancellationToken);
         return Result<WidgetsV2Model>.Success(new WidgetsV2Model
         {
             Items = allWidgets.Skip((request.Page - 1) * request.PageSize).Take(request.PageSize).ToList(),
             Page = request.Page,
             PageSize = request.PageSize,
             TotalCount = allWidgets.Count,
-            CanAct = canAct.IsSuccess,
-            CanManage = canManage.IsSuccess,
-            IsOwner = isOwner.IsSuccess
+            Access = access
         });
     }
 }

@@ -18,11 +18,11 @@ internal static class GetDeviceV2Extensions
             Id = model.Home.Id,
             Name = model.Home.Name,
             Icon = model.Home.Icon,
-            Permissions = new ManagementPermissionsDto { Manages = model.Home.CanManage, Owns = model.Home.IsOwner }
+            Permissions = model.Home.Access.ToManagementPermissionsDto()
         },
         CreatedAtUtc = model.CreatedAtUtc,
         UpdatedAtUtc = model.UpdatedAtUtc,
-        Permissions = new PermissionsDto { Acts = model.CanAct, Manages = model.CanManage, Owns = model.IsOwner }
+        Permissions = model.Access.ToPermissionsDto()
     };
 
     internal static DeviceV2Response ToResponse(this Result<DeviceV2Model> result) => result.Data.ToResponse();

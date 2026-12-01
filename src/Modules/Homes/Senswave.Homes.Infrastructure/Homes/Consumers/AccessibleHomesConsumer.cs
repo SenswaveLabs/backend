@@ -9,9 +9,11 @@ internal sealed class AccessibleHomesConsumer(HomesContext context) : IConsumer<
     public async Task Consume(ConsumeContext<AccessibleHomesRequest> consumeContext)
     {
         var userId = consumeContext.Message.UserId;
+        var homeId = consumeContext.Message.HomeId;
 
         var ownedHomes = await context.Homes
             .Where(home => home.OwnerId == userId)
+            .Where(home => homeId == null || home.Id == homeId)
             .Select(home => new AccessibleHome
             {
                 Id = home.Id,
@@ -30,6 +32,7 @@ internal sealed class AccessibleHomesConsumer(HomesContext context) : IConsumer<
 
         var sharedHomes = await context.HomeSharings
             .Where(sharing => sharing.UserId == userId && sharing.SharingType >= HomeSharingType.Display)
+            .Where(sharing => homeId == null || sharing.HomeId == homeId)
             .Select(sharing => new AccessibleHome
             {
                 Id = sharing.HomeId,

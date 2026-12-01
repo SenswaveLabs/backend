@@ -15,7 +15,7 @@ internal static class DisplayWidgetsV2Extensions
         Page = model.Page,
         PageSize = model.PageSize,
         TotalCount = model.TotalCount,
-        Permissions = new PermissionsDto { Acts = model.CanAct, Manages = model.CanManage, Owns = model.IsOwner }
+        Permissions = model.Access.ToPermissionsDto()
     };
 
     internal static WidgetV2Dto ToDto(this WidgetV2Model widget) => new()

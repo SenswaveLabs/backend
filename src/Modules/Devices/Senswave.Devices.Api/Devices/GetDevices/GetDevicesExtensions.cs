@@ -14,7 +14,7 @@ internal static class GetDevicesExtensions
             Icon = item.Icon,
             CreatedAtUtc = item.CreatedAtUtc,
             UpdatedAtUtc = item.UpdatedAtUtc,
-            Permissions = new ManagementPermissionsDto { Manages = item.CanManage, Owns = item.IsOwner },
+            Permissions = item.Access.ToManagementPermissionsDto(),
             Room = item.Room is null
                 ? null
                 : new DeviceListRoomDto { Id = item.Room.Id, Name = item.Room.Name },

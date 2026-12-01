@@ -18,8 +18,7 @@ internal sealed class DisplayDashboardsV2Handler(
 
         var dashboards = (await repository.GetDashboards(request.DeviceId, cancellationToken))
             .OrderBy(dashboard => dashboard.Name).ThenBy(dashboard => dashboard.Id).ToList();
-        var canManage = await accessService.CanManage(request.UserId, request.DeviceId, cancellationToken);
-        var isOwner = await accessService.IsOwner(request.UserId, request.DeviceId, cancellationToken);
+        var access = await accessService.GetAccessLevel(request.UserId, request.DeviceId, cancellationToken);
         var page = dashboards.Skip((request.Page - 1) * request.PageSize).Take(request.PageSize).ToList();
         var items = new List<DashboardV2Model>();
         foreach (var dashboard in page)
@@ -52,8 +51,7 @@ internal sealed class DisplayDashboardsV2Handler(
             Page = request.Page,
             PageSize = request.PageSize,
             TotalCount = dashboards.Count,
-            CanManage = canManage.IsSuccess,
-            IsOwner = isOwner.IsSuccess
+            Access = access
         });
     }
 }

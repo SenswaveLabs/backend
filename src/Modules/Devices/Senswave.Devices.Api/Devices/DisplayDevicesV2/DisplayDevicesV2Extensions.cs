@@ -30,7 +30,7 @@ internal static class DisplayDevicesV2Extensions
             },
             CreatedAtUtc = x.CreatedAtUtc,
             UpdatedAtUtc = x.UpdatedAtUtc,
-            Permissions = new PermissionsDto { Acts = x.CanAct, Manages = x.CanManage, Owns = x.IsOwner }
+            Permissions = x.Access.ToPermissionsDto()
         })],
         Page = model.Page,
         PageSize = model.PageSize,

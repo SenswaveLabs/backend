@@ -1,4 +1,6 @@
-﻿namespace Senswave.Devices.Domain.Devices.Services;
+﻿using Senswave.Devices.Domain.Devices.Models;
+
+namespace Senswave.Devices.Domain.Devices.Services;
 
 public interface IDeviceAccessService
 {
@@ -8,4 +10,13 @@ public interface IDeviceAccessService
     Task<Result> CanDisplay(Guid userId, Guid deviceId, CancellationToken cancellationToken);
     Task<Result> CanAct(Guid userId, Guid deviceId, CancellationToken cancellationToken);
     Task<Result> CanManage(Guid userId, Guid deviceId, CancellationToken cancellationToken);
+
+    /// <summary>Resolves the user's access level to a single device. Returns <see cref="AccessLevel.None"/> when the user has no access.</summary>
+    Task<AccessLevel> GetAccessLevel(Guid userId, Guid deviceId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Resolves the user's access level to many devices at once (one sharing query for the whole batch).
+    /// The caller provides each device's home owner and the user's access to that home.
+    /// </summary>
+    Task<IReadOnlyDictionary<Guid, AccessLevel>> GetAccessLevels(Guid userId, IReadOnlyCollection<DeviceAccessScope> devices, CancellationToken cancellationToken);
 }

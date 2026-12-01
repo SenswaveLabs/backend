@@ -20,8 +20,7 @@ public sealed class DeviceListItemModel
     public string Icon { get; init; } = string.Empty;
     public DateTime CreatedAtUtc { get; init; }
     public DateTime UpdatedAtUtc { get; init; }
-    public bool CanManage { get; init; }
-    public bool IsOwner { get; init; }
+    public AccessLevel Access { get; init; }
     public DeviceListRoomModel? Room { get; init; }
     public DeviceListHomeModel Home { get; init; } = new();
 }
