@@ -86,7 +86,7 @@ public class DeleteDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var getResponse = await client.GetAsync($"{Paths.DevicesPath}/{items["device"]}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
     }
 

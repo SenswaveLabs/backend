@@ -41,6 +41,7 @@ public static class HomesExtensions
         services.RegisterConsumer<CanDisplayHomeConsumer>();
         services.RegisterConsumer<CanManageHomeConsumer>();
         services.RegisterConsumer<IsHomeOwnerConsumer>();
+        services.RegisterConsumer<AccessibleHomesConsumer>();
 
         services.RegisterConsumer<RoomAccessConsumer>();
         services.RegisterConsumer<BrokerUsageConsumer>();

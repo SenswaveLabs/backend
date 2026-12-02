@@ -17,14 +17,20 @@ internal sealed class DisplayOperationsEndpoint : IEndpoint
     }
 
     [Authorize(AuthenticationSchemes = "Identity.Bearer")]
-    private async Task<IResult> DisplayOperations(IMediator mediator, IRequestContext context, [FromQuery] Guid deviceId, [FromQuery] int page = 1, [FromQuery] int size = 10)
+    private async Task<IResult> DisplayOperations(
+        IMediator mediator,
+        IRequestContext context,
+        [FromQuery] Guid deviceId,
+        [FromQuery] int page = 1,
+        [FromQuery] int? pageSize = null,
+        [FromQuery] int? size = null)
     {
         var query = new DisplayOperationsQuery
         {
             UserId = context.UserId,
             DeviceId = deviceId,
             Page = page,
-            Size = size
+            Size = pageSize ?? size ?? 10
         };
 
         var result = await mediator.Send(query);

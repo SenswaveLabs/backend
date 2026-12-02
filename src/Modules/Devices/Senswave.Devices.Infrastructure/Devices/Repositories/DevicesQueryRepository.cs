@@ -1,5 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Senswave.Devices.Domain.Devices.Entities;
+using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.ShareDevices.Enums;
 
@@ -136,4 +137,126 @@ internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepo
         .Select(x => x.Device!)
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<List<Device>> GetDevicesV2(IReadOnlyCollection<Guid> homeIds, Guid? roomId, int page, int size, CancellationToken cancellationToken)
+    {
+        var query = context.Devices
+            .Where(x => homeIds.Contains(x.HomeReference.HomeId));
+
+        if (roomId.HasValue)
+        {
+            query = query.Where(x => x.RoomReferenceId == roomId.Value);
+        }
+
+        return query
+            .OrderBy(x => x.Name)
+            .ThenBy(x => x.Id)
+            .Skip((page - 1) * size)
+            .Take(size)
+            .Include(x => x.HomeReference)
+            .Include(x => x.Tile)
+                .ThenInclude(x => x.SwitchOperation)
+            .Include(x => x.Tile)
+                .ThenInclude(x => x.DisplayableOperation)
+            .Include(x => x.Presence)
+                .ThenInclude(x => x!.Operation)
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+    }
+
+    public Task<int> CountDevicesForHomesV2(IReadOnlyCollection<Guid> homeIds, Guid? roomId, CancellationToken cancellationToken)
+    {
+        var query = context.Devices
+            .Where(x => homeIds.Contains(x.HomeReference.HomeId));
+
+        if (roomId.HasValue)
+        {
+            query = query.Where(x => x.RoomReferenceId == roomId.Value);
+        }
+
+        return query
+            .AsNoTracking()
+            .CountAsync(cancellationToken);
+    }
+
+    public Task<Dictionary<Guid, DeviceSharingType>> GetDeviceSharingsForUser(Guid userId, List<Guid> deviceIds, CancellationToken cancellationToken)
+    {
+        if (deviceIds.Count == 0)
+        {
+            return Task.FromResult(new Dictionary<Guid, DeviceSharingType>());
+        }
+
+        return context.DeviceSharings
+            .Where(x => x.UserId == userId && deviceIds.Contains(x.DeviceId))
+            .AsNoTracking()
+            .ToDictionaryAsync(x => x.DeviceId, x => x.SharingType, cancellationToken);
+    }
+
+    public Task<List<DeviceSummary>> GetDeviceSummaries(
+        IReadOnlyCollection<Guid> homeIds,
+        Guid? roomId,
+        int page,
+        int size,
+        CancellationToken cancellationToken)
+    {
+        var query = context.Devices
+            .Where(device => homeIds.Contains(device.HomeReference.HomeId));
+
+        if (roomId.HasValue)
+        {
+            query = query.Where(device => device.RoomReferenceId == roomId.Value);
+        }
+
+        return query
+            .OrderBy(device => device.Name)
+            .ThenBy(device => device.Id)
+            .Skip((page - 1) * size)
+            .Take(size)
+            .Select(device => new DeviceSummary
+            {
+                Id = device.Id,
+                HomeId = device.HomeReference.HomeId,
+                HomeOwnerId = device.HomeReference.OwnerId,
+                RoomId = device.RoomReferenceId,
+                Name = device.Name,
+                Icon = device.Icon,
+                CreatedAtUtc = device.CreatedAtUtc,
+                UpdatedAtUtc = device.UpdatedAtUtc
+            })
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+    }
+
+    public Task<int> CountDeviceSummaries(
+        IReadOnlyCollection<Guid> homeIds,
+        Guid? roomId,
+        CancellationToken cancellationToken)
+    {
+        var query = context.Devices
+            .Where(device => homeIds.Contains(device.HomeReference.HomeId));
+
+        if (roomId.HasValue)
+        {
+            query = query.Where(device => device.RoomReferenceId == roomId.Value);
+        }
+
+        return query.AsNoTracking().CountAsync(cancellationToken);
+    }
+
+    public Task<DeviceSummary?> GetDeviceSummary(Guid deviceId, CancellationToken cancellationToken) => context.Devices
+        .Where(device => device.Id == deviceId)
+        .Select(device => new DeviceSummary
+        {
+            Id = device.Id,
+            HomeId = device.HomeReference.HomeId,
+            HomeOwnerId = device.HomeReference.OwnerId,
+            RoomId = device.RoomReferenceId,
+            Name = device.Name,
+            Icon = device.Icon,
+            CreatedAtUtc = device.CreatedAtUtc,
+            UpdatedAtUtc = device.UpdatedAtUtc
+        })
+        .AsNoTracking()
+        .FirstOrDefaultAsync(cancellationToken);
 }
+

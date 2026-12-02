@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
@@ -92,7 +92,7 @@ public class SetWidgetOnDashboardTests(BaseTestEnvironment factory) : BaseFeatur
         var response = await client.PutAsync($"{Paths.DashboardsPath}/{dashboard}/widgets", request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Theory]
@@ -130,7 +130,7 @@ public class SetWidgetOnDashboardTests(BaseTestEnvironment factory) : BaseFeatur
         var response = await client.PutAsync($"{Paths.DashboardsPath}/{dashboard}/widgets", request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     private static JsonObject Request(Guid widgetId) => new()
