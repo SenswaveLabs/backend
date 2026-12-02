@@ -9,8 +9,7 @@ public sealed class DashboardsV2Model
     public int Page { get; init; }
     public int PageSize { get; init; }
     public int TotalCount { get; init; }
-    public bool CanManage { get; init; }
-    public bool IsOwner { get; init; }
+    public AccessLevel Access { get; init; }
 }
 
 public sealed class DashboardV2Model

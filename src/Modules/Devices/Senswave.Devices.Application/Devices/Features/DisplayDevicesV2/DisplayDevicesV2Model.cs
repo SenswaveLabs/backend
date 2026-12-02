@@ -14,9 +14,7 @@ public class DisplayDeviceItemV2Model
     public DisplayPresenceModel Presence { get; set; } = new();
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
-    public bool CanAct { get; set; }
-    public bool CanManage { get; set; }
-    public bool IsOwner { get; set; }
+    public AccessLevel Access { get; set; }
 }
 
 public class DisplayDevicesV2Model

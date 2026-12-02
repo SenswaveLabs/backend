@@ -5,8 +5,7 @@ public class DisplayDevicesV2Validator : AbstractValidator<DisplayDevicesV2Query
     public DisplayDevicesV2Validator()
     {
         RuleFor(x => x.HomeReferenceId)
-            .NotEmpty()
-            .When(x => x.HomeReferenceId.HasValue);
+            .NotEmpty();
 
         RuleFor(x => x.UserId)
             .NotEmpty();

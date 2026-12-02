@@ -17,7 +17,7 @@ internal sealed class GetDevicesEndpoint : IEndpoint
 
     [Authorize(AuthenticationSchemes = "Identity.Bearer")]
     private async Task<IResult> GetDevices(
-        [FromQuery] Guid? homeId,
+        [FromQuery] Guid homeId,
         [FromQuery] Guid? roomId,
         [FromQuery] int? page,
         [FromQuery] int? size,

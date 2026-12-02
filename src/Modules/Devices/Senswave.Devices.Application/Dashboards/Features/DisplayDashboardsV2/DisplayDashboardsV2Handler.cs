@@ -1,6 +1,7 @@
 using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Dashboards.Factories;
 using System.Text.Json.Nodes;
+using Senswave.Devices.Application.Devices.Services;
 using Senswave.Devices.Domain.Devices.Services;
 
 namespace Senswave.Devices.Application.Dashboards.Features.DisplayDashboardsV2;
@@ -12,14 +13,12 @@ internal sealed class DisplayDashboardsV2Handler(
 {
     public async Task<Result<DashboardsV2Model>> Handle(DisplayDashboardsV2Query request, CancellationToken cancellationToken)
     {
-        var canDisplay = await accessService.CanDisplay(request.UserId, request.DeviceId, cancellationToken);
-        if (!canDisplay)
-            return Result<DashboardsV2Model>.Failure(canDisplay.Errors);
+        var access = await accessService.GetAccessLevel(request.UserId, request.DeviceId, cancellationToken);
+        if (!access.CanDisplay())
+            return Result<DashboardsV2Model>.Failure(DeviceAccessErrors.NoAccess);
 
         var dashboards = (await repository.GetDashboards(request.DeviceId, cancellationToken))
             .OrderBy(dashboard => dashboard.Name).ThenBy(dashboard => dashboard.Id).ToList();
-        var canManage = await accessService.CanManage(request.UserId, request.DeviceId, cancellationToken);
-        var isOwner = await accessService.IsOwner(request.UserId, request.DeviceId, cancellationToken);
         var page = dashboards.Skip((request.Page - 1) * request.PageSize).Take(request.PageSize).ToList();
         var items = new List<DashboardV2Model>();
         foreach (var dashboard in page)
@@ -52,8 +51,7 @@ internal sealed class DisplayDashboardsV2Handler(
             Page = request.Page,
             PageSize = request.PageSize,
             TotalCount = dashboards.Count,
-            CanManage = canManage.IsSuccess,
-            IsOwner = isOwner.IsSuccess
+            Access = access
         });
     }
 }

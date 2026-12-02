@@ -71,24 +71,16 @@ public sealed class GetDevicesTests(BaseTestEnvironment factory) : BaseFeatureTe
     }
 
     [Fact]
-    public async Task GlobalListingIncludesDevicesFromAllOwnedHomes()
+    public async Task MissingHomeIdReturnsBadRequest()
     {
-        var firstHomeId = await PostHomeWithBroker();
-        var secondHomeId = await PostHomeWithBroker();
-        await PostDevice(firstHomeId);
-        await PostDevice(secondHomeId);
+        var homeId = await PostHomeWithBroker();
+        await PostDevice(homeId);
         var client = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(client);
 
-        var response = await client.GetAsync($"{Paths.DevicesPath}?page=1&size=10000");
-        var data = JsonNode.Parse(await response.Content.ReadAsStringAsync())!;
-        var homeIds = data["items"]!.AsArray()
-            .Select(item => item!["home"]!["id"]!.GetValue<Guid>())
-            .ToHashSet();
+        var response = await client.GetAsync($"{Paths.DevicesPath}?page=1&size=10");
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains(firstHomeId, homeIds);
-        Assert.Contains(secondHomeId, homeIds);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -118,22 +110,6 @@ public sealed class GetDevicesTests(BaseTestEnvironment factory) : BaseFeatureTe
         var response = await client.GetAsync($"{Paths.DevicesPath}?homeId={homeId}");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task UserWithoutHomesGetsEmptyGlobalPage()
-    {
-        var client = CreateUnauthorizedClient();
-        await AuthorizeClientAsIntruder(client);
-
-        var response = await client.GetAsync($"{Paths.DevicesPath}?page=2&size=5");
-        var data = JsonNode.Parse(await response.Content.ReadAsStringAsync())!;
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Empty(data["items"]!.AsArray());
-        Assert.Equal(0, data["totalCount"]!.GetValue<int>());
-        Assert.Equal(2, data["page"]!.GetValue<int>());
-        Assert.Equal(5, data["pageSize"]!.GetValue<int>());
     }
 
     [Fact]

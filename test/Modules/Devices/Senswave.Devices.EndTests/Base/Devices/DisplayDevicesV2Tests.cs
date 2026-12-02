@@ -256,21 +256,15 @@ public class DisplayDevicesV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
     }
 
     [Fact]
-    public async Task OwnerCanGetDevicesWithoutHomeFilter()
+    public async Task MissingHomeId_ReturnsBadRequest()
     {
         var client = CreateUnauthorizedClient();
-        var firstHome = await Arrange();
-        var secondHome = await Arrange();
+        await Arrange();
 
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{Paths.DevicesPathV2}/display?page=1&size=1000");
-        var data = JsonNode.Parse(await response.Content.ReadAsStringAsync())!;
-        var homeIds = data["items"]!.AsArray().Select(item => item!["home"]!["id"]!.GetValue<Guid>()).ToHashSet();
+        var response = await client.GetAsync($"{Paths.DevicesPathV2}/display?page=1&size=10");
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.True(data["totalCount"]!.GetValue<int>() >= 8);
-        Assert.Contains(firstHome, homeIds);
-        Assert.Contains(secondHome, homeIds);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Theory]
@@ -325,17 +319,12 @@ public class DisplayDevicesV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
         var devEcho = await PostDeviceWithName(home, "EchoDevice");
         var devZeta = await PostDeviceWithName(home, "ZetaDevice");
 
-        // Create a second home with a device having the same name to test secondary Id ordering across homes
-        var otherHome = await PostHome();
-        var otherBroker = await PostBroker();
-        await PutBrokerForHome(otherBroker, otherHome);
-        var tieName = $"TieDevice_{Guid.NewGuid():N}";
-        var tieDev1 = await PostDeviceWithName(home, tieName);
-        var tieDev2 = await PostDeviceWithName(otherHome, tieName);
+        // Device names are unique per home, so Id tie-breaking is covered by the repository ordering only
+        await PostDeviceWithName(home, $"TieDevice_{Guid.NewGuid():N}");
 
         await AuthorizeClientAsUser(client);
 
-        // Act: Retrieve 4 pages of size 2 for the primary home (6 devices + 1 tie device = 7 devices in home)
+        // Act: Retrieve 4 pages of size 2 (7 devices in home)
         var page1Response = await client.GetAsync($"{Paths.DevicesPathV2}/display?homeId={home}&page=1&size=2");
         var page1Json = JsonNode.Parse(await page1Response.Content.ReadAsStringAsync())!;
         var page1Items = page1Json["items"]!.AsArray();
@@ -405,20 +394,6 @@ public class DisplayDevicesV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
                     $"Expected Id {currentId} < {nextId} for identical name '{currentName}' at position {i}");
             }
         }
-
-        // Test tie-breaking by Id ASC across homes with identical name
-        var allDevicesResponse = await client.GetAsync($"{Paths.DevicesPathV2}/display?page=1&size=1000");
-        var allDevicesJson = JsonNode.Parse(await allDevicesResponse.Content.ReadAsStringAsync())!;
-        var tieItems = allDevicesJson["items"]!.AsArray()
-            .Where(x => x!["name"]!.GetValue<string>() == tieName)
-            .ToList();
-
-        Assert.Equal(2, tieItems.Count);
-        var expectedFirstTieId = tieDev1.CompareTo(tieDev2) < 0 ? tieDev1 : tieDev2;
-        var expectedSecondTieId = tieDev1.CompareTo(tieDev2) < 0 ? tieDev2 : tieDev1;
-
-        Assert.Equal(expectedFirstTieId, tieItems[0]!["id"]!.GetValue<Guid>());
-        Assert.Equal(expectedSecondTieId, tieItems[1]!["id"]!.GetValue<Guid>());
     }
 
     [Fact]
@@ -557,19 +532,5 @@ public class DisplayDevicesV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
         await PostDevice(home);
 
         return home;
-    }
-
-    [Fact]
-    public async Task UserWithoutHomesGetsEmptyGlobalPage()
-    {
-        var client = CreateUnauthorizedClient();
-        await AuthorizeClientAsIntruder(client);
-
-        var response = await client.GetAsync($"{Paths.DevicesPathV2}/display?page=1&size=10");
-        var data = JsonNode.Parse(await response.Content.ReadAsStringAsync())!;
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Empty(data["items"]!.AsArray());
-        Assert.Equal(0, data["totalCount"]!.GetValue<int>());
     }
 }

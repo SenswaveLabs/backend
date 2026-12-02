@@ -15,6 +15,23 @@ public sealed class ManagementPermissionsDto
     public bool Owns { get; init; }
 }
 
+/// <summary>Maps the domain <see cref="AccessLevel"/> to the API permission objects.</summary>
+public static class PermissionsDtoExtensions
+{
+    public static PermissionsDto ToPermissionsDto(this AccessLevel access) => new()
+    {
+        Acts = access.CanAct(),
+        Manages = access.CanManage(),
+        Owns = access.IsOwner()
+    };
+
+    public static ManagementPermissionsDto ToManagementPermissionsDto(this AccessLevel access) => new()
+    {
+        Manages = access.CanManage(),
+        Owns = access.IsOwner()
+    };
+}
+
 /// <summary>Page-level permissions of a list response.</summary>
 public sealed class ListPermissionsDto
 {

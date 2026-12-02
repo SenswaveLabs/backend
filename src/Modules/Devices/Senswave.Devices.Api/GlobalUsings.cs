@@ -8,3 +8,4 @@ global using Senswave.Abstractions.Contexts;
 global using Senswave.Infrastructure.Web.Endpoints;
 global using Senswave.Infrastructure.Web.Extensions;
 global using Senswave.Devices.Api.Shared;
+global using Senswave.Abstractions.Access;
