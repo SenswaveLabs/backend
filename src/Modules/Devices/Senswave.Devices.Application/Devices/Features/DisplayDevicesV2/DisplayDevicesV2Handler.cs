@@ -1,27 +1,23 @@
 using Senswave.Devices.Application.Devices.Features.DisplayDevices;
-using Senswave.Devices.Application.Devices.Services;
 using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
-using Senswave.Integration.Homes.AccessibleHomes;
+using Senswave.Integration.Homes.HomeDetails;
 
 namespace Senswave.Devices.Application.Devices.Features.DisplayDevicesV2;
 
 public sealed class DisplayDevicesV2Handler(
-    IRequestClient<AccessibleHomesRequest> accessibleHomesClient,
     IDeviceAccessService accessService,
+    IRequestClient<HomeDetailsRequest> homeDetailsClient,
     IDeviceQueryRepository devicesQueryRepository,
     IDeviceService interpreter,
     ILogger<DisplayDevicesV2Handler> logger) : IQueryHandler<DisplayDevicesV2Query, DisplayDevicesV2Model>
 {
     public async Task<Result<DisplayDevicesV2Model>> Handle(DisplayDevicesV2Query request, CancellationToken cancellationToken)
     {
-        var accessibleHomesResponse = await accessibleHomesClient.GetResponse<AccessibleHomesResponse>(
-            new AccessibleHomesRequest { UserId = request.UserId, HomeId = request.HomeReferenceId },
-            cancellationToken);
-        var home = accessibleHomesResponse.Message.Items.SingleOrDefault();
+        var homeAccess = await accessService.GetHomeAccessLevel(request.UserId, request.HomeReferenceId, cancellationToken);
 
-        if (home is null)
+        if (!homeAccess.CanDisplay())
         {
             logger.LogWarning("[User: {UserId}][HomeReferenceId: {HomeReferenceId}] User can not get devices for home.",
                 request.UserId,
@@ -30,7 +26,17 @@ public sealed class DisplayDevicesV2Handler(
             return Result<DisplayDevicesV2Model>.Failure(DisplayDevicesErrors.NoAccess);
         }
 
-        var homeAccess = home.ToAccessLevel();
+        var homeResponse = await homeDetailsClient.GetResponse<HomeDetailsResponse>(
+            new HomeDetailsRequest { HomeId = request.HomeReferenceId },
+            cancellationToken);
+        var home = homeResponse.Message.Home;
+
+        if (home is null)
+        {
+            logger.LogWarning("[User: {UserId}][HomeReferenceId: {HomeReferenceId}] Home not found.", request.UserId, request.HomeReferenceId);
+            return Result<DisplayDevicesV2Model>.Failure(DisplayDevicesErrors.NoAccess);
+        }
+
         var totalCount = await devicesQueryRepository.CountDevicesForHomesV2([home.Id], request.RoomId, cancellationToken);
         var devices = await devicesQueryRepository.GetDevicesV2([home.Id], request.RoomId, request.Page, request.Size, cancellationToken);
 

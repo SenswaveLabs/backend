@@ -14,6 +14,9 @@ public interface IDeviceAccessService
     /// <summary>Resolves the user's access level to a single device. Returns <see cref="AccessLevel.None"/> when the user has no access.</summary>
     Task<AccessLevel> GetAccessLevel(Guid userId, Guid deviceId, CancellationToken cancellationToken);
 
+    /// <summary>Resolves the user's access level to a home. Returns <see cref="AccessLevel.None"/> when the user has no access.</summary>
+    Task<AccessLevel> GetHomeAccessLevel(Guid userId, Guid homeId, CancellationToken cancellationToken);
+
     /// <summary>
     /// Resolves the user's access level to many devices at once (one sharing query for the whole batch).
     /// The caller provides each device's home owner and the user's access to that home.

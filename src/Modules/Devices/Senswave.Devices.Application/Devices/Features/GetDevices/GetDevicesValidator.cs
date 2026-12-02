@@ -8,8 +8,7 @@ public sealed class GetDevicesValidator : AbstractValidator<GetDevicesQuery>
             .NotEmpty();
 
         RuleFor(query => query.HomeId)
-            .NotEmpty()
-            .When(query => query.HomeId.HasValue);
+            .NotEmpty();
 
         RuleFor(query => query.RoomId)
             .NotEmpty()

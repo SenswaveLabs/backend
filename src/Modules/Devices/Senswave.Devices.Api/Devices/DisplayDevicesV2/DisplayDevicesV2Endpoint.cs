@@ -18,7 +18,7 @@ internal sealed class DisplayDevicesV2Endpoint : IEndpoint
 
     [Authorize(AuthenticationSchemes = "Identity.Bearer")]
     private async Task<IResult> DisplayDevicesV2(
-        [FromQuery] Guid? homeId,
+        [FromQuery] Guid homeId,
         [FromQuery] int? page,
         [FromQuery] int? size,
         [FromQuery] Guid? roomId,
@@ -28,7 +28,7 @@ internal sealed class DisplayDevicesV2Endpoint : IEndpoint
         var query = new DisplayDevicesV2Query
         {
             UserId = context.UserId,
-            HomeReferenceId = homeId ?? Guid.Empty,
+            HomeReferenceId = homeId,
             RoomId = roomId,
             Page = page ?? 1,
             Size = size ?? 10
