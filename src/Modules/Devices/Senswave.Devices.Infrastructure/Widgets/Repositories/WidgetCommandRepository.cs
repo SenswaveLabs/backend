@@ -9,6 +9,9 @@ public class WidgetCommandRepository(
     DevicesContext context,
     ILogger<WidgetCommandRepository> logger) : IWidgetCommandRepository
 {
+    public Task<int> CountWidgetsByOperation(Guid operationId, CancellationToken cancellationToken) => context.Widgets
+        .CountAsync(x => x.OperationId == operationId, cancellationToken);
+
     public Task<Operation?> GetOperationWithDevice(Guid operationId, CancellationToken cancellationToken) => context.Operations
         .Include(o => o.Device)
         .Where(o => o.Id == operationId)
@@ -25,6 +28,7 @@ public class WidgetCommandRepository(
 
         try
         {
+
             if (widget.Operation != null)
             {
                 context.Operations.Attach(widget.Operation);

@@ -132,6 +132,45 @@ public class CreateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.False(await SubscriptionExists(request["topic"]!.GetValue<string>()));
+    }
+
+    [Fact]
+    public async Task InvalidConfigurationDoesNotCreateSubscription()
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        var request = CreateBooleanOperationRequest(device);
+        request["configuration"]!["trueValue"] = "same";
+        request["configuration"]!["falseValue"] = "same";
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.OperationsPath, request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.False(await SubscriptionExists(request["topic"]!.GetValue<string>()));
+    }
+
+    [Fact]
+    public async Task CreatedOperationCreatesSubscription()
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        var request = CreateBooleanOperationRequest(device);
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.OperationsPath, request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.True(await SubscriptionExists(request["topic"]!.GetValue<string>()));
     }
 
     private static JsonObject CreateBooleanOperationRequest(Guid deviceId) => new()

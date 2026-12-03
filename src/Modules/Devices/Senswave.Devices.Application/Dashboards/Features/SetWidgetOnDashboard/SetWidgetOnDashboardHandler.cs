@@ -2,6 +2,8 @@
 using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Dashboards.Services;
 using Senswave.Devices.Domain.Dashboards.Types.Gird;
+using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Integration.Devices.Events;
 
 namespace Senswave.Devices.Application.Dashboards.Features.SetWidgetOnDashboard;
 
@@ -10,7 +12,8 @@ public class SetWidgetOnDashboardHandler(
     IDashboardCommandRepository commandRepository,
     IDashboardAccessService accessService,
     DashboardFactory dashboardFactory,
-    ILogger<SetWidgetOnDashboardHandler> logger) : ICommandHandler<SetWidgetOnDashboardCommand>
+    ILogger<SetWidgetOnDashboardHandler> logger,
+    IPublishMessageBus messageBus) : ICommandHandler<SetWidgetOnDashboardCommand>
 {
     public async Task<Result> Handle(SetWidgetOnDashboardCommand request, CancellationToken cancellationToken)
     {
@@ -90,6 +93,16 @@ public class SetWidgetOnDashboardHandler(
             request.UserId,
             request.WidgetId,
             request.DashboardId);
+        {
+            await messageBus.Publish(new DeviceConfigurationChangedEvent
+            {
+                DeviceId = dashboard.DeviceId,
+                DashboardId = dashboard.Id,
+                WidgetId = request.WidgetId,
+                ChangeType = DeviceConfigurationChangeType.Dashboards,
+                Change = DeviceChangeKind.Updated
+            }, cancellationToken);
+        }
         return Result.Success();
     }
 }

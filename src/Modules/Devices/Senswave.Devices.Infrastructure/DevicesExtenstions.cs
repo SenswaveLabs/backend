@@ -1,4 +1,4 @@
-﻿using MassTransit.Configuration;
+using MassTransit.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Devices.Repositories;
@@ -50,6 +50,7 @@ public static class DevicesExtenstions
         services.RegisterConsumer<RemoveDeviceSharingConsumer>();
         services.RegisterConsumer<OperationExists>();
         services.RegisterConsumer<SubscriptionUsageConsumer>();
+        services.RegisterConsumer<UnassignRoomDevicesConsumer>();
 
         return services;
     }

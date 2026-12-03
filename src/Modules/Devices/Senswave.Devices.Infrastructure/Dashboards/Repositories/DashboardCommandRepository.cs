@@ -14,6 +14,7 @@ internal sealed class DashboardCommandRepository(
 
         try
         {
+
             await context.Dashboards.AddAsync(dashboard, cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
@@ -33,6 +34,7 @@ internal sealed class DashboardCommandRepository(
 
         try
         {
+            dashboard.UpdatedAtUtc = DateTime.UtcNow;
             context.Dashboards.Attach(dashboard);
             context.Dashboards.Update(dashboard);
             await context.SaveChangesAsync(cancellationToken);

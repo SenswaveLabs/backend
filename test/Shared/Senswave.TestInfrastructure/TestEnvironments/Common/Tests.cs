@@ -708,7 +708,7 @@ public class Tests
         return postResponse!.Id;
     }
 
-    public static async Task<HttpResponseMessage> PostBooleanOperationNoChecks(HttpClient client, Guid deviceId)
+    public static async Task<HttpResponseMessage> PostBooleanOperationNoChecks(HttpClient client, Guid deviceId, string? topic = null)
     {
         // Arrange
         var request = RequestFactory.CreatePostOperation(
@@ -721,7 +721,7 @@ public class Tests
                 ["isJson"] = true,
                 ["treatAsString"] = true
             },
-            topic: Guid.NewGuid().ToString()).Serialize();
+            topic: topic ?? Guid.NewGuid().ToString()).Serialize();
 
         // Act
         await AuthorizeClientAsUser(client);

@@ -1,6 +1,8 @@
 using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Dashboards.Services;
+using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Integration.Devices.Events;
 
 namespace Senswave.Devices.Application.Dashboards.Features.UpdateDashboard;
 
@@ -8,7 +10,8 @@ public class UpdateDashboardHandler(
     IDashboardAccessService accessService,
     IDashboardsQueryRespository dashboardsQueryRespository,
     IDashboardCommandRepository commandRepository,
-    ILogger<UpdateDashboardHandler> logger) : ICommandHandler<UpdateDashboardCommand>
+    ILogger<UpdateDashboardHandler> logger,
+    IPublishMessageBus messageBus) : ICommandHandler<UpdateDashboardCommand>
 {
     public async Task<Result> Handle(UpdateDashboardCommand request, CancellationToken cancellationToken)
     {
@@ -51,6 +54,15 @@ public class UpdateDashboardHandler(
         logger.LogInformation("[UserId: {UserId}][DashboardId: {DashboardId}] Dashboard updated successfully.",
             request.UserId,
             request.DashboardId);
+        {
+            await messageBus.Publish(new DeviceConfigurationChangedEvent
+            {
+                DeviceId = dashboard.DeviceId,
+                DashboardId = dashboard.Id,
+                ChangeType = DeviceConfigurationChangeType.Dashboards,
+                Change = DeviceChangeKind.Updated
+            }, cancellationToken);
+        }
         return Result.Success();
     }
 

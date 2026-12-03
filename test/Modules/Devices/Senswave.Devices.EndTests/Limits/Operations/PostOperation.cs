@@ -23,11 +23,13 @@ public class PostOperation(LimitTestEnvironment factory) : LimitFeatureTest(fact
         }
 
         await AuthorizeClientAsUser(client);
-        var response = await PostBooleanOperationNoChecks(device);
+        var rejectedTopic = Guid.NewGuid().ToString();
+        var response = await PostBooleanOperationNoChecks(device, rejectedTopic);
         var responseContent = await response.Content.ReadAsStringAsync();
 
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.DoesNotContain("Subscribtion", responseContent);
+        Assert.False(await SubscriptionExists(rejectedTopic));
     }
 }

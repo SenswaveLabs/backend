@@ -14,6 +14,7 @@ public class DevicesCommandRepository(
 
         try
         {
+
             var homeReference = await context.HomeReferences
                 .Where(x => x.HomeId  == homeId)
                 .Where(x => x.OwnerId == homeOwnerId)
@@ -106,6 +107,7 @@ public class DevicesCommandRepository(
 
     public Task<Device?> GetDeviceForDeletion(Guid deviceId, CancellationToken cancellationToken) => context.Devices
         .Where(x => x.Id == deviceId)
+        .Include(x => x.HomeReference)
         .Include(x => x.Operations)
         .Include(x => x.DataReferences)
         .Include(x => x.Dashboards)

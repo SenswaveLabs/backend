@@ -5,6 +5,8 @@ using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Integration.Homes.RoomAccess;
+using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Integration.Devices.Events;
 
 namespace Senswave.Devices.Application.Devices.Features.UpdateDevice;
 
@@ -13,7 +15,8 @@ public class UpdateDeviceHandler(
     IRequestClient<RoomAccessRequest> roomAccessClient,
     IDeviceQueryRepository queryRepository,
     IDeviceCommandRepository commandRepository,
-    ILogger<UpdateDeviceHandler> logger) : ICommandHandler<UpdateDeviceCommand>
+    ILogger<UpdateDeviceHandler> logger,
+    IPublishMessageBus messageBus) : ICommandHandler<UpdateDeviceCommand>
 {
     public async Task<Result> Handle(UpdateDeviceCommand request, CancellationToken cancellationToken)
     {
@@ -145,6 +148,12 @@ public class UpdateDeviceHandler(
         }
 
         logger.LogInformation("[User: {userId}] [Device: {deviceId}] Device updated successfully.", request.UserId, request.DeviceId);
+        await messageBus.Publish(new DeviceConfigurationChangedEvent
+            {
+                DeviceId = request.DeviceId,
+                ChangeType = DeviceConfigurationChangeType.Metadata,
+                Change = DeviceChangeKind.Updated
+            }, cancellationToken);
         return Result.Success();
     }
 

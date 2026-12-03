@@ -1,7 +1,10 @@
+using Senswave.Devices.Domain.Devices.Options;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Factory;
 using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
+using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Integration.Devices.Events;
 
 namespace Senswave.Devices.Application.Widgets.Features.CreateWidget;
 
@@ -9,7 +12,9 @@ public class CreateWidgetHandler(
     WidgetFactory factory,
     IWidgetAccessService widgetAccessService,
     IWidgetCommandRepository repository,
-    ILogger<CreateWidgetHandler> logger) : ICommandHandler<CreateWidgetCommand, Widget>
+    IOptions<DevicesOptions> options,
+    ILogger<CreateWidgetHandler> logger,
+    IPublishMessageBus messageBus) : ICommandHandler<CreateWidgetCommand, Widget>
 {
     public async Task<Result<Widget>> Handle(CreateWidgetCommand request, CancellationToken cancellationToken)
     {
@@ -36,7 +41,13 @@ public class CreateWidgetHandler(
             return Result<Widget>.Failure(CreateWidgetErrors.WidgetNameAlreadyUsed);
         }
 
-        //TODO: Redis lock ?
+        var widgetsCount = await repository.CountWidgetsByOperation(request.OperationId, cancellationToken);
+
+        if (options.Value.Limits.WidgetsPerOperation <= widgetsCount)
+        {
+            logger.LogWarning("[Operation: {operation}] Widgets limit reached.", request.OperationId);
+            return Result<Widget>.Failure(CreateWidgetErrors.WidgetsLimitReached);
+        }
 
         var widgetResult = await factory.TryInitialize(operation, request.Name, request.Type, request.Configuration);
 
@@ -63,6 +74,13 @@ public class CreateWidgetHandler(
         logger.LogInformation("[Device: {device}] [Operation: {operation}] Widget created successfully.",
             operation.DeviceId,
             operation.Id);
+        await messageBus.Publish(new DeviceConfigurationChangedEvent
+            {
+                DeviceId = operation.DeviceId,
+                WidgetId = widgetResult.Data.Id,
+                ChangeType = DeviceConfigurationChangeType.Widgets,
+                Change = DeviceChangeKind.Created
+            }, cancellationToken);
         return Result<Widget>.Success(widgetResult.Data);
     }
 }

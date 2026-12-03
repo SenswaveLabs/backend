@@ -5,6 +5,8 @@ namespace Senswave.Devices.Domain.Widgets.Repositories;
 
 public interface IWidgetCommandRepository
 {
+    Task<int> CountWidgetsByOperation(Guid operationId, CancellationToken cancellationToken);
+
     Task<Widget?> GetWidget(Guid widgetId, CancellationToken cancellationToken);
 
     Task<Result> CreateWidget(Widget widget, CancellationToken cancellationToken);

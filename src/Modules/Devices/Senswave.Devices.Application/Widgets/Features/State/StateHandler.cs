@@ -1,12 +1,15 @@
 ﻿using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
+using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Integration.Devices.Events;
 
 namespace Senswave.Devices.Application.Widgets.Features.State;
 
 public class StateHandler(
     IWidgetAccessService accessService,
     IWidgetCommandRepository repository,
-    ILogger<StateHandler> logger) : ICommandHandler<StateCommand>
+    ILogger<StateHandler> logger,
+    IPublishMessageBus messageBus) : ICommandHandler<StateCommand>
 {
     public async Task<Result> Handle(StateCommand request, CancellationToken cancellationToken)
     {
@@ -48,6 +51,16 @@ public class StateHandler(
 
         logger.LogInformation("[Widget: {widgetId}] Widget state updated successfully.",
             request.WidgetId);
+        if (widget.Operation is not null)
+        {
+            await messageBus.Publish(new DeviceConfigurationChangedEvent
+            {
+                DeviceId = widget.Operation.DeviceId,
+                WidgetId = widget.Id,
+                ChangeType = DeviceConfigurationChangeType.Widgets,
+                Change = DeviceChangeKind.Updated
+            }, cancellationToken);
+        }
         return Result.Success();
     }
 }

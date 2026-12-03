@@ -1,5 +1,7 @@
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
+using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Integration.Devices.Events;
 
 namespace Senswave.Devices.Application.Operations.Features.DeleteOperation;
 
@@ -7,7 +9,8 @@ public class DeleteOperationHandler(
     IOperationAccessService accessService,
     IOperationQueryRepository queryRepository,
     IOperationCommandRepository commandRepository,
-    ILogger<DeleteOperationHandler> logger) : ICommandHandler<DeleteOperationCommand>
+    ILogger<DeleteOperationHandler> logger,
+    IPublishMessageBus messageBus) : ICommandHandler<DeleteOperationCommand>
 {
     public async Task<Result> Handle(DeleteOperationCommand request, CancellationToken cancellationToken)
     {
@@ -15,6 +18,8 @@ public class DeleteOperationHandler(
 
         if (canManage.IsFailure)
             return Result.Failure(canManage.Errors);
+
+        var deviceId = await queryRepository.GetDeviceIdByOperationId(request.OperationId, cancellationToken);
 
         var hasWidget = await queryRepository.OperationHasWidget(request.OperationId, cancellationToken);
 
@@ -49,6 +54,13 @@ public class DeleteOperationHandler(
         logger.LogInformation("[User: {UserId}] Successfully deleted operation: {OperationId}.",
             request.UserId,
             request.OperationId);
+        await messageBus.Publish(new DeviceConfigurationChangedEvent
+        {
+            DeviceId = deviceId,
+            OperationId = request.OperationId,
+            ChangeType = DeviceConfigurationChangeType.Operations,
+            Change = DeviceChangeKind.Deleted
+        }, cancellationToken);
         return Result.Success();
     }
 }

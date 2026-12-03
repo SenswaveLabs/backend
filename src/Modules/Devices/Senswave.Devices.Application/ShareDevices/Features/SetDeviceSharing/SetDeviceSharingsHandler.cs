@@ -2,6 +2,8 @@ using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.ShareDevices.Repositories;
 using Senswave.Integration.Homes.HomeShared;
 using Senswave.Integration.User;
+using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Integration.Devices.Events;
 
 namespace Senswave.Devices.Application.ShareDevices.Features.SetDeviceSharing;
 
@@ -11,7 +13,8 @@ public class SetDeviceSharingsHandler(
     IRequestClient<HomeSharedRequest> isHomeSharedRequestClient,
     IDeviceSharingCommandRepository commandRepository,
     IDeviceSharingQueryRepository queryRepository,
-    ILogger<SetDeviceSharingsHandler> logger) : ICommandHandler<SetDeviceSharingsCommand>
+    ILogger<SetDeviceSharingsHandler> logger,
+    IPublishMessageBus messageBus) : ICommandHandler<SetDeviceSharingsCommand>
 {
     public async Task<Result> Handle(SetDeviceSharingsCommand request, CancellationToken cancellationToken)
     {
@@ -77,6 +80,13 @@ public class SetDeviceSharingsHandler(
             request.UserId,
             request.DeviceId,
             friendIdResponse.Message.UserId);
+
+        await messageBus.Publish(new DevicePermissionsChangedEvent
+        {
+            DeviceId = request.DeviceId,
+            ActorUserId = request.UserId,
+            UserId = friendIdResponse.Message.UserId
+        }, cancellationToken);
 
         return Result.Success();
     }

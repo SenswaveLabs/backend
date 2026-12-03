@@ -10,4 +10,7 @@ public class CreateWidgetErrors
 
     public static Error FailedToSaveWidget =>
         Error.Conflict("FailedToSaveWidget", "Failed to save widget to database.");
+
+    public static Error WidgetsLimitReached =>
+        Error.Conflict("WidgetsLimitReached", "Widgets limit reached for operation");
 }
