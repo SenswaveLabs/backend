@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MQTTnet;
@@ -77,10 +77,9 @@ public class SubscribtionAndOperationCompositionTests(MqttTestEnvironment factor
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
         Assert.True(initialized);
-        Assert.Equal(2, updates.Count);
-        Assert.Contains(updates, x => x.Item1 == "widgetsActionUpdate");
+        Assert.Single(updates, x => x.Item1 == "widgetsActionUpdate");
         Assert.Single(updates.Where(x => x.Item1 == "widgetsActionUpdate").First().Item2["items"]!.AsArray());
-        Assert.Contains(updates, x => x.Item1 == "deviceTileActionUpdate");
+        Assert.Single(updates, x => x.Item1 == "deviceTileActionUpdate");
 
         // Cleanup
         await MqttHelpers.Cleanup(brokerClient);

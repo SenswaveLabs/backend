@@ -2,6 +2,9 @@
 
 public static class GuidExtensions
 {
+    public static string ToUsersGroupName(this Guid userId)
+        => $"senswave-users-{userId}";
+
     public static string ToHomesGroupName(this Guid homesId)
         => $"senswave-homes-{homesId}";
 

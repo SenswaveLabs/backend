@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Interfaces;
@@ -82,10 +82,9 @@ public class UserUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
         Assert.True(brokerClient.IsConnected);
         Assert.True(initialized);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Equal(3, updates.Count);
-        Assert.Contains(updates, x => x.Item1 == "widgetsActionUpdate");
+        Assert.Single(updates, x => x.Item1 == "widgetsActionUpdate");
         Assert.Single(updates.Where(x => x.Item1 == "widgetsActionUpdate").First().Item2["items"]!.AsArray());
-        Assert.Contains(updates, x => x.Item1 == "deviceTileActionUpdate");
+        Assert.Single(updates, x => x.Item1 == "deviceTileActionUpdate");
         Assert.Contains(updates, x => x.Item1 == "dataSourceStateUpdate");
         Assert.True(messageReceivedInMqttClient);
 
@@ -160,10 +159,9 @@ public class UserUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
         Assert.True(brokerClient.IsConnected);
         Assert.True(initialized);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(3, updates.Count);
-        Assert.Contains(updates, x => x.Item1 == "widgetsActionUpdate");
+        Assert.Single(updates, x => x.Item1 == "widgetsActionUpdate");
         Assert.Equal(2, updates.Where(x => x.Item1 == "widgetsActionUpdate").First().Item2["items"]!.AsArray().Count);
-        Assert.Contains(updates, x => x.Item1 == "deviceTileActionUpdate");
+        Assert.Single(updates, x => x.Item1 == "deviceTileActionUpdate");
         Assert.Contains(updates, x => x.Item1 == "dataSourceStateUpdate");
         Assert.True(messageReceivedInMqttClient);
 

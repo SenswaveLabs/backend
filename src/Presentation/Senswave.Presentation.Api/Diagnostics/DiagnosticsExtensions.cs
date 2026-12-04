@@ -70,6 +70,7 @@ public static class DiagnosticsExtensions
                 .AddRuntimeInstrumentation()
                 .AddProcessInstrumentation()
                 .AddMeter(Telemetry.SmtpClient.MeterName)
+                .AddMeter(LiveUpdatesModule.DefaultMeterName)
                 .AddOtlpExporter()
             );
 
