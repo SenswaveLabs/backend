@@ -5,7 +5,9 @@ namespace Senswave.Homes.Application.Homes.Features.DeleteHome;
 
 public class DeleteHomeHandler(
     IHomeAccessService accessService,
+    IHomeQueryRepository queryRepository,
     IHomeCommandRepository repository,
+    IPublishMessageBus messageBus,
     ILogger<DeleteHomeHandler> logger) : ICommandHandler<DeleteHomeCommand>
 {
     public async Task<Result> Handle(DeleteHomeCommand request, CancellationToken cancellationToken)
@@ -14,6 +16,12 @@ public class DeleteHomeHandler(
 
         if (!isOwner)
             return Result.Failure(isOwner.Errors);
+
+        var home = await queryRepository.GetHomeWithSharedUsers(request.HomeId, cancellationToken);
+        if (home is null)
+            return Result.Failure(DeleteHomeErrors.HomeNotFound);
+
+        var targetUserIds = home.HomeSharing.Select(sharing => sharing.UserId).Append(home.OwnerId).Distinct().ToArray();
 
         var result = await repository.RemoveHome(request.HomeId, cancellationToken);
 
@@ -24,6 +32,20 @@ public class DeleteHomeHandler(
         }
 
         logger.LogInformation("[User: {UserId}] [Home: {HomeId}] Home deleted successfully.", request.UserId, request.HomeId);
+
+        await messageBus.Publish(new HomeChangedEvent
+        {
+            HomeId = request.HomeId,
+            Resource = HomeChangeResource.Topology,
+            Change = HomeChangeKind.Deleted,
+            TargetUserIds = targetUserIds
+        }, cancellationToken);
+        await messageBus.Publish(new HomeAccessRevokedEvent
+        {
+            HomeId = request.HomeId,
+            HomeDeleted = true
+        }, cancellationToken);
+
         return Result.Success();
     }
 }

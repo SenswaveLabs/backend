@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Senswave.Homes.Domain.Rooms.Entities;
 using Senswave.Homes.Domain.Rooms.Repositories;
 
@@ -29,6 +29,13 @@ internal sealed class RoomQueryRepository(HomesContext context) : IRoomQueryRepo
         .AsNoTracking()
         .AnyAsync(cancellationToken);
 
+    public Task<bool> RoomExists(Guid homeId, string name, Guid excludeRoomId, CancellationToken cancellationToken) => context.Rooms
+        .Where(r => r.HomeId == homeId)
+        .Where(r => r.Id != excludeRoomId)
+        .Where(r => r.Name == name)
+        .AsNoTracking()
+        .AnyAsync(cancellationToken);
+
     public Task<int> CountRoomsByHome(Guid homeId, CancellationToken cancellationToken) => context.Rooms
         .Where(r => r.HomeId == homeId)
         .AsNoTracking()
@@ -36,6 +43,11 @@ internal sealed class RoomQueryRepository(HomesContext context) : IRoomQueryRepo
 
     public Task<Room?> GetRoom(Guid roomId, CancellationToken cancellationToken) => context.Rooms
         .Where(r => r.Id == roomId)
+        .AsNoTracking()
+        .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<Room?> GetRoom(Guid homeId, Guid roomId, CancellationToken cancellationToken) => context.Rooms
+        .Where(r => r.HomeId == homeId && r.Id == roomId)
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 }

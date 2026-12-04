@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authentication.BearerToken;
+using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.Extensions.Options;
 using Refit;
@@ -7,7 +7,6 @@ using Senswave.DataSources.Api.Brokers.Brokers.CreateBroker;
 using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Brokers.Extensions;
 using Senswave.Homes.Api.Homes.Features.CreateHome;
-using Senswave.Homes.Api.Homes.Features.SetHomeDataSource;
 using Senswave.Homes.Api.Rooms.CreateRoom;
 using Senswave.Presentation.Seed.Automations.Interfaces;
 using Senswave.Presentation.Seed.DataSources.Clients;
@@ -141,13 +140,6 @@ public class InitialSeedBackgroundService(
             var roomResponse = await roomClient.CreateRoom(loginUser.Data.AccessToken, homeCreatedResult.Id, createRoomRequest);
 
             logger.LogInformation("[User: {user}] User home seeded.", user.Email);
-
-            var putHomeBrokerRequest = new AssignHomeDataSourceRequest
-            {
-                BrokerId = brokerCreationResult.Id
-            };
-
-            await homeClient.AssignBrokerToHome(loginUser.Data.AccessToken, homeCreatedResult.Id, putHomeBrokerRequest);
 
             if (user.Devices.EmptyDevice)
             {

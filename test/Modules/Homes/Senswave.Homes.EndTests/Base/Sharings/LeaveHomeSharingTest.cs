@@ -1,4 +1,7 @@
-﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Senswave.Devices.Infrastructure;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models.Homes;
 using System.Net;
 using System.Text.Json;
@@ -111,5 +114,45 @@ public class LeaveHomeSharingTest(BaseTestEnvironment factory) : BaseFeatureTest
         Assert.Equal(HttpStatusCode.OK, getResponseAssert.StatusCode);
         Assert.NotNull(jsonResponseAssert);
         Assert.NotEmpty(jsonResponseAssert.Items);
+    }
+    [Fact]
+    public async Task DevicesSharingsAreRemovedOnLeaveHome()
+    {
+        // Arrange
+        var user = CreateUnauthorizedClient();
+        await AuthorizeClientAsUser(user);
+
+        var admin = CreateUnauthorizedClient();
+        await AuthorizeClientAsAdmin(admin);
+
+        var home = await PostHome();
+        await PutBrokerForHome(home);
+        await PrepareHomeSharingForAdmin(home);
+        var deviceId = await PostDevice(home);
+        await PrepareDeviceSharing(_displayPrivilege, deviceId);
+
+        using var scope = Services.CreateScope();
+        var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+
+        // Act 
+        var deviceSharingExists = await devicesContext.DeviceSharings
+            .Where(x => x.DeviceId == deviceId)
+            .AnyAsync();
+
+        var response = await admin.DeleteAsync($"{Paths.HomesPath}/sharings/leave/{home}");
+        var getResponseAssert = await user.GetAsync($"{Paths.HomesPath}/sharings?homeId={home}");
+        var jsonResponseAssert = JsonSerializer.Deserialize<HomeSharingResponse>(await getResponseAssert.Content.ReadAsStringAsync());
+
+        var deviceSharingDoesNotExist = await devicesContext.DeviceSharings
+            .Where(x => x.DeviceId == deviceId)
+            .AnyAsync();
+
+        // Assert
+        Assert.True(deviceSharingExists);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, getResponseAssert.StatusCode);
+        Assert.NotNull(jsonResponseAssert);
+        Assert.Empty(jsonResponseAssert.Items);
+        Assert.False(deviceSharingDoesNotExist);
     }
 }

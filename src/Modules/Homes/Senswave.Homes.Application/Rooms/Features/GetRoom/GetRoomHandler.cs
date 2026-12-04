@@ -1,4 +1,4 @@
-﻿using Senswave.Homes.Domain.Rooms.Entities;
+using Senswave.Homes.Domain.Rooms.Entities;
 using Senswave.Homes.Domain.Rooms.Repositories;
 using Senswave.Homes.Domain.Rooms.Services;
 
@@ -19,7 +19,7 @@ internal class GetRoomHandler(
             return Result<Room>.Failure(hasAccess.Errors);
         }
 
-        var room = await repository.GetRoom(request.RoomId, cancellationToken);
+        var room = await repository.GetRoom(request.HomeId, request.RoomId, cancellationToken);
 
         if (room is null)
         {

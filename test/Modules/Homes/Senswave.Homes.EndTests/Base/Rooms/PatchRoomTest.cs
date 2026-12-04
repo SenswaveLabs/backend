@@ -1,4 +1,4 @@
-﻿using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Net;
 
@@ -113,5 +113,24 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task CannotPatchRoomNameWhenDuplicateInSameHome()
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
+        await AuthorizeClientAsUser(client);
+        var homeId = await PostHome();
+        var room1Id = await PostRoom(homeId, "Existing Room");
+        var room2Id = await PostRoom(homeId, "Second Room");
+
+        var request = RequestFactory.CreatePatchRoom(name: "Existing Room").Serialize();
+
+        // Act
+        var response = await client.PatchAsync($"{Paths.HomesPath}/{homeId}/rooms/{room2Id}", request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
 }
