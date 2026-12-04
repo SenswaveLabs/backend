@@ -1,4 +1,4 @@
-﻿using HtmlAgilityPack;
+using HtmlAgilityPack;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
@@ -72,6 +72,48 @@ public class ConfirmEmailV2Tests(BaseTestEnvironment environment) : BaseFeatureT
         Assert.Equal(HttpStatusCode.Found, confirmationResult.StatusCode);
         Assert.NotNull(confirmationResult.Headers.Location);
         Assert.Equal(SuccessRedirect, confirmationResult.Headers.Location.ToString());
+    }
+
+    [Fact]
+    public async Task ConfirmsAccountWithoutRedirect()
+    {
+        // Arrange
+        using var scope = Factory.Server.Services.CreateScope();
+        var client = CreateUnauthorizedClient(false);
+        var username = $"{Guid.NewGuid()}@test.com";
+        var password = "Abecadło712576!!@#$%$";
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+        var bodyEmail = string.Empty;
+
+        (Factory as BaseTestEnvironment)!.EmailServiceMock.Setup(x => x.SendEmailAsync(
+                username,
+                It.IsAny<string>(),
+                It.IsAny<string>()))
+            .Returns((string _, string _, string body) =>
+            {
+                bodyEmail = body;
+                return Task.CompletedTask;
+            });
+
+        await UpdateSetting("Modules:Users:Sender:ConfirmationUrl", $"{client.BaseAddress}{Paths.AuthPathV2}/confirmEmail");
+        await UpdateSetting("Modules:Users:ConfirmEmailV2:SuccessRedirect", string.Empty);
+
+        // Act
+        await Tests.RegisterClient(client, username, password);
+
+        await Task.Delay(200);
+
+        var document = new HtmlDocument();
+        document.LoadHtml(bodyEmail);
+        var linkNode = document.DocumentNode.SelectSingleNode("(//a)[3]");
+        var confirmationLink = linkNode?.GetAttributeValue("href", string.Empty).Replace("&amp;", "&")!;
+        var confirmationResult = await client.GetAsync(confirmationLink);
+        var user = await userManager.FindByNameAsync(username);
+
+        // Assert
+        Assert.NotNull(user);
+        Assert.True(user.EmailConfirmed);
+        Assert.Equal(HttpStatusCode.OK, confirmationResult.StatusCode);
     }
 
     [Fact]
