@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestEnvironments.Common;
+using Senswave.TestInfrastructure.TestSetup.Models;
 using Senswave.TestInfrastructure.TestSetup.Models.Homes;
 
 namespace Senswave.Homes.EndTests.Base.Homes;
@@ -127,6 +128,85 @@ public class GetHomesV2Test(BaseTestEnvironment factory) : BaseFeatureTest(facto
         }
     }
 
+    [Theory]
+    [InlineData(0, 10)]
+    [InlineData(1, 0)]
+    [InlineData(-1, 5)]
+    public async Task InvalidPageOrSizeReturnsBadRequest(int page, int size)
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.GetAsync($"{Paths.HomesPathV2}?page={page}&size={size}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task HomeWithoutDataSourceHasNoDataSource()
+    {
+        // Arrange
+        var home = await PostHome();
+        var client = CreateUnauthorizedClient();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var homeItem = await FindHome(client, home);
+
+        // Assert
+        Assert.NotNull(homeItem);
+        Assert.Null(homeItem.DataSource);
+    }
+
+    [Fact]
+    public async Task HomeWithDataSourceReturnsDataSourceNameAndState()
+    {
+        // Arrange
+        var brokerId = await PostBroker();
+        var home = await PostHome();
+        var client = CreateUnauthorizedClient();
+        await AuthorizeClientAsUser(client);
+        var assignResponse = await client.PutAsync(
+            $"{Paths.HomesPath}/{home}/datasource",
+            RequestFactory.CreatePutHomeBroker(brokerId).Serialize());
+
+        // Act
+        var homeItem = await FindHome(client, home);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, assignResponse.StatusCode);
+        Assert.NotNull(homeItem);
+        Assert.NotNull(homeItem.DataSource);
+        Assert.Equal(brokerId, homeItem.DataSource.Id);
+        Assert.False(string.IsNullOrEmpty(homeItem.DataSource.Name));
+        Assert.Equal("NotStarted", homeItem.DataSource.State);
+    }
+
+    [Fact]
+    public async Task DisplayAndManageSharingsAreListedWithMatchingPermissions()
+    {
+        // Arrange
+        var displayHome = await PostHome();
+        var manageHome = await PostHome();
+        await PrepareHomeSharingForAdmin(displayHome, "Display");
+        await PrepareHomeSharingForAdmin(manageHome, "Manage");
+        var friend = CreateUnauthorizedClient();
+
+        // Act
+        await AuthorizeClientAsAdmin(friend);
+        var displayItem = await FindHome(friend, displayHome);
+        var manageItem = await FindHome(friend, manageHome);
+
+        // Assert
+        Assert.NotNull(displayItem);
+        Assert.NotNull(manageItem);
+        Assert.False(displayItem.Permissions.Manages);
+        Assert.True(manageItem.Permissions.Manages);
+    }
+
     /// <summary>
     /// Pages through GET v2/homes until the home is found. The shared test users own many homes
     /// (sorted by name), so a new home is not guaranteed to be on the first page.
@@ -154,6 +234,21 @@ public class HomeV2ItemDto
 
     [JsonPropertyName("permissions")]
     public HomeV2PermissionsDto Permissions { get; set; } = new();
+
+    [JsonPropertyName("dataSource")]
+    public HomeV2DataSourceDto? DataSource { get; set; }
+}
+
+public class HomeV2DataSourceDto
+{
+    [JsonPropertyName("id")]
+    public Guid Id { get; set; }
+
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = string.Empty;
+
+    [JsonPropertyName("state")]
+    public string State { get; set; } = string.Empty;
 }
 
 public class HomeV2PermissionsDto

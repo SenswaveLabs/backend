@@ -68,6 +68,8 @@
     - `Integration` - testing functionalites requiring containers
     - `End` - API tests for Modules
 - code coverage target is `70%`
+- no unit tests for endpoints or feature handlers - cover them with `End` tests through the API
+- unit tests are only for domain logic, e.g. operations, widgets and dashboards (value parsing, configuration validation, layout rules)
 
 ### API Contract Guidelines
 
