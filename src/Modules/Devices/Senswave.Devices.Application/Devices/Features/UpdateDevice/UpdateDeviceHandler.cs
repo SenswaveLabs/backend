@@ -1,7 +1,7 @@
-using System.Text.Json.Nodes;
 using Senswave.Devices.Domain.Devices;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
+using Senswave.Devices.Domain.Devices.Factory;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Enums;
@@ -16,6 +16,7 @@ public class UpdateDeviceHandler(
     IRequestClient<RoomAccessRequest> roomAccessClient,
     IDeviceQueryRepository queryRepository,
     IDeviceCommandRepository commandRepository,
+    DeviceTileFactory tileFactory,
     ILogger<UpdateDeviceHandler> logger,
     IPublishMessageBus messageBus) : ICommandHandler<UpdateDeviceCommand>
 {
@@ -52,56 +53,20 @@ public class UpdateDeviceHandler(
             return Result.Failure(UpdateDeviceErrors.RoomNotFound);
         }
 
-        // TODO: Introduce service when more tile types are added, to avoid this if-elseology - 89
-        if (request.TileType == DeviceTileType.Default)
+        if (request.TileType != DeviceTileType.Empty)
         {
-            device.Tile.SwitchOperation = null;
-            device.Tile.SwitchOperationId = null;
-            device.Tile.DisplayableOperation = null;
-            device.Tile.DisplayableOperationId = null;
-            device.Tile.Type = DeviceTileType.Default;
-        }
-        else if (request.TileType == DeviceTileType.Switch)
-        {
-            var operation = device.Operations.FirstOrDefault(x => x.Id == request.TileOperationId);
+            var tile = await tileFactory.Initialize(
+                device,
+                request.TileType,
+                request.TileOperationId,
+                request.TileDisplayableOperationId,
+                request.TileConfiguration);
 
-            if (operation == null)
+            if (tile.IsFailure)
             {
-                logger.LogWarning("[User: {userId}] [Device: {deviceId}] Operation not found for switch tile.", request.UserId, request.DeviceId);
-                return Result.Failure(UpdateDeviceErrors.TileOperationNotFound);
+                logger.LogWarning("[User: {userId}] [Device: {deviceId}] Failed to set {tileType} tile.", request.UserId, request.DeviceId, request.TileType);
+                return Result.Failure(tile.Errors);
             }
-
-            if (operation.Type != OperationType.Boolean)
-            {
-                logger.LogWarning("[User: {userId}] [Device: {deviceId}] Invalid operation type for switch tile.", request.UserId, request.DeviceId);
-                return Result.Failure(UpdateDeviceErrors.InvalidTileOperationType);
-            }
-
-            device.Tile.SwitchOperation = operation;
-            device.Tile.SwitchOperationId = request.TileOperationId;
-            device.Tile.Type = request.TileType;
-        }
-        else if (request.TileType == DeviceTileType.Display)
-        {
-            var operation = device.Operations.FirstOrDefault(x => x.Id == request.TileDisplayableOperationId);
-
-            if (operation == null)
-            {
-                logger.LogWarning("[User: {userId}] [Device: {deviceId}] Operation not found for display tile.", request.UserId, request.DeviceId);
-                return Result.Failure(UpdateDeviceErrors.TileOperationNotFound);
-            }
-
-            if (operation.Type != OperationType.Number && operation.Type != OperationType.Integer)
-            {
-                logger.LogWarning("[User: {userId}] [Device: {deviceId}] Invalid operation type for display tile.", request.UserId, request.DeviceId);
-                return Result.Failure(UpdateDeviceErrors.InvalidDisplayTileOperationType);
-            }
-
-            device.Tile.DisplayableOperation = operation;
-            device.Tile.DisplayableOperationId = request.TileDisplayableOperationId;
-            if (request.TileConfiguration is not null)
-                device.Tile.Configuration = JsonNode.Parse(request.TileConfiguration.ToJsonString())!.AsObject();
-            device.Tile.Type = request.TileType;
         }
 
         // TODO: Solve with Github - 187

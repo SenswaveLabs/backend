@@ -9,8 +9,8 @@ public enum DeviceTileType
 
     Switch = 2,
     Display = 3,
-    // Slider
-    // Option Selector
+    Slider = 4,
+    Options = 5,
 
     SwitchAndDisplay = 100,
 }

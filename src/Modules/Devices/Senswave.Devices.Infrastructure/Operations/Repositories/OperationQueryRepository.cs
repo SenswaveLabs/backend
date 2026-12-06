@@ -40,10 +40,6 @@ internal class OperationRepository(DevicesContext context) : IOperationQueryRepo
         .Where(x => x.Operation!.Id == operationId)
         .AnyAsync(cancellationToken);
 
-    public Task<bool> OperationHasDeviceTile(Guid operationId, CancellationToken cancellationToken) => context.DeviceTiles
-        .Where(x => x.SwitchOperationId == operationId)
-        .AnyAsync(cancellationToken);
-
     public Task<Guid> GetDeviceIdByOperationId(Guid operationId, CancellationToken cancellationToken) => context.Operations
         .Where(x => x.Id == operationId)
         .Select(x => x.Device!.Id)

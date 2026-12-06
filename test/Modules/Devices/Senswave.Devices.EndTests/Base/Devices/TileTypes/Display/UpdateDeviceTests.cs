@@ -99,7 +99,7 @@ public class UpdateDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
     }
 
     [Fact]
-    public async Task BooleanOperationRejectedForDisplayTile()
+    public async Task BooleanOperationAcceptedForReadOnlyDisplayTile()
     {
         // Arrange
         var user = CreateUnauthorizedClient();
@@ -117,7 +117,15 @@ public class UpdateDeviceTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var response = await user.PatchAsync($"{Paths.DevicesPath}/{deviceId}", request);
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var displayResponse = await user.GetAsync($"{Paths.DevicesPath}/{deviceId}/display");
+        Assert.Equal(HttpStatusCode.OK, displayResponse.StatusCode);
+        var display = JsonNode.Parse(await displayResponse.Content.ReadAsStringAsync())!;
+        Assert.Equal("Boolean", display["tile"]!["configuration"]!["operationType"]!.GetValue<string>());
+        Assert.Null(display["tile"]!["value"]);
+        var actionResponse = await user.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action",
+            RequestFactory.CreateActionRequest(value: true).Serialize());
+        Assert.Equal(HttpStatusCode.BadRequest, actionResponse.StatusCode);
     }
 
     [Fact]

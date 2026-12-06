@@ -37,7 +37,10 @@ public interface IDeviceQueryRepository
 
     Task<List<Guid>> GetDevicesByHome(Guid homeId, CancellationToken cancellationToken);
 
-    Task<Device?> GetDeviceByOperationsIfTileOperationAction(List<Guid> operationIds, CancellationToken cancellationToken);
+    /// <summary>
+    /// Returns devices owning any of the operations, with their tile and tile operations.
+    /// </summary>
+    Task<List<Device>> GetDevicesWithTileByOperations(IReadOnlyCollection<Guid> operationIds, CancellationToken cancellationToken);
 
     Task<Device?> GetDeviceIdByOperationIds(List<Guid> operationIds, CancellationToken cancellationToken);
 

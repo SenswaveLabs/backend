@@ -1,4 +1,5 @@
 ﻿using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Devices.Domain.Devices.Factory;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Services;
@@ -15,6 +16,7 @@ internal class ActionService(
         IWidgetService widgetService,
         IDeviceService deviceService,
         IDeviceQueryRepository deviceQueryRepository,
+        DeviceTileFactory deviceTileFactory,
         IOperationActionService operationActionService,
         IPublishMessageBus bus,
         ILogger<ActionService> logger
@@ -133,7 +135,10 @@ internal class ActionService(
 
     private async Task DeviceTileActionEvent(List<Guid> operationIds, CancellationToken cancellationToken)
     {
-        var device = await deviceQueryRepository.GetDeviceByOperationsIfTileOperationAction(operationIds, cancellationToken);
+        var devices = await deviceQueryRepository.GetDevicesWithTileByOperations(operationIds, cancellationToken);
+        var device = devices.FirstOrDefault(device =>
+            deviceTileFactory.Create(device) is { IsSuccess: true } tile &&
+            tile.Data.OperationIds.Any(operationIds.Contains));
 
         if (device is null)
         {

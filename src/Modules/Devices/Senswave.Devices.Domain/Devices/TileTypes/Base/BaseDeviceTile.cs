@@ -14,6 +14,8 @@ public abstract class BaseDeviceTile(DeviceTile tile) : IDeviceTile
 
     public DeviceTileType Type => _tile.Type;
 
+    public abstract IReadOnlyCollection<Guid> OperationIds { get; }
+
     public abstract Task<Result> Validate();
 
     public abstract Task<Result<DeviceTileMessageModel>> Preprocess(JsonNode value);

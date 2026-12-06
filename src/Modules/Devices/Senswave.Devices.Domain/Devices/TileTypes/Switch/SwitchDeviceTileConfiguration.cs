@@ -1,5 +1,5 @@
 namespace Senswave.Devices.Domain.Devices.TileTypes.Switch;
 
-public class SwitchDeviceTileConfiguration
+public class SwitchDeviceTileConfiguration : Base.BaseDeviceTileConfiguration
 {
 }

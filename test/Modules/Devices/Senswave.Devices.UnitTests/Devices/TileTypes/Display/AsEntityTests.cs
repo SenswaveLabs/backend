@@ -15,6 +15,22 @@ public class AsEntityTests : BaseDisplayTileTests
         Assert.Equal("km/h", entity.Configuration["unit"]!.GetValue<string>());
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(6)]
+    public void PreservesPrecisionDuringNormalizationAndDisplay(int precision)
+    {
+        var device = NumberDisplayDevice(unit: "°C");
+        device.Tile.Configuration["precision"] = precision;
+
+        var tile = deviceTileFactory.Create(device).Data;
+        var entity = tile.AsEntity();
+
+        Assert.Equal(precision, entity.Configuration["precision"]!.GetValue<int>());
+        Assert.Equal(precision, tile.ToDisplay().Data.Configuration!["precision"]!.GetValue<int>());
+    }
+
     [Fact]
     public void StripsOverflowFields()
     {
@@ -39,5 +55,6 @@ public class AsEntityTests : BaseDisplayTileTests
         Assert.True(tileResult.IsSuccess);
         var entity = tileResult.Data.AsEntity();
         Assert.Equal(string.Empty, entity.Configuration["unit"]!.GetValue<string>());
+        Assert.Null(entity.Configuration["precision"]);
     }
 }
