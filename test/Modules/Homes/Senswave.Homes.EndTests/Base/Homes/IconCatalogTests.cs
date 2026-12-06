@@ -73,6 +73,8 @@ public class IconCatalogTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
     [Theory]
     [InlineData("bulb-outline")]
     [InlineData("made-up-icon")]
+    [InlineData("HOME-OUTLINE")]
+    [InlineData("")]
     public async Task CreateRejectsUnsupportedIcon(string icon)
     {
         var client = await CreateUser();
