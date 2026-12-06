@@ -198,7 +198,7 @@ public class PostHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory
     {
         var request = RequestFactory.CreatePostHome(
             name: Guid.NewGuid().ToString()[..29],
-            icon: "default-icon");
+            icon: "home-outline");
         request["dataSourceId"] = dataSourceId;
         return request;
     }
