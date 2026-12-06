@@ -166,13 +166,13 @@ public class UpdateHomeHandler(
             return;
         }
 
-        if (home.Location == null && request.Longitude != double.MinValue && request.Latitude != double.MaxValue)
+        if (home.Location == null && request.Longitude != double.MinValue && request.Latitude != double.MinValue)
         {
 
             home.Location = new Location()
             {
-                Latitude = request.Longitude,
-                Longitude = request.Latitude,
+                Latitude = request.Latitude,
+                Longitude = request.Longitude,
                 Home = home
             };
 
