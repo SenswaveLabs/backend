@@ -1,3 +1,5 @@
+using Senswave.Devices.Domain.Devices.Factory;
+using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Abstractions.Messaging.Interfaces;
@@ -8,6 +10,8 @@ namespace Senswave.Devices.Application.Operations.Features.DeleteOperation;
 public class DeleteOperationHandler(
     IOperationAccessService accessService,
     IOperationQueryRepository queryRepository,
+    IDeviceQueryRepository deviceQueryRepository,
+    DeviceTileFactory deviceTileFactory,
     IOperationCommandRepository commandRepository,
     ILogger<DeleteOperationHandler> logger,
     IPublishMessageBus messageBus) : ICommandHandler<DeleteOperationCommand>
@@ -31,7 +35,10 @@ public class DeleteOperationHandler(
             return Result.Failure(DeleteOperationErrors.WidgetConflict);
         }
 
-        var usedInDeviceTile = await queryRepository.OperationHasDeviceTile(request.OperationId, cancellationToken);
+        var devices = await deviceQueryRepository.GetDevicesWithTileByOperations([request.OperationId], cancellationToken);
+        var usedInDeviceTile = devices.Any(device =>
+            deviceTileFactory.Create(device) is { IsSuccess: true } tile &&
+            tile.Data.OperationIds.Contains(request.OperationId));
 
         if (usedInDeviceTile)
         {

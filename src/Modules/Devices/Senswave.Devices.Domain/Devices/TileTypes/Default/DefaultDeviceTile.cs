@@ -6,14 +6,13 @@ namespace Senswave.Devices.Domain.Devices.TileTypes.Default;
 
 internal sealed class DefaultDeviceTile(DeviceTile tile) : BaseDeviceTile(tile)
 {
-    private static readonly Error NotSupported =
-        Error.Failure("DefaultTileNotSupported", "Default tile does not support actions.");
+    public override IReadOnlyCollection<Guid> OperationIds => [];
 
     public override Task<Result> Validate() =>
         Task.FromResult(Result.Success());
 
     public override Task<Result<DeviceTileMessageModel>> Preprocess(JsonNode value) =>
-        Task.FromResult(Result<DeviceTileMessageModel>.Failure(NotSupported));
+        Task.FromResult(Result<DeviceTileMessageModel>.Failure(BaseDeviceTileErrors.ActionNotSupported));
 
     public override Result<DisplayDeviceTileModel> ToDisplay() =>
         Result<DisplayDeviceTileModel>.Success(new DisplayDeviceTileModel { Type = Type });

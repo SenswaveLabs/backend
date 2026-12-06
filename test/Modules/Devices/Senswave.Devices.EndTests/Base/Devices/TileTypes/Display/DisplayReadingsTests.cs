@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System.Text.Json.Nodes;
-using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
@@ -62,9 +61,8 @@ public class DisplayReadingsTests(BaseTestEnvironment factory) : BaseFeatureTest
             Assert.False(reading["value"]!.GetValue<bool>());
         }
 
-        var repository = scope.ServiceProvider.GetRequiredService<IDeviceQueryRepository>();
-        Assert.Equal(deviceId, (await repository.GetDeviceByOperationsIfTileOperationAction([additional], default))!.Id);
-        Assert.Equal(deviceId, (await repository.GetDeviceByOperationsIfTileOperationAction([primary], default))!.Id);
+        Assert.Equal(HttpStatusCode.Conflict, (await client.DeleteAsync($"{Paths.OperationsPath}/{additional}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await client.DeleteAsync($"{Paths.OperationsPath}/{primary}")).StatusCode);
     }
 
     [Theory]

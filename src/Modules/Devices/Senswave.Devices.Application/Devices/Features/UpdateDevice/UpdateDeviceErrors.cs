@@ -21,15 +21,6 @@ public class UpdateDeviceErrors
     public static Error RoomNotFound =>
         Error.NotFound("RoomNotFound", "Room with provided id not found in the database.");
 
-    public static Error TileOperationNotFound =>
-        Error.NotFound("TileOperationNotFound", "Tile operation is not found for device.");
-
-    public static Error InvalidTileOperationType =>
-        Error.Validation("InvalidTileOperationType", "Selected operation type is not supported by this tile.");
-
-    public static Error InvalidDisplayTileOperationType =>
-        Error.Validation("InvalidDisplayTileOperationType", "Operation for display tile must be Number, Integer or Boolean.");
-
     public static Error PresenceOperationNotFound =>
         Error.NotFound("PresenceOperationNotFound", "Presence operation is not found for device.");
 

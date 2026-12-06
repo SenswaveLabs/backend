@@ -1,7 +1,7 @@
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Models;
-using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Devices.TileTypes.Base;
+using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Types;
@@ -16,47 +16,36 @@ public sealed class DisplayDeviceTile(
     ILogger<IDeviceTile> logger,
     IList<Operation>? operations = null) : BaseDeviceTile(tile)
 {
-    private static readonly Error NotSupported =
-        Error.Failure("DisplayTileActionNotSupported", "Display tile does not support sending values.");
-
-    private static readonly Error InvalidOperationType =
-        Error.Validation("InvalidOperationType", "Display tile requires a Number, Integer or Boolean operation.");
-
-    private static readonly Error InvalidReadings = Error.Validation("InvalidDisplayReadings",
-        "Additional readings must use unique Number, Integer or Boolean operations from this device and exclude the primary operation.");
+    internal static readonly OperationType[] SupportedOperationTypes =
+        [OperationType.Number, OperationType.Integer, OperationType.Boolean];
 
     public DisplayDeviceTileConfiguration Configuration => configuration;
 
+    public Guid PrimaryOperationId => displayableOperation.Id;
+
+    public override IReadOnlyCollection<Guid> OperationIds =>
+        [displayableOperation.Id, .. configuration.Readings.Select(reading => reading.OperationId)];
+
+    internal Operation? FindOperation(Guid operationId) =>
+        operations?.FirstOrDefault(operation => operation.Id == operationId);
+
     public override async Task<Result> Validate()
     {
-        if (displayableOperation.Type is not (OperationType.Number or OperationType.Integer or OperationType.Boolean))
+        if (!SupportedOperationTypes.Contains(displayableOperation.Type))
         {
             logger.LogError("[Tile: {tileId}] Invalid operation type {type} for display tile.", Id, displayableOperation.Type);
-            return Result.Failure(InvalidOperationType);
+            return Result.Failure(BaseDeviceTileErrors.InvalidDisplayTileOperationType);
         }
 
-        var validator = new DisplayDeviceTileValidator();
-        var validationResult = await validator.ValidateAsync(this);
+        var validationResult = await new DisplayDeviceTileValidator().ValidateAsync(this);
 
-        if (!validationResult.IsValid)
-            return validationResult.ToResult();
-
-        var readingIds = configuration.Readings.Select(reading => reading.OperationId).ToList();
-        if (readingIds.Distinct().Count() != readingIds.Count || readingIds.Contains(displayableOperation.Id))
-            return Result.Failure(InvalidReadings);
-
-        foreach (var reading in configuration.Readings)
-        {
-            var operation = operations?.FirstOrDefault(operation => operation.Id == reading.OperationId);
-            if (operation is null || operation.Type is not (OperationType.Number or OperationType.Integer or OperationType.Boolean))
-                return Result.Failure(InvalidReadings);
-        }
-
-        return Result.Success();
+        return validationResult.IsValid
+            ? Result.Success()
+            : validationResult.ToResult();
     }
 
     public override Task<Result<DeviceTileMessageModel>> Preprocess(JsonNode value) =>
-        Task.FromResult(Result<DeviceTileMessageModel>.Failure(NotSupported));
+        Task.FromResult(Result<DeviceTileMessageModel>.Failure(BaseDeviceTileErrors.ActionNotSupported));
 
     public override Result<DisplayDeviceTileModel> ToDisplay()
     {
@@ -68,7 +57,7 @@ public sealed class DisplayDeviceTile(
         var readings = new JsonArray();
         foreach (var reading in configuration.Readings)
         {
-            var operation = operations?.FirstOrDefault(operation => operation.Id == reading.OperationId);
+            var operation = FindOperation(reading.OperationId);
             var value = operation?.Values.OrderByDescending(value => value.ProcessedAtUtc).FirstOrDefault()?.Value;
             readings.Add(new JsonObject
             {
@@ -80,6 +69,7 @@ public sealed class DisplayDeviceTile(
             });
         }
         displayConfiguration["readings"] = readings;
+
         var model = new DisplayDeviceTileModel { Type = Type, Configuration = displayConfiguration };
 
         var latest = _tile.DisplayableOperation?.Values

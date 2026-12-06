@@ -1,12 +1,15 @@
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.TileTypes;
+using Senswave.Devices.Domain.Devices.TileTypes.Base;
 using Senswave.Devices.Domain.Devices.TileTypes.Default;
 using Senswave.Devices.Domain.Devices.TileTypes.Display;
-using Senswave.Devices.Domain.Devices.TileTypes.Switch;
-using Senswave.Devices.Domain.Devices.TileTypes.Slider;
 using Senswave.Devices.Domain.Devices.TileTypes.Options;
+using Senswave.Devices.Domain.Devices.TileTypes.Slider;
+using Senswave.Devices.Domain.Devices.TileTypes.Switch;
+using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Factory;
+using Senswave.Devices.Domain.Operations.Types;
 using System.Text.Json;
 
 namespace Senswave.Devices.Domain.Devices.Factory;
@@ -16,81 +19,121 @@ public class DeviceTileFactory(
     ILogger<DeviceTileFactory> logger,
     ILogger<IDeviceTile> tileLogger)
 {
-    private static readonly Error FailedToCreateTile =
-        Error.Failure("FailedToCreateTile", "Failed to create device tile.");
+    /// <summary>
+    /// Sets a new tile on the device, validates it and normalizes its configuration.
+    /// The device must have its operations loaded.
+    /// </summary>
+    public async Task<Result<IDeviceTile>> Initialize(
+        Device device,
+        DeviceTileType type,
+        Guid? operationId,
+        Guid? displayableOperationId,
+        JsonObject? configuration)
+    {
+        var tile = device.Tile;
 
-    private static readonly Error UnsupportedTileType =
-        Error.Failure("UnsupportedDeviceTileType", "Device tile type is not supported.");
+        if (tile.Type != type)
+            tile.Configuration = [];
+
+        if (configuration is not null && type != DeviceTileType.Default)
+            tile.Configuration = configuration.DeepClone().AsObject();
+
+        tile.SwitchOperation = null;
+        tile.SwitchOperationId = null;
+        tile.DisplayableOperation = null;
+        tile.DisplayableOperationId = null;
+        tile.Type = type;
+
+        if (type != DeviceTileType.Default)
+        {
+            var usesDisplayableOperation = type == DeviceTileType.Display;
+            var tileOperationId = usesDisplayableOperation ? displayableOperationId : operationId;
+            var operation = device.Operations.FirstOrDefault(x => x.Id == tileOperationId);
+
+            if (operation is null)
+            {
+                logger.LogWarning("[Device: {deviceId}] [TileType: {tileType}] Tile operation not found.", device.Id, type);
+                return Result<IDeviceTile>.Failure(BaseDeviceTileErrors.TileOperationNotFound);
+            }
+
+            if (usesDisplayableOperation)
+            {
+                tile.DisplayableOperation = operation;
+                tile.DisplayableOperationId = operation.Id;
+            }
+            else
+            {
+                tile.SwitchOperation = operation;
+                tile.SwitchOperationId = operation.Id;
+            }
+        }
+
+        var created = Create(device);
+
+        if (created.IsFailure)
+            return created;
+
+        var validation = await created.Data.Validate();
+
+        if (validation.IsFailure)
+        {
+            logger.LogWarning("[Device: {deviceId}] [TileType: {tileType}] Tile validation failed.", device.Id, type);
+            return Result<IDeviceTile>.Failure(validation.Errors);
+        }
+
+        created.Data.AsEntity();
+
+        return created;
+    }
 
     public Result<IDeviceTile> Create(Device device)
     {
+        var tile = device.Tile;
+
         try
         {
-            return device.Tile.Type switch
+            return tile.Type switch
             {
-                DeviceTileType.Default => Result<IDeviceTile>.Success(new DefaultDeviceTile(device.Tile)),
-                DeviceTileType.Switch or DeviceTileType.Slider or DeviceTileType.Options => CreateAction(device.Tile),
-                DeviceTileType.Display => CreateDisplay(device),
-                _ => Result<IDeviceTile>.Failure(UnsupportedTileType),
+                DeviceTileType.Default => Result<IDeviceTile>.Success(tile.ToDefaultDeviceTile()),
+                DeviceTileType.Switch => WithOperation(tile, tile.SwitchOperation,
+                    operation => tile.ToSwitchDeviceTile(operation, tileLogger)),
+                DeviceTileType.Slider => WithOperation(tile, tile.SwitchOperation,
+                    operation => tile.ToSliderDeviceTile(operation)),
+                DeviceTileType.Options => WithOperation(tile, tile.SwitchOperation,
+                    operation => tile.ToOptionsDeviceTile(operation)),
+                DeviceTileType.Display => WithOperation(tile, tile.DisplayableOperation,
+                    operation => tile.ToDisplayDeviceTile(operation, tileLogger, device.Operations)),
+                _ => Result<IDeviceTile>.Failure(BaseDeviceTileErrors.UnsupportedTileType),
             };
         }
         catch (JsonException ex)
         {
             logger.LogWarning(ex, "[Device: {deviceId}] Invalid tile configuration.", device.Id);
-            return Result<IDeviceTile>.Failure(Error.Validation("InvalidDeviceTileConfiguration", "Device tile configuration is invalid."));
+            return Result<IDeviceTile>.Failure(BaseDeviceTileErrors.InvalidTileConfiguration);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Device: {deviceId}] [TileType: {tileType}] Failed to create tile.",
-                device.Id, device.Tile.Type);
-            return Result<IDeviceTile>.Failure(FailedToCreateTile);
+            logger.LogError(ex, "[Device: {deviceId}] [TileType: {tileType}] Failed to create tile.", device.Id, tile.Type);
+            return Result<IDeviceTile>.Failure(BaseDeviceTileErrors.FailedToCreateTile);
         }
     }
 
-    private Result<IDeviceTile> CreateAction(DeviceTile tile)
+    private Result<IDeviceTile> WithOperation(DeviceTile tile, Operation? operation, Func<IOperation, IDeviceTile> create)
     {
-        if (tile.SwitchOperation is null)
+        if (operation is null)
         {
-            logger.LogError("[Tile: {tileId}] Action operation is null.", tile.Id);
-            return Result<IDeviceTile>.Failure(Error.Failure("MissingSwitchOperation", "Action tile requires an operation."));
+            logger.LogError("[Tile: {tileId}] [TileType: {tileType}] Tile operation is missing.", tile.Id, tile.Type);
+            return Result<IDeviceTile>.Failure(BaseDeviceTileErrors.MissingTileOperation);
         }
 
-        var operationResult = operationFactory.Create(tile.SwitchOperation);
+        var operationResult = operationFactory.Create(operation);
 
         if (operationResult.IsFailure)
         {
-            logger.LogError("[Tile: {tileId}] Failed to create operation for action tile.", tile.Id);
+            logger.LogError("[Tile: {tileId}] [TileType: {tileType}] Failed to create tile operation.", tile.Id, tile.Type);
             return Result<IDeviceTile>.Failure(operationResult.Errors);
         }
 
-        IDeviceTile interpreted = tile.Type switch
-        {
-            DeviceTileType.Slider => new SliderDeviceTile(tile,
-                JsonSerializer.Deserialize<SliderDeviceTileConfiguration>(tile.Configuration, JsonSerializerOptions.Web)
-                    ?? new SliderDeviceTileConfiguration(), operationResult.Data),
-            DeviceTileType.Options => new OptionsDeviceTile(tile, operationResult.Data),
-            _ => tile.ToSwitchDeviceTile(operationResult.Data, tileLogger)
-        };
-        return Result<IDeviceTile>.Success(interpreted);
-    }
-
-    private Result<IDeviceTile> CreateDisplay(Device device)
-    {
-        var tile = device.Tile;
-        if (tile.DisplayableOperation is null)
-        {
-            logger.LogError("[Tile: {tileId}] Display operation is null.", tile.Id);
-            return Result<IDeviceTile>.Failure(Error.Failure("MissingDisplayOperation", "Display tile requires an operation."));
-        }
-
-        var operationResult = operationFactory.Create(tile.DisplayableOperation);
-
-        if (operationResult.IsFailure)
-        {
-            logger.LogError("[Tile: {tileId}] Failed to create operation for display tile.", tile.Id);
-            return Result<IDeviceTile>.Failure(operationResult.Errors);
-        }
-
-        return Result<IDeviceTile>.Success(tile.ToDisplayDeviceTile(operationResult.Data, tileLogger, device.Operations));
+        return Result<IDeviceTile>.Success(create(operationResult.Data));
     }
 }

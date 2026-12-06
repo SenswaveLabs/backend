@@ -16,17 +16,16 @@ public sealed class SwitchDeviceTile(
     private static readonly Error UnsupportedValue =
         Error.Failure("UnsupportedSwitchValue", "Value must be boolean or empty string for toggle.");
 
-    private static readonly Error InvalidOperationType =
-        Error.Validation("InvalidOperationType", "Switch tile requires a boolean operation.");
-
     public SwitchDeviceTileConfiguration Configuration => configuration;
+
+    public override IReadOnlyCollection<Guid> OperationIds => [switchableOperation.Id];
 
     public override Task<Result> Validate()
     {
         if (switchableOperation.Type != OperationType.Boolean)
         {
             logger.LogError("[Tile: {tileId}] Invalid operation type {type} for switch tile.", Id, switchableOperation.Type);
-            return Task.FromResult(Result.Failure(InvalidOperationType));
+            return Task.FromResult(Result.Failure(BaseDeviceTileErrors.InvalidTileOperationType));
         }
 
         return Task.FromResult(Result.Success());

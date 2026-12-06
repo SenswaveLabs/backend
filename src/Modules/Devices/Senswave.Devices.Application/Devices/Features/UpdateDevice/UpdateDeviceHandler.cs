@@ -53,84 +53,20 @@ public class UpdateDeviceHandler(
             return Result.Failure(UpdateDeviceErrors.RoomNotFound);
         }
 
-        if (request.TileType == DeviceTileType.Default)
+        if (request.TileType != DeviceTileType.Empty)
         {
-            device.Tile.SwitchOperation = null;
-            device.Tile.SwitchOperationId = null;
-            device.Tile.DisplayableOperation = null;
-            device.Tile.DisplayableOperationId = null;
-            device.Tile.Type = DeviceTileType.Default;
-        }
-        else if (request.TileType is DeviceTileType.Switch or DeviceTileType.Slider or DeviceTileType.Options)
-        {
-            var operation = device.Operations.FirstOrDefault(x => x.Id == request.TileOperationId);
+            var tile = await tileFactory.Initialize(
+                device,
+                request.TileType,
+                request.TileOperationId,
+                request.TileDisplayableOperationId,
+                request.TileConfiguration);
 
-            if (operation == null)
+            if (tile.IsFailure)
             {
-                logger.LogWarning("[User: {userId}] [Device: {deviceId}] Operation not found for action tile.", request.UserId, request.DeviceId);
-                return Result.Failure(UpdateDeviceErrors.TileOperationNotFound);
+                logger.LogWarning("[User: {userId}] [Device: {deviceId}] Failed to set {tileType} tile.", request.UserId, request.DeviceId, request.TileType);
+                return Result.Failure(tile.Errors);
             }
-
-            var supported = request.TileType switch
-            {
-                DeviceTileType.Slider => operation.Type is OperationType.Number or OperationType.Integer,
-                DeviceTileType.Options => operation.Type == OperationType.Options,
-                _ => operation.Type == OperationType.Boolean
-            };
-            if (!supported)
-            {
-                logger.LogWarning("[User: {userId}] [Device: {deviceId}] Invalid operation type for action tile.", request.UserId, request.DeviceId);
-                return Result.Failure(UpdateDeviceErrors.InvalidTileOperationType);
-            }
-
-            device.Tile.SwitchOperation = operation;
-            device.Tile.SwitchOperationId = request.TileOperationId;
-            device.Tile.DisplayableOperation = null;
-            device.Tile.DisplayableOperationId = null;
-            if (device.Tile.Type != request.TileType) device.Tile.Configuration = [];
-            device.Tile.Type = request.TileType;
-            if (request.TileConfiguration is not null)
-                device.Tile.Configuration = request.TileConfiguration.DeepClone().AsObject();
-
-            if (request.TileType is DeviceTileType.Slider or DeviceTileType.Options)
-            {
-                var interpreted = tileFactory.Create(device);
-                if (interpreted.IsFailure) return Result.Failure(interpreted.Errors);
-                var validation = await interpreted.Data.Validate();
-                if (validation.IsFailure) return validation;
-                interpreted.Data.AsEntity();
-            }
-        }
-        else if (request.TileType == DeviceTileType.Display)
-        {
-            var operation = device.Operations.FirstOrDefault(x => x.Id == request.TileDisplayableOperationId);
-
-            if (operation == null)
-            {
-                logger.LogWarning("[User: {userId}] [Device: {deviceId}] Operation not found for display tile.", request.UserId, request.DeviceId);
-                return Result.Failure(UpdateDeviceErrors.TileOperationNotFound);
-            }
-
-            if (operation.Type is not (OperationType.Number or OperationType.Integer or OperationType.Boolean))
-            {
-                logger.LogWarning("[User: {userId}] [Device: {deviceId}] Invalid operation type for display tile.", request.UserId, request.DeviceId);
-                return Result.Failure(UpdateDeviceErrors.InvalidDisplayTileOperationType);
-            }
-
-            device.Tile.DisplayableOperation = operation;
-            device.Tile.DisplayableOperationId = request.TileDisplayableOperationId;
-            device.Tile.SwitchOperation = null;
-            device.Tile.SwitchOperationId = null;
-            if (device.Tile.Type != request.TileType) device.Tile.Configuration = [];
-            if (request.TileConfiguration is not null)
-                device.Tile.Configuration = request.TileConfiguration.DeepClone().AsObject();
-            device.Tile.Type = request.TileType;
-
-            var interpreted = tileFactory.Create(device);
-            if (interpreted.IsFailure) return Result.Failure(interpreted.Errors);
-            var validation = await interpreted.Data.Validate();
-            if (validation.IsFailure) return validation;
-            interpreted.Data.AsEntity();
         }
 
         // TODO: Solve with Github - 187

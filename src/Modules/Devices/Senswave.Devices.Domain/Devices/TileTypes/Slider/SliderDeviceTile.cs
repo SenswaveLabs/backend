@@ -2,6 +2,7 @@ using System.Text.Json;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.TileTypes.Base;
+using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Operations.Types.Integer;
 using Senswave.Devices.Domain.Operations.Types.Number;
@@ -9,12 +10,27 @@ using Senswave.Devices.Domain.Operations.Types.Number;
 namespace Senswave.Devices.Domain.Devices.TileTypes.Slider;
 
 public sealed class SliderDeviceTile(
-    DeviceTile tile, SliderDeviceTileConfiguration configuration, IOperation operation) : BaseDeviceTile(tile)
+    DeviceTile tile,
+    SliderDeviceTileConfiguration configuration,
+    IOperation operation) : BaseDeviceTile(tile)
 {
-    private static readonly Error InvalidConfiguration = Error.Validation(
+    internal static readonly Error InvalidConfiguration = Error.Validation(
         "InvalidSliderTileConfiguration", "Slider requires a finite numeric range, a valid step and a unit of at most 5 characters.");
+
     private static readonly Error InvalidValue = Error.Validation(
         "InvalidSliderTileValue", "Choose a numeric value within the slider range and step.");
+
+    public SliderDeviceTileConfiguration Configuration => configuration;
+
+    public IOperation Operation => operation;
+
+    public bool IsInteger => operation is IntegerOperation;
+
+    public double Min => Range.Min;
+
+    public double Max => Range.Max;
+
+    public override IReadOnlyCollection<Guid> OperationIds => [operation.Id];
 
     private (double Min, double Max) Range => operation switch
     {
@@ -23,40 +39,34 @@ public sealed class SliderDeviceTile(
         _ => (double.NaN, double.NaN)
     };
 
-    private bool IsConfigurationValid()
-    {
-        var (min, max) = Range;
-        var span = max - min;
-        var step = configuration.Step;
-        // shortcut: native slider 5.0.1 allocates one entry per step; revisit this cap after upgrading it.
-        return double.IsFinite(min) && double.IsFinite(max) && double.IsFinite(span) && span > 0 &&
-            double.IsFinite(step) && step >= 0 && step <= span &&
-            (step == 0 || span / step <= 10_000) &&
-            (operation is not IntegerOperation || (step >= 1 && step == Math.Truncate(step))) &&
-            configuration.Unit is { Length: <= 5 };
-    }
+    private bool IsConfigurationValid() => new SliderDeviceTileValidator().Validate(this).IsValid;
 
-    public override Task<Result> Validate() => Task.FromResult(
-        IsConfigurationValid() ? Result.Success() : Result.Failure(InvalidConfiguration));
+    public override Task<Result> Validate()
+    {
+        if (operation.Type is not (OperationType.Number or OperationType.Integer))
+            return Task.FromResult(Result.Failure(BaseDeviceTileErrors.InvalidTileOperationType));
+
+        return Task.FromResult(IsConfigurationValid() ? Result.Success() : Result.Failure(InvalidConfiguration));
+    }
 
     public override async Task<Result<DeviceTileMessageModel>> Preprocess(JsonNode value)
     {
         if (!IsConfigurationValid() || value is not JsonValue scalar ||
             scalar.GetValueKind() != JsonValueKind.Number || !scalar.TryGetValue<double>(out var number) ||
-            !double.IsFinite(number) || number < Range.Min || number > Range.Max)
+            !double.IsFinite(number) || number < Min || number > Max)
             return Result<DeviceTileMessageModel>.Failure(InvalidValue);
 
-        if (configuration.Step > 0 && number != Range.Max)
+        if (configuration.Step > 0 && number != Max)
         {
-            var steps = (number - Range.Min) / configuration.Step;
+            var steps = (number - Min) / configuration.Step;
             if (Math.Abs(steps - Math.Round(steps)) > 0.000001)
                 return Result<DeviceTileMessageModel>.Failure(InvalidValue);
         }
 
-        if (operation is IntegerOperation && number != Math.Truncate(number))
+        if (IsInteger && number != Math.Truncate(number))
             return Result<DeviceTileMessageModel>.Failure(InvalidValue);
 
-        JsonValue normalized = operation is IntegerOperation ? JsonValue.Create((int)number)! : JsonValue.Create(number)!;
+        JsonValue normalized = IsInteger ? JsonValue.Create((int)number)! : JsonValue.Create(number)!;
         var compliant = await operation.IsValueCompliant(normalized);
         if (compliant.IsFailure)
             return Result<DeviceTileMessageModel>.Failure(compliant.Errors);
@@ -70,7 +80,9 @@ public sealed class SliderDeviceTile(
 
     public override Result<DisplayDeviceTileModel> ToDisplay()
     {
-        if (!IsConfigurationValid()) return Result<DisplayDeviceTileModel>.Failure(InvalidConfiguration);
+        if (!IsConfigurationValid())
+            return Result<DisplayDeviceTileModel>.Failure(InvalidConfiguration);
+
         return Result<DisplayDeviceTileModel>.Success(new()
         {
             Type = Type,
@@ -79,7 +91,7 @@ public sealed class SliderDeviceTile(
             {
                 ["step"] = configuration.Step,
                 ["unit"] = configuration.Unit,
-                ["range"] = new JsonObject { ["min"] = Range.Min, ["max"] = Range.Max }
+                ["range"] = new JsonObject { ["min"] = Min, ["max"] = Max }
             }
         });
     }

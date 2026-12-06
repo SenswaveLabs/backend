@@ -2,9 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.Repositories;
-using Senswave.Devices.Domain.Devices.Enums;
-using Senswave.Devices.Domain.Devices.TileTypes.Display;
-using System.Text.Json;
 using Senswave.Devices.Domain.ShareDevices.Enums;
 
 namespace Senswave.Devices.Infrastructure.Devices.Repositories;
@@ -35,7 +32,7 @@ internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepo
             .AsNoTracking()
             .FirstOrDefaultAsync(cancellationToken);
 
-        if (device is not null) await LoadDisplayReadings([device], cancellationToken);
+        if (device is not null) await LoadOperations([device], cancellationToken);
         return device;
     }
 
@@ -55,7 +52,7 @@ internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepo
             .AsNoTracking()
             .ToListAsync(cancellationToken);
 
-        await LoadDisplayReadings(devices, cancellationToken);
+        await LoadOperations(devices, cancellationToken);
         return devices;
     }
 
@@ -73,7 +70,7 @@ internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepo
             .AsNoTracking()
             .ToListAsync(cancellationToken);
 
-        await LoadDisplayReadings(devices, cancellationToken);
+        await LoadOperations(devices, cancellationToken);
         return devices;
     }
 
@@ -83,21 +80,14 @@ internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepo
         .Select(x => x.Id)
         .ToListAsync(cancellationToken);
 
-    public async Task<Device?> GetDeviceByOperationsIfTileOperationAction(List<Guid> operationIds, CancellationToken cancellationToken)
-    {
-        var devices = await context.Devices
-            .Where(device => device.Operations.Any(operation => operationIds.Contains(operation.Id)))
-            .Include(device => device.Tile)
-            .AsNoTracking()
-            .ToListAsync(cancellationToken);
-
-        return devices.FirstOrDefault(device =>
-            device.Tile.SwitchOperationId is Guid actionId && operationIds.Contains(actionId) ||
-            device.Tile.Type == DeviceTileType.Display &&
-            (device.Tile.DisplayableOperationId is Guid primaryId && operationIds.Contains(primaryId) ||
-             JsonSerializer.Deserialize<DisplayDeviceTileConfiguration>(device.Tile.Configuration, JsonSerializerOptions.Web)!
-                 .Readings.Any(reading => operationIds.Contains(reading.OperationId))));
-    }
+    public Task<List<Device>> GetDevicesWithTileByOperations(IReadOnlyCollection<Guid> operationIds, CancellationToken cancellationToken) => context.Devices
+        .Where(device => device.Operations.Any(operation => operationIds.Contains(operation.Id)))
+        .Include(device => device.Tile)
+            .ThenInclude(tile => tile.SwitchOperation)
+        .Include(device => device.Tile)
+            .ThenInclude(tile => tile.DisplayableOperation)
+        .AsNoTracking()
+        .ToListAsync(cancellationToken);
 
     public Task<Guid> GetHomeIdByDevice(Guid deviceId, CancellationToken cancellationToken) => context.Devices
         .Where(x => x.Id == deviceId)
@@ -193,27 +183,25 @@ internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepo
             .AsNoTracking()
             .ToListAsync(cancellationToken);
 
-        await LoadDisplayReadings(devices, cancellationToken);
+        await LoadOperations(devices, cancellationToken);
         return devices;
     }
 
-    private async Task LoadDisplayReadings(List<Device> devices, CancellationToken cancellationToken)
+    /// <summary>
+    /// Loads device operations with their latest value, so tiles can display any operation they use.
+    /// </summary>
+    private async Task LoadOperations(List<Device> devices, CancellationToken cancellationToken)
     {
-        var displays = devices.Where(device => device.Tile.Type == DeviceTileType.Display).ToList();
-        var operationIds = displays
-            .SelectMany(device => JsonSerializer.Deserialize<DisplayDeviceTileConfiguration>(device.Tile.Configuration, JsonSerializerOptions.Web)!.Readings)
-            .Select(reading => reading.OperationId)
-            .ToHashSet();
-        if (operationIds.Count == 0) return;
+        if (devices.Count == 0) return;
 
-        var deviceIds = displays.Select(device => device.Id).ToList();
+        var deviceIds = devices.Select(device => device.Id).ToList();
         var operations = await context.Operations
-            .Where(operation => deviceIds.Contains(operation.DeviceId) && operationIds.Contains(operation.Id))
+            .Where(operation => deviceIds.Contains(operation.DeviceId))
             .Include(operation => operation.Values.OrderByDescending(value => value.ProcessedAtUtc).Take(1))
             .AsNoTracking()
             .ToListAsync(cancellationToken);
 
-        foreach (var device in displays)
+        foreach (var device in devices)
             device.Operations = operations.Where(operation => operation.DeviceId == device.Id).ToList();
     }
 
