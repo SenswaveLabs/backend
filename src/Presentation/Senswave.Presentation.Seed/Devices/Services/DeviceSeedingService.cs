@@ -40,7 +40,7 @@ public class DeviceSeedingService(
             {
                 HomeId = homeId,
                 Name = "Empty Device",
-                Icon = "infinite-outline",
+                Icon = "hardware-chip-outline",
             };
 
             var deviceRespnse = await deviceClient.CreateDevice(accessToken, createDeviceRquest);

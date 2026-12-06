@@ -221,6 +221,57 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         Assert.Equal(before.Latitude, after.Latitude);
     }
 
+    [Fact]
+    public async Task PatchAddsLocationToHomeWithoutLocation()
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
+        await AuthorizeClientAsUser(client);
+        var home = await PostHomeWithoutLocation(client);
+        var request = new JsonObject { ["latitude"] = 12.34, ["longitude"] = 56.78 }.Serialize();
+
+        // Act
+        var response = await client.PatchAsync($"{Paths.HomesPath}/{home}", request);
+        var location = await GetLocation(home);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.NotNull(location);
+        Assert.Equal(12.34, location.Latitude);
+        Assert.Equal(56.78, location.Longitude);
+    }
+
+    [Fact]
+    public async Task PatchWithOneCoordinateDoesNotAddLocation()
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
+        await AuthorizeClientAsUser(client);
+        var home = await PostHomeWithoutLocation(client);
+        var request = new JsonObject { ["longitude"] = 56.78 }.Serialize();
+
+        // Act
+        var response = await client.PatchAsync($"{Paths.HomesPath}/{home}", request);
+        var location = await GetLocation(home);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Null(location);
+    }
+
+    private static async Task<Guid> PostHomeWithoutLocation(HttpClient client)
+    {
+        var request = new JsonObject
+        {
+            ["name"] = Guid.NewGuid().ToString()[..29],
+            ["icon"] = "home-outline"
+        }.Serialize();
+
+        var response = await client.PostAsync(Paths.HomesPath, request);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return Guid.Parse(JsonSerializer.Deserialize<JsonObject>(await response.Content.ReadAsStringAsync())!["id"]!.ToString());
+    }
+
     private async Task<Senswave.Homes.Domain.Homes.ValueObjects.Location?> GetLocation(Guid homeId)
     {
         using var scope = Factory.Server.Services.CreateScope();
