@@ -228,9 +228,9 @@ public class Startup
 
         app.UseHttpsRedirection();
 
-        app.UseCors(SenswaveNetWebsitePolicy);
-
         app.UseRouting();
+
+        app.UseCors(SenswaveNetWebsitePolicy);
 
         if (rateLimitingOptions.Value.Enabled)
             app.UseRateLimiter();
@@ -275,4 +275,3 @@ public class Startup
         });
     }
 }
-

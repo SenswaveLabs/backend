@@ -4,6 +4,8 @@ using Senswave.Homes.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Net;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Homes.EndTests.Base.Homes;
 
@@ -93,6 +95,51 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(longitude, homeWithLocation!.Location!.Longitude);
         Assert.Equal(latitude, homeWithLocation.Location!.Latitude);
+    }
+
+    [Fact]
+    public async Task PatchUpdatesDataSourceAndDistinguishesMissingFieldFromNull()
+    {
+        var client = CreateUnauthorizedClient();
+        var homeId = await PostHome();
+        var firstDataSourceId = await PostBroker();
+        var secondDataSourceId = await PostBroker();
+        await AuthorizeClientAsUser(client);
+
+        var assignRequest = RequestFactory.CreatePatchHome();
+        assignRequest["dataSourceId"] = firstDataSourceId;
+        var assignResponse = await client.PatchAsync($"{Paths.HomesPath}/{homeId}", assignRequest.Serialize());
+        Assert.Equal(HttpStatusCode.NoContent, assignResponse.StatusCode);
+
+        var assignedHomeResponse = await client.GetAsync($"{Paths.HomesPath}/{homeId}");
+        var assignedHome = JsonSerializer.Deserialize<JsonObject>(await assignedHomeResponse.Content.ReadAsStringAsync());
+        Assert.Equal(firstDataSourceId.ToString(), assignedHome?["dataSource"]?["id"]?.ToString());
+
+        var unchangedRequest = RequestFactory.CreatePatchHome();
+        unchangedRequest["dataSourceId"] = firstDataSourceId;
+        var unchangedResponse = await client.PatchAsync($"{Paths.HomesPath}/{homeId}", unchangedRequest.Serialize());
+        Assert.Equal(HttpStatusCode.NoContent, unchangedResponse.StatusCode);
+
+        var replaceRequest = RequestFactory.CreatePatchHome();
+        replaceRequest["dataSourceId"] = secondDataSourceId;
+        var replaceResponse = await client.PatchAsync($"{Paths.HomesPath}/{homeId}", replaceRequest.Serialize());
+        Assert.Equal(HttpStatusCode.NoContent, replaceResponse.StatusCode);
+
+        var metadataResponse = await client.PatchAsync($"{Paths.HomesPath}/{homeId}", RequestFactory.CreatePatchHome().Serialize());
+        Assert.Equal(HttpStatusCode.NoContent, metadataResponse.StatusCode);
+
+        var homeResponse = await client.GetAsync($"{Paths.HomesPath}/{homeId}");
+        var home = JsonSerializer.Deserialize<JsonObject>(await homeResponse.Content.ReadAsStringAsync());
+        Assert.Equal(secondDataSourceId.ToString(), home?["dataSource"]?["id"]?.ToString());
+
+        var removeRequest = RequestFactory.CreatePatchHome();
+        removeRequest["dataSourceId"] = null;
+        var removeResponse = await client.PatchAsync($"{Paths.HomesPath}/{homeId}", removeRequest.Serialize());
+        Assert.Equal(HttpStatusCode.NoContent, removeResponse.StatusCode);
+
+        var removedHomeResponse = await client.GetAsync($"{Paths.HomesPath}/{homeId}");
+        var removedHome = JsonSerializer.Deserialize<JsonObject>(await removedHomeResponse.Content.ReadAsStringAsync());
+        Assert.Null(removedHome?["dataSource"]);
     }
 
     [Fact]

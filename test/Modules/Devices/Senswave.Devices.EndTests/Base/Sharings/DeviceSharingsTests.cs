@@ -101,4 +101,26 @@ public class DeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTest(
         Assert.Single(responseDto.Items);
         Assert.Equal(_managePrivilege, responseDto.Items.First().SharingType);
     }
+
+    [Fact]
+    public async Task OwnerGetsEmptySharingsWhenHomeIsNotShared()
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
+
+        await AuthorizeClientAsUser(client);
+        var home = await PostHome();
+        var broker = await PostBroker();
+        await PutBrokerForHome(broker, home);
+        var device = await PostDevice(home);
+
+        // Act
+        var response = await client.GetAsync($"{Paths.DevicesPath}/sharings?deviceId={device}");
+        var responseDto = JsonSerializer.Deserialize<GetDeviceTestResponse>(await response.Content.ReadAsStringAsync());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(responseDto);
+        Assert.Empty(responseDto.Items);
+    }
 }

@@ -58,6 +58,12 @@ internal class HomeCommandRepository(
 
         try
         {
+            if (home.DataSourceReference is not null &&
+                context.Entry(home.DataSourceReference).State == EntityState.Detached)
+            {
+                await context.DataSourceReferences.AddAsync(home.DataSourceReference, cancellationToken);
+            }
+
             context.Update(home);
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);

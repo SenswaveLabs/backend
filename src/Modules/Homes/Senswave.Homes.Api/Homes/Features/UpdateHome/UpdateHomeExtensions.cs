@@ -10,6 +10,8 @@ public static class UpdateHomeExtensions
         {
             HomeId = homeId,
             UserId = userId,
+            DataSourceId = patchHomeDto.DataSourceId,
+            DataSourceIdSpecified = patchHomeDto.DataSourceIdSpecified,
 
             Name = patchHomeDto.Name,
             Icon = patchHomeDto.Icon,

@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using MassTransit;
+using Microsoft.Extensions.Logging;
 using Moq;
 using Senswave.Abstractions.Resulting;
 using Senswave.Abstractions.Messaging.Interfaces;
@@ -9,6 +10,9 @@ using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Homes.Domain.Homes.ValueObjects;
 using Senswave.Homes.Domain.Sharings.Entities;
 using Senswave.Integration.Homes.Events;
+using Senswave.Integration.DataSource.BrokerAccess;
+using Senswave.Integration.DataSource.DeleteAllSubscribtions;
+using Senswave.Integration.Devices.DevicesInHome;
 
 
 namespace Senswave.Homes.UnitTests.Homes.PatchHome;
@@ -17,6 +21,9 @@ public class PatchHomeCommandHandlerTests
 {
     private readonly Mock<IHomeAccessService> _homeAccesService = new();
     private readonly Mock<IHomeCommandRepository> _commandRepository = new();
+    private readonly Mock<IRequestClient<BrokerAccessRequest>> _brokerAccessClient = new();
+    private readonly Mock<IRequestClient<DevicesInHomeRequest>> _devicesClient = new();
+    private readonly Mock<IRequestClient<DeleteAllSubscribtionsRequest>> _subscriptionsClient = new();
     private readonly Mock<IPublishMessageBus> _messageBus = new();
     private readonly Mock<ILogger<UpdateHomeHandler>> _loggerMock = new();
     private readonly UpdateHomeHandler _handler;
@@ -28,7 +35,9 @@ public class PatchHomeCommandHandlerTests
         _messageBus.Setup(x => x.Publish(It.IsAny<HomeChangedEvent>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
-        _handler = new UpdateHomeHandler(_homeAccesService.Object, _commandRepository.Object, _messageBus.Object, _loggerMock.Object);
+        _handler = new UpdateHomeHandler(_homeAccesService.Object, _commandRepository.Object,
+            _brokerAccessClient.Object, _devicesClient.Object, _subscriptionsClient.Object,
+            _messageBus.Object, _loggerMock.Object);
     }
 
     [Fact]
