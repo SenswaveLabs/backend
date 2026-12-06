@@ -143,6 +143,97 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     }
 
     [Fact]
+    public async Task PatchingNotExistingHomeFails()
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
+        var request = RequestFactory.CreatePatchHome(name: Guid.NewGuid().ToString()).Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PatchAsync($"{Paths.HomesPath}/{Guid.NewGuid()}", request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task RenamingToAnotherOwnedHomeNameFails()
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
+        var firstHome = await PostHome();
+        var secondHome = await PostHome();
+
+        await AuthorizeClientAsUser(client);
+        var firstHomeResponse = await client.GetAsync($"{Paths.HomesPath}/{firstHome}");
+        var firstName = JsonSerializer.Deserialize<JsonObject>(await firstHomeResponse.Content.ReadAsStringAsync())!["name"]!.ToString();
+        var request = RequestFactory.CreatePatchHome(name: firstName).Serialize();
+
+        // Act
+        var response = await client.PatchAsync($"{Paths.HomesPath}/{secondHome}", request);
+        var secondHomeResponse = await client.GetAsync($"{Paths.HomesPath}/{secondHome}");
+        var secondHomeDto = JsonSerializer.Deserialize<JsonObject>(await secondHomeResponse.Content.ReadAsStringAsync());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.NotEqual(firstName, secondHomeDto!["name"]!.ToString());
+    }
+
+    [Fact]
+    public async Task UserMayUpdateIcon()
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
+        var home = await PostHome();
+        var request = RequestFactory.CreatePatchHome(icon: "business-outline").Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PatchAsync($"{Paths.HomesPath}/{home}", request);
+        var homeResponse = await client.GetAsync($"{Paths.HomesPath}/{home}");
+        var homeDto = JsonSerializer.Deserialize<JsonObject>(await homeResponse.Content.ReadAsStringAsync());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal("business-outline", homeDto!["icon"]!.ToString());
+    }
+
+    [Fact]
+    public async Task UserMayUpdateOneCoordinate()
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
+        var home = await PostHome();
+        var before = await GetLocation(home);
+        var request = new JsonObject { ["longitude"] = 56.78 }.Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PatchAsync($"{Paths.HomesPath}/{home}", request);
+        var after = await GetLocation(home);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.NotNull(before);
+        Assert.NotNull(after);
+        Assert.Equal(56.78, after.Longitude);
+        Assert.Equal(before.Latitude, after.Latitude);
+    }
+
+    private async Task<Senswave.Homes.Domain.Homes.ValueObjects.Location?> GetLocation(Guid homeId)
+    {
+        using var scope = Factory.Server.Services.CreateScope();
+        return await scope.ServiceProvider
+            .GetRequiredService<HomesContext>()
+            .Homes
+            .AsNoTracking()
+            .Where(x => x.Id == homeId)
+            .Select(x => x.Location)
+            .FirstOrDefaultAsync();
+    }
+
+    [Fact]
     public async Task UserCanNotUpdateNotHisHome()
     {
         // Arrange
