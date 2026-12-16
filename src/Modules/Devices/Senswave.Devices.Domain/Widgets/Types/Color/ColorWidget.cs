@@ -12,9 +12,11 @@ public class ColorWidget(
     IOperation operation,
     ILogger<IWidget> logger) : BaseWidget(widget, operation)
 {
-    public override List<OperationType> AllowedOperationTypes => [
+    public static IReadOnlyList<OperationType> SupportedOperationTypes { get; } = [
         OperationType.HexColor,
     ];
+
+    public override List<OperationType> AllowedOperationTypes => [.. SupportedOperationTypes];
 
     public override ColorWidgetConfiguration Configuration => configuration;
 

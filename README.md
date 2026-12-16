@@ -1,48 +1,79 @@
 <div align="center">
-  
-  <h1> Sneswave Api </h1>
-  <p> I am watching u... 😎 </p>
 
+  <h1>Senswave Backend</h1>
+  <p>The API and MQTT services behind your DIY smart home</p>
+
+  <div>
+    <a href="https://github.com/SenswaveLabs/Release-Backend/actions/workflows/dev-tests.yaml">
+      <img src="https://github.com/SenswaveLabs/Release-Backend/actions/workflows/dev-tests.yaml/badge.svg" alt="Test status" />
+    </a>
+    <a href="https://github.com/SenswaveLabs/Backend">
+      <img src="https://img.shields.io/github/stars/SenswaveLabs/Backend?style=flat" alt="stars" />
+    </a>
+    <a href="https://github.com/SenswaveLabs/Backend/forks">
+      <img src="https://img.shields.io/github/forks/SenswaveLabs/Backend?style=flat" alt="forks" />
+    </a>
+    <a href="https://github.com/SenswaveLabs/Backend/issues">
+      <img src="https://img.shields.io/github/issues/SenswaveLabs/Backend" alt="open issues" />
+    </a>
+  </div>
 </div>
 
 <br/>
 
-## Status
+### Built With
 
-![Build](https://github.com/SenswaveLabs/Backend/actions/workflows/dev-tests.yaml/badge.svg)
-![Latest Release](https://img.shields.io/github/v/release/SenswaveLabs/Backend?label=version)
+![.NET](https://img.shields.io/badge/.NET%2010-512BD4?logo=dotnet&logoColor=white&style=flat)
+![Entity Framework Core](https://img.shields.io/badge/EF%20Core%2010-512BD4?logo=dotnet&logoColor=white&style=flat)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL%2017-4169E1?logo=postgresql&logoColor=white&style=flat)
+![RabbitMQ](https://img.shields.io/badge/RabbitMQ%204-FF6600?logo=rabbitmq&logoColor=white&style=flat)
+![MQTT](https://img.shields.io/badge/MQTT-660066?logo=mqtt&logoColor=white&style=flat)
+![SignalR](https://img.shields.io/badge/SignalR-512BD4?logo=dotnet&logoColor=white&style=flat)
 
-## Build With
+## About the project
 
-![C#](https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=c-sharp&logoColor=white&style=flat)
-![.NET Web API](https://img.shields.io/badge/.NET_Web_API-0089D6?style=for-the-badge&logo=dotnet&logoColor=white&style=flat)
-![.NET 8](https://img.shields.io/badge/.NET_8-5C2D91?style=for-the-badge&logo=dotnet&logoColor=white&style=flat)
-![Entity Framework](https://img.shields.io/badge/Entity_Framework-0089D6?style=for-the-badge&logo=dotnet&logoColor=white&style=flat)
-![SignalR](https://img.shields.io/badge/SignalR-5C2D91?style=for-the-badge&logo=dotnet&logoColor=white&style=flat)
+Senswave is a smart home platform for people who build their own devices. This backend keeps
+the connection to their MQTT brokers, stores what devices report and serves the
+[mobile app](https://github.com/SenswaveLabs/Mobile).
 
-## Idea
+- **Any MQTT device.** Users describe what a device can do with typed operations.
+- **Always connected.** The backend receives data even when the app is closed.
+- **Dashboards.** Operations become buttons, switches, sliders, charts and other widgets.
+- **Automations.** Actions run when the conditions set by the user are met.
+- **Shared homes.** Owners invite others and choose what they can view or manage.
+- **Live updates.** Changes reach connected apps as they happen.
 
-Project idea is to create Smart Home Iot platform for custom DIY devices. User creates his virtual home split it by rooms adds devices and defines their functions with operations and visualizes this functions using configuratble dashboards and widgets. Home can be shared with other users which can manage it similarry to owner or just use existing shared devices. Each home has data source that allows data streaming from and to system.
+## Quick start
 
-### Usage Example 1 - Change Lamp Mode
+With Docker running:
 
-I have craeted custom Raspberry Pi Pico based LED controller. My controller supports 4 modes of working white light, color, rgb and loading. I want to easilly switch mode of my controller to adjust it with my mood. Also I want to reduce light power of my lamp beacause it is very bright at night. 
+```powershell
+cd docker
+Copy-Item .env.template .env      # macOS/Linux: cp .env.template .env
+docker compose up -d --build
+```
 
-### Usage Example 2 - Turn off light when room is empty
+Then open <http://localhost:7070/api/version>. The [setup guide](docs/setup.md) covers test
+accounts, running from source and common problems.
 
-Frquently when I am leaving my room i forget to switch off all lights. So each time I leave room I want lights to switch off autoamtically to save energy. 
+## Documentation
 
-### Usage Example 3 - Persistent MQTT Connection and Automations
-
-Everytime I open my application I have to connect manually to MQTT server. I could keep app opened but it drains my phone battery. Also I want to be able to create automated actions when some conditions occur with configuration that does not rquire strict coupling between devices embeded into code.
+| I want to… | Go to |
+|------------|-------|
+| Install the tools and start the backend | [Setup guide](docs/setup.md) |
+| Run unit, integration or end-to-end tests | [Setup guide: tests](docs/setup.md#5-run-the-tests) |
+| Deploy to staging or production | [Setup guide: deployment](docs/setup.md#6-deploy) |
+| Add an endpoint or change existing code | [Development rules](docs/development.md) |
+| Change ports, HTTPS or other Docker settings | [Running Docker](docker/README.md) |
+| See how data flows through the system | [Data flow diagram](docs/InfoFlow.drawio), opens in [draw.io](https://app.diagrams.net) |
+| Work on the code with an AI agent | [AGENTS.md](AGENTS.md) |
 
 ## Contributing
 
-Anyone is welcomed to create Pull Request.
-For contributing instructions on developing code see `AGENTS.md` file, where basig concepts are explained.
-You can also contribute by creating a bug information using `Bug report` or propose feature using `Feature request` templates.
+Start with the [setup guide](docs/setup.md), then read the
+[development rules](docs/development.md). Pull request titles start with `feat:`, `fix:` or
+`chore:`.
 
 ## License
 
-Distributed under the **Apache License 2.0**. See `LICENSE` for more information.
-
+Distributed under the Apache License 2.0. See [LICENSE](LICENSE).

@@ -176,6 +176,18 @@ public sealed class IntegerOperation(
 
     #region IRangeCharacteristic
 
+    public Result ValidateRange()
+    {
+        if (Configuration.Min == int.MinValue && Configuration.Max == int.MaxValue)
+            return Result.Failure(RangeCharacteristicErrors.InvalidCharacteristicRange);
+
+        // smallest step is 1 and Min + step must be lower than Max
+        if ((long)Configuration.Max - Configuration.Min < 2)
+            return Result.Failure(RangeCharacteristicErrors.CharacteristicRangeTooNarrow);
+
+        return Result.Success();
+    }
+
     public Task<Result> ValidateStep(object stepObject)
     {
         if (Configuration.Min == int.MinValue && Configuration.Max == int.MaxValue)

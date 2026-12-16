@@ -1,0 +1,209 @@
+# Setup guide
+
+This guide takes you from an empty computer to a running backend and passing tests, then
+explains how a change reaches staging and production.
+
+1. [Install the tools](#1-install-the-tools)
+2. [Get the code](#2-get-the-code)
+3. [Start everything in Docker](#3-start-everything-in-docker)
+4. [Run the API from source](#4-run-the-api-from-source)
+5. [Run the tests](#5-run-the-tests)
+6. [Deploy](#6-deploy)
+7. [Fix common problems](#7-fix-common-problems)
+
+Commands are for PowerShell and run from the repository root unless stated otherwise.
+
+## 1. Install the tools
+
+| Tool | Version | What it is for |
+|------|---------|----------------|
+| [Git](https://git-scm.com) | any recent | Code and the pre-push check |
+| [.NET SDK](https://dotnet.microsoft.com/download) | 10.0 | Building, running and testing |
+| [Docker Desktop](https://www.docker.com/products/docker-desktop/) or Docker Engine | with Compose v2 | Local environment, integration and end-to-end tests |
+| `dotnet-ef` | 10.x | Only for database migrations: `dotnet tool install -g dotnet-ef` |
+
+Check the result:
+
+```powershell
+dotnet --version         # 10.0.x
+docker compose version   # v2.x
+```
+
+## 2. Get the code
+
+```powershell
+git clone https://github.com/SenswaveLabs/Release-Backend.git
+cd Release-Backend
+git config core.hooksPath .githooks
+dotnet build Senswave.sln
+```
+
+The `git config` line turns on the pre-push check. Git does not turn on hooks by itself, so run
+it once in every clone. From then on, each `git push` builds the solution and runs the unit
+tests, and is blocked if either fails.
+
+The check uses the files in your working directory, including changes you have not committed.
+To skip it for one push, use `git push --no-verify`.
+
+## 3. Start everything in Docker
+
+This is the quickest way to get a working backend, for example for the mobile app.
+
+```powershell
+cd docker
+Copy-Item .env.template .env      # macOS/Linux: cp .env.template .env
+docker compose up -d --build
+```
+
+The first build takes several minutes. Then open <http://localhost:7070/api/version>. It
+should show a version such as `{"version":"1.0.0"}`.
+
+| Address | What is there |
+|---------|---------------|
+| `http://localhost:7070` | API |
+| `http://localhost:7001/api/health` | API health |
+| `localhost:7002` | PostgreSQL |
+| `http://localhost:7004` | RabbitMQ management |
+| `http://localhost:7006` | Traces and logs (Aspire dashboard). The login link is in `docker logs Senswave.Telemetry` |
+| `http://localhost:7777` | Emails sent by the API |
+
+The seed container creates test accounts:
+
+| Email | Password | Starts with |
+|-------|----------|-------------|
+| `user@gmail.com` | `User123456!` | a broker, home, devices and automations |
+| `user1@gmail.com` | `User123456!` | nothing |
+| `admin@gmail.com` | `Admin123456!` | nothing, admin role |
+
+To use Swagger at `http://localhost:7070/swagger`, set `ASPNETCORE_ENVIRONMENT=Development` in
+`docker/.env` and run `docker compose up -d` again.
+
+Stop the environment with `docker compose down`. Add `--volumes` to also delete the database.
+
+Ports and passwords are in `docker/.env`. Never commit that file. For HTTPS, see
+[Running Docker](../docker/README.md).
+
+## 4. Run the API from source
+
+Use this when you want to debug or change code often. Docker runs only the database and the
+helper services.
+
+1. In `docker/.env`, set the ports that the launch profile expects:
+
+   ```ini
+   DATABASE_PORT=5432
+   SMTP_EXTERNAL=6065
+   TELEMETRY_OTLP_GRPC_PORT=18888
+   ```
+
+2. Start the services:
+
+   ```powershell
+   cd docker
+   docker compose up -d senswave.database senswave.mail senswave.telemetry
+   cd ..
+   ```
+
+3. Start the API:
+
+   ```powershell
+   dotnet run --project src/Presentation/Senswave.Presentation.Api --launch-profile "Single Deployment - Local Development"
+   ```
+
+Open <http://localhost:8080/swagger>. The API applies database migrations when it starts. In
+this profile, messages stay in memory, so you need neither RabbitMQ nor the separate worker.
+
+Store secrets, such as the Google client secret, outside the repository:
+
+```powershell
+dotnet user-secrets set "Modules:Users:Auth:Google:ClientSecret" "<value>" --project src/Presentation/Senswave.Presentation.Api
+```
+
+## 5. Run the tests
+
+| Kind | What it checks | Needs Docker | Command |
+|------|----------------|--------------|---------|
+| Unit | Domain logic | no | `dotnet test Senswave.sln --filter "Collection=UnitTests"` |
+| Architecture | References between projects | no | `dotnet test Senswave.sln --filter "Collection=ArchitectureTests"` |
+| Integration | MQTT clients with a real broker | yes | `dotnet test Senswave.sln --filter "Collection=MqttIntegrationTests"` |
+| End-to-end | The API over HTTP | yes | `dotnet test Senswave.sln --filter "Collection=EndTest"` |
+| End-to-end, MQTT | The API with a real broker | yes | `dotnet test Senswave.sln --filter "Collection=MqttEndTest"` |
+| End-to-end, limits | Limits such as homes per user | yes | `dotnet test Senswave.sln --filter "Collection=LimitsEndTests"` |
+
+Tests that need Docker start and remove their own containers. You do not need to start the
+environment from step 3; Docker only has to be running.
+
+End-to-end tests are slow: the Devices module alone takes about nine minutes. While you work,
+run one module or one class:
+
+```powershell
+dotnet test test/Modules/Devices/Senswave.Devices.EndTests
+dotnet test test/Modules/Devices/Senswave.Devices.EndTests --filter "FullyQualifiedName~GetWidgetTest"
+```
+
+Visual Studio, Rider and other test runners work too.
+
+Every pull request runs all of these kinds in GitHub Actions and also starts the full Docker
+environment with the seed.
+
+## 6. Deploy
+
+| Where | When | What is deployed | Workflow |
+|-------|------|------------------|----------|
+| Staging | on every merge to `main` | API and worker images | [staging-deploy.yml](../.github/workflows/staging-deploy.yml) |
+| Production API | when a GitHub release is published, or manually with a release tag | API only | [prod-deploy.yml](../.github/workflows/prod-deploy.yml) |
+| Production worker | manually with a release tag | Worker only | [prod-worker-deploy.yml](../.github/workflows/prod-worker-deploy.yml) |
+
+The worker keeps the MQTT connections open, so it is deployed separately. When a release
+changes the worker or the messages it exchanges with the API, deploy both.
+
+### Release to production
+
+1. Check that the change works on staging.
+2. Publish a GitHub release with a new version tag, for example `v1.2.3`. This deploys the API.
+3. If the worker changed, run **Production - Deploy Senswave DataSource Worker** in GitHub
+   Actions with the same tag.
+
+The API workflow backs up the database, starts the new version and waits up to two minutes for
+it to become healthy. If it does not, the workflow restores the database and the previous
+version, then fails. Backups older than seven days are deleted.
+
+### What the workflows need
+
+All deployments run on a self-hosted GitHub runner that has Docker, an image registry at
+`localhost:5000` and SSH access to the production server.
+
+| GitHub setting | Type | Value |
+|----------------|------|-------|
+| `PORTAINER_STAGING_API_WEBHOOK_URL` | secret | Webhook that updates staging |
+| `VPS_HOST`, `VPS_USER` | secret | Production server address and user |
+| `VPS_SSH_PORT` | secret | Optional, 22 by default |
+| `VPS_SSH_KEY_PATH` | variable | Path of the SSH private key on the runner |
+
+The production server has no image registry, so the workflows copy each image to it as a file.
+The server needs these files in `/opt/senswave-api`:
+
+| File | Content |
+|------|---------|
+| `docker-compose.yml` | The services and container names below |
+| `.env` | Application settings, including `PostgreSql__Database` and `PostgreSql__Username` |
+| `.backup-passphrase` | Password that encrypts database backups. Keep a copy elsewhere: without it, backups cannot be restored |
+
+The workflows depend on these names:
+
+| Service | Image | Container |
+|---------|-------|-----------|
+| `senswave.api` | `senswave-api:${IMAGE_TAG:-latest}` | `Senswave.Api.Production`, with a health check |
+| `senswave.datasource.worker` | `senswave-data-source-worker:${IMAGE_TAG:-latest}` | `Senswave.DataSource.Worker.Production` |
+| the database | PostgreSQL | `Senswave.Database.Production` |
+
+## 7. Fix common problems
+
+| What you see | What to do |
+|--------------|------------|
+| `Verify Docker daemon access...` in a test | Start Docker. If it runs, pull `postgres:17.6` and `rabbitmq:4.1.3-management`, because the first download can exceed the time limit |
+| `port is already allocated` | Change that port in `docker/.env` |
+| Build fails because a `.dll` is used by another process | Stop the API you started from source |
+| `A compatible .NET SDK was not found` | Install the .NET 10 SDK; `global.json` requires it |
+| The API stops right after the start | Check in its log that it can reach PostgreSQL on the expected port |
+| The pre-push check does not run | Run `git config core.hooksPath`. It should print `.githooks` |

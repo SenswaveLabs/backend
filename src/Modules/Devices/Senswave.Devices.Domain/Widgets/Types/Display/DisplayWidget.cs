@@ -14,11 +14,13 @@ public sealed class DisplayWidget(
 {
     public override DisplayWidgetConfiguration Configuration => configuration;
 
-    public override List<OperationType> AllowedOperationTypes => [
+    public static IReadOnlyList<OperationType> SupportedOperationTypes { get; } = [
         OperationType.Integer,
         OperationType.Number,
         OperationType.Text
     ];
+
+    public override List<OperationType> AllowedOperationTypes => [.. SupportedOperationTypes];
 
     public override Result<JsonValue> PreprocessAction(JsonValue incomingValue) =>
         Result<JsonValue>.Failure(BaseWidgetErrors.ActionIsNotSupported);

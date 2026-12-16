@@ -13,9 +13,11 @@ public class RadioWidget(
     IOperation opeartion,
     ILogger<IWidget> logger) : BaseWidget(widget, opeartion)
 {
-    public override List<OperationType> AllowedOperationTypes => [
+    public static IReadOnlyList<OperationType> SupportedOperationTypes { get; } = [
         OperationType.Options
     ];
+
+    public override List<OperationType> AllowedOperationTypes => [.. SupportedOperationTypes];
 
     public override RadioWidgetConfiguration Configuration => configuration;
 

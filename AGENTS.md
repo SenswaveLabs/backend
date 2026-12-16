@@ -8,6 +8,16 @@
 - Homes can be shared with different level of permissions - RBAC
 - Users can create Automations in home as automatic operation to invoke when something happens
 
+## Read only what the task needs
+
+| When the task involves | Read |
+| --- | --- |
+| Adding or changing code, endpoints, migrations, messages or tests | [Development rules](docs/development.md) |
+| Setting up a computer, running the backend, test commands or deployment | [Setup guide](docs/setup.md) |
+| Docker ports, HTTPS or environment variables | [Running Docker](docker/README.md) |
+
+Keep these documents current in the same commit as the change they describe.
+
 ## Code
 
 - using .NET 10
@@ -15,7 +25,7 @@
 - modular monolit repository 
 - corss-cutting concerns are in  - `src/Shared`
 - modules with functions are at `src/Modules`
-- projects with containers are in - `src/Presentations`
+- projects with containers are in - `src/Presentation`
 - Senswave can be configured to work with RabbitMq or In Memory Database
 - Senswave uses PostgreSQL as database
 - Currently External Cache is not used
@@ -30,6 +40,22 @@
 - use `dotnet test` for testing code and always run all test in module you make changes
 - use to get coverage `dotnet-coverage collect "dotnet test" -f cobertura -o coverage.cobertura.xml`
 - use to get coverate report `reportgenerator -reports:coverage.cobertura.xml -targetdir:coverage-report -reporttypes:Html`
+
+### Tools
+
+Run commands from the repository root.
+
+| Tool | Why | How |
+| --- | --- | --- |
+| `dotnet build` | Proves that all modules still compile together | `dotnet build Senswave.sln` |
+| `dotnet test` | Runs tests; select the kind with the `Collection` trait | `dotnet test Senswave.sln --filter "Collection=UnitTests"`, other kinds in the [setup guide](docs/setup.md#5-run-the-tests) |
+| Docker | Integration and end tests start their own containers (Testcontainers) | Must be running. Do not stop or remove containers you did not start |
+| Docker Compose | Full local environment with seeded accounts | `docker compose up -d --build` in `docker`. Never use `down --volumes` without permission, it deletes the local database |
+| `dotnet ef` | Creates migrations; never write or edit them by hand when the tool can do it | Command in the [development rules](docs/development.md#work-with-the-database) |
+| Swagger | Shows the real API contract of the running code | `/swagger`, only in the `Development` environment |
+| `gh` | Reads issues, pull requests and CI results of `SenswaveLabs/Release-Backend` | `gh issue view <number> --json title,body,comments` |
+| Pre-push hook | Quick check before code leaves the computer: build and unit tests | `git config core.hooksPath .githooks`, once per clone. Do not skip it with `--no-verify` unless the user asks |
+| `dotnet-coverage`, `reportgenerator` | Measure code coverage | Commands above |
 
 ### Development Environment Setup
 
@@ -99,9 +125,9 @@
 ### Github Workflows
 
 - `dev-tests.yaml` - testing solution, docker build with every pull request
-- `staging-tests.yaml` - after merging to main automatically updates staging server
-- `prod-worker-deploy.yaml` - builds and deploys worker to production
-- `prod-deploy.yaml` - builds and deploys api to production 
+- `staging-deploy.yml` - after merging to main automatically updates staging server
+- `prod-worker-deploy.yml` - builds and deploys worker to production
+- `prod-deploy.yml` - builds and deploys api to production 
 
 ### Production Updates
 

@@ -15,6 +15,8 @@ public sealed class NumberOperation(
     NumberOperationConfiguration configuration,
     ILogger<IOperation> logger) : BaseOperation(operation, configuration), IRangeCharacteristic<double>
 {
+    private const double MinimalStep = 0.0001;
+
     private static readonly NumberFormatInfo _commaFormatInfo = new() { NumberDecimalSeparator = "," };
 
     #region Errors
@@ -202,6 +204,18 @@ public sealed class NumberOperation(
 
     #region IRangeCharacteristic
 
+    public Result ValidateRange()
+    {
+        if (Configuration.Max == double.MaxValue && Configuration.Min == double.MinValue)
+            return Result.Failure(RangeCharacteristicErrors.InvalidCharacteristicRange);
+
+        // step must be greater than MinimalStep and Min + step must not exceed Max
+        if (Configuration.Max - Configuration.Min <= MinimalStep)
+            return Result.Failure(RangeCharacteristicErrors.CharacteristicRangeTooNarrow);
+
+        return Result.Success();
+    }
+
     public Task<Result> ValidateStep(object stepObject)
     {
         if (Configuration.Max == double.MaxValue && Configuration.Min == double.MinValue)
@@ -216,7 +230,7 @@ public sealed class NumberOperation(
         else
             return Task.FromResult(Result.Failure(RangeCharacteristicErrors.InvalidCharacteristicStepType));
 
-        if (step <= 0.0001)
+        if (step <= MinimalStep)
             return Task.FromResult(Result.Failure(RangeCharacteristicErrors.CharacteristicStepIsTooSmall));
 
         var sum = Configuration.Min + step;
