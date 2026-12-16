@@ -63,15 +63,19 @@ accounts, running from source and common problems.
 | Install the tools and start the backend | [Setup guide](docs/setup.md) |
 | Run unit, integration or end-to-end tests | [Setup guide: tests](docs/setup.md#5-run-the-tests) |
 | Deploy to staging or production | [Setup guide: deployment](docs/setup.md#6-deploy) |
-| Add an endpoint or change existing code | [Development rules](docs/development.md) |
+| Learn what the product does and its main concepts | [Product context](docs/agents/product.md) |
+| Find my way around modules, data flow and the API | [Architecture and API](docs/agents/architecture.md) |
+| Add an endpoint or change existing code | [Development rules](docs/agents/development.md) |
+| Decide which tests to write | [Testing](docs/agents/testing.md) |
+| Learn why something is built this way | [Decision records](docs/adr/README.md) |
 | Change ports, HTTPS or other Docker settings | [Running Docker](docker/README.md) |
-| See how data flows through the system | [Data flow diagram](docs/InfoFlow.drawio), opens in [draw.io](https://app.diagrams.net) |
+| See how data flows through the system | [Data flow diagram](docs/flows/DataFlow.drawio), opens in [draw.io](https://app.diagrams.net) |
 | Work on the code with an AI agent | [AGENTS.md](AGENTS.md) |
 
 ## Contributing
 
 Start with the [setup guide](docs/setup.md), then read the
-[development rules](docs/development.md). Pull request titles start with `feat:`, `fix:` or
+[development rules](docs/agents/development.md). Pull request titles start with `feat:`, `fix:` or
 `chore:`.
 
 ## License

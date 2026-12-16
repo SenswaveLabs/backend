@@ -26,7 +26,7 @@ The architecture tests check the Domain, Application and Infrastructure rows.
 
 ## Add an endpoint
 
-Use [GetWidget](../src/Modules/Devices/Senswave.Devices.Application/Widgets/Features/GetWidget) as
+Use [GetWidget](../../src/Modules/Devices/Senswave.Devices.Application/Widgets/Features/GetWidget) as
 an example. For a feature called `GetWidget`:
 
 | File | Project | Role |
@@ -76,6 +76,63 @@ if (widget is null)
 - Put rules about operations, widgets, tiles and dashboards in `Domain`, so that every feature
   shares them.
 
+## Code style
+
+`.editorconfig` sets the formatting. These rules describe the rest of the existing style.
+
+**Files and types**
+
+- Use file-scoped namespaces that match the folder. Put one type in each file.
+- Take dependencies through a primary constructor and use its parameters directly, without copying
+  them to fields.
+- Make endpoints `internal sealed` and repositories `internal`.
+- Use a class with `{ get; set; }` properties for commands, queries, requests and responses. Use a
+  record for messages in `Senswave.Integration`.
+- Give properties a safe default: `string.Empty`, `[]` or `Guid.Empty`.
+
+**Names**
+
+- Name a type after its feature and role: `GetWidgetHandler`, `GetWidgetErrors`.
+- Do not add `Async` to our own method names: `GetWidget`, not `GetWidgetAsync`.
+- Write private static fields in `PascalCase` and other private fields in `_camelCase`.
+- Keep existing misspelled names, such as `Subscribtion`, when they are part of a contract, message
+  or database. Spell new names correctly.
+
+**Methods**
+
+- Handle failures first and return early. Do not nest the successful path.
+- Leave out braces only when the body is a single line. Put an empty line between steps.
+- Use `var` for local variables and `is null` for null checks.
+- Use `switch` expressions to map enums, and always handle the unknown value.
+- Use collection expressions: `[]` and `[.. items]`.
+- Use a named constant instead of an unexplained number.
+
+**Comments**
+
+- Explain why, not what. Most code needs no comment.
+- Add `/// <summary>` to domain interfaces and to rules that the name does not explain.
+
+A typical handler body:
+
+```csharp
+var canDisplay = await accessService.CanDisplay(request.UserId, request.WidgetId, cancellationToken);
+
+if (!canDisplay)
+    return Result<Widget>.Failure(canDisplay.Errors);
+
+var widget = await repository.GetWidgetWithOperation(request.WidgetId, cancellationToken);
+
+if (widget is null)
+{
+    logger.LogWarning("[User: {userId}] [Widget: {widgetId}] Widget not found.",
+        request.UserId,
+        request.WidgetId);
+    return Result<Widget>.Failure(GetWidgetErrors.WidgetNotFound);
+}
+
+return Result<Widget>.Success(widget);
+```
+
 ## Work with the database
 
 - Every module has its own `DbContext` and PostgreSQL schema. Never read another module's tables.
@@ -103,26 +160,18 @@ logger.LogWarning("[User: {userId}] [Widget: {widgetId}] Widget not found.", use
 Never log passwords, tokens or message bus credentials. Add a trace activity for work that
 OpenTelemetry does not cover by itself, such as MQTT; see `IActivityProvider`.
 
-## Write tests
+## Write tests and record decisions
 
-| What you changed | Test to write |
-|------------------|---------------|
-| Endpoint, handler or repository | End-to-end test through the API |
-| Rule in `Domain` | Unit test |
-| MQTT client | Integration test |
+Add tests in the same change: end-to-end tests for endpoints and handlers, unit tests for rules in
+`Domain`. See [Testing](testing.md).
 
-- Put `[Trait("Collection", "...")]` on every test class. CI and the pre-push check select tests
-  by it, so a class without it never runs there. The names are in the
-  [setup guide](setup.md#5-run-the-tests).
-- For an endpoint, cover: no login (401), a stranger (404), a user with a shared device or home,
-  the successful case and each error it returns.
-- End-to-end test classes extend `BaseFeatureTest`, which has helpers that create homes,
-  devices, operations and widgets. Create new data in each test; the database is shared.
+When a change makes a technical decision that others must follow, or that is hard to reverse, add a
+[decision record](../adr/README.md#when-to-write-one).
 
 ## Before you open a pull request
 
 1. Build the whole solution: `dotnet build Senswave.sln`.
-2. Run the tests of the module you changed.
+2. Run the tests of the module you changed, including the end-to-end tests.
 3. Start the title with `feat:`, `fix:` or `chore:`.
 4. Do not add or update a package unless it was agreed. Versions live only in
    `Directory.Packages.props`.

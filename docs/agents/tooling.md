@@ -1,0 +1,34 @@
+# Tools and CI
+
+Run commands from the repository root.
+
+| Tool | Why | How |
+|------|-----|-----|
+| `dotnet build` | Proves that all modules still compile together | `dotnet build Senswave.sln` |
+| `dotnet test` | Runs tests; select the kind with the `Collection` trait | `dotnet test Senswave.sln --filter "Collection=UnitTests"` |
+| Docker | Integration and end-to-end tests start their own containers | Must be running. Do not stop or remove containers you did not start |
+| Docker Compose | Full local environment with test accounts | `docker compose up -d --build` in `docker`. Never use `down --volumes` without permission: it deletes the local database |
+| `dotnet ef` | Generates migrations, so that they match the model | See [development rules](development.md#work-with-the-database) |
+| Swagger | Shows the API contract of the running code | `/swagger`, only in the `Development` environment |
+| `gh` | Reads issues, pull requests and CI results | `gh issue view <number> --json title,body,comments` |
+| Pre-push hook | Builds and runs unit tests before code leaves the computer | `git config core.hooksPath .githooks`, once per clone |
+| `dotnet-coverage`, `reportgenerator` | Measure code coverage | See [testing](testing.md#what-to-run) |
+
+Do not skip the pre-push hook with `--no-verify` unless the user asks.
+
+## Secrets
+
+Keep secrets in `dotnet user-secrets` or `docker/.env`, never in the repository. Commands are in
+the [setup guide](../setup.md#4-run-the-api-from-source).
+
+## GitHub Actions
+
+| Workflow | When | What |
+|----------|------|------|
+| `dev-tests.yaml` | pull request to `main` | All tests and the Docker environment |
+| `staging-deploy.yml` | merge to `main` | Deploys to staging |
+| `prod-deploy.yml` | published release | Deploys the API to production |
+| `prod-worker-deploy.yml` | manual | Deploys the worker to production |
+
+Merging and production releases are done only by people. Details are in the
+[setup guide](../setup.md#6-deploy).
