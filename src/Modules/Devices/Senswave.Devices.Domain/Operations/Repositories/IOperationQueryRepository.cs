@@ -18,4 +18,9 @@ public interface IOperationQueryRepository
     Task<Guid> GetDeviceIdByOperationId(Guid operationId, CancellationToken cancellationToken);
 
     Task<int> CountOperationsByDevice(Guid deviceId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Returns the data references for the given data source IDs, with their operations.
+    /// </summary>
+    Task<List<DataSourceDataReference>> GetDataReferences(IReadOnlyCollection<Guid> dataSourceReferenceIds, CancellationToken cancellationToken);
 }
