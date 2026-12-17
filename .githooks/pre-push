@@ -1,0 +1,28 @@
+#!/bin/sh
+# Quick check before a push: build the solution and run the unit tests.
+# Turn on once per clone:  git config core.hooksPath .githooks
+# Skip for one push:       git push --no-verify
+
+# Git passes one line per pushed ref. A deleted ref has an all-zero local hash.
+has_commits=false
+while read -r _local_ref local_sha _remote_ref _remote_sha; do
+    case "$local_sha" in
+        *[!0]*) has_commits=true ;;
+    esac
+done
+
+if [ "$has_commits" = false ]; then
+    exit 0
+fi
+
+echo "pre-push: building Senswave.sln..."
+if ! dotnet build Senswave.sln --nologo -clp:ErrorsOnly; then
+    echo "pre-push: push blocked, the build failed." >&2
+    exit 1
+fi
+
+echo "pre-push: running unit tests..."
+if ! dotnet test Senswave.sln --no-build --nologo --filter "Collection=UnitTests"; then
+    echo "pre-push: push blocked, unit tests failed." >&2
+    exit 1
+fi

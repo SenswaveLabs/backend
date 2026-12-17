@@ -1,0 +1,66 @@
+# Product context
+
+## What Senswave is
+
+Senswave is a smart home platform for people who build their own devices. A typical device is a
+microcontroller, such as a Raspberry Pi Pico, that talks MQTT. Senswave gives its owner a
+mobile app to watch, control and automate it without writing an app.
+
+Two groups of people use it, and both matter equally:
+
+- **Owners** connect a broker, describe devices, build dashboards and automations, and share
+  their home.
+- **Household members** see live values and use the controls they are allowed to use.
+
+## What people do with it
+
+- Switch the mode or brightness of a self-built LED controller from a phone.
+- Turn the lights off automatically when a room becomes empty.
+- Keep receiving data and running automations when the app is closed.
+
+## Main concepts
+
+| Concept | Meaning |
+|---------|---------|
+| Data source | Where data comes from. Today this is an MQTT broker with topic subscriptions |
+| Home | Groups rooms and devices, uses one data source, can be shared |
+| Device | A physical device. Belongs to a home and optionally to a room |
+| Operation | One function of a device, such as power or temperature. Has a type and an MQTT topic, and stores its latest values |
+| Widget | A control or readout on a dashboard, bound to one operation |
+| Dashboard | A grid of widgets for one device |
+| Tile | The short summary of a device on the home screen |
+| Presence | Whether a device is available. When it is not, its controls are blocked |
+| Automation | When its conditions on operation values are met, it sends values to operations |
+
+Operation types: Text, Number, Boolean, Integer, Options, HexColor. The type and its
+configuration decide which widgets, tiles and automation conditions fit.
+
+## Who can do what
+
+Access levels are ordered; each includes the ones before it:
+`None` < `Display` < `Act` < `Manage` < `Owner`.
+
+- The owner of a home owns all its devices.
+- A home is shared as `Display` or `Manage`. `Display` lets a person see the home and also act
+  on its devices.
+- A device can be shared separately as `Display`, `Action` or `Manage`. That setting replaces
+  the access the person gets from the home.
+
+## What to protect
+
+- **Trust in controls.** Never report a command as successful when it was not sent.
+- **Saved configuration.** Existing homes, devices and dashboards must keep working after an
+  update.
+- **The mobile app contract.** Users update the app later than we deploy the backend, so old
+  app versions must keep working.
+- **Privacy.** Homes, devices and their values belong to the people with access. Do not reveal
+  even that a resource exists to anyone else.
+
+## Related repositories
+
+| Repository | What it is |
+|------------|------------|
+| [Mobile](https://github.com/SenswaveLabs/Mobile) | Public mobile app |
+| [Release-Mobile](https://github.com/SenswaveLabs/Release-Mobile) | Private copy of the app used for releases. Its `PRODUCT.md` describes the app in detail |
+| [Backend](https://github.com/SenswaveLabs/Backend) | Public backend |
+| [Release-Backend](https://github.com/SenswaveLabs/Release-Backend) | This repository, used to release to our servers |

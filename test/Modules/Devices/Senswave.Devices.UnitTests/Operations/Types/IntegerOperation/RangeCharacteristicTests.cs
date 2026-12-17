@@ -56,4 +56,59 @@ public class RangeCharacteristicTests : BaseIntegerTest
         //Assert
         Assert.False(result.IsSuccess);
     }
+
+    [Theory]
+    [InlineData(-100, 100)]
+    [InlineData(0, 2)]
+    [InlineData(int.MinValue, 0)]
+    [InlineData(0, int.MaxValue)]
+    public void ValidRange(int min, int max)
+    {
+        //Arrange
+        var operationEntity = RangedOperation;
+        operationEntity.Configuration["min"] = min;
+        operationEntity.Configuration["max"] = max;
+
+        //Act
+        var operation = factory.Create(operationEntity).Data as IRangeCharacteristic;
+        var result = operation!.ValidateRange();
+
+        //Assert
+        Assert.True(result.IsSuccess);
+    }
+
+    [Fact]
+    public void MissingRangeIsInvalid()
+    {
+        //Arrange
+        var operationEntity = Operation;
+
+        //Act
+        var operation = factory.Create(operationEntity).Data as IRangeCharacteristic;
+        var result = operation!.ValidateRange();
+
+        //Assert
+        Assert.True(result.IsFailure);
+        Assert.Equal("InvalidCharacteristicRange", result.Errors.Single().Code);
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(0, 1)]
+    [InlineData(int.MaxValue - 1, int.MaxValue)]
+    public void TooNarrowRangeIsInvalid(int min, int max)
+    {
+        //Arrange
+        var operationEntity = RangedOperation;
+        operationEntity.Configuration["min"] = min;
+        operationEntity.Configuration["max"] = max;
+
+        //Act
+        var operation = factory.Create(operationEntity).Data as IRangeCharacteristic;
+        var result = operation!.ValidateRange();
+
+        //Assert
+        Assert.True(result.IsFailure);
+        Assert.Equal("CharacteristicRangeTooNarrow", result.Errors.Single().Code);
+    }
 }

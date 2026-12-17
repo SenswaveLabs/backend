@@ -12,10 +12,12 @@ public class SliderWidget(Widget widget,
     IOperation operation,
     ILogger<IWidget> logger) : BaseWidget(widget, operation)
 {
-    public override List<OperationType> AllowedOperationTypes => [
+    public static IReadOnlyList<OperationType> SupportedOperationTypes { get; } = [
         OperationType.Integer,
         OperationType.Number
     ];
+
+    public override List<OperationType> AllowedOperationTypes => [.. SupportedOperationTypes];
 
     public override SliderWidgetConfiguration Configuration => configuration;
 

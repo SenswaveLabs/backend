@@ -1,0 +1,39 @@
+# Architecture decision records
+
+An architecture decision record (ADR) is a short note that explains one technical decision: why
+it was needed, what was chosen and what it costs.
+
+| Number | Decision | Status |
+|--------|----------|--------|
+| [0001](0001-modular-monolith-with-messages.md) | Build a modular monolith whose modules talk through messages | Accepted |
+| [0002](0002-separate-worker-for-mqtt-connections.md) | Keep MQTT connections in a separate worker | Accepted |
+| [0003](0003-api-version-in-the-url.md) | Put the API version only in the URL | Accepted |
+| [0004](0004-one-ordered-access-level.md) | Use one ordered access level and hide resources without access | Accepted |
+| [0005](0005-test-handlers-through-the-api.md) | Test handlers through the API, not with unit tests | Accepted |
+| [0006](0006-backend-decides-which-widgets-fit.md) | Let the backend decide which widgets fit an operation | Proposed |
+
+Records 0001 to 0005 were written in December 2026, after the decisions were made. They are based
+on the code and pull requests. Where the original reason was not written down, the record says so.
+
+## When to write one
+
+Write an ADR when at least one of these is true:
+
+- the change affects more than one module, or how modules communicate;
+- it changes a public contract or a rule that other code must follow;
+- it adds a library, service or kind of storage;
+- it would be costly to reverse;
+- there were real alternatives, and someone will later ask why this one was chosen.
+
+Do not write one for a bug fix, a refactoring inside one module, or a new endpoint that follows
+the existing rules.
+
+## How to write one
+
+1. Copy [template.md](template.md) to `NNNN-short-title.md` with the next free number.
+2. Fill it in and keep it to about one page. Write down only reasons you know; mark assumptions.
+3. Add it to the table above, in the same change as the code.
+4. Start with the status `Proposed`. It becomes `Accepted` when a person approves the change.
+
+Do not rewrite an accepted record when the decision changes. Write a new one, and set the old
+status to `Replaced by NNNN`.

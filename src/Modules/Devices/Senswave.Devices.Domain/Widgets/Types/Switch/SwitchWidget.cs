@@ -12,9 +12,11 @@ public class SwitchWidget(
     IOperation operation,
     ILogger<IWidget> logger) : BaseWidget(widget, operation)
 {
-    public override List<OperationType> AllowedOperationTypes => [
+    public static IReadOnlyList<OperationType> SupportedOperationTypes { get; } = [
         OperationType.Boolean,
     ];
+
+    public override List<OperationType> AllowedOperationTypes => [.. SupportedOperationTypes];
 
     public override SwitchWidgetConfiguration Configuration => configuration;
 

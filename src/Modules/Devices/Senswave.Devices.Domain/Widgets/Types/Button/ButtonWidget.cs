@@ -15,7 +15,7 @@ public sealed class ButtonWidget(
 {
     public override ButtonWidgetConfiguration Configuration => configuration;
 
-    public override List<OperationType> AllowedOperationTypes => [
+    public static IReadOnlyList<OperationType> SupportedOperationTypes { get; } = [
         OperationType.Boolean,
         OperationType.Integer,
         OperationType.Number,
@@ -23,6 +23,8 @@ public sealed class ButtonWidget(
         OperationType.Options,
         OperationType.HexColor,
     ];
+
+    public override List<OperationType> AllowedOperationTypes => [.. SupportedOperationTypes];
 
     public override async Task<Result> Validate()
     {

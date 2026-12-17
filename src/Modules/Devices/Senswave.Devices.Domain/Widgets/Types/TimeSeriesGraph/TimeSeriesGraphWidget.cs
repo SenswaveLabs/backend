@@ -15,10 +15,12 @@ public sealed class TimeSeriesGraphWidget(
 {
     public override TimeSeriesGraphWidgetConfiguration Configuration => configuration;
 
-    public override List<OperationType> AllowedOperationTypes => [
+    public static IReadOnlyList<OperationType> SupportedOperationTypes { get; } = [
         OperationType.Integer,
         OperationType.Number
     ];
+
+    public override List<OperationType> AllowedOperationTypes => [.. SupportedOperationTypes];
 
     public override Result<JsonValue> PreprocessAction(JsonValue incomingValue) =>
         Result<JsonValue>.Failure(BaseWidgetErrors.ActionIsNotSupported);
