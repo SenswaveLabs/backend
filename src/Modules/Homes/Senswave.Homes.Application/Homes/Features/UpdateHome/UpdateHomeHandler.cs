@@ -1,4 +1,4 @@
-using Senswave.Homes.Application.Homes.Features.AssignHomeDataSource;
+﻿using Senswave.Homes.Application.Homes.Features.AssignHomeDataSource;
 using Senswave.Homes.Application.Homes.Features.DeleteHomeDataSource;
 using Senswave.Homes.Domain.Homes;
 using Senswave.Homes.Domain.Homes.Entities;
@@ -64,13 +64,18 @@ public class UpdateHomeHandler(
             if (!isOwner)
                 return Result<Home>.Failure(isOwner.Errors);
 
-            var devices = await devicesClient.GetResponse<DevicesInHomeResponse>(new DevicesInHomeRequest
+            // Devices block only a change of an existing data source. A home whose broker was
+            // deleted must be able to get a new one.
+            if (previousDataSourceId is not null)
             {
-                HomeId = request.HomeId
-            }, cancellationToken);
+                var devices = await devicesClient.GetResponse<DevicesInHomeResponse>(new DevicesInHomeRequest
+                {
+                    HomeId = request.HomeId
+                }, cancellationToken);
 
-            if (devices.Message.DevicesCount > 0)
-                return Result<Home>.Failure(AssignHomeDataSourceErrors.DevicesExist);
+                if (devices.Message.DevicesCount > 0)
+                    return Result<Home>.Failure(AssignHomeDataSourceErrors.DevicesExist);
+            }
 
             if (request.DataSourceId is Guid dataSourceId)
             {

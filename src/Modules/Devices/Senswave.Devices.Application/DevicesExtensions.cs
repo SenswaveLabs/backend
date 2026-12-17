@@ -32,6 +32,7 @@ public static class DevicesExtensions
         services.AddScoped<IWidgetService, WidgetService>();
 
         services.AddScoped<IActionService, ActionService>();
+        services.AddScoped<IDeleteEventsPublisher, DeleteEventsPublisher>();
 
         return services;
     }

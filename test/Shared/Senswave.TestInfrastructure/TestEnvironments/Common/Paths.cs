@@ -20,6 +20,7 @@ public class Paths
     public static string SubscribtionsPath(Guid brokerId) => $"api/v1/datasources/brokers/{brokerId}/subscriptions";
     public static string SubscribtionsPathV2(Guid brokerId) => $"api/v2/datasources/brokers/{brokerId}/subscriptions";
     public static string SubscribtionPath(Guid brokerId, Guid subscriptionId) => $"api/v1/datasources/brokers/{brokerId}/subscriptions/{subscriptionId}";
+    public static string SubscribtionPathV2(Guid brokerId, Guid subscriptionId) => $"api/v2/datasources/brokers/{brokerId}/subscriptions/{subscriptionId}";
 
     #endregion
 
@@ -28,6 +29,7 @@ public class Paths
     public const string DevicesPath = "api/v1/devices";
     public const string DevicesPathV2 = "api/v2/devices";
     public const string OperationsPath = "api/v1/devices/operations";
+    public const string OperationsPathV2 = "api/v2/devices/operations";
     public const string DashboardsPath = "api/v1/devices/dashboards";
     public const string DashboardsPathV2 = "api/v2/devices/dashboards";
     public const string WidgetsPath = "api/v1/devices/widgets";

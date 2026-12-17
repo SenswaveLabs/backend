@@ -1,4 +1,4 @@
-using Senswave.Homes.Domain.Homes.Entities;
+﻿using Senswave.Homes.Domain.Homes.Entities;
 
 namespace Senswave.Homes.Domain.Homes.Repositories;
 
@@ -10,6 +10,11 @@ public interface IHomeCommandRepository
 
     Task<Result> AssignDataSourceToHome(Home home, Guid dataSourceId, CancellationToken cancellationToken);
     Task<Result> DeleteDataSourceFromHome(Home home, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Removes the data source from every home that uses it. Returns the IDs of those homes.
+    /// </summary>
+    Task<List<Guid>> DeleteDataSourceFromHomes(Guid dataSourceId, CancellationToken cancellationToken);
 
     Task<Home?> GetHome(Guid homeId, CancellationToken cancellationToken);
 

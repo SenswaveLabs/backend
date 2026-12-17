@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.Repositories;
 
@@ -127,6 +127,21 @@ internal sealed class HomeCommandRepository(
             await transaction.RollbackAsync(cancellationToken);
             return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
+    }
+
+    public async Task<List<Guid>> DeleteDataSourceFromHomes(Guid dataSourceId, CancellationToken cancellationToken)
+    {
+        var references = await context.DataSourceReferences
+            .Where(reference => reference.DataSourceId == dataSourceId)
+            .ToListAsync(cancellationToken);
+
+        if (references.Count == 0)
+            return [];
+
+        context.DataSourceReferences.RemoveRange(references);
+        await context.SaveChangesAsync(cancellationToken);
+
+        return [.. references.Select(reference => reference.HomeId)];
     }
 
     public Task<Home?> GetHome(Guid homeId, CancellationToken cancellationToken) => context.Homes

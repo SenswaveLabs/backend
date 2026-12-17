@@ -10,5 +10,6 @@ public interface ISubscribtionQueryRepository
     Task<int> CountSubscribtions(Guid brokerId, CancellationToken cancellationToken);
     Task<Subscribtion?> GetSubscribtion(Guid brokerId, string topic, CancellationToken cancellationToken);
     Task<Subscribtion?> GetSubscription(Guid subscriptionId, CancellationToken cancellationToken);
+    Task<List<Guid>> GetSubscriptionIds(Guid brokerId, CancellationToken cancellationToken);
     Task<List<Subscribtion>> GetSubscribtions(Guid userId, Guid brokerId, int skip, int size, CancellationToken cancellationToken);
 }

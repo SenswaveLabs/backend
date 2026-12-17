@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MQTTnet;
 using Senswave.DataSources.BrokerConnection.Factories;
+using Senswave.DataSources.BrokerConnection.Features.BrokerDeleted;
 using Senswave.DataSources.BrokerConnection.Features.Cleanup;
 using Senswave.DataSources.BrokerConnection.Features.ClientExists;
 using Senswave.DataSources.BrokerConnection.Features.GetClientState;
@@ -37,6 +38,7 @@ public static class DataSourcesExtensions
         services.RegisterConsumer<ClientExistsConsumer>();
         services.RegisterConsumer<ClientStateConsumer>();
         services.RegisterConsumer<WorkerStatusConsumer>();
+        services.RegisterConsumer<StopDeletedBrokerClientConsumer>();
 
         services.TryAddTransient<MqttFactory>();
         services.AddTransient<ClientFactory>();

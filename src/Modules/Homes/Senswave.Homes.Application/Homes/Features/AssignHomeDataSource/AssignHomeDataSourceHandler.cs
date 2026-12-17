@@ -1,7 +1,6 @@
 ﻿using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Integration.DataSource.BrokerAccess;
-using Senswave.Integration.Devices.DevicesInHome;
 
 namespace Senswave.Homes.Application.Homes.Features.AssignHomeDataSource;
 
@@ -9,7 +8,6 @@ internal sealed class AssignHomeDataSourceHandler(
     IHomeAccessService accessService,
     IHomeCommandRepository repository,
     IRequestClient<BrokerAccessRequest> requestClient,
-    IRequestClient<DevicesInHomeRequest> devicesRequestClient,
     ILogger<AssignHomeDataSourceHandler> logger,
     IPublishMessageBus messageBus) : ICommandHandler<AssignHomeDataSourceCommand>
 {
@@ -28,6 +26,8 @@ internal sealed class AssignHomeDataSourceHandler(
             return Result.Failure(AssignHomeDataSourceErrors.HomeNotFound);
         }
 
+        // A home that already has a data source is refused here, so the devices check of UpdateHome
+        // is not needed: a home whose broker was deleted can get a new one even with devices.
         if (home.DataSourceReference is not null)
         {
             logger.LogInformation("[User: {UserId}] [Home: {HomeId}] Home already has a data source assigned.", command.UserId, command.HomeId);
@@ -54,17 +54,6 @@ internal sealed class AssignHomeDataSourceHandler(
         {
             logger.LogWarning("[User: {UserId}] [Home: {HomeId}] Data source is already assigned to another home.", command.UserId, command.HomeId);
             return Result.Failure(AssignHomeDataSourceErrors.DataSourceAlreadyUsed);
-        }
-
-        var responseDevices = await devicesRequestClient.GetResponse<DevicesInHomeResponse>(new DevicesInHomeRequest
-        {
-            HomeId = command.HomeId
-        });
-
-        if (responseDevices.Message.DevicesCount > 0)
-        {
-            logger.LogWarning("[User: {UserId}] [Home: {HomeId}] Home has devices assigned, cannot assign data source.", command.UserId, command.HomeId);
-            return Result.Failure(AssignHomeDataSourceErrors.DevicesExist);
         }
 
         var result = await repository.AssignDataSourceToHome(home, command.DataSourceId, cancellationToken);

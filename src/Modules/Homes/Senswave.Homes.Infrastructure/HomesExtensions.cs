@@ -1,4 +1,4 @@
-using MassTransit.Configuration;
+﻿using MassTransit.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Homes.Domain.Homes.Features.GetCurrentHome;
 using Senswave.Homes.Domain.Homes.Repositories;
@@ -46,6 +46,7 @@ public static class HomesExtensions
 
         services.RegisterConsumer<RoomAccessConsumer>();
         services.RegisterConsumer<BrokerUsageConsumer>();
+        services.RegisterConsumer<DataSourceDeletedConsumer>();
 
         return services;
     }

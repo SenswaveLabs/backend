@@ -1,5 +1,6 @@
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Widgets.Entities;
+using Senswave.Devices.Domain.Widgets.Models;
 
 namespace Senswave.Devices.Domain.Widgets.Repositories;
 
@@ -14,6 +15,11 @@ public interface IWidgetCommandRepository
     Task<Result> UpdateWidget(Widget widget, CancellationToken cancellationToken);
 
     Task<Result> DeleteWidget(Guid widgetId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Deletes the widget and removes its position from every dashboard of the device, in one transaction.
+    /// </summary>
+    Task<Result<DeletedWidgetModel>> DeleteWidgetWithPositions(Guid widgetId, CancellationToken cancellationToken);
 
     Task<Operation?> GetOperationWithDevice(Guid operationId, CancellationToken cancellationToken);
 

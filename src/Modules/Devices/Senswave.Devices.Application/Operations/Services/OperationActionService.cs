@@ -32,6 +32,8 @@ public class OperationActionService(
 
     private static readonly Error FailedToCreateOperationForCreatingPayload = Error.ServerError("FailedToCreateOperationForCreatingPayload", "Failed to create operation for payload generation.");
 
+    private static readonly Error OperationNotLinked = Error.Conflict("OperationNotLinked", "Operation is not linked to a subscription, so no message can be sent to the device.");
+
     #endregion
 
     private readonly int _maxOperationValues = options.Value.Limits.OperationValuesPerOperation;
@@ -162,6 +164,12 @@ public class OperationActionService(
                 return Result<OperationAssembledModel>.Failure(FailedToFindOperation);
             }
 
+            if (operation.DataReference is null)
+            {
+                logger.LogWarning("[Operation: {operationId}] Operation is not linked to a subscription.", operationId);
+                return Result<OperationAssembledModel>.Failure(OperationNotLinked);
+            }
+
             var operationImplementationResult = factory.Create(operation);
 
             if (operationImplementationResult.IsFailure)
@@ -182,7 +190,7 @@ public class OperationActionService(
 
             var publishMessageEvent = new PublishMessageToDeviceRequest()
             {
-                DataSourceReferenceId = operation.DataReference!.DataSourceDataReferenceId,
+                DataSourceReferenceId = operation.DataReference.DataSourceDataReferenceId,
                 Payload = assemblingResult.Data.Payload.ToString()!,
             };
 

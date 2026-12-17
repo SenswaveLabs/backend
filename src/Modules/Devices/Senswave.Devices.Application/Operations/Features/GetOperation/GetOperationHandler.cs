@@ -27,11 +27,17 @@ public class GetOperationHandler(
             return Result<ExtendedOperationModel>.Failure(GetOperationError.OperationNotFound);
         }
 
-        // TODO: Home DataSource Migration
+        if (operation.DataReference is null)
+        {
+            logger.LogInformation("[User: {UserId}] Operation {OperationId} is not linked to a subscription.",
+                request.UserId,
+                request.OperationId);
+            return Result<ExtendedOperationModel>.Success(new ExtendedOperationModel { Operation = operation });
+        }
 
         var topicRequest = new SubscribtionTopicRequest
         {
-            SubscriptionId = operation.DataReference!.DataSourceDataReferenceId
+            SubscriptionId = operation.DataReference.DataSourceDataReferenceId
         };
 
         var topicResponse = await topicRequestClient.GetResponse<SubscribtionTopicResponse>(topicRequest, cancellationToken);
