@@ -414,3 +414,4 @@ docker/mosquitto/data/mosquitto.db
 
 # Plans are working notes, see docs/agents/workflow.md
 docs/plans/
+settings.json

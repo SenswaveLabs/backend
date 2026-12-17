@@ -44,6 +44,12 @@ public sealed class LiveUpdatesRecorder
         throw new Xunit.Sdk.XunitException($"Live event '{type}' was not received within {timeoutSeconds}s. Received: [{received}]");
     }
 
+    public int Count(string type)
+    {
+        lock (_lock)
+            return _updates.Count(u => u.Type == type);
+    }
+
     public async Task AssertNotReceived(string type, Func<JsonObject, bool>? match = null, int waitMilliseconds = 1500)
     {
         await Task.Delay(waitMilliseconds);

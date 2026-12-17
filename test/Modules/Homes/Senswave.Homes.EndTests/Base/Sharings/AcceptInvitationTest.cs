@@ -1,7 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Senswave.Homes.Domain;
-using Senswave.Homes.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Net;
@@ -17,10 +16,6 @@ public class AcceptInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest
         // Arrange
         var user = CreateUnauthorizedClient();
         var home = await PostHome();
-
-        using var scope = Factory.Server.Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
-        context.RemoveRange(context.HomeSharings.ToList());
 
         var passwordResponse = await InviteFriend(home, "admin@gmail.com", "Display");
 
@@ -39,10 +34,6 @@ public class AcceptInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest
         // Arrange
         var user = CreateUnauthorizedClient();
         var home = await PostHome();
-
-        using var scope = Factory.Server.Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
-        context.RemoveRange(context.HomeSharings.ToList());
 
         var passwordResponse = await InviteFriend(home, "admin@gmail.com", "Display");
 
@@ -63,10 +54,6 @@ public class AcceptInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest
         var user = CreateUnauthorizedClient();
         var home = await PostHome();
 
-        using var scope = Factory.Server.Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
-        context.RemoveRange(context.HomeSharings.ToList());
-
         await InviteFriend(home, "admin@gmail.com", "Display");
 
         var invitation = RequestFactory.CreateAcceptInvitation(null);
@@ -85,10 +72,6 @@ public class AcceptInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest
         // Arrange
         var user = await CreateIntruder();
         var home = await PostHome();
-
-        using var scope = Factory.Server.Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
-        context.RemoveRange(context.HomeSharings.ToList());
 
         var passwordResponse = await InviteFriend(home, "admin@gmail.com", "Display");
         var invitation = RequestFactory.CreateAcceptInvitation(passwordResponse.Password);

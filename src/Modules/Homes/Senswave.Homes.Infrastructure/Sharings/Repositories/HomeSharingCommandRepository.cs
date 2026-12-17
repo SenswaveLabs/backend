@@ -53,14 +53,10 @@ internal sealed class HomeSharingCommandRepository(
 
         try
         {
-            var expiredInvitations = await context.HomeInvitations
+            // One statement, because a concurrent request may delete the same expired invitations first
+            await context.HomeInvitations
                 .Where(x => x.Home!.OwnerId == ownerId && x.ExpirationTimeUtc <= DateTime.UtcNow)
-                .ToListAsync(cancellationToken);
-
-            if (expiredInvitations.Count > 0)
-            {
-                context.HomeInvitations.RemoveRange(expiredInvitations);
-            }
+                .ExecuteDeleteAsync(cancellationToken);
 
             var existingInvitation = await context.HomeInvitations
                 .Where(x => x.HomeId == invitation.HomeId && x.FriendId == invitation.FriendId)
