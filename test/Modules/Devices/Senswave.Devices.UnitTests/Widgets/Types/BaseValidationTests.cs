@@ -22,7 +22,7 @@ public class BaseValidationTests : BaseWidgetTests
             Name = new string('a', 65),
             Configuration = new()
             {
-                ["value"]=true
+                ["value"] = true
             },
             Type = WidgetType.Button,
         };
@@ -51,7 +51,7 @@ public class BaseValidationTests : BaseWidgetTests
             Name = new string('a', 2),
             Configuration = new()
             {
-                ["value"]=true
+                ["value"] = true
             },
             Type = WidgetType.Button,
         };
@@ -67,7 +67,6 @@ public class BaseValidationTests : BaseWidgetTests
     public async Task OperationCannotBeEmpty()
     {
         // Arrange
-        var operation = BooleanOperation;
         var widget = new Widget
         {
             Id = Guid.NewGuid(),
@@ -76,7 +75,7 @@ public class BaseValidationTests : BaseWidgetTests
             Name = new string('a', 65),
             Configuration = new()
             {
-                ["value"]=true
+                ["value"] = true
             },
             Type = WidgetType.Button,
         };

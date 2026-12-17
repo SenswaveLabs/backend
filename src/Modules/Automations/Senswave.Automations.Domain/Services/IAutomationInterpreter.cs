@@ -4,5 +4,5 @@ namespace Senswave.Automations.Domain.Services;
 
 public interface IAutomationInterpreter
 {
-    public Task<bool> Interpret(Automation automation, CancellationToken cancellationToken);
+    Task<bool> Interpret(Automation automation, CancellationToken cancellationToken);
 }

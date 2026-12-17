@@ -54,7 +54,7 @@ public class DisplayDashboardsTests(BaseTestEnvironment factory) : BaseFeatureTe
         var device = await PostDevice(home);
         await PostDashboard(device);
         await PostDashboard(device);
-        await PrepareHomeSharingForAdmin(home, _displayPrivilege);
+        await PrepareHomeSharingForAdmin(home, DisplayPrivilege);
         await PrepareDeviceSharing(privilege, device);
 
         // Act

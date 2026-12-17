@@ -7,7 +7,6 @@ using Senswave.Devices.Infrastructure;
 using Senswave.Homes.Infrastructure;
 using Senswave.Infrastructure.Module;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestSetup.Models.Automations;
 using Senswave.Users.Infrastructure;
 using System.Text.Json.Nodes;
 
@@ -34,7 +33,7 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     }
 
     [Fact]
-    public async Task NumberOfModulesWithDeleteUserActions()
+    public void NumberOfModulesWithDeleteUserActions()
     {
         // Arrange
         var expectedNumberOfModules = 6;
@@ -56,10 +55,10 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var scope = Factory.Server.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<UsersContext>();
 
-        bool userExistsBefore = false;
+        var userExistsBefore = false;
         HttpResponseMessage? response;
-        bool userDoesNotExistAfter = false;
-        bool removedUserExists = false;
+        var userDoesNotExistAfter = false;
+        var removedUserExists = false;
 
         var emailTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -94,7 +93,7 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         }
 
         var emailCompleted = await Task.WhenAny(emailTcs.Task, Task.Delay(12000));
-        bool emailSend = emailCompleted == emailTcs.Task;
+        var emailSend = emailCompleted == emailTcs.Task;
 
         await Task.Delay(6000);
 
@@ -123,10 +122,10 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var scope = Factory.Server.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<UsersContext>();
 
-        bool userExistsBefore = false;
+        var userExistsBefore = false;
         HttpResponseMessage? response;
-        bool userDoesNotExistAfter = false;
-        bool removedUserExists = false;
+        var userDoesNotExistAfter = false;
+        var removedUserExists = false;
 
         // Act
         await DisableWorker();
@@ -460,8 +459,7 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var operationId2 = await client.PostBooleanOperation(deviceId);
 
         var automationId = await client.PostAutomation(homeId,
-            new List<PostConditionItemRequest>
-            {
+            [
                 new()
                 {
                     OperationId = operationId,
@@ -471,15 +469,14 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
                         { "isOn", true }
                     }
                 }
-            },
-            new List<PostResultItemRequest>
-            {
+            ],
+            [
                 new()
                 {
                     OperationId = operationId2,
                     ValueToSend = JsonValue.Create(true)
                 }
-            });
+            ]);
 
         var response = await client.DeleteAsync(Path);
 
@@ -525,8 +522,7 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var operationId2 = await owner.PostBooleanOperation(deviceId);
 
         var automationId = await owner.PostAutomation(homeId,
-            new List<PostConditionItemRequest>
-            {
+            [
                 new()
                 {
                     OperationId = operationId,
@@ -536,15 +532,14 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
                         { "isOn", true }
                     }
                 }
-            },
-            new List<PostResultItemRequest>
-            {
+            ],
+            [
                 new()
                 {
                     OperationId = operationId2,
                     ValueToSend = JsonValue.Create(true)
                 }
-            });
+            ]);
 
         var response = await sharingClientToRemove.DeleteAsync(Path);
 

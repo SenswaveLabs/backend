@@ -4,7 +4,7 @@ using Senswave.Devices.Domain.Dashboards.Services;
 
 namespace Senswave.Devices.Application.Dashboards.Features.GetDashboard;
 
-internal class GetDashboardHandler(
+internal sealed class GetDashboardHandler(
     IDashboardAccessService accessService,
     IDashboardsQueryRespository repository,
     ILogger<GetDashboardHandler> logger) : IQueryHandler<GetDashboardQuery, Dashboard>

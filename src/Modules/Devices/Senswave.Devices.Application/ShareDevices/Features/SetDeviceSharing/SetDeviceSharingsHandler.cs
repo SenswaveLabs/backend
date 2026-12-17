@@ -1,9 +1,9 @@
+using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.ShareDevices.Repositories;
+using Senswave.Integration.Devices.Events;
 using Senswave.Integration.Homes.HomeShared;
 using Senswave.Integration.User;
-using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.Integration.Devices.Events;
 
 namespace Senswave.Devices.Application.ShareDevices.Features.SetDeviceSharing;
 

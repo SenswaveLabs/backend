@@ -69,7 +69,6 @@ public class DeleteConditionTest(BaseTestEnvironment factory) : BaseFeatureTest(
     public async Task FriendCanNotDeleteConditionFromAutomation(string privilege)
     {
         // Arrange
-        var client = await CreateUser();
         var notOwner = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(notOwner);
         var entities = await SetUpTestEntities();

@@ -2,7 +2,7 @@
 
 public static class TimeSeriesDisplayTypeExtensions
 {
-    public static TimeSeriesDisplayType FromDisplayType(this string displayType) => displayType.ToLower() switch
+    public static TimeSeriesDisplayType FromDisplayType(this string displayType) => displayType.ToLowerInvariant() switch
     {
         "lines" => TimeSeriesDisplayType.Lines,
         "points" => TimeSeriesDisplayType.Points,

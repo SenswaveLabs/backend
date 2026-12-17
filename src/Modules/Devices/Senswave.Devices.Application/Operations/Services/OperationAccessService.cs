@@ -11,7 +11,7 @@ public class OperationAccessService(
 {
     #region Errors
 
-    private readonly Error OperationNotFound = Error.NotFound("OperationNotFound", "Operation not found.");
+    private static readonly Error OperationNotFound = Error.NotFound("OperationNotFound", "Operation not found.");
 
     #endregion
 

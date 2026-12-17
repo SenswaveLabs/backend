@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Logging;
 using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 

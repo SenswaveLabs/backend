@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Primitives;
 using Serilog.Context;
 using System.Diagnostics;
+using System.Globalization;
 
 namespace Senswave.Infrastructure.Web.Diagnostics;
 
@@ -21,7 +21,7 @@ public class DiagnosticsMiddleware(ILogger<DiagnosticsMiddleware> logger) : IMid
         {
             stopwatch.Stop();
             logger.LogInformation("[CorrelationId: {CorrelationId}] [Path: {Path}] Executed total of: {ElapsedMilliseconds} ms.", correlationId, path, stopwatch.ElapsedMilliseconds);
-            context.Response.Headers["Response-Time"] = stopwatch.ElapsedMilliseconds.ToString();
+            context.Response.Headers["Response-Time"] = stopwatch.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture);
             return Task.CompletedTask;
         });
 
@@ -37,9 +37,8 @@ public class DiagnosticsMiddleware(ILogger<DiagnosticsMiddleware> logger) : IMid
     private static string GetCorrelationId(HttpContext context)
     {
         context.Request.Headers.TryGetValue(
-            CorrelationIdHeaderName, out StringValues correlationId);
+            CorrelationIdHeaderName, out var correlationId);
 
         return correlationId.FirstOrDefault() ?? context.TraceIdentifier;
     }
 }
-

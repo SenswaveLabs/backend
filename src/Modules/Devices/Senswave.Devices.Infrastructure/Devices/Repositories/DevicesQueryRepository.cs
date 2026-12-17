@@ -6,7 +6,7 @@ using Senswave.Devices.Domain.ShareDevices.Enums;
 
 namespace Senswave.Devices.Infrastructure.Devices.Repositories;
 
-internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepository
+internal sealed class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepository
 {
     public Task<Device?> GetDeviceByName(Guid homeId, string name, CancellationToken cancellationToken) => context.Devices
         .Where(x => x.HomeReference.HomeId == homeId)
@@ -300,4 +300,3 @@ internal class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepo
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 }
-

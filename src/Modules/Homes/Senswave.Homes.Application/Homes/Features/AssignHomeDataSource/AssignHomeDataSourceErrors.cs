@@ -1,6 +1,6 @@
 ﻿namespace Senswave.Homes.Application.Homes.Features.AssignHomeDataSource;
 
-internal class AssignHomeDataSourceErrors
+internal sealed class AssignHomeDataSourceErrors
 {
     public static Error HomeNotFound =
         Error.NotFound("HomeNotFound", "Home not found for user.");

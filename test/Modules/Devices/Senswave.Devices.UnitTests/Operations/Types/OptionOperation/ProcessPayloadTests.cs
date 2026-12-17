@@ -43,10 +43,10 @@ public class ProcessPayloadTests : BaseOptionTest
     }
 
     [Theory]
-    [InlineData("{\"values\": \"Value\"}", "Option1")]
-    [InlineData("{\"values\": 12.31}", "Option2")]
-    [InlineData("{\"values\": 1}", "Option3")]
-    [InlineData("{\"values\": true}", "Option4")]
+    [InlineData(/*lang=json,strict*/ "{\"values\": \"Value\"}", "Option1")]
+    [InlineData(/*lang=json,strict*/ "{\"values\": 12.31}", "Option2")]
+    [InlineData(/*lang=json,strict*/ "{\"values\": 1}", "Option3")]
+    [InlineData(/*lang=json,strict*/ "{\"values\": true}", "Option4")]
     public void ValidJsonPayload(string jsonPayload, string expectedOptionName)
     {
         // Arrange
@@ -62,10 +62,10 @@ public class ProcessPayloadTests : BaseOptionTest
     }
 
     [Theory]
-    [InlineData("{\"values\": \"Option1\"}")]
-    [InlineData("{\"values\": 123.45}")]
-    [InlineData("{\"values\": false}")]
-    [InlineData("{\"values\": null}")]
+    [InlineData(/*lang=json,strict*/ "{\"values\": \"Option1\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"values\": 123.45}")]
+    [InlineData(/*lang=json,strict*/ "{\"values\": false}")]
+    [InlineData(/*lang=json,strict*/ "{\"values\": null}")]
     public void InvalidJsonPayload(string jsonPayload)
     {
         // Arrange
@@ -96,8 +96,8 @@ public class ProcessPayloadTests : BaseOptionTest
     }
 
     [Theory]
-    [InlineData("{\"wrongKey\": \"Value\"}")]
-    [InlineData("{\"other\": 1}")]
+    [InlineData(/*lang=json,strict*/ "{\"wrongKey\": \"Value\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"other\": 1}")]
     public void InvalidJsonKey(string jsonPayload)
     {
         // Arrange

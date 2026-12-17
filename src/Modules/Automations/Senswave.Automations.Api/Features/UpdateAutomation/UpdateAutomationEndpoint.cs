@@ -27,4 +27,3 @@ internal sealed class UpdateAutomationEndpoint : IEndpoint
         return Results.NoContent();
     }
 }
-

@@ -11,8 +11,8 @@ public static class UserHttpClientExtensions
     {
         var request = new
         {
-            email = email,
-            password = password
+            email,
+            password
         };
 
         var response = await client.PostAsJsonAsync("/api/v1/auth/login", request);

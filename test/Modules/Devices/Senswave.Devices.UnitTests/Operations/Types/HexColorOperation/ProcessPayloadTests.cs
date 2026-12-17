@@ -40,8 +40,8 @@ public class ProcessPayloadTests : BaseHexColorTests
     }
 
     [Theory]
-    [InlineData("{\"color\": \"#ffFFff\", \"Value\": \"off\"}")]
-    [InlineData("{\"color\": \"#00aa0b\", \"Value\": \"off\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"color\": \"#ffFFff\", \"Value\": \"off\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"color\": \"#00aa0b\", \"Value\": \"off\"}")]
     public void ProcessPayloadJson(string jsonPayload)
     {
         // Arrange
@@ -58,10 +58,10 @@ public class ProcessPayloadTests : BaseHexColorTests
 
 
     [Theory]
-    [InlineData("{\"color\": \"#1234\", \"Value\": \"off\"}")]
-    [InlineData("{\"color\": \"ffffff\"}")]
-    [InlineData("{\"color\": true}")]
-    [InlineData("{\"values\": \"#00aa0b\", \"Color\": \"off\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"color\": \"#1234\", \"Value\": \"off\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"color\": \"ffffff\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"color\": true}")]
+    [InlineData(/*lang=json,strict*/ "{\"values\": \"#00aa0b\", \"Color\": \"off\"}")]
     public void FailedToProcessPayloadJson(string jsonPayload)
     {
         // Arrange

@@ -1,6 +1,6 @@
 ﻿namespace Senswave.Devices.Api.Widgets.Features.DisplayWidgets;
 
-internal class DisplayGroupDto
+internal sealed class DisplayGroupDto
 {
     public OperationDto Operation { get; set; } = new();
 

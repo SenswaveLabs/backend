@@ -9,7 +9,7 @@ internal static class GetDeviceExtensions
 {
     public static DeviceDto ToResponse(this Result<Device> result) => new()
     {
-        Id = result.Data!.Id,
+        Id = result.Data.Id,
         Icon = result.Data.Icon,
         Name = result.Data.Name,
         Tile = new DeviceTileDto

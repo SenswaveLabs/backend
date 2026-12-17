@@ -37,10 +37,8 @@ public class GetSharingsHandler(
 
         foreach (var homeSharing in sharingUsers)
         {
-            var email = "Unknown";
-
-            if (idToEmails.ContainsKey(homeSharing.UserId))
-                email = idToEmails[homeSharing.UserId];
+            if (!idToEmails.TryGetValue(homeSharing.UserId, out var email))
+                email = "Unknown";
 
             homeSharingDtos.Add(new SharingModel
             {

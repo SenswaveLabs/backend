@@ -24,9 +24,9 @@ public sealed class DisplayDevicesHandler(
             return Result<List<DisplayDeviceModel>>.Failure(DisplayDevicesErrors.NoAccess, canDisplay.Errors);
         }
 
-        List<Device> devices = [];
+        List<Device> devices;
 
-        if (request.Page != int.MaxValue && request.Size != int.MaxValue && request.Page > 0 && request.Page > 0)
+        if (request.Page != int.MaxValue && request.Size != int.MaxValue && request.Page > 0 && request.Size > 0)
         {
             devices = await devicesQueryRepository
                 .GetDevices(request.HomeReferenceId, request.Page, request.Size, cancellationToken);
@@ -54,13 +54,17 @@ public sealed class DisplayDevicesHandler(
             var result = await interpreter.Interpret(device);
 
             if (result.IsSuccess)
+            {
                 interpreted.Add(result.Data);
+            }
             else
+            {
                 logger.LogError("[UserId: {UserId}][HomeReferenceId: {HomeReferenceId}] Failed to interpret device with id {DeviceId}. Errors: {Errors}",
                     request.UserId,
                     request.HomeReferenceId,
                     device.Id,
                     result.Errors);
+            }
         }
 
         logger.LogInformation("[UserId: {UserId}][HomeReferenceId: {HomeReferenceId}] Successfully retrieved {Count} devices.",

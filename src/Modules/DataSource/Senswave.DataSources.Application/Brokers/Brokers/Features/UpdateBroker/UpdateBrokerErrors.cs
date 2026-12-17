@@ -1,6 +1,6 @@
 ﻿namespace Senswave.DataSources.Application.Brokers.Brokers.Features.UpdateBroker;
 
-internal class UpdateBrokerErrors
+internal sealed class UpdateBrokerErrors
 {
     public static Error UpdateFailed
         => Error.ServerError("UpdateFailed", "Update failed.");

@@ -1,5 +1,5 @@
-using System.Text.Json.Nodes;
 using Senswave.Devices.Domain.Devices.Enums;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Application.Devices.Features.UpdateDevice;
 

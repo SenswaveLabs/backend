@@ -1,8 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Senswave.Homes.Domain;
-using Senswave.Homes.Infrastructure;
-using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Net;
@@ -18,10 +16,6 @@ public class AcceptInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest
         // Arrange
         var user = CreateUnauthorizedClient();
         var home = await PostHome();
-
-        using var scope = Factory.Server.Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
-        context.RemoveRange(context.HomeSharings.ToList());
 
         var passwordResponse = await InviteFriend(home, "admin@gmail.com", "Display");
 
@@ -40,10 +34,6 @@ public class AcceptInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest
         // Arrange
         var user = CreateUnauthorizedClient();
         var home = await PostHome();
-
-        using var scope = Factory.Server.Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
-        context.RemoveRange(context.HomeSharings.ToList());
 
         var passwordResponse = await InviteFriend(home, "admin@gmail.com", "Display");
 
@@ -64,10 +54,6 @@ public class AcceptInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest
         var user = CreateUnauthorizedClient();
         var home = await PostHome();
 
-        using var scope = Factory.Server.Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
-        context.RemoveRange(context.HomeSharings.ToList());
-
         await InviteFriend(home, "admin@gmail.com", "Display");
 
         var invitation = RequestFactory.CreateAcceptInvitation(null);
@@ -86,10 +72,6 @@ public class AcceptInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest
         // Arrange
         var user = await CreateIntruder();
         var home = await PostHome();
-
-        using var scope = Factory.Server.Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
-        context.RemoveRange(context.HomeSharings.ToList());
 
         var passwordResponse = await InviteFriend(home, "admin@gmail.com", "Display");
         var invitation = RequestFactory.CreateAcceptInvitation(passwordResponse.Password);
@@ -115,7 +97,7 @@ public class AcceptInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest
             longitude: 76).Serialize();
         var createHomeResponse = await owner.PostAsync(Paths.HomesPath, createHomeRequest);
         Assert.Equal(HttpStatusCode.Created, createHomeResponse.StatusCode);
-        var home = (await createHomeResponse.Deserialize<Senswave.TestInfrastructure.TestSetup.Models.Common.IdResponse>()).Id;
+        var home = (await createHomeResponse.Deserialize<TestInfrastructure.TestSetup.Models.Common.IdResponse>()).Id;
 
         using var scope = Factory.Server.Services.CreateScope();
         var options = scope.ServiceProvider.GetRequiredService<IOptions<HomeModuleOptions>>();
@@ -123,7 +105,7 @@ public class AcceptInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest
         var inviteRequest = RequestFactory.CreateFriendInvitation(home, "admin@gmail.com", "Display").Serialize();
         var inviteResponse = await owner.PostAsync($"{Paths.HomesPath}/sharings", inviteRequest);
         Assert.Equal(HttpStatusCode.Created, inviteResponse.StatusCode);
-        var passwordResponse = await inviteResponse.Deserialize<Senswave.TestInfrastructure.TestSetup.Models.Homes.InviteFriendResponse>();
+        var passwordResponse = await inviteResponse.Deserialize<TestInfrastructure.TestSetup.Models.Homes.InviteFriendResponse>();
 
         var invitation = RequestFactory.CreateAcceptInvitation(passwordResponse.Password);
 

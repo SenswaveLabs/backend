@@ -6,7 +6,7 @@ namespace Senswave.Devices.UnitTests.Operations.Features;
 [Trait("Collection", "UnitTests")]
 public class CreateOperationValidationTests
 {
-    private readonly CreateOperationValidator validator = new();
+    private readonly CreateOperationValidator _validator = new();
 
     [Fact]
     public void ValidOperation()
@@ -23,7 +23,7 @@ public class CreateOperationValidationTests
         };
 
         // Act
-        var result = validator.Validate(operation);
+        var result = _validator.Validate(operation);
 
         // Assert
         Assert.True(result.IsValid);
@@ -44,7 +44,7 @@ public class CreateOperationValidationTests
         };
 
         // Act
-        var result = validator.Validate(operation);
+        var result = _validator.Validate(operation);
 
         // Assert
         Assert.False(result.IsValid);
@@ -65,10 +65,9 @@ public class CreateOperationValidationTests
         };
 
         // Act
-        var result = validator.Validate(operation);
+        var result = _validator.Validate(operation);
 
         // Assert
         Assert.False(result.IsValid);
     }
 }
-

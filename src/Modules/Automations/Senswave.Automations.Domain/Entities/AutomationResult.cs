@@ -2,7 +2,7 @@
 
 public class AutomationResult : AuditableEntity
 {
-    public Automation Automation { get; set; }
+    public Automation Automation { get; set; } = null!;
     public Guid OperationId { get; set; }
 
     [MaxLength(2048)]

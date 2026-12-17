@@ -75,8 +75,8 @@ public class DeviceSeedingService(
                 Topic = "detector/state",
                 Configuration = new()
                 {
-                    ["jsonNames"]=new JsonArray("detected"),
-                    ["isJson"]=true
+                    ["jsonNames"] = new JsonArray("detected"),
+                    ["isJson"] = true
                 }
             };
 
@@ -100,8 +100,8 @@ public class DeviceSeedingService(
                 Topic = "detector/state",
                 Configuration = new()
                 {
-                    ["jsonNames"]=new JsonArray("detected"),
-                    ["isJson"]=true
+                    ["jsonNames"] = new JsonArray("detected"),
+                    ["isJson"] = true
                 }
             };
 

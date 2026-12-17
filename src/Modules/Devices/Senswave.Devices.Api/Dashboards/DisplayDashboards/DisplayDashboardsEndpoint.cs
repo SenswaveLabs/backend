@@ -34,4 +34,3 @@ internal sealed class DisplayDashboardsEndpoint : IEndpoint
         return Results.Ok(response);
     }
 }
-

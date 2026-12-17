@@ -8,9 +8,9 @@ public record RoleTypes
 
     private RoleTypes(string name, string normalizedName, string policy)
     {
-        NormalizedName=normalizedName;
-        Name=name;
-        Policy=policy;
+        NormalizedName = normalizedName;
+        Name = name;
+        Policy = policy;
     }
 
     public static RoleTypes Admin => new("admin", "System Administrator".ToUpperInvariant(), "AdminPolicy");

@@ -4,7 +4,7 @@ namespace Senswave.DataSources.Domain.Brokers.Brokers.Services;
 
 public interface IBrokerService
 {
-    public Task<Result> TestConnection(
+    Task<Result> TestConnection(
         string url,
         int port,
         string clientName,

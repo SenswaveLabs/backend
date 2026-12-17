@@ -87,8 +87,8 @@ public class UpdateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
-        await PrepareHomeSharingForAdmin(home, _displayPrivilege);
-        await PrepareDeviceSharing(_managePrivilege, device);
+        await PrepareHomeSharingForAdmin(home, DisplayPrivilege);
+        await PrepareDeviceSharing(ManagePrivilege, device);
         var request = ToRequest(device);
 
         // Act
@@ -108,7 +108,7 @@ public class UpdateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
         var dashboard = await PostDashboard(device);
-        await PrepareHomeSharingForAdmin(home, _displayPrivilege);
+        await PrepareHomeSharingForAdmin(home, DisplayPrivilege);
         await PrepareDeviceSharing(privilege, device);
         var request = ToRequest(device);
 

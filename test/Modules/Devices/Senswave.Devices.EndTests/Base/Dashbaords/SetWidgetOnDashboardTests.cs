@@ -102,7 +102,7 @@ public class SetWidgetOnDashboardTests(BaseTestEnvironment factory) : BaseFeatur
         // Arrange
         var client = CreateUnauthorizedClient();
         var (home, device, dashboard, widget) = await Arrange();
-        await PrepareHomeSharingForAdmin(home, _displayPrivilege);
+        await PrepareHomeSharingForAdmin(home, DisplayPrivilege);
         await PrepareDeviceSharing(privilege, device);
         var request = Request(widget);
 
@@ -121,7 +121,7 @@ public class SetWidgetOnDashboardTests(BaseTestEnvironment factory) : BaseFeatur
         // Arrange
         var client = CreateUnauthorizedClient();
         var (home, device, dashboard, widget) = await Arrange();
-        await PrepareHomeSharingForAdmin(home, _displayPrivilege);
+        await PrepareHomeSharingForAdmin(home, DisplayPrivilege);
         await PrepareDeviceSharing(privilege, device);
         var request = Request(widget);
 

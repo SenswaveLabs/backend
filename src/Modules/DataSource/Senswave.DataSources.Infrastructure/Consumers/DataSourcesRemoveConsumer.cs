@@ -18,7 +18,7 @@ public class DataSourcesRemoveConsumer(
                 .Where(hr => hr.OwnerId == context.Message.UserId)
                 .ToListAsync(context.CancellationToken);
 
-            bool flowControl = await StopBrokers(context, brokers);
+            var flowControl = await StopBrokers(context, brokers);
 
             if (!flowControl)
                 return;

@@ -18,7 +18,7 @@ internal sealed class ValidationBehaviour<TRequest, TResponse>(
         if (!validators.Any())
         {
             logger.LogInformation("[CorrelationId: {CorrelationId}] [Path: {Path}] Validation skip.");
-            return await next();
+            return await next(cancellationToken);
         }
 
         using (var activity = activityProvider.StartActivity("infrastructure.validation"))
@@ -61,6 +61,6 @@ internal sealed class ValidationBehaviour<TRequest, TResponse>(
             logger.LogInformation("[CorrelationId: {CorrelationId}] [Path: {Path}] Validation success.");
         }
 
-        return await next();
+        return await next(cancellationToken);
     }
 }

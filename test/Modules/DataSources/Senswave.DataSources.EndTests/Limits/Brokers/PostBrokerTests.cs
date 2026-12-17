@@ -17,7 +17,7 @@ public class PostBrokerTests(LimitTestEnvironment factory) : LimitFeatureTest(fa
         await CleanBrokers();
         await AuthorizeClientAsUser(client);
 
-        for (int i = 0; i < limit; i++)
+        for (var i = 0; i < limit; i++)
         {
             await PostBroker();
         }
@@ -40,11 +40,11 @@ public class PostBrokerTests(LimitTestEnvironment factory) : LimitFeatureTest(fa
         await CleanBrokers();
 
         await AuthorizeClientAsUser(user);
-        for (int i = 0; i < limit; i++)
+        for (var i = 0; i < limit; i++)
             await PostBroker();
 
         await AuthorizeClientAsAdmin(admin);
-        for (int i = 0; i < limit; i++)
+        for (var i = 0; i < limit; i++)
             await PostBrokerNoChecksPreLogged(admin);
 
         var result = await PostBrokerNoChecksPreLogged(admin);

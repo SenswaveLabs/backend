@@ -33,8 +33,8 @@ public class MessageRateLimiterTests
         var limiter = CreateLimiter(tokenLimit: 100);
 
         // Act
-        int allowedCount = 0;
-        for (int i = 0; i < 150; i++)
+        var allowedCount = 0;
+        for (var i = 0; i < 150; i++)
         {
             if (await limiter.CanProcessMessage(Guid.NewGuid(), Guid.NewGuid(), "test/topic"))
             {
@@ -53,7 +53,7 @@ public class MessageRateLimiterTests
         var limiter = CreateLimiter(tokenLimit: 5);
 
         // Act
-        for (int i = 0; i < 5; i++)
+        for (var i = 0; i < 5; i++)
             await limiter.CanProcessMessage(Guid.NewGuid(), Guid.NewGuid(), "test/topic");
 
         var allowed = await limiter.CanProcessMessage(Guid.NewGuid(), Guid.NewGuid(), "test/topic");
@@ -86,7 +86,7 @@ public class MessageRateLimiterTests
         // Arrange
         var limiter = CreateLimiter(tokenLimit: 5, keepTokenSeconds: 1);
 
-        for (int i = 0; i < 5; i++)
+        for (var i = 0; i < 5; i++)
             await limiter.CanProcessMessage(Guid.NewGuid(), Guid.NewGuid(), "test/topic");
 
         var blocked = await limiter.CanProcessMessage(Guid.NewGuid(), Guid.NewGuid(), "test/topic");

@@ -28,4 +28,3 @@ internal sealed class SetDeviceSharingsEndpoint : IEndpoint
         return Results.NoContent();
     }
 }
-

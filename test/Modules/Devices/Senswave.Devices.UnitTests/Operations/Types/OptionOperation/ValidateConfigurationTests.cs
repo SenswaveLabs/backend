@@ -71,7 +71,7 @@ public class ValidateConfigurationTests : BaseOptionTest
         // Arrange
         var operation = Operation;
         var options = new JsonArray();
-        for (int i = 0; i < 11; i++)
+        for (var i = 0; i < 11; i++)
         {
             options.Add(new JsonObject
             {

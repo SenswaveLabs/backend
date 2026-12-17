@@ -89,7 +89,7 @@ public class ClientFactory(
             return Result<IClient>.Success(client);
         }
 
-        if (data.ProtocolVersion == BrokerProtocolVersion.MqttV310 || data.ProtocolVersion == BrokerProtocolVersion.MqttV311)
+        if (data.ProtocolVersion is BrokerProtocolVersion.MqttV310 or BrokerProtocolVersion.MqttV311)
         {
             mqttOptionsBuilder.WithCleanSession();
 

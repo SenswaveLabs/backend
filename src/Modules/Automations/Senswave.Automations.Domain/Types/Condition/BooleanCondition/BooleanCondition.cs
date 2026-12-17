@@ -15,9 +15,10 @@ public class BooleanCondition : BaseCondition
         if (IsOn == null)
             return false;
 
-        if (operationPayload.GetValueKind() != JsonValueKind.True
-            && operationPayload.GetValueKind() != JsonValueKind.False)
+        if (operationPayload.GetValueKind() is not JsonValueKind.True and not JsonValueKind.False)
+        {
             return false;
+        }
 
         var operationValue = operationPayload.GetValue<bool>();
         if (operationValue == IsOn.Value)

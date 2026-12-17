@@ -20,7 +20,7 @@ public class PutDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTe
         var request = RequestFactory.CreatePostDeviceSharing(
             deviceId: device,
             friendEmail: "admin@gmail.com",
-            sharingType: _displayPrivilege);
+            sharingType: DisplayPrivilege);
 
         // Act
         var response = await client.PutAsync($"{Paths.DevicesPath}/sharings", request.Serialize());
@@ -43,7 +43,7 @@ public class PutDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTe
         var request = RequestFactory.CreatePostDeviceSharing(
           deviceId: device,
           friendEmail: "admin@gmail.com",
-          sharingType: _displayPrivilege);
+          sharingType: DisplayPrivilege);
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -67,7 +67,7 @@ public class PutDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTe
         var request = RequestFactory.CreatePostDeviceSharing(
             deviceId: device,
             friendEmail: "admin@gmail.com",
-            sharingType: _displayPrivilege);
+            sharingType: DisplayPrivilege);
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -91,7 +91,7 @@ public class PutDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTe
         var request = RequestFactory.CreatePostDeviceSharing(
             deviceId: device,
             friendEmail: "admin@gmail.com",
-            sharingType: _displayPrivilege);
+            sharingType: DisplayPrivilege);
 
         // Act
         await AuthorizeClientAsIntruder(client);
@@ -117,7 +117,7 @@ public class PutDeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTe
         var request = RequestFactory.CreatePostDeviceSharing(
             deviceId: device,
             friendEmail: "intruder@gmail.com",
-            sharingType: _displayPrivilege);
+            sharingType: DisplayPrivilege);
 
         // Act
         await AuthorizeClientAsAdmin(client);

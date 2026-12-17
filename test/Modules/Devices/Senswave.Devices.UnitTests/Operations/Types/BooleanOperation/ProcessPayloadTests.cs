@@ -115,8 +115,8 @@ public class ProcessPayloadTests : BaseBooleanTest
     }
 
     [Theory]
-    [InlineData("{\"value1234\": false, \"Value\": \"off\"}", JsonValueKind.False)]
-    [InlineData("{\"value1234\": true, \"Value\": \"off\"}", JsonValueKind.True)]
+    [InlineData(/*lang=json,strict*/ "{\"value1234\": false, \"Value\": \"off\"}", JsonValueKind.False)]
+    [InlineData(/*lang=json,strict*/ "{\"value1234\": true, \"Value\": \"off\"}", JsonValueKind.True)]
     public void ProcessPayloadJson(string jsonPayload, JsonValueKind expected)
     {
         // Arrange
@@ -132,8 +132,8 @@ public class ProcessPayloadTests : BaseBooleanTest
     }
 
     [Theory]
-    [InlineData("{\"value1234\": false, \"Value\": \"off\"}", JsonValueKind.True)]
-    [InlineData("{\"value1234\": true, \"Value\": \"off\"}", JsonValueKind.False)]
+    [InlineData(/*lang=json,strict*/ "{\"value1234\": false, \"Value\": \"off\"}", JsonValueKind.True)]
+    [InlineData(/*lang=json,strict*/ "{\"value1234\": true, \"Value\": \"off\"}", JsonValueKind.False)]
     public void ProcessPayloadJsonInverted(string jsonPayload, JsonValueKind expected)
     {
         // Arrange
@@ -151,8 +151,8 @@ public class ProcessPayloadTests : BaseBooleanTest
     }
 
     [Theory]
-    [InlineData("{\"value1234\": false, \"Value\": \"off\"}", JsonValueKind.True)]
-    [InlineData("{\"value1234\": \"nunu\", \"Value\": \"off\"}", JsonValueKind.False)]
+    [InlineData(/*lang=json,strict*/ "{\"value1234\": false, \"Value\": \"off\"}", JsonValueKind.True)]
+    [InlineData(/*lang=json,strict*/ "{\"value1234\": \"nunu\", \"Value\": \"off\"}", JsonValueKind.False)]
     public void ProcessPayloadJsonMixed(string jsonPayload, JsonValueKind expected)
     {
         // Arrange
@@ -170,8 +170,8 @@ public class ProcessPayloadTests : BaseBooleanTest
     }
 
     [Theory]
-    [InlineData("{\"value1234\": \"false\", \"Value\": \"off\"}")]
-    [InlineData("{\"value1234\": \"true\", \"Value\": \"off\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"value1234\": \"false\", \"Value\": \"off\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"value1234\": \"true\", \"Value\": \"off\"}")]
     public void FailsToProcessPayloadJsonInverted(string jsonPayload)
     {
         // Arrange
@@ -188,8 +188,8 @@ public class ProcessPayloadTests : BaseBooleanTest
     }
 
     [Theory]
-    [InlineData("{\"value1234\": \"Yes\", \"Value\": \"off\"}", JsonValueKind.False)]
-    [InlineData("{\"value1234\": \"no\", \"Value\": \"off\"}", JsonValueKind.True)]
+    [InlineData(/*lang=json,strict*/ "{\"value1234\": \"Yes\", \"Value\": \"off\"}", JsonValueKind.False)]
+    [InlineData(/*lang=json,strict*/ "{\"value1234\": \"no\", \"Value\": \"off\"}", JsonValueKind.True)]
     public void ProcessPayloadJsonMappedText(string jsonPayload, JsonValueKind expected)
     {
         // Arrange
@@ -207,8 +207,8 @@ public class ProcessPayloadTests : BaseBooleanTest
     }
 
     [Theory]
-    [InlineData("{\"value1234\": 1, \"Value\": \"off\"}", JsonValueKind.False)]
-    [InlineData("{\"value1234\": -1, \"Value\": \"off\"}", JsonValueKind.True)]
+    [InlineData(/*lang=json,strict*/ "{\"value1234\": 1, \"Value\": \"off\"}", JsonValueKind.False)]
+    [InlineData(/*lang=json,strict*/ "{\"value1234\": -1, \"Value\": \"off\"}", JsonValueKind.True)]
     public void ProcessPayloadJsonMappedNumber(string jsonPayload, JsonValueKind expected)
     {
         // Arrange
@@ -226,8 +226,8 @@ public class ProcessPayloadTests : BaseBooleanTest
     }
 
     [Theory]
-    [InlineData("{\"value1234\": \"1\", \"Value\": \"off\"}")]
-    [InlineData("{\"value1234\": \"-1\", \"Value\": \"off\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"value1234\": \"1\", \"Value\": \"off\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"value1234\": \"-1\", \"Value\": \"off\"}")]
     public void FailsToProcessPayloadJsonMappedNumber(string jsonPayload)
     {
         // Arrange
@@ -244,9 +244,9 @@ public class ProcessPayloadTests : BaseBooleanTest
     }
 
     [Theory]
-    [InlineData("{\"value1234\": \"false\", \"Value\": \"off\"}")]
-    [InlineData("{\"value1234\": \"true\"}")]
-    [InlineData("{\"value\": true}")]
+    [InlineData(/*lang=json,strict*/ "{\"value1234\": \"false\", \"Value\": \"off\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"value1234\": \"true\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"value\": true}")]
     public void FailedToProcessPayloadJson(string jsonPayload)
     {
         // Arrange

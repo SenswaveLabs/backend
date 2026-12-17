@@ -10,7 +10,7 @@ public class OptionOperationValidator : BaseOperationValidator<OptionOperation>
     {
         RuleFor(x => x.Configuration.Options)
                 .NotNull()
-                .Must(options => options.Count >= 2 && options.Count <= 10)
+                .Must(options => options.Count is >= 2 and <= 10)
                 .WithMessage("Options must contain between 2 and 10 items.");
 
         RuleForEach(x => x.Configuration.Options)

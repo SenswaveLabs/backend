@@ -6,7 +6,7 @@ using Senswave.Integration.DataSource.Events;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Sessions.Repositories;
 
-internal class SessionCommandRepository(
+internal sealed class SessionCommandRepository(
     DataSourcesContext context,
     IPublishMessageBus messageBus,
     ILogger<SessionCommandRepository> logger) : ISessionCommandRepository
@@ -65,7 +65,7 @@ internal class SessionCommandRepository(
     {
         var unifinishedSessions = await context.Sessions
             .Where(x => x.BrokerId == brokerId)
-            .Where(x => x.Finished == false)
+            .Where(x => !x.Finished)
             .ToListAsync(cancellationToken);
 
         if (unifinishedSessions.Count == 0)

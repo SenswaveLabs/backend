@@ -168,7 +168,7 @@ public class UpdateDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var assignContent = await getResponse.Content.ReadAsStringAsync();
         var assignData = JsonSerializer.Deserialize<JsonObject>(assignContent);
 
-        var unassignResponse = await user.PatchAsync($"{Paths.DevicesPath}/{userDevice}", unassignRequest.Serialize());
+        await user.PatchAsync($"{Paths.DevicesPath}/{userDevice}", unassignRequest.Serialize());
 
         var getUnassignResponse = await user.GetAsync($"{Paths.DevicesPath}/{userDevice}");
         var unassignContent = await getUnassignResponse.Content.ReadAsStringAsync();
@@ -205,8 +205,8 @@ public class UpdateDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     }
 
     [Theory]
-    [InlineData(_displayPrivilege)]
-    [InlineData(_actionPrivilege)]
+    [InlineData(DisplayPrivilege)]
+    [InlineData(ActionPrivilege)]
     public async Task UserWithNonProperPrivilegeCanNotPatchDevice(string privilege)
     {
         var friend = CreateUnauthorizedClient();
@@ -264,7 +264,7 @@ public class UpdateDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var userDevice = await PostDevice(home);
 
         var request = ToRequest(userRoom);
-        await PrepareHomeSharingForAdmin(home, _displayPrivilege);
+        await PrepareHomeSharingForAdmin(home, DisplayPrivilege);
 
         // Act
         var response = await friend.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request.Serialize());

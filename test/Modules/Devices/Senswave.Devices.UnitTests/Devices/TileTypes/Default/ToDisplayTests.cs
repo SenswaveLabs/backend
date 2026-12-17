@@ -1,5 +1,3 @@
-using Senswave.Devices.Domain.Devices.Enums;
-
 namespace Senswave.Devices.UnitTests.Devices.TileTypes.Default;
 
 [Trait("Collection", "UnitTests")]

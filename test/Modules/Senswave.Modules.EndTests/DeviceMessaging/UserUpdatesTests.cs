@@ -8,7 +8,6 @@ using Senswave.LiveUpdates.EndTests.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Net;
-using System.Text.Json.Nodes;
 
 namespace Senswave.Modules.EndTests.DeviceMessaging;
 
@@ -36,11 +35,7 @@ public class UserUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
             initialized = true;
         });
 
-        var updates = new List<(string, JsonObject)>();
-        connection.On<string, JsonObject>("Update", (actionName, data) =>
-        {
-            updates.Add((actionName, data));
-        });
+        var updates = LiveUpdatesRecorder.Attach(connection);
 
         var clients = Services.GetRequiredService<IClientService>();
         var brokerConnection = clients.GetClient(broker);
@@ -60,10 +55,10 @@ public class UserUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
 
         var brokerClient = await StartSepareateBrokerClient(subscribtion.Topic);
 
-        var messageReceivedInMqttClient = false;
+        var messageReceivedInMqttClient = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         brokerClient.ApplicationMessageReceivedAsync += (message) =>
         {
-            messageReceivedInMqttClient = true;
+            messageReceivedInMqttClient.TrySetResult();
             return Task.CompletedTask;
         };
 
@@ -75,18 +70,19 @@ public class UserUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
 
         var response = await client.PostAsync($"{Paths.WidgetsPath}/{widget}/action", action);
 
-        await Task.Delay(500);
+        var widgetsUpdate = await updates.WaitFor("widgetsActionUpdate");
+        await updates.WaitFor("deviceTileActionUpdate");
+        await updates.WaitFor("dataSourceStateUpdate");
+        await messageReceivedInMqttClient.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
         Assert.True(brokerClient.IsConnected);
         Assert.True(initialized);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Single(updates, x => x.Item1 == "widgetsActionUpdate");
-        Assert.Single(updates.Where(x => x.Item1 == "widgetsActionUpdate").First().Item2["items"]!.AsArray());
-        Assert.Single(updates, x => x.Item1 == "deviceTileActionUpdate");
-        Assert.Contains(updates, x => x.Item1 == "dataSourceStateUpdate");
-        Assert.True(messageReceivedInMqttClient);
+        Assert.Equal(1, updates.Count("widgetsActionUpdate"));
+        Assert.Single(widgetsUpdate["items"]!.AsArray());
+        Assert.Equal(1, updates.Count("deviceTileActionUpdate"));
 
         // Cleanup
         await MqttHelpers.Cleanup(brokerClient);
@@ -113,11 +109,7 @@ public class UserUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
             initialized = true;
         });
 
-        var updates = new List<(string, JsonObject)>();
-        connection.On<string, JsonObject>("Update", (actionName, data) =>
-        {
-            updates.Add((actionName, data));
-        });
+        var updates = LiveUpdatesRecorder.Attach(connection);
 
         var clients = Services.GetRequiredService<IClientService>();
         var brokerConnection = clients.GetClient(broker);
@@ -137,10 +129,10 @@ public class UserUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
 
         var brokerClient = await StartSepareateBrokerClient(subscribtion.Topic);
 
-        var messageReceivedInMqttClient = false;
+        var messageReceivedInMqttClient = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         brokerClient.ApplicationMessageReceivedAsync += (message) =>
         {
-            messageReceivedInMqttClient = true;
+            messageReceivedInMqttClient.TrySetResult();
             return Task.CompletedTask;
         };
 
@@ -152,18 +144,19 @@ public class UserUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
 
         var response = await client.PostAsync($"{Paths.DevicesPath}/{device}/tile/action", action);
 
-        await Task.Delay(500);
+        var widgetsUpdate = await updates.WaitFor("widgetsActionUpdate");
+        await updates.WaitFor("deviceTileActionUpdate");
+        await updates.WaitFor("dataSourceStateUpdate");
+        await messageReceivedInMqttClient.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
         Assert.True(brokerClient.IsConnected);
         Assert.True(initialized);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Single(updates, x => x.Item1 == "widgetsActionUpdate");
-        Assert.Equal(2, updates.Where(x => x.Item1 == "widgetsActionUpdate").First().Item2["items"]!.AsArray().Count);
-        Assert.Single(updates, x => x.Item1 == "deviceTileActionUpdate");
-        Assert.Contains(updates, x => x.Item1 == "dataSourceStateUpdate");
-        Assert.True(messageReceivedInMqttClient);
+        Assert.Equal(1, updates.Count("widgetsActionUpdate"));
+        Assert.Equal(2, widgetsUpdate["items"]!.AsArray().Count);
+        Assert.Equal(1, updates.Count("deviceTileActionUpdate"));
 
         // Cleanup
         await MqttHelpers.Cleanup(brokerClient);

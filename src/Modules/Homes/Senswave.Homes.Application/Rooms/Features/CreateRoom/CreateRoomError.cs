@@ -1,6 +1,6 @@
 ﻿namespace Senswave.Homes.Application.Rooms.Features.CreateRoom;
 
-internal class CreateRoomError
+internal sealed class CreateRoomError
 {
     public static Error LimitOfRoomsReached
         => Error.Conflict("LimitOfRoomsReached", "The maximum number of rooms in this home has been reached.");

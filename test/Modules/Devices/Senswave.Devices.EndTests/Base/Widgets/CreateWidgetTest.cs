@@ -87,7 +87,7 @@ public class CreateWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var operation = await PostBooleanOperation(device);
 
         var badRequest = CreateRequest(operation);
-        badRequest["type"]= "WRONG";
+        badRequest["type"] = "WRONG";
         badRequest["configuration"] = null;
         badRequest["name"] = $"{Guid.NewGuid()}{Guid.NewGuid()}{Guid.NewGuid()}{Guid.NewGuid()}";
 

@@ -34,4 +34,3 @@ internal sealed class GetWidgetEndpoint : IEndpoint
         return Results.Ok(response);
     }
 }
-

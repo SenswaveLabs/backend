@@ -42,7 +42,7 @@ public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
         // Arrange
         var client = CreateClient();
         var (broker, home, device, _, widget) = await Arrange();
-        await PrepareHomeSharing(home, _displayPrivilege);
+        await PrepareHomeSharing(home, DisplayPrivilege);
         await PrepareDeviceSharing(privilege, device);
 
         var clients = Services.GetRequiredService<IClientService>();
@@ -70,8 +70,8 @@ public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
         // Arrange
         var client = CreateClient();
         var (broker, home, device, _, widget) = await Arrange();
-        await PrepareHomeSharing(home, _displayPrivilege);
-        await PrepareDeviceSharing(_displayPrivilege, device);
+        await PrepareHomeSharing(home, DisplayPrivilege);
+        await PrepareDeviceSharing(DisplayPrivilege, device);
 
         var clients = Services.GetRequiredService<IClientService>();
 

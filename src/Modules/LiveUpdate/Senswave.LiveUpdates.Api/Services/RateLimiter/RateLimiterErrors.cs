@@ -2,7 +2,7 @@
 
 namespace Senswave.LiveUpdates.Api.Services.RateLimiter;
 
-internal class RateLimiterErrors
+internal sealed class RateLimiterErrors
 {
     public static Error TooManyRequests = Error.ServerError("TooManyRequests", "Rate limit exceeded. Please try again later.");
 

@@ -91,7 +91,7 @@ public class PutResultTests(BaseTestEnvironment factory) : BaseFeatureTest(facto
             .Where(automation => automation.Id == automationId)
             .Include(automation => automation.Results)
             .First();
-        string a = automation.Results[1].ValueToSend.ToJsonString();
+        var a = automation.Results[1].ValueToSend.ToJsonString();
         Assert.NotNull(automation);
         Assert.Contains(automation.Results, result => result.ValueToSend.GetValue<string>() == valueToSend);
     }

@@ -54,4 +54,3 @@ public class GetBrokerTests(BaseTestEnvironment factory) : BaseFeatureTest(facto
         Assert.Equal(HttpStatusCode.NotFound, stealerResponse.StatusCode);
     }
 }
-

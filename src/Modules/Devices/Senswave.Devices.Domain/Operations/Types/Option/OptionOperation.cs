@@ -113,7 +113,7 @@ public class OptionOperation(
                     {
                         var normalizedPayload = payload.Replace(',', '.');
 
-                        if (double.TryParse(normalizedPayload, NumberStyles.Any, CultureInfo.InvariantCulture, out double doubleValue) &&
+                        if (double.TryParse(normalizedPayload, NumberStyles.Any, CultureInfo.InvariantCulture, out var doubleValue) &&
                             option.Value.GetValue<double>() == doubleValue)
                         {
                             var operationValueData = new OperationValue
@@ -141,7 +141,7 @@ public class OptionOperation(
                     }
 
                     if ((optionKind == JsonValueKind.True || optionKind == JsonValueKind.False) &&
-                        bool.TryParse(payload, out bool boolValue) &&
+                        bool.TryParse(payload, out var boolValue) &&
                         option.Value.GetValue<bool>() == boolValue)
                     {
                         var operationValueData = new OperationValue
@@ -230,7 +230,7 @@ public class OptionOperation(
         if (option.Value.GetValueKind() == JsonValueKind.String)
             return option.Value.GetValue<string>();
 
-        if (option.Value.GetValueKind() == JsonValueKind.True || option.Value.GetValueKind() == JsonValueKind.False)
+        if (option.Value.GetValueKind() is JsonValueKind.True or JsonValueKind.False)
             return option.Value.GetValue<bool>();
 
         return "";
@@ -240,10 +240,12 @@ public class OptionOperation(
     {
         var valueKind = value.GetValueKind();
 
-        if (valueKind == JsonValueKind.Undefined ||
-            valueKind == JsonValueKind.Null ||
-            valueKind == JsonValueKind.Array)
+        if (valueKind is JsonValueKind.Undefined or
+            JsonValueKind.Null or
+            JsonValueKind.Array)
+        {
             return Result<OptionInfo>.Failure(ValueNotCompliant);
+        }
 
         foreach (var option in Configuration.Options)
         {

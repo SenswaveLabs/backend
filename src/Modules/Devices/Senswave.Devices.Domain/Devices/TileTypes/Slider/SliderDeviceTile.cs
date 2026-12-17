@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.TileTypes.Base;
@@ -6,6 +5,7 @@ using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Operations.Types.Integer;
 using Senswave.Devices.Domain.Operations.Types.Number;
+using System.Text.Json;
 
 namespace Senswave.Devices.Domain.Devices.TileTypes.Slider;
 
@@ -54,7 +54,9 @@ public sealed class SliderDeviceTile(
         if (!IsConfigurationValid() || value is not JsonValue scalar ||
             scalar.GetValueKind() != JsonValueKind.Number || !scalar.TryGetValue<double>(out var number) ||
             !double.IsFinite(number) || number < Min || number > Max)
+        {
             return Result<DeviceTileMessageModel>.Failure(InvalidValue);
+        }
 
         if (configuration.Step > 0 && number != Max)
         {
@@ -66,7 +68,7 @@ public sealed class SliderDeviceTile(
         if (IsInteger && number != Math.Truncate(number))
             return Result<DeviceTileMessageModel>.Failure(InvalidValue);
 
-        JsonValue normalized = IsInteger ? JsonValue.Create((int)number)! : JsonValue.Create(number)!;
+        var normalized = IsInteger ? JsonValue.Create((int)number)! : JsonValue.Create(number)!;
         var compliant = await operation.IsValueCompliant(normalized);
         if (compliant.IsFailure)
             return Result<DeviceTileMessageModel>.Failure(compliant.Errors);

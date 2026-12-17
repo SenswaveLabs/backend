@@ -58,7 +58,7 @@ public abstract class BaseClient : IClient
 
     #region Properties
 
-    private bool clientStoppedByUser = false;
+    private bool _clientStoppedByUser = false;
 
     public bool AllowReconnecting { get; private set; } = true;
 
@@ -123,7 +123,7 @@ public abstract class BaseClient : IClient
         Remove = false;
     }
 
-    public async virtual Task<Result> Restart(CancellationToken cancellationToken = default)
+    public virtual async Task<Result> Restart(CancellationToken cancellationToken = default)
     {
         var enteredSemaphore = false;
         try
@@ -152,7 +152,7 @@ public abstract class BaseClient : IClient
                 return Result.Failure(AlreadyConnected);
             }
 
-            if (clientStoppedByUser)
+            if (_clientStoppedByUser)
             {
                 _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cannot restart client, client was stopped manually.",
                     BrokerId, SessionId);
@@ -197,9 +197,9 @@ public abstract class BaseClient : IClient
     /// <param name="password"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    public async virtual Task<Result> Start(string username, string password, CancellationToken cancellationToken = default)
+    public virtual async Task<Result> Start(string username, string password, CancellationToken cancellationToken = default)
     {
-        bool enteredSemaphore = false;
+        var enteredSemaphore = false;
 
         try
         {
@@ -229,7 +229,7 @@ public abstract class BaseClient : IClient
                 return Result.Failure(AlreadyConnected);
             }
 
-            if (clientStoppedByUser)
+            if (_clientStoppedByUser)
             {
                 _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cannot start client, client was stopped manually.",
                     BrokerId,
@@ -274,9 +274,9 @@ public abstract class BaseClient : IClient
     /// </summary>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    public async virtual Task<Result> Stop(CancellationToken cancellationToken = default)
+    public virtual async Task<Result> Stop(CancellationToken cancellationToken = default)
     {
-        bool enteredSemaphore = false;
+        var enteredSemaphore = false;
         try
         {
             using var activity = _activityProvider.StartActivity("Mqtt /disconnect");
@@ -314,7 +314,7 @@ public abstract class BaseClient : IClient
             _client.ConnectedAsync -= OnConnected;
             _client.ApplicationMessageReceivedAsync -= OnReceived;
             AllowReconnecting = false;
-            clientStoppedByUser = true;
+            _clientStoppedByUser = true;
 
             await _client.DisconnectAsync(cancellationToken: cancellationToken);
 
@@ -341,7 +341,7 @@ public abstract class BaseClient : IClient
         }
     }
 
-    public async virtual Task<Result> Publish(string topic, string payload, CancellationToken cancellation = default)
+    public virtual async Task<Result> Publish(string topic, string payload, CancellationToken cancellation = default)
     {
         try
         {
@@ -372,7 +372,7 @@ public abstract class BaseClient : IClient
         }
     }
 
-    public async virtual Task<Result> Subscribe(string topic, CancellationToken cancellationToken = default)
+    public virtual async Task<Result> Subscribe(string topic, CancellationToken cancellationToken = default)
     {
         try
         {
@@ -412,7 +412,7 @@ public abstract class BaseClient : IClient
         }
     }
 
-    public async virtual Task<Result> Unsubscribe(string topic, CancellationToken cancellationToken = default)
+    public virtual async Task<Result> Unsubscribe(string topic, CancellationToken cancellationToken = default)
     {
         try
         {
@@ -503,7 +503,7 @@ public abstract class BaseClient : IClient
     /// Function invoked when broker is disconnecting.
     /// Function also aims to update Connection status if invoked.
     /// </summary>
-    /// <param name="args"></param>
+    /// <param name="arg"></param>
     /// <returns></returns>
     protected virtual async Task OnDisconnected(MqttClientDisconnectedEventArgs arg)
     {
@@ -541,7 +541,7 @@ public abstract class BaseClient : IClient
 
             var reason = arg.Reason.ToString();
 
-            if (clientStoppedByUser)
+            if (_clientStoppedByUser)
             {
                 _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client disconnected manually.",
                     BrokerId, SessionId);
@@ -654,7 +654,7 @@ public abstract class BaseClient : IClient
 
             activity?.AddTag("mqtt.configuration.max_reconnects:", _options.ReconnectAttempts);
 
-            for (int tries = 1; tries < _options.ReconnectAttempts + 1; tries++)
+            for (var tries = 1; tries < _options.ReconnectAttempts + 1; tries++)
             {
                 try
                 {

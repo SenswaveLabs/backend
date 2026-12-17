@@ -1,9 +1,6 @@
-using MassTransit;
-using Senswave.Homes.Domain.Sharings.Repositories;
 using Senswave.Homes.Domain.Homes.Repositories;
+using Senswave.Homes.Domain.Sharings.Repositories;
 using Senswave.Integration.Devices.RemoveDeviceSharings;
-using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.Integration.Homes.Events;
 
 namespace Senswave.Homes.Application.Sharings.Features.LeaveSharing;
 
@@ -49,7 +46,7 @@ public class LeaveSharingHandler(
 
         logger.LogInformation("[Home Sharing] User {userId} left home {homeId} sharing.", request.UserId, request.HomeId);
         var home = await homeQueryRepository.GetHome(request.HomeId, cancellationToken);
-        var recipients = home is null ? new[] { request.UserId } : new[] { home.OwnerId, request.UserId };
+        var recipients = home is null ? new[] { request.UserId } : [home.OwnerId, request.UserId];
 
         await messageBus.Publish(new HomeChangedEvent
         {
@@ -74,4 +71,3 @@ public class LeaveSharingHandler(
         return Result.Success();
     }
 }
-

@@ -3,7 +3,6 @@ using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Models;
 using Senswave.Devices.Domain.Widgets.Types.Base;
-using System.Text.Json;
 
 namespace Senswave.Devices.Domain.Widgets.Types.TimeSeriesGraph;
 

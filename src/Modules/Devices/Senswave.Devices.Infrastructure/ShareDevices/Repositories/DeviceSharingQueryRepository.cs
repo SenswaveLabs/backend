@@ -22,6 +22,6 @@ internal sealed class DeviceSharingQueryRepository(DevicesContext context) : IDe
     public Task<List<DeviceSharing>> GetSharingsByDeviceId(Guid deviceId, CancellationToken cancellationToken) => context.DeviceSharings
         .Include(x => x.Device)
         .AsNoTracking()
-        .Where(x => x.Device.Id == deviceId)
+        .Where(x => x.Device!.Id == deviceId)
         .ToListAsync(cancellationToken);
 }

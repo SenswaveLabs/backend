@@ -34,8 +34,9 @@ Do not write unit tests for endpoints or handlers; see
 
 | When | What |
 |------|------|
-| After each change | `dotnet build Senswave.sln`, then the unit tests |
-| After the user has reviewed the change, or when they ask | End-to-end tests of the changed module |
+| After each change | `dotnet build Senswave.sln`, then the unit and architecture tests |
+| Before you hand over the change | [Affected](workflow.md#5-test) end-to-end tests, chosen with a filter |
+| After the user has reviewed the change, or when they ask | All end-to-end tests of the changed module |
 | On a pull request | CI runs everything |
 
 End-to-end tests are slow, about nine minutes for Devices, and need Docker. When you have not run

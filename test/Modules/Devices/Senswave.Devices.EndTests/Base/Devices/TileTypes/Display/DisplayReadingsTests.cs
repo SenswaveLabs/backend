@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using System.Text.Json.Nodes;
 using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.EndTests.Base.Devices.TileTypes.Display;
 
@@ -21,11 +21,16 @@ public class DisplayReadingsTests(BaseTestEnvironment factory) : BaseFeatureTest
         var additional = await PostBooleanOperation(deviceId);
         var configuration = new JsonObject
         {
-            ["label"] = "Temperature", ["unit"] = "°C", ["operationType"] = "Text",
+            ["label"] = "Temperature",
+            ["unit"] = "°C",
+            ["operationType"] = "Text",
             ["readings"] = new JsonArray(new JsonObject
             {
-                ["operationId"] = additional, ["label"] = "Motion", ["unit"] = "",
-                ["value"] = true, ["operationType"] = "Text"
+                ["operationId"] = additional,
+                ["label"] = "Motion",
+                ["unit"] = "",
+                ["value"] = true,
+                ["operationType"] = "Text"
             })
         };
         var response = await client.PatchAsync($"{Paths.DevicesPath}/{deviceId}",

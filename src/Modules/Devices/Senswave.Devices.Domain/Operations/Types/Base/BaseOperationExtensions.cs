@@ -10,7 +10,7 @@ internal static class BaseOperationExtensions
 
         var names = configuration.JsonNames;
 
-        for (int i = names.Length - 1; i >= 0; i--)
+        for (var i = names.Length - 1; i >= 0; i--)
         {
             if (payload is null)
             {

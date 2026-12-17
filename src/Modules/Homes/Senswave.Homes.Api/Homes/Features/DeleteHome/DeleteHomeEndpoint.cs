@@ -24,4 +24,3 @@ internal sealed class DeleteHomeEndpoint : IEndpoint
         return Results.NoContent();
     }
 }
-

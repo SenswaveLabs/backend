@@ -35,7 +35,6 @@ public class PatchBroker(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 
         await AuthorizeClientAsUser(client);
         var response = await client.PatchAsync($"{Paths.BrokersPath}/{id}", request);
-        var content = await response.Content.ReadAsStringAsync();
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);

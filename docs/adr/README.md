@@ -11,6 +11,7 @@ it was needed, what was chosen and what it costs.
 | [0004](0004-one-ordered-access-level.md) | Use one ordered access level and hide resources without access | Accepted |
 | [0005](0005-test-handlers-through-the-api.md) | Test handlers through the API, not with unit tests | Accepted |
 | [0006](0006-backend-decides-which-widgets-fit.md) | Let the backend decide which widgets fit an operation | Proposed |
+| [0007](0007-build-enforces-code-style.md) | Let the build enforce the code style | Proposed |
 
 Records 0001 to 0005 were written in December 2026, after the decisions were made. They are based
 on the code and pull requests. Where the original reason was not written down, the record says so.

@@ -11,7 +11,7 @@ public class GetDeviceV2Tests(BaseTestEnvironment factory) : BaseFeatureTest(fac
     {
         // Arrange
         var client = CreateUnauthorizedClient();
-        var (home, deviceId) = await Arrange();
+        var (_, deviceId) = await Arrange();
 
         // Act
         var response = await client.GetAsync($"{Paths.DevicesPathV2}/{deviceId}");
@@ -70,7 +70,7 @@ public class GetDeviceV2Tests(BaseTestEnvironment factory) : BaseFeatureTest(fac
     {
         // Arrange
         var client = CreateUnauthorizedClient();
-        var (home, deviceId) = await Arrange();
+        var (_, deviceId) = await Arrange();
 
         // Act
         await AuthorizeClientAsIntruder(client);

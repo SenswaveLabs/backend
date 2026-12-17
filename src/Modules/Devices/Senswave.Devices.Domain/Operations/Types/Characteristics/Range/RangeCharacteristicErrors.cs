@@ -1,6 +1,6 @@
 ﻿namespace Senswave.Devices.Domain.Operations.Types.Characteristics.Range;
 
-internal class RangeCharacteristicErrors
+internal sealed class RangeCharacteristicErrors
 {
     public static Error InvalidCharacteristicRange = Error.Validation("InvalidCharacteristicRange", "The range of the operation is not set or is invalid.");
 

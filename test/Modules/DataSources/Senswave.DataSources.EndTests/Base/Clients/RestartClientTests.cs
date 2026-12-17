@@ -1,6 +1,5 @@
 using MassTransit.Testing;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 
 namespace Senswave.DataSources.EndTests.Base.Clients;
@@ -43,7 +42,6 @@ public class RestartClientTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     {
         // Arrange
         var client = CreateUnauthorizedClient();
-        var clientService = Services.GetRequiredService<IClientService>();
         var testHarness = Services.GetRequiredService<ITestHarness>()!;
 
         // Act

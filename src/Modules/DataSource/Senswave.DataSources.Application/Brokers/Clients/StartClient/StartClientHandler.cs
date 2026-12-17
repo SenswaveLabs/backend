@@ -1,5 +1,5 @@
-﻿using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
-using Senswave.Abstractions.Messaging.Interfaces;
+﻿using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Brokers.Extensions;
 using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;

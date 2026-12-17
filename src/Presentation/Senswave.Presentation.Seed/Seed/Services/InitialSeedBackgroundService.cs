@@ -16,7 +16,6 @@ using Senswave.Presentation.Seed.Homes.Clients;
 using Senswave.Presentation.Seed.Seed.Options;
 using Senswave.Presentation.Seed.Users.Clients;
 using Senswave.Presentation.Seed.Users.Options;
-using Senswave.Users.Domain.Entity;
 using Senswave.Users.Infrastructure;
 
 namespace Senswave.Presentation.Seed.Seed.Services;
@@ -48,7 +47,7 @@ public class InitialSeedBackgroundService(
 
         logger.LogInformation("Running initial seed...");
 
-        int errorCount = 0;
+        var errorCount = 0;
 
         foreach (var user in users)
         {
@@ -263,7 +262,7 @@ public class InitialSeedBackgroundService(
 
             var context = scope.ServiceProvider.GetRequiredService<UsersContext>();
 
-            User currentUser = context.Users.First(u => u.Email == registerRequest.Email);
+            var currentUser = context.Users.First(u => u.Email == registerRequest.Email);
 
             currentUser.EmailConfirmed = true;
 

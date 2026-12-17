@@ -1,5 +1,4 @@
-﻿using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MQTTnet;
 using Senswave.DataSources.Application.Brokers.Brokers.Services;
@@ -9,7 +8,7 @@ namespace Senswave.DataSources.Application;
 
 public static class DataSourcesExtensions
 {
-    public static IServiceCollection AddDataSourcesApplication(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddDataSourcesApplication(this IServiceCollection services)
     {
         var assembly = typeof(DataSourcesExtensions).Assembly;
         services.AddMediatR(config => config.RegisterServicesFromAssembly(assembly));

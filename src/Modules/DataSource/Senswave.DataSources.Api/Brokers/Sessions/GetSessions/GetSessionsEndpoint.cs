@@ -36,4 +36,3 @@ internal sealed class GetSessionsEndpoint : IEndpoint
         return Results.Ok(response);
     }
 }
-

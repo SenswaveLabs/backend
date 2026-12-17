@@ -13,7 +13,7 @@ internal sealed class LoggingBehaviour<TRequest, TResponse>(ILogger<IPipelineBeh
     {
         logger.LogInformation("[CorrelationId: {CorrelationId}] [Path: {Path}] Processing started.");
 
-        var response = await next();
+        var response = await next(cancellationToken);
 
         if (response.IsFailure)
         {

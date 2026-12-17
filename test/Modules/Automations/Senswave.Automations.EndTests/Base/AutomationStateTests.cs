@@ -76,7 +76,7 @@ public class AutomationStateTests(BaseTestEnvironment factory) : BaseFeatureTest
 
         // Act
         await AuthorizeClientAsUser(client);
-        await PrepareHomeSharingForAdmin(entities.HomeId, _managePrivilege);
+        await PrepareHomeSharingForAdmin(entities.HomeId, ManagePrivilege);
         var request = Request(false);
         var response = await client.PutAsync($"{Paths.AutomationPath}/{entities.AutomationId}/state", request.Serialize());
 
@@ -99,7 +99,7 @@ public class AutomationStateTests(BaseTestEnvironment factory) : BaseFeatureTest
         // Act
         await AuthorizeClientAsUser(client);
         await AuthorizeClientAsAdmin(malicious);
-        await PrepareHomeSharingForAdmin(entities.HomeId, _displayPrivilege);
+        await PrepareHomeSharingForAdmin(entities.HomeId, DisplayPrivilege);
         var request = Request(false);
         var response = await malicious.PutAsync($"{Paths.AutomationPath}/{entities.AutomationId}/state", request.Serialize());
 
@@ -120,7 +120,7 @@ public class AutomationStateTests(BaseTestEnvironment factory) : BaseFeatureTest
         Assert.Equal(isEnabledAnswer.ToString(), isEnable);
     }
 
-    private JsonObject Request(bool isEnabled = false) => new()
+    private static JsonObject Request(bool isEnabled = false) => new()
     {
         ["isEnabled"] = isEnabled
     };

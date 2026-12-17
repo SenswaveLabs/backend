@@ -13,7 +13,7 @@ internal static class PutConditionExtension
         Guid operationId,
         string conditionType,
         JsonObject conditionConfiguration) =>
-        new PutConditionCommand
+        new()
         {
             AutomationId = automationId,
             UserId = userId,

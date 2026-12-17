@@ -26,4 +26,3 @@ internal sealed class SetHomeDataSourceEndpoint : IEndpoint
         return Results.NoContent();
     }
 }
-

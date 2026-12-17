@@ -1,8 +1,6 @@
 using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Homes.Domain.Sharings.Repositories;
 using Senswave.Integration.Devices.RemoveDeviceSharings;
-using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.Integration.Homes.Events;
 
 namespace Senswave.Homes.Application.Sharings.Features.DeleteSharing;
 

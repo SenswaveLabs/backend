@@ -59,7 +59,7 @@ public sealed class SwitchDeviceTile(
             });
         }
 
-        if (kind == JsonValueKind.True || kind == JsonValueKind.False)
+        if (kind is JsonValueKind.True or JsonValueKind.False)
         {
             logger.LogInformation("[Tile: {tileId}] Boolean value passed through.", Id);
             return Result<DeviceTileMessageModel>.Success(new DeviceTileMessageModel

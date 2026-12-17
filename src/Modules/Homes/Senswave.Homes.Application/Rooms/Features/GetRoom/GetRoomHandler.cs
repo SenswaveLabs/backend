@@ -4,7 +4,7 @@ using Senswave.Homes.Domain.Rooms.Services;
 
 namespace Senswave.Homes.Application.Rooms.Features.GetRoom;
 
-internal class GetRoomHandler(
+internal sealed class GetRoomHandler(
     IRoomAccessService accessService,
     IRoomQueryRepository repository,
     ILogger<GetRoomHandler> logger) : IQueryHandler<GetRoomQuery, Room>
@@ -27,6 +27,6 @@ internal class GetRoomHandler(
             return Result<Room>.Failure(GetRoomErrors.RoomNotFound);
         }
 
-        return Result<Room>.Success(room!);
+        return Result<Room>.Success(room);
     }
 }

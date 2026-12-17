@@ -1,6 +1,6 @@
 ﻿namespace Senswave.Devices.Application.Dashboards.Features.SetWidgetOnDashboard;
 
-internal class SetWidgetOnDashboardErrors
+internal sealed class SetWidgetOnDashboardErrors
 {
     internal static Error WidgetNotFound =
         Error.NotFound("WidgetNotFound", "Widget not found for device");

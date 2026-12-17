@@ -1,6 +1,6 @@
 ﻿namespace Senswave.Devices.Api.Widgets.Features.State;
 
-internal class StateEndpoint : IEndpoint
+internal sealed class StateEndpoint : IEndpoint
 {
     public void Map(IEndpointRouteBuilder app)
     {

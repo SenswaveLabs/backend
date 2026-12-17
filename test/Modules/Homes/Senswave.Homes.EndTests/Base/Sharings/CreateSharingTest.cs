@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using Senswave.Homes.Domain;
 using Senswave.Homes.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
@@ -34,10 +36,6 @@ public class CreateSharingTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         await AuthorizeClientAsUser(user);
         var home = await PostHome();
 
-        using var scope = Factory.Server.Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
-        context.RemoveRange(context.HomeSharings.ToList());
-
         var invitation = RequestFactory.CreateFriendInvitation(
             homeId: home,
             friendEmail: "admin@gmail.com",
@@ -64,7 +62,6 @@ public class CreateSharingTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
 
         using var scope = Factory.Server.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
-        context.RemoveRange(context.HomeSharings.ToList());
 
         var invitation = RequestFactory.CreateFriendInvitation(
             homeId: home,
@@ -94,14 +91,10 @@ public class CreateSharingTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var user = await CreateUser();
         var home = await PostHome();
 
-        using var scope = Factory.Server.Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
-        context.RemoveRange(context.HomeSharings.ToList());
-
         var invitation = RequestFactory.CreateFriendInvitation(
             homeId: home,
             friendEmail: "admin@gmail.com",
-            sharingType: _displayPrivilege);
+            sharingType: DisplayPrivilege);
 
         // Act
         var response = await user.PostAsync($"{Paths.HomesPath}/sharings", invitation.Serialize());
@@ -129,7 +122,6 @@ public class CreateSharingTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
 
         using var scope = Factory.Server.Services.CreateScope();
         var homesContext = scope.ServiceProvider.GetRequiredService<HomesContext>();
-        homesContext.RemoveRange(homesContext.HomeSharings.ToList());
 
         var userContext = scope.ServiceProvider.GetRequiredService<UsersContext>();
 
@@ -137,7 +129,7 @@ public class CreateSharingTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var invitation = RequestFactory.CreateFriendInvitation(
             homeId: home,
             friendEmail: friendEmail,
-            sharingType: _displayPrivilege);
+            sharingType: DisplayPrivilege);
 
         // Act
         var response = await user.PostAsync($"{Paths.HomesPath}/sharings", invitation.Serialize());
@@ -162,16 +154,38 @@ public class CreateSharingTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
     }
 
     [Fact]
+    public async Task ConcurrentInvitationsSucceedWhenOwnerHasExpiredInvitations()
+    {
+        // Arrange
+        var (owner, _, _) = await CreateClientWithConsent();
+        var homes = new List<Guid>();
+
+        for (var i = 0; i < 5; i++)
+        {
+            var home = await owner.PostHome();
+            await owner.PostHomeInvitation(home, "admin@gmail.com");
+            homes.Add(home);
+        }
+
+        var expiration = Services.GetRequiredService<IOptions<HomeModuleOptions>>().Value.Sharings.InvitationExpiresInSeconds;
+        await Task.Delay(TimeSpan.FromSeconds(expiration + 1));
+
+        // Act
+        var responses = await Task.WhenAll(homes.Select(home => owner.PostAsync(
+            $"{Paths.HomesPath}/sharings",
+            RequestFactory.CreateFriendInvitation(home, "admin@gmail.com", DisplayPrivilege).Serialize())));
+
+        // Assert
+        Assert.All(responses, response => Assert.Equal(HttpStatusCode.Created, response.StatusCode));
+    }
+
+    [Fact]
     public async Task CaseInsensitiveEmail()
     {
         // Arrange
         var user = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(user);
         var home = await PostHome();
-
-        using var scope = Factory.Server.Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
-        context.RemoveRange(context.HomeSharings.ToList());
 
         var invitation = RequestFactory.CreateFriendInvitation(
             homeId: home,
@@ -198,10 +212,6 @@ public class CreateSharingTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         await AuthorizeClientAsUser(user);
         var home = await PostHome();
 
-        using var scope = Factory.Server.Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
-        context.RemoveRange(context.HomeSharings.ToList());
-
         var invitation = RequestFactory.CreateFriendInvitation(
             homeId: home,
             friendEmail: "admin@gmail.com",
@@ -220,10 +230,6 @@ public class CreateSharingTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         // Arrange
         var user = await CreateIntruder();
         var home = await PostHome();
-
-        using var scope = Factory.Server.Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
-        context.RemoveRange(context.HomeSharings.ToList());
 
         var invitation = RequestFactory.CreateFriendInvitation(
             homeId: home,
@@ -245,10 +251,6 @@ public class CreateSharingTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var user = await CreateAdmin();
         var home = await PostHome();
         await PrepareHomeSharingForAdmin(home, privilege);
-
-        using var scope = Factory.Server.Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
-        context.RemoveRange(context.HomeSharings.ToList());
 
         var invitation = RequestFactory.CreateFriendInvitation(
             homeId: home,

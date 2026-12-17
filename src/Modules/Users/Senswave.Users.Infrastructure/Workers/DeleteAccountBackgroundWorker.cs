@@ -79,12 +79,12 @@ public class DeleteAccountBackgroundWorker(
             {
                 logger.LogInformation("[User: {UserId}] Starting user account data removal.", userToRemove.Id);
 
-                await deleteAccountService.DeleteAccountAsync(userToRemove.HashedEmail!);
+                await deleteAccountService.DeleteAccountAsync(userToRemove.HashedEmail);
 
                 var salt = RandomNumberGenerator.GetBytes(16);
 
                 var hash = Rfc2898DeriveBytes.Pbkdf2(
-                    Encoding.UTF8.GetBytes(userToRemove.HashedEmail!),
+                    Encoding.UTF8.GetBytes(userToRemove.HashedEmail),
                     salt,
                     200_000,
                     HashAlgorithmName.SHA512,

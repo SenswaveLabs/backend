@@ -16,7 +16,7 @@ public class DevicesCommandRepository(
         {
 
             var homeReference = await context.HomeReferences
-                .Where(x => x.HomeId  == homeId)
+                .Where(x => x.HomeId == homeId)
                 .Where(x => x.OwnerId == homeOwnerId)
                 .FirstOrDefaultAsync(cancellationToken);
 

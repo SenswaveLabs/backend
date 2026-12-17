@@ -17,7 +17,7 @@ public class DeleteDeviceSharingsTest(BaseTestEnvironment factory) : BaseFeature
         await PutBrokerForHome(broker, home);
         await PrepareHomeSharingForAdmin(home);
         var device = await PostDevice(home);
-        await PrepareDeviceSharing(_managePrivilege, device);
+        await PrepareDeviceSharing(ManagePrivilege, device);
 
         // Act
         await AuthorizeClientAsUser(authorizedClient);
@@ -40,7 +40,7 @@ public class DeleteDeviceSharingsTest(BaseTestEnvironment factory) : BaseFeature
 
         var device = await PostDevice(home);
         await PrepareHomeSharingForAdmin(home);
-        await PrepareDeviceSharing(_managePrivilege, device);
+        await PrepareDeviceSharing(ManagePrivilege, device);
 
         var sharingIds = await GetDeviceSharings(client, device);
 

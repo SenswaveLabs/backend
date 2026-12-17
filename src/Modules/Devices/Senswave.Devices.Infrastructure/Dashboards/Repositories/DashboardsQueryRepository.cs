@@ -4,7 +4,7 @@ using Senswave.Devices.Domain.Dashboards.Repositories;
 
 namespace Senswave.Devices.Infrastructure.Dashboards.Repositories;
 
-internal class DashboardsQueryRepository(DevicesContext context) : IDashboardsQueryRespository
+internal sealed class DashboardsQueryRepository(DevicesContext context) : IDashboardsQueryRespository
 {
     public Task<List<Dashboard>> GetDashboards(Guid deviceId, CancellationToken cancellation) => context.Dashboards
         .Where(x => x.Device!.Id == deviceId)

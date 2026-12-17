@@ -33,4 +33,3 @@ internal sealed class DeleteDashboardEndpoint : IEndpoint
         return Results.NoContent();
     }
 }
-

@@ -41,7 +41,7 @@ public class StopClientConsumer(
     public static StopClientResponse Failure(Error[] errors) => new()
     {
         StatusCode = InternalRequestStatus.Failure,
-        Error = errors.Length > 0 ? (Error)errors[0] : FailedToStart
+        Error = errors.Length > 0 ? errors[0] : FailedToStart
     };
 
     public static StopClientResponse Success(Guid sessionId) => new()

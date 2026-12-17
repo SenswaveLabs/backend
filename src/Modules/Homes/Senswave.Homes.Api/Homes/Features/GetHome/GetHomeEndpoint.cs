@@ -34,4 +34,3 @@ internal sealed class GetHomeEndpoint : IEndpoint
         return Results.Ok(response);
     }
 }
-

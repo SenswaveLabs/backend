@@ -3,7 +3,7 @@ using Senswave.Integration.Devices.DevicesInHome;
 
 namespace Senswave.Devices.Infrastructure.Devices.Consumers;
 
-internal class DevicesInHomeConsumer(
+internal sealed class DevicesInHomeConsumer(
     IDeviceQueryRepository repository,
     ILogger<DevicesInHomeConsumer> logger) : IConsumer<DevicesInHomeRequest>
 {

@@ -22,7 +22,7 @@ public class BaseOperationValidator<T> : AbstractValidator<T> where T : BaseOper
             .When(x => !x.Configuration.IsJson);
 
         RuleFor(x => x.Configuration.JsonNames)
-            .Must(x => x.Length > 0 && x.Length <= 5)
+            .Must(x => x.Length is > 0 and <= 5)
             .When(x => x.Configuration.IsJson);
 
         RuleForEach(x => x.Configuration.JsonNames)
@@ -34,8 +34,5 @@ public class BaseOperationValidator<T> : AbstractValidator<T> where T : BaseOper
                      .Length(1, 64);
             })
             .When(x => x.Configuration.IsJson);
-
-        RuleFor(x => x.Configuration.SaveOnUserAction)
-            .Must(x => x == true || x == false);
     }
 }

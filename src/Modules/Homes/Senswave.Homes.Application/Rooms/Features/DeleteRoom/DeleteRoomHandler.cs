@@ -1,5 +1,3 @@
-
-using MassTransit;
 using Senswave.Homes.Domain.Rooms.Entities;
 using Senswave.Homes.Domain.Rooms.Repositories;
 using Senswave.Homes.Domain.Rooms.Services;

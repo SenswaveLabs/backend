@@ -1,6 +1,6 @@
 ﻿namespace Senswave.Devices.Api.Widgets.Features.DisplayWidgets;
 
-internal class OperationDto
+internal sealed class OperationDto
 {
     public string Id { get; set; } = string.Empty;
 

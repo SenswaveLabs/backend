@@ -140,7 +140,7 @@ public class IconCatalogTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
         {
             var icon = Assert.IsType<JsonObject>(icons[index]);
             Assert.Equal(2, icon.Count);
-            Assert.Equal(new[] { "key", "labelKey" }, icon.Select(property => property.Key).OrderBy(key => key, StringComparer.Ordinal));
+            Assert.Equal(["key", "labelKey"], icon.Select(property => property.Key).OrderBy(key => key, StringComparer.Ordinal));
             keys[index] = icon["key"]!.GetValue<string>();
             Assert.Equal(ExpectedIcons[index].Key, keys[index]);
             Assert.Equal(ExpectedIcons[index].LabelKey, icon["labelKey"]!.GetValue<string>());

@@ -1,7 +1,4 @@
-using MassTransit;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
-using Senswave.Abstractions.Resulting;
 using Senswave.Integration.Devices.UnassignRoomDevices;
 using Senswave.Integration.Shared;
 
@@ -34,7 +31,7 @@ public class UnassignRoomDevicesConsumer(
                 context.Message.HomeId, context.Message.RoomId, devices.Count);
 
             var successResponse = BaseInternalResponse.Success();
-            await context.RespondAsync<UnassignRoomDevicesResponse>(new UnassignRoomDevicesResponse
+            await context.RespondAsync(new UnassignRoomDevicesResponse
             {
                 StatusCode = successResponse.StatusCode,
                 Error = successResponse.Error
@@ -48,7 +45,7 @@ public class UnassignRoomDevicesConsumer(
 
             var failureResponse = BaseInternalResponse.Failure(
                 Error.ServerError("UnassignRoomDevicesServerError", "Failed to unassign devices from room."));
-            await context.RespondAsync<UnassignRoomDevicesResponse>(new UnassignRoomDevicesResponse
+            await context.RespondAsync(new UnassignRoomDevicesResponse
             {
                 StatusCode = failureResponse.StatusCode,
                 Error = failureResponse.Error

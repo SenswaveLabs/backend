@@ -30,8 +30,7 @@ public static class OperationTypeExtensions
     };
 
     public static List<OperationType> GetOperationsExcept(this OperationType type) => Enum
-        .GetValues(typeof(OperationType))
-        .Cast<OperationType>()
+        .GetValues<OperationType>()
         .Where(x => x != type)
         .ToList();
 
@@ -41,8 +40,7 @@ public static class OperationTypeExtensions
         .ToList();
 
     public static List<OperationType> GetOperationsExcept(this List<OperationType> types) => Enum
-        .GetValues(typeof(OperationType))
-        .Cast<OperationType>()
+        .GetValues<OperationType>()
         .Where(type => !types.Contains(type))
         .ToList();
 

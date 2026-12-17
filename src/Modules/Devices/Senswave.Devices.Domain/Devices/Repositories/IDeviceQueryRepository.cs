@@ -48,7 +48,7 @@ public interface IDeviceQueryRepository
 
     Task<int> CountDevicesForHomesV2(IReadOnlyCollection<Guid> homeIds, Guid? roomId, CancellationToken cancellationToken);
 
-    Task<Dictionary<Guid, Domain.ShareDevices.Enums.DeviceSharingType>> GetDeviceSharingsForUser(Guid userId, List<Guid> deviceIds, CancellationToken cancellationToken);
+    Task<Dictionary<Guid, ShareDevices.Enums.DeviceSharingType>> GetDeviceSharingsForUser(Guid userId, List<Guid> deviceIds, CancellationToken cancellationToken);
 
     Task<List<DeviceSummary>> GetDeviceSummaries(
         IReadOnlyCollection<Guid> homeIds,
@@ -64,4 +64,3 @@ public interface IDeviceQueryRepository
 
     Task<DeviceSummary?> GetDeviceSummary(Guid deviceId, CancellationToken cancellationToken);
 }
-

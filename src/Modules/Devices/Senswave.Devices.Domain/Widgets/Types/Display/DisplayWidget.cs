@@ -47,9 +47,9 @@ public sealed class DisplayWidget(
     public override Widget AsWidget()
     {
         var widget = base.AsWidget();
-        widget.Configuration = new JsonObject 
-        { 
-            ["unit"] = Configuration.Unit 
+        widget.Configuration = new JsonObject
+        {
+            ["unit"] = Configuration.Unit
         };
 
         return widget;

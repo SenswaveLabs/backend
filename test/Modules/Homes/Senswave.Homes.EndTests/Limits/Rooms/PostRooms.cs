@@ -19,7 +19,7 @@ public class PostRooms(LimitTestEnvironment factory) : LimitFeatureTest(factory)
         var home = await PostHome(76, 51);
         await AuthorizeClientAsUser(client);
 
-        for (int i = 0; i < limit; i++)
+        for (var i = 0; i < limit; i++)
         {
             await PostRoom(home);
         }

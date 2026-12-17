@@ -7,12 +7,12 @@ namespace Senswave.Devices.Domain.Devices.TileTypes.Display;
 
 internal static class DisplayDeviceTileExtensions
 {
-    private static readonly JsonSerializerOptions _options = new() { PropertyNameCaseInsensitive = true };
+    private static readonly JsonSerializerOptions Options = new() { PropertyNameCaseInsensitive = true };
 
     internal static DisplayDeviceTile ToDisplayDeviceTile(
         this DeviceTile tile, IOperation operation, ILogger<IDeviceTile> logger, IList<Operation> operations)
     {
-        var configuration = JsonSerializer.Deserialize<DisplayDeviceTileConfiguration>(tile.Configuration, _options)
+        var configuration = JsonSerializer.Deserialize<DisplayDeviceTileConfiguration>(tile.Configuration, Options)
             ?? new DisplayDeviceTileConfiguration();
 
         return new DisplayDeviceTile(tile, configuration, operation, logger, operations);

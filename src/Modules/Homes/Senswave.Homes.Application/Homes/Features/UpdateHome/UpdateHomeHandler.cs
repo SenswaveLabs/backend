@@ -1,4 +1,3 @@
-using MassTransit;
 using Senswave.Homes.Application.Homes.Features.AssignHomeDataSource;
 using Senswave.Homes.Application.Homes.Features.DeleteHomeDataSource;
 using Senswave.Homes.Domain.Homes;
@@ -9,7 +8,6 @@ using Senswave.Homes.Domain.Homes.ValueObjects;
 using Senswave.Integration.DataSource.BrokerAccess;
 using Senswave.Integration.DataSource.DeleteAllSubscribtions;
 using Senswave.Integration.Devices.DevicesInHome;
-using Senswave.Integration.Homes.Events;
 
 namespace Senswave.Homes.Application.Homes.Features.UpdateHome;
 

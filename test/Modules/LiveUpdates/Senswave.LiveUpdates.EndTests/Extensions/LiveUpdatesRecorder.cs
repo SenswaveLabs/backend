@@ -12,7 +12,7 @@ public sealed class LiveUpdatesRecorder
     private static readonly string[] RoutingMetadata = ["targetUserIds", "ownerId", "userId", "actorUserId"];
 
     private readonly List<(string Type, JsonObject Payload)> _updates = [];
-    private readonly object _lock = new();
+    private readonly Lock _lock = new();
 
     private LiveUpdatesRecorder() { }
 
@@ -42,6 +42,12 @@ public sealed class LiveUpdatesRecorder
         lock (_lock)
             received = string.Join(", ", _updates.Select(u => u.Type));
         throw new Xunit.Sdk.XunitException($"Live event '{type}' was not received within {timeoutSeconds}s. Received: [{received}]");
+    }
+
+    public int Count(string type)
+    {
+        lock (_lock)
+            return _updates.Count(u => u.Type == type);
     }
 
     public async Task AssertNotReceived(string type, Func<JsonObject, bool>? match = null, int waitMilliseconds = 1500)

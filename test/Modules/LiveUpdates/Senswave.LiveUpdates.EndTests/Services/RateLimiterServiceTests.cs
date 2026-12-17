@@ -19,7 +19,7 @@ public class RateLimiterServiceTests(BaseTestEnvironment factory) : BaseSignalRF
         var client = CreateUnauthorizedClient();
         var connection = await client.ToSignalR(CreateHandler(), useAdmin: false);
 
-        int failsCount = 0;
+        var failsCount = 0;
 
         // Act
         connection.On<string>("FailedToInitialize", (message) =>

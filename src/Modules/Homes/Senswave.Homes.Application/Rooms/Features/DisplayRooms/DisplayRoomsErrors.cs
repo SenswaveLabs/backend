@@ -1,6 +1,6 @@
 ﻿namespace Senswave.Homes.Application.Rooms.Features.DisplayRooms;
 
-internal class DisplayRoomsErrors
+internal sealed class DisplayRoomsErrors
 {
     public static Error RoomsNotFoundInHome = Error.NotFound("RoomsNotFoundInHome", "Rooms were not found in home.");
 

@@ -11,7 +11,7 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     {
         // Arrange
         var client = CreateUnauthorizedClient();
-        var (home, device, operation) = await TestInitialize();
+        var (_, _, operation) = await TestInitialize();
 
         // Act
         var response = await client.GetAsync($"{Paths.OperationsPath}/{operation}");
@@ -25,7 +25,7 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     {
         // Arrange
         var client = CreateUnauthorizedClient();
-        var (home, device, operation) = await TestInitialize();
+        var (_, _, operation) = await TestInitialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -44,7 +44,7 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     {
         // Arrange
         var stealer = CreateUnauthorizedClient();
-        var (home, device, operation) = await TestInitialize();
+        var (_, _, operation) = await TestInitialize();
 
         // Act
         await AuthorizeClientAsAdmin(stealer);

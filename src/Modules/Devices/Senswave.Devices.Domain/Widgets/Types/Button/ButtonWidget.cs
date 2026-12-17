@@ -75,9 +75,9 @@ public sealed class ButtonWidget(
     {
         var widget = base.AsWidget();
 
-        widget.Configuration = new JsonObject 
-        { 
-            ["value"] = Configuration.Value 
+        widget.Configuration = new JsonObject
+        {
+            ["value"] = Configuration.Value
         };
 
         return widget;

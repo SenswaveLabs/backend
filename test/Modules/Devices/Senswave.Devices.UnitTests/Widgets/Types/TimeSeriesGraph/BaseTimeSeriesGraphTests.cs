@@ -33,10 +33,10 @@ public abstract class BaseTimeSeriesGraphTests : BaseWidgetTests
         double timeRangeSeconds = 3600,
         int maxData = 100,
         string displayType = "lines") => new()
-    {
-        ["displayUnit"] = unit,
-        ["defaultDisplayTimeRangeSeconds"] = timeRangeSeconds,
-        ["initialNumberOfData"] = maxData,
-        ["displayType"] = displayType
-    };
+        {
+            ["displayUnit"] = unit,
+            ["defaultDisplayTimeRangeSeconds"] = timeRangeSeconds,
+            ["initialNumberOfData"] = maxData,
+            ["displayType"] = displayType
+        };
 }

@@ -29,7 +29,7 @@ public class ConfirmEmailV2Endpoint : IEndpoint
         [FromQuery] string userId,
         [FromQuery] string code)
     {
-        User? user = null;
+        User? user;
 
         try
         {

@@ -13,7 +13,7 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     {
         // Arrange
         var client = CreateUnauthorizedClient();
-        var (home, device, operation) = await TestInitialize();
+        var (_, _, operation) = await TestInitialize();
 
         // Act
         var response = await client.DeleteAsync($"{Paths.OperationsPath}/{operation}");
@@ -27,7 +27,7 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     {
         // Arrange
         var client = CreateUnauthorizedClient();
-        var (home, device, operation) = await TestInitialize();
+        var (_, _, operation) = await TestInitialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -65,8 +65,8 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     {
         // Arrange
         var client = CreateUnauthorizedClient();
-        var (home, device, operation) = await TestInitialize();
-        var dashboardId = await PostDashboard(device);
+        var (_, device, operation) = await TestInitialize();
+        await PostDashboard(device);
         await PostButtonWidget(operation);
 
         // Act
@@ -139,7 +139,7 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         // Arrange
         var client = CreateUnauthorizedClient();
         var malicious = CreateUnauthorizedClient();
-        var (home, device, operation) = await TestInitialize();
+        var (_, _, operation) = await TestInitialize();
 
         // Act
         await AuthorizeClientAsIntruder(malicious);
@@ -159,7 +159,7 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     {
         // Arrange
         var friend = CreateUnauthorizedClient();
-        var (home, device, operation) = await TestInitialize();
+        var (home, _, operation) = await TestInitialize();
 
         // Act
         await AuthorizeClientAsAdmin(friend);

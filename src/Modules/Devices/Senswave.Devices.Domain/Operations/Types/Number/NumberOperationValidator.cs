@@ -4,7 +4,7 @@ using Senswave.Devices.Domain.Operations.Types.Number.DecimalSeparator;
 
 namespace Senswave.Devices.Domain.Operations.Types.Number;
 
-internal class NumberOperationValidator : BaseOperationValidator<NumberOperation>
+internal sealed class NumberOperationValidator : BaseOperationValidator<NumberOperation>
 {
     public NumberOperationValidator() : base()
     {

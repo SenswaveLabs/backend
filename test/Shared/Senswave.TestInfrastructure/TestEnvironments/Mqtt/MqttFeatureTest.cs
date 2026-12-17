@@ -31,15 +31,15 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     #region Sharings
 
     public static List<object[]> CanActPriviliges => DevicePrivilegeList
-            .Where(privilege => !privilege.Contains(_displayPrivilege))
+            .Where(privilege => !privilege.Contains(DisplayPrivilege))
             .ToList();
 
     public static IEnumerable<object[]> HomePriviliges => BaseFeatureTest.HomePriviliges;
     public static List<object[]> DevicePrivilegeList => BaseFeatureTest.DevicePrivileges;
 
-    protected const string _displayPrivilege = "Display";
-    protected const string _managePrivilege = "Manage";
-    protected const string _invokePrivilege = "Action";
+    protected const string DisplayPrivilege = "Display";
+    protected const string ManagePrivilege = "Manage";
+    protected const string InvokePrivilege = "Action";
 
     #endregion
 
@@ -64,15 +64,15 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
         var scope = Factory.Services.CreateScope();
         var initializer = new TestUsersInitializer(scope);
-        await initializer.InitializeUsers(new[]
-        {
+        await initializer.InitializeUsers(
+        [
             new TestUser
             {
                 Email = email,
                 Password = password,
                 Role = RoleTypes.User
             }
-        });
+        ]);
 
         var client = CreateUnauthorizedClient();
         await Tests.AuthorizeClientWithConsent(client, email, password);
@@ -230,7 +230,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
         await AuthorizeClientAsUser(client);
 
-        for (int i = 0; i < 5; i++)
+        for (var i = 0; i < 5; i++)
         {
             var response = await client.PostAsync(Paths.ClientsPath(brokerId), request);
             clientResult = clientService.GetClient(brokerId);
@@ -264,7 +264,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
             await clientService.StopClient(brokerId, CancellationToken.None);
         }
 
-        for (int i = 0; i < 5; i++)
+        for (var i = 0; i < 5; i++)
         {
             var response = await client.PostAsync(Paths.ClientsPath(brokerId), request);
             clientResult = clientService.GetClient(brokerId);
@@ -451,8 +451,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     protected PostConditionItemRequest CreateCondition(Guid operationId, string conditionType = "BooleanCondition",
         JsonObject? conditionConfig = null)
     {
-        if (conditionConfig is null)
-            conditionConfig = new JsonObject { ["isOn"] = true };
+        conditionConfig ??= new JsonObject { ["isOn"] = true };
 
         return new PostConditionItemRequest
         {

@@ -17,8 +17,8 @@ public class AnnonymousRateLimiterTests(LimitTestEnvironment factory) : LimitFea
         var path = "api/v1/auth/login";
         var content = new JsonObject
         {
-            ["email"]= "email@gmail.com",
-            ["password"]= "Valid123!234234",
+            ["email"] = "email@gmail.com",
+            ["password"] = "Valid123!234234",
         }.Serialize();
 
         var client = CreateClient();
@@ -29,7 +29,7 @@ public class AnnonymousRateLimiterTests(LimitTestEnvironment factory) : LimitFea
         var response = await client.PostAsync(path, content);
         var ctt = await response.Content.ReadAsStringAsync();
 
-        for (int i = 0; i < options.Value.TokenLimit * 5; i++)
+        for (var i = 0; i < options.Value.TokenLimit * 5; i++)
         {
             response = await client.PostAsync(path, content);
         }
@@ -49,15 +49,15 @@ public class AnnonymousRateLimiterTests(LimitTestEnvironment factory) : LimitFea
         var path = "api/v1/auth/login";
         var content = new JsonObject
         {
-            ["email"]= "email@gmail.com",
-            ["password"]= "Valid123!234234",
+            ["email"] = "email@gmail.com",
+            ["password"] = "Valid123!234234",
         }.Serialize();
 
         // Act
         var blockResponse = await client.PostAsync(path, content);
         var ctt = await blockResponse.Content.ReadAsStringAsync();
 
-        for (int i = 0; i < options.Value.TokenLimit * 5; i++)
+        for (var i = 0; i < options.Value.TokenLimit * 5; i++)
         {
             blockResponse = await client.PostAsync(path, content);
         }

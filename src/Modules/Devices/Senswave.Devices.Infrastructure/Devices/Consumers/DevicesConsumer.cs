@@ -1,5 +1,6 @@
 ﻿using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Integration.Devices.Devices;
+using Senswave.Integration.Shared;
 
 namespace Senswave.Devices.Infrastructure.Devices.Consumers;
 
@@ -15,7 +16,7 @@ public class DevicesConsumer(
 
             var response = new DevicesResponse
             {
-                StatusCode = Integration.Shared.InternalRequestStatus.Success,
+                StatusCode = InternalRequestStatus.Success,
                 Devices = devices
             };
 
@@ -25,7 +26,7 @@ public class DevicesConsumer(
         catch (Exception ex)
         {
             logger.LogError(ex, "[Home: {homeId}] Error while processing devices request for home.", context.Message.HomeId);
-            await context.RespondAsync<DevicesResponse>(DevicesResponse.Failure());
+            await context.RespondAsync<DevicesResponse>(BaseInternalResponse.Failure());
         }
     }
 }

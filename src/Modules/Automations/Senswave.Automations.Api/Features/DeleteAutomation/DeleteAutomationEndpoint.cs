@@ -26,4 +26,3 @@ internal sealed class DeleteAutomationEndpoint : IEndpoint
         return Results.NoContent();
     }
 }
-

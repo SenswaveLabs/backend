@@ -117,7 +117,7 @@ public class CreateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var device = await PostDevice(home);
         var request = CreateRequest(device);
         await PrepareHomeSharingForAdmin(home);
-        await PrepareDeviceSharing(_managePrivilege, device);
+        await PrepareDeviceSharing(ManagePrivilege, device);
 
         // Act
         await AuthorizeClientAsAdmin(friend);

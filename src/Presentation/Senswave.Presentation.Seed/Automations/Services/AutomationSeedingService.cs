@@ -90,14 +90,14 @@ public class AutomationSeedingService(
     }
 
 
-    private ConditionDto CreateCondition(Guid operationId, string conditionType, JsonObject configuration) => new()
+    private static ConditionDto CreateCondition(Guid operationId, string conditionType, JsonObject configuration) => new()
     {
         OperationId = operationId,
         ConditionType = conditionType,
         ConditionConfiguration = configuration
     };
 
-    private ResultDto CreateResult(Guid operationId, JsonValue valueToSend) => new()
+    private static ResultDto CreateResult(Guid operationId, JsonValue valueToSend) => new()
     {
         OperationId = operationId,
         ValueToSend = valueToSend

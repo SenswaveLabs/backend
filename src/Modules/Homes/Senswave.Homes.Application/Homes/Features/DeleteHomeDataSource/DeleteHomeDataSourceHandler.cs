@@ -2,12 +2,10 @@
 using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Integration.DataSource.DeleteAllSubscribtions;
 using Senswave.Integration.Devices.DevicesInHome;
-using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.Integration.Homes.Events;
 
 namespace Senswave.Homes.Application.Homes.Features.DeleteHomeDataSource;
 
-internal class DeleteHomeDataSourceHandler(
+internal sealed class DeleteHomeDataSourceHandler(
     IHomeAccessService accessService,
     IHomeCommandRepository repository,
     IRequestClient<DeleteAllSubscribtionsRequest> deleteAllSubscribtionsRequestClient,

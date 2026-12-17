@@ -5,7 +5,7 @@ using Senswave.Devices.Domain.Widgets.Repositories;
 
 namespace Senswave.Devices.Infrastructure.Widgets.Repositories;
 
-internal class WidgetQueryRepository(DevicesContext context) : IWidgetQueryRepository
+internal sealed class WidgetQueryRepository(DevicesContext context) : IWidgetQueryRepository
 {
     public Task<Widget?> GetWidgetWithOperation(Guid widgetId, CancellationToken cancellationToken) => context.Widgets
         .Where(x => x.Id == widgetId)

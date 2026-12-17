@@ -1,5 +1,5 @@
-﻿using Senswave.Integration.DataTransfer.DataSourceState;
-using Senswave.Integration.DataSource.Events;
+﻿using Senswave.Integration.DataSource.Events;
+using Senswave.Integration.DataTransfer.DataSourceState;
 
 namespace Senswave.LiveUpdates.Api.Services.DataSourcesUpdates;
 

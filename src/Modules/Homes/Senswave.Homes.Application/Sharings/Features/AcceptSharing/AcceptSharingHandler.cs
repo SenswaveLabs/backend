@@ -43,7 +43,7 @@ public class AcceptSharingHandler(
 
             var expiredRecipients = invitation.Home is null
                 ? new[] { invitation.FriendId }
-                : new[] { invitation.Home.OwnerId, invitation.FriendId };
+                : [invitation.Home.OwnerId, invitation.FriendId];
 
             await messageBus.Publish(new HomeChangedEvent
             {

@@ -2,7 +2,7 @@ namespace Senswave.Devices.Domain.Devices;
 
 public static class DeviceIconCatalog
 {
-    public static IReadOnlyList<string> Keys { get; } = Array.AsReadOnly<string>(
+    public static IReadOnlyList<string> Keys { get; } = Array.AsReadOnly(
     [
         "bulb-outline",
         "thermometer-outline",

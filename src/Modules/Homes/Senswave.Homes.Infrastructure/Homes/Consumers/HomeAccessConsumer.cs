@@ -14,7 +14,7 @@ internal sealed class HomeAccessConsumer(
     {
         var accessType = context.Message.SharingType.ToHomeSharingType();
 
-        if (accessType == HomeSharingType.Invalid || accessType == HomeSharingType.Empty)
+        if (accessType is HomeSharingType.Invalid or HomeSharingType.Empty)
         {
             logger.LogError("Invalid sharing type: {sharingType}", context.Message.SharingType);
             await context.RespondAsync(Response(false, false));

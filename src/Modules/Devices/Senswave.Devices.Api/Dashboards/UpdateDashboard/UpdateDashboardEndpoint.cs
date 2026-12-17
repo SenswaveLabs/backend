@@ -27,4 +27,3 @@ internal sealed class UpdateDashboardEndpoint : IEndpoint
         return Results.NoContent();
     }
 }
-

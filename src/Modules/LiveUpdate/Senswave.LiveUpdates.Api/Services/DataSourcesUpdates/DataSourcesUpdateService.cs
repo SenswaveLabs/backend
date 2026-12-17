@@ -1,9 +1,9 @@
 ﻿using Microsoft.AspNetCore.SignalR;
-using Senswave.Integration.DataTransfer.DataSourceState;
 using Senswave.Integration.DataSource.Events;
+using Senswave.Integration.DataTransfer.DataSourceState;
+using Senswave.LiveUpdates.Api.Diagnostics;
 using Senswave.LiveUpdates.Api.Events;
 using Senswave.LiveUpdates.Api.Events.DataSources;
-using Senswave.LiveUpdates.Api.Diagnostics;
 using Senswave.LiveUpdates.Api.Extensions;
 using Senswave.LiveUpdates.Api.Hubs;
 using System.Text.Json;
@@ -42,7 +42,7 @@ internal sealed class DataSourcesUpdateService(
                     update.SubscriptionId,
                     update.Change.ToString(),
                     update.OccurredAtUtc))),
-            _ => throw new ArgumentOutOfRangeException(nameof(update.Resource), update.Resource, "Unknown Data Source change resource."),
+            _ => throw new ArgumentOutOfRangeException(nameof(update), update.Resource, "Unknown Data Source change resource."),
         };
 
         return Send(update.DataSourceId, update.OwnerId, update.EventId, updateType, payload);
@@ -88,7 +88,7 @@ internal sealed class DataSourcesUpdateService(
         var groupName = dataSourceId.ToDataSourcesGroupName();
         var groups = ownerId == Guid.Empty
             ? new[] { groupName }
-            : new[] { groupName, ownerId.ToUsersGroupName() };
+            : [groupName, ownerId.ToUsersGroupName()];
 
         activity?.AddTag("signalr.groups", string.Join(',', groups));
         activity?.AddTag("signalr.request.type", updateType);

@@ -26,4 +26,3 @@ internal sealed class DeleteOperationEndpoint : IEndpoint
         return Results.NoContent();
     }
 }
-

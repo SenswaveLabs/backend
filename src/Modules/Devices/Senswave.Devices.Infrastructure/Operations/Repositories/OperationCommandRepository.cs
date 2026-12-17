@@ -6,7 +6,7 @@ using Senswave.Devices.Domain.Operations.ValueObjects;
 
 namespace Senswave.Devices.Infrastructure.Operations.Repositories;
 
-internal class OperationCommandRepository(
+internal sealed class OperationCommandRepository(
     DevicesContext context,
     ILogger<OperationCommandRepository> logger) : IOperationCommandRepository
 {
@@ -116,7 +116,7 @@ internal class OperationCommandRepository(
                 context.Operations.Remove(operation);
 
                 if (operation.DataReference is not null)
-                    context.DataReferences.Remove(operation.DataReference!);
+                    context.DataReferences.Remove(operation.DataReference);
             }
 
             await context.SaveChangesAsync(cancellationToken);

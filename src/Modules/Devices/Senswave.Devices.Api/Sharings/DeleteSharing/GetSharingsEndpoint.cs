@@ -35,4 +35,3 @@ internal sealed class GetSharingsEndpoint : IEndpoint
         return Results.Ok(response);
     }
 }
-

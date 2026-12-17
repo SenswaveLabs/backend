@@ -17,7 +17,7 @@ public class AcceptInvitation(LimitTestEnvironment factory) : LimitFeatureTest(f
         var secondFriend = CreateClient();
 
         // Act
-        var passwordResponse = await InviteFriend(home, "user1@gmail.com", _displayPrivilege);
+        var passwordResponse = await InviteFriend(home, "user1@gmail.com", DisplayPrivilege);
         await AuthorizeClientAsUser1(secondFriend);
         var response = await AcceptInvitationNoCheck(secondFriend, passwordResponse.Password);
 

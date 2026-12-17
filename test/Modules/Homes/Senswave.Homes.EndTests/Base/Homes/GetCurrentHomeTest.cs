@@ -1,5 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
-using Senswave.Homes.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models.Homes;
 using System.Net;
@@ -79,31 +77,20 @@ public class GetCurrentHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task CurrentHomeWithLocation()
     {
         // Arrange
-        using var scope = Factory.Server.Services.CreateScope();
-
-        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
-
-        var homesToRemove = context.Homes
-            .Where(x => x.Location!.Latitude != 51 && x.Location.Longitude != 76)
-            .ToList();
-
-        context.RemoveRange(homesToRemove);
-
-        await context.SaveChangesAsync();
-
-        var client = CreateUnauthorizedClient();
+        var (owner, _, _) = await CreateClientWithConsent();
+        var (friend, friendEmail, _) = await CreateClientWithConsent();
         var random = new Random();
 
         var latitude = random.Next(-90, 50);
         var longitude = random.Next(-180, 70);
-        var home = await PostAdminHome(longitude, latitude);
+        var home = await friend.PostHome(longitude, latitude);
 
-        var userHome = await PostHome();
-        await PrepareHomeSharingForAdmin(userHome);
+        var sharedHome = await owner.PostHome(longitude: 76, latitude: 51);
+        var invitation = await owner.PostHomeInvitation(sharedHome, friendEmail);
+        await friend.AcceptHomeInvitation(invitation.Password);
 
         // Act
-        await AuthorizeClientAsAdmin(client);
-        var response = await client.GetAsync($"{Paths.HomesPath}/current?latitude={latitude}&longitude={longitude}");
+        var response = await friend.GetAsync($"{Paths.HomesPath}/current?latitude={latitude}&longitude={longitude}");
         var result = await response.Content.ReadAsStringAsync();
         var dto = JsonSerializer.Deserialize<GetHomeResponse>(result);
 
@@ -117,29 +104,20 @@ public class GetCurrentHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(f
     public async Task CurrentHomeIsSharedHome(string privileges)
     {
         // Arrange
-        using var scope = Factory.Server.Services.CreateScope();
-
-        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
-
-        var homesToRemove = context.Homes
-            .Where(x => x.Location!.Latitude != 51 && x.Location.Longitude != 76)
-            .ToList();
-
-        context.RemoveRange(homesToRemove);
-
-        await context.SaveChangesAsync();
-
-        var client = CreateUnauthorizedClient();
+        var (owner, _, _) = await CreateClientWithConsent();
+        var (friend, friendEmail, _) = await CreateClientWithConsent();
         var random = new Random();
 
         var latitude = random.Next(-90, 50);
         var longitude = random.Next(-180, 70);
-        var home = await PostHome(longitude, latitude);
-        await PrepareHomeSharingForAdmin(home, privileges);
+        await friend.PostHome(longitude: 76, latitude: 51);
+
+        var home = await owner.PostHome(longitude, latitude);
+        var invitation = await owner.PostHomeInvitation(home, friendEmail, privileges);
+        await friend.AcceptHomeInvitation(invitation.Password);
 
         // Act
-        await AuthorizeClientAsAdmin(client);
-        var response = await client.GetAsync($"{Paths.HomesPath}/current?latitude={latitude}&longitude={longitude}");
+        var response = await friend.GetAsync($"{Paths.HomesPath}/current?latitude={latitude}&longitude={longitude}");
         var result = await response.Content.ReadAsStringAsync();
         var dto = JsonSerializer.Deserialize<GetHomeResponse>(result);
 

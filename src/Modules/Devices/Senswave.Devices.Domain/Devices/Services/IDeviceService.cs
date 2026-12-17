@@ -10,8 +10,8 @@ public interface IDeviceService
     /// </summary>
     /// <remarks>This method is typically used to notify other components of a change in presence status.
     /// Ensure that the operationId is valid and corresponds to an active session.</remarks>
-    /// <param name="operationId">The unique identifier for the operation that this presence update event corresponds to. Must be a valid and
-    /// active operation identifier.</param>
+    /// <param name="operationIds">The identifiers of the operations that this presence update event corresponds to. Must be valid and
+    /// active operation identifiers.</param>
     /// <returns>A task that represents the asynchronous operation. The task result contains a value indicating the outcome of
     /// the presence update event.</returns>
     Task DevicePresenceEvent(List<Guid> operationIds, CancellationToken cancellationToken);
@@ -43,7 +43,8 @@ public interface IDeviceService
     /// <summary>
     /// Returns displayable model for frontend.
     /// </summary>
-    /// <param name="device"></param>
+    /// <param name="deviceId"></param>
+    /// <param name="cancellationToken"></param>
     /// <returns></returns>
     Task<Result<DisplayDeviceModel>> Interpret(Guid deviceId, CancellationToken cancellationToken);
 

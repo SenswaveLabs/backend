@@ -1,10 +1,10 @@
-using System.Collections.Concurrent;
-using System.Text.Json;
 using Microsoft.AspNetCore.SignalR;
 using Senswave.LiveUpdates.Api.Events;
 using Senswave.LiveUpdates.Api.Events.Devices;
 using Senswave.LiveUpdates.Api.Extensions;
 using Senswave.LiveUpdates.Api.Hubs;
+using System.Collections.Concurrent;
+using System.Text.Json;
 
 namespace Senswave.LiveUpdates.Api.Services.Subscriptions;
 
@@ -18,16 +18,16 @@ public sealed class ActiveLiveUpdatesSubscriptionService(
     IHubContext<LiveUpdatesHub, ILiveUpdatesHub> hubContext,
     ILogger<ActiveLiveUpdatesSubscriptionService> logger) : IActiveLiveUpdatesSubscriptionService
 {
-    private readonly ConcurrentDictionary<string, Subscription> subscriptions = new();
+    private readonly ConcurrentDictionary<string, Subscription> _subscriptions = new();
 
     public void Track(string connectionId, Guid userId, Guid homeId, IReadOnlyCollection<string> groupNames) =>
-        subscriptions.AddOrUpdate(connectionId,
+        _subscriptions.AddOrUpdate(connectionId,
             _ => new Subscription(userId, homeId, groupNames),
             (_, current) => { current.Set(userId, homeId, groupNames); return current; });
 
     public async Task SetSubscriptionAsync(string connectionId, Guid userId, Guid homeId, IReadOnlyCollection<string> groupNames, CancellationToken cancellationToken)
     {
-        var subscription = subscriptions.GetOrAdd(connectionId, _ => new Subscription(userId, homeId, []));
+        var subscription = _subscriptions.GetOrAdd(connectionId, _ => new Subscription(userId, homeId, []));
         await subscription.Gate.WaitAsync(cancellationToken);
         try
         {
@@ -51,7 +51,7 @@ public sealed class ActiveLiveUpdatesSubscriptionService(
 
     public async Task UntrackAsync(string connectionId, CancellationToken cancellationToken)
     {
-        if (!subscriptions.TryGetValue(connectionId, out var subscription)) return;
+        if (!_subscriptions.TryGetValue(connectionId, out var subscription)) return;
         await subscription.Gate.WaitAsync(cancellationToken);
         try
         {
@@ -60,7 +60,7 @@ public sealed class ActiveLiveUpdatesSubscriptionService(
                 await hubContext.Groups.RemoveFromGroupAsync(connectionId, groupName, cancellationToken);
                 subscription.GroupNames.Remove(groupName);
             }
-            subscriptions.TryRemove(new KeyValuePair<string, Subscription>(connectionId, subscription));
+            _subscriptions.TryRemove(new KeyValuePair<string, Subscription>(connectionId, subscription));
         }
         finally { subscription.Gate.Release(); }
     }
@@ -69,7 +69,7 @@ public sealed class ActiveLiveUpdatesSubscriptionService(
     {
         List<string> connectionIds = [];
         var groupName = deviceId.ToDevicesGroupName();
-        foreach (var item in subscriptions.Where(item => item.Value.HomeId == homeId).ToList())
+        foreach (var item in _subscriptions.Where(item => item.Value.HomeId == homeId).ToList())
         {
             if (await MutateGroups(item.Key, item.Value, homeId, isDeleted ? [] : [groupName], isDeleted ? [groupName] : [], cancellationToken))
                 connectionIds.Add(item.Key);
@@ -81,7 +81,7 @@ public sealed class ActiveLiveUpdatesSubscriptionService(
     {
         var removes = previousDataSourceId.HasValue && previousDataSourceId != currentDataSourceId ? new[] { previousDataSourceId.Value.ToDataSourcesGroupName() } : [];
         var adds = currentDataSourceId.HasValue && currentDataSourceId != previousDataSourceId ? new[] { currentDataSourceId.Value.ToDataSourcesGroupName() } : [];
-        foreach (var item in subscriptions.Where(item => item.Value.HomeId == homeId).ToList())
+        foreach (var item in _subscriptions.Where(item => item.Value.HomeId == homeId).ToList())
         {
             if (await MutateGroups(item.Key, item.Value, homeId, adds, removes, cancellationToken))
                 await NotifyTopologyChanged(item.Key, homeId);
@@ -97,7 +97,7 @@ public sealed class ActiveLiveUpdatesSubscriptionService(
     private async Task RevokeHomeAccess(Guid homeId, Guid userId, bool allUsers, CancellationToken cancellationToken)
     {
         List<Exception>? errors = null;
-        foreach (var item in subscriptions.Where(item => item.Value.HomeId == homeId && (allUsers || item.Value.UserId == userId)).ToList())
+        foreach (var item in _subscriptions.Where(item => item.Value.HomeId == homeId && (allUsers || item.Value.UserId == userId)).ToList())
         {
             var subscription = item.Value;
             await subscription.Gate.WaitAsync(cancellationToken);
@@ -122,7 +122,7 @@ public sealed class ActiveLiveUpdatesSubscriptionService(
 
                 if (subscription.GroupNames.Count == 0)
                 {
-                    subscriptions.TryRemove(new KeyValuePair<string, Subscription>(item.Key, subscription));
+                    _subscriptions.TryRemove(new KeyValuePair<string, Subscription>(item.Key, subscription));
                 }
 
                 try

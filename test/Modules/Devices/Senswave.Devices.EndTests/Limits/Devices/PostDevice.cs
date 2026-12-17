@@ -18,7 +18,7 @@ public class PostDevice(LimitTestEnvironment factory) : LimitFeatureTest(factory
         // Act
         await AuthorizeClientAsUser(client);
 
-        for (int i = 0; i < limit; i++)
+        for (var i = 0; i < limit; i++)
         {
             await PostDevice(home);
         }

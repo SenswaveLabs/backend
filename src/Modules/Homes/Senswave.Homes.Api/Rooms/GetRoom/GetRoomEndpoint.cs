@@ -2,7 +2,7 @@
 
 namespace Senswave.Homes.Api.Rooms.GetRoom;
 
-internal class GetRoomEndpoint : IEndpoint
+internal sealed class GetRoomEndpoint : IEndpoint
 {
     public void Map(IEndpointRouteBuilder app)
     {

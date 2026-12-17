@@ -87,11 +87,11 @@ public class LegalMiddlewareTests
             });
 
         var nextCalled = false;
-        RequestDelegate next = context =>
+        Task next(HttpContext context)
         {
             nextCalled = true;
             return Task.CompletedTask;
-        };
+        }
 
         var middleware = new LegalMiddleware(
             _requestContextMock.Object,
@@ -130,11 +130,11 @@ public class LegalMiddlewareTests
             });
 
         var nextCalled = false;
-        RequestDelegate next = context =>
+        Task next(HttpContext context)
         {
             nextCalled = true;
             return Task.CompletedTask;
-        };
+        }
 
         var middleware = new LegalMiddleware(
             _requestContextMock.Object,

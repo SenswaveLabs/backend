@@ -45,7 +45,7 @@ public class DisplayWidgetsV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
     {
         // Arrange
         var client = CreateUnauthorizedClient();
-        var (home, device, _, _, _, _) = await Arrange();
+        var (_, device, _, _, _, _) = await Arrange();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -69,7 +69,7 @@ public class DisplayWidgetsV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
     {
         // Arrange
         var client = CreateUnauthorizedClient();
-        var (home, device, _, _, _, _) = await Arrange();
+        var (_, device, _, _, _, _) = await Arrange();
 
         // Act
         await AuthorizeClientAsIntruder(client);

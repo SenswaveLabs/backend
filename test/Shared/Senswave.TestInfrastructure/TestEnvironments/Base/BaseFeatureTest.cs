@@ -33,30 +33,30 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     public static readonly List<object[]> HomePriviliges =
     [
-        [_managePrivilege],
-        [_displayPrivilege]
+        [ManagePrivilege],
+        [DisplayPrivilege]
     ];
 
     public static readonly List<object[]> DevicePrivileges =
     [
-        [_displayPrivilege],
-        [_actionPrivilege],
-        [_managePrivilege]
+        [DisplayPrivilege],
+        [ActionPrivilege],
+        [ManagePrivilege]
     ];
 
     public static IEnumerable<object[]> NotManageDevicePrivileges =>
     [
-        [_displayPrivilege],
-        [_actionPrivilege],
+        [DisplayPrivilege],
+        [ActionPrivilege],
     ];
 
     public static IEnumerable<object[]> DisplayDevicePrivileges => DevicePrivileges.GetRange(0, 3);
     public static IEnumerable<object[]> InvokeDevicePrivileges => DevicePrivileges.GetRange(1, 2);
     public static IEnumerable<object[]> ManageDevicePrivileges => DevicePrivileges.GetRange(2, 1);
 
-    protected const string _managePrivilege = "Manage";
-    protected const string _displayPrivilege = "Display";
-    protected const string _actionPrivilege = "Action";
+    protected const string ManagePrivilege = "Manage";
+    protected const string DisplayPrivilege = "Display";
+    protected const string ActionPrivilege = "Action";
 
     #endregion
 
@@ -144,6 +144,8 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     protected HttpMessageHandler CreateHandler() => Factory.Server.CreateHandler();
 
+    private static readonly JsonSerializerOptions IndentedOptions = new() { WriteIndented = true };
+
     protected async Task UpdateSetting(string keyPath, object newValue)
     {
         var baserPath = Factory.Server.Services.GetService<IHostEnvironment>();
@@ -153,11 +155,11 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         var root = JsonNode.Parse(json)!;
 
         var parts = keyPath.Split(':');
-        JsonNode? current = root;
+        var current = root;
 
-        for (int i = 0; i < parts.Length - 1; i++)
+        for (var i = 0; i < parts.Length - 1; i++)
         {
-            current = (current?[parts[i]]) ?? throw new ArgumentNullException(nameof(current));
+            current = current[parts[i]] ?? throw new ArgumentException($"Setting '{keyPath}' does not exist.", nameof(keyPath));
         }
 
         var finalKey = parts[^1];
@@ -167,12 +169,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
             obj[finalKey] = JsonValue.Create(newValue);
         }
 
-        var opts = new JsonSerializerOptions(JsonSerializerDefaults.General)
-        {
-            WriteIndented = true
-        };
-
-        var payload = JsonSerializer.Serialize(root, opts);
+        var payload = JsonSerializer.Serialize(root, IndentedOptions);
 
         await File.WriteAllTextAsync(
             filePath,
@@ -262,7 +259,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
                 Session = session,
 
                 Type = SessionEventType.Reconnecting,
-                Data = "{\"Reason\":\"ServerBusy\"}",
+                Data = /*lang=json,strict*/ "{\"Reason\":\"ServerBusy\"}",
 
                 CreatedAtUtc = DateTime.UtcNow,
                 UpdatedAtUtc = DateTime.UtcNow,
@@ -323,7 +320,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
             Session = session!,
 
             Type = SessionEventType.Disconnected,
-            Data = "{\"Reason\":\"ServerBusy\"}",
+            Data = /*lang=json,strict*/ "{\"Reason\":\"ServerBusy\"}",
 
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow,

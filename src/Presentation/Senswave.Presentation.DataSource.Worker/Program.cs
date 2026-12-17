@@ -112,7 +112,7 @@ builder.Services.AddSwaggerGen(options =>
             .SelectMany(attr => attr.Tags)
             .ToList();
 
-        if (tags.Count==0)
+        if (tags.Count == 0)
             return false;
 
         var prefixByDocument = new Dictionary<string, string>

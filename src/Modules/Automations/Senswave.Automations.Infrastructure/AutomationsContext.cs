@@ -23,7 +23,7 @@ public class AutomationsContext(IOptions<PostgreSqlOptions> options) : DbContext
         {
             entity.Property(c => c.ConditionConfiguration)
                 .HasConversion(v => v.ToJsonString(null),
-                    v => JsonObject.Parse(v, null, default)!.AsObject());
+                    v => JsonNode.Parse(v, null, default)!.AsObject());
         });
 
 

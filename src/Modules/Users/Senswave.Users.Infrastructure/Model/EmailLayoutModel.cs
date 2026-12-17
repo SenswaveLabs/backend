@@ -1,7 +1,7 @@
 ﻿
 namespace Senswave.Users.Infrastructure.Model;
 
-internal class EmailLayoutModel
+internal sealed class EmailLayoutModel
 {
     public string Title { get; set; } = string.Empty;
 

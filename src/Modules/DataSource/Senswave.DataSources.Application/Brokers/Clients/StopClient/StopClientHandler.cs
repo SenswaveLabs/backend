@@ -6,7 +6,7 @@ using Senswave.Integration.DataSource.BrokerConnection.Stop;
 
 namespace Senswave.DataSources.Application.Brokers.Clients.StopClient;
 
-internal class StopClientHandler(
+internal sealed class StopClientHandler(
     IClientProxy clientProxy,
     ISessionCommandRepository sessionRepository,
     IBrokerCommandRepository brokerRepository,
@@ -59,4 +59,3 @@ internal class StopClientHandler(
 
     #endregion
 }
-

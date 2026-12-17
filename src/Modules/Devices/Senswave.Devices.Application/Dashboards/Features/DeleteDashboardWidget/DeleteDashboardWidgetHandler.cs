@@ -1,7 +1,7 @@
-﻿using Senswave.Devices.Domain.Dashboards.Factories;
+﻿using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Devices.Domain.Dashboards.Factories;
 using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Dashboards.Services;
-using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Integration.Devices.Events;
 
 namespace Senswave.Devices.Application.Dashboards.Features.DeleteDashboardWidget;

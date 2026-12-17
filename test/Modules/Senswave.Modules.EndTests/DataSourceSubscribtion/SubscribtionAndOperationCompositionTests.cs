@@ -7,7 +7,6 @@ using Senswave.DataSources.Infrastructure;
 using Senswave.Devices.Infrastructure;
 using Senswave.LiveUpdates.EndTests.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
-using System.Text.Json.Nodes;
 
 namespace Senswave.Modules.EndTests.DataSourceSubscribtion;
 
@@ -28,11 +27,7 @@ public class SubscribtionAndOperationCompositionTests(MqttTestEnvironment factor
             initialized = true;
         });
 
-        var updates = new List<(string, JsonObject)>();
-        connection.On<string, JsonObject>("Update", (actionName, data) =>
-        {
-            updates.Add((actionName, data));
-        });
+        var updates = LiveUpdatesRecorder.Attach(connection);
 
         using var scope = Factory.Server.Services.CreateScope();
 
@@ -64,7 +59,7 @@ public class SubscribtionAndOperationCompositionTests(MqttTestEnvironment factor
 
         var message = new MqttApplicationMessageBuilder()
             .WithTopic(subscribtion.Topic)
-            .WithPayload("{\"value\":true}")
+            .WithPayload(/*lang=json,strict*/ "{\"value\":true}")
             .Build();
 
         await brokerClient.PublishAsync(message, default);
@@ -72,14 +67,15 @@ public class SubscribtionAndOperationCompositionTests(MqttTestEnvironment factor
         var clients = Services.GetRequiredService<IClientService>();
         var brokerConnection = clients.GetClient(broker);
 
-        await Task.Delay(3500);
+        var widgetsUpdate = await updates.WaitFor("widgetsActionUpdate");
+        await updates.WaitFor("deviceTileActionUpdate");
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
         Assert.True(initialized);
-        Assert.Single(updates, x => x.Item1 == "widgetsActionUpdate");
-        Assert.Single(updates.Where(x => x.Item1 == "widgetsActionUpdate").First().Item2["items"]!.AsArray());
-        Assert.Single(updates, x => x.Item1 == "deviceTileActionUpdate");
+        Assert.Equal(1, updates.Count("widgetsActionUpdate"));
+        Assert.Single(widgetsUpdate["items"]!.AsArray());
+        Assert.Equal(1, updates.Count("deviceTileActionUpdate"));
 
         // Cleanup
         await MqttHelpers.Cleanup(brokerClient);

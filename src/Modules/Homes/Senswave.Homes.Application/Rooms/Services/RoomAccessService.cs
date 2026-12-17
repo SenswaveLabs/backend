@@ -11,7 +11,7 @@ public class RoomAccessService(
 {
     #region Errors
 
-    private readonly Error HomeNotFound = Error.Failure("HomeNotFound", "Home not found.");
+    private static readonly Error HomeNotFound = Error.Failure("HomeNotFound", "Home not found.");
 
     #endregion
 

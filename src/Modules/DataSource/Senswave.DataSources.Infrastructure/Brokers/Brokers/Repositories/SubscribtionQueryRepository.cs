@@ -18,7 +18,7 @@ public class SubscribtionQueryRepository(DataSourcesContext context) : ISubscrib
         .AnyAsync(cancellationToken);
 
     public Task<int> CountSubscribtions(Guid brokerId, CancellationToken cancellationToken) => context.Subscribtions
-        .Where(x => x.BrokerId ==  brokerId)
+        .Where(x => x.BrokerId == brokerId)
         .AsNoTracking()
         .CountAsync(cancellationToken);
 

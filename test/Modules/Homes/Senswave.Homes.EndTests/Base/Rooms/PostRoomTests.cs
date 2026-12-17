@@ -96,7 +96,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var client = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(client);
         var homeId = await PostHome();
-        await PrepareHomeSharingForAdmin(homeId, _managePrivilege);
+        await PrepareHomeSharingForAdmin(homeId, ManagePrivilege);
 
         var request = RequestFactory.CreatePostRoom(name: "Testowy pokój").Serialize();
 
@@ -114,7 +114,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var client = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(client);
         var homeId = await PostHome();
-        await PrepareHomeSharingForAdmin(homeId, _displayPrivilege);
+        await PrepareHomeSharingForAdmin(homeId, DisplayPrivilege);
 
         var request = RequestFactory.CreatePostRoom(name: "Testowy pokój").Serialize();
 

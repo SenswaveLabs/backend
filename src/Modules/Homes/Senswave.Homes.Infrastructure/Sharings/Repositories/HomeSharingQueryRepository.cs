@@ -5,7 +5,7 @@ using Senswave.Homes.Domain.Sharings.Repositories;
 
 namespace Senswave.Homes.Infrastructure.Sharings.Repositories;
 
-internal class HomeSharingQueryRepository(HomesContext context) : IHomeSharingQueryRepository
+internal sealed class HomeSharingQueryRepository(HomesContext context) : IHomeSharingQueryRepository
 {
     public async Task<bool> UserCanReadHome(Guid userId, Guid homeId, HomeSharingType lowestHomeSharingType, CancellationToken cancellationToken)
     {

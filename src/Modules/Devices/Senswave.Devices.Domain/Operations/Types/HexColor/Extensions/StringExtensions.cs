@@ -9,13 +9,13 @@ internal static partial class StringExtensions
         if (string.IsNullOrWhiteSpace(hexColor))
             return Result.Failure(Error.Validation("InvalidEmptyString"));
 
-        if (!hexColor.StartsWith("#"))
+        if (!hexColor.StartsWith('#'))
             return Result.Failure(Error.Validation("MissingHashPrefix"));
 
-        if (hexColor.StartsWith("#"))
+        if (hexColor.StartsWith('#'))
             hexColor = hexColor[1..];
 
-        if (hexColor.Length != 3 && hexColor.Length != 6)
+        if (hexColor.Length is not 3 and not 6)
             return Result.Failure(Error.Validation("InvalidHexLength"));
 
         if (!Regex.IsMatch(hexColor, @"^[0-9a-fA-F]+$"))

@@ -35,4 +35,3 @@ internal sealed class GetRoomsEndpoint : IEndpoint
         return Results.Ok(response);
     }
 }
-
