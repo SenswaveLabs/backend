@@ -22,6 +22,7 @@ public class GetSubscribtionTopicConsumer(
         var response = new SubscribtionTopicResponse
         {
             Topic = subscription.Topic,
+            BrokerId = subscription.BrokerId,
             StatusCode = InternalRequestStatus.Success
         };
 
