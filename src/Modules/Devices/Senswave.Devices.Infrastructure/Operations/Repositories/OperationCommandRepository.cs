@@ -91,6 +91,48 @@ internal sealed class OperationCommandRepository(
         }
     }
 
+    public async Task<Result> UpdateOperation(Operation operation, Guid? subscriptionId, CancellationToken cancellationToken)
+    {
+        using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            if (subscriptionId is not null)
+            {
+                var dataReference = await context.DataReferences
+                    .Where(x => x.DataSourceDataReferenceId == subscriptionId.Value)
+                    .FirstOrDefaultAsync(cancellationToken);
+
+                if (dataReference is null)
+                {
+                    dataReference = new DataSourceDataReference
+                    {
+                        DeviceId = operation.DeviceId,
+                        DataSourceDataReferenceId = subscriptionId.Value,
+                    };
+
+                    await context.DataReferences.AddAsync(dataReference, cancellationToken);
+                }
+                else if (dataReference.DeviceId != operation.DeviceId)
+                {
+                    await transaction.RollbackAsync(cancellationToken);
+                    return Result.Failure(Error.Conflict("DataSourceReferenceAlreadyInUse", "The topic is already in use by another device operation. Topics cannot be shared."));
+                }
+
+                operation.DataReference = dataReference;
+            }
+
+            await context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return Result.Success();
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            logger.LogError(ex, "[Operation: {operationId}] Failed to commit changes for operation update.", operation.Id);
+            return Result.Failure(Error.ServerError("TransactionError", "Unexpected error occurred. Please try again."));
+        }
+    }
+
     public async Task<Result> DeleteOperation(Guid operationId, CancellationToken cancellationToken)
     {
         var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
@@ -152,5 +194,11 @@ internal sealed class OperationCommandRepository(
         .Include(o => o.Device)
         .ThenInclude(d => d!.HomeReference)
         .Include(x => x.Values)
+        .FirstOrDefaultAsync(x => x.Id == operationId, cancellationToken);
+
+    public Task<Operation?> GetOperationToUpdate(Guid operationId, CancellationToken cancellationToken) => context.Operations
+        .Include(x => x.DataReference)
+        .Include(o => o.Device)
+        .ThenInclude(d => d!.HomeReference)
         .FirstOrDefaultAsync(x => x.Id == operationId, cancellationToken);
 }
