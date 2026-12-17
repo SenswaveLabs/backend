@@ -66,6 +66,7 @@ accounts, running from source and common problems.
 | Learn what the product does and its main concepts | [Product context](docs/agents/product.md) |
 | Find my way around modules, data flow and the API | [Architecture and API](docs/agents/architecture.md) |
 | Add an endpoint or change existing code | [Development rules](docs/agents/development.md) |
+| Follow the steps from an idea to a review | [Development workflow](docs/agents/workflow.md) |
 | Decide which tests to write | [Testing](docs/agents/testing.md) |
 | Learn why something is built this way | [Decision records](docs/adr/README.md) |
 | Change ports, HTTPS or other Docker settings | [Running Docker](docker/README.md) |

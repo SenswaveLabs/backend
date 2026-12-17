@@ -5,6 +5,7 @@ Run commands from the repository root.
 | Tool | Why | How |
 |------|-----|-----|
 | `dotnet build` | Proves that all modules still compile together | `dotnet build Senswave.sln` |
+| `dotnet format` | Fixes formatting and most style errors | `dotnet format Senswave.sln --severity warn --exclude-diagnostics CS8618` |
 | `dotnet test` | Runs tests; select the kind with the `Collection` trait | `dotnet test Senswave.sln --filter "Collection=UnitTests"` |
 | Docker | Integration and end-to-end tests start their own containers | Must be running. Do not stop or remove containers you did not start |
 | Docker Compose | Full local environment with test accounts | `docker compose up -d --build` in `docker`. Never use `down --volumes` without permission: it deletes the local database |
@@ -15,6 +16,23 @@ Run commands from the repository root.
 | `dotnet-coverage`, `reportgenerator` | Measure code coverage | See [testing](testing.md#what-to-run) |
 
 Do not skip the pre-push hook with `--no-verify` unless the user asks.
+
+## Skills
+
+In Claude Code, install the skills from the [workflow](workflow.md) once per computer:
+
+```text
+/plugin marketplace add dotnet/skills
+/plugin install dotnet@dotnet-agent-skills
+/plugin install dotnet-aspnetcore@dotnet-agent-skills
+/plugin install dotnet-data@dotnet-agent-skills
+/plugin install dotnet-msbuild@dotnet-agent-skills
+/plugin install dotnet-test@dotnet-agent-skills
+/plugin install superpowers@claude-plugins-official
+```
+
+In VS Code with GitHub Copilot, `.vscode/settings.json` already adds the `dotnet/skills`
+marketplace. Type `/plugins` in the chat to install from it.
 
 ## Secrets
 
