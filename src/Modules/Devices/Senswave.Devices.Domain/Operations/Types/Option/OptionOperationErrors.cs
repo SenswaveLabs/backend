@@ -1,6 +1,6 @@
 ﻿namespace Senswave.Devices.Domain.Operations.Types.Option;
 
-internal class OptionOperationErrors
+internal sealed class OptionOperationErrors
 {
     public static Error FailedToMatchOptionByValue = Error.Failure("FailedToMatchOptionByValue", "Failed to match option by value.");
 

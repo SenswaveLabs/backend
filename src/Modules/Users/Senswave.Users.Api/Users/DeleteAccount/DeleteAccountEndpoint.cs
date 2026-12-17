@@ -2,7 +2,7 @@
 
 namespace Senswave.Users.Api.Users.DeleteAccount;
 
-internal class DeleteAccountEndpoint : IEndpoint
+internal sealed class DeleteAccountEndpoint : IEndpoint
 {
     public void Map(IEndpointRouteBuilder app)
     {

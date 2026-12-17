@@ -1,0 +1,14 @@
+<Project>
+	<PropertyGroup>
+		<!-- Fixed level: a newer SDK does not add rules, and break the build, on its own. -->
+		<AnalysisLevel>10.0-recommended</AnalysisLevel>
+		<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+		<!-- A newly published package vulnerability stays a warning, so it cannot block unrelated work. -->
+		<WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+		<!-- The compiler finds unused usings (IDE0005) only when it generates documentation.
+		     CS1573 and CS1591 ask for a comment on every member, which the code style does not want. -->
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<NoWarn>$(NoWarn);CS1573;CS1591</NoWarn>
+	</PropertyGroup>
+</Project>

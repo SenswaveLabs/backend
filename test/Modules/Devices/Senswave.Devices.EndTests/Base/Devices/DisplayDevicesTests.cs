@@ -80,6 +80,43 @@ public class DisplayDevicesTests(BaseTestEnvironment factory) : BaseFeatureTest(
         Assert.Equal(3, devices.Count);
     }
 
+    [Fact]
+    public async Task SecondPageReturnsRemainingDevices()
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
+        var home = await Arrange();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var firstPage = await GetDeviceIds(client, home, page: 1, size: 3);
+        var secondPage = await GetDeviceIds(client, home, page: 2, size: 3);
+
+        // Assert
+        Assert.Equal(3, firstPage.Count);
+        Assert.Single(secondPage);
+        Assert.Empty(firstPage.Intersect(secondPage));
+    }
+
+    [Theory]
+    [InlineData(0, 10)]
+    [InlineData(-1, 10)]
+    [InlineData(1, 0)]
+    [InlineData(1, -1)]
+    public async Task InvalidPaginationIsRejected(int page, int size)
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
+        var home = await Arrange();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.GetAsync($"{Paths.DevicesPath}/display?homeId={home}&page={page}&size={size}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     [Theory]
     [MemberData(nameof(CanDisplayPriviliges))]
     public async Task FriendsCanDisplayDevices(string privilege)
@@ -114,6 +151,16 @@ public class DisplayDevicesTests(BaseTestEnvironment factory) : BaseFeatureTest(
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    private static async Task<List<Guid>> GetDeviceIds(HttpClient client, Guid home, int page, int size)
+    {
+        var response = await client.GetAsync($"{Paths.DevicesPath}/display?homeId={home}&page={page}&size={size}");
+        var responseContent = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        return [.. JsonNode.Parse(responseContent)!["items"]!.AsArray().Select(x => x!["id"]!.GetValue<Guid>())];
     }
 
     private async Task<Guid> Arrange()

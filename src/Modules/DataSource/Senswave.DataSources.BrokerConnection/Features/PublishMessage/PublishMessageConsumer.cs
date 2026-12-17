@@ -34,7 +34,7 @@ public class PublishMessageConsumer(
     public static PublishMessageResponse Failure(Error[] errors) => new()
     {
         StatusCode = InternalRequestStatus.Failure,
-        Error = errors.Length > 0 ? (Error)errors[0] : Error.None
+        Error = errors.Length > 0 ? errors[0] : Error.None
     };
 
 

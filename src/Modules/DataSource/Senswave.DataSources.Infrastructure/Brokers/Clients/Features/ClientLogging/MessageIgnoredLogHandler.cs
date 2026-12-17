@@ -15,14 +15,17 @@ public class MessageIgnoredLogHandler(
         var result = await repository.CreateSessionLog(context.Message.SessionId, CreateLog(context.Message.Topic), context.CancellationToken);
 
         if (result)
+        {
             logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Stored information about ignoring receive message.",
                 context.Message.BrokerId,
                 context.Message.SessionId);
+        }
         else
+        {
             logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] Failed to store information about ignoring receive message.",
                 context.Message.BrokerId,
                 context.Message.SessionId);
-
+        }
     }
 
     #region Privates

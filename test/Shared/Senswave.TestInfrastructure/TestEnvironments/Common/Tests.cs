@@ -319,7 +319,7 @@ public class Tests
 
         // Act
         await AuthorizeClientAsUser(client);
-        HttpResponseMessage response = await client.PostAsync(Paths.DevicesPath, request.Serialize());
+        var response = await client.PostAsync(Paths.DevicesPath, request.Serialize());
 
         //Assert
         var content = await response.Content.ReadAsStringAsync();

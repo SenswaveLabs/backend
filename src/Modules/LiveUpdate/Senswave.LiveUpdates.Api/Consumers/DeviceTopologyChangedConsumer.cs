@@ -1,6 +1,6 @@
 using Senswave.Integration.Devices.Events;
-using Senswave.LiveUpdates.Api.Services.Subscriptions;
 using Senswave.LiveUpdates.Api.Services.DevicesUpdates;
+using Senswave.LiveUpdates.Api.Services.Subscriptions;
 
 namespace Senswave.LiveUpdates.Api.Consumers;
 

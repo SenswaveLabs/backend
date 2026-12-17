@@ -34,4 +34,3 @@ internal sealed class DisplayDeviceEndpoint : IEndpoint
         return Results.Ok(response);
     }
 }
-

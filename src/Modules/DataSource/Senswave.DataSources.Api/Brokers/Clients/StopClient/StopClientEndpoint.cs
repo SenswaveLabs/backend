@@ -27,4 +27,3 @@ internal sealed class StopClientEndpoint : IEndpoint
         return Results.NoContent();
     }
 }
-

@@ -31,7 +31,7 @@ public class ClientService(ILogger<ClientService> logger,
 
     private readonly AsyncReaderWriterLock _disposeLock = new();
 
-    private bool serviceStopped = false;
+    private bool _serviceStopped = false;
 
     public async Task<Result> StartClient(StartClientModel model, CancellationToken cancellationToken)
     {
@@ -39,7 +39,7 @@ public class ClientService(ILogger<ClientService> logger,
 
         try
         {
-            if (serviceStopped)
+            if (_serviceStopped)
             {
                 logger.LogWarning("[BrokerId: {brokerId}][SessionId: {sessionId}] Service is stopping, cannot start new client.",
                     model.BrokerId,
@@ -120,7 +120,7 @@ public class ClientService(ILogger<ClientService> logger,
 
         try
         {
-            if (serviceStopped)
+            if (_serviceStopped)
             {
                 logger.LogWarning("[BrokerId: {brokerId}] Service is stopping.",
                     brokerId);
@@ -154,7 +154,7 @@ public class ClientService(ILogger<ClientService> logger,
 
         try
         {
-            if (serviceStopped)
+            if (_serviceStopped)
             {
                 logger.LogWarning("[BrokerId: {brokerId}] Service is stopping. Cannot restart client",
                     brokerId);
@@ -186,7 +186,7 @@ public class ClientService(ILogger<ClientService> logger,
 
         try
         {
-            if (serviceStopped)
+            if (_serviceStopped)
             {
                 logger.LogWarning("[BrokerId: {brokerId}] Service is stopping. Cannot publish message.",
                     brokerId);
@@ -221,7 +221,7 @@ public class ClientService(ILogger<ClientService> logger,
 
         try
         {
-            if (serviceStopped)
+            if (_serviceStopped)
             {
                 logger.LogWarning("[BrokerId: {brokerId}] Service is stopping. Cannot subscribe to topic.",
                     brokerId);
@@ -250,7 +250,7 @@ public class ClientService(ILogger<ClientService> logger,
 
         try
         {
-            if (serviceStopped)
+            if (_serviceStopped)
             {
                 logger.LogWarning("[BrokerId: {brokerId}] Service is stopping. Cannot unsubscribe from topic.",
                     brokerId);
@@ -278,7 +278,7 @@ public class ClientService(ILogger<ClientService> logger,
 
         try
         {
-            if (serviceStopped)
+            if (_serviceStopped)
             {
                 logger.LogWarning("[BrokerId: {brokerId}] Service is stopping.",
                     brokerId);
@@ -339,7 +339,7 @@ public class ClientService(ILogger<ClientService> logger,
 
         try
         {
-            if (serviceStopped)
+            if (_serviceStopped)
                 return;
 
             foreach (var (_, client) in _clients)
@@ -350,7 +350,7 @@ public class ClientService(ILogger<ClientService> logger,
                     client.BrokerId);
             }
 
-            serviceStopped = true;
+            _serviceStopped = true;
             _clients.Clear();
             GC.SuppressFinalize(this);
         }

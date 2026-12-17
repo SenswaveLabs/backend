@@ -89,7 +89,7 @@ public class CreateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
 
         // Assert
         Assert.Contains(responses, r => r.StatusCode == HttpStatusCode.Created);
-        Assert.Contains(responses, r => r.StatusCode == HttpStatusCode.Conflict || r.StatusCode == HttpStatusCode.InternalServerError);
+        Assert.Contains(responses, r => r.StatusCode is HttpStatusCode.Conflict or HttpStatusCode.InternalServerError);
     }
 
     [Theory]

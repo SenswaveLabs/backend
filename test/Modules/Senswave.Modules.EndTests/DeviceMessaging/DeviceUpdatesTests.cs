@@ -66,7 +66,7 @@ public class DeviceUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(f
 
         var message = new MqttApplicationMessageBuilder()
             .WithTopic(subscribtion.Topic)
-            .WithPayload("{\"value\":true}")
+            .WithPayload(/*lang=json,strict*/ "{\"value\":true}")
             .Build();
 
         await brokerClient.PublishAsync(message, default);
@@ -77,7 +77,7 @@ public class DeviceUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(f
         Assert.Equal(HubConnectionState.Connected, connection.State);
         Assert.True(initialized);
         Assert.Single(updates, x => x.Item1 == "widgetsActionUpdate");
-        Assert.Single(updates.Where(x => x.Item1 == "widgetsActionUpdate").First().Item2["items"]!.AsArray());
+        Assert.Single(updates.First(x => x.Item1 == "widgetsActionUpdate").Item2["items"]!.AsArray());
         Assert.Single(updates, x => x.Item1 == "deviceTileActionUpdate");
         Assert.Contains(updates, x => x.Item1 == "dataSourceStateUpdate");
 

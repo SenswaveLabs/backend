@@ -82,7 +82,7 @@ public class DisplayDashboardTests(BaseTestEnvironment factory) : BaseFeatureTes
         var widget = await PostButtonWidget(operation);
         await SetWidgetOnDashboard(dashboard, widget);
 
-        await PrepareHomeSharingForAdmin(home, _displayPrivilege);
+        await PrepareHomeSharingForAdmin(home, DisplayPrivilege);
         await PrepareDeviceSharing(privilege, device);
 
         // Act

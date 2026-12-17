@@ -35,7 +35,7 @@ public static class GetHomeExtensionsHomeExtensions
                 .ToDto();
         }
 
-        if (result.Data.Home.Rooms.Any())
+        if (result.Data.Home.Rooms.Count > 0)
         {
             homeDto.Rooms = result.Data.Home.Rooms
                 .Select(x => x.ToDto())

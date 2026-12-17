@@ -3,7 +3,7 @@
 public class Subscribtion : AuditableEntity
 {
     public Guid BrokerId { get; set; }
-    public Broker Broker { get; set; }
+    public Broker Broker { get; set; } = null!;
 
     [Required]
     [MinLength(1)]

@@ -17,7 +17,7 @@ public class PostDashboard(LimitTestEnvironment factory) : LimitFeatureTest(fact
         var device = await PostDevice(home);
 
         // Act
-        for (int i = 0; i < limit; i++)
+        for (var i = 0; i < limit; i++)
         {
             await PostDashboard(device);
         }

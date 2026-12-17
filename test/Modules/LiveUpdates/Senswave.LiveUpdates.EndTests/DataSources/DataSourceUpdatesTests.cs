@@ -1,12 +1,12 @@
 ﻿using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.Integration.DataTransfer.DataSourceState;
 using Senswave.Integration.DataSource.Events;
+using Senswave.Integration.DataTransfer.DataSourceState;
 using Senswave.LiveUpdates.Api.Events.DataSources;
 using Senswave.LiveUpdates.EndTests.Extensions;
-using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.Extensions;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Text.Json.Nodes;
 
 namespace Senswave.LiveUpdates.EndTests.DataSources;

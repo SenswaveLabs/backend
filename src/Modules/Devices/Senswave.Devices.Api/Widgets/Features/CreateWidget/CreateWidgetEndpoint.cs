@@ -32,4 +32,3 @@ internal sealed class CreateWidgetEndpoint : IEndpoint
         return Results.Created($"/{result.Data.Id}", response);
     }
 }
-

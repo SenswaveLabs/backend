@@ -30,7 +30,7 @@ public class RabbitMqMqttContainerFixture : RabbitMqContainerFixture, IMqttFixtu
     }
 
 
-    public async new Task InitializeAsync()
+    public new async Task InitializeAsync()
     {
         await Container.StartAsync();
         await Container.ExecAsync(["rabbitmq-plugins", "enable", "rabbitmq_mqtt"]);

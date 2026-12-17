@@ -35,4 +35,3 @@ internal sealed class DisplayWidgetsEndpoint : IEndpoint
         return Results.Ok(response);
     }
 }
-

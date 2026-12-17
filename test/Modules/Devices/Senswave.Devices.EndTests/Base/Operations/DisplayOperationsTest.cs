@@ -11,7 +11,7 @@ public class DisplayOperationsTest(BaseTestEnvironment factory) : BaseFeatureTes
     {
         // Arrange
         var client = CreateUnauthorizedClient();
-        var (home, device, operation) = await TestInitialize();
+        var (_, device, _) = await TestInitialize();
 
         // Act
         var response = await client.GetAsync($"{Paths.OperationsPath}/display?deviceId={device}");
@@ -37,7 +37,7 @@ public class DisplayOperationsTest(BaseTestEnvironment factory) : BaseFeatureTes
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(responseContent);
-        Assert.Equal(2, data!["items"]!.AsArray().Count());
+        Assert.Equal(2, data!["items"]!.AsArray().Count);
         Assert.Equal(1, data["page"]!.GetValue<int>());
         Assert.Equal(10, data["pageSize"]!.GetValue<int>());
         Assert.Equal(2, data["totalCount"]!.GetValue<int>());
@@ -50,7 +50,7 @@ public class DisplayOperationsTest(BaseTestEnvironment factory) : BaseFeatureTes
     {
         // Arrange
         var client = CreateUnauthorizedClient();
-        var (home, device, operation) = await TestInitialize();
+        var (_, device, _) = await TestInitialize();
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -73,7 +73,7 @@ public class DisplayOperationsTest(BaseTestEnvironment factory) : BaseFeatureTes
     {
         // Arrange
         var friend = CreateUnauthorizedClient();
-        var (home, device, operation) = await TestInitialize();
+        var (home, device, _) = await TestInitialize();
         await PrepareHomeSharingForAdmin(home);
         await PrepareDeviceSharing(privilege, device);
 

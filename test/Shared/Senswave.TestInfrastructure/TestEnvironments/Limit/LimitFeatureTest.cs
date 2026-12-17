@@ -33,17 +33,17 @@ public class LimitFeatureTest(WebApplicationFactory<Program> factory) : IClassFi
 
     public static IEnumerable<object[]> NotManageDevicePrivileges =>
     [
-        [_displayPrivilege],
-        [_actionPrivilege],
+        [DisplayPrivilege],
+        [ActionPrivilege],
     ];
 
     public static IEnumerable<object[]> GetDevicePrivileges => DevicePrivileges.GetRange(0, 3);
     public static IEnumerable<object[]> InvokeDevicePrivileges => DevicePrivileges.GetRange(1, 2);
     public static IEnumerable<object[]> ManageDevicePrivileges => DevicePrivileges.GetRange(2, 1);
 
-    protected const string _managePrivilege = "Manage";
-    protected const string _displayPrivilege = "Display";
-    protected const string _actionPrivilege = "Action";
+    protected const string ManagePrivilege = "Manage";
+    protected const string DisplayPrivilege = "Display";
+    protected const string ActionPrivilege = "Action";
 
     #endregion
 
@@ -114,7 +114,7 @@ public class LimitFeatureTest(WebApplicationFactory<Program> factory) : IClassFi
     protected async Task<HttpResponseMessage> PostDeviceNoChecks(Guid homeId)
         => await Tests.PostDeviceNoChecks(Factory.CreateClient(), homeId);
 
-    protected async Task<Guid> PostBooleanOperation(Guid deviceId, string? topic= null)
+    protected async Task<Guid> PostBooleanOperation(Guid deviceId, string? topic = null)
         => await Tests.PostBooleanOperation(Factory.CreateClient(), deviceId, true, topic);
 
     protected async Task<HttpResponseMessage> PostBooleanOperationNoChecks(Guid deviceId, string? topic = null)
@@ -201,8 +201,7 @@ public class LimitFeatureTest(WebApplicationFactory<Program> factory) : IClassFi
     protected PostConditionItemRequest CreateCondition(Guid operationId, string conditionType = "BooleanCondition",
         JsonObject? conditionConfig = null)
     {
-        if (conditionConfig is null)
-            conditionConfig = new JsonObject { ["isOn"] = true };
+        conditionConfig ??= new JsonObject { ["isOn"] = true };
 
         return new PostConditionItemRequest
         {

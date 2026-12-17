@@ -1,10 +1,10 @@
-using System.Text.Json;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.TileTypes.Base;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Types;
 using Senswave.Devices.Domain.Operations.Types.Option;
+using System.Text.Json;
 
 namespace Senswave.Devices.Domain.Devices.TileTypes.Options;
 

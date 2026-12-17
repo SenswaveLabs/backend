@@ -6,6 +6,7 @@ using Senswave.Infrastructure.Persistence;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
 using Senswave.Users.Application.Auth.Google.Services;
+using System.Globalization;
 
 namespace Senswave.TestInfrastructure.Extensions;
 
@@ -13,7 +14,7 @@ public static partial class TestEnvironmentExtensions
 {
     public static void ReplaceBusToInMemory(this IServiceCollection services)
     {
-        services.ReplaceOptions<MessageBusOptions>(new MessageBusOptions { Type = "InMemory" });
+        services.ReplaceOptions(new MessageBusOptions { Type = "InMemory" });
     }
 
     public static void ReplaceRabbitMqBus(this IServiceCollection services, IMessageBus messageBus)
@@ -43,7 +44,7 @@ public static partial class TestEnvironmentExtensions
     {
         services.Configure<PostgreSqlOptions>(options =>
         {
-            options.Port = database.GetPort().ToString();
+            options.Port = database.GetPort().ToString(CultureInfo.InvariantCulture);
             options.Host = database.GetHostname();
             options.Username = database.GetUsername();
             options.Password = database.GetPassword();
@@ -73,6 +74,6 @@ public static partial class TestEnvironmentExtensions
         if (serviceDescriptor != null)
             services.Remove(serviceDescriptor);
 
-        services.AddSingleton<T>(service);
+        services.AddSingleton(service);
     }
 }

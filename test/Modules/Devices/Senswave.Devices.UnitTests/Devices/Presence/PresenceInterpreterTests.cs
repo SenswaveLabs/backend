@@ -10,7 +10,6 @@ using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Operations.Types;
-using Senswave.Devices.Domain.Operations.ValueObjects;
 
 namespace Senswave.Devices.UnitTests.Devices.Presence;
 

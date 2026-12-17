@@ -1,3 +1,4 @@
+using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Devices.Domain.Devices.Options;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Factory;
@@ -5,10 +6,8 @@ using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Integration.DataSource.CreateSubscription;
 using Senswave.Integration.DataSource.DeleteSubscription;
-using Senswave.Integration.Shared;
-using Senswave.Integration.Homes.HomeDataSource;
-using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Integration.Devices.Events;
+using Senswave.Integration.Homes.HomeDataSource;
 
 namespace Senswave.Devices.Application.Operations.Features.CreateOperation;
 

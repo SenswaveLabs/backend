@@ -66,9 +66,9 @@ public class SliderWidget(Widget widget,
     public override Widget AsWidget()
     {
         var widget = base.AsWidget();
-        widget.Configuration = new JsonObject 
-        { 
-            ["step"] = JsonValue.Create(Configuration.Step) 
+        widget.Configuration = new JsonObject
+        {
+            ["step"] = JsonValue.Create(Configuration.Step)
         };
 
         return widget;

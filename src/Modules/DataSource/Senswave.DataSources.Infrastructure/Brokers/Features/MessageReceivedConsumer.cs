@@ -9,7 +9,7 @@ using System.Text.Json.Nodes;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Features;
 
-internal class MessageReceivedConsumer(IPublishMessageBus messageBus,
+internal sealed class MessageReceivedConsumer(IPublishMessageBus messageBus,
     ISubscribtionCommandRepository repository,
     ISessionCommandRepository sessionRepository,
     ILogger<MessageReceivedConsumer> logger) : IConsumer<MessageReceivedEvent>

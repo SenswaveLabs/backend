@@ -56,7 +56,7 @@ public class GridDashboard(
             ["columnSpan"] = pw.ColumnSpan
         });
 
-        var widgetArray = JsonArray.Parse(JsonSerializer.Serialize(widgets));
+        var widgetArray = JsonNode.Parse(JsonSerializer.Serialize(widgets));
 
         var data = new JsonObject
         {
@@ -127,21 +127,21 @@ public class GridDashboard(
 
     private static Result ValidateGrid(int rows, int columns, List<PositionedWidget> widgets)
     {
-        bool[,] grid = new bool[rows, columns];
+        var grid = new bool[rows, columns];
 
         foreach (var widget in widgets)
         {
-            int startRow = widget.Row;
-            int endRow = widget.Row + widget.RowSpan - 1;
-            int startColumn = widget.Column;
-            int endColumn = widget.Column + widget.ColumnSpan - 1;
+            var startRow = widget.Row;
+            var endRow = widget.Row + widget.RowSpan - 1;
+            var startColumn = widget.Column;
+            var endColumn = widget.Column + widget.ColumnSpan - 1;
 
             if (startRow < 0 || endRow >= rows || startColumn < 0 || endColumn >= columns)
                 return Result.Failure(Error.Failure("WidgetOutOfDashboardBonds", "Widget position is outside dashboard boundaries."));
 
-            for (int i = startRow; i <= endRow; i++)
+            for (var i = startRow; i <= endRow; i++)
             {
-                for (int j = startColumn; j <= endColumn; j++)
+                for (var j = startColumn; j <= endColumn; j++)
                 {
                     if (grid[i, j])
                     {

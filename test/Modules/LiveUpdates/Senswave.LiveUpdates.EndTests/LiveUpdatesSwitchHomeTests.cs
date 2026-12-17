@@ -500,4 +500,3 @@ public class LiveUpdatesSwitchHomeTests(BaseTestEnvironment factory) : BaseSigna
         Assert.Contains(deviceB, receivedUpdates);
     }
 }
-

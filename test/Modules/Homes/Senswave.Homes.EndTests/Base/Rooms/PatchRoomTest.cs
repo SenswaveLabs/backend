@@ -84,7 +84,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var client = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(client);
         var homeId = await PostHome();
-        await PrepareHomeSharingForAdmin(homeId, _managePrivilege);
+        await PrepareHomeSharingForAdmin(homeId, ManagePrivilege);
         var roomId = await PostRoom(homeId);
 
         var request = RequestFactory.CreatePatchRoom(name: "TestRoom123").Serialize();
@@ -103,7 +103,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var client = CreateUnauthorizedClient();
         await AuthorizeClientAsAdmin(client);
         var homeId = await PostHome();
-        await PrepareHomeSharingForAdmin(homeId, _displayPrivilege);
+        await PrepareHomeSharingForAdmin(homeId, DisplayPrivilege);
         var roomId = await PostRoom(homeId);
 
         var request = RequestFactory.CreatePatchRoom(name: "TestRoom123").Serialize();
@@ -122,7 +122,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var client = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(client);
         var homeId = await PostHome();
-        var room1Id = await PostRoom(homeId, "Existing Room");
+        await PostRoom(homeId, "Existing Room");
         var room2Id = await PostRoom(homeId, "Second Room");
 
         var request = RequestFactory.CreatePatchRoom(name: "Existing Room").Serialize();

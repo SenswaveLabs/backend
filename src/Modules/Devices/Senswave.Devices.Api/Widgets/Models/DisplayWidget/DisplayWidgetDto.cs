@@ -2,7 +2,7 @@
 
 namespace Senswave.Devices.Api.Widgets.Models.DisplayWidget;
 
-internal class DisplayWidgetDto
+internal sealed class DisplayWidgetDto
 {
     public Guid Id { get; set; }
 

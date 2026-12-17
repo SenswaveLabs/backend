@@ -23,7 +23,7 @@ public class UserRateLimiterTests(LimitTestEnvironment factory) : LimitFeatureTe
         var brokerId = await PostBroker();
 
         var response = await client.GetAsync(Paths.ClientsPath(brokerId));
-        for (int i = 0; i < options.Value.TokenLimit; i++)
+        for (var i = 0; i < options.Value.TokenLimit; i++)
         {
             response = await client.GetAsync(Paths.ClientsPath(brokerId));
         }
@@ -46,7 +46,7 @@ public class UserRateLimiterTests(LimitTestEnvironment factory) : LimitFeatureTe
         var brokerId = await PostBroker();
 
         var response = await client.GetAsync(Paths.ClientsPath(brokerId));
-        for (int i = 0; i < options.Value.TokenLimit; i++)
+        for (var i = 0; i < options.Value.TokenLimit; i++)
         {
             response = await client.GetAsync(Paths.ClientsPath(brokerId));
         }

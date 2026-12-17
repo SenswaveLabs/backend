@@ -1,6 +1,6 @@
-﻿using Senswave.Devices.Domain.Widgets.Repositories;
+﻿using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
-using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Integration.Devices.Events;
 
 namespace Senswave.Devices.Application.Widgets.Features.State;

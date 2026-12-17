@@ -83,7 +83,7 @@ public class UserUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
         Assert.True(initialized);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Single(updates, x => x.Item1 == "widgetsActionUpdate");
-        Assert.Single(updates.Where(x => x.Item1 == "widgetsActionUpdate").First().Item2["items"]!.AsArray());
+        Assert.Single(updates.First(x => x.Item1 == "widgetsActionUpdate").Item2["items"]!.AsArray());
         Assert.Single(updates, x => x.Item1 == "deviceTileActionUpdate");
         Assert.Contains(updates, x => x.Item1 == "dataSourceStateUpdate");
         Assert.True(messageReceivedInMqttClient);
@@ -160,7 +160,7 @@ public class UserUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(fac
         Assert.True(initialized);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Single(updates, x => x.Item1 == "widgetsActionUpdate");
-        Assert.Equal(2, updates.Where(x => x.Item1 == "widgetsActionUpdate").First().Item2["items"]!.AsArray().Count);
+        Assert.Equal(2, updates.First(x => x.Item1 == "widgetsActionUpdate").Item2["items"]!.AsArray().Count);
         Assert.Single(updates, x => x.Item1 == "deviceTileActionUpdate");
         Assert.Contains(updates, x => x.Item1 == "dataSourceStateUpdate");
         Assert.True(messageReceivedInMqttClient);

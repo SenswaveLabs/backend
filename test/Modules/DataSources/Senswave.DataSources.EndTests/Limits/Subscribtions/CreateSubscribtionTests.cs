@@ -18,7 +18,7 @@ public class CreateSubscribtionTests(LimitTestEnvironment factory) : LimitFeatur
         var limit = LimitTestEnvironment.BrokerOptions.Limits.BrokerSubscribtions;
 
         // Act
-        for (int i = 0; i < limit; i++)
+        for (var i = 0; i < limit; i++)
         {
             await PostSubscribtion(brokerId);
         }
@@ -44,7 +44,7 @@ public class CreateSubscribtionTests(LimitTestEnvironment factory) : LimitFeatur
         var limit = LimitTestEnvironment.BrokerOptions.Limits.BrokerSubscribtions;
 
         // Act — fill up brokerA to the limit
-        for (int i = 0; i < limit; i++)
+        for (var i = 0; i < limit; i++)
         {
             await PostSubscribtion(brokerIdA);
         }

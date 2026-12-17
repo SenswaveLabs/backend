@@ -12,7 +12,7 @@ public static class LiveUpdatesExtensions
 
     public static async Task<HubConnection> ToSignalR(this HttpClient client, HttpMessageHandler handler, bool useAuthorization = true, bool useAdmin = false)
     {
-        string? header = string.Empty;
+        var header = string.Empty;
 
         if (useAuthorization)
         {

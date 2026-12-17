@@ -77,7 +77,7 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
             entity.Property(t => t.Configuration)
                 .HasConversion(
                     v => v.ToJsonString(null),
-                    v => JsonObject.Parse(v, null, default)!.AsObject()
+                    v => JsonNode.Parse(v, null, default)!.AsObject()
                 )
                 .HasColumnType("jsonb");
 
@@ -113,7 +113,7 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
             entity.Property(o => o.Configuration)
                 .HasConversion(
                     v => v.ToJsonString(null),
-                    v => JsonObject.Parse(v, null, default)!.AsObject()
+                    v => JsonNode.Parse(v, null, default)!.AsObject()
                 )
                 .HasColumnType("jsonb");
 
@@ -129,7 +129,7 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
             entity.Property(o => o.Configuration)
                 .HasConversion(
                     v => v.ToJsonString(null),
-                    v => JsonObject.Parse(v, null, default)!.AsObject()
+                    v => JsonNode.Parse(v, null, default)!.AsObject()
                 )
                 .HasColumnType("jsonb");
 
@@ -150,7 +150,7 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
             entity.Property(o => o.Configuration)
                 .HasConversion(
                     v => v.ToJsonString(null),
-                    v => JsonObject.Parse(v, null, default)!.AsObject()
+                    v => JsonNode.Parse(v, null, default)!.AsObject()
                 )
                 .HasColumnType("jsonb");
 
@@ -171,7 +171,7 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(opt
                 values.Property(v => v.InternalValue)
                     .HasConversion(
                         v => v.ToJsonString(null),
-                        v => JsonObject.Parse(v, null, default)!.AsObject()
+                        v => JsonNode.Parse(v, null, default)!.AsObject()
                     )
                     .HasColumnType("jsonb");
             });

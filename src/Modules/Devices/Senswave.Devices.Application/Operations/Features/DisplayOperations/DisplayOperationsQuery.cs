@@ -1,5 +1,3 @@
-using Senswave.Devices.Domain.Operations.Entities;
-
 namespace Senswave.Devices.Application.Operations.Features.DisplayOperations;
 
 public class DisplayOperationsQuery : IPagedQuery<DisplayOperationsModel>

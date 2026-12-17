@@ -18,7 +18,7 @@ public class RestartClientConsumer(
         var response = new RestartClientResponse
         {
             StatusCode = restart.IsSuccess ? InternalRequestStatus.Success : InternalRequestStatus.Failure,
-            Error = (Error)(restart.IsSuccess ? Error.None : restart.Errors[0])
+            Error = restart.IsSuccess ? Error.None : restart.Errors[0]
         };
 
         if (restart.IsSuccess)

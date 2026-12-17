@@ -81,7 +81,7 @@ public class DeviceSharingCommandRepository(
         {
             var sharings = await context.DeviceSharings
                 .Where(x => x.UserId == userId)
-                .Where(x => x.Device.HomeReference.HomeId == homeReferenceId)
+                .Where(x => x.Device!.HomeReference.HomeId == homeReferenceId)
                 .ToListAsync(cancellationToken);
 
             context.DeviceSharings.RemoveRange(sharings);

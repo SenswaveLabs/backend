@@ -1,3 +1,4 @@
+using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Devices.Domain.Devices;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
@@ -5,9 +6,8 @@ using Senswave.Devices.Domain.Devices.Factory;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Integration.Homes.RoomAccess;
-using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Integration.Devices.Events;
+using Senswave.Integration.Homes.RoomAccess;
 
 namespace Senswave.Devices.Application.Devices.Features.UpdateDevice;
 
@@ -70,7 +70,7 @@ public class UpdateDeviceHandler(
         }
 
         // TODO: Solve with Github - 187
-        bool presenceCreated = false;
+        var presenceCreated = false;
         if (device.Presence is null)
         {
             device.Presence = new();
@@ -118,11 +118,11 @@ public class UpdateDeviceHandler(
 
         logger.LogInformation("[User: {userId}] [Device: {deviceId}] Device updated successfully.", request.UserId, request.DeviceId);
         await messageBus.Publish(new DeviceConfigurationChangedEvent
-            {
-                DeviceId = request.DeviceId,
-                ChangeType = DeviceConfigurationChangeType.Metadata,
-                Change = DeviceChangeKind.Updated
-            }, cancellationToken);
+        {
+            DeviceId = request.DeviceId,
+            ChangeType = DeviceConfigurationChangeType.Metadata,
+            Change = DeviceChangeKind.Updated
+        }, cancellationToken);
         return Result.Success();
     }
 

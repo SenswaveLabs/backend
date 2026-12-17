@@ -61,8 +61,8 @@ public class ProcessPayloadTests : BaseTextTest
     }
 
     [Theory]
-    [InlineData("{\"values\": \"#FFFFFF\", \"Value\": \"off\"}")]
-    [InlineData("{\"values\": \"a-zA-Z0-9#+-_()[].,\", \"Value\": \"off\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"values\": \"#FFFFFF\", \"Value\": \"off\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"values\": \"a-zA-Z0-9#+-_()[].,\", \"Value\": \"off\"}")]
     public void ProcessPayloadJson(string jsonPayload)
     {
         // Arrange
@@ -79,11 +79,11 @@ public class ProcessPayloadTests : BaseTextTest
 
 
     [Theory]
-    [InlineData("{\"values\": \"!123,23\", \"Value\": \"off\"}")]
-    [InlineData("{\"values\": \")(&*(^%%$*%^^&*-123\"}")]
-    [InlineData("{\"values\": true}")]
-    [InlineData("{\"values\": 123}")]
-    [InlineData("{\"values\": -123.09}")]
+    [InlineData(/*lang=json,strict*/ "{\"values\": \"!123,23\", \"Value\": \"off\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"values\": \")(&*(^%%$*%^^&*-123\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"values\": true}")]
+    [InlineData(/*lang=json,strict*/ "{\"values\": 123}")]
+    [InlineData(/*lang=json,strict*/ "{\"values\": -123.09}")]
     public void FailedToProcessPayloadJson(string jsonPayload)
     {
         // Arrange
@@ -105,7 +105,7 @@ public class ProcessPayloadTests : BaseTextTest
 
         var request = new JsonObject
         {
-            ["value"]= new string('a', 3000)
+            ["value"] = new string('a', 3000)
         };
 
         var payload = JsonSerializer.Serialize(request);

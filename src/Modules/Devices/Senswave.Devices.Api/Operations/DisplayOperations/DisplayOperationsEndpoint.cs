@@ -42,4 +42,3 @@ internal sealed class DisplayOperationsEndpoint : IEndpoint
         return Results.Ok(response);
     }
 }
-

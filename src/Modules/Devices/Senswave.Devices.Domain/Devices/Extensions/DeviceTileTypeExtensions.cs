@@ -6,7 +6,7 @@ public static class DeviceTileTypeExtensions
 {
     public static DeviceTileType ToDeviceTileType(this string type) => type.ToLowerInvariant() switch
     {
-        "display" => DeviceTileType.Display, 
+        "display" => DeviceTileType.Display,
         "slider" => DeviceTileType.Slider,
         "options" => DeviceTileType.Options,
         "switch" => DeviceTileType.Switch,

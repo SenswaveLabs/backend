@@ -62,8 +62,8 @@ public class DeleteDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
         // Arrange
         var client = CreateUnauthorizedClient();
         var (home, device, dashboard) = await Arrange();
-        await PrepareHomeSharingForAdmin(home, _displayPrivilege);
-        await PrepareDeviceSharing(_managePrivilege, device);
+        await PrepareHomeSharingForAdmin(home, DisplayPrivilege);
+        await PrepareDeviceSharing(ManagePrivilege, device);
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -83,7 +83,7 @@ public class DeleteDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var client = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(client);
         var (home, device, dashboard) = await Arrange();
-        await PrepareHomeSharingForAdmin(home, _managePrivilege);
+        await PrepareHomeSharingForAdmin(home, ManagePrivilege);
         await PrepareDeviceSharing(privilege, device);
 
         // Act

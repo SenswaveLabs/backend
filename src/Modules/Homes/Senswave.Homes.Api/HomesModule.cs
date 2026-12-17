@@ -15,7 +15,7 @@ public class HomesModule : ISenswaveModule
     public const string RoomsTag = $"{ModuleName} - Rooms";
     public const string SharingTag = $"{ModuleName} - Sharing";
 
-    public static string GroupName => ModuleName.ToLower();
+    public static string GroupName => ModuleName.ToLowerInvariant();
 
     public string Name => ModuleName;
 

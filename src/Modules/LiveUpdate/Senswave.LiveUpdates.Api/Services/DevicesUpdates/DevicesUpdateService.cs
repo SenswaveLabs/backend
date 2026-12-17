@@ -1,10 +1,10 @@
 ﻿using Microsoft.AspNetCore.SignalR;
-using Senswave.LiveUpdates.Api.Diagnostics;
-using Senswave.LiveUpdates.Api.Extensions;
-using Senswave.LiveUpdates.Api.Hubs;
 using Senswave.Integration.Devices.Events;
+using Senswave.LiveUpdates.Api.Diagnostics;
 using Senswave.LiveUpdates.Api.Events;
 using Senswave.LiveUpdates.Api.Events.Devices;
+using Senswave.LiveUpdates.Api.Extensions;
+using Senswave.LiveUpdates.Api.Hubs;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -137,7 +137,7 @@ public sealed class DevicesUpdateService(
                 new DeviceWidgetsConfigurationUpdatedLiveEvent(update.EventId, update.DeviceId, update.WidgetId, update.Change.ToString(), update.OccurredAtUtc))),
             DeviceConfigurationChangeType.Dashboards => (DeviceDashboardsConfigurationUpdateType, Serialize(
                 new DeviceDashboardsConfigurationUpdatedLiveEvent(update.EventId, update.DeviceId, update.DashboardId, update.Change.ToString(), update.OccurredAtUtc))),
-            _ => throw new ArgumentOutOfRangeException(nameof(update.ChangeType), update.ChangeType, "Unknown Device configuration resource."),
+            _ => throw new ArgumentOutOfRangeException(nameof(update), update.ChangeType, "Unknown Device configuration resource."),
         };
 
         var group = update.DeviceId.ToDevicesGroupName();

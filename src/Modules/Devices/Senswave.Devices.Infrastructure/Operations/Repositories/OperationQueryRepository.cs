@@ -5,7 +5,7 @@ using Senswave.Devices.Domain.Operations.Repositories;
 
 namespace Senswave.Devices.Infrastructure.Operations.Repositories;
 
-internal class OperationRepository(DevicesContext context) : IOperationQueryRepository
+internal sealed class OperationRepository(DevicesContext context) : IOperationQueryRepository
 {
     public Task<Operation?> GetOperation(Guid operationId, CancellationToken cancellationToken) => context.Operations
         .Where(o => o.Id == operationId)

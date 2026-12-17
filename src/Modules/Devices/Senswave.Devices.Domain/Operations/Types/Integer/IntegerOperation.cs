@@ -4,6 +4,7 @@ using Senswave.Devices.Domain.Operations.Models;
 using Senswave.Devices.Domain.Operations.Types.Base;
 using Senswave.Devices.Domain.Operations.Types.Characteristics.Range;
 using Senswave.Devices.Domain.Operations.ValueObjects;
+using System.Globalization;
 using System.Text.Json;
 
 namespace Senswave.Devices.Domain.Operations.Types.Integer;
@@ -44,7 +45,7 @@ public sealed class IntegerOperation(
             {
                 var assembled = new OperationAssembledModel
                 {
-                    Payload = value.ToString(),
+                    Payload = value.ToString(CultureInfo.InvariantCulture),
                     Value = data
                 };
 
@@ -77,7 +78,7 @@ public sealed class IntegerOperation(
         {
             if (!Configuration.IsJson)
             {
-                var result = int.TryParse(payload, out int parsedValue);
+                var result = int.TryParse(payload, out var parsedValue);
 
                 if (!result)
                     return Result<OperationValue>.Failure(PayloadIsNotValidInteger);

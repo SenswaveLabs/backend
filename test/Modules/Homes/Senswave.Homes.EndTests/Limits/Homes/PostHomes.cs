@@ -18,7 +18,7 @@ public class PostHomes(LimitTestEnvironment factory) : LimitFeatureTest(factory)
         await CleanHomes();
         await AuthorizeClientAsUser(client);
 
-        for (int i = 0; i < limit; i++)
+        for (var i = 0; i < limit; i++)
         {
             await PostHome(76, 51);
         }

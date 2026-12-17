@@ -1,6 +1,6 @@
 ﻿namespace Senswave.Homes.Api.Sharings.LeaveSharing;
 
-internal class LeaveSharingEndpoint : IEndpoint
+internal sealed class LeaveSharingEndpoint : IEndpoint
 {
     public void Map(IEndpointRouteBuilder app)
     {

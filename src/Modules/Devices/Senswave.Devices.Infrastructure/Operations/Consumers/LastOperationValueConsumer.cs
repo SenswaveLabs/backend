@@ -32,7 +32,7 @@ public class LastOperationValueConsumer(
         await context.RespondAsync(response);
     }
 
-    private LastOperationValueResponse ErrorResponse() => new()
+    private static LastOperationValueResponse ErrorResponse() => new()
     {
         StatusCode = InternalRequestStatus.Failure
     };

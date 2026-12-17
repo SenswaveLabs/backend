@@ -69,7 +69,9 @@ public class MqttV3Client(
                 _publishedMessages.TryAdd(topic, dict);
             }
             else
+            {
                 value[DateTime.UtcNow] = payload;
+            }
 
             await _client.PublishAsync(BuildMessage(topic, payload), cancellation);
 

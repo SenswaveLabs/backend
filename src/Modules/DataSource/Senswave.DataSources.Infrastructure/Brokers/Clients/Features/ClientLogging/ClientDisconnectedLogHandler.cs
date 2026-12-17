@@ -1,6 +1,6 @@
 ﻿using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.DataSources.Domain.Brokers.Clients.Enums;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
+using Senswave.DataSources.Domain.Brokers.Clients.Enums;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
@@ -21,11 +21,15 @@ public class ClientDisconnectedLogHandler(
         var result = await repository.CreateSessionLog(context.Message.SessionId, CreateLog(context.Message.Reason), context.CancellationToken);
 
         if (result.IsSuccess)
+        {
             logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client disconnection stored.", context.Message.BrokerId, context.Message.SessionId);
+        }
         else
+        {
             logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] Failed to store client disconnection log.",
                 context.Message.BrokerId,
                 context.Message.SessionId);
+        }
 
         var broker = await brokerQueryRepository.GetBroker(context.Message.BrokerId, context.CancellationToken);
         var internalEvent = new DataSourceStateEvent

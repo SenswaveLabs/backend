@@ -11,11 +11,11 @@ public class GetTermsAndConditionsTests(BaseTestEnvironment factory) : BaseFeatu
     private const string CurrentVersion = "1.0.1";
 
     [Fact]
-    public async Task AnyoneCanGetPrivacyPolicy()
+    public async Task AnyoneCanGetTermsAndConditions()
     {
         // Arrange
         var client = CreateUnauthorizedClient();
-        var version = LegalTestsHelpers.GetLatestVersion(LagalPpAndTcService.PrivacyPolicyDirPath);
+        var version = LegalTestsHelpers.GetLatestVersion(LagalPpAndTcService.TermsAndConditionsDirPath);
 
         // Act
         await Task.Delay(200);

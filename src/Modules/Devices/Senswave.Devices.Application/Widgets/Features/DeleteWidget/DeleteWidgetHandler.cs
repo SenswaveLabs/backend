@@ -1,6 +1,6 @@
+using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
-using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Integration.Devices.Events;
 
 namespace Senswave.Devices.Application.Widgets.Features.DeleteWidget;
@@ -43,12 +43,12 @@ public class DeleteWidgetHandler(
         logger.LogInformation("[Widget: {widgetId}] Widget deleted successfully.",
             request.WidgetId);
         await messageBus.Publish(new DeviceConfigurationChangedEvent
-            {
-                DeviceId = widget.Operation.DeviceId,
-                WidgetId = widget.Id,
-                ChangeType = DeviceConfigurationChangeType.Widgets,
-                Change = DeviceChangeKind.Deleted
-            }, cancellationToken);
+        {
+            DeviceId = widget.Operation.DeviceId,
+            WidgetId = widget.Id,
+            ChangeType = DeviceConfigurationChangeType.Widgets,
+            Change = DeviceChangeKind.Deleted
+        }, cancellationToken);
         return Result.Success();
     }
 }

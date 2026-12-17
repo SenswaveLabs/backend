@@ -22,17 +22,15 @@ public class OperationActionService(
 {
     #region Error
 
-    private readonly static Error AssemblingError = Error.Failure("FailedToAssembleMessage", "Failed to assemble the message payload.");
+    private static readonly Error AssemblingError = Error.Failure("FailedToAssembleMessage", "Failed to assemble the message payload.");
 
-    private readonly static Error FailedToFindOperation = Error.Failure("FailedToFindOperation", "Failed to find the operation.");
+    private static readonly Error FailedToFindOperation = Error.Failure("FailedToFindOperation", "Failed to find the operation.");
 
-    private readonly static Error FailedToUpdateOperationValue = Error.Failure("FailedToUpdateOperationValue", "Failed to update operation value.");
+    private static readonly Error FailedToPublishMessage = Error.Failure("FailedToPublishMessage", "Failed to publish message to the broker.");
 
-    private readonly static Error FailedToPublishMessage = Error.Failure("FailedToPublishMessage", "Failed to publish message to the broker.");
+    private static readonly Error FailedToProcessMessage = Error.Failure("FailedToProcessMessage", "Failed to process the incoming message.");
 
-    private readonly static Error FailedToProcessMessage = Error.Failure("FailedToProcessMessage", "Failed to process the incoming message.");
-
-    private readonly static Error FailedToCreateOperationForCreatingPayload = Error.ServerError("FailedToCreateOperationForCreatingPayload", "Failed to create operation for payload generation.");
+    private static readonly Error FailedToCreateOperationForCreatingPayload = Error.ServerError("FailedToCreateOperationForCreatingPayload", "Failed to create operation for payload generation.");
 
     #endregion
 
@@ -63,7 +61,7 @@ public class OperationActionService(
 
                 processedOperations.Add(new ProcessedOperationTriggerAutomationEvent
                 {
-                    HomeId = operation.Device.HomeReference.HomeId,
+                    HomeId = operation.Device!.HomeReference.HomeId,
                     OperationId = operation.Id,
                 });
             }

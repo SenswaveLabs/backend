@@ -122,7 +122,7 @@ public class ClientServiceTests : IClassFixture<MosquittoContainerFixture>
             {
                 var type = message.GetType().Name;
 
-                if (_messages.TryGetValue(type, out int count))
+                if (_messages.TryGetValue(type, out var count))
                     _messages[type] = count + 1;
                 else
                     _messages[type] = 1;
@@ -133,7 +133,7 @@ public class ClientServiceTests : IClassFixture<MosquittoContainerFixture>
             {
                 var type = message.GetType().Name;
 
-                if (_messages.TryGetValue(type, out int count))
+                if (_messages.TryGetValue(type, out var count))
                     _messages[type] = count + 1;
                 else
                     _messages[type] = 1;

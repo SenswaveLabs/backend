@@ -27,4 +27,3 @@ internal sealed class DeleteWidgetEndpoint : IEndpoint
         return Results.NoContent();
     }
 }
-

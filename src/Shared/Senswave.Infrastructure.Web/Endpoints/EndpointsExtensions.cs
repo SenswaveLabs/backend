@@ -23,7 +23,7 @@ public static class EndpointsExtensions
 
     public static void MapEndpoints(this IEndpointRouteBuilder endpointRouteBuilder, IEnumerable<IEndpoint> endpoints)
     {
-        foreach (IEndpoint endpoint in endpoints)
+        foreach (var endpoint in endpoints)
         {
             if (endpoint is IPublicEndpoint)
                 continue;
@@ -34,7 +34,7 @@ public static class EndpointsExtensions
 
     public static void MapPublicEndpoints(this IEndpointRouteBuilder endpointRouteBuilder, IEnumerable<IEndpoint> endpoints)
     {
-        foreach (IEndpoint endpoint in endpoints)
+        foreach (var endpoint in endpoints)
         {
             if (endpoint is not IPublicEndpoint)
                 continue;

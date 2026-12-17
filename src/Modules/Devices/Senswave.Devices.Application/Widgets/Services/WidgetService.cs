@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Application.Widgets.Services;
 
-internal class WidgetService(
+internal sealed class WidgetService(
     WidgetFactory widgetFactory,
     ILogger<WidgetService> logger) : IWidgetService
 {

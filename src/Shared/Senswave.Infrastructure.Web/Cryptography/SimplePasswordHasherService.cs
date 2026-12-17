@@ -4,10 +4,10 @@ using Senswave.Abstractions.Cryptography;
 
 namespace Senswave.Infrastructure.Web.Cryptography;
 
-internal class SimplePasswordHasherService(
+internal sealed class SimplePasswordHasherService(
     IOptions<PasswordHasherOptions> options) : IPasswordHashingService
 {
-    private readonly PasswordHasher<object> hasher = new(options);
+    private readonly PasswordHasher<object> _hasher = new(options);
 
     public string HashPassword(string password)
     {
@@ -15,7 +15,7 @@ internal class SimplePasswordHasherService(
             throw new ArgumentException("Password cannot be null or empty.", nameof(password));
 
 #pragma warning disable CS8625 // Cannot convert null literal to non-nullable reference type.
-        return hasher.HashPassword(null, password);
+        return _hasher.HashPassword(null, password);
 #pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
     }
 
@@ -28,9 +28,9 @@ internal class SimplePasswordHasherService(
             return false;
 
 #pragma warning disable CS8625 // Cannot convert null literal to non-nullable reference type.
-        var result = hasher.VerifyHashedPassword(null, hashedPassword, password);
+        var result = _hasher.VerifyHashedPassword(null, hashedPassword, password);
 #pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
 
-        return result == PasswordVerificationResult.Success || result == PasswordVerificationResult.SuccessRehashNeeded;
+        return result is PasswordVerificationResult.Success or PasswordVerificationResult.SuccessRehashNeeded;
     }
 }

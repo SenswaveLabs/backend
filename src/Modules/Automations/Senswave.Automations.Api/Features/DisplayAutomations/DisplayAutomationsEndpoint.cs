@@ -34,4 +34,3 @@ internal sealed class DisplayAutomationsEndpoint : IEndpoint
         return Results.Ok(response);
     }
 }
-

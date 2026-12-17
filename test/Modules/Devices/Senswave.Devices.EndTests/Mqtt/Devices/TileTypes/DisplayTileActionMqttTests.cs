@@ -51,7 +51,7 @@ public class DisplayTileActionMqttTests(MqttTestEnvironment factory) : MqttFeatu
 
         await PatchDeviceWithDisplayTile(deviceId, operationId);
         await PrepareHomeSharing(home);
-        await PrepareDeviceSharing(_displayPrivilege, deviceId);
+        await PrepareDeviceSharing(DisplayPrivilege, deviceId);
 
         var clients = Services.GetRequiredService<IClientService>();
 

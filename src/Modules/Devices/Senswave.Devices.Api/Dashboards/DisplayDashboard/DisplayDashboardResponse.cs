@@ -2,7 +2,7 @@
 
 namespace Senswave.Devices.Api.Dashboards.DisplayDashboard;
 
-internal class DisplayDashboardResponse
+internal sealed class DisplayDashboardResponse
 {
     public string Type { get; set; } = string.Empty;
 

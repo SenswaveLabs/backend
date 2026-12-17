@@ -6,7 +6,7 @@ using Senswave.Users.Infrastructure.Options;
 
 namespace Senswave.Users.Infrastructure.Services;
 
-internal class MailkitEmailService(
+internal sealed class MailkitEmailService(
     IOptionsMonitor<EmailServiceOptions> options,
     ILogger<MailkitEmailService> logger) : IEmailService
 {

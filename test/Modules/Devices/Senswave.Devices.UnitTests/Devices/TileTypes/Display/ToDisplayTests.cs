@@ -1,5 +1,4 @@
 using Senswave.Devices.Domain.Devices.Enums;
-using Senswave.Devices.Domain.Operations.ValueObjects;
 
 namespace Senswave.Devices.UnitTests.Devices.TileTypes.Display;
 

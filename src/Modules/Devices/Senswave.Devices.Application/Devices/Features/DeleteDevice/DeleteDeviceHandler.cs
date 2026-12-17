@@ -1,6 +1,6 @@
+using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
-using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Integration.Devices.Events;
 
 namespace Senswave.Devices.Application.Devices.Features.DeleteDevice;
@@ -47,11 +47,11 @@ public class DeleteDeviceHandler(
 
         logger.LogInformation("[UserId: {UserId}][DeviceId: {DeviceId}] Device deleted successfully.", request.UserId, request.DeviceId);
         await messageBus.Publish(new DeviceTopologyChangedEvent
-            {
-                HomeId = device.HomeReference.HomeId,
-                DeviceId = device.Id,
-                IsDeleted = true
-            }, cancellationToken);
+        {
+            HomeId = device.HomeReference.HomeId,
+            DeviceId = device.Id,
+            IsDeleted = true
+        }, cancellationToken);
         return Result.Success();
     }
 }

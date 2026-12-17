@@ -34,4 +34,3 @@ internal sealed class GetDeviceEndpoint : IEndpoint
         return Results.Ok(data);
     }
 }
-

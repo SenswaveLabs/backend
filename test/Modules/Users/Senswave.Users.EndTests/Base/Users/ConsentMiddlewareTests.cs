@@ -9,7 +9,7 @@ public class ConsentMiddlewareTests(BaseTestEnvironment factory) : BaseFeatureTe
     public async Task UserCanRetriveBasicInformationWithoutConsent()
     {
         // Arrange
-        var (client, _, _)  = await CreateClientWithRoleWithoutConsent();
+        var (client, _, _) = await CreateClientWithRoleWithoutConsent();
 
         // Act
         var response = await client.GetAsync(Paths.UsersPath);
@@ -54,7 +54,7 @@ public class ConsentMiddlewareTests(BaseTestEnvironment factory) : BaseFeatureTe
     public async Task ConsentAllowsToInvokeEndpoints()
     {
         // Arrange
-        var (client, _, _)  = await CreateClientWithRoleWithoutConsent();
+        var (client, _, _) = await CreateClientWithRoleWithoutConsent();
 
         // Act
         var failResponse = await client.GetAsync(Paths.HomesPath);

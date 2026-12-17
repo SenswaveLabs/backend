@@ -131,7 +131,7 @@ public class CreateDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
-        await PrepareHomeSharingForAdmin(home, _managePrivilege);
+        await PrepareHomeSharingForAdmin(home, ManagePrivilege);
         var request = CreateExampleRequest(home, "Freezer" + Guid.NewGuid().ToString()[..10]);
 
         // Act
@@ -150,7 +150,7 @@ public class CreateDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
-        await PrepareHomeSharingForAdmin(home, _displayPrivilege);
+        await PrepareHomeSharingForAdmin(home, DisplayPrivilege);
         var request = CreateExampleRequest(home, "Freezer" + Guid.NewGuid().ToString()[..10]);
 
         // Act

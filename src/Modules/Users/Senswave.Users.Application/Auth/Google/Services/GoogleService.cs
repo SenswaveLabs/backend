@@ -10,7 +10,7 @@ internal sealed class GoogleService(
     IOptionsSnapshot<AuthOptions> authOptions,
     ILogger<GoogleService> logger) : IGoogleService
 {
-    private readonly GoogleAuthOptions options = authOptions.Value.Google;
+    private readonly GoogleAuthOptions _options = authOptions.Value.Google;
 
     public async Task<Result<ExternalUserDataModel>> RetriveExternalUserInfoFromJwt(string jwtToken, CancellationToken cancellationToken = default)
     {
@@ -20,7 +20,7 @@ internal sealed class GoogleService(
                 jwtToken,
                 new GoogleJsonWebSignature.ValidationSettings
                 {
-                    Audience = [options.ClientId]
+                    Audience = [_options.ClientId]
                 });
 
             logger.LogInformation("[Subject: {subject}] Retrieved external user info successfully.", payload.Subject);
@@ -28,7 +28,7 @@ internal sealed class GoogleService(
             return Result<ExternalUserDataModel>.Success(
                 new ExternalUserDataModel
                 {
-                    Email =  payload.Email,
+                    Email = payload.Email,
                     Subject = payload.Subject
                 });
         }
@@ -55,7 +55,7 @@ internal sealed class GoogleService(
                 tokenResponse.IdToken,
                 new GoogleJsonWebSignature.ValidationSettings
                 {
-                    Audience = [options.ClientId]
+                    Audience = [_options.ClientId]
                 });
 
             logger.LogInformation("[Subject: {subject}] Retrieved external user info successfully.", payload.Subject);
@@ -63,7 +63,7 @@ internal sealed class GoogleService(
             return Result<ExternalUserDataModel>.Success(
                 new ExternalUserDataModel
                 {
-                    Email =  payload.Email,
+                    Email = payload.Email,
                     Subject = payload.Subject
                 });
         }
@@ -80,8 +80,8 @@ internal sealed class GoogleService(
         {
             ClientSecrets = new ClientSecrets
             {
-                ClientId = options.ClientId,
-                ClientSecret = options.ClientSecret
+                ClientId = _options.ClientId,
+                ClientSecret = _options.ClientSecret
             }
         };
 

@@ -11,7 +11,7 @@ using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Application.Services;
 
-internal class ActionService(
+internal sealed class ActionService(
         IWidgetQueryRepository widgetQueryRepository,
         IWidgetService widgetService,
         IDeviceService deviceService,

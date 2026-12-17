@@ -1,6 +1,6 @@
 using Senswave.Integration.Homes.Events;
-using Senswave.LiveUpdates.Api.Services.Subscriptions;
 using Senswave.LiveUpdates.Api.Services.HomesUpdates;
+using Senswave.LiveUpdates.Api.Services.Subscriptions;
 
 namespace Senswave.LiveUpdates.Api.Consumers;
 

@@ -2,7 +2,7 @@ namespace Senswave.Homes.Domain.Homes;
 
 public static class HomeIconCatalog
 {
-    public static IReadOnlyList<string> Keys { get; } = Array.AsReadOnly<string>(
+    public static IReadOnlyList<string> Keys { get; } = Array.AsReadOnly(
     [
         "home-outline",
         "home",

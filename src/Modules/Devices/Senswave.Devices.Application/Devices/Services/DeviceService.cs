@@ -6,7 +6,6 @@ using Senswave.Devices.Domain.Devices.Factory;
 using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
-using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Integration.DataTransfer.Devices;
 using System.Text.Json;
@@ -74,7 +73,7 @@ public sealed class DeviceService(
             return Result.Success();
         }
 
-        var operation = operationFactory.Create(device.Presence.Operation!);
+        var operation = operationFactory.Create(device.Presence.Operation);
 
         if (operation.IsFailure)
         {

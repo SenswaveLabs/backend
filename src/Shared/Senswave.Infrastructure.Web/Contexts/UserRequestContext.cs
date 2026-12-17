@@ -10,11 +10,11 @@ public class UserRequestContext(IHttpContextAccessor contextAccessor) : IRequest
     {
         get
         {
-            var userId = contextAccessor!.
+            var userId = contextAccessor.
                 HttpContext?.
                 User?.
                 FindFirst(ClaimTypes.NameIdentifier)?.
-                Value!;
+                Value;
 
             if (Guid.TryParse(userId, out var guidUserId))
                 return guidUserId;

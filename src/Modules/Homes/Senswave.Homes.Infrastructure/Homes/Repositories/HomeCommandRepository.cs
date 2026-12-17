@@ -4,7 +4,7 @@ using Senswave.Homes.Domain.Homes.Repositories;
 
 namespace Senswave.Homes.Infrastructure.Homes.Repositories;
 
-internal class HomeCommandRepository(
+internal sealed class HomeCommandRepository(
     ILogger<HomeCommandRepository> logger,
     HomesContext context) : IHomeCommandRepository
 {

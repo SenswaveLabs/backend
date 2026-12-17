@@ -68,7 +68,7 @@ public class PatchAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest
         var automationName = "New-Automation-Name";
         var client = CreateUnauthorizedClient();
         var entities = await SetUpTestEntities();
-        await PrepareHomeSharingForAdmin(entities.HomeId, _displayPrivilege);
+        await PrepareHomeSharingForAdmin(entities.HomeId, DisplayPrivilege);
         var request = Request(automationName);
 
         // Act
@@ -89,7 +89,7 @@ public class PatchAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        await PrepareHomeSharingForAdmin(entities.HomeId, _managePrivilege);
+        await PrepareHomeSharingForAdmin(entities.HomeId, ManagePrivilege);
         var request = Request(automationName);
         var successPatch = await client.PatchAsync($"{Paths.AutomationPath}/{entities.AutomationId}", request.Serialize());
         var getResponse = await client.GetAsync($"{Paths.AutomationPath}/{entities.AutomationId}");

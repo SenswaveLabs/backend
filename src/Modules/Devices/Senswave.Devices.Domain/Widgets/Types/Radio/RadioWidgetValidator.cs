@@ -11,7 +11,7 @@ public class RadioWidgetValidator : AbstractValidator<RadioWidget>
             .NotNull()
             .NotEmpty()
             .WithMessage("Options list must not be empty.")
-            .Must(options => options.Count >= 2 && options.Count <= 10)
+            .Must(options => options.Count is >= 2 and <= 10)
             .WithMessage("Options list must contain between 2 and 10 items.")
             .Must(HaveUniqueOptionNames)
             .WithMessage("OptionName must be unique across the list.")
@@ -47,4 +47,3 @@ public class RadioWidgetValidator : AbstractValidator<RadioWidget>
         return names.Distinct().Count() == names.Count;
     }
 }
-

@@ -96,8 +96,8 @@ public class CreateAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest
     }
 
     [Theory]
-    [InlineData(_managePrivilege, _actionPrivilege)]
-    [InlineData(_managePrivilege, _managePrivilege)]
+    [InlineData(ManagePrivilege, ActionPrivilege)]
+    [InlineData(ManagePrivilege, ManagePrivilege)]
     public async Task FriendWithProperPrivilegeCanPostAutomation(string homePrivilege, string privilege)
     {
         var friend = CreateUnauthorizedClient();
@@ -119,10 +119,10 @@ public class CreateAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest
 
 
     [Theory]
-    [InlineData(_displayPrivilege, _displayPrivilege)]
-    [InlineData(_displayPrivilege, _actionPrivilege)]
-    [InlineData(_displayPrivilege, _managePrivilege)]
-    [InlineData(_managePrivilege, _displayPrivilege)]
+    [InlineData(DisplayPrivilege, DisplayPrivilege)]
+    [InlineData(DisplayPrivilege, ActionPrivilege)]
+    [InlineData(DisplayPrivilege, ManagePrivilege)]
+    [InlineData(ManagePrivilege, DisplayPrivilege)]
     public async Task FriendWithNonProperPrivilegeCanNotPostAutomation(string homePrivilege, string devicePrivilege)
     {
         var friend = CreateUnauthorizedClient();
@@ -144,8 +144,7 @@ public class CreateAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest
 
     private async Task<CreateAutomationRequest> SetUpTestAndCreateAutomationRequest(BaseUserEntities? entities = null)
     {
-        if (entities is null)
-            entities = await SetUpTestEntities();
+        entities ??= await SetUpTestEntities();
 
         return new CreateAutomationRequest
         {

@@ -12,7 +12,7 @@ public class HomeSharing : AuditableEntity
     public Guid HomeId { get; set; }
 
     [Required]
-    public Home Home { get; set; }
+    public Home Home { get; set; } = null!;
 
     [Required]
     public HomeSharingType SharingType { get; set; }

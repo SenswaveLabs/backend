@@ -1,6 +1,6 @@
 
-using Senswave.DataSources.Application.Brokers.Brokers.Features.GetSubscribtionsV2;
 using Senswave.DataSources.Api.Brokers.Brokers.GetSubscribtions;
+using Senswave.DataSources.Application.Brokers.Brokers.Features.GetSubscribtionsV2;
 
 namespace Senswave.DataSources.Api.Brokers.Brokers.GetSubscribtionsV2;
 

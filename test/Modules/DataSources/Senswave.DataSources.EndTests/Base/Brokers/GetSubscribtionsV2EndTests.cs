@@ -1,15 +1,13 @@
-using System.Net;
-using System.Text.Json;
 using Senswave.DataSources.Api.Brokers.Brokers.GetSubscribtions;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestEnvironments.Common;
-using Senswave.TestInfrastructure.TestSetup.Models.DataSources;
 
 namespace Senswave.DataSources.EndTests.Base.Brokers;
 
 [Trait("Collection", "EndTest")]
 public class GetSubscribtionsV2EndTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
+    private static readonly JsonSerializerOptions SerializerOptions = new() { PropertyNameCaseInsensitive = true };
+
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
     {
@@ -36,7 +34,7 @@ public class GetSubscribtionsV2EndTests(BaseTestEnvironment factory) : BaseFeatu
         await AuthorizeClientAsUser(client);
         var response = await client.GetAsync(Paths.SubscribtionsPathV2(broker));
         var responseContent = await response.Content.ReadAsStringAsync();
-        var subscribtions = JsonSerializer.Deserialize<GetSubscribtionsResponse>(responseContent, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
+        var subscribtions = JsonSerializer.Deserialize<GetSubscribtionsResponse>(responseContent, SerializerOptions) ?? new();
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -55,7 +53,7 @@ public class GetSubscribtionsV2EndTests(BaseTestEnvironment factory) : BaseFeatu
         await AuthorizeClientAsAdmin(client); // Admin doesn't own this broker
         var response = await client.GetAsync(Paths.SubscribtionsPathV2(broker));
         var responseContent = await response.Content.ReadAsStringAsync();
-        var subscribtions = JsonSerializer.Deserialize<GetSubscribtionsResponse>(responseContent, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
+        var subscribtions = JsonSerializer.Deserialize<GetSubscribtionsResponse>(responseContent, SerializerOptions) ?? new();
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -75,7 +73,7 @@ public class GetSubscribtionsV2EndTests(BaseTestEnvironment factory) : BaseFeatu
         await AuthorizeClientAsUser(client);
         var response = await client.GetAsync(Paths.SubscribtionsPathV2(broker));
         var responseContent = await response.Content.ReadAsStringAsync();
-        var subscribtions = JsonSerializer.Deserialize<GetSubscribtionsResponse>(responseContent, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
+        var subscribtions = JsonSerializer.Deserialize<GetSubscribtionsResponse>(responseContent, SerializerOptions) ?? new();
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -98,7 +96,7 @@ public class GetSubscribtionsV2EndTests(BaseTestEnvironment factory) : BaseFeatu
         await AuthorizeClientAsUser(client);
         var response = await client.GetAsync(Paths.SubscribtionsPathV2(broker));
         var responseContent = await response.Content.ReadAsStringAsync();
-        var subscribtions = JsonSerializer.Deserialize<GetSubscribtionsResponse>(responseContent, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
+        var subscribtions = JsonSerializer.Deserialize<GetSubscribtionsResponse>(responseContent, SerializerOptions) ?? new();
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -117,7 +115,7 @@ public class GetSubscribtionsV2EndTests(BaseTestEnvironment factory) : BaseFeatu
         await AuthorizeClientAsUser(client);
         var response = await client.GetAsync($"{Paths.SubscribtionsPathV2(broker)}?page=2");
         var responseContent = await response.Content.ReadAsStringAsync();
-        var subscribtions = JsonSerializer.Deserialize<GetSubscribtionsResponse>(responseContent, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
+        var subscribtions = JsonSerializer.Deserialize<GetSubscribtionsResponse>(responseContent, SerializerOptions) ?? new();
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -168,7 +166,7 @@ public class GetSubscribtionsV2EndTests(BaseTestEnvironment factory) : BaseFeatu
         await AuthorizeClientAsUser(client);
         var response = await client.GetAsync($"{Paths.SubscribtionsPathV2(broker)}?page=1&size=3");
         var responseContent = await response.Content.ReadAsStringAsync();
-        var subscribtions = JsonSerializer.Deserialize<GetSubscribtionsResponse>(responseContent, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
+        var subscribtions = JsonSerializer.Deserialize<GetSubscribtionsResponse>(responseContent, SerializerOptions) ?? new();
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -186,7 +184,7 @@ public class GetSubscribtionsV2EndTests(BaseTestEnvironment factory) : BaseFeatu
         await AuthorizeClientAsUser(client);
         var response = await client.GetAsync(Paths.SubscribtionsPathV2(broker));
         var responseContent = await response.Content.ReadAsStringAsync();
-        var subscribtions = JsonSerializer.Deserialize<GetSubscribtionsResponse>(responseContent, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
+        var subscribtions = JsonSerializer.Deserialize<GetSubscribtionsResponse>(responseContent, SerializerOptions) ?? new();
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

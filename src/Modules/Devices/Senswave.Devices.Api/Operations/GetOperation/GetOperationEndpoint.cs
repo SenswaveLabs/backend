@@ -34,4 +34,3 @@ internal sealed class GetOperationEndpoint : IEndpoint
         return Results.Ok(response);
     }
 }
-

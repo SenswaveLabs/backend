@@ -27,4 +27,3 @@ internal sealed class CreateSharingEndpoint : IEndpoint
         return Results.Created($"/{result.Data.Id}", response);
     }
 }
-

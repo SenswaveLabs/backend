@@ -7,9 +7,9 @@ namespace Senswave.Users.Infrastructure.Services;
 public sealed class LagalPpAndTcService(
     UsersContext context, ILogger<LagalPpAndTcService> logger) : ILegalService
 {
-    public static string PrivacyPolicyDirPath = Path.Combine(AppContext.BaseDirectory, "Resources", "PrivacyPolicy");
+    public static readonly string PrivacyPolicyDirPath = Path.Combine(AppContext.BaseDirectory, "Resources", "PrivacyPolicy");
 
-    public static string TermsAndConditionsDirPath = Path.Combine(AppContext.BaseDirectory, "Resources", "TermsAndConditions");
+    public static readonly string TermsAndConditionsDirPath = Path.Combine(AppContext.BaseDirectory, "Resources", "TermsAndConditions");
 
     private const string MainFileName = "main.md";
 
@@ -96,7 +96,7 @@ public sealed class LagalPpAndTcService(
             .OrderByDescending(p => p.CreatedAtUtc)
             .FirstOrDefaultAsync(cancellationToken);
 
-        if (latestDatabasePrivacyPolicy is not null && Version.Parse(latestDatabasePrivacyPolicy!.Version) >= latestVersionDir.Version)
+        if (latestDatabasePrivacyPolicy is not null && Version.Parse(latestDatabasePrivacyPolicy.Version) >= latestVersionDir.Version)
         {
             logger.LogInformation("Privacy policy up to date.");
             return true;
@@ -160,7 +160,7 @@ public sealed class LagalPpAndTcService(
             .OrderByDescending(p => p.CreatedAtUtc)
             .FirstOrDefaultAsync(cancellationToken);
 
-        if (latestDatbaseEntry is not null && Version.Parse(latestDatbaseEntry!.Version) >= latestVersionDir.Version)
+        if (latestDatbaseEntry is not null && Version.Parse(latestDatbaseEntry.Version) >= latestVersionDir.Version)
         {
             logger.LogInformation("Terms and Conditions up to date.");
             return true;

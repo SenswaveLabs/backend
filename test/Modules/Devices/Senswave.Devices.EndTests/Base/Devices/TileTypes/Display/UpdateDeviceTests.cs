@@ -1,7 +1,7 @@
-using System.Text.Json.Nodes;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using Senswave.TestInfrastructure.TestSetup.Models.Devices;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.EndTests.Base.Devices.TileTypes.Display;
 

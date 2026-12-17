@@ -4,7 +4,7 @@ using Senswave.Integration.Shared;
 
 namespace Senswave.Homes.Infrastructure.Consumers;
 
-internal class HomeRemovalConsumer(
+internal sealed class HomeRemovalConsumer(
     HomesContext homesContext,
     ILogger<HomeRemovalConsumer> logger) : IConsumer<HomesRemoveRequest>
 {

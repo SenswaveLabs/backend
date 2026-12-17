@@ -2,9 +2,9 @@ using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.ShareDevices.Enums;
-using Senswave.Integration.Homes.HomeAccessLevel;
 using Senswave.Integration.Homes.CanDisplayHome;
 using Senswave.Integration.Homes.CanManageHome;
+using Senswave.Integration.Homes.HomeAccessLevel;
 
 namespace Senswave.Devices.Application.Devices.Services;
 

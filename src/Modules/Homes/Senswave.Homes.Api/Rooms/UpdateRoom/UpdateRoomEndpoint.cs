@@ -28,4 +28,3 @@ internal sealed class UpdateRoomEndpoint : IEndpoint
         return Results.NoContent();
     }
 }
-

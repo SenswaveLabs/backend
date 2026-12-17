@@ -35,4 +35,3 @@ internal sealed class GetClientStateEndpoint : IEndpoint
         return Results.Ok(response);
     }
 }
-

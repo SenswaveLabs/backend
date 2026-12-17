@@ -80,7 +80,7 @@ public interface IOperation
     /// <summary>
     /// Get operation values to past historic date.
     /// </summary>
-    /// <param name="toUtc"></param>
+    /// <param name="maxRows"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     Task<Result<List<OperationValue>>> GetValuesToPastTime(int maxRows, CancellationToken cancellationToken = default);

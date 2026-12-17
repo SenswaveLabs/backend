@@ -28,4 +28,3 @@ internal sealed class UpdateDeviceEndpoint : IEndpoint
         return Results.NoContent();
     }
 }
-

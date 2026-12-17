@@ -73,8 +73,8 @@ public class ProcessPayloadTests : BaseIntegerTest
     }
 
     [Theory]
-    [InlineData("{\"values\": -2345, \"Value\": \"off\"}")]
-    [InlineData("{\"values\": 123, \"Value\": \"off\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"values\": -2345, \"Value\": \"off\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"values\": 123, \"Value\": \"off\"}")]
     public void ProcessPayloadJson(string jsonPayload)
     {
         // Arrange
@@ -91,9 +91,9 @@ public class ProcessPayloadTests : BaseIntegerTest
 
 
     [Theory]
-    [InlineData("{\"values\": \"123\", \"Value\": \"off\"}")]
-    [InlineData("{\"values\": \"-123\"}")]
-    [InlineData("{\"values\": true}")]
+    [InlineData(/*lang=json,strict*/ "{\"values\": \"123\", \"Value\": \"off\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"values\": \"-123\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"values\": true}")]
     public void FailedToProcessPayloadJson(string jsonPayload)
     {
         // Arrange
@@ -108,8 +108,8 @@ public class ProcessPayloadTests : BaseIntegerTest
     }
 
     [Theory]
-    [InlineData("{\"detection\": -100, \"Value\": \"off\"}")]
-    [InlineData("{\"detection\": 100, \"Value\": \"off\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"detection\": -100, \"Value\": \"off\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"detection\": 100, \"Value\": \"off\"}")]
     public void ProcessPayloadRangedJson(string jsonPayload)
     {
         // Arrange
@@ -126,8 +126,8 @@ public class ProcessPayloadTests : BaseIntegerTest
 
 
     [Theory]
-    [InlineData("{\"detection\": -101, \"Value\": \"off\"}")]
-    [InlineData("{\"detection\": 101}")]
+    [InlineData(/*lang=json,strict*/ "{\"detection\": -101, \"Value\": \"off\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"detection\": 101}")]
     public void FailedToProcessPayloadRangedJson(string jsonPayload)
     {
         // Arrange

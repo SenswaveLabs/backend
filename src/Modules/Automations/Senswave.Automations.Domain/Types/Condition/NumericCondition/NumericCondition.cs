@@ -14,10 +14,10 @@ public class NumericCondition : BaseCondition
     public override bool CheckCondition(JsonValue operationPayload)
     {
         if (!Min.HasValue)
-            Min = Double.NegativeInfinity;
+            Min = double.NegativeInfinity;
 
         if (!Max.HasValue)
-            Max = Double.PositiveInfinity;
+            Max = double.PositiveInfinity;
 
         if (operationPayload.GetValueKind() != JsonValueKind.Number)
             return false;

@@ -76,7 +76,7 @@ public class Startup
             options.SwaggerDoc(AutomationsModule.GroupName, new OpenApiInfo
             {
                 Title = "Automations REST API",
-                Version =AutomationsModule.GroupName
+                Version = AutomationsModule.GroupName
             });
 
             options.SwaggerDoc(DataSourcesModule.GroupName, new OpenApiInfo
@@ -149,7 +149,7 @@ public class Startup
                     .SelectMany(attr => attr.Tags)
                     .ToList();
 
-                if (tags.Count==0)
+                if (tags.Count == 0)
                     return false;
 
                 var prefixByDocument = new Dictionary<string, string>
@@ -198,7 +198,6 @@ public class Startup
         IApplicationBuilder app,
         IEnumerable<IEndpoint> minimalApiEndpoints,
         IOptions<RateLimitersOptions> rateLimitingOptions,
-        IOptions<HealthOptions> healthOptions,
         ILogger<Startup> logger)
     {
         logger.LogInformation("Modules: {modules}", string.Join(", ", _modules.Select(x => x.Name)));

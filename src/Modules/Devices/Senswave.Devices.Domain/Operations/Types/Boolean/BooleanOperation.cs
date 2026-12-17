@@ -20,7 +20,7 @@ public sealed class BooleanOperation(
         {
             var valueKind = jsonValue.GetValueKind();
 
-            if (valueKind != JsonValueKind.True && valueKind != JsonValueKind.False)
+            if (valueKind is not JsonValueKind.True and not JsonValueKind.False)
                 return Result<OperationAssembledModel>.Failure(InvalidDataType);
 
             var value = jsonValue.GetValue<bool>();
@@ -66,8 +66,8 @@ public sealed class BooleanOperation(
                 if (readResult.IsFailure)
                     return Result<OperationValue>.Failure(readResult.Errors);
 
-                var trueStr = (Configuration.EffectiveTrueValue).ToJsonString();
-                var falseStr = (Configuration.EffectiveFalseValue).ToJsonString();
+                var trueStr = Configuration.EffectiveTrueValue.ToJsonString();
+                var falseStr = Configuration.EffectiveFalseValue.ToJsonString();
                 resolved = Resolve(readResult.Data.ToJsonString(), trueStr, falseStr);
             }
 
@@ -111,7 +111,7 @@ public sealed class BooleanOperation(
         {
             var valueKind = value.GetValueKind();
 
-            if (valueKind != JsonValueKind.True && valueKind != JsonValueKind.False)
+            if (valueKind is not JsonValueKind.True and not JsonValueKind.False)
                 return Task.FromResult(Result.Failure(ValueNotCompliant));
 
             return Task.FromResult(Result.Success());
@@ -161,7 +161,7 @@ public sealed class BooleanOperation(
     {
         JsonObject? payload = null;
         var names = configuration.JsonNames;
-        for (int i = names.Length - 1; i >= 0; i--)
+        for (var i = names.Length - 1; i >= 0; i--)
         {
             payload = payload is null
                 ? new JsonObject { [names[i]] = mappedValue.DeepClone() }

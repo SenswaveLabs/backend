@@ -1,7 +1,4 @@
-using System.Net;
-using System.Text.Json;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestEnvironments.Common;
 using Senswave.TestInfrastructure.TestSetup.Models.DataSources;
 
 namespace Senswave.DataSources.EndTests.Base.Brokers;

@@ -18,7 +18,7 @@ public class DeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTest(
         await PutBrokerForHome(broker, home);
         await PrepareHomeSharingForAdmin(home);
         var device = await PostDevice(home);
-        await PrepareDeviceSharing(_managePrivilege, device);
+        await PrepareDeviceSharing(ManagePrivilege, device);
 
         // Act
         var response = await client.GetAsync($"{Paths.DevicesPath}/sharings?deviceId={device}");
@@ -39,7 +39,7 @@ public class DeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTest(
         await PutBrokerForHome(broker, home);
         await PrepareHomeSharingForAdmin(home);
         var device = await PostDevice(home);
-        await PrepareDeviceSharing(_managePrivilege, device);
+        await PrepareDeviceSharing(ManagePrivilege, device);
 
         // Act
         var response = await client.GetAsync($"{Paths.DevicesPath}/sharings?deviceId={device}");
@@ -61,7 +61,7 @@ public class DeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTest(
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
-        await PrepareHomeSharingForAdmin(home, _displayPrivilege);
+        await PrepareHomeSharingForAdmin(home, DisplayPrivilege);
         var device = await PostDevice(home);
 
         // Act
@@ -72,7 +72,7 @@ public class DeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTest(
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(responseDto);
         Assert.Single(responseDto.Items);
-        Assert.Equal(_actionPrivilege, responseDto.Items.First().SharingType);
+        Assert.Equal(ActionPrivilege, responseDto.Items.First().SharingType);
         Assert.Null(responseDto.Items.First().SharingId);
     }
 
@@ -86,9 +86,9 @@ public class DeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTest(
         var home = await PostHome();
         var broker = await PostBroker();
         await PutBrokerForHome(broker, home);
-        await PrepareHomeSharingForAdmin(home, _displayPrivilege);
+        await PrepareHomeSharingForAdmin(home, DisplayPrivilege);
         var device = await PostDevice(home);
-        await PrepareDeviceSharing(_managePrivilege, device);
+        await PrepareDeviceSharing(ManagePrivilege, device);
 
         // Act
         var response = await client.GetAsync($"{Paths.DevicesPath}/sharings?deviceId={device}");
@@ -99,7 +99,7 @@ public class DeviceSharingsTests(BaseTestEnvironment factory) : BaseFeatureTest(
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(responseDto);
         Assert.Single(responseDto.Items);
-        Assert.Equal(_managePrivilege, responseDto.Items.First().SharingType);
+        Assert.Equal(ManagePrivilege, responseDto.Items.First().SharingType);
     }
 
     [Fact]

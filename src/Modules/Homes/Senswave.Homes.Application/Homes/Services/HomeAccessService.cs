@@ -8,7 +8,7 @@ public class HomeAccessService(IHomeQueryRepository queryRepository,
 {
     #region Error    
 
-    private readonly Error UserHasNoAccess = Error.Failure("UserHasNoAccessToHome", "User does not have access to this home.");
+    private static readonly Error UserHasNoAccess = Error.Failure("UserHasNoAccessToHome", "User does not have access to this home.");
 
     #endregion
 

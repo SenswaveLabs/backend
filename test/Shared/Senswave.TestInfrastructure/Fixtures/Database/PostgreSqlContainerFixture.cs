@@ -14,13 +14,13 @@ public class PostgreSqlContainerFixture : IDatabase
     private static string Username => "testuser";
     private static string Password => "testuser";
 
-    private readonly string database;
+    private readonly string _database;
 
     public string Hostname => Container.Hostname;
 
     public PostgreSqlContainerFixture(string databaseName)
     {
-        database = databaseName;
+        _database = databaseName;
 
         var builder = new PostgreSqlBuilder(Image)
                     .WithPortBinding(5432, true)
@@ -39,7 +39,7 @@ public class PostgreSqlContainerFixture : IDatabase
     public string GetHostname() => Container.Hostname;
     public string GetUsername() => Username;
     public string GetPassword() => Password;
-    public string GetDatabase() => database;
+    public string GetDatabase() => _database;
     public bool IsWorking() => Container.State == TestcontainersStates.Running;
 
     public async Task InitializeAsync()

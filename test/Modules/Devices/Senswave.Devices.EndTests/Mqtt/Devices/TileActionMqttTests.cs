@@ -130,7 +130,7 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
         var operationId = await PostBooleanOperation(deviceId);
 
         await PatchDeviceWithSwitchTile(deviceId, operationId);
-        await PrepareHomeSharing(home, _displayPrivilege);
+        await PrepareHomeSharing(home, DisplayPrivilege);
 
         var clients = Services.GetRequiredService<IClientService>();
 
@@ -166,7 +166,7 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
 
         await PatchDeviceWithSwitchTile(deviceId, operationId);
         await PrepareHomeSharing(home);
-        await PrepareDeviceSharing(_displayPrivilege, deviceId);
+        await PrepareDeviceSharing(DisplayPrivilege, deviceId);
 
         var clients = Services.GetRequiredService<IClientService>();
 

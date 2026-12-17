@@ -24,4 +24,3 @@ internal sealed class DeleteSharingEndpoint : IEndpoint
         return Results.NoContent();
     }
 }
-

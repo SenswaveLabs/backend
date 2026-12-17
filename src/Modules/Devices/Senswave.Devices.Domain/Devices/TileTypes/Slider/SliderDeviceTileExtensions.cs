@@ -1,6 +1,6 @@
-using System.Text.Json;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Operations.Types;
+using System.Text.Json;
 
 namespace Senswave.Devices.Domain.Devices.TileTypes.Slider;
 

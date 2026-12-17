@@ -13,7 +13,7 @@ public class RateLimiterServiceTests
     private const int Tokens = 5;
     private const int PeriodSeconds = 1;
 
-    private readonly RateLimitingService rateLimiterService;
+    private readonly RateLimitingService _rateLimiterService;
 
     public RateLimiterServiceTests()
     {
@@ -30,7 +30,7 @@ public class RateLimiterServiceTests
 
         optionsMock.Setup(o => o.Value).Returns(options);
 
-        rateLimiterService = new RateLimitingService(optionsMock.Object, loggerMock.Object);
+        _rateLimiterService = new RateLimitingService(optionsMock.Object, loggerMock.Object);
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public class RateLimiterServiceTests
         var connectionId = "test-connection";
 
         // Act
-        var result = await rateLimiterService.RateLimitingAllowsToWork(connectionId);
+        var result = await _rateLimiterService.RateLimitingAllowsToWork(connectionId);
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -53,15 +53,15 @@ public class RateLimiterServiceTests
         var connectionId = "test-connection-2";
 
         // Act
-        for (int i = 0; i < Tokens; i++)
+        for (var i = 0; i < Tokens; i++)
         {
-            var tmpRes = await rateLimiterService.RateLimitingAllowsToWork(connectionId);
+            var tmpRes = await _rateLimiterService.RateLimitingAllowsToWork(connectionId);
 
             if (tmpRes.IsFailure)
                 Assert.Fail("Unexpected failure during initial requests.");
         }
 
-        var result = await rateLimiterService.RateLimitingAllowsToWork(connectionId);
+        var result = await _rateLimiterService.RateLimitingAllowsToWork(connectionId);
 
         // Arrange
         Assert.False(result.IsSuccess);
@@ -74,15 +74,15 @@ public class RateLimiterServiceTests
         var connectionId = "test-connection-3";
 
         // Act
-        for (int i = 0; i < Tokens; i++)
+        for (var i = 0; i < Tokens; i++)
         {
-            await rateLimiterService.RateLimitingAllowsToWork(connectionId);
+            await _rateLimiterService.RateLimitingAllowsToWork(connectionId);
         }
 
         // Wait for the period to reset
         await Task.Delay(TimeSpan.FromMilliseconds(1200));
 
-        var result = await rateLimiterService.RateLimitingAllowsToWork(connectionId);
+        var result = await _rateLimiterService.RateLimitingAllowsToWork(connectionId);
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -96,21 +96,21 @@ public class RateLimiterServiceTests
         var connectionId2 = "test-connection-5";
 
         // Act
-        for (int i = 0; i < Tokens-2; i++)
+        for (var i = 0; i < Tokens - 2; i++)
         {
-            var tmpRes = await rateLimiterService.RateLimitingAllowsToWork(connectionId1);
+            var tmpRes = await _rateLimiterService.RateLimitingAllowsToWork(connectionId1);
 
             if (tmpRes.IsFailure)
                 Assert.Fail("Unexpected failure during initial requests for connection 1.");
 
-            var tmpRes2 = await rateLimiterService.RateLimitingAllowsToWork(connectionId2);
+            var tmpRes2 = await _rateLimiterService.RateLimitingAllowsToWork(connectionId2);
 
             if (tmpRes2.IsFailure)
                 Assert.Fail("Unexpected failure during initial requests for connection 2.");
         }
 
-        var result1 = await rateLimiterService.RateLimitingAllowsToWork(connectionId1);
-        var result2 = await rateLimiterService.RateLimitingAllowsToWork(connectionId2);
+        var result1 = await _rateLimiterService.RateLimitingAllowsToWork(connectionId1);
+        var result2 = await _rateLimiterService.RateLimitingAllowsToWork(connectionId2);
 
         // Assert
         Assert.True(result1.IsSuccess);
@@ -124,10 +124,10 @@ public class RateLimiterServiceTests
         var connectionId = "test-connection-6";
 
         // Act
-        for (int i = 0; i < Tokens; i++)
-            _ = rateLimiterService.RateLimitingAllowsToWork(connectionId);
+        for (var i = 0; i < Tokens; i++)
+            _ = _rateLimiterService.RateLimitingAllowsToWork(connectionId);
 
-        var result = await rateLimiterService.RateLimitingAllowsToWork(connectionId);
+        var result = await _rateLimiterService.RateLimitingAllowsToWork(connectionId);
 
         // Arrange
         Assert.False(result.IsSuccess);
@@ -142,16 +142,16 @@ public class RateLimiterServiceTests
         var connectionId3 = "test-connection-9";
 
         // Act
-        for (int i = 0; i < Tokens; i++)
+        for (var i = 0; i < Tokens; i++)
         {
-            _ = rateLimiterService.RateLimitingAllowsToWork(connectionId);
-            _ = rateLimiterService.RateLimitingAllowsToWork(connectionId2);
-            _ = rateLimiterService.RateLimitingAllowsToWork(connectionId3);
+            _ = _rateLimiterService.RateLimitingAllowsToWork(connectionId);
+            _ = _rateLimiterService.RateLimitingAllowsToWork(connectionId2);
+            _ = _rateLimiterService.RateLimitingAllowsToWork(connectionId3);
         }
 
-        var result = await rateLimiterService.RateLimitingAllowsToWork(connectionId);
-        var result2 = await rateLimiterService.RateLimitingAllowsToWork(connectionId2);
-        var result3 = await rateLimiterService.RateLimitingAllowsToWork(connectionId3);
+        var result = await _rateLimiterService.RateLimitingAllowsToWork(connectionId);
+        var result2 = await _rateLimiterService.RateLimitingAllowsToWork(connectionId2);
+        var result3 = await _rateLimiterService.RateLimitingAllowsToWork(connectionId3);
 
         // Arrange
         Assert.False(result.IsSuccess);

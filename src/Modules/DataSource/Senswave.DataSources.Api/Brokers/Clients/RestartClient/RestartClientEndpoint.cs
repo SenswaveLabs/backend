@@ -27,4 +27,3 @@ internal sealed class RestartClientEndpoint : IEndpoint
         return Results.NoContent();
     }
 }
-

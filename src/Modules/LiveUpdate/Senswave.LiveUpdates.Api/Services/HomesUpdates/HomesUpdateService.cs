@@ -1,12 +1,12 @@
-using System.Text.Json;
-using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.SignalR;
 using Senswave.Integration.Homes.Events;
+using Senswave.LiveUpdates.Api.Diagnostics;
 using Senswave.LiveUpdates.Api.Events;
 using Senswave.LiveUpdates.Api.Events.Homes;
-using Senswave.LiveUpdates.Api.Diagnostics;
 using Senswave.LiveUpdates.Api.Extensions;
 using Senswave.LiveUpdates.Api.Hubs;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Senswave.LiveUpdates.Api.Services.HomesUpdates;
 
@@ -34,7 +34,7 @@ internal sealed class HomesUpdateService(
         };
 
         var groups = update.Resource is HomeChangeResource.Metadata or HomeChangeResource.Rooms
-            ? new[] { update.HomeId.ToHomesGroupName() }
+            ? [update.HomeId.ToHomesGroupName()]
             : update.TargetUserIds.Where(id => id != Guid.Empty).Distinct().Select(id => id.ToUsersGroupName()).ToArray();
 
         return Send(update.HomeId, update.EventId, updateType, payload, groups);

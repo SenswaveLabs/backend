@@ -54,7 +54,7 @@ public class TriggerAutomationFromDeviceTest(MqttTestEnvironment factory) : Mqtt
         {
             BrokerId = guids["broker"],
             SubscribtionId = operation.DataReference!.DataSourceDataReferenceId,
-            Payload = "{\"value\": true}"
+            Payload = /*lang=json,strict*/ "{\"value\": true}"
         });
 
         // Take time for automation service
@@ -108,7 +108,7 @@ public class TriggerAutomationFromDeviceTest(MqttTestEnvironment factory) : Mqtt
         {
             BrokerId = broker,
             SubscribtionId = conditionOp.DataReference!.DataSourceDataReferenceId,
-            Payload = "{\"value\": true}"
+            Payload = /*lang=json,strict*/ "{\"value\": true}"
         });
 
         await Task.Delay(4000);

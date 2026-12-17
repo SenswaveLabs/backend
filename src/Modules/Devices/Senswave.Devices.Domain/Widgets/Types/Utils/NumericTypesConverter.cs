@@ -8,9 +8,9 @@ public class NumericTypesConverter : JsonConverter<object>
     {
         if (reader.TokenType == JsonTokenType.Number)
         {
-            if (reader.TryGetInt32(out int intValue))
+            if (reader.TryGetInt32(out var intValue))
                 return intValue;
-            if (reader.TryGetDouble(out double doubleValue))
+            if (reader.TryGetDouble(out var doubleValue))
                 return doubleValue;
         }
 
@@ -33,4 +33,3 @@ public class NumericTypesConverter : JsonConverter<object>
         }
     }
 }
-

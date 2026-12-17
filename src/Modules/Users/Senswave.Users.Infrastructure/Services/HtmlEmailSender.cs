@@ -8,15 +8,15 @@ using Senswave.Users.Infrastructure.Options;
 
 namespace Senswave.Users.Infrastructure.Services;
 
-internal class HtmlEmailSender(
+internal sealed class HtmlEmailSender(
     IOptionsMonitor<EmailSenderOptions> emailOptions,
     IEmailService emailService,
     IHttpContextAccessor httpContextAccessor,
     ILogger<HtmlEmailSender> logger) : IEmailSender<User>, IDeleteAccountService
 {
-    const string confirmationSubject = "Confirm your email";
+    private const string ConfirmationSubject = "Confirm your email";
 
-    const string recoverySubject = "Password recovery";
+    private const string RecoverySubject = "Password recovery";
 
     public async Task SendConfirmationLinkAsync(User user, string email, string confirmationLink)
     {
@@ -46,9 +46,9 @@ internal class HtmlEmailSender(
             </div>
         ";
 
-        var htmlMessage = EmailTemplate(confirmationSubject, content);
+        var htmlMessage = EmailTemplate(ConfirmationSubject, content);
 
-        await emailService.SendEmailAsync(email, confirmationSubject, htmlMessage);
+        await emailService.SendEmailAsync(email, ConfirmationSubject, htmlMessage);
     }
 
     public async Task SendPasswordResetCodeAsync(User user, string email, string resetCode)
@@ -69,9 +69,9 @@ internal class HtmlEmailSender(
             </table>
         ";
 
-        var htmlMessage = EmailTemplate(recoverySubject, content);
+        var htmlMessage = EmailTemplate(RecoverySubject, content);
 
-        await emailService.SendEmailAsync(email, recoverySubject, htmlMessage);
+        await emailService.SendEmailAsync(email, RecoverySubject, htmlMessage);
     }
 
     public async Task SendPasswordResetLinkAsync(User user, string email, string resetLink)
@@ -100,9 +100,9 @@ internal class HtmlEmailSender(
             </table>
         ";
 
-        var htmlMessage = EmailTemplate(recoverySubject, content);
+        var htmlMessage = EmailTemplate(RecoverySubject, content);
 
-        await emailService.SendEmailAsync(email, recoverySubject, htmlMessage);
+        await emailService.SendEmailAsync(email, RecoverySubject, htmlMessage);
     }
 
     public async Task DeleteAccountAsync(string email)

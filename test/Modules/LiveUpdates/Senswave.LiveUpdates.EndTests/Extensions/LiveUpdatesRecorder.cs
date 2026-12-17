@@ -12,7 +12,7 @@ public sealed class LiveUpdatesRecorder
     private static readonly string[] RoutingMetadata = ["targetUserIds", "ownerId", "userId", "actorUserId"];
 
     private readonly List<(string Type, JsonObject Payload)> _updates = [];
-    private readonly object _lock = new();
+    private readonly Lock _lock = new();
 
     private LiveUpdatesRecorder() { }
 

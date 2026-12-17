@@ -28,4 +28,3 @@ internal sealed class CreateHomeEndpoint : IEndpoint
         return Results.Created($"/{result.Data.Id}", response);
     }
 }
-

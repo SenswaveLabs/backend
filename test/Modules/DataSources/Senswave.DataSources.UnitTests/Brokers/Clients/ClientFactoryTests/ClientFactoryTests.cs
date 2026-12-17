@@ -5,17 +5,12 @@ using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
 namespace Senswave.DataSources.UnitTests.Brokers.Clients.ClientFactoryTests;
 
 [Trait("Collection", "UnitTests")]
-public class ClientFactoryTests : IClassFixture<ClientFactoryFixture>
+public class ClientFactoryTests(ClientFactoryFixture fixture) : IClassFixture<ClientFactoryFixture>
 {
-    private readonly ClientFactoryFixture _fixture;
-
-    public ClientFactoryTests(ClientFactoryFixture fixture)
-    {
-        _fixture = fixture;
-    }
+    private readonly ClientFactoryFixture _fixture = fixture;
 
     [Fact]
-    private void CreatesMqttV5Client()
+    public void CreatesMqttV5Client()
     {
         //Arrange
         var clientModel = _fixture.BaseClientModel(BrokerProtocolVersion.MqttV5);
@@ -30,7 +25,7 @@ public class ClientFactoryTests : IClassFixture<ClientFactoryFixture>
     }
 
     [Fact]
-    private void CreatingMqttV310Client()
+    public void CreatingMqttV310Client()
     {
         //Arrange
         var clientModel = _fixture.BaseClientModel(BrokerProtocolVersion.MqttV310);
@@ -45,7 +40,7 @@ public class ClientFactoryTests : IClassFixture<ClientFactoryFixture>
     }
 
     [Fact]
-    private void CreatingMqttV311Client()
+    public void CreatingMqttV311Client()
     {
         //Arrange
         var clientModel = _fixture.BaseClientModel(BrokerProtocolVersion.MqttV311);

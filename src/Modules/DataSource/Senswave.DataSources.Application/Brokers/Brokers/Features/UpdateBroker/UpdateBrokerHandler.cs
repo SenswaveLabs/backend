@@ -36,11 +36,11 @@ public class UpdateBrokerHandler(
             return Result<Broker>.Failure(UpdateBrokerErrors.ClientExists);
         }
 
-        bool testConnection = false;
+        var testConnection = false;
 
-        if (request.Port >= 1 && request.Port <= 65535 || !string.IsNullOrEmpty(request.Url))
+        if (request.Port is >= 1 and <= 65535 || !string.IsNullOrEmpty(request.Url))
         {
-            var port = request.Port >= 1 && request.Port <= 65535 ? request.Port : broker.BrokerInfo.Port;
+            var port = request.Port is >= 1 and <= 65535 ? request.Port : broker.BrokerInfo.Port;
             var url = !string.IsNullOrEmpty(request.Url) ? request.Url : broker.BrokerInfo.Url;
 
             var brokerExists = await queryRepository.BrokerExists(url, port, cancellationToken);
@@ -90,7 +90,7 @@ public class UpdateBrokerHandler(
             broker.Name = request.Name;
         }
 
-        if (request.ProtocolVersion != BrokerProtocolVersion.Empty && request.ProtocolVersion != BrokerProtocolVersion.Invalid)
+        if (request.ProtocolVersion is not BrokerProtocolVersion.Empty and not BrokerProtocolVersion.Invalid)
         {
             broker.BrokerInfo.ProtocolVersion = request.ProtocolVersion;
             testConnection = true;

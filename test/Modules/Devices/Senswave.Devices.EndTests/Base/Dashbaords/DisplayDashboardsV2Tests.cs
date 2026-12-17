@@ -45,8 +45,8 @@ public class DisplayDashboardsV2Tests(BaseTestEnvironment factory) : BaseFeature
         var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
-        var dashboard1 = await PostDashboard(device);
-        var dashboard2 = await PostDashboard(device);
+        await PostDashboard(device);
+        await PostDashboard(device);
 
         // Act
         await AuthorizeClientAsUser(client);
@@ -85,7 +85,7 @@ public class DisplayDashboardsV2Tests(BaseTestEnvironment factory) : BaseFeature
         var device = await PostDevice(home);
         await PostDashboard(device);
         await PostDashboard(device);
-        await PrepareHomeSharingForAdmin(home, _displayPrivilege);
+        await PrepareHomeSharingForAdmin(home, DisplayPrivilege);
         await PrepareDeviceSharing(privilege, device);
 
         // Act

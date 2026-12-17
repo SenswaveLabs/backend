@@ -9,9 +9,9 @@ namespace Senswave.TestInfrastructure.TestSetup.Initializers;
 
 public class TestUsersInitializer(IServiceScope scope)
 {
-    private readonly UserManager<User> userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+    private readonly UserManager<User> _userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
 
-    private readonly static TestUser[] TestUsers =
+    private static readonly TestUser[] TestUsers =
     [
         new TestUser
         {
@@ -47,15 +47,15 @@ public class TestUsersInitializer(IServiceScope scope)
         }
     }
 
-    private readonly SemaphoreSlim semaphore = new(1, 1);
+    private readonly SemaphoreSlim _semaphore = new(1, 1);
 
     private async Task AddUser(string email, string password, RoleTypes role)
     {
-        await semaphore.WaitAsync();
+        await _semaphore.WaitAsync();
 
         try
         {
-            var userExists = await userManager.Users.AnyAsync(x => x.UserName == email);
+            var userExists = await _userManager.Users.AnyAsync(x => x.UserName == email);
 
             if (userExists)
                 return;
@@ -67,15 +67,15 @@ public class TestUsersInitializer(IServiceScope scope)
                 EmailConfirmed = true,
             };
 
-            var result = await userManager.CreateAsync(user, password);
-            await userManager.AddToRoleAsync(user, role.NormalizedName);
+            var result = await _userManager.CreateAsync(user, password);
+            await _userManager.AddToRoleAsync(user, role.NormalizedName);
         }
         catch (Exception ex)
         {
             Console.WriteLine($"Error adding user {email}: {ex.Message}");
 
 
-            var userExists = await userManager.Users.AnyAsync(x => x.UserName == email);
+            var userExists = await _userManager.Users.AnyAsync(x => x.UserName == email);
 
             if (userExists)
             {
@@ -85,7 +85,7 @@ public class TestUsersInitializer(IServiceScope scope)
         }
         finally
         {
-            semaphore.Release();
+            _semaphore.Release();
         }
     }
 }

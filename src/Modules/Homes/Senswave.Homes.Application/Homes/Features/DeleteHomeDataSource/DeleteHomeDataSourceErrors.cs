@@ -1,6 +1,6 @@
 ﻿namespace Senswave.Homes.Application.Homes.Features.DeleteHomeDataSource;
 
-internal class DeleteHomeDataSourceErrors
+internal sealed class DeleteHomeDataSourceErrors
 {
     public static Error HomeNotFound = Error.NotFound("HomeNotFound", "Home not found for user.");
 

@@ -27,4 +27,3 @@ internal sealed class UpdateSettingsEndpoint : IEndpoint
         return Results.NoContent();
     }
 }
-

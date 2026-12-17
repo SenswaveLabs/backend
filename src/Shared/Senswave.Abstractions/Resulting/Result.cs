@@ -42,12 +42,11 @@ public class Result<T> : Result
     }
 
     public static Result<T> Success(T value) => new(true, [Error.None], value);
-    public new static Result<T> Failure(Error[] errors) => new(false, errors);
-    public new static Result<T> Failure(Error error, Error[] secondaryErrors) => new(false, [error, .. secondaryErrors]);
-    public new static Result<T> Failure(Error error) => new(false, [error]);
-    public new static Result<T> Failure() => new(false, [Error.Unknown]);
+    public static new Result<T> Failure(Error[] errors) => new(false, errors);
+    public static new Result<T> Failure(Error error, Error[] secondaryErrors) => new(false, [error, .. secondaryErrors]);
+    public static new Result<T> Failure(Error error) => new(false, [error]);
+    public static new Result<T> Failure() => new(false, [Error.Unknown]);
 
     public static bool operator true(Result<T> result) => result.IsSuccess;
     public static bool operator false(Result<T> result) => result.IsFailure;
 }
-

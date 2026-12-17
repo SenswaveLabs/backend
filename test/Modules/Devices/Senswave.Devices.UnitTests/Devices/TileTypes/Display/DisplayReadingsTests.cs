@@ -1,7 +1,7 @@
-using System.Text.Json.Nodes;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.UnitTests.Devices.TileTypes.Display;
 
@@ -94,7 +94,7 @@ public class DisplayReadingsTests : BaseDisplayTileTests
             case "reading-label": readings[0]!["label"] = new string('x', 65); break;
             case "unit": configuration["unit"] = "meters/s"; break;
             case "reading-unit": readings[0]!["unit"] = "meters/s"; break;
-            case "null-reading": readings.Add((JsonNode?)null); break;
+            case "null-reading": readings.Add(null); break;
             case "null-readings": configuration["readings"] = null; break;
         }
         var tile = deviceTileFactory.Create(device);
@@ -102,10 +102,10 @@ public class DisplayReadingsTests : BaseDisplayTileTests
     }
 
     [Theory]
-    [InlineData("{\"readings\":{}}")]
-    [InlineData("{\"readings\":[{\"operationId\":\"bad-guid\"}]}")]
-    [InlineData("{\"readings\":[{\"operationId\":4}]}")]
-    [InlineData("{\"label\":4}")]
+    [InlineData(/*lang=json,strict*/ "{\"readings\":{}}")]
+    [InlineData(/*lang=json,strict*/ "{\"readings\":[{\"operationId\":\"bad-guid\"}]}")]
+    [InlineData(/*lang=json,strict*/ "{\"readings\":[{\"operationId\":4}]}")]
+    [InlineData(/*lang=json,strict*/ "{\"label\":4}")]
     public void RejectsMalformedConfigurationAsValidation(string json)
     {
         var device = WithReading();

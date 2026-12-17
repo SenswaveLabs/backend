@@ -1,8 +1,8 @@
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.Integration.DataSource.BrokerConnection.Notifications;
-using Senswave.Integration.Devices.SubscriptionUsage;
 using Senswave.Integration.DataSource.Events;
+using Senswave.Integration.Devices.SubscriptionUsage;
 
 namespace Senswave.DataSources.Application.Brokers.Brokers.Features.DeleteSubscribtion;
 

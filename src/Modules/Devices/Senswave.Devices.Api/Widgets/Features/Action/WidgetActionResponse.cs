@@ -2,7 +2,7 @@
 
 namespace Senswave.Devices.Api.Widgets.Features.Action;
 
-internal class WidgetActionResponse
+internal sealed class WidgetActionResponse
 {
     public List<DisplayWidgetDto> Items { get; set; } = [];
 }

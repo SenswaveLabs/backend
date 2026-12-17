@@ -11,10 +11,10 @@ public class CreateSubscribtionValidator : AbstractValidator<CreateSubscribtionC
 
         RuleFor(x => x.Topic)
             .NotEmpty()
-            .Must(x => !x.StartsWith("$"))
-            .Must(x => !x.StartsWith("#"))
-            .Must(x => !x.StartsWith("+"))
-            .Must(x => Encoding.UTF8.GetByteCount(x) >= 1 && Encoding.UTF8.GetByteCount(x) <= 65535)
+            .Must(x => !x.StartsWith('$'))
+            .Must(x => !x.StartsWith('#'))
+            .Must(x => !x.StartsWith('+'))
+            .Must(x => Encoding.UTF8.GetByteCount(x) is >= 1 and <= 65535)
             .Must(ValidUsageOfHash)
             .Matches(@"^(?!/)(?!.*//)[\P{C}/#+]+$");
     }
@@ -29,7 +29,7 @@ public class CreateSubscribtionValidator : AbstractValidator<CreateSubscribtionC
         if (hashCount >= 2)
             return false;
 
-        if (x.EndsWith("#"))
+        if (x.EndsWith('#'))
             return true;
 
         return false;

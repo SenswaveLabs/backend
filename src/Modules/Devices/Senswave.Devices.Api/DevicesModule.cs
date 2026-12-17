@@ -17,7 +17,7 @@ public class DevicesModule : ISenswaveModule
     public const string OperationsTag = $"{ModuleName} - Operations";
     public const string SharingTag = $"{ModuleName} - Sharing";
 
-    public static string GroupName => ModuleName.ToLower();
+    public static string GroupName => ModuleName.ToLowerInvariant();
 
     public string Name => ModuleName;
 

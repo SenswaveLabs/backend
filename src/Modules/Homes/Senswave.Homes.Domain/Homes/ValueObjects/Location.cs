@@ -4,7 +4,7 @@ namespace Senswave.Homes.Domain.Homes.ValueObjects;
 
 public class Location
 {
-    public Home Home { get; set; }
+    public Home Home { get; set; } = null!;
 
     [Range(-90, 90)]
     public double Latitude { get; set; }

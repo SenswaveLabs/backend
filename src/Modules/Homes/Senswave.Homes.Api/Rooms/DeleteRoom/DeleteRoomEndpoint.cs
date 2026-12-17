@@ -1,6 +1,6 @@
 ﻿namespace Senswave.Homes.Api.Rooms.DeleteRoom;
 
-internal class DeleteRoomEndpoint : IEndpoint
+internal sealed class DeleteRoomEndpoint : IEndpoint
 {
     public void Map(IEndpointRouteBuilder app)
     {

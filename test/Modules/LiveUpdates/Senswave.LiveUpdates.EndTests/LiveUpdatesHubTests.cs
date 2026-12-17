@@ -180,4 +180,3 @@ public class LiveUpdatesHubTests(BaseTestEnvironment factory) : BaseFeatureTest(
         Assert.Equal(2, initCount);
     }
 }
-

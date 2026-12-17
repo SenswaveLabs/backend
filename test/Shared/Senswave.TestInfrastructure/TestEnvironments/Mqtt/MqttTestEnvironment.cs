@@ -20,7 +20,7 @@ namespace Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 
 public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly static SemaphoreSlim _synchronizer = new(1, 1);
+    private static readonly SemaphoreSlim Synchronizer = new(1, 1);
 
 #if TESTS
     internal static readonly IDatabase Database = new PostgreSqlFixture("SenswaveMqttEndTests");
@@ -109,7 +109,7 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
 
     public async Task InitializeAsync()
     {
-        await _synchronizer.WaitAsync();
+        await Synchronizer.WaitAsync();
 
         try
         {
@@ -145,7 +145,7 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
         }
         finally
         {
-            _synchronizer.Release();
+            Synchronizer.Release();
         }
     }
 

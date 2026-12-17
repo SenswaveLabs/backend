@@ -3,8 +3,8 @@ using Senswave.DataSources.Application.Brokers.Brokers.Features.UpdateBroker;
 using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
-using Senswave.Integration.Homes.BrokerUsedInHome;
 using Senswave.Integration.DataSource.Events;
+using Senswave.Integration.Homes.BrokerUsedInHome;
 
 namespace Senswave.DataSources.Application.Brokers.Brokers.Features.DeleteBroker;
 

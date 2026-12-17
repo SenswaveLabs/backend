@@ -32,4 +32,3 @@ internal sealed class GetUserEndpoint : IEndpoint
         return Results.Ok(dto);
     }
 }
-

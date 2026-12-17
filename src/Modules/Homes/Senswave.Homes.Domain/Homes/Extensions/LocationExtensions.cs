@@ -23,15 +23,15 @@ public static class LocationExtensions
     /// <returns>Distance in kilometers.</returns>
     public static double CalculateDistanceTo(this Location from, double latitude, double longitude)
     {
-        double dLat = DegreesToRadians(latitude - from.Latitude);
-        double dLon = DegreesToRadians(longitude - from.Longitude);
+        var dLat = DegreesToRadians(latitude - from.Latitude);
+        var dLon = DegreesToRadians(longitude - from.Longitude);
 
-        double radLat1 = DegreesToRadians(from.Latitude);
-        double radLat2 = DegreesToRadians(latitude);
+        var radLat1 = DegreesToRadians(from.Latitude);
+        var radLat2 = DegreesToRadians(latitude);
 
-        double a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
-                   Math.Sin(dLon / 2) * Math.Sin(dLon / 2) * Math.Cos(radLat1) * Math.Cos(radLat2);
-        double c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+        var a = (Math.Sin(dLat / 2) * Math.Sin(dLat / 2)) +
+                   (Math.Sin(dLon / 2) * Math.Sin(dLon / 2) * Math.Cos(radLat1) * Math.Cos(radLat2));
+        var c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
 
         return EarthRadiusKm * c;
     }

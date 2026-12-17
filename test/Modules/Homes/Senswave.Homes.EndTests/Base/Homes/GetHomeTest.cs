@@ -115,14 +115,14 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
     [Fact]
     public async Task FriendWithGetPrivilegeCanGetHome()
     {
-        await PrivilegeTestBody(_displayPrivilege);
+        await PrivilegeTestBody(DisplayPrivilege);
     }
 
 
     [Fact]
     public async Task FriendWithManagePrivilegeCanGetHome()
     {
-        await PrivilegeTestBody(_managePrivilege);
+        await PrivilegeTestBody(ManagePrivilege);
     }
 
     private async Task PrivilegeTestBody(string privilege)

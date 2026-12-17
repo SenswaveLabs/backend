@@ -4,7 +4,7 @@ using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Brokers.Repositories;
 
-internal class BrokerCommandRepository(
+internal sealed class BrokerCommandRepository(
     DataSourcesContext context,
     ILogger<BrokerCommandRepository> logger) : IBrokerCommandRepository
 {

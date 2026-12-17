@@ -20,7 +20,7 @@ public class DataSourcesModule : ISenswaveModule
     public const string BrokerSessionsTag = $"{ModuleName} - Broker Sessions";
     public const string BrokerSubscribtionsTag = $"{ModuleName} - Broker Subscriptions";
 
-    public static string GroupName => ModuleName.ToLower();
+    public static string GroupName => ModuleName.ToLowerInvariant();
 
     public const string ModuleName = "Data Sources";
 
@@ -30,7 +30,7 @@ public class DataSourcesModule : ISenswaveModule
     {
         services.AddDataSourcesDomain(configuration)
             .AddDataSourcesInfrastructure()
-            .AddDataSourcesApplication(configuration);
+            .AddDataSourcesApplication();
 
         var assembly = typeof(DataSourcesModule).Assembly;
 
@@ -41,7 +41,7 @@ public class DataSourcesModule : ISenswaveModule
         if (options!.IsCluster)
         {
             services.AddHealthChecks()
-                .AddCheck<WorkerStatusHealthCheck>("datasourceworker", tags: new[] { ModuleName, BrokersTag });
+                .AddCheck<WorkerStatusHealthCheck>("datasourceworker", tags: [ModuleName, BrokersTag]);
 
             return;
         }

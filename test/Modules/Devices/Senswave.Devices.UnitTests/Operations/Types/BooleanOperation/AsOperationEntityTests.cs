@@ -4,7 +4,7 @@
 public class AsOperationEntityTests : BaseBooleanTest
 {
     [Fact]
-    public async Task DisplaysDefaultValues()
+    public void DisplaysDefaultValues()
     {
         //Arrange
         var operation = Operation;
@@ -19,7 +19,7 @@ public class AsOperationEntityTests : BaseBooleanTest
     }
 
     [Fact]
-    public async Task DisplaysMappedValues()
+    public void DisplaysMappedValues()
     {
         //Arrange
         var operation = Operation;

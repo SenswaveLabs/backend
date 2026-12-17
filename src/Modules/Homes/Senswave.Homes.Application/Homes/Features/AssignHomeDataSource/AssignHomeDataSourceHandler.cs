@@ -2,12 +2,10 @@
 using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Integration.DataSource.BrokerAccess;
 using Senswave.Integration.Devices.DevicesInHome;
-using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.Integration.Homes.Events;
 
 namespace Senswave.Homes.Application.Homes.Features.AssignHomeDataSource;
 
-internal class AssignHomeDataSourceHandler(
+internal sealed class AssignHomeDataSourceHandler(
     IHomeAccessService accessService,
     IHomeCommandRepository repository,
     IRequestClient<BrokerAccessRequest> requestClient,

@@ -82,7 +82,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
             {
                 var type = message.GetType().Name;
 
-                if (_messages.TryGetValue(type, out int count))
+                if (_messages.TryGetValue(type, out var count))
                     _messages[type] = count + 1;
                 else
                     _messages[type] = 1;
@@ -345,7 +345,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         var subscribeFirstResult = await client.Subscribe(topic, cts.Token)!;
         var published = await client.Publish(topic, "testData", cts.Token)!;
 
-        int i = 0;
+        var i = 0;
         while (messageReceived == 0 && i < 30)
         {
             await Task.Delay(100);
@@ -390,7 +390,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         var startResult = await client.Start(_fixture.Username, _fixture.Password, cts.Token)!;
         var published = await client.Publish(topic, "testData", cts.Token)!;
 
-        int i = 0;
+        var i = 0;
         while (messageReceived == 0 && i < 30)
         {
             await Task.Delay(100);
@@ -435,7 +435,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         var subscribeFirstResult = await client.Subscribe(topic, cts.Token)!;
         var published = await client.Publish(topic, "testData", cts.Token)!;
 
-        int i = 0;
+        var i = 0;
         while (messageReceived == 0 && i < 30)
         {
             await Task.Delay(100);
@@ -505,7 +505,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         var subscribeSecondResult = await client.Subscribe(topic, cts.Token)!;
         var published = await client.Publish(topic, "testData", cts.Token)!;
 
-        int i = 0;
+        var i = 0;
         while (messageReceived == 0 && i < 30)
         {
             await Task.Delay(100);
@@ -614,7 +614,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         var unsubscribeFirstResult = await client.Unsubscribe(topic, cts.Token)!;
         var unsubscribeSecondResult = await client.Unsubscribe(topic, cts.Token)!;
 
-        int i = 0;
+        var i = 0;
         while (messageReceived == 0 && i < 10)
         {
             await Task.Delay(100);
@@ -792,7 +792,7 @@ public class ClientsTests : IClassFixture<MosquittoContainerFixture>
         var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
         var topic = model.Subscribtions.First();
         var observer = await StartObserverClient(topic, cts.Token);
-        var payload = new string('a', 2*MaximalSizeOfMessageInBytes);
+        var payload = new string('a', 2 * MaximalSizeOfMessageInBytes);
 
         // Act
         var clientResult = _clientFactory.Create(model);

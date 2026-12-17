@@ -64,7 +64,7 @@ public class GetSessionsTests(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var client = CreateUnauthorizedClient();
         var broker = await PostBroker();
 
-        for (int i = 0; i < 8; i++)
+        for (var i = 0; i < 8; i++)
         {
             var session = await PrepareSessionWithLogs(broker);
             await FinishSession(session);

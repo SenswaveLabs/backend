@@ -63,7 +63,7 @@ public class DeleteSharingTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         await PutBrokerForHome(home);
         await PrepareHomeSharingForAdmin(home);
         var deviceId = await PostDevice(home);
-        await PrepareDeviceSharing(_displayPrivilege, deviceId);
+        await PrepareDeviceSharing(DisplayPrivilege, deviceId);
 
         using var scope = Services.CreateScope();
         var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();

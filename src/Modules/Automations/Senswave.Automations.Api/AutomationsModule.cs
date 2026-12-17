@@ -13,7 +13,7 @@ public class AutomationsModule : ISenswaveModule
 
     public const string AutomationsTag = $"{ModuleName} - Automations";
 
-    public static string GroupName => ModuleName.ToLower();
+    public static string GroupName => ModuleName.ToLowerInvariant();
 
     public string Name => "Automations";
 

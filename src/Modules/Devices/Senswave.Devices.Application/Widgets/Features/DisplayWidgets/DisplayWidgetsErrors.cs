@@ -2,5 +2,5 @@
 
 public class DisplayWidgetsErrors
 {
-    public static Error WidgetsNotFoundForDevice = Error.NotFound("WidgetsNotFoundForDevice", "No widgets found for this device.");
+    public static readonly Error WidgetsNotFoundForDevice = Error.NotFound("WidgetsNotFoundForDevice", "No widgets found for this device.");
 }

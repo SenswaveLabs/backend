@@ -26,4 +26,3 @@ internal sealed class AcceptSharingEndpoint : IEndpoint
         return Results.NoContent();
     }
 }
-

@@ -4,7 +4,7 @@ using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Brokers.Repositories;
 
-internal class SubscribtionCommandRepository(
+internal sealed class SubscribtionCommandRepository(
     DataSourcesContext context,
     ILogger<SubscribtionCommandRepository> logger) : ISubscribtionCommandRepository
 {

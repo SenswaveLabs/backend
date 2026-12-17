@@ -2,8 +2,8 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.SignalR.Client;
 using Senswave.Api;
 using Senswave.LiveUpdates.EndTests.Extensions;
-using Senswave.TestInfrastructure.TestSetup.Models.Homes;
 using Senswave.TestInfrastructure.TestEnvironments.Common;
+using Senswave.TestInfrastructure.TestSetup.Models.Homes;
 using System.Text.Json;
 
 namespace Senswave.LiveUpdates.EndTests;
@@ -25,7 +25,7 @@ public class BaseLiveEventsTest(WebApplicationFactory<Program> factory) : BaseSi
         var connection = await client.ToSignalR(CreateHandler(), useAdmin: asFriend);
         var updates = LiveUpdatesRecorder.Attach(connection);
         var initialized = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        connection.On("Initialized", () => initialized.TrySetResult());
+        connection.On("Initialized", initialized.TrySetResult);
         connection.On<string>("FailedToInitialize", reason => initialized.TrySetException(
             new InvalidOperationException($"Live updates failed to initialize: {reason}")));
 

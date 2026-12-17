@@ -30,7 +30,7 @@ public class OperationValueClenaupRepository(DevicesContext context,
 
     public async Task<int> RemoveOperationValues(List<Guid> operations, int skip = DefaultNumberOfOperationValuesToKeep, CancellationToken cancellationToken = default)
     {
-        int counter = 0;
+        var counter = 0;
         foreach (var operationId in operations)
         {
             counter += await RemoveOperationValues(operationId, skip, cancellationToken);

@@ -1,6 +1,6 @@
 ﻿namespace Senswave.Devices.Domain.Widgets.Types.Base;
 
-internal class BaseWidgetErrors
+internal sealed class BaseWidgetErrors
 {
     internal static Error OperationTypeNotSupported = Error.Validation("OperationTypeNotSupported", "Operation type is not supported by this widget.");
 

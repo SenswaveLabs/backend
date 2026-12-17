@@ -38,7 +38,7 @@ public class ClientCleanupHostedServiceTests
         _clientCleanupOptions.Setup(x => x.Value)
             .Returns(new ClientCleanupOptions
             {
-                CleanupSpanMinutes = LoopDelaySeconds/60,
+                CleanupSpanMinutes = LoopDelaySeconds / 60,
                 ClientCleanupSpanMiliseconds = 1000
             });
 
@@ -74,7 +74,7 @@ public class ClientCleanupHostedServiceTests
         };
 
         _clientServiceMock.Setup(x => x.GetClientIds())
-            .Returns(Result<List<Guid>>.Success(clientList) as Result<List<Guid>>);
+            .Returns(Result<List<Guid>>.Success(clientList));
 
         mockClient.Setup(x => x.IsConnected)
             .Returns(true);
@@ -84,14 +84,14 @@ public class ClientCleanupHostedServiceTests
             .Returns(() =>
             {
                 requestedConnectionExistance = true;
-                return Result<IClient>.Success(mockClient.Object)  as Result<IClient>;
+                return Result<IClient>.Success(mockClient.Object);
             });
 
         _clientServiceMock.Setup(x => x.StopClient(guid, It.IsAny<CancellationToken>()))
             .ReturnsAsync(() =>
             {
                 isRemoved = true;
-                return Result<Guid>.Success(guid) as Result<Guid>;
+                return Result<Guid>.Success(guid);
             });
 
         var cancellationToken = new CancellationTokenSource(TimeSpan.FromSeconds(1)).Token;
@@ -118,7 +118,7 @@ public class ClientCleanupHostedServiceTests
         };
 
         _clientServiceMock.Setup(x => x.GetClientIds())
-            .Returns(Result<List<Guid>>.Success(clientList) as Result<List<Guid>>);
+            .Returns(Result<List<Guid>>.Success(clientList));
 
         mockClient.Setup(x => x.Remove)
             .Returns(true);
@@ -128,14 +128,14 @@ public class ClientCleanupHostedServiceTests
             .Returns(() =>
             {
                 requestedConnectionExistance = true;
-                return Result<IClient>.Success(mockClient.Object)  as Result<IClient>;
+                return Result<IClient>.Success(mockClient.Object);
             });
 
         _clientServiceMock.Setup(x => x.StopClient(guid, It.IsAny<CancellationToken>()))
             .ReturnsAsync(() =>
             {
                 isRemoved = true;
-                return Result<Guid>.Success(guid)  as Result<Guid>;
+                return Result<Guid>.Success(guid);
             });
 
         var cancellationToken = new CancellationTokenSource(TimeSpan.FromSeconds(1)).Token;
@@ -165,7 +165,7 @@ public class ClientCleanupHostedServiceTests
         };
 
         _clientServiceMock.Setup(x => x.GetClientIds())
-            .Returns(Result<List<Guid>>.Success(clientList) as Result<List<Guid>>);
+            .Returns(Result<List<Guid>>.Success(clientList));
 
         mockClient.Setup(x => x.Remove)
             .Returns(() =>
@@ -186,14 +186,14 @@ public class ClientCleanupHostedServiceTests
             .Returns(() =>
             {
                 requestedConnectionExistance = true;
-                return Result<IClient>.Success(mockClient.Object) as Result<IClient>;
+                return Result<IClient>.Success(mockClient.Object);
             });
 
         _clientServiceMock.Setup(x => x.StopClient(guid, It.IsAny<CancellationToken>()))
             .ReturnsAsync(() =>
             {
                 removed = true;
-                return Result<Guid>.Success(guid)  as Result<Guid>;
+                return Result<Guid>.Success(guid);
             });
 
         var delay = 4;
@@ -205,7 +205,7 @@ public class ClientCleanupHostedServiceTests
         await _worker.RemoveOutdatedClients(cancellationToken);
 
         // Assert
-        Assert.False(requestedTwiceAt==DateTime.MaxValue);
+        Assert.False(requestedTwiceAt == DateTime.MaxValue);
         Assert.True(requestedConnectionExistance);
         Assert.True(requestedOnce);
         Assert.True(requestedTwice);

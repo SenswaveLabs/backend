@@ -7,7 +7,7 @@ namespace Senswave.Api.RateLimiters;
 
 public static class RateLimiterExtensions
 {
-    public static ValueTask AcceptRejectRule(OnRejectedContext context, CancellationToken cancellationToken)
+    public static ValueTask AcceptRejectRule(OnRejectedContext context, CancellationToken _)
     {
         if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
         {

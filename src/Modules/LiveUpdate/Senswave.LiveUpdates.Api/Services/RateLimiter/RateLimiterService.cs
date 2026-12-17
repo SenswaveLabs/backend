@@ -39,4 +39,3 @@ public class RateLimitingService(
         return Task.FromResult(Result.Success());
     }
 }
-

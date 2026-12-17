@@ -1,8 +1,8 @@
 using MediatR;
 using Senswave.DataSources.Application.Brokers.Brokers.Features.CreateSubscribtion;
+using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.Integration.DataSource.CreateSubscription;
 using Senswave.Integration.Shared;
-using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Features;
 

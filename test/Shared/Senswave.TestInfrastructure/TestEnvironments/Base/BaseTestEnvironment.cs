@@ -23,7 +23,7 @@ namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
 public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly static SemaphoreSlim _synchronizer = new(1, 1);
+    private static readonly SemaphoreSlim Synchronizer = new(1, 1);
     private static readonly TimeSpan InitializationTimeout = TimeSpan.FromSeconds(45);
 
 #if TESTS
@@ -135,7 +135,7 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
 
     public async Task InitializeAsync()
     {
-        await _synchronizer.WaitAsync();
+        await Synchronizer.WaitAsync();
 
         try
         {
@@ -174,7 +174,7 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
         }
         finally
         {
-            _synchronizer.Release();
+            Synchronizer.Release();
         }
     }
 

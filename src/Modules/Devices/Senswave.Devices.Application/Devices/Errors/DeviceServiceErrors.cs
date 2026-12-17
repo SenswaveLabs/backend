@@ -2,7 +2,7 @@
 
 namespace Senswave.Devices.Application.Devices.Errors;
 
-internal class DeviceServiceErrors
+internal sealed class DeviceServiceErrors
 {
     public static Error FailedToCreateOperationForDevicePresence = Error.ServerError("FailedToCreateOperationForDevicePresence", "Failed to create operation for device presence, please try again or try to reassign operation.");
 

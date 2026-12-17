@@ -17,7 +17,7 @@ public sealed class NumberOperation(
 {
     private const double MinimalStep = 0.0001;
 
-    private static readonly NumberFormatInfo _commaFormatInfo = new() { NumberDecimalSeparator = "," };
+    private static readonly NumberFormatInfo CommaFormatInfo = new() { NumberDecimalSeparator = "," };
 
     #region Errors
 
@@ -88,7 +88,7 @@ public sealed class NumberOperation(
         {
             if (!Configuration.IsJson)
             {
-                bool result = false;
+                var result = false;
                 double parsedValue = 0;
 
                 if (configuration.DecimalSeparator.ToDecimalSeparator() == DecimalSeparatorType.Comma)
@@ -96,7 +96,7 @@ public sealed class NumberOperation(
                     if (payload.Contains('.'))
                         return Result<OperationValue>.Failure(PayloadIsNotValidNumber);
 
-                    result = double.TryParse(payload, _commaFormatInfo, out parsedValue);
+                    result = double.TryParse(payload, CommaFormatInfo, out parsedValue);
                 }
                 else
                 {
@@ -254,7 +254,7 @@ public sealed class NumberOperation(
     private string ToStringDouble(double value)
     {
         if (configuration.DecimalSeparator.ToDecimalSeparator() == DecimalSeparatorType.Comma)
-            return value.ToString(_commaFormatInfo);
+            return value.ToString(CommaFormatInfo);
 
         return value.ToString(CultureInfo.InvariantCulture);
     }

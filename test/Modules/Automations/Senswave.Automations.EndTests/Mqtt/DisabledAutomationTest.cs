@@ -62,7 +62,7 @@ public class DisabledAutomationTest(MqttTestEnvironment factory) : MqttFeatureTe
         await StopBrokerClientInternal(guids["broker"]);
     }
 
-    private async Task DisableAutomation(HttpClient client, Guid automationId)
+    private static async Task DisableAutomation(HttpClient client, Guid automationId)
     {
         var request = new JsonObject { ["isEnabled"] = false };
 

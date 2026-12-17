@@ -26,4 +26,3 @@ internal sealed class UpdateHomeEndpoint : IEndpoint
         return Results.NoContent();
     }
 }
-

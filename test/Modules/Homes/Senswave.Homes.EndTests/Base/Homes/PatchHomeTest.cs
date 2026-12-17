@@ -58,7 +58,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.PatchAsync($"{Paths.HomesPath}/{home}", request);
-        var duplicateResponse = await client.PatchAsync($"{Paths.HomesPath}/{home}", request);
+        var duplicateResponse = await client.PatchAsync($"{Paths.HomesPath}/{home}", duplicateRequest);
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -272,7 +272,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         return Guid.Parse(JsonSerializer.Deserialize<JsonObject>(await response.Content.ReadAsStringAsync())!["id"]!.ToString());
     }
 
-    private async Task<Senswave.Homes.Domain.Homes.ValueObjects.Location?> GetLocation(Guid homeId)
+    private async Task<Domain.Homes.ValueObjects.Location?> GetLocation(Guid homeId)
     {
         using var scope = Factory.Server.Services.CreateScope();
         return await scope.ServiceProvider
@@ -333,7 +333,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var home = await PostHome();
 
         await AuthorizeClientAsAdmin(friend);
-        await PrepareHomeSharingForAdmin(home, _displayPrivilege);
+        await PrepareHomeSharingForAdmin(home, DisplayPrivilege);
 
         var request = RequestFactory.CreatePatchHome(name: Guid.NewGuid().ToString()).Serialize();
 
@@ -347,7 +347,7 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     [Fact]
     public async Task FriendWithManagePrivilegeCanPatchHome()
     {
-        await PrivilegeTestBody(_managePrivilege);
+        await PrivilegeTestBody(ManagePrivilege);
     }
 
     private async Task PrivilegeTestBody(string privilege)

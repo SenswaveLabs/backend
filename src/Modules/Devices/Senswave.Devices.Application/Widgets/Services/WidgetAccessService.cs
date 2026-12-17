@@ -11,7 +11,7 @@ public class WidgetAccessService(
 {
     #region Errors
 
-    private readonly Error WidgetNotFound = Error.NotFound("WidgetNotFound", "Widget not found.");
+    private static readonly Error WidgetNotFound = Error.NotFound("WidgetNotFound", "Widget not found.");
 
     #endregion
 

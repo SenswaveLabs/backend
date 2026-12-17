@@ -101,7 +101,7 @@ public class CreateSharingTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var invitation = RequestFactory.CreateFriendInvitation(
             homeId: home,
             friendEmail: "admin@gmail.com",
-            sharingType: _displayPrivilege);
+            sharingType: DisplayPrivilege);
 
         // Act
         var response = await user.PostAsync($"{Paths.HomesPath}/sharings", invitation.Serialize());
@@ -137,7 +137,7 @@ public class CreateSharingTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var invitation = RequestFactory.CreateFriendInvitation(
             homeId: home,
             friendEmail: friendEmail,
-            sharingType: _displayPrivilege);
+            sharingType: DisplayPrivilege);
 
         // Act
         var response = await user.PostAsync($"{Paths.HomesPath}/sharings", invitation.Serialize());

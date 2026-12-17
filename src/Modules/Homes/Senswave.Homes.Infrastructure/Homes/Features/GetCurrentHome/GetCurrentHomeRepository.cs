@@ -33,4 +33,3 @@ internal sealed class GetCurrentHomeRepository(HomesContext context) : IGetCurre
         .AsNoTracking()
         .ToListAsync(cancellationToken);
 }
-

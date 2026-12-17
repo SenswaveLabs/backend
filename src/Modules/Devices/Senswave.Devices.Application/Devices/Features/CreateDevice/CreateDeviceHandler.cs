@@ -1,11 +1,11 @@
+using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Options;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
+using Senswave.Integration.Devices.Events;
 using Senswave.Integration.Homes.Home;
 using Senswave.Integration.Homes.RoomAccess;
-using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.Integration.Devices.Events;
 
 namespace Senswave.Devices.Application.Devices.Features.CreateDevice;
 
@@ -105,10 +105,10 @@ public class CreateDeviceHandler(
 
         logger.LogInformation("[User: {userId}][Home: {homeId}] Device created successfully.", request.UserId, request.HomeId);
         await messageBus.Publish(new DeviceTopologyChangedEvent
-            {
-                HomeId = request.HomeId,
-                DeviceId = device.Id
-            }, cancellationToken);
+        {
+            HomeId = request.HomeId,
+            DeviceId = device.Id
+        }, cancellationToken);
         return Result<Device>.Success(device);
     }
 }

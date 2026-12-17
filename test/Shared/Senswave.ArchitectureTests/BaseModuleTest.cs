@@ -9,7 +9,7 @@ namespace Senswave.ArchitectureTests;
 public abstract class BaseModuleTest
 {
     protected Assembly Infrastructure = typeof(InfrastructureModule).Assembly;
-    protected Assembly Presentation = typeof(Senswave.Api.Program).Assembly;
+    protected Assembly Presentation = typeof(Api.Program).Assembly;
 
     protected static Assembly[] SharedAssemblies =>
         [

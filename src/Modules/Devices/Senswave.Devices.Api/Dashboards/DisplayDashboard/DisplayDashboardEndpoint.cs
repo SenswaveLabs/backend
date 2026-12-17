@@ -2,7 +2,7 @@
 
 namespace Senswave.Devices.Api.Dashboards.DisplayDashboard;
 
-internal class DisplayDashboardEndpoint : IEndpoint
+internal sealed class DisplayDashboardEndpoint : IEndpoint
 {
     public void Map(IEndpointRouteBuilder app)
     {
