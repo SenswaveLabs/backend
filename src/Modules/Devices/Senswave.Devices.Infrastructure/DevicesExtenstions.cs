@@ -52,6 +52,7 @@ public static class DevicesExtenstions
         services.RegisterConsumer<SubscriptionUsageConsumer>();
         services.RegisterConsumer<SubscriptionsDeletedConsumer>();
         services.RegisterConsumer<UnassignRoomDevicesConsumer>();
+        services.RegisterConsumer<HomeDevicesRemoveConsumer>();
 
         return services;
     }

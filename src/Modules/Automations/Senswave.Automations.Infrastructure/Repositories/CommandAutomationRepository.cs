@@ -40,6 +40,35 @@ internal sealed class CommandAutomationRepository(
         }
     }
 
+    public async Task<IList<Automation>> GetAutomationsUsingOperations(IReadOnlyCollection<Guid> operationIds, CancellationToken cancellationToken)
+        => await context.Automations
+            .Where(x => x.Conditions.Any(c => operationIds.Contains(c.OperationId))
+                || x.Results.Any(r => operationIds.Contains(r.OperationId)))
+            .Include(x => x.Conditions)
+            .Include(x => x.Results)
+            .Include(x => x.HomesReference)
+            .AsSplitQuery()
+            .ToListAsync(cancellationToken);
+
+    public async Task<Result> UpdateAutomations(IReadOnlyCollection<Automation> automations, CancellationToken cancellationToken)
+    {
+        var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            context.Automations.UpdateRange(automations);
+            await context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return Result.Success();
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            logger.LogError(ex, "[Automations: {automationIds}] Failed to update automations.",
+                string.Join(", ", automations.Select(x => x.Id)));
+            return Result.Failure(Error.ServerError("TransactionError", "Unexpected error occurred. Please try again."));
+        }
+    }
+
     public async Task<Result> CreateAutomation(Automation automation, CancellationToken cancellationToken)
     {
         var transaction = await context.Database.BeginTransactionAsync(cancellationToken);

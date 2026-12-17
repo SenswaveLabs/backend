@@ -10,4 +10,7 @@ public static class AutomationStateErrors
 
     public static Error AccessDenied =>
         Error.Failure("AccessDenied", "User does not have access to this automation");
+
+    public static Error AutomationHasMissingOperations =>
+        Error.Conflict("AutomationHasMissingOperations", "Automation uses operations that no longer exist. Delete or replace them before enabling the automation.");
 }

@@ -42,6 +42,26 @@ builds the payload and sends `PublishMessageToDeviceRequest` to DataSources.
 
 See also the [data flow diagram](../flows/DataFlow.drawio).
 
+## How deletes work
+
+Data that belongs together is often kept in several modules. A delete must not leave a broken
+reference in another module. See [ADR 0008](../adr/0008-clean-up-references-on-delete.md).
+
+- **Children are deleted first, with requests.** The parent sends a request to each module that
+  holds its children, waits for success and only then deletes itself. If one fails, the API returns
+  500 and the parent stays. Each step can run again. Example: deleting a home sends
+  `HomeAutomationsRemoveRequest`, then `HomeDevicesRemoveRequest`, then deletes the home.
+- **Other references are unlinked with events, after the commit.** Examples:
+  `OperationsDeletedEvent` (Automations disables the automation and asks for a review),
+  `SubscriptionsDeletedEvent` (Devices unlinks the operations) and `DataSourceDeletedEvent` (Homes
+  detaches the broker). For a short time the reference is still broken, so code that reads it must
+  handle a missing item instead of failing.
+- **Data references** in Devices stay when an operation is deleted. They are removed only with their
+  subscription or their device. Subscriptions in DataSources are never removed by a device or home
+  delete.
+- **A delete that removes more than before is a V2 endpoint.** V1 keeps its conflict errors until no
+  supported app version calls it.
+
 ## How it runs
 
 | Setup | MQTT connections | Messages between modules | Settings |

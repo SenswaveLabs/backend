@@ -70,6 +70,21 @@ internal sealed class DeleteEventsPublisher(IPublishMessageBus messageBus) : IDe
         await OperationsDeleted(deleted.HomeId, deleted.Operations, cancellationToken);
     }
 
+    public async Task HomeDevicesDeleted(Guid homeId, List<DeletedDeviceModel> deleted, CancellationToken cancellationToken)
+    {
+        foreach (var device in deleted)
+        {
+            await messageBus.Publish(new DeviceTopologyChangedEvent
+            {
+                HomeId = homeId,
+                DeviceId = device.DeviceId,
+                IsDeleted = true
+            }, cancellationToken);
+        }
+
+        await OperationsDeleted(homeId, [.. deleted.SelectMany(device => device.Operations)], cancellationToken);
+    }
+
     private async Task DashboardsChanged(Guid deviceId, List<Guid> dashboardIds, CancellationToken cancellationToken)
     {
         foreach (var dashboardId in dashboardIds)

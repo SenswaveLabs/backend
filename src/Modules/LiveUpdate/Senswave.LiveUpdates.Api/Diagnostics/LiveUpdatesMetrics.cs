@@ -10,6 +10,8 @@ public sealed class LiveUpdatesMetrics
     private readonly Counter<long> _homeUpdateFailures;
     private readonly Counter<long> _deviceUpdatesSent;
     private readonly Counter<long> _deviceUpdateFailures;
+    private readonly Counter<long> _automationUpdatesSent;
+    private readonly Counter<long> _automationUpdateFailures;
 
     public LiveUpdatesMetrics(IMeterFactory meterFactory)
     {
@@ -20,6 +22,8 @@ public sealed class LiveUpdatesMetrics
         _homeUpdateFailures = meter.CreateCounter<long>("senswave.live_updates.home.failures");
         _deviceUpdatesSent = meter.CreateCounter<long>("senswave.live_updates.device.sent");
         _deviceUpdateFailures = meter.CreateCounter<long>("senswave.live_updates.device.failures");
+        _automationUpdatesSent = meter.CreateCounter<long>("senswave.live_updates.automation.sent");
+        _automationUpdateFailures = meter.CreateCounter<long>("senswave.live_updates.automation.failures");
     }
 
     public void RecordDataSourceUpdateSent(string updateType, int groupCount) =>
@@ -46,4 +50,10 @@ public sealed class LiveUpdatesMetrics
 
     public void RecordDeviceUpdateFailure(string updateType) =>
         _deviceUpdateFailures.Add(1, new KeyValuePair<string, object?>("signalr.update.type", updateType));
+
+    public void RecordAutomationUpdateSent(string updateType) =>
+        _automationUpdatesSent.Add(1, new KeyValuePair<string, object?>("signalr.update.type", updateType));
+
+    public void RecordAutomationUpdateFailure(string updateType) =>
+        _automationUpdateFailures.Add(1, new KeyValuePair<string, object?>("signalr.update.type", updateType));
 }

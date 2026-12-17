@@ -8,6 +8,8 @@ namespace Senswave.Automations.Infrastructure;
 
 public class AutomationsContext(IOptions<PostgreSqlOptions> options) : DbContext(options.GetPostgresOptions<AutomationsContext>())
 {
+    private const int ReviewTypeMaxLength = 32;
+
     public DbSet<Automation> Automations { get; set; }
     public DbSet<AutomationCondition> AutomationConditions { get; set; }
     public DbSet<AutomationResult> AutomationResults { get; set; }
@@ -37,6 +39,10 @@ public class AutomationsContext(IOptions<PostgreSqlOptions> options) : DbContext
         modelBuilder.Entity<Automation>(entity =>
         {
             entity.ToTable("Automations");
+
+            entity.Property(a => a.ReviewType)
+                .HasConversion<string>()
+                .HasMaxLength(ReviewTypeMaxLength);
 
             entity.HasIndex(v => new { v.Name, v.HomeReferenceId })
                 .IsUnique()

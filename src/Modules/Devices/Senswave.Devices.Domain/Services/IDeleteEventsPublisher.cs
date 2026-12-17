@@ -24,4 +24,10 @@ public interface IDeleteEventsPublisher
     /// Publishes the deleted device, then its deleted operations for other modules.
     /// </summary>
     Task DeviceDeleted(DeletedDeviceModel deleted, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Publishes each device deleted with its home, then all their deleted operations in one event,
+    /// because automations in other homes can use them.
+    /// </summary>
+    Task HomeDevicesDeleted(Guid homeId, List<DeletedDeviceModel> deleted, CancellationToken cancellationToken);
 }

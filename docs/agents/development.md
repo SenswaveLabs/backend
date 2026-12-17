@@ -21,8 +21,11 @@ The architecture tests check the Domain, Application and Infrastructure rows.
 
 - to ask another module for something, send a request with `IRequestClient<T>`;
 - to announce a change, publish an event with `IPublishMessageBus` after the change is saved;
-- to receive either, write an `IConsumer<T>` in `Infrastructure` and register it in the
-  module's infrastructure extensions class.
+- to delete data that belongs to something you delete, send a request and wait for it; to let
+  others clean up their references, publish an event. See
+  [how deletes work](architecture.md#how-deletes-work);
+- to receive a request or an event, write an `IConsumer<T>` in `Infrastructure` and register it
+  in the module's infrastructure extensions class.
 
 ## Add an endpoint
 

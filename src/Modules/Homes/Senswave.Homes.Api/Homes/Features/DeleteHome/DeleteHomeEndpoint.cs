@@ -9,7 +9,8 @@ internal sealed class DeleteHomeEndpoint : IEndpoint
             .WithTags(HomesModule.HomesTag)
             .WithGroupName(HomesModule.GroupName)
             .Produces(204)
-            .Produces<ErrorProblemDetails>(404);
+            .Produces<ErrorProblemDetails>(404)
+            .Produces<ErrorProblemDetails>(500);
     }
 
     [Authorize(AuthenticationSchemes = "Identity.Bearer")]

@@ -10,14 +10,22 @@ public class ResultModel
 
     public string OperationName { get; set; } = string.Empty;
 
+    public bool OperationMissing { get; set; }
+
     public JsonValue ValueToSend { get; set; } = JsonValue.Create(string.Empty);
 
 
-    public static ResultModel ToDto(AutomationResult result, IDictionary<Guid, string> operationIdToOperationName) => new()
+    public static ResultModel ToDto(AutomationResult result, IDictionary<Guid, string> operationIdToOperationName)
     {
-        Id = result.Id,
-        OperationId = result.OperationId,
-        OperationName = operationIdToOperationName[result.OperationId],
-        ValueToSend = result.ValueToSend
-    };
+        var operationExists = operationIdToOperationName.TryGetValue(result.OperationId, out var operationName);
+
+        return new()
+        {
+            Id = result.Id,
+            OperationId = result.OperationId,
+            OperationName = operationExists ? operationName! : string.Empty,
+            OperationMissing = !operationExists,
+            ValueToSend = result.ValueToSend
+        };
+    }
 }

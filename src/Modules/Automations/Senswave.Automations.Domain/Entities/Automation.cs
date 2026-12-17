@@ -4,6 +4,8 @@ namespace Senswave.Automations.Domain.Entities;
 
 public class Automation : AuditableEntity
 {
+    public const int ReviewDescriptionMaxLength = 1024;
+
     public Guid HomeReferenceId { get; set; } = Guid.Empty;
     public HomeReference HomesReference { get; set; } = new();
 
@@ -16,6 +18,11 @@ public class Automation : AuditableEntity
     public string Icon { get; set; } = string.Empty;
 
     public bool IsEnabled { get; set; } = true;
+
+    public AutomationReviewType ReviewType { get; set; } = AutomationReviewType.None;
+
+    [MaxLength(ReviewDescriptionMaxLength)]
+    public string ReviewDescription { get; set; } = string.Empty;
 
     public AutomationConditionConnector ConditionsConnector { get; set; }
     public IList<AutomationCondition> Conditions { get; set; } = [];

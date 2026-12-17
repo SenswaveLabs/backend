@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Senswave.Abstractions.Modules;
 using Senswave.LiveUpdates.Api.Consumers;
 using Senswave.LiveUpdates.Api.Diagnostics;
+using Senswave.LiveUpdates.Api.Services.AutomationsUpdates;
 using Senswave.LiveUpdates.Api.Services.DataSourcesUpdates;
 using Senswave.LiveUpdates.Api.Services.DevicesUpdates;
 using Senswave.LiveUpdates.Api.Services.HomesUpdates;
@@ -41,10 +42,12 @@ public class LiveUpdatesModule : ISenswaveModule
         services.RegisterConsumer<HomeChangedConsumer>();
         services.RegisterConsumer<DeviceConfigurationChangedConsumer>();
         services.RegisterConsumer<DevicePermissionsChangedConsumer>();
+        services.RegisterConsumer<AutomationRequiresReviewConsumer>();
 
         services.AddScoped<IDevicesUpdateService, DevicesUpdateService>();
         services.AddScoped<IDataSourcesUpdateService, DataSourcesUpdateService>();
         services.AddScoped<IHomesUpdateService, HomesUpdateService>();
+        services.AddScoped<IAutomationsUpdateService, AutomationsUpdateService>();
 
         services.AddSingleton<IRateLimiterService, RateLimitingService>();
         services.AddSingleton<IActiveLiveUpdatesSubscriptionService, ActiveLiveUpdatesSubscriptionService>();

@@ -18,6 +18,8 @@ public class AutomationModel
 
     public IList<ResultModel> Results { get; set; } = [];
 
+    public AutomationReviewModel Review { get; set; } = new();
+
     public static AutomationModel ToDto(Automation automation, IDictionary<Guid, string> operationIdToOperationName) => new()
     {
         Id = automation.Id,
@@ -33,6 +35,7 @@ public class AutomationModel
                 .ToList(),
         Results = automation.Results
                 .Select(x => ResultModel.ToDto(x, operationIdToOperationName))
-                .ToList()
+                .ToList(),
+        Review = AutomationReviewModel.ToDto(automation)
     };
 }
