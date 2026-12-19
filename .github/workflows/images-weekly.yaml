@@ -1,0 +1,67 @@
+name: Images - Weekly 🔁
+
+# Sundays: rebuild main from scratch (fresh base images and OS packages) and push
+# :<commit-sha> and :latest, so security fixes land even without new commits.
+# Runs before images-cleanup.yaml (03:00 UTC).
+
+on:
+  schedule:
+    - cron: "0 1 * * 0" # Sundays 01:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  api:
+    name: senswave-api
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: src/Presentation/Senswave.Presentation.Api/Dockerfile
+          push: true
+          provenance: false
+          pull: true
+          no-cache: true
+          tags: |
+            ghcr.io/senswavelabs/senswave-api:${{ github.sha }}
+            ghcr.io/senswavelabs/senswave-api:latest
+
+  datasource-worker:
+    name: senswave-data-source-worker
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: src/Presentation/Senswave.Presentation.DataSource.Worker/Dockerfile
+          push: true
+          provenance: false
+          pull: true
+          no-cache: true
+          tags: |
+            ghcr.io/senswavelabs/senswave-data-source-worker:${{ github.sha }}
+            ghcr.io/senswavelabs/senswave-data-source-worker:latest

@@ -1,0 +1,19 @@
+# Codecov settings: https://docs.codecov.com/docs/codecov-yaml
+coverage:
+  status:
+    # Report coverage on PRs, but never fail a PR because of it.
+    project:
+      default:
+        informational: true
+    patch:
+      default:
+        informational: true
+
+comment:
+  layout: "condensed_header, diff, flags, files"
+  require_changes: false
+
+# Same exclusions as the ReportGenerator step in ci.yaml.
+ignore:
+  - "test/**"
+  - "**/Migrations/**"
