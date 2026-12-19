@@ -1,0 +1,87 @@
+name: CI - Environment 🌱
+
+# PRs to main only: start the full docker/docker-compose.yml environment and check that the
+# initial seed completes. Not run on main; ci.yaml covers tests there.
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-environment-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  seed:
+    name: Seed smoke test
+    runs-on: self-hosted
+    # docker/docker-compose.yml uses fixed container names and host ports (7001-7006, 7070):
+    # only one seed run at a time across all runners that share a Docker host.
+    concurrency:
+      group: backend-seed
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Create env file
+        working-directory: docker
+        run: cp .env.template .env
+
+      - name: Build images
+        working-directory: docker
+        run: docker compose build
+
+      - name: Start containers
+        working-directory: docker
+        run: docker compose up -d
+
+      - name: Wait for seed to complete
+        run: |
+          timeout=120
+          interval=5
+          elapsed=0
+
+          while true; do
+            logs=$(docker logs Senswave.Seed 2>&1 || true)
+
+            if echo "$logs" | grep -q "Initial seed finished successfully."; then
+              echo "✅ Initial seed finished successfully."
+              break
+            elif echo "$logs" | grep -q "Initial seed finished with"; then
+              echo "❌ Initial seed finished with errors."
+              echo "$logs"
+              exit 1
+            fi
+
+            sleep $interval
+            elapsed=$((elapsed + interval))
+
+            if [ "$elapsed" -ge "$timeout" ]; then
+              echo "❌ Timed out waiting for seed to complete."
+              echo "$logs"
+              exit 1
+            fi
+          done
+
+      - name: Show logs
+        if: always()
+        run: |
+          for c in Senswave.Api Senswave.Seed Senswave.DataSource.Worker; do
+            echo "📜 Logs from $c:"
+            docker logs "$c" || true
+          done
+
+      - name: Teardown containers
+        if: always()
+        working-directory: docker
+        run: docker compose down --volumes

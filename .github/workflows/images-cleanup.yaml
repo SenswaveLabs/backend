@@ -1,0 +1,36 @@
+name: Images - Cleanup 🧹
+
+# Weekly: keep the 20 newest versions of each image and delete older ones.
+# Never deleted: release images (tags like v1.2.3 or 1.2.3) and :latest.
+
+on:
+  schedule:
+    - cron: "0 3 * * 0" # Sundays 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  api:
+    name: senswave-api
+    runs-on: self-hosted
+    steps:
+      - uses: actions/delete-package-versions@v5
+        with:
+          package-name: senswave-api
+          package-type: container
+          min-versions-to-keep: 20
+          ignore-versions: '^(latest|v?\d+\.\d+.*)$'
+
+  datasource-worker:
+    name: senswave-data-source-worker
+    runs-on: self-hosted
+    steps:
+      - uses: actions/delete-package-versions@v5
+        with:
+          package-name: senswave-data-source-worker
+          package-type: container
+          min-versions-to-keep: 20
+          ignore-versions: '^(latest|v?\d+\.\d+.*)$'

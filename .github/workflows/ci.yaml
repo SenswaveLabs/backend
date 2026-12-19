@@ -1,0 +1,146 @@
+name: CI 🧪
+
+# Runs on every PR to main and after every merge to main: tests + coverage.
+# Seed smoke test: ci-environment.yaml (PRs only). Images: images-main.yaml.
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  test:
+    name: Tests (${{ matrix.name }})
+    runs-on: self-hosted
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: unit
+            filter: Collection=UnitTests|Collection=ArchitectureTests
+          - name: integration
+            filter: Collection=IntegrationTests|Collection=MqttIntegrationTests
+          - name: end
+            filter: Collection=EndTest
+          - name: mqtt-end
+            filter: Collection=MqttEndTest
+          - name: limits-end
+            filter: Collection=LimitsEndTests
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'Directory.Packages.props', 'Directory.Build.props', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Restore
+        run: dotnet restore ./Senswave.sln
+
+      - name: Build
+        run: dotnet build ./Senswave.sln --no-restore --configuration Release
+
+      - name: Run tests
+        run: >-
+          dotnet test ./Senswave.sln --no-build --configuration Release
+          --filter "${{ matrix.filter }}"
+          --collect:"XPlat Code Coverage"
+          --results-directory TestResults
+
+      - name: Upload test logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-logs-${{ matrix.name }}
+          path: "**/bin/Release/net*/logs/*.txt"
+          if-no-files-found: ignore
+          retention-days: 3
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.name }}
+          path: TestResults
+          if-no-files-found: ignore
+          retention-days: 1
+
+  coverage:
+    name: Coverage report
+    needs: [test]
+    runs-on: self-hosted
+    if: always()
+    continue-on-error: true
+    permissions:
+      contents: read
+      id-token: write # Codecov OIDC upload, no CODECOV_TOKEN needed
+
+    steps:
+      - name: Checkout repository # Codecov maps report paths to repo files
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Download test results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: test-results-*
+          path: TestResults
+
+      - name: Install ReportGenerator
+        run: dotnet tool update -g dotnet-reportgenerator-globaltool # install or update; the tool persists on self-hosted
+
+      - name: Generate coverage report
+        run: >-
+          reportgenerator
+          -reports:"TestResults/**/coverage.cobertura.xml"
+          -targetdir:"coveragereport"
+          -reporttypes:"Html;Badges;TextSummary;MarkdownSummaryGithub"
+          -classfilters:"-*.Migrations.*"
+          -assemblyfilters:"-*.EndTests;-Senswave.TestInfrastructure"
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v5
+        with:
+          use_oidc: true
+          directory: TestResults
+          fail_ci_if_error: false
+
+      - name: Publish coverage summary
+        run: cat coveragereport/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coveragereport
+          retention-days: 7

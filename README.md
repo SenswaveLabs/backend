@@ -4,8 +4,14 @@
   <p>The API and MQTT services behind your DIY smart home</p>
 
   <div>
-    <a href="https://github.com/SenswaveLabs/Release-Backend/actions/workflows/dev-tests.yaml">
-      <img src="https://github.com/SenswaveLabs/Release-Backend/actions/workflows/dev-tests.yaml/badge.svg" alt="Test status" />
+    <a href="https://github.com/SenswaveLabs/backend/actions/workflows/ci.yaml">
+      <img src="https://github.com/SenswaveLabs/backend/actions/workflows/ci.yaml/badge.svg?branch=main" alt="CI status" />
+    </a>
+    <a href="https://github.com/SenswaveLabs/backend/actions/workflows/images-main.yaml">
+      <img src="https://github.com/SenswaveLabs/backend/actions/workflows/images-main.yaml/badge.svg?branch=main" alt="Images status" />
+    </a>
+    <a href="https://codecov.io/gh/SenswaveLabs/backend">
+      <img src="https://codecov.io/gh/SenswaveLabs/backend/graph/badge.svg" alt="Coverage" />
     </a>
     <a href="https://github.com/SenswaveLabs/Backend">
       <img src="https://img.shields.io/github/stars/SenswaveLabs/Backend?style=flat" alt="stars" />
