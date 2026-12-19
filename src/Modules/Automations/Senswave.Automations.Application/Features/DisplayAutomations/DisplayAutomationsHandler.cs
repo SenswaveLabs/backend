@@ -18,8 +18,14 @@ public class DisplayAutomationsHandler(
 
         if (homeReference is null)
         {
-            logger.LogWarning("[Home: {homeId}] Home reference not found.", request.HomeId);
-            return Result<IList<Models.AutomationModel>>.Failure([DisplayAutomationsErrors.HomeReferenceNotFound]);
+            // The reference exists only while the home has automations, so ask Homes about access.
+            var access = await automationAccessService.CanDisplayHome(request.HomeId, request.UserId, cancellationToken);
+
+            if (access.IsFailure)
+                return Result<IList<Models.AutomationModel>>.Failure([DisplayAutomationsErrors.AutomationsNotFound]);
+
+            logger.LogInformation("[Home: {homeId}] Home has no automations, returning an empty list.", request.HomeId);
+            return Result<IList<Models.AutomationModel>>.Success([]);
         }
 
         var homeAccess = await automationAccessService.CanDisplayHome(homeReference, request.UserId, cancellationToken);
@@ -40,7 +46,8 @@ public class DisplayAutomationsHandler(
 
             foreach (var result in automation.Results)
             {
-                allOperations.Add(result.OperationId);
+                if (result.OperationId is { } id)
+                    allOperations.Add(id);
             }
         }
 

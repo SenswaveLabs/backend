@@ -1,16 +1,12 @@
-using Senswave.Automations.Domain.Entities;
-using Senswave.Automations.Domain.Factory;
 using Senswave.Automations.Domain.Repositories;
 using Senswave.Automations.Domain.Services;
-using Senswave.Integration.Devices.OperationExists;
 
 namespace Senswave.Automations.Application.Features.PutConditionToAutomation;
 
 public class PutConditionHandler(
     ICommandAutomationRepository commandAutomationRepository,
     IAutomationAccessService automationAccessService,
-    IRequestClient<OperationExistsRequest> operationExistsClient,
-    ConditionFactory conditionFactory,
+    IAutomationConditionService conditionService,
     ICommandConditionRepository commandConditionRepository)
     : ICommandHandler<PutConditionCommand>
 {
@@ -32,26 +28,13 @@ public class PutConditionHandler(
         if (!canActOperation)
             return Result.Failure([PutConditionErrors.UserHasNoAccess]);
 
-        var operationExists =
-            await operationExistsClient.GetResponse<OperationExistsResponse>(
-                new OperationExistsRequest() { OperationId = request.AutomationCondition!.OperationId }, cancellationToken);
+        var prepared = await conditionService.Prepare(request.AutomationCondition, cancellationToken);
 
-        if (operationExists.Message.IsFailure)
-            return Result.Failure([PutConditionErrors.OperationNotFound]);
+        if (prepared.IsFailure)
+            return Result.Failure(prepared.Errors);
 
-        var condition = await conditionFactory.Create([request.AutomationCondition], cancellationToken);
-        if (condition.Any(c => c.IsFailure))
-            return Result<Automation>.Failure(PutConditionErrors.ConditionConfigurationValidationError);
-
-        var automationCondition = new AutomationCondition
-        {
-            Automation = automation,
-            OperationId = request.AutomationCondition.OperationId,
-            ConditionConfiguration = request.AutomationCondition.ConditionConfiguration,
-            ConditionType = request.AutomationCondition.ConditionType,
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow
-        };
+        var automationCondition = prepared.Data;
+        automationCondition.Automation = automation;
 
         var dbTransaction =
             await commandConditionRepository.AddAutomationCondition(automationCondition, cancellationToken);

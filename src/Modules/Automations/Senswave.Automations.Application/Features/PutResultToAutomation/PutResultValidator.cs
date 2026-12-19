@@ -1,3 +1,5 @@
+using Senswave.Automations.Domain.Enums;
+
 namespace Senswave.Automations.Application.Features.PutResultToAutomation;
 
 public class PutResultValidator : AbstractValidator<PutResultCommand>
@@ -11,10 +13,14 @@ public class PutResultValidator : AbstractValidator<PutResultCommand>
             .NotEmpty();
 
         RuleFor(x => x.Result)
-            .NotEmpty();
-        RuleFor(x => x.Result!.OperationId)
-            .NotEmpty();
-        RuleFor(x => x.Result!.ValueToSend)
-            .NotEmpty();
+            .NotNull();
+
+        RuleFor(x => x.Result!)
+            .ChildRules(result =>
+            {
+                result.RuleFor(x => x.Type).NotEqual(ResultType.Empty).NotEqual(ResultType.Invalid);
+                result.RuleFor(x => x.Configuration).NotNull();
+            })
+            .When(x => x.Result is not null);
     }
 }

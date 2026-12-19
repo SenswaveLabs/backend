@@ -11,8 +11,8 @@ public class AutomationSeedingService(
     ILogger<AutomationSeedingService> logger) : IAutomationSeedingService
 {
 
-    private readonly string _booleanCondition = "BooleanCondition";
-    private readonly string _textCondition = "TextCondition";
+    private readonly string _booleanCondition = "Boolean";
+    private readonly string _optionCondition = "Option";
     private readonly string _andConditionConnector = "And";
     private readonly string _orConditionConnector = "Or";
 
@@ -24,11 +24,12 @@ public class AutomationSeedingService(
         Guid controllerOptionId,
         Guid controllerBrightnessId)
     {
-        var movementCondition = CreateCondition(movementId, _booleanCondition, new JsonObject { ["isOn"] = true });
-        var isOnCondition = CreateCondition(controllerStateId, _booleanCondition, new JsonObject { ["isOn"] = true });
+        var movementCondition = CreateCondition(movementId, _booleanCondition, new JsonObject { ["value"] = true });
+        var isOnCondition = CreateCondition(controllerStateId, _booleanCondition, new JsonObject { ["value"] = true });
 
-        var changeOptionResult = CreateResult(controllerOptionId, JsonValue.Create("alarm"));
-        var changeBrightnessResult = CreateResult(controllerBrightnessId, JsonValue.Create("100"));
+        // Values must be accepted by the seeded controller: its modes are options and its brightness ranges from 0 to 1.
+        var changeOptionResult = CreateResult(controllerOptionId, JsonValue.Create("loading"));
+        var changeBrightnessResult = CreateResult(controllerBrightnessId, JsonValue.Create(1));
 
         var automation = new CreateAutomationRequest
         {
@@ -58,21 +59,17 @@ public class AutomationSeedingService(
         Guid controllerOptionId,
         Guid controllerBrightnessId)
     {
-        var discoOptionCondition = CreateCondition(controllerOptionId, _textCondition,
-            new JsonObject { ["requiredValue"] = "Disco" });
-        var partyOptionCondition = CreateCondition(controllerOptionId, _textCondition,
-            new JsonObject { ["requiredValue"] = "Party" });
-        var policeOptionCondition = CreateCondition(controllerOptionId, _textCondition,
-            new JsonObject { ["requiredValue"] = "Police" });
+        var discoOptionCondition = CreateCondition(controllerOptionId, _optionCondition,
+            new JsonObject { ["values"] = new JsonArray("color", "rgb", "loading") });
 
-        var changeBrightnessResult = CreateResult(controllerBrightnessId, JsonValue.Create("100"));
+        var changeBrightnessResult = CreateResult(controllerBrightnessId, JsonValue.Create(1));
         var automation = new CreateAutomationRequest
         {
             HomeId = homeId,
             Icon = "happy-outline",
             Name = "Disco Mode",
             ConditionConnector = _orConditionConnector,
-            Conditions = [discoOptionCondition, partyOptionCondition, policeOptionCondition],
+            Conditions = [discoOptionCondition],
             Results = [changeBrightnessResult]
         };
 
@@ -93,13 +90,14 @@ public class AutomationSeedingService(
     private static ConditionDto CreateCondition(Guid operationId, string conditionType, JsonObject configuration) => new()
     {
         OperationId = operationId,
-        ConditionType = conditionType,
-        ConditionConfiguration = configuration
+        Type = conditionType,
+        Configuration = configuration
     };
 
-    private static ResultDto CreateResult(Guid operationId, JsonValue valueToSend) => new()
+    private static ResultDto CreateResult(Guid operationId, JsonValue value) => new()
     {
+        Type = "Operation",
         OperationId = operationId,
-        ValueToSend = valueToSend
+        Configuration = new JsonObject { ["value"] = value }
     };
 }

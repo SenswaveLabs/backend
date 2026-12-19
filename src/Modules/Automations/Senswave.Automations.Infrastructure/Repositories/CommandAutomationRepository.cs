@@ -24,6 +24,14 @@ internal sealed class CommandAutomationRepository(
 
     public async Task<Result> UpdateAutomation(Automation automation, CancellationToken cancellationToken)
     {
+        // Replaced conditions and results are new entities whose ids are already set,
+        // so Update would treat them as modified rows instead of inserting them.
+        foreach (var condition in automation.Conditions.Where(x => context.Entry(x).State == EntityState.Detached))
+            context.Entry(condition).State = EntityState.Added;
+
+        foreach (var result in automation.Results.Where(x => context.Entry(x).State == EntityState.Detached))
+            context.Entry(result).State = EntityState.Added;
+
         var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
         try
         {

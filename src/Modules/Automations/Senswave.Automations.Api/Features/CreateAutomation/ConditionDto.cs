@@ -6,8 +6,8 @@ public class ConditionDto
 {
     public Guid OperationId { get; set; } = Guid.Empty;
 
-    // Can be Boolean, Numeric or Text
-    public string ConditionType { get; set; } = string.Empty;
+    // Boolean, Number, Text or Option
+    public string Type { get; set; } = string.Empty;
 
-    public JsonObject ConditionConfiguration { get; set; } = [];
+    public JsonObject Configuration { get; set; } = [];
 }

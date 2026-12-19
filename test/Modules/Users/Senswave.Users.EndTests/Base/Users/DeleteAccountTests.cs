@@ -8,7 +8,6 @@ using Senswave.Homes.Infrastructure;
 using Senswave.Infrastructure.Module;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.Users.Infrastructure;
-using System.Text.Json.Nodes;
 
 namespace Senswave.Users.EndTests.Base.Users;
 
@@ -463,18 +462,22 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
                 new()
                 {
                     OperationId = operationId,
-                    ConditionType = "BooleanCondition",
-                    ConditionConfiguration = new()
+                    Type = "Boolean",
+                    Configuration = new()
                     {
-                        { "isOn", true }
+                        { "value", true }
                     }
                 }
             ],
             [
                 new()
                 {
+                    Type = "Operation",
                     OperationId = operationId2,
-                    ValueToSend = JsonValue.Create(true)
+                    Configuration = new()
+                    {
+                        { "value", true }
+                    }
                 }
             ]);
 
@@ -526,18 +529,22 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
                 new()
                 {
                     OperationId = operationId,
-                    ConditionType = "BooleanCondition",
-                    ConditionConfiguration = new()
+                    Type = "Boolean",
+                    Configuration = new()
                     {
-                        { "isOn", true }
+                        { "value", true }
                     }
                 }
             ],
             [
                 new()
                 {
+                    Type = "Operation",
                     OperationId = operationId2,
-                    ValueToSend = JsonValue.Create(true)
+                    Configuration = new()
+                    {
+                        { "value", true }
+                    }
                 }
             ]);
 

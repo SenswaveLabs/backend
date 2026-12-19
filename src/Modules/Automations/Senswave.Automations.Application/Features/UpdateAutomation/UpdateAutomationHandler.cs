@@ -1,5 +1,5 @@
+using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Enums;
-using Senswave.Automations.Domain.Factory;
 using Senswave.Automations.Domain.Repositories;
 using Senswave.Automations.Domain.Services;
 
@@ -8,7 +8,8 @@ namespace Senswave.Automations.Application.Features.UpdateAutomation;
 public class UpdateAutomationHandler(
     ICommandAutomationRepository commandAutomationRepository,
     IAutomationAccessService accessService,
-    ConditionFactory conditionFactory,
+    IAutomationConditionService conditionService,
+    IAutomationResultService resultService,
     ILogger<UpdateAutomationHandler> logger) : ICommandHandler<UpdateAutomationCommand>
 {
     public async Task<Result> Handle(UpdateAutomationCommand request, CancellationToken cancellationToken)
@@ -27,8 +28,14 @@ public class UpdateAutomationHandler(
 
         var oldConditionOperation = automation.Conditions.Select(x => x.OperationId).ToList();
         var conditionOperations = request.Conditions.Select(x => x.OperationId).ToList();
-        var oldResultOperations = automation.Results.Select(x => x.OperationId).ToList();
-        var resultOperations = request.Results.Select(x => x.OperationId).ToList();
+        var oldResultOperations = automation.Results
+            .Where(x => x.OperationId.HasValue)
+            .Select(x => x.OperationId!.Value)
+            .ToList();
+        var resultOperations = request.Results
+            .Where(x => x.OperationId.HasValue)
+            .Select(x => x.OperationId!.Value)
+            .ToList();
         var allOperations = conditionOperations
             .Concat(resultOperations)
             .Concat(oldConditionOperation)
@@ -46,15 +53,33 @@ public class UpdateAutomationHandler(
 
         if (request.Conditions.Count != 0)
         {
-            var conditions = await conditionFactory.Create(request.Conditions, cancellationToken);
-            if (conditions.Any(x => x.IsFailure))
-                return Result.Failure(UpdateAutomationErrors.ConditionConfigurationValidationError);
+            var conditions = new List<AutomationCondition>();
+            foreach (var draft in request.Conditions)
+            {
+                var prepared = await conditionService.Prepare(draft, cancellationToken);
+                if (prepared.IsFailure)
+                    return Result.Failure(prepared.Errors);
 
-            automation.Conditions = request.Conditions;
+                conditions.Add(prepared.Data);
+            }
+
+            automation.Conditions = conditions;
         }
 
         if (request.Results.Count != 0)
-            automation.Results = request.Results;
+        {
+            var results = new List<AutomationResult>();
+            foreach (var draft in request.Results)
+            {
+                var prepared = await resultService.Prepare(draft, cancellationToken);
+                if (prepared.IsFailure)
+                    return Result.Failure(prepared.Errors);
+
+                results.Add(prepared.Data);
+            }
+
+            automation.Results = results;
+        }
 
         if (request.Name != string.Empty)
             automation.Name = request.Name;
