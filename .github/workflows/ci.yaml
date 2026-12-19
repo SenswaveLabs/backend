@@ -36,12 +36,12 @@ jobs:
             filter: Collection=UnitTests|Collection=ArchitectureTests
           - name: integration
             filter: Collection=IntegrationTests|Collection=MqttIntegrationTests
+          # All runners share one machine. Each end-test process starts its own PostgreSQL and
+          # RabbitMQ (and MQTT) containers, so end tests run in one job, one collection and one
+          # test project at a time (-m:1). Running them together made test hosts fail to start.
           - name: end
-            filter: Collection=EndTest
-          - name: mqtt-end
-            filter: Collection=MqttEndTest
-          - name: limits-end
-            filter: Collection=LimitsEndTests
+            filter: Collection=EndTest;Collection=MqttEndTest;Collection=LimitsEndTests
+            sequential: true
 
     steps:
       - name: Checkout repository
@@ -82,11 +82,24 @@ jobs:
         run: dotnet build ./Senswave.sln --no-restore --configuration Release
 
       - name: Run tests
-        run: >-
-          dotnet test ./Senswave.sln --no-build --configuration Release
-          --filter "${{ matrix.filter }}"
-          --collect:"XPlat Code Coverage"
-          --results-directory TestResults
+        env:
+          FILTERS: ${{ matrix.filter }}
+          SEQUENTIAL: ${{ matrix.sequential && 'true' || 'false' }}
+        run: |
+          set -euo pipefail
+          parallel_args=()
+          if [ "$SEQUENTIAL" = "true" ]; then parallel_args=(-m:1); fi
+          status=0
+          IFS=';' read -ra filters <<< "$FILTERS"
+          for filter in "${filters[@]}"; do
+            echo "::group::dotnet test --filter $filter"
+            dotnet test ./Senswave.sln --no-build --configuration Release "${parallel_args[@]}" \
+              --filter "$filter" \
+              --collect:"XPlat Code Coverage" \
+              --results-directory TestResults || status=1
+            echo "::endgroup::"
+          done
+          exit $status
 
       - name: Upload test logs
         if: failure()
