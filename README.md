@@ -81,4 +81,4 @@ Start with the [setup guide](docs/setup.md), then read the
 
 ## License
 
-Distributed under the Apache License 2.0. See [LICENSE](LICENSE).
+Distributed under the GNU Affero General Public License v3.0. See [LICENSE](LICENSE).
