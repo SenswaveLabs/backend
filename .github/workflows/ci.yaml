@@ -47,7 +47,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check for .NET SDK
+        id: dotnet
+        # Use the runner's .NET when it satisfies global.json (`dotnet --version` fails otherwise).
+        # If not, setup-dotnet installs into the runner user's home: its default
+        # /usr/share/dotnet needs root on self-hosted runners.
+        run: |
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+          if command -v dotnet >/dev/null && dotnet --version; then
+            echo "installed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "installed=false" >> "$GITHUB_OUTPUT"
+            echo "DOTNET_INSTALL_DIR=$HOME/.dotnet" >> "$GITHUB_ENV"
+          fi
+
       - name: Set up .NET
+        if: steps.dotnet.outputs.installed != 'true'
         uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
@@ -105,10 +120,25 @@ jobs:
       - name: Checkout repository # Codecov maps report paths to repo files
         uses: actions/checkout@v4
 
+      - name: Check for .NET SDK
+        id: dotnet
+        # Use the runner's .NET when it satisfies global.json (`dotnet --version` fails otherwise).
+        # If not, setup-dotnet installs into the runner user's home: its default
+        # /usr/share/dotnet needs root on self-hosted runners.
+        run: |
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+          if command -v dotnet >/dev/null && dotnet --version; then
+            echo "installed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "installed=false" >> "$GITHUB_OUTPUT"
+            echo "DOTNET_INSTALL_DIR=$HOME/.dotnet" >> "$GITHUB_ENV"
+          fi
+
       - name: Set up .NET
+        if: steps.dotnet.outputs.installed != 'true'
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          global-json-file: global.json
 
       - name: Download test results
         uses: actions/download-artifact@v4
