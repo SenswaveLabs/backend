@@ -11,4 +11,9 @@ public interface ISubscribtionQueryRepository
     Task<Subscribtion?> GetSubscribtion(Guid brokerId, string topic, CancellationToken cancellationToken);
     Task<Subscribtion?> GetSubscription(Guid subscriptionId, CancellationToken cancellationToken);
     Task<List<Subscribtion>> GetSubscribtions(Guid userId, Guid brokerId, int skip, int size, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Returns every subscription of the broker, ordered by topic, without checking the owner.
+    /// </summary>
+    Task<List<Subscribtion>> GetBrokerSubscriptions(Guid brokerId, CancellationToken cancellationToken);
 }

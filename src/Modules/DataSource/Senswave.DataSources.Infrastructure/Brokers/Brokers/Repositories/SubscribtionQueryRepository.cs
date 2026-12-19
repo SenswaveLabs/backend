@@ -41,4 +41,10 @@ public class SubscribtionQueryRepository(DataSourcesContext context) : ISubscrib
         .Take(size)
         .AsNoTracking()
         .ToListAsync(cancellationToken);
+
+    public Task<List<Subscribtion>> GetBrokerSubscriptions(Guid brokerId, CancellationToken cancellationToken) => context.Subscribtions
+        .Where(x => x.BrokerId == brokerId)
+        .OrderBy(x => x.Topic)
+        .AsNoTracking()
+        .ToListAsync(cancellationToken);
 }

@@ -48,4 +48,10 @@ internal sealed class OperationRepository(DevicesContext context) : IOperationQu
     public Task<int> CountOperationsByDevice(Guid deviceId, CancellationToken cancellationToken) => context.Operations
         .Where(x => x.Device!.Id == deviceId)
         .CountAsync(cancellationToken);
+
+    public Task<List<DataSourceDataReference>> GetDataReferences(IReadOnlyCollection<Guid> dataSourceReferenceIds, CancellationToken cancellationToken) => context.DataReferences
+        .Where(x => dataSourceReferenceIds.Contains(x.DataSourceDataReferenceId))
+        .Include(x => x.Operations)
+        .AsNoTracking()
+        .ToListAsync(cancellationToken);
 }
