@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Senswave.Automations.Api.Features.PutResultToAutomation;
 using Senswave.Automations.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using System.Text.Json.Nodes;
 
 namespace Senswave.Automations.EndTests.Base;
 
@@ -37,7 +38,7 @@ public class DeleteResultTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         // Act
         await client.PutAsync(
             $"{Paths.AutomationResultsPath}/{entities.AutomationId}",
-            PutAdditionalResultToAutomationRequest(entities.OperationId2, "newValue").Serialize());
+            PutAdditionalResultToAutomationRequest(entities.OperationId2, 5).Serialize());
         var response = await client.DeleteAsync($"{Paths.AutomationResultsPath}/{automationResultId}");
 
         // Assert
@@ -97,7 +98,7 @@ public class DeleteResultTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         // Act
         await client.PutAsync(
             $"{Paths.AutomationResultsPath}/{entities.AutomationId}",
-            PutAdditionalResultToAutomationRequest(entities.OperationId2, "newValue").Serialize());
+            PutAdditionalResultToAutomationRequest(entities.OperationId2, 5).Serialize());
         var response = await client.DeleteAsync($"{Paths.AutomationResultsPath}/{automationResultId}");
         var response2 = await client.DeleteAsync($"{Paths.AutomationResultsPath}/{automationResultId}");
 
@@ -137,10 +138,11 @@ public class DeleteResultTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         Assert.DoesNotContain(automation.Results, result => result.Id == resultId);
     }
 
-    private static PutResultRequest PutAdditionalResultToAutomationRequest(Guid operationId, string value) => new()
+    private static PutResultRequest PutAdditionalResultToAutomationRequest(Guid operationId, JsonNode value) => new()
     {
+        Type = "Operation",
         OperationId = operationId,
-        Value = value
+        Configuration = new JsonObject { ["value"] = value }
     };
 
 }

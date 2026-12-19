@@ -1,18 +1,20 @@
-﻿using Senswave.Automations.Domain.Enums;
+using Senswave.Automations.Domain.Enums;
 
 namespace Senswave.Automations.Domain.Entities;
 
 public class AutomationCondition : AuditableEntity
 {
     public Automation Automation { get; set; } = null!;
+
     public Guid OperationId { get; set; }
-    public AutomationConditionType ConditionType { get; set; }
+
+    public ConditionType Type { get; set; }
 
     /*
-     Examples of ConditionConfiguration for different types of conditions
-     * Boolean -> {"isOn": "true"}
-     * Numeric -> {"minValue": 21, "maxValue" : 37}
-     * TextCondition -> {"requiredValue": żółć}
+     * Boolean -> {"value": true}
+     * Number  -> {"min": 21, "max": 37}
+     * Text    -> {"value": "żółć"}
+     * Option  -> {"values": ["Eco", "Comfort"]}
      */
-    public JsonObject ConditionConfiguration { get; set; } = null!;
+    public JsonObject Configuration { get; set; } = [];
 }

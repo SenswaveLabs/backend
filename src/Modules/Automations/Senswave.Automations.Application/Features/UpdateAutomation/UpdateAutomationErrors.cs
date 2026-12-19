@@ -10,7 +10,4 @@ public static class UpdateAutomationErrors
 
     public static Error AccessDenied =>
         Error.Failure("AccessDenied", "Access to automation is denied");
-
-    public static Error ConditionConfigurationValidationError =>
-        Error.Validation("ConditionConfigurationValidationError", "Conditions configuration has got wrong format");
 }

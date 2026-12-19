@@ -625,6 +625,31 @@ public class Tests
         return postResponse!.Id;
     }
 
+    public static async Task<Guid> PostOperation(HttpClient client, Guid deviceId, string type, JsonObject configuration)
+    {
+        // Arrange
+        var request = RequestFactory.CreatePostOperation(
+            deviceId: deviceId,
+            name: Guid.NewGuid().ToString()[..29],
+            type: type,
+            configuration: configuration,
+            topic: Guid.NewGuid().ToString()).Serialize();
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.PostAsync(Paths.OperationsPath, request);
+
+        //Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var responseContent = await response.Content.ReadAsStringAsync();
+        var postResponse = JsonSerializer.Deserialize<IdResponse>(responseContent);
+        Assert.NotNull(postResponse);
+        Assert.False(postResponse!.Id == Guid.Empty);
+
+        return postResponse!.Id;
+    }
+
     public static async Task<Guid> PostTextOperation(HttpClient client, Guid deviceId)
     {
         // Arrange

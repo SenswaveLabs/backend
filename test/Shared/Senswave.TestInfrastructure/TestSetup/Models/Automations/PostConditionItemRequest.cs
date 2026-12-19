@@ -7,9 +7,9 @@ public class PostConditionItemRequest
     [JsonPropertyName("operationId")]
     public Guid OperationId { get; set; } = Guid.Empty;
 
-    [JsonPropertyName("conditionType")]
-    public string ConditionType { get; set; } = string.Empty;
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = string.Empty;
 
-    [JsonPropertyName("conditionConfiguration")]
-    public JsonObject ConditionConfiguration { get; set; } = [];
+    [JsonPropertyName("configuration")]
+    public JsonObject Configuration { get; set; } = [];
 }

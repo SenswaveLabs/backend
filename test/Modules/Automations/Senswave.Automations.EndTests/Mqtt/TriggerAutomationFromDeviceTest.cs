@@ -75,6 +75,59 @@ public class TriggerAutomationFromDeviceTest(MqttTestEnvironment factory) : Mqtt
     }
 
     [Fact]
+    public async Task NumberConditionTriggersAutomationWhenValueIsInsideRange()
+    {
+        // Arrange
+        const int expectedResultValue = 50;
+        var broker = await PostMqttBroker();
+        var home = await PostAndPutBrokerForHome(broker);
+        var deviceId = await PostDevice(home);
+        var conditionOperation = await PostIntegerRangedOperation(deviceId);
+        var resultsOperation = await PostIntegerRangedOperation(deviceId);
+
+        var conditions = new List<PostConditionItemRequest>
+        {
+            CreateCondition(conditionOperation, "Number", new JsonObject { ["min"] = 20, ["max"] = 25 })
+        };
+        var results = new List<PostResultItemRequest>
+        {
+            CreateResult(resultsOperation, JsonValue.Create(expectedResultValue))
+        };
+        await PostAutomation(home, conditions, results);
+        await StartBrokerClient(broker);
+
+        using var scope = Factory.Services.CreateScope();
+        var messageBus = scope.ServiceProvider.GetRequiredService<IPublishMessageBus>();
+        var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+        var operation = await devicesContext.Operations
+            .Include(x => x.DataReference)
+            .FirstAsync(x => x.Id == conditionOperation);
+
+        // Act
+        await messageBus.Publish(new MessageReceivedFromDeviceEvent()
+        {
+            BrokerId = broker,
+            SubscribtionId = operation.DataReference!.DataSourceDataReferenceId,
+            Payload = /*lang=json,strict*/ "{\"value\": 22}"
+        });
+
+        await Task.Delay(4000);
+
+        var resultOperation = await devicesContext.Operations
+            .Include(x => x.Values)
+            .FirstAsync(x => x.Id == resultsOperation);
+
+        // Assert
+        Assert.Single(resultOperation.Values);
+        var value = resultOperation.Values.First().Value;
+        Assert.Equal(JsonValueKind.Number, value.AsValue().GetValueKind());
+        Assert.Equal(expectedResultValue, value.GetValue<int>());
+
+        // Cleanup
+        await StopBrokerClientInternal(broker);
+    }
+
+    [Fact]
     public async Task AutomationTriggeredFromDeviceWhenOnline()
     {
         // Arrange

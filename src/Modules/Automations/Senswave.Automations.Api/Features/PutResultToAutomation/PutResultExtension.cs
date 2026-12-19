@@ -1,16 +1,20 @@
 using Senswave.Automations.Application.Features.PutResultToAutomation;
 using Senswave.Automations.Domain.Entities;
-using System.Text.Json.Nodes;
+using Senswave.Automations.Domain.Extensions;
 
 namespace Senswave.Automations.Api.Features.PutResultToAutomation;
 
 internal static class PutResultExtension
 {
-    public static PutResultCommand
-        ToCommand(this Guid automationId, Guid userId, Guid operationId, string valueToSend) => new()
+    public static PutResultCommand ToCommand(this PutResultRequest request, Guid automationId, Guid userId) => new()
+    {
+        AutomationId = automationId,
+        UserId = userId,
+        Result = new AutomationResult
         {
-            AutomationId = automationId,
-            UserId = userId,
-            Result = new AutomationResult { OperationId = operationId, ValueToSend = JsonValue.Create(valueToSend) }
-        };
+            Type = request.Type.ToResultType(),
+            OperationId = request.OperationId,
+            Configuration = request.Configuration
+        }
+    };
 }

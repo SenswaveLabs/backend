@@ -448,24 +448,25 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     #endregion
 
     #region Automations
-    protected PostConditionItemRequest CreateCondition(Guid operationId, string conditionType = "BooleanCondition",
+    protected PostConditionItemRequest CreateCondition(Guid operationId, string conditionType = "Boolean",
         JsonObject? conditionConfig = null)
     {
-        conditionConfig ??= new JsonObject { ["isOn"] = true };
+        conditionConfig ??= new JsonObject { ["value"] = true };
 
         return new PostConditionItemRequest
         {
             OperationId = operationId,
-            ConditionType = conditionType,
-            ConditionConfiguration = conditionConfig
+            Type = conditionType,
+            Configuration = conditionConfig
         };
 
     }
 
     protected PostResultItemRequest CreateResult(Guid operationId, JsonValue? valueToSend) => new()
     {
+        Type = "Operation",
         OperationId = operationId,
-        ValueToSend = valueToSend ?? JsonValue.Create(string.Empty)
+        Configuration = new JsonObject { ["value"] = valueToSend ?? JsonValue.Create(true) }
     };
 
     protected async Task<Guid> PostAutomation(Guid homeId, IList<PostConditionItemRequest> conditions, IList<PostResultItemRequest> results)
