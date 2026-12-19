@@ -1,4 +1,4 @@
-namespace Senswave.Devices.Api.Operations.UpdateOperation;
+﻿namespace Senswave.Devices.Api.Operations.UpdateOperation;
 
 /// <summary>
 /// Fields that are not sent stay unchanged. The type and the settings that give a value its
@@ -8,9 +8,10 @@ public class UpdateOperationRequest
 {
     public string? Name { get; set; }
 
-    public Guid? DataSourceReferenceId { get; set; }
-
-    public string? Topic { get; set; }
+    /// <summary>
+    /// An existing data point (subscription) of the home's broker. No new subscription is created.
+    /// </summary>
+    public Guid? DataReferenceId { get; set; }
 
     public bool? IsJson { get; set; }
 

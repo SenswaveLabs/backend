@@ -9,8 +9,7 @@ internal static class UpdateOperationExtensions
         UserId = userId,
         OperationId = operationId,
         Name = request.Name,
-        DataSourceReferenceId = request.DataSourceReferenceId,
-        Topic = request.Topic,
+        DataReferenceId = request.DataReferenceId,
         IsJson = request.IsJson,
         JsonNames = request.JsonNames,
         SaveOnUserAction = request.SaveOnUserAction

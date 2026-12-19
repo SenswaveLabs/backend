@@ -1,10 +1,8 @@
-using Senswave.Abstractions.Messaging.Interfaces;
+﻿using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
-using Senswave.Integration.DataSource.CreateSubscription;
-using Senswave.Integration.DataSource.DeleteSubscription;
 using Senswave.Integration.DataSource.SubscribtionTopic;
 using Senswave.Integration.Devices.Events;
 using Senswave.Integration.Homes.HomeDataSource;
@@ -18,8 +16,6 @@ public class UpdateOperationHandler(
     IOperationCommandRepository commandRepository,
     IRequestClient<HomeDataSourceRequest> defaultBrokerClient,
     IRequestClient<SubscribtionTopicRequest> subscriptionClient,
-    IRequestClient<CreateSubscriptionRequest> createSubscriptionClient,
-    IRequestClient<DeleteSubscriptionRequest> deleteSubscriptionClient,
     ILogger<UpdateOperationHandler> logger,
     IPublishMessageBus messageBus) : ICommandHandler<UpdateOperationCommand>
 {
@@ -47,7 +43,6 @@ public class UpdateOperationHandler(
         var name = request.Name ?? operation.Name;
         var configuration = UpdatedConfiguration(operation.Configuration, request);
 
-        // Validate the complete operation before a subscription is created in DataSources.
         var validationResult = await factory.Initialize(
             operation.DeviceId,
             Guid.Empty,
@@ -62,24 +57,18 @@ public class UpdateOperationHandler(
         operation.Name = name;
         operation.Configuration = validationResult.Data.AsOperationEntity().Configuration;
 
-        var subscriptionResult = await ResolveSubscription(operation, request, cancellationToken);
+        var referenceResult = await ResolveDataSourceReference(operation, request, cancellationToken);
 
-        if (subscriptionResult.IsFailure)
-            return Result.Failure(subscriptionResult.Errors);
+        if (referenceResult.IsFailure)
+            return Result.Failure(referenceResult.Errors);
 
-        var subscription = subscriptionResult.Data;
-
-        var updateResult = await commandRepository.UpdateOperation(operation, subscription?.SubscriptionId, cancellationToken);
+        var updateResult = await commandRepository.UpdateOperation(operation, referenceResult.Data, cancellationToken);
 
         if (updateResult.IsFailure)
         {
             logger.LogWarning("[User: {userId}] [Operation: {operationId}] Failed to update operation.",
                 request.UserId,
                 request.OperationId);
-
-            if (subscription is not null)
-                await CompensateSubscription(subscription, cancellationToken);
-
             return Result.Failure(updateResult.Errors);
         }
 
@@ -118,15 +107,16 @@ public class UpdateOperationHandler(
     }
 
     /// <summary>
-    /// Returns the subscription the operation should be linked to, or <c>null</c> when the data point does not change.
+    /// Returns the existing data point the operation should be linked to, or <c>null</c> when it does not change.
+    /// No subscription is created here; the data point must already exist on the home's broker.
     /// </summary>
-    private async Task<Result<CreateSubscriptionResponse?>> ResolveSubscription(
+    private async Task<Result<Guid?>> ResolveDataSourceReference(
         Operation operation,
         UpdateOperationCommand request,
         CancellationToken cancellationToken)
     {
-        if (request.DataSourceReferenceId is null && request.Topic is null)
-            return Result<CreateSubscriptionResponse?>.Success(null);
+        if (request.DataReferenceId is null)
+            return Result<Guid?>.Success(null);
 
         var homeId = operation.Device!.HomeReference.HomeId;
 
@@ -137,64 +127,24 @@ public class UpdateOperationHandler(
         if (brokerResponse.Message.IsFailure)
         {
             logger.LogWarning("[User: {userId}] [Home: {homeId}] Default broker not found.", request.UserId, homeId);
-            return Result<CreateSubscriptionResponse?>.Failure(UpdateOperationErrors.BrokerNotFound);
+            return Result<Guid?>.Failure(UpdateOperationErrors.BrokerNotFound);
         }
 
         var brokerId = brokerResponse.Message.DataSourceId;
 
-        if (request.DataSourceReferenceId is not null)
-        {
-            var subscriptionResponse = await subscriptionClient.GetResponse<SubscribtionTopicResponse>(
-                new SubscribtionTopicRequest { SubscriptionId = request.DataSourceReferenceId.Value },
-                cancellationToken);
-
-            if (subscriptionResponse.Message.IsFailure || subscriptionResponse.Message.BrokerId != brokerId)
-            {
-                logger.LogWarning("[User: {userId}] [Subscription: {subscriptionId}] Data point not found for broker: {brokerId}.",
-                    request.UserId,
-                    request.DataSourceReferenceId.Value,
-                    brokerId);
-                return Result<CreateSubscriptionResponse?>.Failure(UpdateOperationErrors.DataSourceReferenceNotFound);
-            }
-
-            // The subscription exists already, so it must not be removed if the update fails.
-            return Result<CreateSubscriptionResponse?>.Success(new CreateSubscriptionResponse
-            {
-                SubscriptionId = request.DataSourceReferenceId.Value,
-                Created = false
-            });
-        }
-
-        var createResponse = await createSubscriptionClient.GetResponse<CreateSubscriptionResponse>(
-            new CreateSubscriptionRequest { BrokerId = brokerId, Topic = request.Topic! },
+        var subscriptionResponse = await subscriptionClient.GetResponse<SubscribtionTopicResponse>(
+            new SubscribtionTopicRequest { SubscriptionId = request.DataReferenceId.Value },
             cancellationToken);
 
-        if (createResponse.Message.IsFailure)
+        if (subscriptionResponse.Message.IsFailure || subscriptionResponse.Message.BrokerId != brokerId)
         {
-            logger.LogWarning("[User: {userId}] [Operation: {operationId}] Failed to create subscription.",
+            logger.LogWarning("[User: {userId}] [Subscription: {subscriptionId}] Data point not found for broker: {brokerId}.",
                 request.UserId,
-                request.OperationId);
-            return Result<CreateSubscriptionResponse?>.Failure(createResponse.Message.Error);
+                request.DataReferenceId.Value,
+                brokerId);
+            return Result<Guid?>.Failure(UpdateOperationErrors.DataSourceReferenceNotFound);
         }
 
-        return Result<CreateSubscriptionResponse?>.Success(createResponse.Message);
-    }
-
-    private async Task CompensateSubscription(CreateSubscriptionResponse subscription, CancellationToken cancellationToken)
-    {
-        if (!subscription.Created)
-            return;
-
-        try
-        {
-            var response = await deleteSubscriptionClient.GetResponse<DeleteSubscriptionResponse>(
-                new DeleteSubscriptionRequest { SubscriptionId = subscription.SubscriptionId }, cancellationToken);
-            if (response.Message.IsFailure)
-                logger.LogError("[Subscription: {subscriptionId}] Compensation failed: {error}.", subscription.SubscriptionId, response.Message.Error);
-        }
-        catch (Exception exception)
-        {
-            logger.LogError(exception, "[Subscription: {subscriptionId}] Compensation request failed.", subscription.SubscriptionId);
-        }
+        return Result<Guid?>.Success(request.DataReferenceId.Value);
     }
 }

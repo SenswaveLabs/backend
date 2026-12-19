@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
@@ -130,7 +130,7 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var (_, broker, _, operation) = await TestInitialize();
         var oldReferenceId = await GetDataReferenceId(operation);
         var subscription = await Tests.PostSubscribtion(CreateUnauthorizedClient(), broker);
-        var request = new JsonObject { ["dataSourceReferenceId"] = subscription };
+        var request = new JsonObject { ["dataReferenceId"] = subscription };
 
         // Act
         var response = await client.PatchAsync(OperationPath(operation), request.Serialize());
@@ -142,11 +142,13 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     }
 
     [Fact]
-    public async Task UserCanLinkByTopic()
+    public async Task TopicIsNotAcceptedAndNoSubscriptionIsCreated()
     {
         // Arrange
         var client = await AuthorizedUser();
         var (_, _, _, operation) = await TestInitialize();
+        var before = await GetOperation(client, operation);
+        var linkedBefore = await GetLinkedSubscriptionId(operation);
         var topic = $"test/{Guid.NewGuid()}";
         var request = new JsonObject { ["topic"] = topic };
 
@@ -156,8 +158,9 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.True(await SubscriptionExists(topic));
-        Assert.Equal(topic, after["topic"]!.GetValue<string>());
+        Assert.False(await SubscriptionExists(topic));
+        Assert.Equal(before["topic"]!.GetValue<string>(), after["topic"]!.GetValue<string>());
+        Assert.Equal(linkedBefore, await GetLinkedSubscriptionId(operation));
     }
 
     [Fact]
@@ -169,7 +172,7 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         await UnlinkOperation(operation);
         var subscription = await Tests.PostSubscribtion(CreateUnauthorizedClient(), broker);
         var nameOnly = new JsonObject { ["name"] = "Unlinked name" };
-        var link = new JsonObject { ["dataSourceReferenceId"] = subscription };
+        var link = new JsonObject { ["dataReferenceId"] = subscription };
 
         // Act
         var nameResponse = await client.PatchAsync(OperationPath(operation), nameOnly.Serialize());
@@ -190,7 +193,7 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var admin = await AuthorizedAdmin();
         var foreignBroker = await PostForeignBroker(admin);
         var foreignSubscription = await PostSubscription(admin, foreignBroker);
-        var request = new JsonObject { ["dataSourceReferenceId"] = foreignSubscription };
+        var request = new JsonObject { ["dataReferenceId"] = foreignSubscription };
 
         // Act
         var response = await client.PatchAsync(OperationPath(operation), request.Serialize());
@@ -208,7 +211,7 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var otherDevice = await PostDevice(home);
         var otherOperation = await PostBooleanOperation(otherDevice);
         var otherSubscription = await GetLinkedSubscriptionId(otherOperation);
-        var request = new JsonObject { ["dataSourceReferenceId"] = otherSubscription };
+        var request = new JsonObject { ["dataReferenceId"] = otherSubscription };
 
         // Act
         var response = await client.PatchAsync(OperationPath(operation), request.Serialize());
@@ -217,26 +220,6 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.Contains("DataSourceReferenceAlreadyInUse", content);
-    }
-
-    [Fact]
-    public async Task TopicAndDataPointTogetherAreRejected()
-    {
-        // Arrange
-        var client = await AuthorizedUser();
-        var (_, broker, _, operation) = await TestInitialize();
-        var subscription = await Tests.PostSubscribtion(CreateUnauthorizedClient(), broker);
-        var request = new JsonObject
-        {
-            ["dataSourceReferenceId"] = subscription,
-            ["topic"] = $"test/{Guid.NewGuid()}"
-        };
-
-        // Act
-        var response = await client.PatchAsync(OperationPath(operation), request.Serialize());
-
-        // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     private static string OperationPath(Guid operationId) => $"{Paths.OperationsPath}/{operationId}";

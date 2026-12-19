@@ -1,4 +1,4 @@
-namespace Senswave.Devices.Application.Operations.Features.UpdateOperation;
+﻿namespace Senswave.Devices.Application.Operations.Features.UpdateOperation;
 
 public static class UpdateOperationErrors
 {
@@ -10,7 +10,4 @@ public static class UpdateOperationErrors
 
     public static Error DataSourceReferenceNotFound
         => Error.NotFound("DataSourceReferenceNotFound", "Data point not found.");
-
-    public static Error OneDataSourceAllowed
-        => Error.Validation("OneDataSourceAllowed", "Send either dataSourceReferenceId or topic, not both.");
 }
