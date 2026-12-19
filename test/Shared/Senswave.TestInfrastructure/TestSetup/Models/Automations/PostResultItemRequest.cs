@@ -4,9 +4,12 @@ namespace Senswave.TestInfrastructure.TestSetup.Models.Automations;
 
 public class PostResultItemRequest
 {
-    [JsonPropertyName("operationId")]
-    public Guid OperationId { get; set; } = Guid.Empty;
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = "Operation";
 
-    [JsonPropertyName("valueToSend")]
-    public JsonValue ValueToSend { get; set; } = JsonValue.Create(string.Empty);
+    [JsonPropertyName("operationId")]
+    public Guid? OperationId { get; set; }
+
+    [JsonPropertyName("configuration")]
+    public JsonObject Configuration { get; set; } = [];
 }

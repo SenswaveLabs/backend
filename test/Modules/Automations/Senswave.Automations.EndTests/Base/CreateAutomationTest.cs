@@ -82,7 +82,7 @@ public class CreateAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest
         await AuthorizeClientAsUser(client);
 
         var request = await SetUpTestAndCreateAutomationRequest();
-        request.Conditions[0].ConditionConfiguration = new JsonObject
+        request.Conditions[0].Configuration = new JsonObject
         {
             ["definitelyWrongConfiguration"] = 25
         };
@@ -153,7 +153,7 @@ public class CreateAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest
             Icon = "gear",
             ConditionConnector = "And",
             Conditions = [CreateCondition(entities.Value.OperationId1)],
-            Results = [CreateResult(entities.Value.OperationId2)]
+            Results = [CreateResult(entities.Value.OperationId2, JsonValue.Create(1))]
         };
 
     }

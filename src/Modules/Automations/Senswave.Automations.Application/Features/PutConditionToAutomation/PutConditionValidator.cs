@@ -12,16 +12,15 @@ public class PutConditionValidator : AbstractValidator<PutConditionCommand>
             .NotEmpty();
 
         RuleFor(x => x.AutomationCondition)
-            .NotEmpty();
+            .NotNull();
 
-        RuleFor(x => x.AutomationCondition!.ConditionConfiguration)
-            .NotEmpty();
-
-        RuleFor(x => x.AutomationCondition!.ConditionType)
-            .NotEqual(AutomationConditionType.Empty)
-            .NotEqual(AutomationConditionType.Invalid);
-
-        RuleFor(x => x.AutomationCondition!.OperationId)
-            .NotEmpty();
+        RuleFor(x => x.AutomationCondition!)
+            .ChildRules(condition =>
+            {
+                condition.RuleFor(x => x.OperationId).NotEmpty();
+                condition.RuleFor(x => x.Type).NotEqual(ConditionType.Empty).NotEqual(ConditionType.Invalid);
+                condition.RuleFor(x => x.Configuration).NotNull();
+            })
+            .When(x => x.AutomationCondition is not null);
     }
 }

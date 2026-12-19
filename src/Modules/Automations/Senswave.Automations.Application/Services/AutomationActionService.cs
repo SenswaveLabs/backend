@@ -1,5 +1,7 @@
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Automations.Domain.Entities;
+using Senswave.Automations.Domain.Results;
+using Senswave.Automations.Domain.Results.Types.Operation;
 using Senswave.Automations.Domain.Services;
 using Senswave.Integration.Automations.TriggerOperationEvent;
 
@@ -8,6 +10,7 @@ namespace Senswave.Automations.Application.Services;
 public class AutomationActionService(
     ILogger<AutomationActionService> logger,
     IAutomationInterpreter automationInterpreter,
+    ResultFactory resultFactory,
     IPublishMessageBus bus) : IAutomationActionService
 {
     public async Task ProcessAutomationWithEvent(IList<Automation> automations, CancellationToken cancellationToken)
@@ -39,18 +42,24 @@ public class AutomationActionService(
             return;
         }
 
-        var operationsWithValues = resultsToTrigger
-            .Select(TriggerOperationWithValue)
-            .ToList();
+        var operationsWithValues = new List<TriggerOperationWithValue>();
+        foreach (var result in resultsToTrigger)
+        {
+            var created = resultFactory.Create(result);
+            if (created.IsSuccess && created.Data is OperationResult { OperationId: { } operationId } operationResult)
+            {
+                operationsWithValues.Add(new TriggerOperationWithValue { OperationId = operationId, Value = operationResult.Value });
+                continue;
+            }
+
+            logger.LogWarning("[AutomationResult: {resultId}] Skipping a result that cannot be created.", result.Id);
+        }
+
+        if (operationsWithValues.Count == 0)
+            return;
 
         var eventMessage = new ExternalDeviceActionRequest { OperationsWithValues = operationsWithValues };
 
         await bus.Publish(eventMessage, cancellationToken);
     }
-
-    private TriggerOperationWithValue TriggerOperationWithValue(AutomationResult result) => new()
-    {
-        OperationId = result.OperationId,
-        Value = result.ValueToSend
-    };
 }

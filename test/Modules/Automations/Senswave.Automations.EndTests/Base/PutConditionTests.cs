@@ -83,7 +83,6 @@ public class PutConditionTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
             .Where(automation => automation.Id == automationId)
             .Include(automation => automation.Conditions)
             .First();
-        var savedConditionOperationId = automation.Conditions[1].OperationId;
         Assert.NotNull(automation);
         Assert.Contains(automation.Conditions, automation => automation.OperationId == conditionOperationId);
     }
@@ -92,7 +91,7 @@ public class PutConditionTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
     private static PutConditionRequest Request(Guid operationId) => new()
     {
         OperationId = operationId,
-        ConditionType = "NumberCondition",
-        ConditionConfiguration = new JsonObject { ["minValue"] = 37, ["maxValue"] = 38 }
+        Type = "Number",
+        Configuration = new JsonObject { ["min"] = 37, ["max"] = 38 }
     };
 }

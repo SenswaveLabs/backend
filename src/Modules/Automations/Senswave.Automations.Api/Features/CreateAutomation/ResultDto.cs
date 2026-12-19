@@ -4,7 +4,10 @@ namespace Senswave.Automations.Api.Features.CreateAutomation;
 
 public class ResultDto
 {
-    public Guid OperationId { get; set; } = Guid.Empty;
+    // Operation
+    public string Type { get; set; } = string.Empty;
 
-    public JsonValue ValueToSend { get; set; } = JsonValue.Create(string.Empty);
+    public Guid? OperationId { get; set; }
+
+    public JsonObject Configuration { get; set; } = [];
 }

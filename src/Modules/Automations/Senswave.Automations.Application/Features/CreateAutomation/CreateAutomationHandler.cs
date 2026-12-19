@@ -1,5 +1,4 @@
 using Senswave.Automations.Domain.Entities;
-using Senswave.Automations.Domain.Factory;
 using Senswave.Automations.Domain.Options;
 using Senswave.Automations.Domain.Repositories;
 using Senswave.Automations.Domain.Services;
@@ -10,7 +9,8 @@ namespace Senswave.Automations.Application.Features.CreateAutomation;
 public class CreateAutomationHandler(
     IOptions<AutomationOptions> options,
     IAutomationAccessService automationAccessService,
-    ConditionFactory conditionFactory,
+    IAutomationConditionService conditionService,
+    IAutomationResultService resultService,
     IQueryAutomationRepository queryRepository,
     ICommandAutomationRepository commandRepository,
     IRequestClient<HomeRequest> homeRequestClient,
@@ -28,9 +28,25 @@ public class CreateAutomationHandler(
         if (!await CheckPrivilege(request, homeOwnerResult.Data, cancellationToken))
             return Result<Automation>.Failure(CreateAutomationErrors.AccessDenied);
 
-        var conditions = await conditionFactory.Create(request.Conditions, cancellationToken);
-        if (conditions.Any(c => c.IsFailure))
-            return Result<Automation>.Failure(CreateAutomationErrors.ConditionConfigurationValidationError);
+        var conditions = new List<AutomationCondition>();
+        foreach (var draft in request.Conditions)
+        {
+            var prepared = await conditionService.Prepare(draft, cancellationToken);
+            if (prepared.IsFailure)
+                return Result<Automation>.Failure(prepared.Errors);
+
+            conditions.Add(prepared.Data);
+        }
+
+        var results = new List<AutomationResult>();
+        foreach (var draft in request.Results)
+        {
+            var prepared = await resultService.Prepare(draft, cancellationToken);
+            if (prepared.IsFailure)
+                return Result<Automation>.Failure(prepared.Errors);
+
+            results.Add(prepared.Data);
+        }
 
         var automationWithTheSameName = await queryRepository
             .GetAutomationByName(request.HomeId, request.Name, cancellationToken);
@@ -57,9 +73,9 @@ public class CreateAutomationHandler(
             Icon = request.Icon,
             IsEnabled = request.IsEnabled,
 
-            Conditions = request.Conditions,
+            Conditions = conditions,
             ConditionsConnector = request.ConditionConnector,
-            Results = request.Results,
+            Results = results,
 
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow
@@ -88,7 +104,8 @@ public class CreateAutomationHandler(
             .ToList();
 
         var resultOperationIds = request.Results
-            .Select(x => x.OperationId)
+            .Where(x => x.OperationId.HasValue)
+            .Select(x => x.OperationId!.Value)
             .ToList();
 
         var allOperations = conditionOperationIds

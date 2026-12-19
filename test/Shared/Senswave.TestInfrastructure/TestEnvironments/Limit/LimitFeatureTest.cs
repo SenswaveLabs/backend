@@ -198,24 +198,25 @@ public class LimitFeatureTest(WebApplicationFactory<Program> factory) : IClassFi
         return await Tests.PostAutomationNoChecks(Factory.CreateClient(), home, conditions, results);
     }
 
-    protected PostConditionItemRequest CreateCondition(Guid operationId, string conditionType = "BooleanCondition",
+    protected PostConditionItemRequest CreateCondition(Guid operationId, string conditionType = "Boolean",
         JsonObject? conditionConfig = null)
     {
-        conditionConfig ??= new JsonObject { ["isOn"] = true };
+        conditionConfig ??= new JsonObject { ["value"] = true };
 
         return new PostConditionItemRequest
         {
             OperationId = operationId,
-            ConditionType = conditionType,
-            ConditionConfiguration = conditionConfig
+            Type = conditionType,
+            Configuration = conditionConfig
         };
 
     }
 
     protected PostResultItemRequest CreateResult(Guid operationId, JsonValue? valueToSend = null) => new()
     {
+        Type = "Operation",
         OperationId = operationId,
-        ValueToSend = valueToSend ?? JsonValue.Create(string.Empty)
+        Configuration = new JsonObject { ["value"] = valueToSend ?? JsonValue.Create(true) }
     };
 
     #endregion

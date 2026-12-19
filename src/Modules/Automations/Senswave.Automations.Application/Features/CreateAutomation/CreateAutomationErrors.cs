@@ -14,9 +14,6 @@ public static class CreateAutomationErrors
     public static Error NameAlreadyExists =>
         Error.Conflict("NameAlreadyExists", "Automation with given name already exists in the home");
 
-    public static Error ConditionConfigurationValidationError =>
-        Error.Validation("ConditionConfigurationValidationError", "Conditions configuration has got wrong format");
-
     public static Error FailedToGetHomeOwner =>
         Error.NotFound("FailedToGetHomeOwner", "Failed to get home owner information");
 }

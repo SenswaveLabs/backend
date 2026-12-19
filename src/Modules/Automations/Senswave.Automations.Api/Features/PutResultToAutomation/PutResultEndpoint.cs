@@ -23,7 +23,7 @@ internal sealed class PutResultEndpoint : IEndpoint
         IMediator mediator,
         IRequestContext context)
     {
-        var command = automationId.ToCommand(context.UserId, request.OperationId, request.Value);
+        var command = request.ToCommand(automationId, context.UserId);
 
         var result = await mediator.Send(command);
 

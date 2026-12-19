@@ -41,6 +41,22 @@ public class AutomationAccessService(
         return Result.Failure(AccessDenied);
     }
 
+    public async Task<Result> CanDisplayHome(Guid homeId, Guid userId, CancellationToken cancellationToken)
+    {
+        var request = new CanDisplayHomeRequest
+        {
+            UserId = userId,
+            HomeId = homeId
+        };
+
+        var result = await displayHomeClient.GetResponse<CanDisplayHomeResponse>(request, cancellationToken);
+
+        if (result.Message.IsSuccess)
+            return Result.Success();
+
+        return Result.Failure(AccessDenied);
+    }
+
     public async Task<Result> CanManageHome(HomeReference homeReference, Guid userId, CancellationToken cancellationToken)
     {
         if (IsOwner(homeReference, userId))
