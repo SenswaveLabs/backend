@@ -1,3 +1,4 @@
+using Senswave.Automations.Domain;
 using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Enums;
 using Senswave.Automations.Domain.Results;
@@ -50,6 +51,15 @@ public class OperationResultTests
     public async Task RequiresOperation()
     {
         var result = Factory.Create(Entity(null, new JsonObject { ["value"] = true }));
+        Assert.True(result.IsSuccess);
+        Assert.True((await result.Data.Validate(CancellationToken.None)).IsFailure);
+    }
+
+    [Fact]
+    public async Task RejectsTextLongerThanATextOperationAccepts()
+    {
+        var value = new string('a', AutomationValueLimits.MaxTextLength + 1);
+        var result = Factory.Create(Entity(Guid.NewGuid(), new JsonObject { ["value"] = value }));
         Assert.True(result.IsSuccess);
         Assert.True((await result.Data.Validate(CancellationToken.None)).IsFailure);
     }

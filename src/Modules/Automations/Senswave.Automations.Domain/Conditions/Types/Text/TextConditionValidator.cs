@@ -6,6 +6,6 @@ public class TextConditionValidator : AbstractValidator<TextConditionConfigurati
 {
     public TextConditionValidator()
     {
-        RuleFor(x => x.Value).NotEmpty();
+        RuleFor(x => x.Value).NotEmpty().MaximumLength(AutomationValueLimits.MaxTextLength);
     }
 }

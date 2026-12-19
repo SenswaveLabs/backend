@@ -1,3 +1,4 @@
+using Senswave.Automations.Domain;
 using Senswave.Automations.Domain.Enums;
 using System.Text.Json.Nodes;
 using Xunit;
@@ -17,11 +18,20 @@ public class TextConditionTests
         Assert.False(condition.Check(JsonValue.Create(1)));
     }
 
-    [Fact]
-    public async Task RequiresNonEmptyValue()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(AutomationValueLimits.MaxTextLength + 1)]
+    public async Task RejectsEmptyOrTooLongValue(int length)
     {
-        var condition = Create(ConditionType.Text, new JsonObject { ["value"] = "" });
+        var condition = Create(ConditionType.Text, new JsonObject { ["value"] = new string('a', length) });
         Assert.True((await condition.Validate(CancellationToken.None)).IsFailure);
+    }
+
+    [Fact]
+    public async Task AcceptsValueOfMaximumLength()
+    {
+        var condition = Create(ConditionType.Text, new JsonObject { ["value"] = new string('a', AutomationValueLimits.MaxTextLength) });
+        Assert.True((await condition.Validate(CancellationToken.None)).IsSuccess);
     }
 
     [Fact]

@@ -2,10 +2,7 @@ using FluentValidation;
 
 namespace Senswave.Automations.Domain.Conditions.Types.Boolean;
 
-public class BooleanConditionValidator : AbstractValidator<BooleanConditionConfiguration>
-{
-    public BooleanConditionValidator()
-    {
-        RuleFor(x => x.Value).NotNull();
-    }
-}
+/// <summary>
+/// The value is a required true or false, enforced when the configuration is read.
+/// </summary>
+public class BooleanConditionValidator : AbstractValidator<BooleanConditionConfiguration>;

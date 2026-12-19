@@ -1,6 +1,5 @@
 using FluentValidation;
 using Senswave.Automations.Domain.Entities;
-using System.Text.Json;
 
 namespace Senswave.Automations.Domain.Conditions.Types.Option;
 
@@ -9,13 +8,10 @@ public sealed class OptionCondition(AutomationCondition entity, OptionConditionC
 {
     public override IReadOnlyList<string> AllowedOperationTypes => ["Options"];
 
-    public override IReadOnlyList<JsonValue> ValuesToCheck =>
-        [.. (Configuration.Values ?? []).Select(x => JsonValue.Create(x))];
+    public override IReadOnlyList<JsonValue> ValuesToCheck => [.. Configuration.Values ?? []];
 
     protected override IValidator<OptionConditionConfiguration> Validator => new OptionConditionValidator();
 
     public override bool Check(JsonValue lastValue) =>
-        Configuration.Values is { } values
-        && lastValue.GetValueKind() == JsonValueKind.String
-        && values.Contains(lastValue.GetValue<string>(), StringComparer.Ordinal);
+        Configuration.Values is { } values && values.Any(value => JsonNode.DeepEquals(value, lastValue));
 }

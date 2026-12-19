@@ -22,18 +22,22 @@ public class BooleanConditionTests
         Assert.False(isOn.Check(JsonValue.Create("true")));
     }
 
-    [Fact]
-    public async Task RequiresValue()
+    [Theory]
+    [MemberData(nameof(MissingOrNonBooleanValues))]
+    public void RequiresTrueOrFalse(JsonObject configuration)
     {
-        // Arrange
-        var condition = Create(ConditionType.Boolean, []);
-
         // Act
-        var result = await condition.Validate(CancellationToken.None);
+        var result = Factory.Create(Entity(ConditionType.Boolean, configuration));
 
         // Assert
         Assert.True(result.IsFailure);
     }
+
+    public static TheoryData<JsonObject> MissingOrNonBooleanValues => [
+        [],
+        new JsonObject { ["value"] = null },
+        new JsonObject { ["value"] = "true" },
+    ];
 
     [Fact]
     public void AllowsBooleanOperationsAndChecksItsValue()
