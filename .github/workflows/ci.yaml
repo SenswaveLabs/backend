@@ -36,11 +36,11 @@ jobs:
         # its own RabbitMQ virtual host. The two end-test jobs come first so they start first.
         include:
           - name: end
-            target: test/EndTests/Senswave.EndTests/Senswave.EndTests.csproj
+            target: test/Modules/Senswave.EndTests/Senswave.EndTests.csproj
           - name: end-mqtt
-            target: test/EndTests/Senswave.MqttEndTests/Senswave.MqttEndTests.csproj
+            target: test/Modules/Senswave.MqttEndTests/Senswave.MqttEndTests.csproj
           - name: unit-integration
-            target: Senswave.sln
+            target: Senswave.slnx
             filter: Collection=UnitTests|Collection=ArchitectureTests|Collection=IntegrationTests|Collection=MqttIntegrationTests
 
     steps:

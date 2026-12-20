@@ -64,7 +64,7 @@ before the next task starts.
 
 Without subagents, do the same tasks one by one and review each result yourself.
 
-**Result:** every task is done and reviewed, and `dotnet build Senswave.sln` has no errors.
+**Result:** every task is done and reviewed, and `dotnet build Senswave.slnx` has no errors.
 
 ## 5. Test
 

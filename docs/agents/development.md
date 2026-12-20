@@ -83,7 +83,7 @@ if (widget is null)
 [ADR 0007](../adr/0007-build-enforces-code-style.md). Most problems can be fixed automatically:
 
 ```powershell
-dotnet format Senswave.sln --severity warn --exclude-diagnostics CS8618
+dotnet format Senswave.slnx --severity warn --exclude-diagnostics CS8618
 ```
 
 Keep the exclusion. Without it, the tool makes every `DbSet` nullable and the build breaks.
@@ -183,7 +183,7 @@ When a change makes a technical decision that others must follow, or that is har
 
 ## Before you open a pull request
 
-1. Build the whole solution: `dotnet build Senswave.sln`. It must have no errors.
+1. Build the whole solution: `dotnet build Senswave.slnx`. It must have no errors.
 2. Run the tests of the module you changed, including the end-to-end tests.
 3. Start the title with `feat:`, `fix:` or `chore:`.
 4. Do not add or update a package unless it was agreed. Versions live only in

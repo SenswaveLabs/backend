@@ -4,9 +4,9 @@ Run commands from the repository root.
 
 | Tool | Why | How |
 |------|-----|-----|
-| `dotnet build` | Proves that all modules still compile together | `dotnet build Senswave.sln` |
-| `dotnet format` | Fixes formatting and most style errors | `dotnet format Senswave.sln --severity warn --exclude-diagnostics CS8618` |
-| `dotnet test` | Runs tests; select the kind with the `Collection` trait | `dotnet test Senswave.sln --filter "Collection=UnitTests"` |
+| `dotnet build` | Proves that all modules still compile together | `dotnet build Senswave.slnx` |
+| `dotnet format` | Fixes formatting and most style errors | `dotnet format Senswave.slnx --severity warn --exclude-diagnostics CS8618` |
+| `dotnet test` | Runs tests; select the kind with the `Collection` trait | `dotnet test Senswave.slnx --filter "Collection=UnitTests"` |
 | Docker | Integration and end-to-end tests start their own containers | Must be running. Do not stop or remove containers you did not start |
 | Docker Compose | Full local environment with test accounts | `docker compose up -d --build` in `docker`. Never use `down --volumes` without permission: it deletes the local database |
 | `dotnet ef` | Generates migrations, so that they match the model | See [development rules](development.md#work-with-the-database) |

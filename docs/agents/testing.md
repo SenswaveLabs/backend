@@ -23,7 +23,7 @@ Do not write unit tests for endpoints or handlers; see
   by it, so a class without it never runs there.
 - Extend `BaseFeatureTest` in an end-to-end test. It has helpers that sign users in and create
   homes, devices, operations and widgets. Example:
-  [GetWidgetTest](../../test/EndTests/Senswave.EndTests/Devices/Widgets/GetWidgetTest.cs).
+  [GetWidgetTest](../../test/Modules/Senswave.EndTests/Devices/Widgets/GetWidgetTest.cs).
 - Put an end-to-end test in `Senswave.EndTests`, in the folder of its module. Put it in
   `Senswave.MqttEndTests` only when it needs a real MQTT broker.
 - Wait for a condition, not for a fixed time: use `Wait.Until` / `Wait.For` from
@@ -39,7 +39,7 @@ Do not write unit tests for endpoints or handlers; see
 
 | When | What |
 |------|------|
-| After each change | `dotnet build Senswave.sln`, then the unit and architecture tests |
+| After each change | `dotnet build Senswave.slnx`, then the unit and architecture tests |
 | Before you hand over the change | [Affected](workflow.md#5-test) end-to-end tests, chosen with a filter |
 | After the user has reviewed the change, or when they ask | All end-to-end tests of the changed module |
 | On a pull request | CI runs everything |
