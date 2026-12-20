@@ -20,7 +20,9 @@ public class UserRateLimiterTests(LimitTestEnvironment factory) : LimitFeatureTe
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var brokerId = await PostBroker();
+        // The rate limiter runs before the endpoint, so the broker does not have to exist.
+        // Creating one would count against the broker limit that the other limit tests share.
+        var brokerId = Guid.NewGuid();
 
         var response = await client.GetAsync(Paths.ClientsPath(brokerId));
         for (var i = 0; i < options.Value.TokenLimit; i++)
@@ -43,7 +45,9 @@ public class UserRateLimiterTests(LimitTestEnvironment factory) : LimitFeatureTe
 
         // Act
         await AuthorizeClientAsAdmin(client);
-        var brokerId = await PostBroker();
+        // The rate limiter runs before the endpoint, so the broker does not have to exist.
+        // Creating one would count against the broker limit that the other limit tests share.
+        var brokerId = Guid.NewGuid();
 
         var response = await client.GetAsync(Paths.ClientsPath(brokerId));
         for (var i = 0; i < options.Value.TokenLimit; i++)
