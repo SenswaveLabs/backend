@@ -1,12 +1,11 @@
 ﻿using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.DataSources.Application.Brokers.Sessions;
 using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Brokers.Extensions;
 using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
+using Senswave.DataSources.Domain.Brokers.Sessions.Services;
 using Senswave.Integration.DataSource.BrokerConnection.Start;
-using Senswave.Integration.DataSource.Events;
 using Senswave.Integration.DataTransfer.DataSourceState;
 
 namespace Senswave.DataSources.Application.Brokers.Clients.StartClient;
@@ -15,6 +14,7 @@ internal sealed class StartClientHandler(
     IClientProxy clientProxy,
     ISessionQueryRepository queryRepository,
     ISessionCommandRepository sessionRepository,
+    ISessionEventsPublisher sessionEvents,
     IPublishMessageBus messageBus,
     ILogger<StartClientHandler> logger) : ICommandHandler<StartClientCommand>
 {
@@ -44,7 +44,7 @@ internal sealed class StartClientHandler(
             return Result.Failure(StartClientErrors.FailedToEndOldSessions);
         }
 
-        await messageBus.PublishSessionsChanged(broker, endOldSessions.Data, DataSourceSessionChange.Finished, cancellationToken);
+        await sessionEvents.PublishFinished(broker, endOldSessions.Data, cancellationToken);
 
         var newSession = new Session
         {
@@ -65,7 +65,7 @@ internal sealed class StartClientHandler(
             return Result.Failure(StartClientErrors.FailedToStartSession);
         }
 
-        await messageBus.PublishSessionChanged(broker, newSession.Id, DataSourceSessionChange.Created, cancellationToken);
+        await sessionEvents.PublishCreated(broker, newSession.Id, cancellationToken);
 
         var result = await clientProxy.Start(broker, newSession.Id, request.Username, request.Password, cancellationToken);
 
@@ -78,7 +78,7 @@ internal sealed class StartClientHandler(
         var finishSessionResult = await sessionRepository.FinishSession(newSession, cancellationToken);
 
         if (finishSessionResult)
-            await messageBus.PublishSessionChanged(broker, newSession.Id, DataSourceSessionChange.Finished, cancellationToken);
+            await sessionEvents.PublishFinished(broker, [newSession.Id], cancellationToken);
 
         await messageBus.Publish(new DataSourceStateEvent
         {

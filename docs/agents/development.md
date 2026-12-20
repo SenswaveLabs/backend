@@ -104,6 +104,16 @@ These rules describe the rest of the existing style.
 - Take dependencies through a primary constructor and use its parameters directly, without copying
   them to fields.
 - Make endpoints `internal sealed` and repositories `internal`.
+- Put logic that needs a dependency, such as the message bus, a repository or options, in a class
+  that is injected, not in a static class that takes the dependency as a parameter. Give the
+  class an interface whenever its signature allows it: put the interface in `Domain` and the
+  `internal sealed` class in `Application` or `Infrastructure`. Without an interface, inject the
+  `internal sealed` class itself.
+  Register it as scoped; use transient or singleton only when there is a reason, such as a
+  singleton that keeps state for the whole process. Example:
+  [SessionEventsPublisher](../../src/Modules/DataSource/Senswave.DataSources.Application/Brokers/Sessions/Services/SessionEventsPublisher.cs).
+- Keep static classes for code without dependencies: registration extensions, mapping between
+  the contract and the application models, and constants.
 - Use a class with `{ get; set; }` properties for commands, queries, requests and responses. Use a
   record for messages in `Senswave.Integration`.
 - Give properties a safe default: `string.Empty`, `[]` or `Guid.Empty`.

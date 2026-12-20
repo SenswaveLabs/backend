@@ -2,7 +2,9 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MQTTnet;
 using Senswave.DataSources.Application.Brokers.Brokers.Services;
+using Senswave.DataSources.Application.Brokers.Sessions.Services;
 using Senswave.DataSources.Domain.Brokers.Brokers.Services;
+using Senswave.DataSources.Domain.Brokers.Sessions.Services;
 
 namespace Senswave.DataSources.Application;
 
@@ -16,6 +18,7 @@ public static class DataSourcesExtensions
 
         services.TryAddTransient<MqttFactory>();
         services.AddSingleton<IBrokerService, BrokerService>();
+        services.AddScoped<ISessionEventsPublisher, SessionEventsPublisher>();
 
         return services;
     }
