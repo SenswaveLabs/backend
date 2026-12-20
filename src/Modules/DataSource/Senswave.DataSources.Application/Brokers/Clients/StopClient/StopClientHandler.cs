@@ -1,8 +1,11 @@
-﻿using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
+﻿using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.DataSources.Application.Brokers.Sessions;
+using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
 using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
 using Senswave.Integration.DataSource.BrokerConnection.ClientExists;
 using Senswave.Integration.DataSource.BrokerConnection.Stop;
+using Senswave.Integration.DataSource.Events;
 
 namespace Senswave.DataSources.Application.Brokers.Clients.StopClient;
 
@@ -10,6 +13,7 @@ internal sealed class StopClientHandler(
     IClientProxy clientProxy,
     ISessionCommandRepository sessionRepository,
     IBrokerCommandRepository brokerRepository,
+    IPublishMessageBus messageBus,
     ILogger<StopClientHandler> logger)
     : ICommandHandler<StopClientCommand>
 {
@@ -40,7 +44,11 @@ internal sealed class StopClientHandler(
             return Result.Failure(StartClientErrors.FailedToStopClient);
         }
 
-        await sessionRepository.FinishSession(response.Data, cancellationToken);
+        var finishSessionResult = await sessionRepository.FinishSession(response.Data, cancellationToken);
+
+        if (finishSessionResult)
+            await messageBus.PublishSessionChanged(broker, response.Data, DataSourceSessionChange.Finished, cancellationToken);
+
         logger.LogInformation("[User: {userId}] [Broker: {brokerId}] Client stopped successfully.", request.UserId, request.BrokerId);
         return Result.Success();
     }

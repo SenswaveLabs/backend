@@ -1,5 +1,7 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using MassTransit.Testing;
+using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Interfaces;
+using Senswave.Integration.DataSource.Events;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 
 namespace Senswave.MqttEndTests.DataSources.Clients;
@@ -14,8 +16,11 @@ public class StopClientTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
         // Arrange
         var client = CreateClient();
         var clientService = Services.GetRequiredService<IClientService>();
+        var testHarness = Services.GetRequiredService<ITestHarness>();
 
         // Act
+        await testHarness.Start();
+
         var brokerId = await PostMqttBroker();
         await AuthorizeClientAsUser(client);
         await StartBrokerClient(brokerId);
@@ -27,6 +32,10 @@ public class StopClientTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
         // Assert
         Assert.True(HttpStatusCode.NoContent == stopResponse.StatusCode, $"Is client working: {currentClient.IsFailure} {response}");
         Assert.True(currentClient.IsFailure);
+        Assert.True(await testHarness.Published.Any<DataSourceSessionChangedEvent>(x =>
+            x.Context.Message.DataSourceId == brokerId
+            && x.Context.Message.OwnerId != Guid.Empty
+            && x.Context.Message.Change == DataSourceSessionChange.Finished));
 
         // Cleanup
         await StopBrokerClientInternal(brokerId);

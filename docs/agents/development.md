@@ -24,6 +24,11 @@ The architecture tests check the Domain, Application and Infrastructure rows.
 - to receive either, write an `IConsumer<T>` in `Infrastructure` and register it in the
   module's infrastructure extensions class.
 
+**Code that saves data never publishes.** A repository saves and returns what changed; the handler,
+consumer or service that called it publishes the events after the save succeeded, and publishes
+nothing when it failed. A lost event is acceptable, an event about a change that was not stored is
+not. The architecture tests check this; see [ADR 0010](../adr/0010-publish-events-after-the-save.md).
+
 ## Add an endpoint
 
 Use [GetWidget](../../src/Modules/Devices/Senswave.Devices.Application/Widgets/Features/GetWidget) as

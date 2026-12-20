@@ -5,7 +5,7 @@ namespace Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
 public interface ISessionCommandRepository
 {
     Task<Result> CreateSession(Session session, CancellationToken cancellationToken);
-    Task<Result> FinishSessions(Guid brokerId, CancellationToken cancellationToken);
+    Task<Result<IReadOnlyCollection<Guid>>> FinishSessions(Guid brokerId, CancellationToken cancellationToken);
     Task<Result> FinishSession(Session session, CancellationToken cancellationToken);
     Task<Result> FinishSession(Guid sessionId, CancellationToken cancellationToken);
     Task<Result> CreateSessionLog(Guid sessionId, Log log, CancellationToken cancellationToken);
