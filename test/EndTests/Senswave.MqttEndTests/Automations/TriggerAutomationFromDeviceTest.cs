@@ -57,8 +57,6 @@ public class TriggerAutomationFromDeviceTest(MqttTestEnvironment factory) : Mqtt
             Payload = /*lang=json,strict*/ "{\"value\": true}"
         });
 
-        // Take time for automation service
-        await Task.Delay(2000);
         await AuthorizeClientAsUser(client);
 
         // Assert
@@ -164,11 +162,7 @@ public class TriggerAutomationFromDeviceTest(MqttTestEnvironment factory) : Mqtt
             Payload = /*lang=json,strict*/ "{\"value\": true}"
         });
 
-        await Task.Delay(4000);
-
-        var resultOp = await dataSourceContext.Operations
-            .Where(v => v.Id == resultsOperation)
-            .FirstAsync();
+        var resultOp = await WaitForOperationValues(resultsOperation);
 
         // Assert
         Assert.Single(resultOp.Values);

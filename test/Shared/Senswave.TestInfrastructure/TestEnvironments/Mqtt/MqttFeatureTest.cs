@@ -5,11 +5,13 @@ using MQTTnet.Client;
 using MQTTnet.Formatter;
 using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.DataSources.Infrastructure;
+using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.ValueObjects;
 using Senswave.Devices.Infrastructure;
 using Senswave.Homes.Infrastructure;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.Fixtures.Mqtt;
+using Senswave.TestInfrastructure.Helpers;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestEnvironments.Common;
 using Senswave.TestInfrastructure.TestSetup.Initializers;
@@ -103,42 +105,38 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
     #region DataSource
 
-    protected async Task DeleteBroker()
+    protected Task DeleteBroker() => RemoveMqttBrokers();
+
+    /// <summary>
+    /// Removes every broker that points at the test MQTT broker, directly in the database.
+    /// Brokers are unique by address, and all MQTT end tests share one database, so a broker
+    /// left by an earlier test (possibly assigned to a home, which blocks deletion through the API)
+    /// would make the next POST fail with 409.
+    /// </summary>
+    private async Task RemoveMqttBrokers()
     {
-        var client = Factory.CreateClient();
         using var scope = Factory.Services.CreateScope();
         var dataSourceContext = scope.ServiceProvider.GetRequiredService<DataSourcesContext>();
 
-        var broker = await dataSourceContext.Brokers
-            .Where(x => x.BrokerInfo.Port == MqttFixture.Port)
+        var brokers = await dataSourceContext.Brokers
             .Where(x => x.BrokerInfo.Url == MqttFixture.Hostname)
-            .FirstOrDefaultAsync();
+            .Where(x => x.BrokerInfo.Port == MqttFixture.Port)
+            .ToListAsync();
 
-        if (broker is null)
+        if (brokers.Count == 0)
             return;
 
-        await StopBrokerClientInternal(broker.Id);
+        foreach (var broker in brokers)
+            await StopBrokerClientInternal(broker.Id);
 
-        await Tests.DeleteBrokerNoCheks(Factory.CreateClient(), broker.Id);
+        dataSourceContext.Brokers.RemoveRange(brokers);
+        await dataSourceContext.SaveChangesAsync();
     }
 
     protected async Task<Guid> PostMqttBroker(HttpClient client)
     {
         //Arrange
-        using var scope = Factory.Services.CreateScope();
-        var dataSourceContext = scope.ServiceProvider.GetRequiredService<DataSourcesContext>();
-
-        var broker = await dataSourceContext.Brokers
-            .Where(x => x.BrokerInfo.Url == MqttFixture.Hostname)
-            .FirstOrDefaultAsync();
-
-        if (broker is not null)
-        {
-            await StopBrokerClientInternal(broker.Id);
-
-            dataSourceContext.Brokers.Remove(broker);
-            await dataSourceContext.SaveChangesAsync();
-        }
+        await RemoveMqttBrokers();
 
         var request = RequestFactory.CreatePostBrokerRequest(
             name: "Mqtt Broker",
@@ -168,20 +166,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     {
         //Arrange
         var client = Factory.CreateClient();
-        using var scope = Factory.Services.CreateScope();
-        var dataSourceContext = scope.ServiceProvider.GetRequiredService<DataSourcesContext>();
-
-        var broker = await dataSourceContext.Brokers
-            .Where(x => x.BrokerInfo.Url == MqttFixture.Hostname)
-            .FirstOrDefaultAsync();
-
-        if (broker is not null)
-        {
-            await StopBrokerClientInternal(broker.Id);
-
-            dataSourceContext.Brokers.Remove(broker);
-            await dataSourceContext.SaveChangesAsync();
-        }
+        await RemoveMqttBrokers();
 
         var request = RequestFactory.CreatePostBrokerRequest(
             name: "Mqtt Broker",
@@ -212,7 +197,6 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     public async Task StartBrokerClient(Guid brokerId)
     {
         // Arrange
-        await Task.Delay(1000);
         var client = CreateClient();
         var clientService = Services.GetRequiredService<IClientService>();
 
@@ -249,7 +233,6 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     public async Task StartBrokerClient(HttpClient client, Guid brokerId)
     {
         // Arrange
-        await Task.Delay(1000);
         var clientService = Services.GetRequiredService<IClientService>();
 
         var request = RequestFactory.CreateStartClient(
@@ -287,7 +270,9 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
         // Act
         await clientService.StopClient(brokerId, CancellationToken.None);
-        await Task.Delay(2000);
+
+        // StopClient awaits the disconnect; only wait until the client is gone from the service.
+        await Wait.Until(() => !clientService.GetClient(brokerId).IsSuccess, $"MQTT client of broker {brokerId} to stop");
     }
 
     #endregion
@@ -540,17 +525,29 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
 
     protected async Task CheckIfBooleanAutomationResultSaved(Guid resultOperationId, bool expectedResult)
     {
-        using var scope = Factory.Services.CreateScope();
-        var operationContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
-        var resultOperation = await operationContext.Operations
-            .Include(o => o.Values)
-            .FirstOrDefaultAsync(o => o.Id == resultOperationId);
+        var resultOperation = await WaitForOperationValues(resultOperationId);
 
-        Assert.NotNull(resultOperation);
         var resultValue1 = resultOperation.Values.First().Value.GetValue<bool>();
         Assert.Equal(expectedResult, resultValue1);
-
     }
+
+    /// <summary>
+    /// Waits until the operation has at least one saved value, for example after an automation ran,
+    /// and returns it with its values. Each check reads through a new scope, so it sees new rows.
+    /// </summary>
+    protected Task<Operation> WaitForOperationValues(Guid operationId, TimeSpan? timeout = null)
+        => Wait.For(async cancellationToken =>
+        {
+            using var scope = Factory.Services.CreateScope();
+            var operationContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+            var operation = await operationContext.Operations
+                .AsNoTracking()
+                .Include(o => o.Values)
+                .FirstOrDefaultAsync(o => o.Id == operationId, cancellationToken);
+
+            Assert.NotNull(operation);
+            return operation.Values.Count > 0 ? operation : null;
+        }, $"a value saved for operation {operationId}", timeout);
 
     protected async Task OperationNotTriggered(Guid resultOperationId)
     {

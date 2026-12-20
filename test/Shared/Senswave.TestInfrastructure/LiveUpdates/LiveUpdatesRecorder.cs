@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.SignalR.Client;
+using Senswave.TestInfrastructure.Helpers;
 using System.Text.Json.Nodes;
 
 namespace Senswave.TestInfrastructure.LiveUpdates;
@@ -29,19 +30,17 @@ public sealed class LiveUpdatesRecorder
 
     public async Task<JsonObject> WaitFor(string type, Func<JsonObject, bool>? match = null, int timeoutSeconds = 10)
     {
-        var deadline = DateTime.UtcNow.AddSeconds(timeoutSeconds);
-        while (DateTime.UtcNow < deadline)
+        try
         {
-            var found = Find(type, match);
-            if (found is not null)
-                return found;
-            await Task.Delay(50);
+            return await Wait.For(_ => Task.FromResult(Find(type, match)), $"live event '{type}'", TimeSpan.FromSeconds(timeoutSeconds));
         }
-
-        string received;
-        lock (_lock)
-            received = string.Join(", ", _updates.Select(u => u.Type));
-        throw new Xunit.Sdk.XunitException($"Live event '{type}' was not received within {timeoutSeconds}s. Received: [{received}]");
+        catch (Xunit.Sdk.XunitException)
+        {
+            string received;
+            lock (_lock)
+                received = string.Join(", ", _updates.Select(u => u.Type));
+            throw new Xunit.Sdk.XunitException($"Live event '{type}' was not received within {timeoutSeconds}s. Received: [{received}]");
+        }
     }
 
     public int Count(string type)

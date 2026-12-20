@@ -43,14 +43,12 @@ public class TileActionTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
         await AuthorizeClientAsUser(client);
         var response = await client.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction);
 
-        await Task.Delay(1000);
-
         // Assert
         Assert.True(connection.IsSuccess);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.True(testHarrness.Consumed.Select<PublishMessageToDeviceRequest>().Any());
-        Assert.True(testHarrness.Consumed.Select<PublishMessageRequest>().Any());
-        Assert.True(testHarrness.IsMessageInSystem<DeviceTileActionEvent>(), "Event was not published.");
+        await testHarrness.WaitForConsumed<PublishMessageToDeviceRequest>();
+        await testHarrness.WaitForConsumed<PublishMessageRequest>();
+        await testHarrness.WaitForInSystem<DeviceTileActionEvent>();
 
         //Cleanup
         await StopBrokerClientInternal(broker);
@@ -90,10 +88,9 @@ public class TileActionTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
 
         // Act
         await brokerClient.PublishAsync(message, default);
-        await Task.Delay(1000);
 
         // Assert
-        Assert.True(testHarrness.Published.Select<DeviceTileActionEvent>().Any(), "Presence event was not published.");
+        await testHarrness.WaitForPublished<DeviceTileActionEvent>();
 
         // Cleanup
         await MqttHelpers.Cleanup(brokerClient);

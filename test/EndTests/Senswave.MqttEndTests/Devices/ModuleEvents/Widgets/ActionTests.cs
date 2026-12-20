@@ -41,14 +41,12 @@ public class ActionTests(MqttTestEnvironment factory) : MqttFeatureTest(factory)
         await AuthorizeClientAsUser(client);
         var response = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
 
-        await Task.Delay(1000);
-
         // Assert
         Assert.True(connection.IsSuccess);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.True(testHarrness.Consumed.Select<PublishMessageToDeviceRequest>().Any());
-        Assert.True(testHarrness.Consumed.Select<PublishMessageRequest>().Any());
-        Assert.True(testHarrness.IsMessageInSystem<WidgetActionEvent>(), "Event was not published.");
+        await testHarrness.WaitForConsumed<PublishMessageToDeviceRequest>();
+        await testHarrness.WaitForConsumed<PublishMessageRequest>();
+        await testHarrness.WaitForInSystem<WidgetActionEvent>();
 
         //Cleanup
         await StopBrokerClientInternal(broker);
@@ -88,10 +86,9 @@ public class ActionTests(MqttTestEnvironment factory) : MqttFeatureTest(factory)
 
         // Act
         await brokerClient.PublishAsync(message, default);
-        await Task.Delay(1000);
 
         // Assert
-        Assert.True(testHarrness.Published.Select<WidgetActionEvent>().Any(), "ProcessedOperationTriggerAutomationEvent event was not published.");
+        await testHarrness.WaitForPublished<WidgetActionEvent>();
 
         // Cleanup
         await MqttHelpers.Cleanup(brokerClient);

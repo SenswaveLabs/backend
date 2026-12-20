@@ -46,9 +46,6 @@ public class TriggerAutomationFromWidgetTest(MqttTestEnvironment factory) : Mqtt
         var response = await client.PostAsync($"{Paths.WidgetsPath}/{guids["widget"]}/action", action);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 
-        // Take time for automation service
-        await Task.Delay(2000);
-
         // Assert
         await CheckIfBooleanAutomationResultSaved(guids["result"], expectedResult);
 
@@ -91,11 +88,7 @@ public class TriggerAutomationFromWidgetTest(MqttTestEnvironment factory) : Mqtt
         await SetPresenceOperationValue(presenceOperation, true);
         var response = await client.PostAsync($"{Paths.WidgetsPath}/{widgetId}/action", action);
 
-        await Task.Delay(4000);
-
-        var resultOperation = await assertContext.Operations
-            .Where(v => v.Id == resultsOperation)
-            .FirstAsync();
+        var resultOperation = await WaitForOperationValues(resultsOperation);
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);

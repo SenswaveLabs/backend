@@ -4,6 +4,7 @@ using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Integration.DataSource.Events;
 using Senswave.Integration.DataTransfer.DataSourceState;
 using Senswave.LiveUpdates.Api.Events.DataSources;
+using Senswave.TestInfrastructure.Helpers;
 using Senswave.TestInfrastructure.LiveUpdates;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Text.Json.Nodes;
@@ -38,7 +39,7 @@ public class DataSourceUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFe
 
         // Act
         await service.Publish(message);
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
+        await Wait.Until(() => resultData.ContainsKey("state"), "data source state update");
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
@@ -132,7 +133,7 @@ public class DataSourceUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFe
 
         // Act
         await service.Publish(message);
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
+        await Wait.Until(() => resultData.ContainsKey("state"), "data source state update");
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);

@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Integration.DataTransfer.Devices;
+using Senswave.TestInfrastructure.Helpers;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Text.Json.Nodes;
 
@@ -39,7 +40,7 @@ public class WidgetUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
 
         // Act
         await service.Publish(message);
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
+        await Wait.Until(() => receivedWidgetId.Length > 0, "widget update");
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
@@ -78,7 +79,7 @@ public class WidgetUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
 
         // Act
         await service.Publish(message);
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
+        await Wait.Until(() => widgets.Count > 0, "widgets update");
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
@@ -115,7 +116,7 @@ public class WidgetUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
 
         // Act
         await service.Publish(message);
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
+        await Wait.Until(() => receivedWidgetId.Length > 0, "widget update");
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);

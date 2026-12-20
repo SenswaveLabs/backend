@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Integration.DataTransfer.Devices;
+using Senswave.TestInfrastructure.Helpers;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Text.Json.Nodes;
 
@@ -34,7 +35,7 @@ public class DevicePresenceUpdatesTests(BaseTestEnvironment factory) : BaseSigna
 
         // Act
         await service.Publish(message);
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
+        await Wait.Until(() => receivedDeviceId == deviceId, "presence update of the device");
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
@@ -64,7 +65,7 @@ public class DevicePresenceUpdatesTests(BaseTestEnvironment factory) : BaseSigna
 
         // Act
         await service.Publish(message);
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
+        await Wait.Until(() => receivedDeviceId == deviceId, "presence update of the device");
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);

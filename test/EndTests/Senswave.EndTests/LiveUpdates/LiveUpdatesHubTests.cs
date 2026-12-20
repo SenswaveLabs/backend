@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.SignalR.Client;
+using Senswave.TestInfrastructure.Helpers;
 using Senswave.TestInfrastructure.LiveUpdates;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 
@@ -65,7 +66,7 @@ public class LiveUpdatesHubTests(BaseTestEnvironment factory) : BaseFeatureTest(
         // Act
         await connection.StartAsync();
         await connection.InvokeAsync("Initialize", homeId.ToString());
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
+        await Wait.Until(() => initialized, "Initialized");
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
@@ -96,7 +97,7 @@ public class LiveUpdatesHubTests(BaseTestEnvironment factory) : BaseFeatureTest(
         // Act
         await connection.StartAsync();
         await connection.InvokeAsync("Initialize", homeId.ToString());
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
+        await Wait.Until(() => noAccessToHome, "FailedToInitialize");
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
@@ -122,7 +123,7 @@ public class LiveUpdatesHubTests(BaseTestEnvironment factory) : BaseFeatureTest(
         // Act
         await connection.StartAsync();
         await connection.InvokeAsync("Initialize", homeId.ToString());
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
+        await Wait.Until(() => initialized, "Initialized");
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
@@ -145,7 +146,7 @@ public class LiveUpdatesHubTests(BaseTestEnvironment factory) : BaseFeatureTest(
         // Act
         await connection.StartAsync();
         await connection.InvokeAsync("Initialize", "not-a-guid");
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
+        await Wait.Until(() => failureReason is not null, "FailedToInitialize");
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
@@ -170,10 +171,10 @@ public class LiveUpdatesHubTests(BaseTestEnvironment factory) : BaseFeatureTest(
         // Act
         await connection.StartAsync();
         await connection.InvokeAsync("Initialize", homeId.ToString());
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
+        await Wait.Until(() => initCount == 1, "first Initialized");
 
         await connection.InvokeAsync("Initialize", homeId.ToString());
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
+        await Wait.Until(() => initCount == 2, "second Initialized");
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);

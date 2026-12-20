@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Integration.DataTransfer.Devices;
 using Senswave.LiveUpdates.Api.Events.Devices;
+using Senswave.TestInfrastructure.Helpers;
 using Senswave.TestInfrastructure.LiveUpdates;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Text.Json.Nodes;
@@ -36,7 +37,7 @@ public class DeviceUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
 
         // Act
         await service.Publish(message);
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
+        await Wait.Until(() => receivedDeviceId == deviceId, "tile update of the device");
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
@@ -66,7 +67,7 @@ public class DeviceUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFeatur
 
         // Act
         await service.Publish(message);
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
+        await Wait.Until(() => receivedDeviceId == deviceId, "tile update of the device");
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);

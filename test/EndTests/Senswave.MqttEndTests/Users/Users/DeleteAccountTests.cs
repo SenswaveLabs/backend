@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.DataSources.Infrastructure;
 using Senswave.Devices.Infrastructure;
+using Senswave.TestInfrastructure.Helpers;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 
 namespace Senswave.MqttEndTests.Users.Users;
@@ -36,7 +37,10 @@ public class DeleteAccountTests(MqttTestEnvironment factory) : MqttFeatureTest(f
             .FirstAsync(x => x.Id == operation.DataReference!.DataSourceDataReferenceId);
 
         await StartBrokerClient(client, dataSourceId);
-        await Task.Delay(5000);
+        await Wait.Until(
+            token => context.Logs.AnyAsync(x => x.Session.BrokerId == dataSourceId, token),
+            $"a session log of broker {dataSourceId}",
+            TimeSpan.FromSeconds(20));
 
         var connectionExists = clients.GetClient(dataSourceId).IsSuccess;
 

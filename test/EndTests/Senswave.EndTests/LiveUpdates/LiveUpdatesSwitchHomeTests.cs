@@ -1,8 +1,7 @@
 using Microsoft.AspNetCore.SignalR.Client;
-using Microsoft.Extensions.DependencyInjection;
-using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Integration.DataTransfer.DataSourceState;
 using Senswave.Integration.DataTransfer.Devices;
+using Senswave.TestInfrastructure.Helpers;
 using Senswave.TestInfrastructure.LiveUpdates;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Text.Json.Nodes;
@@ -43,27 +42,18 @@ public class LiveUpdatesSwitchHomeTests(BaseTestEnvironment factory) : BaseSigna
 
         // Initialize Home A
         await connection.InvokeAsync("Initialize", homeA.ToString());
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
 
         // Switch to Home B
         await connection.InvokeAsync("Initialize", homeB.ToString());
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
 
-        using var scope = Factory.Services.CreateScope();
-        var messageBus = scope.ServiceProvider.GetRequiredService<IPublishMessageBus>();
+        // Act: publish for the old home's device A, then for the new home's device B.
+        // The first event is handled before the second is published, so an update for it would arrive first.
+        await PublishAndWaitUntilConsumed(new DeviceTileActionEvent { DeviceId = deviceA }, e => e.DeviceId == deviceA);
+        await Publish(new DeviceTileActionEvent { DeviceId = deviceB });
+        await Wait.Until(() => receivedTileUpdates.Contains(deviceB), "tile update of the new home");
 
-        // Act: Publish update for old home's device A
-        await messageBus.Publish(new DeviceTileActionEvent { DeviceId = deviceA });
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
-
-        // Assert: deviceA update should NOT be received
+        // Assert
         Assert.DoesNotContain(deviceA, receivedTileUpdates);
-
-        // Act: Publish update for new home's device B
-        await messageBus.Publish(new DeviceTileActionEvent { DeviceId = deviceB });
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
-
-        // Assert: deviceB update SHOULD be received
         Assert.Contains(deviceB, receivedTileUpdates);
     }
 
@@ -97,27 +87,18 @@ public class LiveUpdatesSwitchHomeTests(BaseTestEnvironment factory) : BaseSigna
 
         // Initialize Home A
         await connection.InvokeAsync("Initialize", homeA.ToString());
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
 
         // Switch to Home B
         await connection.InvokeAsync("Initialize", homeB.ToString());
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
 
-        using var scope = Factory.Services.CreateScope();
-        var messageBus = scope.ServiceProvider.GetRequiredService<IPublishMessageBus>();
+        // Act: publish for the old home's device A, then for the new home's device B.
+        // The first event is handled before the second is published, so an update for it would arrive first.
+        await PublishAndWaitUntilConsumed(new DevicePresenceEvent { DeviceId = deviceA }, e => e.DeviceId == deviceA);
+        await Publish(new DevicePresenceEvent { DeviceId = deviceB });
+        await Wait.Until(() => receivedPresenceUpdates.Contains(deviceB), "presence update of the new home");
 
-        // Act: Publish update for old home's device A
-        await messageBus.Publish(new DevicePresenceEvent { DeviceId = deviceA });
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
-
-        // Assert: deviceA update should NOT be received
+        // Assert
         Assert.DoesNotContain(deviceA, receivedPresenceUpdates);
-
-        // Act: Publish update for new home's device B
-        await messageBus.Publish(new DevicePresenceEvent { DeviceId = deviceB });
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
-
-        // Assert: deviceB update SHOULD be received
         Assert.Contains(deviceB, receivedPresenceUpdates);
     }
 
@@ -149,27 +130,18 @@ public class LiveUpdatesSwitchHomeTests(BaseTestEnvironment factory) : BaseSigna
 
         // Initialize Home A
         await connection.InvokeAsync("Initialize", homeA.ToString());
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
 
         // Switch to Home B
         await connection.InvokeAsync("Initialize", homeB.ToString());
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
 
-        using var scope = Factory.Services.CreateScope();
-        var messageBus = scope.ServiceProvider.GetRequiredService<IPublishMessageBus>();
+        // Act: publish for the old home's DataSource A, then for the new home's DataSource B.
+        // The first event is handled before the second is published, so an update for it would arrive first.
+        await PublishAndWaitUntilConsumed(new DataSourceStateEvent { DataSourceId = brokerA, State = "Working" }, e => e.DataSourceId == brokerA);
+        await Publish(new DataSourceStateEvent { DataSourceId = brokerB, State = "Working" });
+        await Wait.Until(() => receivedDataSourceUpdates.Contains(brokerB), "data source update of the new home");
 
-        // Act: Publish update for old home's DataSource A
-        await messageBus.Publish(new DataSourceStateEvent { DataSourceId = brokerA, State = "Working" });
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
-
-        // Assert: brokerA update should NOT be received
+        // Assert
         Assert.DoesNotContain(brokerA, receivedDataSourceUpdates);
-
-        // Act: Publish update for new home's DataSource B
-        await messageBus.Publish(new DataSourceStateEvent { DataSourceId = brokerB, State = "Working" });
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
-
-        // Assert: brokerB update SHOULD be received
         Assert.Contains(brokerB, receivedDataSourceUpdates);
     }
 
@@ -212,15 +184,10 @@ public class LiveUpdatesSwitchHomeTests(BaseTestEnvironment factory) : BaseSigna
 
         // Act: Attempt to initialize inaccessible Home B
         await connection.InvokeAsync("Initialize", homeB.ToString());
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
 
-        Assert.True(failedToInit);
+        await Wait.Until(() => failedToInit, "FailedToInitialize for home B");
 
-        using var scope = Factory.Services.CreateScope();
-        var messageBus = scope.ServiceProvider.GetRequiredService<IPublishMessageBus>();
-
-        await messageBus.Publish(new DeviceTileActionEvent { DeviceId = deviceB });
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
+        await PublishAndWaitUntilConsumed(new DeviceTileActionEvent { DeviceId = deviceB }, e => e.DeviceId == deviceB);
 
         // Assert: No events received for deviceB
         Assert.DoesNotContain(deviceB, receivedUpdates);
@@ -268,25 +235,21 @@ public class LiveUpdatesSwitchHomeTests(BaseTestEnvironment factory) : BaseSigna
 
         // 1. Initialize Home A (succeeds)
         await connection.InvokeAsync("Initialize", homeA.ToString());
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
 
         // 2. Attempt to switch to inaccessible Home B (fails)
         await connection.InvokeAsync("Initialize", homeB.ToString());
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
 
-        Assert.True(failedToInit);
+        await Wait.Until(() => failedToInit, "FailedToInitialize for home B");
 
-        using var scope = Factory.Services.CreateScope();
-        var messageBus = scope.ServiceProvider.GetRequiredService<IPublishMessageBus>();
+        // 3. Publish event for device B -> should NOT be received.
+        //    It is handled before device A's event is published, so it would arrive first.
+        await PublishAndWaitUntilConsumed(new DeviceTileActionEvent { DeviceId = deviceB }, e => e.DeviceId == deviceB);
 
-        // 3. Publish event for device A -> should STILL be received because Home A subscription was preserved
-        await messageBus.Publish(new DeviceTileActionEvent { DeviceId = deviceA });
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
+        // 4. Publish event for device A -> should STILL be received because Home A subscription was preserved
+        await Publish(new DeviceTileActionEvent { DeviceId = deviceA });
+        await Wait.Until(() => receivedUpdates.Contains(deviceA), "tile update of device A");
+
         Assert.Contains(deviceA, receivedUpdates);
-
-        // 4. Publish event for device B -> should NOT be received
-        await messageBus.Publish(new DeviceTileActionEvent { DeviceId = deviceB });
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
         Assert.DoesNotContain(deviceB, receivedUpdates);
     }
 
@@ -315,21 +278,16 @@ public class LiveUpdatesSwitchHomeTests(BaseTestEnvironment factory) : BaseSigna
 
         // Initial initialize with device1
         await connection.InvokeAsync("Initialize", home.ToString());
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
 
         // Add device2 to the same home
         var device2 = await PostDevice(home);
 
         // Re-initialize same home to refresh device subscriptions
         await connection.InvokeAsync("Initialize", home.ToString());
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
-
-        using var scope = Factory.Services.CreateScope();
-        var messageBus = scope.ServiceProvider.GetRequiredService<IPublishMessageBus>();
 
         // Act: Publish event for newly added device2
-        await messageBus.Publish(new DeviceTileActionEvent { DeviceId = device2 });
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
+        await Publish(new DeviceTileActionEvent { DeviceId = device2 });
+        await Wait.Until(() => receivedUpdates.Contains(device2), "tile update of device 2");
 
         // Assert: device2 update SHOULD be received
         Assert.Contains(device2, receivedUpdates);
@@ -363,15 +321,11 @@ public class LiveUpdatesSwitchHomeTests(BaseTestEnvironment factory) : BaseSigna
 
         await connection.StartAsync();
         await connection.InvokeAsync("Initialize", home.ToString());
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
-
-        using var scope = Factory.Services.CreateScope();
-        var messageBus = scope.ServiceProvider.GetRequiredService<IPublishMessageBus>();
 
         // Act
-        await messageBus.Publish(new DeviceTileActionEvent { DeviceId = device });
-        await messageBus.Publish(new DevicePresenceEvent { DeviceId = device });
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
+        await Publish(new DeviceTileActionEvent { DeviceId = device });
+        await Publish(new DevicePresenceEvent { DeviceId = device });
+        await Wait.Until(() => tileEventPayload is not null && presenceEventPayload is not null, "tile and presence updates");
 
         // Assert tile event payload
         Assert.NotNull(tileEventPayload);
@@ -421,20 +375,17 @@ public class LiveUpdatesSwitchHomeTests(BaseTestEnvironment factory) : BaseSigna
 
         // Initialize Home A
         await connection.InvokeAsync("Initialize", homeA.ToString());
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
 
         // Switch to Home B (which shares the same DataSource)
         await connection.InvokeAsync("Initialize", homeB.ToString());
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
-
-        using var scope = Factory.Services.CreateScope();
-        var messageBus = scope.ServiceProvider.GetRequiredService<IPublishMessageBus>();
 
         // Act: Publish updates
-        await messageBus.Publish(new DeviceTileActionEvent { DeviceId = deviceA });
-        await messageBus.Publish(new DeviceTileActionEvent { DeviceId = deviceB });
-        await messageBus.Publish(new DataSourceStateEvent { DataSourceId = sharedBroker, State = "Working" });
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
+        await PublishAndWaitUntilConsumed(new DeviceTileActionEvent { DeviceId = deviceA }, e => e.DeviceId == deviceA);
+        await Publish(new DeviceTileActionEvent { DeviceId = deviceB });
+        await Publish(new DataSourceStateEvent { DataSourceId = sharedBroker, State = "Working" });
+        await Wait.Until(
+            () => receivedTileUpdates.Contains(deviceB) && receivedDataSourceUpdates.Contains(sharedBroker),
+            "tile update of device B and the shared data source update");
 
         // Assert:
         // 1. deviceA update should NOT be received (unsubscribed on switch)
@@ -465,7 +416,6 @@ public class LiveUpdatesSwitchHomeTests(BaseTestEnvironment factory) : BaseSigna
         var connection1 = await client1.ToSignalR(CreateHandler());
         await connection1.StartAsync();
         await connection1.InvokeAsync("Initialize", homeA.ToString());
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
 
         // Disconnect connection1
         await connection1.StopAsync();
@@ -485,15 +435,11 @@ public class LiveUpdatesSwitchHomeTests(BaseTestEnvironment factory) : BaseSigna
 
         await connection2.StartAsync();
         await connection2.InvokeAsync("Initialize", homeB.ToString());
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
-
-        using var scope = Factory.Services.CreateScope();
-        var messageBus = scope.ServiceProvider.GetRequiredService<IPublishMessageBus>();
 
         // Act
-        await messageBus.Publish(new DeviceTileActionEvent { DeviceId = deviceA });
-        await messageBus.Publish(new DeviceTileActionEvent { DeviceId = deviceB });
-        await Task.Delay(LiveUpdatesTestDefaults.DefaultTimeout);
+        await PublishAndWaitUntilConsumed(new DeviceTileActionEvent { DeviceId = deviceA }, e => e.DeviceId == deviceA);
+        await Publish(new DeviceTileActionEvent { DeviceId = deviceB });
+        await Wait.Until(() => receivedUpdates.Contains(deviceB), "tile update of device B");
 
         // Assert
         Assert.DoesNotContain(deviceA, receivedUpdates);

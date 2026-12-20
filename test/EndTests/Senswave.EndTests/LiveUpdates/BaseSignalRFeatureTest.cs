@@ -1,6 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc.Testing;
+﻿using MassTransit.Testing;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.Extensions.DependencyInjection;
+using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Api;
+using Senswave.TestInfrastructure.Helpers;
 using Senswave.TestInfrastructure.LiveUpdates;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 
@@ -27,12 +31,35 @@ public class BaseSignalRFeatureTest(WebApplicationFactory<Program> factory) : Ba
         // Act
         await connection.StartAsync();
         await connection.InvokeAsync("Initialize", homeId.ToString());
-        await Task.Delay(500);
+        await Wait.Until(() => initialized, $"live updates of home {homeId} to initialize");
 
         // Assert
         Assert.Equal(HubConnectionState.Connected, connection.State);
-        Assert.True(initialized);
 
         return (client, connection, brokerId, homeId, deviceId);
+    }
+
+    /// <summary>Publishes an integration event on this test host's bus.</summary>
+    protected async Task Publish<T>(T message) where T : class
+    {
+        using var scope = Factory.Services.CreateScope();
+        var messageBus = scope.ServiceProvider.GetRequiredService<IPublishMessageBus>();
+        await messageBus.Publish(message);
+    }
+
+    /// <summary>
+    /// Publishes an integration event and waits until its consumer has handled it.
+    /// Whatever the consumer sent to SignalR clients is then already written to their connections,
+    /// so an event published after it arrives later on the same connection. Tests use this to check
+    /// that an event did not arrive without waiting for a fixed time.
+    /// </summary>
+    protected async Task PublishAndWaitUntilConsumed<T>(T message, Func<T, bool> isThisMessage) where T : class
+    {
+        await Publish(message);
+
+        var harness = Factory.Services.GetRequiredService<ITestHarness>();
+        await Wait.Until(
+            () => harness.Consumed.Select<T>(received => isThisMessage(received.Context.Message)).Any(),
+            $"{typeof(T).Name} to be consumed");
     }
 }

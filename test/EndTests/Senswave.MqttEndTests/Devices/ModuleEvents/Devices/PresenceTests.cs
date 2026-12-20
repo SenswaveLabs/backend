@@ -48,10 +48,9 @@ public class PresenceTests(MqttTestEnvironment factory) : MqttFeatureTest(factor
 
         // Act
         await brokerClient.PublishAsync(message, default);
-        await Task.Delay(1000);
 
         // Assert
-        Assert.True(testHarrness.Published.Select<DevicePresenceEvent>().Any(), "Presence event was not published.");
+        await testHarrness.WaitForPublished<DevicePresenceEvent>();
 
         // Cleanup
         await MqttHelpers.Cleanup(brokerClient);
