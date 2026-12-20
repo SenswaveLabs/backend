@@ -15,6 +15,7 @@ using Senswave.Infrastructure.Persistence;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
+using Senswave.TestInfrastructure.Helpers;
 using Senswave.TestInfrastructure.TestSetup.Initializers;
 using Senswave.Users.Application.Auth.Google.Services;
 using Senswave.Users.Domain.Interfaces;
@@ -35,6 +36,11 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
     internal static readonly IDatabase Database = new PostgreSqlContainerFixture("SenswaveEndTests");
     internal static readonly IMessageBus MessageBus = new RabbitMqContainerFixture();
 #endif
+
+    static BaseTestEnvironment()
+    {
+        TestHostDefaults.Apply();
+    }
 
     #region Options
 
@@ -111,7 +117,7 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
     {
         builder.ConfigureAppConfiguration((ctx, config) =>
         {
-            config.AddJsonFile("appsettings.Test.json", optional: false, reloadOnChange: true);
+            config.AddJsonFile("appsettings.Test.json", optional: false, reloadOnChange: false);
         });
 
         builder.ConfigureTestServices(services =>

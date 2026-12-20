@@ -14,6 +14,7 @@ using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
 using Senswave.TestInfrastructure.Fixtures.Mqtt;
+using Senswave.TestInfrastructure.Helpers;
 using Senswave.TestInfrastructure.TestSetup.Initializers;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Mqtt;
@@ -31,6 +32,12 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
     internal static readonly IDatabase Database = new PostgreSqlContainerFixture("SenswaveMqttEndTests");
     internal static readonly IMessageBus MessageBus = new RabbitMqContainerFixture();
 #endif
+
+    static MqttTestEnvironment()
+    {
+        TestHostDefaults.Apply();
+    }
+
     internal static readonly IMqttFixture MqttFixture = new MosquittoContainerFixture();
 
     public IMqttFixture GetMqttProvider() => MqttFixture;

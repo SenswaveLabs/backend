@@ -11,6 +11,7 @@ using Senswave.Infrastructure.Persistence;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
+using Senswave.TestInfrastructure.Helpers;
 using Senswave.TestInfrastructure.TestSetup.Initializers;
 using Senswave.TestInfrastructure.TestSetup.Models.Users;
 using Senswave.Users.Domain.ValueObjects;
@@ -33,6 +34,7 @@ public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifeti
 
     static LimitTestEnvironment()
     {
+        TestHostDefaults.Apply();
         Environment.SetEnvironmentVariable("Diagnostics__Health__Port", "8080");
     }
 
