@@ -3,12 +3,14 @@ using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
 using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
+using Senswave.DataSources.Domain.Brokers.Sessions.Services;
 using Senswave.DataSources.Infrastructure.Brokers.Brokers.Features;
 using Senswave.DataSources.Infrastructure.Brokers.Brokers.Repositories;
 using Senswave.DataSources.Infrastructure.Brokers.Clients.Features.ClientLogging;
 using Senswave.DataSources.Infrastructure.Brokers.Clients.Proxy;
 using Senswave.DataSources.Infrastructure.Brokers.Features;
 using Senswave.DataSources.Infrastructure.Brokers.Sessions.Repositories;
+using Senswave.DataSources.Infrastructure.Brokers.Sessions.Services;
 using Senswave.DataSources.Infrastructure.Consumers;
 using Senswave.DataSources.Infrastructure.DataSources.Consumers;
 
@@ -29,6 +31,7 @@ public static class DataSourcesExtensions
 
         services.AddScoped<ISessionCommandRepository, SessionCommandRepository>();
         services.AddScoped<ISessionQueryRepository, SessionQueryRepository>();
+        services.AddScoped<ISessionEventsPublisher, SessionEventsPublisher>();
 
         services.RegisterConsumer<DataSourcesRemoveConsumer>();
 

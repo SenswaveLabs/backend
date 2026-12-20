@@ -3,7 +3,7 @@ using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Services;
 using Senswave.Integration.DataSource.Events;
 
-namespace Senswave.DataSources.Application.Brokers.Sessions.Services;
+namespace Senswave.DataSources.Infrastructure.Brokers.Sessions.Services;
 
 internal sealed class SessionEventsPublisher(IPublishMessageBus messageBus) : ISessionEventsPublisher
 {
