@@ -1,0 +1,73 @@
+# 0009. Run automations on triggers and limit how often they run
+
+- **Status:** Proposed
+- **Date:** 2026-12-20
+- **Related:** issue #269, [0008](0008-typed-automation-configuration.md), [0011](0011-automation-triggers-contract.md)
+
+## Context
+
+Automations ran every time a message arrived while their conditions were met. A device that
+reports a value every second, with a condition that stays true, sent the same command every
+second. Two automations that change each other's conditions could loop without end. Messages for
+one home can be processed at the same time, so two of them could start the same automation
+twice. Nothing limited how many commands one home could send.
+
+## Decision
+
+An automation has triggers. A trigger is an operation, created with `TriggerFactory` as the other
+typed parts are (type `Operation`). It fires when the value of that operation changes. Each trigger
+stores its last seen value as compact JSON in `LastValue`, and the new value is compared with it.
+When a new trigger is added, `LastValue` is set to the current value of the operation, so it does
+not fire on a value that is already there. The same operation cannot be a trigger of one automation
+twice.
+
+Devices adds the stored processed value to `ProcessedOperationTriggerAutomationEvent`. Automations
+changes `LastValue` with one conditional `UPDATE`, which succeeds only if the value is different. Two
+concurrent messages cannot both see the change. Every write that touches an automation's triggers
+locks the automation row first: runs, edits and trigger deletes. So they lock rows in the same order,
+and a trigger delete counts the remaining triggers under the lock, so two deletes cannot remove the
+last one. Deleting an automation deletes the row itself. The change of `LastValue`, the check of conditions and the limit
+counters run in one transaction, with a savepoint, so an error leaves nothing saved.
+
+When a trigger fires, all conditions of the automation must match. An automation without
+conditions matches. Conditions are checked before the limits, so a trigger whose conditions are
+not met uses no limit. The old condition connector (`And` or `Or`) is removed.
+
+Limits are a backstop, applied per home and per automation. They are set in the configuration
+`Modules:Automations:Limits` and read at startup:
+
+- `TriggerCooldownSeconds`: 30. An automation does not run again within 30 seconds of its last
+  run.
+- `RunsPerAutomationPerDay`: 20 runs of one automation per UTC calendar day.
+- `RunsPerHomePerDay`: 100 runs of all automations of one home per UTC calendar day.
+
+The counters are stored on the automation and on `HomeReference`, and they restart at the UTC
+midnight. A run that a limit blocks is skipped and written to the log with its reason: cooldown,
+automation daily limit or home daily limit. It is not sent to the user. Runs are at most once: a
+run lost to an error or to a failed publish is not retried.
+
+The automation response has a new field, `lastTriggeredAtUtc`. It is nullable.
+
+## Alternatives considered
+
+- **Fire when the whole set of conditions changes from not met to met.** It needs a stored result
+  and a rule for `And` and `Or`, and it hides which operation caused the run. A trigger on one
+  operation is simpler to explain.
+- **Detect the change in Devices.** Devices would need to know which operations are triggers of
+  automations. That is the knowledge of another module.
+- **Fire on every value.** A value that repeats would repeat the command. The limits alone would
+  use the daily quota early.
+- **Rolling window of 24 hours.** It needs a history of every run, which grows with every command.
+  A calendar day needs two counters.
+- **One limit per owner across homes.** One busy home would block the others.
+- **Run history and notification when a run is blocked.** Useful, but features of their own. A
+  notification is left for #189.
+
+## Consequences
+
+- A value that repeats runs the automation once. It runs again when the value changes.
+- A migration adds triggers, the counters and `LastTriggeredAtUtc`, and removes the connector.
+- Messages can arrive out of order. After the cooldown, one extra run is then possible.
+- The limits are the same for all homes. Changing them needs a configuration change and a restart.
+- A user cannot see why an automation did not run. Only the log shows it.
+- Every message about a trigger operation costs one conditional update, even when nothing changes.

@@ -14,6 +14,9 @@ public static class CreateAutomationErrors
     public static Error NameAlreadyExists =>
         Error.Conflict("NameAlreadyExists", "Automation with given name already exists in the home");
 
+    public static Error DuplicateTrigger =>
+        Error.Validation("DuplicateTrigger", "An automation can have only one trigger on an operation");
+
     public static Error FailedToGetHomeOwner =>
         Error.NotFound("FailedToGetHomeOwner", "Failed to get home owner information");
 }

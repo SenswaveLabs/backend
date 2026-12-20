@@ -6,12 +6,13 @@ namespace Senswave.Automations.Infrastructure.Repositories;
 
 internal sealed class QueryAutomationRepository(AutomationsContext context) : IQueryAutomationRepository
 {
-    public Task<List<Automation>> GetAutomationsByHomeIdAndCondition(Guid homeId, Guid operationId, CancellationToken cancellationToken) => context.Automations
+    public Task<List<Automation>> GetAutomationsByHomeIdAndTrigger(Guid homeId, Guid operationId, CancellationToken cancellationToken) => context.Automations
         .Include(a => a.HomesReference)
         .Where(a => a.HomesReference.HomeId == homeId)
+        .Where(a => a.Triggers.Any(t => t.OperationId == operationId))
         .Include(a => a.Conditions)
         .Include(a => a.Results)
-        .Where(a => a.Conditions.Select(x => x.OperationId).Contains(operationId))
+        .Include(a => a.Triggers)
         .ToListAsync(cancellationToken);
 
     public Task<Automation?> GetAutomationByName(Guid homeId, string name, CancellationToken cancellationToken) => context.Automations
@@ -24,12 +25,14 @@ internal sealed class QueryAutomationRepository(AutomationsContext context) : IQ
         .Where(x => x.HomesReference.HomeId == homeId)
         .Include(a => a.Conditions)
         .Include(a => a.Results)
+        .Include(a => a.Triggers)
         .ToListAsync(cancellationToken);
 
     public Task<Automation?> GetAutomation(Guid automationId, CancellationToken cancellationToken) => context.Automations
         .Where(x => x.Id == automationId)
         .Include(a => a.Conditions)
         .Include(a => a.Results)
+        .Include(a => a.Triggers)
         .Include(a => a.HomesReference)
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);

@@ -8,14 +8,14 @@ namespace Senswave.TestInfrastructure.Extensions;
 public static class AutomationsHttpClientExtensions
 {
     public static async Task<Guid> PostAutomation(this HttpClient client, Guid homeId, IList<PostConditionItemRequest> conditions,
-        IList<PostResultItemRequest> results)
+        IList<PostResultItemRequest> results, IList<PostTriggerItemRequest>? triggers = null)
     {
         var request = new CreateAutomationRequest
         {
             HomeId = homeId,
             Name = Guid.NewGuid().ToString()[1..30],
             Icon = "gear",
-            ConditionConnector = "And",
+            Triggers = triggers ?? PostTriggerItemRequest.For(conditions, results),
             Conditions = conditions,
             Results = results
         };

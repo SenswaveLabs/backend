@@ -1,5 +1,6 @@
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models.Automations;
+using System.Text.Json.Nodes;
 
 namespace Senswave.EndTests.Automations;
 
@@ -34,6 +35,23 @@ public class DisplayAutomationsTest(BaseTestEnvironment factory) : BaseFeatureTe
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains(entities.AutomationId, automationIds);
+    }
+
+    [Fact]
+    public async Task DisplayReturnsTriggersWithoutConditionConnector()
+    {
+        // Arrange
+        var client = await CreateUser();
+        var entities = await SetUpTestEntities();
+
+        // Act
+        var response = await client.GetAsync($"{Paths.AutomationPath}/display?homeId={entities.HomeId}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var items = JsonNode.Parse(await response.Content.ReadAsStringAsync())!["items"]!.AsArray();
+        var automation = items.Single(item => item!["id"]!.GetValue<Guid>() == entities.AutomationId)!.AsObject();
+        AutomationAssertions.AssertNewAutomationContract(automation, entities.OperationId1);
     }
 
     [Theory]

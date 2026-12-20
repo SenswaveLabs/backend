@@ -20,4 +20,11 @@ public static class AutomationTypeExtensions
         "" => ResultType.Empty,
         _ => ResultType.Invalid
     };
+
+    public static TriggerType ToTriggerType(this string value) => value switch
+    {
+        "Operation" => TriggerType.Operation,
+        "" => TriggerType.Empty,
+        _ => TriggerType.Invalid
+    };
 }

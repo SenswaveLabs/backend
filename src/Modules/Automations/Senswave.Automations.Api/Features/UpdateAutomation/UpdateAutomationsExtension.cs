@@ -12,7 +12,7 @@ internal static class UpdateAutomationsExtension
         AutomationId = automationId,
         Name = request.Name,
         Icon = request.Icon,
-        ConditionConnector = request.ConditionConnector.ToAutomationConditionConnector(),
+        Triggers = request.Triggers.Select(x => x.ToTrigger()).ToList(),
         Conditions = request.Conditions.Select(x => x.ToCondition()).ToList(),
         Results = request.Results.Select(x => x.ToResult()).ToList()
     };

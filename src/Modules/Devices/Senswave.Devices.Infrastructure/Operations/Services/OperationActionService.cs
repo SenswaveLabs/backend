@@ -63,6 +63,7 @@ internal sealed class OperationActionService(
                 {
                     HomeId = operation.Device!.HomeReference.HomeId,
                     OperationId = operation.Id,
+                    Value = result.Data.Value.DeepClone(),
                 });
             }
         }
@@ -130,6 +131,7 @@ internal sealed class OperationActionService(
             {
                 OperationId = operationId,
                 HomeId = operation.Device?.HomeReference?.HomeId ?? Guid.Empty,
+                Value = sendingResult.Data.Value.Value.DeepClone(),
             };
 
             await bus.Publish(processedEvent, cancellationToken);

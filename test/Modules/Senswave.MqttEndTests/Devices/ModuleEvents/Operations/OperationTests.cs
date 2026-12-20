@@ -84,7 +84,8 @@ public class OperationTests(MqttTestEnvironment factory) : MqttFeatureTest(facto
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         await testHarness.WaitForConsumed<PublishMessageToDeviceRequest>();
         await testHarness.WaitForConsumed<PublishMessageRequest>();
-        await testHarness.WaitForInSystem<ProcessedOperationTriggerAutomationEvent>();
+        var processed = await testHarness.WaitForPublished<ProcessedOperationTriggerAutomationEvent>(x => x.OperationId == operationId);
+        Assert.True(processed.Value!.GetValue<bool>());
 
         // Cleanup
         await StopBrokerClientInternal(broker);
@@ -127,9 +128,10 @@ public class OperationTests(MqttTestEnvironment factory) : MqttFeatureTest(facto
         await brokerClient.PublishAsync(message, default);
 
         // Assert
-        await testHarrness.WaitForPublished<ProcessedOperationTriggerAutomationEvent>();
         await testHarrness.WaitForPublished<WidgetActionEvent>();
         await testHarrness.WaitForPublished<DeviceTileActionEvent>();
+        var processed = await testHarrness.WaitForPublished<ProcessedOperationTriggerAutomationEvent>(x => x.OperationId == operationId);
+        Assert.False(processed.Value!.GetValue<bool>());
 
         // Cleanup
         await MqttHelpers.Cleanup(brokerClient);

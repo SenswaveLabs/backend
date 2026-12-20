@@ -9,9 +9,9 @@ public class PatchAutomationRequest
     [JsonPropertyName("icon")]
     public string Icon { get; set; } = string.Empty;
 
-    // Can be either "And" or "Or"
-    [JsonPropertyName("conditionConnector")]
-    public string ConditionConnector { get; set; } = string.Empty;
+    // Triggers: a non-empty list replaces all triggers
+    [JsonPropertyName("triggers")]
+    public IList<PostTriggerItemRequest> Triggers { get; set; } = [];
 
     // Conditions
     [JsonPropertyName("conditions")]

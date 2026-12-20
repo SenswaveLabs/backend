@@ -1,6 +1,4 @@
-﻿using Senswave.Automations.Domain.Enums;
-
-namespace Senswave.Automations.Domain.Entities;
+﻿namespace Senswave.Automations.Domain.Entities;
 
 public class Automation : AuditableEntity
 {
@@ -17,9 +15,16 @@ public class Automation : AuditableEntity
 
     public bool IsEnabled { get; set; } = true;
 
-    public AutomationConditionConnector ConditionsConnector { get; set; }
+    public DateTime? LastTriggeredAtUtc { get; set; }
+
+    /// <summary>The UTC day that <see cref="RunsToday"/> counts.</summary>
+    public DateOnly? RunsDayUtc { get; set; }
+
+    public int RunsToday { get; set; }
 
     public IList<AutomationCondition> Conditions { get; set; } = [];
+
+    public IList<AutomationTrigger> Triggers { get; set; } = [];
 
     public IList<AutomationResult> Results { get; set; } = [];
 }

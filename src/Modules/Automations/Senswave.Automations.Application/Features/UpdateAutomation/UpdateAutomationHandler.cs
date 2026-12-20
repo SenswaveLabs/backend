@@ -1,5 +1,5 @@
+using Senswave.Automations.Application.Services;
 using Senswave.Automations.Domain.Entities;
-using Senswave.Automations.Domain.Enums;
 using Senswave.Automations.Domain.Repositories;
 using Senswave.Automations.Domain.Services;
 
@@ -8,6 +8,7 @@ namespace Senswave.Automations.Application.Features.UpdateAutomation;
 public class UpdateAutomationHandler(
     ICommandAutomationRepository commandAutomationRepository,
     IAutomationAccessService accessService,
+    IAutomationTriggerService triggerService,
     IAutomationConditionService conditionService,
     IAutomationResultService resultService,
     ILogger<UpdateAutomationHandler> logger) : ICommandHandler<UpdateAutomationCommand>
@@ -38,6 +39,8 @@ public class UpdateAutomationHandler(
             .ToList();
         var allOperations = conditionOperations
             .Concat(resultOperations)
+            .Concat(TriggerOperations.Of(request.Triggers))
+            .Concat(TriggerOperations.Of(automation.Triggers))
             .Concat(oldConditionOperation)
             .Concat(oldResultOperations)
             .ToList();
@@ -49,6 +52,21 @@ public class UpdateAutomationHandler(
 
             if (deviceAccess.IsFailure)
                 return Result.Failure(UpdateAutomationErrors.AccessDenied);
+        }
+
+        if (request.Triggers.Count != 0)
+        {
+            var triggers = new List<AutomationTrigger>();
+            foreach (var draft in request.Triggers)
+            {
+                var prepared = await triggerService.Prepare(draft, cancellationToken);
+                if (prepared.IsFailure)
+                    return Result.Failure(prepared.Errors);
+
+                triggers.Add(prepared.Data);
+            }
+
+            automation.Triggers = triggers;
         }
 
         if (request.Conditions.Count != 0)
@@ -86,9 +104,6 @@ public class UpdateAutomationHandler(
 
         if (request.Icon != string.Empty)
             automation.Icon = request.Icon;
-
-        if (request.ConditionConnector != AutomationConditionConnector.Empty)
-            automation.ConditionsConnector = request.ConditionConnector;
 
         // TODO: Redis Lock
         // TODO: Verify nodes using graphs

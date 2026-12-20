@@ -13,8 +13,6 @@ public class AutomationSeedingService(
 
     private readonly string _booleanCondition = "Boolean";
     private readonly string _optionCondition = "Option";
-    private readonly string _andConditionConnector = "And";
-    private readonly string _orConditionConnector = "Or";
 
     public async Task<Result> SeedMovementDetection(
         string accessToken,
@@ -36,7 +34,7 @@ public class AutomationSeedingService(
             HomeId = homeId,
             Icon = "bulb",
             Name = "Movement Detection",
-            ConditionConnector = _andConditionConnector,
+            Triggers = [CreateTrigger(movementCondition.OperationId)],
             Conditions = [movementCondition, isOnCondition],
             Results = [changeOptionResult, changeBrightnessResult],
         };
@@ -68,7 +66,7 @@ public class AutomationSeedingService(
             HomeId = homeId,
             Icon = "happy-outline",
             Name = "Disco Mode",
-            ConditionConnector = _orConditionConnector,
+            Triggers = [CreateTrigger(discoOptionCondition.OperationId)],
             Conditions = [discoOptionCondition],
             Results = [changeBrightnessResult]
         };
@@ -86,6 +84,13 @@ public class AutomationSeedingService(
         return Result.Success();
     }
 
+
+    private static TriggerDto CreateTrigger(Guid operationId) => new()
+    {
+        Type = "Operation",
+        OperationId = operationId,
+        Configuration = []
+    };
 
     private static ConditionDto CreateCondition(Guid operationId, string conditionType, JsonObject configuration) => new()
     {

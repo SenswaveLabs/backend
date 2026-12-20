@@ -11,6 +11,9 @@ public static class AutomationValueErrors
     public static Error InvalidResultConfiguration =>
         Error.Validation("InvalidResultConfiguration", "Result configuration is not valid.");
 
+    public static Error InvalidTriggerConfiguration =>
+        Error.Validation("InvalidTriggerConfiguration", "Trigger configuration is not valid.");
+
     public static Error ConditionNotSupportedForOperation =>
         Error.Validation("ConditionNotSupportedForOperation", "Condition type does not fit the operation type.");
 

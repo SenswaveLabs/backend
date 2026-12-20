@@ -24,6 +24,9 @@ public class GetAutomationHandler(
 
         var allOperations = new HashSet<Guid>(
             automation.Conditions.Select(c => c.OperationId)
+                .Concat(automation.Triggers
+                    .Where(t => t.OperationId.HasValue)
+                    .Select(t => t.OperationId!.Value))
                 .Concat(automation.Results
                     .Where(r => r.OperationId.HasValue)
                     .Select(r => r.OperationId!.Value)));

@@ -11,8 +11,8 @@ public class CreateAutomationRequest
     [JsonPropertyName("homeId")]
     public Guid HomeId { get; set; } = Guid.Empty;
 
-    [JsonPropertyName("conditionConnector")]
-    public string ConditionConnector { get; set; } = string.Empty;
+    [JsonPropertyName("triggers")]
+    public IList<PostTriggerItemRequest> Triggers { get; set; } = [];
 
     [JsonPropertyName("conditions")]
     public IList<PostConditionItemRequest> Conditions { get; set; } = [];

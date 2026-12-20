@@ -11,6 +11,7 @@ public class AutomationsContext(IOptions<PostgreSqlOptions> options) : DbContext
     public DbSet<Automation> Automations { get; set; }
     public DbSet<AutomationCondition> AutomationConditions { get; set; }
     public DbSet<AutomationResult> AutomationResults { get; set; }
+    public DbSet<AutomationTrigger> AutomationTriggers { get; set; }
     public DbSet<HomeReference> HomeReferences { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -26,6 +27,16 @@ public class AutomationsContext(IOptions<PostgreSqlOptions> options) : DbContext
                     v => JsonNode.Parse(v, null, default)!.AsObject());
         });
 
+        modelBuilder.Entity<AutomationTrigger>(entity =>
+        {
+            entity.Property(t => t.Configuration)
+                .HasConversion(v => v.ToJsonString(null),
+                    v => JsonNode.Parse(v, null, default)!.AsObject());
+
+            entity.HasIndex("AutomationId", nameof(AutomationTrigger.OperationId))
+                .IsUnique()
+                .HasDatabaseName("UX_AutomationTrigger_Automation_Operation");
+        });
 
         modelBuilder.Entity<AutomationResult>(entity =>
         {
@@ -48,6 +59,11 @@ public class AutomationsContext(IOptions<PostgreSqlOptions> options) : DbContext
 
             entity.HasMany(a => a.Conditions)
                 .WithOne(c => c.Automation)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasMany(a => a.Triggers)
+                .WithOne(t => t.Automation)
+                .HasForeignKey("AutomationId")
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasOne(a => a.HomesReference)

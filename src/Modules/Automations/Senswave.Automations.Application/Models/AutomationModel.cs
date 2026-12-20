@@ -11,8 +11,11 @@ public class AutomationModel
     public string Name { get; set; } = string.Empty;
     public string Icon { get; set; } = string.Empty;
 
-    public string ConditionConnector { get; set; } = string.Empty;
     public bool IsEnabled { get; set; } = false;
+
+    public DateTime? LastTriggeredAtUtc { get; set; }
+
+    public IList<TriggerModel> Triggers { get; set; } = [];
 
     public IList<ConditionModel> Conditions { get; set; } = [];
 
@@ -25,9 +28,12 @@ public class AutomationModel
         Name = automation.Name,
         Icon = automation.Icon,
 
-        ConditionConnector = automation.ConditionsConnector.ToString(),
         IsEnabled = automation.IsEnabled,
+        LastTriggeredAtUtc = automation.LastTriggeredAtUtc,
 
+        Triggers = automation.Triggers
+                .Select(x => TriggerModel.ToDto(x, operationIdToOperationName))
+                .ToList(),
         Conditions = automation.Conditions
                 .Select(x => ConditionModel.ToDto(x, operationIdToOperationName))
                 .ToList(),

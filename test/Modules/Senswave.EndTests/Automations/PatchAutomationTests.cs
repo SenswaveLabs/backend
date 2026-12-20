@@ -99,6 +99,78 @@ public class PatchAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest
         await AssertNameChanged(getResponse, entities.AutomationId, automationName);
     }
 
+    [Fact]
+    public async Task PatchWithTriggersReplacesAllTriggers()
+    {
+        // Arrange
+        var client = await CreateUser();
+        var entities = await SetUpTestEntities();
+        var request = new PatchAutomationRequest { Triggers = [CreateTrigger(entities.OperationId2)] };
+
+        // Act
+        var response = await client.PatchAsync($"{Paths.AutomationPath}/{entities.AutomationId}", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var trigger = Assert.Single(await AutomationAssertions.GetTriggers(client, entities.AutomationId))!;
+        AutomationAssertions.AssertOperationTrigger(trigger, entities.OperationId2);
+    }
+
+    [Fact]
+    public async Task PatchWithTriggerOnTheSameOperationReplacesTrigger()
+    {
+        // Arrange
+        var client = await CreateUser();
+        var entities = await SetUpTestEntities();
+        var request = new PatchAutomationRequest { Triggers = [CreateTrigger(entities.OperationId1)] };
+
+        // Act
+        var response = await client.PatchAsync($"{Paths.AutomationPath}/{entities.AutomationId}", request.Serialize());
+
+        // Assert
+        // The old trigger must be deleted before the new one is inserted, or the unique index fails.
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var trigger = Assert.Single(await AutomationAssertions.GetTriggers(client, entities.AutomationId))!;
+        AutomationAssertions.AssertOperationTrigger(trigger, entities.OperationId1);
+    }
+
+    [Fact]
+    public async Task PatchWithoutTriggersKeepsTriggers()
+    {
+        // Arrange
+        var client = await CreateUser();
+        var entities = await SetUpTestEntities();
+        var triggerId = await AutomationAssertions.GetFirstTriggerId(client, entities.AutomationId);
+
+        // Act
+        var response = await client.PatchAsync($"{Paths.AutomationPath}/{entities.AutomationId}", Request("Kept-Triggers").Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var trigger = Assert.Single(await AutomationAssertions.GetTriggers(client, entities.AutomationId))!;
+        Assert.Equal(triggerId, trigger["id"]!.GetValue<Guid>());
+    }
+
+    [Fact]
+    public async Task PatchWithTwoTriggersOnTheSameOperationReturnsBadRequest()
+    {
+        // Arrange
+        var client = await CreateUser();
+        var entities = await SetUpTestEntities();
+        var request = new PatchAutomationRequest
+        {
+            Triggers = [CreateTrigger(entities.OperationId2), CreateTrigger(entities.OperationId2)]
+        };
+
+        // Act
+        var response = await client.PatchAsync($"{Paths.AutomationPath}/{entities.AutomationId}", request.Serialize());
+
+        // Assert
+        await AutomationAssertions.AssertError(response, HttpStatusCode.BadRequest, "DuplicateTrigger");
+        var trigger = Assert.Single(await AutomationAssertions.GetTriggers(client, entities.AutomationId))!;
+        AutomationAssertions.AssertOperationTrigger(trigger, entities.OperationId1);
+    }
+
     private static async Task AssertNameChanged(HttpResponseMessage getResponse, Guid automationId, string newName)
     {
         var jsonObj = JObject.Parse(await getResponse.Content.ReadAsStringAsync());

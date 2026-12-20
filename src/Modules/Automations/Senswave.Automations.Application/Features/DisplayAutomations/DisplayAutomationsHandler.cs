@@ -39,6 +39,12 @@ public class DisplayAutomationsHandler(
 
         foreach (var automation in automations)
         {
+            foreach (var trigger in automation.Triggers)
+            {
+                if (trigger.OperationId is { } triggerOperationId)
+                    allOperations.Add(triggerOperationId);
+            }
+
             foreach (var condition in automation.Conditions)
             {
                 allOperations.Add(condition.OperationId);

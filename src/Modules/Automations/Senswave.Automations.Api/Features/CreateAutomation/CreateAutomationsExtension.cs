@@ -14,7 +14,7 @@ internal static class CreateAutomationsExtension
 
         Name = request.Name,
         Icon = request.Icon,
-        ConditionConnector = request.ConditionConnector.ToAutomationConditionConnector(),
+        Triggers = request.Triggers.Select(x => x.ToTrigger()).ToList(),
         Conditions = request.Conditions.Select(x => x.ToCondition()).ToList(),
         Results = request.Results.Select(x => x.ToResult()).ToList()
     };
@@ -22,6 +22,13 @@ internal static class CreateAutomationsExtension
     public static AutomationResult ToResult(this ResultDto dto) => new()
     {
         Type = dto.Type.ToResultType(),
+        OperationId = dto.OperationId,
+        Configuration = dto.Configuration
+    };
+
+    public static AutomationTrigger ToTrigger(this TriggerDto dto) => new()
+    {
+        Type = dto.Type.ToTriggerType(),
         OperationId = dto.OperationId,
         Configuration = dto.Configuration
     };

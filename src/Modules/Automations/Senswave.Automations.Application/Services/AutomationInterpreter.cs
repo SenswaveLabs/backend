@@ -1,6 +1,5 @@
 using Senswave.Automations.Domain.Conditions;
 using Senswave.Automations.Domain.Entities;
-using Senswave.Automations.Domain.Enums;
 using Senswave.Automations.Domain.Services;
 using Senswave.Integration.Devices.LastOperationValue;
 using System.Text.Json.Nodes;
@@ -18,29 +17,20 @@ public class AutomationInterpreter(
         {
             var lastValueMessage =
                 await operationValueProvider.GetResponse<LastOperationValueResponse>(
-                    LastValueRequest(condition.OperationId));
+                    LastValueRequest(condition.OperationId),
+                    cancellationToken);
 
             if (lastValueMessage.Message.IsFailure)
                 return false;
 
-            var conditionEvaluation = InterpretCondition(
+            var conditionMet = InterpretCondition(
                 condition,
                 lastValueMessage.Message.LastValue.AsValue());
 
-            // ConditionConnector is Or => Only on true operation is enough to make whole condition true
-            if (conditionEvaluation && automation.ConditionsConnector == AutomationConditionConnector.Or)
-                return true;
-
-            // ConditionConnector is And => Only one false operation is enough to make whole condition false
-            if (!conditionEvaluation && automation.ConditionsConnector == AutomationConditionConnector.And)
+            if (!conditionMet)
                 return false;
         }
 
-        // ConditionConnector is Or and all conditionEvaluation are false
-        if (automation.ConditionsConnector == AutomationConditionConnector.Or)
-            return false;
-
-        // ConditionConnector is And and all conditionEvaluation are true
         return true;
     }
 

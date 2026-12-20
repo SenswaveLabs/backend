@@ -14,6 +14,7 @@ using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
 using Senswave.TestInfrastructure.Fixtures.Mqtt;
+using Senswave.TestInfrastructure.Fixtures.Time;
 using Senswave.TestInfrastructure.Helpers;
 using Senswave.TestInfrastructure.TestSetup.Initializers;
 
@@ -42,6 +43,12 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
 
     public IMqttFixture GetMqttProvider() => MqttFixture;
 
+    /// <summary>
+    /// The clock of this host. Each test class has its own host, so moving it affects only that class.
+    /// Tests move it forward to pass the trigger cooldown or to start a new UTC day.
+    /// </summary>
+    public TestTimeProvider Time { get; } = new();
+
     #region Options
 
     public static AutomationOptions AutomationOptions => new()
@@ -49,6 +56,9 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
         Limits = new()
         {
             AutomationsPerHome = 16,
+            TriggerCooldownSeconds = 30,
+            RunsPerAutomationPerDay = 3,
+            RunsPerHomePerDay = 4
         }
     };
 
@@ -110,6 +120,7 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
             services.ReplaceOptions(HomeOptions);
             services.ReplaceOptions(DevicesOptions);
             services.ReplaceOptions(AutomationOptions);
+            services.ReplaceService<TimeProvider>(Time);
 
             services.ReplaceOptions(AnonymousRateLimiterOptions);
             services.ReplaceOptions(UserRateLimiterOptions);

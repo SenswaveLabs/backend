@@ -1,4 +1,5 @@
 using Senswave.Abstractions.Entities;
+using Senswave.Automations.Application.Services;
 using Senswave.Automations.Domain.Enums;
 using Senswave.Infrastructure.Validation;
 
@@ -23,17 +24,32 @@ public class CreateAutomationValidator : AbstractValidator<CreateAutomationComma
         RuleFor(x => x.HomeId)
             .NotEmpty();
 
-        RuleFor(x => x.ConditionConnector)
-            .NotEqual(AutomationConditionConnector.Invalid)
-            .NotEqual(AutomationConditionConnector.Empty);
-
-        RuleFor(x => x.Conditions.Count)
+        RuleFor(x => x.Triggers.Count)
             .GreaterThan(0)
+            .LessThanOrEqualTo(7);
+
+        RuleFor(x => x.Triggers)
+            .Must(TriggerOperations.AreUnique)
+            .WithErrorCode(CreateAutomationErrors.DuplicateTrigger.Code)
+            .WithMessage(CreateAutomationErrors.DuplicateTrigger.Description);
+
+        // No conditions means the automation runs every time a trigger fires.
+        RuleFor(x => x.Conditions.Count)
             .LessThanOrEqualTo(7);
 
         RuleFor(x => x.Results.Count)
             .GreaterThan(0)
             .LessThanOrEqualTo(7);
+
+        RuleForEach(x => x.Triggers)
+            .ChildRules(trigger =>
+            {
+                trigger.RuleFor(x => x.Type).NotEqual(TriggerType.Empty).NotEqual(TriggerType.Invalid);
+                // An operation trigger without an operation is a bad request, not a missing operation.
+                // NotEmpty would accept Guid.Empty here, because the default of Guid? is null.
+                trigger.RuleFor(x => x.OperationId).NotNull().NotEqual(Guid.Empty).When(x => x.Type == TriggerType.Operation);
+                trigger.RuleFor(x => x.Configuration).NotNull();
+            });
 
         RuleForEach(x => x.Conditions)
             .ChildRules(condition =>
@@ -49,6 +65,5 @@ public class CreateAutomationValidator : AbstractValidator<CreateAutomationComma
                 result.RuleFor(x => x.Type).NotEqual(ResultType.Empty).NotEqual(ResultType.Invalid);
                 result.RuleFor(x => x.Configuration).NotNull();
             });
-
     }
 }

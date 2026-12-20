@@ -1,3 +1,4 @@
+using Senswave.Automations.Application.Services;
 using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Options;
 using Senswave.Automations.Domain.Repositories;
@@ -9,6 +10,7 @@ namespace Senswave.Automations.Application.Features.CreateAutomation;
 public class CreateAutomationHandler(
     IOptions<AutomationOptions> options,
     IAutomationAccessService automationAccessService,
+    IAutomationTriggerService triggerService,
     IAutomationConditionService conditionService,
     IAutomationResultService resultService,
     IQueryAutomationRepository queryRepository,
@@ -27,6 +29,16 @@ public class CreateAutomationHandler(
 
         if (!await CheckPrivilege(request, homeOwnerResult.Data, cancellationToken))
             return Result<Automation>.Failure(CreateAutomationErrors.AccessDenied);
+
+        var triggers = new List<AutomationTrigger>();
+        foreach (var draft in request.Triggers)
+        {
+            var prepared = await triggerService.Prepare(draft, cancellationToken);
+            if (prepared.IsFailure)
+                return Result<Automation>.Failure(prepared.Errors);
+
+            triggers.Add(prepared.Data);
+        }
 
         var conditions = new List<AutomationCondition>();
         foreach (var draft in request.Conditions)
@@ -73,8 +85,8 @@ public class CreateAutomationHandler(
             Icon = request.Icon,
             IsEnabled = request.IsEnabled,
 
+            Triggers = triggers,
             Conditions = conditions,
-            ConditionsConnector = request.ConditionConnector,
             Results = results,
 
             CreatedAtUtc = DateTime.UtcNow,
@@ -108,7 +120,8 @@ public class CreateAutomationHandler(
             .Select(x => x.OperationId!.Value)
             .ToList();
 
-        var allOperations = conditionOperationIds
+        var allOperations = TriggerOperations.Of(request.Triggers)
+            .Union(conditionOperationIds)
             .Union(resultOperationIds)
             .ToList();
 

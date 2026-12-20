@@ -29,9 +29,6 @@ namespace Senswave.Automations.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<int>("ConditionsConnector")
-                        .HasColumnType("integer");
-
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -46,10 +43,19 @@ namespace Senswave.Automations.Infrastructure.Migrations
                     b.Property<bool>("IsEnabled")
                         .HasColumnType("boolean");
 
+                    b.Property<DateTime?>("LastTriggeredAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
+
+                    b.Property<DateOnly?>("RunsDayUtc")
+                        .HasColumnType("date");
+
+                    b.Property<int>("RunsToday")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
@@ -129,6 +135,43 @@ namespace Senswave.Automations.Infrastructure.Migrations
                     b.ToTable("AutomationResults", "Automations");
                 });
 
+            modelBuilder.Entity("Senswave.Automations.Domain.Entities.AutomationTrigger", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AutomationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Configuration")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastValue")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("OperationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AutomationId", "OperationId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_AutomationTrigger_Automation_Operation");
+
+                    b.ToTable("AutomationTriggers", "Automations");
+                });
+
             modelBuilder.Entity("Senswave.Automations.Domain.Entities.HomeReference", b =>
                 {
                     b.Property<Guid>("Id")
@@ -140,6 +183,12 @@ namespace Senswave.Automations.Infrastructure.Migrations
 
                     b.Property<Guid>("OwnerId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateOnly?>("RunsDayUtc")
+                        .HasColumnType("date");
+
+                    b.Property<int>("RunsToday")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -183,11 +232,24 @@ namespace Senswave.Automations.Infrastructure.Migrations
                     b.Navigation("Automation");
                 });
 
+            modelBuilder.Entity("Senswave.Automations.Domain.Entities.AutomationTrigger", b =>
+                {
+                    b.HasOne("Senswave.Automations.Domain.Entities.Automation", "Automation")
+                        .WithMany("Triggers")
+                        .HasForeignKey("AutomationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Automation");
+                });
+
             modelBuilder.Entity("Senswave.Automations.Domain.Entities.Automation", b =>
                 {
                     b.Navigation("Conditions");
 
                     b.Navigation("Results");
+
+                    b.Navigation("Triggers");
                 });
 
             modelBuilder.Entity("Senswave.Automations.Domain.Entities.HomeReference", b =>

@@ -1,5 +1,4 @@
 using Senswave.Automations.Domain.Entities;
-using Senswave.Automations.Domain.Enums;
 
 namespace Senswave.Automations.Application.Features.UpdateAutomation;
 
@@ -13,7 +12,8 @@ public class UpdateAutomationCommand : ICommand
     public string Icon { get; set; } = string.Empty;
 
 
-    public AutomationConditionConnector ConditionConnector { get; set; } = AutomationConditionConnector.Empty;
+    /// <summary>A non-empty list replaces all triggers of the automation.</summary>
+    public IList<AutomationTrigger> Triggers = [];
 
     public IList<AutomationCondition> Conditions = [];
 

@@ -30,7 +30,7 @@ Two groups of people use it, and both matter equally:
 | Dashboard | A grid of widgets for one device |
 | Tile | The short summary of a device on the home screen |
 | Presence | Whether a device is available. When it is not, its controls are blocked |
-| Automation | When its conditions on operation values are met, it sends values to operations |
+| Automation | When the value of a trigger operation changes and all its conditions on operation values are met, it sends values to operations |
 
 Operation types: Text, Number, Boolean, Integer, Options, HexColor. The type and its
 configuration decide which widgets, tiles and automation conditions fit.
