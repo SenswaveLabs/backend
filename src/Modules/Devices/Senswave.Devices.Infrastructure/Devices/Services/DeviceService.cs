@@ -1,5 +1,5 @@
 using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.Devices.Application.Devices.Errors;
+using Senswave.Devices.Infrastructure.Devices.Errors;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Factory;
@@ -11,7 +11,7 @@ using Senswave.Integration.DataTransfer.Devices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace Senswave.Devices.Application.Devices.Services;
+namespace Senswave.Devices.Infrastructure.Devices.Services;
 
 public sealed class DeviceService(
     OperationFactory operationFactory,

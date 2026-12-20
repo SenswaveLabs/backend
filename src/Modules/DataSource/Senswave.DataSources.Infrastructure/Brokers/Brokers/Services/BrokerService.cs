@@ -6,7 +6,7 @@ using MQTTnet.Formatter;
 using Senswave.DataSources.Domain.Brokers.Brokers.Enums;
 using Senswave.DataSources.Domain.Brokers.Brokers.Services;
 
-namespace Senswave.DataSources.Application.Brokers.Brokers.Services;
+namespace Senswave.DataSources.Infrastructure.Brokers.Brokers.Services;
 
 internal sealed class BrokerService(
     MqttFactory factory,

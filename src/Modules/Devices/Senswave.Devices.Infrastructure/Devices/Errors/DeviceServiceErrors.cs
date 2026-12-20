@@ -1,6 +1,6 @@
 ﻿
 
-namespace Senswave.Devices.Application.Devices.Errors;
+namespace Senswave.Devices.Infrastructure.Devices.Errors;
 
 internal sealed class DeviceServiceErrors
 {

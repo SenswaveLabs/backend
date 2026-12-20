@@ -1,8 +1,10 @@
 ﻿using MassTransit.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Automations.Domain.Repositories;
+using Senswave.Automations.Domain.Services;
 using Senswave.Automations.Infrastructure.Consumers;
 using Senswave.Automations.Infrastructure.Repositories;
+using Senswave.Automations.Infrastructure.Services;
 
 namespace Senswave.Automations.Infrastructure;
 
@@ -16,6 +18,8 @@ public static class AutomationsExtensions
         services.AddScoped<ICommandAutomationRepository, CommandAutomationRepository>();
         services.AddScoped<ICommandResultRepository, CommandResultRepository>();
         services.AddScoped<ICommandConditionRepository, CommandConditionRepository>();
+
+        services.AddTransient<IAutomationActionService, AutomationActionService>();
 
         services.RegisterConsumer<AutomationTriggerConsumer>();
         services.RegisterConsumer<AutomationsRemovalConsumer>();

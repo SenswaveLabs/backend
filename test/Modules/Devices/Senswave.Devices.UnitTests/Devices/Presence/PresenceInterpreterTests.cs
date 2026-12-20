@@ -1,5 +1,5 @@
 using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.Devices.Application.Devices.Services;
+using Senswave.Devices.Infrastructure.Devices.Services;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Factory;

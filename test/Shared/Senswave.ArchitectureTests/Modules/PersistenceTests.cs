@@ -20,18 +20,6 @@ public class PersistenceTests : BaseModuleTest
         "Microsoft.AspNetCore.SignalR",
     ];
 
-    // Types that publish or send messages. Consumers may still use the DbContext and reply to a
-    // request with ConsumeContext.RespondAsync.
-    private static readonly string[] PublishingTypes =
-    [
-        "Senswave.Abstractions.Messaging.Interfaces.IPublishMessageBus",
-        "Senswave.Abstractions.Messaging.Interfaces.IMessageBus",
-        "MassTransit.IPublishEndpoint",
-        "MassTransit.ISendEndpointProvider",
-        "MassTransit.IBus",
-        "Microsoft.AspNetCore.SignalR.IHubContext",
-    ];
-
     [Fact]
     public void RepositoriesDoNotPublishMessages()
     {

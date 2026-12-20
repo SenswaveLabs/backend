@@ -10,8 +10,8 @@ Each module in `src/Modules` has up to four projects. Dependencies point towards
 | Project | What belongs there | Senswave projects it may use |
 |---------|--------------------|-----------------|
 | `Domain` | Entities, business rules, options, repository and service interfaces | shared projects |
-| `Application` | One folder per feature with its handler, plus service implementations | Domain |
-| `Infrastructure` | `DbContext`, migrations, repositories, message consumers | Domain, Application |
+| `Application` | One folder per feature with its handler, plus services that use only interfaces | Domain |
+| `Infrastructure` | `DbContext`, migrations, repositories, message consumers, services that use the database, the message bus or MQTT | Domain, Application |
 | `Api` | Endpoints, request and response models, module registration | the whole module |
 
 The architecture tests check the Domain, Application and Infrastructure rows.
@@ -110,6 +110,10 @@ These rules describe the rest of the existing style.
   implementation that talks to the database, the message bus or another outside system is an
   `internal sealed` class in `Infrastructure`; handlers in `Application` use only its interface.
   Without an interface, inject the `internal sealed` class itself.
+  The architecture tests check that classes in `Application`, other than handlers, do not use EF
+  Core, MQTTnet or a type that publishes or sends messages. Asking another module with
+  `IRequestClient` is still allowed there until
+  [issue #277](https://github.com/SenswaveLabs/backend/issues/277) replaces it.
   Register it as scoped; use transient or singleton only when there is a reason, such as a
   singleton that keeps state for the whole process. Example:
   [SessionEventsPublisher](../../src/Modules/DataSource/Senswave.DataSources.Infrastructure/Brokers/Sessions/Services/SessionEventsPublisher.cs).
