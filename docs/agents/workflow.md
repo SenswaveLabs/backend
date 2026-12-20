@@ -75,12 +75,12 @@ Without subagents, do the same tasks one by one and review each result yourself.
    |--------------|----------------|
    | Rule in `Domain` | Unit tests of the module, and end-to-end tests of features that use the rule |
    | Endpoint, handler or repository | End-to-end tests of that feature |
-   | Message in `Senswave.Integration` | End-to-end tests of the sender, of each consumer, and `Senswave.Modules.EndTests` |
+   | Message in `Senswave.Integration` | End-to-end tests of the sender, of each consumer, and `Senswave.MqttEndTests/CrossModule` |
    | Entity or migration | All end-to-end tests of the module |
    | Shared project, package or build setting | All tests |
 
 3. Run the unit and architecture tests, then the affected end-to-end tests. Use a filter to
-   choose the classes, and run one project at a time.
+   choose the classes.
 4. When a test fails, find the cause. Do not change the test only to make it pass.
 
 **Result:** the affected tests pass, or you know exactly which do not and why.

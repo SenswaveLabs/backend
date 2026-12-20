@@ -133,12 +133,18 @@ dotnet user-secrets set "Modules:Users:Auth:Google:ClientSecret" "<value>" --pro
 Tests that need Docker start and remove their own containers. You do not need to start the
 environment from step 3; Docker only has to be running.
 
-End-to-end tests are slow: the Devices module alone takes about nine minutes. While you work,
-run one module or one class:
+End-to-end tests live in two projects, split by the environment they need:
+
+| Project | Tests | Containers |
+|---------|-------|------------|
+| `test/EndTests/Senswave.EndTests` | API, live updates (SignalR), limits | PostgreSQL, RabbitMQ |
+| `test/EndTests/Senswave.MqttEndTests` | Everything that needs a real MQTT broker | PostgreSQL, RabbitMQ, Mosquitto |
+
+Each project has a folder per module. While you work, run one module or one class:
 
 ```powershell
-dotnet test test/Modules/Devices/Senswave.Devices.EndTests
-dotnet test test/Modules/Devices/Senswave.Devices.EndTests --filter "FullyQualifiedName~GetWidgetTest"
+dotnet test test/EndTests/Senswave.EndTests --filter "FullyQualifiedName~Senswave.EndTests.Devices"
+dotnet test test/EndTests/Senswave.EndTests --filter "FullyQualifiedName~GetWidgetTest"
 ```
 
 Visual Studio, Rider and other test runners work too.

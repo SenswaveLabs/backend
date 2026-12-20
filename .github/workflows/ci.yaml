@@ -31,17 +31,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # All runners share one machine. Each end-test project is one process with one set of
+        # containers (PostgreSQL, RabbitMQ, and Mosquitto for MQTT), and every test host in it gets
+        # its own RabbitMQ virtual host. The two end-test jobs come first so they start first.
         include:
-          - name: unit
-            filter: Collection=UnitTests|Collection=ArchitectureTests
-          - name: integration
-            filter: Collection=IntegrationTests|Collection=MqttIntegrationTests
-          # All runners share one machine. Each end-test process starts its own PostgreSQL and
-          # RabbitMQ (and MQTT) containers, so end tests run in one job, one collection and one
-          # test project at a time (-m:1). Running them together made test hosts fail to start.
           - name: end
-            filter: Collection=EndTest;Collection=MqttEndTest;Collection=LimitsEndTests
-            sequential: true
+            target: test/EndTests/Senswave.EndTests/Senswave.EndTests.csproj
+          - name: end-mqtt
+            target: test/EndTests/Senswave.MqttEndTests/Senswave.MqttEndTests.csproj
+          - name: unit-integration
+            target: Senswave.sln
+            filter: Collection=UnitTests|Collection=ArchitectureTests|Collection=IntegrationTests|Collection=MqttIntegrationTests
 
     steps:
       - name: Checkout repository
@@ -76,30 +76,23 @@ jobs:
             ${{ runner.os }}-nuget-
 
       - name: Restore
-        run: dotnet restore ./Senswave.sln
+        run: dotnet restore ${{ matrix.target }}
 
       - name: Build
-        run: dotnet build ./Senswave.sln --no-restore --configuration Release
+        run: dotnet build ${{ matrix.target }} --no-restore --configuration Release
 
       - name: Run tests
         env:
-          FILTERS: ${{ matrix.filter }}
-          SEQUENTIAL: ${{ matrix.sequential && 'true' || 'false' }}
+          TARGET: ${{ matrix.target }}
+          FILTER: ${{ matrix.filter }}
         run: |
           set -euo pipefail
-          parallel_args=()
-          if [ "$SEQUENTIAL" = "true" ]; then parallel_args=(-m:1); fi
-          status=0
-          IFS=';' read -ra filters <<< "$FILTERS"
-          for filter in "${filters[@]}"; do
-            echo "::group::dotnet test --filter $filter"
-            dotnet test ./Senswave.sln --no-build --configuration Release "${parallel_args[@]}" \
-              --filter "$filter" \
-              --collect:"XPlat Code Coverage" \
-              --results-directory TestResults || status=1
-            echo "::endgroup::"
-          done
-          exit $status
+          # Without a filter every test in the target runs.
+          filter_args=()
+          if [ -n "${FILTER:-}" ]; then filter_args=(--filter "$FILTER"); fi
+          dotnet test "$TARGET" --no-build --configuration Release "${filter_args[@]}" \
+            --collect:"XPlat Code Coverage" \
+            --results-directory TestResults
 
       - name: Upload test logs
         if: failure()
@@ -169,7 +162,7 @@ jobs:
           -targetdir:"coveragereport"
           -reporttypes:"Html;Badges;TextSummary;MarkdownSummaryGithub"
           -classfilters:"-*.Migrations.*"
-          -assemblyfilters:"-*.EndTests;-Senswave.TestInfrastructure"
+          -assemblyfilters:"-*EndTests;-Senswave.TestInfrastructure"
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v5
