@@ -1,7 +1,13 @@
+using System.Text.Json.Nodes;
+
 namespace Senswave.Automations.Api.Features.PutResultToAutomation;
 
 public class PutResultRequest
 {
-    public Guid OperationId { get; set; } = Guid.NewGuid();
-    public string Value { get; set; } = string.Empty;
+    // Operation
+    public string Type { get; set; } = string.Empty;
+
+    public Guid? OperationId { get; set; }
+
+    public JsonObject Configuration { get; set; } = [];
 }

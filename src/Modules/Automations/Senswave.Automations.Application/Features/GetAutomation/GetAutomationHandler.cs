@@ -24,7 +24,9 @@ public class GetAutomationHandler(
 
         var allOperations = new HashSet<Guid>(
             automation.Conditions.Select(c => c.OperationId)
-                .Concat(automation.Results.Select(r => r.OperationId)));
+                .Concat(automation.Results
+                    .Where(r => r.OperationId.HasValue)
+                    .Select(r => r.OperationId!.Value)));
 
         var guidToNameResponse = await operationNameClient.GetResponse<OperationNameByIdsResponse>(
             new OperationNameByIdRequest { OperationIds = allOperations }, cancellationToken);

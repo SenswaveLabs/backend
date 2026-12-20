@@ -7,6 +7,8 @@ public interface IAutomationAccessService
     bool IsOwner(HomeReference homeReference, Guid userId);
     Task<Result> CanDisplayHome(HomeReference homeReference, Guid userId, CancellationToken cancellationToken);
 
+    Task<Result> CanDisplayHome(Guid homeId, Guid userId, CancellationToken cancellationToken);
+
     Task<Result> CanManageHome(HomeReference homeReference, Guid userId, CancellationToken cancellationToken);
 
     Task<Result> CanActDevices(IList<Guid> operationIds, Guid userId, CancellationToken cancellationToken);

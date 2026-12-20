@@ -7,20 +7,16 @@ public class ConditionModel
 {
     public Guid Id { get; set; } = Guid.Empty;
     public Guid OperationId { get; set; } = Guid.Empty;
-
     public string OperationName { get; set; } = string.Empty;
+    public string Type { get; set; } = string.Empty;
+    public JsonObject Configuration { get; set; } = [];
 
-    public string ConditionType { get; set; } = string.Empty;
-
-    public JsonObject ConditionConfiguration { get; set; } = [];
-
-
-    public static ConditionModel ToDto(AutomationCondition condition, IDictionary<Guid, string> operationIdToOperationName) => new()
+    public static ConditionModel ToDto(AutomationCondition condition, IDictionary<Guid, string> operationNames) => new()
     {
         Id = condition.Id,
         OperationId = condition.OperationId,
-        OperationName = operationIdToOperationName[condition.OperationId],
-        ConditionType = condition.ConditionType.ToString(),
-        ConditionConfiguration = condition.ConditionConfiguration
+        OperationName = operationNames.TryGetValue(condition.OperationId, out var name) ? name : string.Empty,
+        Type = condition.Type.ToString(),
+        Configuration = condition.Configuration
     };
 }

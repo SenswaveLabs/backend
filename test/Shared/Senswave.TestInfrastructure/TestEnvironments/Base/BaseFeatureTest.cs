@@ -477,6 +477,9 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected Task<Guid> PostTextOperation(Guid guid)
         => Tests.PostTextOperation(Factory.CreateClient(), guid);
 
+    protected Task<Guid> PostOperation(Guid deviceId, string type, JsonObject configuration)
+        => Tests.PostOperation(Factory.CreateClient(), deviceId, type, configuration);
+
     protected async Task<Guid> PostButtonWidget(Guid operationId)
         => await Tests.CreateButtonWidget(Factory.CreateClient(), operationId, new() { ["value"] = true });
 
@@ -566,24 +569,25 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected async Task<Guid> PostAutomation(Guid homeId, IList<PostConditionItemRequest> conditions, IList<PostResultItemRequest> results)
         => await Tests.PostAutomation(Factory.CreateClient(), homeId, conditions, results);
 
-    protected static PostConditionItemRequest CreateCondition(Guid operationId, string conditionType = "BooleanCondition",
+    protected static PostConditionItemRequest CreateCondition(Guid operationId, string conditionType = "Boolean",
         JsonObject? conditionConfig = null)
     {
-        conditionConfig ??= new JsonObject { ["isOn"] = true };
+        conditionConfig ??= new JsonObject { ["value"] = true };
 
         return new PostConditionItemRequest
         {
             OperationId = operationId,
-            ConditionType = conditionType,
-            ConditionConfiguration = conditionConfig
+            Type = conditionType,
+            Configuration = conditionConfig
         };
 
     }
 
     protected static PostResultItemRequest CreateResult(Guid operationId, JsonValue? valueToSend = null) => new()
     {
+        Type = "Operation",
         OperationId = operationId,
-        ValueToSend = valueToSend ?? JsonValue.Create(string.Empty)
+        Configuration = new JsonObject { ["value"] = valueToSend ?? JsonValue.Create(true) }
     };
 
     #endregion
@@ -599,7 +603,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         var conditionOperation = await PostBooleanOperation(device);
         var resultOperation = await PostNumberOperation(device);
         var automation = await PostAutomation(
-            home, [CreateCondition(conditionOperation)], [CreateResult(resultOperation)]);
+            home, [CreateCondition(conditionOperation)], [CreateResult(resultOperation, JsonValue.Create(1))]);
 
         return new BaseUserEntities
         {

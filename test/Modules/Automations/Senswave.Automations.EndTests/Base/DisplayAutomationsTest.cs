@@ -70,4 +70,51 @@ public class DisplayAutomationsTest(BaseTestEnvironment factory) : BaseFeatureTe
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
+    [Fact]
+    public async Task OwnerGetsEmptyListForHomeWithoutAutomations()
+    {
+        var client = await CreateUser();
+        var homeId = await PostHome();
+
+        // Act
+        var response = await client.GetAsync($"{Paths.AutomationPath}/display?homeId={homeId}");
+        var automations = JsonSerializer.Deserialize<GetAutomationsResponse>(await response.Content.ReadAsStringAsync());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(automations);
+        Assert.Empty(automations.Items);
+    }
+
+    [Fact]
+    public async Task SharedUserGetsEmptyListForHomeWithoutAutomations()
+    {
+        var friend = CreateUnauthorizedClient();
+        await AuthorizeClientAsAdmin(friend);
+        var homeId = await PostHome();
+        await PrepareHomeSharingForAdmin(homeId, DisplayPrivilege);
+
+        // Act
+        var response = await friend.GetAsync($"{Paths.AutomationPath}/display?homeId={homeId}");
+        var automations = JsonSerializer.Deserialize<GetAutomationsResponse>(await response.Content.ReadAsStringAsync());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(automations);
+        Assert.Empty(automations.Items);
+    }
+
+    [Fact]
+    public async Task StrangerGetsNotFoundForHomeWithoutAutomations()
+    {
+        var stranger = CreateUnauthorizedClient();
+        await AuthorizeClientAsAdmin(stranger);
+        var homeId = await PostHome();
+
+        // Act
+        var response = await stranger.GetAsync($"{Paths.AutomationPath}/display?homeId={homeId}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }

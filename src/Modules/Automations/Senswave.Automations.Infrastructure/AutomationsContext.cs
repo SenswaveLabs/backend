@@ -21,7 +21,7 @@ public class AutomationsContext(IOptions<PostgreSqlOptions> options) : DbContext
 
         modelBuilder.Entity<AutomationCondition>(entity =>
         {
-            entity.Property(c => c.ConditionConfiguration)
+            entity.Property(c => c.Configuration)
                 .HasConversion(v => v.ToJsonString(null),
                     v => JsonNode.Parse(v, null, default)!.AsObject());
         });
@@ -29,9 +29,9 @@ public class AutomationsContext(IOptions<PostgreSqlOptions> options) : DbContext
 
         modelBuilder.Entity<AutomationResult>(entity =>
         {
-            entity.Property(r => r.ValueToSend)
+            entity.Property(r => r.Configuration)
                 .HasConversion(v => v.ToJsonString(null),
-                    v => JsonNode.Parse(v, null, default)!.AsValue());
+                    v => JsonNode.Parse(v, null, default)!.AsObject());
         });
 
         modelBuilder.Entity<Automation>(entity =>

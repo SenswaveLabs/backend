@@ -19,17 +19,18 @@ internal static class CreateAutomationsExtension
         Results = request.Results.Select(x => x.ToResult()).ToList()
     };
 
-    public static AutomationResult ToResult(this ResultDto resultItemDto) => new()
+    public static AutomationResult ToResult(this ResultDto dto) => new()
     {
-        OperationId = resultItemDto.OperationId,
-        ValueToSend = resultItemDto.ValueToSend
+        Type = dto.Type.ToResultType(),
+        OperationId = dto.OperationId,
+        Configuration = dto.Configuration
     };
 
-    public static AutomationCondition ToCondition(this ConditionDto conditionItemDto) => new()
+    public static AutomationCondition ToCondition(this ConditionDto dto) => new()
     {
-        OperationId = conditionItemDto.OperationId,
-        ConditionConfiguration = conditionItemDto.ConditionConfiguration,
-        ConditionType = conditionItemDto.ConditionType.ToAutomationConditionType()
+        OperationId = dto.OperationId,
+        Type = dto.Type.ToConditionType(),
+        Configuration = dto.Configuration
     };
 
     public static AutomationCreatedResponse ToAutomationCreatedResponse(this Result<Automation> automation) => new()

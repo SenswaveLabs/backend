@@ -21,7 +21,7 @@ internal sealed class PutConditionEndpoint : IEndpoint
         IMediator mediator,
         IRequestContext context)
     {
-        var command = automationId.ToCommand(context.UserId, request.OperationId, request.ConditionType, request.ConditionConfiguration);
+        var command = request.ToCommand(automationId, context.UserId);
 
         var result = await mediator.Send(command);
 
