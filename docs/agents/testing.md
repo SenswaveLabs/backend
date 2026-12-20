@@ -30,6 +30,10 @@ Do not write unit tests for endpoints or handlers; see
   `Senswave.TestInfrastructure.Helpers`, `WaitForConsumed` / `WaitForPublished` on the MassTransit
   test harness, or `LiveUpdatesRecorder.WaitFor` for SignalR events. Do not add `Task.Delay`.
 - Create new data in each test. All tests of a project share one database.
+- Each test class has its own host, but all hosts share the database and the email mock. A
+  background worker of any host can process data that your test created, so set up mocks for a
+  unique value, such as the test's own email, and wait for the result instead of switching a worker
+  off. `UpdateSetting` changes the configuration of your test's host only.
 - For an endpoint, cover no login (401), a stranger (404), a person with shared access, the
   successful case and each error it returns.
 - Split the test body with `// Arrange`, `// Act` and `// Assert`.

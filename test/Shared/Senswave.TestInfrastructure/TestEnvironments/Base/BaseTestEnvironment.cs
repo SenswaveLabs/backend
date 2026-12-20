@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Hosting;
+﻿using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
@@ -109,7 +109,14 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
 
     public Mock<IGoogleService> GoogleServiceMock { get; } = new();
 
-    public Mock<IEmailService> EmailServiceMock { get; } = new();
+    private static readonly Mock<IEmailService> SharedEmailServiceMock = new();
+
+    /// <summary>
+    /// One email mock for every host in the test process. All hosts share one database, so the
+    /// background worker of any host can send an email for a user that another test class created.
+    /// Set up expectations for a unique email address, never for any address.
+    /// </summary>
+    public Mock<IEmailService> EmailServiceMock => SharedEmailServiceMock;
 
     #endregion
 
