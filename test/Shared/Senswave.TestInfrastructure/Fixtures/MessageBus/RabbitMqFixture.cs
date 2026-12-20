@@ -32,6 +32,14 @@ public class RabbitMqFixture : IMessageBus
         }
     }
 
+    private static Uri ManagementUri => new("http://localhost:15672/");
+
+    public Task<string> CreateVirtualHostAsync()
+        => RabbitMqVirtualHosts.CreateAsync(ManagementUri, GetUsername(), GetPassword());
+
+    public Task DeleteVirtualHostAsync(string virtualHost)
+        => RabbitMqVirtualHosts.DeleteAsync(ManagementUri, GetUsername(), GetPassword(), virtualHost);
+
     public Task InitializeAsync() => Task.CompletedTask;
     public Task DisposeAsync() => Task.CompletedTask;
 }

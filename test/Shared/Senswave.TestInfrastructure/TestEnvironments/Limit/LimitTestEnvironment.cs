@@ -21,6 +21,8 @@ public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifeti
 {
     private static readonly SemaphoreSlim Synchronizer = new(1, 1);
 
+    private string _virtualHost = string.Empty;
+
 #if TESTS
     internal static readonly IDatabase Database = new PostgreSqlFixture("SenswaveEndTestLimits");
     internal static readonly IMessageBus MessageBus = new RabbitMqFixture();
@@ -84,7 +86,7 @@ public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifeti
 
         builder.ConfigureTestServices(services =>
         {
-            services.ReplaceRabbitMqBus(MessageBus);
+            services.ReplaceRabbitMqBus(MessageBus, _virtualHost);
             services.ReplacePostgreSql(Database);
 
             services.ReplaceOptions(BrokerOptions);
@@ -115,6 +117,9 @@ public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifeti
                 throw new InvalidOperationException("RqbbitMq container is not running.");
             }
 
+            // Created before the host starts: ConfigureWebHost reads it when Services is first used.
+            _virtualHost = await MessageBus.CreateVirtualHostAsync();
+
             using var scope = Services.CreateScope();
 
             var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
@@ -138,7 +143,6 @@ public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifeti
 
             var userInitializer = new TestUsersInitializer(scope);
             await userInitializer.InitializeUsers(TestUsers);
-
         }
         finally
         {
@@ -146,5 +150,11 @@ public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifeti
         }
     }
 
-    public new Task DisposeAsync() => Task.CompletedTask;
+    public new async Task DisposeAsync()
+    {
+        await base.DisposeAsync();
+
+        if (_virtualHost.Length > 0)
+            await MessageBus.DeleteVirtualHostAsync(_virtualHost);
+    }
 }

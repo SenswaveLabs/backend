@@ -17,15 +17,17 @@ public static partial class TestEnvironmentExtensions
         services.ReplaceOptions(new MessageBusOptions { Type = "InMemory" });
     }
 
-    public static void ReplaceRabbitMqBus(this IServiceCollection services, IMessageBus messageBus)
+    public static void ReplaceRabbitMqBus(this IServiceCollection services, IMessageBus messageBus, string virtualHost)
     {
+        var hostUri = new UriBuilder(messageBus.GetConnectionString()) { Path = "/" + virtualHost }.Uri;
+
         services.AddMassTransitTestHarness(bus =>
         {
             bus.SetKebabCaseEndpointNameFormatter();
 
             bus.UsingRabbitMq((context, config) =>
             {
-                config.Host(new Uri(messageBus.GetConnectionString()), host =>
+                config.Host(hostUri, host =>
                 {
                     host.Username(messageBus.GetUsername());
                     host.Password(messageBus.GetPassword());

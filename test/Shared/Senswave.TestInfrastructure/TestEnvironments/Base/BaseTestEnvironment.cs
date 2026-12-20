@@ -24,6 +24,8 @@ namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private static readonly SemaphoreSlim Synchronizer = new(1, 1);
+
+    private string _virtualHost = string.Empty;
     private static readonly TimeSpan InitializationTimeout = TimeSpan.FromSeconds(45);
 
 #if TESTS
@@ -114,7 +116,7 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
 
         builder.ConfigureTestServices(services =>
         {
-            services.ReplaceRabbitMqBus(MessageBus);
+            services.ReplaceRabbitMqBus(MessageBus, _virtualHost);
             services.ReplacePostgreSql(Database);
 
             services.ReplaceOptions(AnonymousRateLimiterOptions);
@@ -164,6 +166,9 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
                 throw new InvalidOperationException("RqbbitMq container is not running.");
             }
 
+            // Created before the host starts: ConfigureWebHost reads it when Services is first used.
+            _virtualHost = await MessageBus.CreateVirtualHostAsync();
+
             using var scope = Services.CreateScope();
 
             var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
@@ -178,5 +183,11 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
         }
     }
 
-    public new Task DisposeAsync() => Task.CompletedTask;
+    public new async Task DisposeAsync()
+    {
+        await base.DisposeAsync();
+
+        if (_virtualHost.Length > 0)
+            await MessageBus.DeleteVirtualHostAsync(_virtualHost);
+    }
 }
