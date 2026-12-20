@@ -15,6 +15,7 @@ using Senswave.Infrastructure.Persistence;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
+using Senswave.TestInfrastructure.Helpers;
 using Senswave.TestInfrastructure.TestSetup.Initializers;
 using Senswave.Users.Application.Auth.Google.Services;
 using Senswave.Users.Domain.Interfaces;
@@ -24,6 +25,8 @@ namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private static readonly SemaphoreSlim Synchronizer = new(1, 1);
+
+    private string _virtualHost = string.Empty;
     private static readonly TimeSpan InitializationTimeout = TimeSpan.FromSeconds(45);
 
 #if TESTS
@@ -33,6 +36,11 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
     internal static readonly IDatabase Database = new PostgreSqlContainerFixture("SenswaveEndTests");
     internal static readonly IMessageBus MessageBus = new RabbitMqContainerFixture();
 #endif
+
+    static BaseTestEnvironment()
+    {
+        TestHostDefaults.Apply();
+    }
 
     #region Options
 
@@ -109,12 +117,12 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
     {
         builder.ConfigureAppConfiguration((ctx, config) =>
         {
-            config.AddJsonFile("appsettings.Test.json", optional: false, reloadOnChange: true);
+            config.AddJsonFile("appsettings.Test.json", optional: false, reloadOnChange: false);
         });
 
         builder.ConfigureTestServices(services =>
         {
-            services.ReplaceRabbitMqBus(MessageBus);
+            services.ReplaceRabbitMqBus(MessageBus, _virtualHost);
             services.ReplacePostgreSql(Database);
 
             services.ReplaceOptions(AnonymousRateLimiterOptions);
@@ -164,6 +172,9 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
                 throw new InvalidOperationException("RqbbitMq container is not running.");
             }
 
+            // Created before the host starts: ConfigureWebHost reads it when Services is first used.
+            _virtualHost = await MessageBus.CreateVirtualHostAsync();
+
             using var scope = Services.CreateScope();
 
             var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
@@ -178,5 +189,11 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
         }
     }
 
-    public new Task DisposeAsync() => Task.CompletedTask;
+    public new async Task DisposeAsync()
+    {
+        await base.DisposeAsync();
+
+        if (_virtualHost.Length > 0)
+            await MessageBus.DeleteVirtualHostAsync(_virtualHost);
+    }
 }

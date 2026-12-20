@@ -1,12 +1,24 @@
 ﻿using MassTransit.Testing;
-using Senswave.Integration.DataTransfer.Devices;
+using Senswave.TestInfrastructure.Helpers;
 
 namespace Senswave.TestInfrastructure.Extensions;
 
 public static class TestHarrnessExtensions
 {
-    public static bool IsMessageInSystem<T>(this ITestHarness testHarrness) =>
-        testHarrness.Sent.Select<WidgetActionEvent>().Any() ||
-        testHarrness.Published.Select<WidgetActionEvent>().Any() ||
-        testHarrness.Consumed.Select<WidgetActionEvent>().Any();
+    public static bool IsMessageInSystem<T>(this ITestHarness testHarrness) where T : class =>
+        testHarrness.Sent.Select<T>().Any() ||
+        testHarrness.Published.Select<T>().Any() ||
+        testHarrness.Consumed.Select<T>().Any();
+
+    /// <summary>Waits until a <typeparamref name="T"/> message was consumed.</summary>
+    public static Task WaitForConsumed<T>(this ITestHarness testHarrness) where T : class
+        => Wait.Until(() => testHarrness.Consumed.Select<T>().Any(), $"{typeof(T).Name} to be consumed");
+
+    /// <summary>Waits until a <typeparamref name="T"/> message was published.</summary>
+    public static Task WaitForPublished<T>(this ITestHarness testHarrness) where T : class
+        => Wait.Until(() => testHarrness.Published.Select<T>().Any(), $"{typeof(T).Name} to be published");
+
+    /// <summary>Waits until a <typeparamref name="T"/> message was sent, published or consumed.</summary>
+    public static Task WaitForInSystem<T>(this ITestHarness testHarrness) where T : class
+        => Wait.Until(testHarrness.IsMessageInSystem<T>, $"{typeof(T).Name} to be sent, published or consumed");
 }

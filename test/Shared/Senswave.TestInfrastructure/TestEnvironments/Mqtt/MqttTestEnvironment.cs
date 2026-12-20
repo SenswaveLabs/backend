@@ -14,6 +14,7 @@ using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
 using Senswave.TestInfrastructure.Fixtures.Mqtt;
+using Senswave.TestInfrastructure.Helpers;
 using Senswave.TestInfrastructure.TestSetup.Initializers;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Mqtt;
@@ -22,6 +23,8 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
 {
     private static readonly SemaphoreSlim Synchronizer = new(1, 1);
 
+    private string _virtualHost = string.Empty;
+
 #if TESTS
     internal static readonly IDatabase Database = new PostgreSqlFixture("SenswaveMqttEndTests");
     internal static readonly IMessageBus MessageBus = new RabbitMqFixture();
@@ -29,6 +32,12 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
     internal static readonly IDatabase Database = new PostgreSqlContainerFixture("SenswaveMqttEndTests");
     internal static readonly IMessageBus MessageBus = new RabbitMqContainerFixture();
 #endif
+
+    static MqttTestEnvironment()
+    {
+        TestHostDefaults.Apply();
+    }
+
     internal static readonly IMqttFixture MqttFixture = new MosquittoContainerFixture();
 
     public IMqttFixture GetMqttProvider() => MqttFixture;
@@ -94,7 +103,7 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
     {
         builder.ConfigureTestServices(services =>
         {
-            services.ReplaceRabbitMqBus(MessageBus);
+            services.ReplaceRabbitMqBus(MessageBus, _virtualHost);
             services.ReplacePostgreSql(Database);
 
             services.ReplaceOptions(BrokerOptions);
@@ -135,6 +144,9 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
                 throw new InvalidOperationException("Mqtt container is not running.");
             }
 
+            // Created before the host starts: ConfigureWebHost reads it when Services is first used.
+            _virtualHost = await MessageBus.CreateVirtualHostAsync();
+
             using var scope = Services.CreateScope();
 
             var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
@@ -149,5 +161,11 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
         }
     }
 
-    public new Task DisposeAsync() => Task.CompletedTask;
+    public new async Task DisposeAsync()
+    {
+        await base.DisposeAsync();
+
+        if (_virtualHost.Length > 0)
+            await MessageBus.DeleteVirtualHostAsync(_virtualHost);
+    }
 }

@@ -15,14 +15,14 @@ if [ "$has_commits" = false ]; then
     exit 0
 fi
 
-echo "pre-push: building Senswave.sln..."
-if ! dotnet build Senswave.sln --nologo -clp:ErrorsOnly; then
+echo "pre-push: building Senswave.slnx..."
+if ! dotnet build Senswave.slnx --nologo -clp:ErrorsOnly; then
     echo "pre-push: push blocked, the build failed." >&2
     exit 1
 fi
 
 echo "pre-push: running unit tests..."
-if ! dotnet test Senswave.sln --no-build --nologo --filter "Collection=UnitTests"; then
+if ! dotnet test Senswave.slnx --no-build --nologo --filter "Collection=UnitTests"; then
     echo "pre-push: push blocked, unit tests failed." >&2
     exit 1
 fi

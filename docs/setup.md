@@ -35,7 +35,7 @@ docker compose version   # v2.x
 git clone https://github.com/SenswaveLabs/Release-Backend.git
 cd Release-Backend
 git config core.hooksPath .githooks
-dotnet build Senswave.sln
+dotnet build Senswave.slnx
 ```
 
 The `git config` line turns on the pre-push check. Git does not turn on hooks by itself, so run
@@ -123,22 +123,28 @@ dotnet user-secrets set "Modules:Users:Auth:Google:ClientSecret" "<value>" --pro
 
 | Kind | What it checks | Needs Docker | Command |
 |------|----------------|--------------|---------|
-| Unit | Domain logic | no | `dotnet test Senswave.sln --filter "Collection=UnitTests"` |
-| Architecture | References between projects | no | `dotnet test Senswave.sln --filter "Collection=ArchitectureTests"` |
-| Integration | MQTT clients with a real broker | yes | `dotnet test Senswave.sln --filter "Collection=MqttIntegrationTests"` |
-| End-to-end | The API over HTTP | yes | `dotnet test Senswave.sln --filter "Collection=EndTest"` |
-| End-to-end, MQTT | The API with a real broker | yes | `dotnet test Senswave.sln --filter "Collection=MqttEndTest"` |
-| End-to-end, limits | Limits such as homes per user | yes | `dotnet test Senswave.sln --filter "Collection=LimitsEndTests"` |
+| Unit | Domain logic | no | `dotnet test Senswave.slnx --filter "Collection=UnitTests"` |
+| Architecture | References between projects | no | `dotnet test Senswave.slnx --filter "Collection=ArchitectureTests"` |
+| Integration | MQTT clients with a real broker | yes | `dotnet test Senswave.slnx --filter "Collection=MqttIntegrationTests"` |
+| End-to-end | The API over HTTP | yes | `dotnet test Senswave.slnx --filter "Collection=EndTest"` |
+| End-to-end, MQTT | The API with a real broker | yes | `dotnet test Senswave.slnx --filter "Collection=MqttEndTest"` |
+| End-to-end, limits | Limits such as homes per user | yes | `dotnet test Senswave.slnx --filter "Collection=LimitsEndTests"` |
 
 Tests that need Docker start and remove their own containers. You do not need to start the
 environment from step 3; Docker only has to be running.
 
-End-to-end tests are slow: the Devices module alone takes about nine minutes. While you work,
-run one module or one class:
+End-to-end tests live in two projects, split by the environment they need:
+
+| Project | Tests | Containers |
+|---------|-------|------------|
+| `test/Modules/Senswave.EndTests` | API, live updates (SignalR), limits | PostgreSQL, RabbitMQ |
+| `test/Modules/Senswave.MqttEndTests` | Everything that needs a real MQTT broker | PostgreSQL, RabbitMQ, Mosquitto |
+
+Each project has a folder per module. While you work, run one module or one class:
 
 ```powershell
-dotnet test test/Modules/Devices/Senswave.Devices.EndTests
-dotnet test test/Modules/Devices/Senswave.Devices.EndTests --filter "FullyQualifiedName~GetWidgetTest"
+dotnet test test/Modules/Senswave.EndTests --filter "FullyQualifiedName~Senswave.EndTests.Devices"
+dotnet test test/Modules/Senswave.EndTests --filter "FullyQualifiedName~GetWidgetTest"
 ```
 
 Visual Studio, Rider and other test runners work too.

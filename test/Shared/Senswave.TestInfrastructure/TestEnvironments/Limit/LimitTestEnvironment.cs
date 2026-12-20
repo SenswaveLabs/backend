@@ -11,6 +11,7 @@ using Senswave.Infrastructure.Persistence;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
+using Senswave.TestInfrastructure.Helpers;
 using Senswave.TestInfrastructure.TestSetup.Initializers;
 using Senswave.TestInfrastructure.TestSetup.Models.Users;
 using Senswave.Users.Domain.ValueObjects;
@@ -20,6 +21,8 @@ namespace Senswave.TestInfrastructure.TestEnvironments.Limit;
 public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private static readonly SemaphoreSlim Synchronizer = new(1, 1);
+
+    private string _virtualHost = string.Empty;
 
 #if TESTS
     internal static readonly IDatabase Database = new PostgreSqlFixture("SenswaveEndTestLimits");
@@ -31,6 +34,7 @@ public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifeti
 
     static LimitTestEnvironment()
     {
+        TestHostDefaults.Apply();
         Environment.SetEnvironmentVariable("Diagnostics__Health__Port", "8080");
     }
 
@@ -84,7 +88,7 @@ public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifeti
 
         builder.ConfigureTestServices(services =>
         {
-            services.ReplaceRabbitMqBus(MessageBus);
+            services.ReplaceRabbitMqBus(MessageBus, _virtualHost);
             services.ReplacePostgreSql(Database);
 
             services.ReplaceOptions(BrokerOptions);
@@ -115,6 +119,9 @@ public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifeti
                 throw new InvalidOperationException("RqbbitMq container is not running.");
             }
 
+            // Created before the host starts: ConfigureWebHost reads it when Services is first used.
+            _virtualHost = await MessageBus.CreateVirtualHostAsync();
+
             using var scope = Services.CreateScope();
 
             var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
@@ -138,7 +145,6 @@ public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifeti
 
             var userInitializer = new TestUsersInitializer(scope);
             await userInitializer.InitializeUsers(TestUsers);
-
         }
         finally
         {
@@ -146,5 +152,11 @@ public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifeti
         }
     }
 
-    public new Task DisposeAsync() => Task.CompletedTask;
+    public new async Task DisposeAsync()
+    {
+        await base.DisposeAsync();
+
+        if (_virtualHost.Length > 0)
+            await MessageBus.DeleteVirtualHostAsync(_virtualHost);
+    }
 }

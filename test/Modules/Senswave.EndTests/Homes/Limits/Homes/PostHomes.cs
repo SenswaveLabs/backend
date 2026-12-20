@@ -1,0 +1,30 @@
+﻿using Senswave.TestInfrastructure.TestEnvironments.Limit;
+
+namespace Senswave.EndTests.Homes.Limits.Homes;
+
+[Collection("Limits E2E Tests Collection")]
+[Trait("Collection", "LimitsEndTests")]
+public class PostHomes(LimitTestEnvironment factory) : LimitFeatureTest(factory)
+{
+    [Fact]
+    public async Task LimitationWorks()
+    {
+        // Arrange
+        var client = CreateClient();
+        var limit = LimitTestEnvironment.HomeOptions.Limits.Homes;
+
+        // Act
+        await CleanHomes();
+        await AuthorizeClientAsUser(client);
+
+        for (var i = 0; i < limit; i++)
+        {
+            await PostHome(76, 51);
+        }
+
+        var response = await PostHomeNoChecks();
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+}

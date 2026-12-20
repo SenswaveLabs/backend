@@ -31,7 +31,7 @@ Small, clear edits skip steps 2 and 3. Details are in the
    reverse. See [when to write one](docs/adr/README.md#when-to-write-one).
 4. **Updated documents** when the change makes one of them wrong.
 
-Then run `dotnet build Senswave.sln`, the unit tests and the affected end-to-end tests, and leave
+Then run `dotnet build Senswave.slnx`, the unit tests and the affected end-to-end tests, and leave
 the changes for the user to review. Say what you did not run.
 
 ## Rules

@@ -23,7 +23,12 @@ Do not write unit tests for endpoints or handlers; see
   by it, so a class without it never runs there.
 - Extend `BaseFeatureTest` in an end-to-end test. It has helpers that sign users in and create
   homes, devices, operations and widgets. Example:
-  [GetWidgetTest](../../test/Modules/Devices/Senswave.Devices.EndTests/Base/Widgets/GetWidgetTest.cs).
+  [GetWidgetTest](../../test/Modules/Senswave.EndTests/Devices/Widgets/GetWidgetTest.cs).
+- Put an end-to-end test in `Senswave.EndTests`, in the folder of its module. Put it in
+  `Senswave.MqttEndTests` only when it needs a real MQTT broker.
+- Wait for a condition, not for a fixed time: use `Wait.Until` / `Wait.For` from
+  `Senswave.TestInfrastructure.Helpers`, `WaitForConsumed` / `WaitForPublished` on the MassTransit
+  test harness, or `LiveUpdatesRecorder.WaitFor` for SignalR events. Do not add `Task.Delay`.
 - Create new data in each test. All tests of a project share one database.
 - For an endpoint, cover no login (401), a stranger (404), a person with shared access, the
   successful case and each error it returns.
@@ -34,17 +39,16 @@ Do not write unit tests for endpoints or handlers; see
 
 | When | What |
 |------|------|
-| After each change | `dotnet build Senswave.sln`, then the unit and architecture tests |
+| After each change | `dotnet build Senswave.slnx`, then the unit and architecture tests |
 | Before you hand over the change | [Affected](workflow.md#5-test) end-to-end tests, chosen with a filter |
 | After the user has reviewed the change, or when they ask | All end-to-end tests of the changed module |
 | On a pull request | CI runs everything |
 
-End-to-end tests are slow, about nine minutes for Devices, and need Docker. When you have not run
-the tests you wrote, say so. Commands are in the [setup guide](../setup.md#5-run-the-tests).
+End-to-end tests are slow and need Docker. When you have not run the tests you wrote, say so.
+Commands are in the [setup guide](../setup.md#5-run-the-tests).
 
-Run one end-to-end project at a time. Projects running in parallel can disturb each other
-through RabbitMQ; see
-[issue 240](https://github.com/SenswaveLabs/Release-Backend/issues/240).
+Each test host gets its own RabbitMQ virtual host, so test classes that run in parallel do not
+take each other's messages.
 
 To measure coverage:
 

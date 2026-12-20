@@ -8,6 +8,5 @@ public static class MqttHelpers
     {
         await client.DisconnectAsync(cancellationToken: cancellationToken);
         client.Dispose();
-        await Task.Delay(1000, cancellationToken);
     }
 }

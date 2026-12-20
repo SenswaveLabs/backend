@@ -30,6 +30,14 @@ public class RabbitMqContainerFixture : IMessageBus
 
     public bool IsWorking() => Container.State == TestcontainersStates.Running;
 
+    private Uri ManagementUri => new($"http://{Container.Hostname}:{Container.GetMappedPublicPort(15672)}/");
+
+    public Task<string> CreateVirtualHostAsync()
+        => RabbitMqVirtualHosts.CreateAsync(ManagementUri, Username, Password);
+
+    public Task DeleteVirtualHostAsync(string virtualHost)
+        => RabbitMqVirtualHosts.DeleteAsync(ManagementUri, Username, Password, virtualHost);
+
     public async Task InitializeAsync()
     {
         await Container.StartAsync();

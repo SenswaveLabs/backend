@@ -1,0 +1,112 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="Release" />
+    <BuildType Name="Tests" />
+  </Configurations>
+  <Folder Name="/docker/">
+    <File Path="docker/.env" />
+    <File Path="docker/.env.template" />
+    <File Path="docker/.env.template.https" />
+    <File Path="docker/docker-compose.yml" />
+    <File Path="docker/README.md" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Automations/">
+    <Project Path="src/Modules/Automations/Senswave.Automations.Api/Senswave.Automations.Api.csproj" />
+    <Project Path="src/Modules/Automations/Senswave.Automations.Application/Senswave.Automations.Application.csproj" />
+    <Project Path="src/Modules/Automations/Senswave.Automations.Domain/Senswave.Automations.Domain.csproj" />
+    <Project Path="src/Modules/Automations/Senswave.Automations.Infrastructure/Senswave.Automations.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/DataSource/">
+    <Project Path="src/Modules/DataSource/Senswave.DataSources.Api/Senswave.DataSources.Api.csproj" />
+    <Project Path="src/Modules/DataSource/Senswave.DataSources.Application/Senswave.DataSources.Application.csproj" />
+    <Project Path="src/Modules/DataSource/Senswave.DataSources.BrokerConnection/Senswave.DataSources.BrokerConnection.csproj" />
+    <Project Path="src/Modules/DataSource/Senswave.DataSources.Domain/Senswave.DataSources.Domain.csproj" />
+    <Project Path="src/Modules/DataSource/Senswave.DataSources.Infrastructure/Senswave.DataSources.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Devices/">
+    <Project Path="src/Modules/Devices/Senswave.Devices.Api/Senswave.Devices.Api.csproj" />
+    <Project Path="src/Modules/Devices/Senswave.Devices.Application/Senswave.Devices.Application.csproj" />
+    <Project Path="src/Modules/Devices/Senswave.Devices.Domain/Senswave.Devices.Domain.csproj" />
+    <Project Path="src/Modules/Devices/Senswave.Devices.Infrastructure/Senswave.Devices.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Homes/">
+    <Project Path="src/Modules/Homes/Senswave.Homes.Api/Senswave.Homes.Api.csproj" />
+    <Project Path="src/Modules/Homes/Senswave.Homes.Application/Senswave.Homes.Application.csproj" />
+    <Project Path="src/Modules/Homes/Senswave.Homes.Domain/Senswave.Homes.Domain.csproj" />
+    <Project Path="src/Modules/Homes/Senswave.Homes.Infrastructure/Senswave.Homes.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/LiveUpdates/">
+    <Project Path="src/Modules/LiveUpdate/Senswave.LiveUpdates.Api/Senswave.LiveUpdates.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Users/">
+    <Project Path="src/Modules/Users/Senswave.Users.Api/Senswave.Users.Api.csproj" />
+    <Project Path="src/Modules/Users/Senswave.Users.Application/Senswave.Users.Application.csproj" />
+    <Project Path="src/Modules/Users/Senswave.Users.Domain/Senswave.Users.Domain.csproj" />
+    <Project Path="src/Modules/Users/Senswave.Users.Infrastructure/Senswave.Users.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Presentation/">
+    <Project Path="src/Presentation/Senswave.Presentation.Api/Senswave.Api.csproj" />
+    <Project Path="src/Presentation/Senswave.Presentation.DataSource.Worker/Senswave.Presentation.DataSource.Worker.csproj">
+      <BuildType Solution="Tests|*" Project="Debug" />
+    </Project>
+    <Project Path="src/Presentation/Senswave.Presentation.Seed/Senswave.Presentation.Seed.csproj">
+      <BuildType Solution="Tests|*" Project="Debug" />
+    </Project>
+  </Folder>
+  <Folder Name="/src/Shared/">
+    <Project Path="src/Shared/Senswave.Abstractions/Senswave.Abstractions.csproj" />
+    <Project Path="src/Shared/Senswave.Infrastructure.Web/Senswave.Infrastructure.Web.csproj">
+      <BuildType Solution="Tests|*" Project="Debug" />
+    </Project>
+    <Project Path="src/Shared/Senswave.Infrastructure/Senswave.Infrastructure.csproj" />
+    <Project Path="src/Shared/Senswave.Integration/Senswave.Integration.csproj" />
+  </Folder>
+  <Folder Name="/test/" />
+  <Folder Name="/test/Modules/">
+    <Project Path="test/Modules/Senswave.EndTests/Senswave.EndTests.csproj" />
+    <Project Path="test/Modules/Senswave.MqttEndTests/Senswave.MqttEndTests.csproj" />
+  </Folder>
+  <Folder Name="/test/Modules/Automations/">
+    <Project Path="test/Modules/Automations/Senswave.Automations.UnitTests/Senswave.Automations.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/test/Modules/DataSources/">
+    <Project Path="test/Modules/DataSources/Senswave.DataSources.IntegrationTests/Senswave.DataSources.IntegrationTests.csproj" />
+    <Project Path="test/Modules/DataSources/Senswave.DataSources.UnitTests/Senswave.DataSources.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/test/Modules/Devices/">
+    <Project Path="test/Modules/Devices/Senswave.Devices.IntegrationTests/Senswave.Devices.IntegrationTests.csproj" />
+    <Project Path="test/Modules/Devices/Senswave.Devices.UnitTests/Senswave.Devices.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/test/Modules/Homes/">
+    <Project Path="test/Modules/Homes/Senswave.Homes.IntegrationTests/Senswave.Homes.IntegrationTests.csproj" />
+    <Project Path="test/Modules/Homes/Senswave.Homes.UnitTests/Senswave.Homes.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/test/Modules/LiveUpdates/">
+    <Project Path="test/Modules/LiveUpdates/Senswave.LiveUpdates.UnitTests/Senswave.LiveUpdates.UnitTests.csproj">
+      <BuildType Solution="Tests|*" Project="Debug" />
+    </Project>
+  </Folder>
+  <Folder Name="/test/Modules/Users/">
+    <Project Path="test/Modules/Users/Senswave.Users.UnitTests/Senswave.Users.UnitTests.csproj">
+      <BuildType Solution="Tests|*" Project="Debug" />
+    </Project>
+  </Folder>
+  <Folder Name="/test/Shared/">
+    <Project Path="test/Shared/Senswave.ArchitectureTests/Senswave.ArchitectureTests.csproj" />
+    <Project Path="test/Shared/Senswave.TestInfrastructure/Senswave.TestInfrastructure.csproj" />
+  </Folder>
+  <Folder Name="/workflows/">
+    <File Path=".github/workflows/dev-tests.yaml" />
+    <File Path=".github/workflows/prod-deploy.yml" />
+    <File Path=".github/workflows/staging-deploy.yml" />
+  </Folder>
+</Solution>
