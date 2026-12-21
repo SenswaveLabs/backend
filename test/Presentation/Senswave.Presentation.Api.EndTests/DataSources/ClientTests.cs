@@ -5,8 +5,9 @@ public class ClientTests(EnvironmentFixture fixture, ITestOutputHelper output) :
 {
     private static readonly TimeSpan LogTimeout = TimeSpan.FromSeconds(30);
 
+    // The start opens a session and the stop finishes it, so the same broker also shows the sessions.
     [Fact]
-    public async Task Client_StartStateRestartStop()
+    public async Task Client_StartStateRestartStopAndSessions()
     {
         // Arrange
         var brokerId = await CreateBroker();
@@ -17,7 +18,7 @@ public class ClientTests(EnvironmentFixture fixture, ITestOutputHelper output) :
 
         // Assert
         Assert.Equal(BrokerClients.Connected, await ReadStatus(brokerId));
-        await ReadLatestSessionId(brokerId);
+        var sessionId = await ReadLatestSessionId(brokerId);
 
         // Act: restart. The worker restarts only a client that lost its connection, so it refuses a
         // connected client with 400 and the client stays connected.
@@ -34,6 +35,24 @@ public class ClientTests(EnvironmentFixture fixture, ITestOutputHelper output) :
         Assert.Equal(BrokerClients.NoClient, await ReadStatus(brokerId));
         using var stopAgain = await Owner.DeleteAsync(Paths.ClientsPath(brokerId));
         await AssertStatus(HttpStatusCode.BadRequest, stopAgain);
+
+        // Act: list the sessions
+        using var sessions = await Owner.GetAsync(Paths.SessionsPath(brokerId));
+
+        // Assert: the list holds the session, marked finished
+        await AssertStatus(HttpStatusCode.OK, sessions);
+        var session = (await Read<JsonObject>(sessions))["items"]!.AsArray()
+            .OfType<JsonObject>()
+            .FirstOrDefault(item => item["id"]?.GetValue<Guid>() == sessionId);
+        Assert.True(session is not null, $"The sessions of broker {brokerId} do not list session {sessionId}.");
+        Assert.True(session["finished"]?.GetValue<bool>(), $"Session {sessionId} of a stopped client is not finished.");
+
+        // Act and Assert: the worker writes the logs through the message bus, so the Connected log
+        // may come a moment after the client connected. The poll fails when it never comes.
+        await Poll.Until(
+            async () => (await ReadSessionLogs(brokerId, sessionId)).Any(log => log.EventType == "Connected"),
+            LogTimeout,
+            $"session {sessionId} to log Connected");
     }
 
     [Fact]

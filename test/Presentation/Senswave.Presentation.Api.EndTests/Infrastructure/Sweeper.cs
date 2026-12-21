@@ -10,11 +10,15 @@ public static class Sweeper
     // An account may own 5 homes and 2 brokers, so one page of this size holds all of them.
     private const int PageSize = 100;
 
+    // Each round deletes one page; the next round lists what is left.
+    private const int MaxRounds = 20;
+
     /// <summary>
     /// Deletes the homes of the account whose name starts with <paramref name="prefix"/>, and leaves
-    /// such homes that only are shared with the account. Then it stops the clients of such brokers
-    /// and deletes the brokers. Homes go first, because a home can point to a broker. Returns the
-    /// number of deleted homes and brokers.
+    /// such homes that only are shared with the account. Before it deletes a home it deletes the
+    /// devices in it, because the API keeps them when the home goes. Then it stops the clients of
+    /// such brokers and deletes the brokers. Homes go first, because a home can point to a broker.
+    /// Returns the number of deleted homes and brokers.
     /// </summary>
     public static async Task<int> DeleteByPrefix(HttpClient client, string prefix)
     {
@@ -27,6 +31,7 @@ public static class Sweeper
         {
             if (home.IsOwner)
             {
+                await DeleteDevices(client, home);
                 await DeleteHome(client, $"{Paths.HomesPath}/{home.Id}", home);
                 deleted++;
             }
@@ -97,6 +102,71 @@ public static class Sweeper
 
         var list = await response.Content.ReadFromJsonAsync<JsonObject>();
         return (list?["items"]?.AsArray() ?? []).OfType<JsonObject>();
+    }
+
+    // The API keeps the devices of a deleted home, and nothing can reach them after that. A device
+    // can be deleted only without operations and dashboards, and an operation only when no widget
+    // and no tile uses it. Sharings of a device go with it.
+    private static async Task DeleteDevices(HttpClient client, SweptHome home)
+    {
+        var where = $"home {home.Id} '{home.Name}'";
+
+        await DeleteAll(client, where, $"{Paths.DevicesPath}?homeId={home.Id}&page=1&size={PageSize}", async deviceId =>
+        {
+            var device = $"{Paths.DevicesPath}/{deviceId}";
+
+            // The default tile uses no operation.
+            using (var patch = await client.PatchAsync(device, JsonContent.Create(new JsonObject { ["type"] = "Default" })))
+                await EnsureStatus(patch, HttpStatusCode.NoContent, where);
+
+            await DeleteAll(client, where, $"{Paths.DashboardsPathV2}/display?deviceId={deviceId}&page=1&pageSize={PageSize}",
+                id => Delete(client, $"{Paths.DashboardsPath}/{id}", where));
+            await DeleteAll(client, where, $"{Paths.WidgetsPathV2}/display?deviceId={deviceId}&page=1&pageSize={PageSize}",
+                id => Delete(client, $"{Paths.WidgetsPath}/{id}", where));
+            await DeleteAll(client, where, $"{Paths.OperationsPath}/display?deviceId={deviceId}&page=1&size={PageSize}",
+                id => Delete(client, $"{Paths.OperationsPath}/{id}", where));
+
+            await Delete(client, device, where);
+        });
+    }
+
+    // Lists the ids on the first page and deletes each, until the list is empty.
+    private static async Task DeleteAll(HttpClient client, string where, string listPath, Func<Guid, Task> delete)
+    {
+        for (var round = 0; round < MaxRounds; round++)
+        {
+            List<Guid> ids;
+            using (var response = await client.GetAsync(listPath))
+            {
+                ids = (await ReadList(response, $"GET {listPath} of {where}"))
+                    .Select(item => item["id"]!.GetValue<Guid>())
+                    .ToList();
+            }
+
+            if (ids.Count == 0)
+                return;
+
+            foreach (var id in ids)
+                await delete(id);
+        }
+
+        throw new InvalidOperationException($"Failed to sweep {where}: GET {listPath} still lists items after {MaxRounds} rounds.");
+    }
+
+    private static async Task Delete(HttpClient client, string path, string where)
+    {
+        using var response = await client.DeleteAsync(path);
+        await EnsureStatus(response, HttpStatusCode.NoContent, where);
+    }
+
+    private static async Task EnsureStatus(HttpResponseMessage response, HttpStatusCode expected, string where)
+    {
+        if (response.StatusCode == expected)
+            return;
+
+        var body = await response.Content.ReadAsStringAsync();
+        throw new InvalidOperationException(
+            $"Failed to sweep {where}: {response.RequestMessage?.Method} {response.RequestMessage?.RequestUri} answered {(int)response.StatusCode} {body}");
     }
 
     private static async Task DeleteHome(HttpClient client, string path, SweptHome home)

@@ -7,7 +7,7 @@ namespace Senswave.Presentation.Api.EndTests.Infrastructure;
 /// clients of the fixture, a new anonymous client and a tracker that deletes what the test created.
 /// </summary>
 [Collection(EnvironmentCollection.Name)]
-public abstract class EnvironmentTest(EnvironmentFixture fixture, ITestOutputHelper output) : IAsyncLifetime
+public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestOutputHelper output) : IAsyncLifetime
 {
     internal const int MaxNameLength = 29;
 
@@ -64,7 +64,7 @@ public abstract class EnvironmentTest(EnvironmentFixture fixture, ITestOutputHel
         await AssertStatus(HttpStatusCode.Created, response);
         var homeId = (await Read<JsonObject>(response))["id"]!.GetValue<Guid>();
 
-        Tracker.Add($"home {homeId}", () => DeleteIfPresent(creator, $"{Paths.HomesPath}/{homeId}"));
+        Tracker.Add($"home {homeId}", () => DeleteIfPresent(creator, $"{Paths.HomesPath}/{homeId}", HomeGone));
         return homeId;
     }
 
@@ -82,7 +82,7 @@ public abstract class EnvironmentTest(EnvironmentFixture fixture, ITestOutputHel
         await AssertStatus(HttpStatusCode.Created, response);
         var roomId = (await Read<JsonObject>(response))["id"]!.GetValue<Guid>();
 
-        Tracker.Add($"room {roomId}", () => DeleteIfPresent(creator, Paths.RoomPath(homeId, roomId)));
+        Tracker.Add($"room {roomId}", () => DeleteIfPresent(creator, Paths.RoomPath(homeId, roomId), RoomGone));
         return roomId;
     }
 
@@ -217,7 +217,8 @@ public abstract class EnvironmentTest(EnvironmentFixture fixture, ITestOutputHel
 
     /// <summary>
     /// Makes the broker the data source of the home and registers in <see cref="Tracker"/> the
-    /// removal of the data source, because the API refuses to delete a broker that a home uses.
+    /// removal of the data source, because the API refuses to delete a broker that a home uses. The
+    /// removal is sent only when the home still has a data source.
     /// </summary>
     protected async Task AttachBroker(Guid homeId, Guid brokerId)
     {
@@ -226,20 +227,76 @@ public abstract class EnvironmentTest(EnvironmentFixture fixture, ITestOutputHel
         using var response = await Owner.PutAsync(path, Json(new JsonObject { ["brokerId"] = brokerId }));
 
         await AssertStatus(HttpStatusCode.NoContent, response);
-        Tracker.Add($"data source of home {homeId}", () => DeleteIfPresent(Owner, path));
+        Tracker.Add($"data source of home {homeId}", () => RemoveDataSourceIfSet(homeId));
     }
 
-    // A test may delete what it created itself. For a home that is gone the API answers 400, because
-    // the account no longer owns it; for a room that is gone it answers 404.
-    private static async Task DeleteIfPresent(HttpClient client, string path)
+    // The API answers 500 to the removal of a data source that the home no longer has, for example
+    // after a test removed it itself, so the tracker first reads the home.
+    private async Task RemoveDataSourceIfSet(Guid homeId)
+    {
+        var home = $"{Paths.HomesPath}/{homeId}";
+
+        using (var read = await Owner.GetAsync(home))
+        {
+            // 400: the home is gone, and its data source with it.
+            if (read.StatusCode == HttpStatusCode.BadRequest)
+                return;
+
+            if (read.StatusCode != HttpStatusCode.OK)
+            {
+                var body = await read.Content.ReadAsStringAsync();
+                throw new InvalidOperationException($"GET {home} answered {(int)read.StatusCode}: {body}");
+            }
+
+            if ((await Read<JsonObject>(read))["dataSource"] is null)
+                return;
+        }
+
+        await DeleteIfPresent(Owner, $"{home}/datasource", DataSourceGone);
+    }
+
+    // What the API answers to the delete of a resource that is gone. A test may delete what it
+    // created itself, so the tracker accepts this answer besides 204. Any other answer is a cleanup
+    // failure.
+    // A home: 400, because the account no longer owns it.
+    private static readonly HttpStatusCode[] HomeGone = [HttpStatusCode.BadRequest];
+    // A room: 404 in a home that exists, and 400 when the home is gone too.
+    private static readonly HttpStatusCode[] RoomGone = [HttpStatusCode.NotFound, HttpStatusCode.BadRequest];
+    // A data source: the tracker removes it only after it read that the home still has one.
+    private static readonly HttpStatusCode[] DataSourceGone = [];
+    // A device, an operation or a dashboard: 404.
+    private static readonly HttpStatusCode[] DeviceGone = [HttpStatusCode.NotFound];
+    private static readonly HttpStatusCode[] OperationGone = [HttpStatusCode.NotFound];
+    private static readonly HttpStatusCode[] DashboardGone = [HttpStatusCode.NotFound];
+    // A widget: 400, because the API checks the access first and a widget that is gone gives none.
+    private static readonly HttpStatusCode[] WidgetGone = [HttpStatusCode.BadRequest];
+
+    private static async Task DeleteIfPresent(HttpClient client, string path, HttpStatusCode[] gone)
     {
         using var response = await client.DeleteAsync(path);
-        if (response.StatusCode is HttpStatusCode.NoContent or HttpStatusCode.NotFound or HttpStatusCode.BadRequest)
+        if (response.StatusCode == HttpStatusCode.NoContent || gone.Contains(response.StatusCode))
             return;
 
         var body = await response.Content.ReadAsStringAsync();
         throw new InvalidOperationException($"DELETE {path} answered {(int)response.StatusCode}: {body}");
     }
+
+    /// <summary>
+    /// The owner reads <paramref name="path"/>; the answer must be 200 with a JSON object.
+    /// </summary>
+    protected async Task<JsonObject> ReadJson(string path)
+    {
+        using var response = await Owner.GetAsync(path);
+        await AssertStatus(HttpStatusCode.OK, response);
+
+        return await Read<JsonObject>(response);
+    }
+
+    /// <summary>
+    /// The objects in <c>items</c> of what the owner reads at <paramref name="path"/>.
+    /// </summary>
+    protected async Task<List<JsonObject>> ReadItems(string path) =>
+        (await ReadJson(path))["items"]!.AsArray().OfType<JsonObject>().ToList();
 
     protected static HttpContent Json(JsonNode body) =>
         new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");

@@ -51,7 +51,7 @@ in [environment tests coverage](environment-tests-coverage.md).
 
 Rules:
 
-- Use only what a client can use: HTTP, MQTT from the outside, and later SignalR.
+- Use only what a client can use: HTTP, MQTT from the outside, and SignalR.
 - Extend `EnvironmentTest`, and put `[Trait("Collection", "EnvironmentTests")]` on the class. The
   three accounts (owner, guest, intruder) are signed in once by the fixture. A test does not sign
   in, except the tests of the sign-in itself.
@@ -64,6 +64,22 @@ Rules:
   the machine of the test, and publishes or waits for a message. `NewTopic` makes a topic under
   `SENSWAVE_MQTT_TOPIC_PREFIX`. Wait for a message or a state with `Poll.Until`, never with a fixed
   delay.
+- Devices: `CreateDeviceHome` makes a broker, a home with a room and the broker as its data source,
+  and starts the client when asked. `CreateDevice`, `CreateOperation` (and `CreateBooleanOperation`,
+  `CreateNumberOperation`), `CreateWidget` and `CreateDashboard` create in it, and `SetSwitchTile`
+  gives the device a Switch tile on an operation. `ShareDevice` gives a friend of the home access to
+  one device. `StartClientAndWaitForSubscriptions` starts the client after the operations exist
+  and waits until the worker has subscribed to their topics; a test in which the device publishes
+  needs it.
+- Deleting a home does not delete its devices, and nothing can reach them after that. So each
+  device, operation, widget, dashboard and tile has its own tracker entry. The API deletes only from
+  the bottom up: an operation that a widget or a tile uses answers 409, and a device with operations
+  or dashboards answers 409. Create a resource after the one it depends on, and the tracker deletes
+  it first. A device sharing goes with its device.
+- Live updates: `LiveUpdatesClient` connects to the hub with the token of a session, `Initialize`
+  joins a home (create the devices first: the hub joins the devices the home has at that moment),
+  and `WaitFor` waits for an update of a type. The hub allows 5 `Initialize` calls in 30 seconds on
+  one connection.
 - A broker address (url and port) is unique across all accounts: a second broker with the same
   address gets 409. So a scenario holds at most one broker (an account may have 2), and the tests
   of one environment must not run in parallel. The upgrade data set has its own broker under a
@@ -86,10 +102,10 @@ To run them on the local Docker Compose environment, start it as described in th
 dotnet test test/Presentation/Senswave.Presentation.Api.EndTests --filter "Collection=EnvironmentTests&Phase!=BeforeUpgrade&Phase!=AfterUpgrade"
 ```
 
-A full run takes about 1 to 2 minutes, of which up to a minute is waiting on the anonymous rate
-limit. The two upgrade phases are not part of this command. Run them as two separate commands, in
-this order, with the environment upgraded in between: first `--filter "Phase=BeforeUpgrade"`, then
-`--filter "Phase=AfterUpgrade"` (or the filter of CI). For an environment without a mailbox, use:
+A full run takes about 8 minutes, and most of that time is waiting on the rate limit of the owner
+account. The two upgrade phases are not part of this command. Run them as two separate commands,
+in this order, with the environment upgraded in between: first `--filter "Phase=BeforeUpgrade"`,
+then `--filter "Phase=AfterUpgrade"` (or the filter of CI). For an environment without a mailbox, use:
 
 ```powershell
 dotnet test test/Presentation/Senswave.Presentation.Api.EndTests --filter "Collection=EnvironmentTests&Phase!=BeforeUpgrade&Phase!=AfterUpgrade&Requires!=Mailbox"

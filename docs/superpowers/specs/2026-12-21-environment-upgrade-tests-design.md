@@ -131,9 +131,9 @@ All classes are in one xUnit collection and test parallelisation is off for the 
    registers the account, confirms the email, accepts the consents and signs in again. When no
    mailbox is configured, it stops with an error that names the account.
 4. Removes leftovers of earlier runs; see [Cleaning](#cleaning).
-5. Keeps the tokens for the run. A run is much shorter than the one-hour life of a token, so the
-   fixture does not refresh them; refreshing on expiry is added in the stage that makes a run
-   longer (issue 280).
+5. Keeps the tokens for the run. A run is much shorter than the one-hour life of an access
+   token. The session does not refresh an expired token yet: that cannot be tested until token
+   lifetimes can be set (issue 289).
 
 The fixture signs in each account once. Tests do not sign in themselves, except the tests of the
 sign-in. This keeps the number of calls to the rate-limited `auth` endpoints low. The plan counts
