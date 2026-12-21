@@ -7,7 +7,6 @@ using Senswave.Automations.Domain.Results.Types.Operation;
 using Senswave.Automations.Domain.Runs;
 using Senswave.Automations.Domain.Services;
 using Senswave.Automations.Domain.Triggers;
-using Senswave.Automations.Domain.Triggers.Types.Operation;
 using Senswave.Integration.Automations.TriggerOperationEvent;
 using System.Text.Json.Nodes;
 
@@ -71,10 +70,14 @@ internal sealed class AutomationActionService(
         }
 
         var automation = locked.Data;
-        var trigger = FindTrigger(automation, operationId);
+        var trigger = automation.GetTriggerToFire(operationId, triggerFactory);
 
         if (trigger.IsFailure)
+        {
+            logger.LogDebug("[Automation: {automation}] [Operation: {operation}] No trigger to fire: {reason}, skipping.",
+                automationId, operationId, trigger.Errors[0].Code);
             return Result<Automation>.Failure(trigger.Errors);
+        }
 
         if (!trigger.Data.TryFire(value))
         {
@@ -96,32 +99,6 @@ internal sealed class AutomationActionService(
         return run.IsSuccess
             ? Result<Automation>.Success(automation)
             : Result<Automation>.Failure(run.Errors);
-    }
-
-    private Result<OperationTrigger> FindTrigger(Automation automation, Guid operationId)
-    {
-        if (!automation.IsEnabled)
-        {
-            logger.LogDebug("[Automation: {automation}] Automation is disabled, skipping.", automation.Id);
-            return Result<OperationTrigger>.Failure(AutomationRunErrors.Disabled);
-        }
-
-        var entity = automation.Triggers.FirstOrDefault(x => x.OperationId == operationId);
-
-        if (entity is null)
-        {
-            logger.LogDebug("[Automation: {automation}] Automation has no trigger on operation {operation}, skipping.",
-                automation.Id, operationId);
-            return Result<OperationTrigger>.Failure(AutomationRunErrors.NoTrigger);
-        }
-
-        var created = triggerFactory.Create(entity);
-
-        if (created.IsSuccess && created.Data is OperationTrigger trigger)
-            return Result<OperationTrigger>.Success(trigger);
-
-        logger.LogWarning("[AutomationTrigger: {triggerId}] Skipping a trigger that cannot be created.", entity.Id);
-        return Result<OperationTrigger>.Failure(AutomationRunErrors.InvalidTrigger);
     }
 
     private async Task<Result> CheckConditions(Automation automation, CancellationToken cancellationToken)
