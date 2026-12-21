@@ -68,7 +68,6 @@ accounts, running from source and common problems.
 |------------|-------|
 | Install the tools and start the backend | [Setup guide](docs/setup.md) |
 | Run unit, integration or end-to-end tests | [Setup guide: tests](docs/setup.md#5-run-the-tests) |
-| Deploy to staging or production | [Setup guide: deployment](docs/setup.md#6-deploy) |
 | Learn what the product does and its main concepts | [Product context](docs/agents/product.md) |
 | Find my way around modules, data flow and the API | [Architecture and API](docs/agents/architecture.md) |
 | Add an endpoint or change existing code | [Development rules](docs/agents/development.md) |

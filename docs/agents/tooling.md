@@ -50,5 +50,4 @@ the [setup guide](../setup.md#4-run-the-api-from-source).
 | `images-release.yaml` | published release | Builds both images and tags them with the release tag |
 | `images-cleanup.yaml` | Sundays, manual | Keeps the 20 newest versions of each image; never deletes release images and `:latest` |
 
-The deploy workflows are not in `.github/workflows` now. Merging and production releases are done
-only by people. Details are in the [setup guide](../setup.md#6-deploy).
+This repository has no deploy workflows. Merging and releases are done only by people.
