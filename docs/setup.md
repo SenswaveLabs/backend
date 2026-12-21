@@ -217,11 +217,11 @@ Every pull request runs the unit, architecture, integration and end-to-end kinds
 
 ## 6. Deploy
 
-| Where | When | What is deployed | Workflow |
-|-------|------|------------------|----------|
-| Staging | on every merge to `main` | API and worker images | [staging-deploy.yml](../.github/workflows/staging-deploy.yml) |
-| Production API | when a GitHub release is published, or manually with a release tag | API only | [prod-deploy.yml](../.github/workflows/prod-deploy.yml) |
-| Production worker | manually with a release tag | Worker only | [prod-worker-deploy.yml](../.github/workflows/prod-worker-deploy.yml) |
+| Where | When | What is deployed |
+|-------|------|------------------|
+| Staging | on every merge to `main` | API and worker images |
+| Production API | when a GitHub release is published, or manually with a release tag | API only |
+| Production worker | manually with a release tag | Worker only |
 
 The worker keeps the MQTT connections open, so it is deployed separately. When a release
 changes the worker or the messages it exchanges with the API, deploy both.

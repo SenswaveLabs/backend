@@ -23,9 +23,13 @@ endpoint and its v2 twin have separate rows here.
 `UpgradeTests` (`BeforeUpgrade_CreatesTheDataSet`, `AfterUpgrade_TheDataSetSurvived`) also calls
 home, room, sharing, user settings, broker, subscription and home data source endpoints, starts
 and stops the MQTT client of the upgrade broker, and creates, reads and deletes a device with an
-operation, a Switch tile, a widget on a dashboard and a device sharing. The second phase reads the
-displays of the device and the dashboard, lets the guest rename the device through the device
-sharing, and sends a widget action; the rows name the ordinary tests only.
+operation, a Switch tile, a widget on a dashboard, a device sharing and an automation. The second
+phase reads the displays of the device and the dashboard, lets the guest rename the device through
+the device sharing, sends a widget action, and runs the automation with a message of a device; the
+rows name the ordinary tests first.
+
+On some Automations endpoints "no access" answers 400, on others 404; the tests assert today's
+statuses.
 
 The live updates hub `signalr/liveupdates/live` is not an endpoint of this table;
 `DeviceMessagingTests.DevicePublishes_ValueIsShownAndArrivesAsALiveUpdate` covers it.
@@ -121,18 +125,18 @@ The live updates hub `signalr/liveupdates/live` is not an endpoint of this table
 | GET | devices/widgets/{widgetId} | 1 | `WidgetTests.Widget_LifecycleStateAndTypes`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
 | PUT | devices/widgets/{widgetId}/state | 1 | `WidgetTests.Widget_LifecycleStateAndTypes` | 3 |
 | PATCH | devices/widgets/{widgetId} | 1 | `WidgetTests.Widget_LifecycleStateAndTypes`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
-| PUT | automations/{automationId}/state | 1 | none yet | 4 (#281) |
-| POST | automations | 1 | none yet | 4 (#281) |
-| DELETE | automations/{automationId} | 1 | none yet | 4 (#281) |
-| DELETE | automations/conditions/{conditionId} | 1 | none yet | 4 (#281) |
-| DELETE | automations/results/{resultId} | 1 | none yet | 4 (#281) |
-| GET | automations/display | 1 | none yet | 4 (#281) |
-| GET | automations/{automationId} | 1 | none yet | 4 (#281) |
-| PUT | automations/conditions/{automationId} | 1 | none yet | 4 (#281) |
-| PUT | automations/results/{automationId} | 1 | none yet | 4 (#281) |
-| DELETE | automations/triggers/{triggerId} | 1 | none yet | 4 (#281) |
-| PUT | automations/triggers/{automationId} | 1 | none yet | 4 (#281) |
-| PATCH | automations/{automationId} | 1 | none yet | 4 (#281) |
+| PUT | automations/{automationId}/state | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationAccessTests.AccessFollowsTheHomeSharing`, `AutomationMessagingTests` (through `SetAutomationState`) | 4 |
+| POST | automations | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationMessagingTests` (through `CreateAutomation`), `UpgradeTests.BeforeUpgrade_CreatesTheDataSet` (through `CreateUpgradeResource`) | 4 |
+| DELETE | automations/{automationId} | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationAccessTests.AccessFollowsTheHomeSharing` (400 for a stranger), `UpgradeTests.AfterUpgrade_TheDataSetSurvived` | 4 |
+| DELETE | automations/conditions/{conditionId} | 1 | `AutomationTests.OwnerAddsAndRemovesTriggersConditionsAndResults` | 4 |
+| DELETE | automations/results/{resultId} | 1 | `AutomationTests.OwnerAddsAndRemovesTriggersConditionsAndResults` | 4 |
+| GET | automations/display | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationAccessTests.AccessFollowsTheHomeSharing` (404 for a stranger), `AutomationMessagingTests`, `UpgradeTests.AfterUpgrade_TheDataSetSurvived` | 4 |
+| GET | automations/{automationId} | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationAccessTests.AccessFollowsTheHomeSharing` (400 for a stranger), `AutomationMessagingTests`, `UpgradeTests.AfterUpgrade_TheDataSetSurvived` | 4 |
+| PUT | automations/conditions/{automationId} | 1 | `AutomationTests.OwnerAddsAndRemovesTriggersConditionsAndResults` | 4 |
+| PUT | automations/results/{automationId} | 1 | `AutomationTests.OwnerAddsAndRemovesTriggersConditionsAndResults` | 4 |
+| DELETE | automations/triggers/{triggerId} | 1 | `AutomationTests.OwnerAddsAndRemovesTriggersConditionsAndResults` | 4 |
+| PUT | automations/triggers/{automationId} | 1 | `AutomationTests.OwnerAddsAndRemovesTriggersConditionsAndResults` | 4 |
+| PATCH | automations/{automationId} | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationAccessTests.AccessFollowsTheHomeSharing` | 4 |
 
 Not in this table: the other endpoints of `MapIdentityApi` (password reset, two-factor,
 `manage/info`). They are decided when the Users coverage is completed.
