@@ -59,8 +59,8 @@ public abstract partial class EnvironmentTest
             ["icon"] = DeviceIcon,
         }));
 
-        await AssertStatus(HttpStatusCode.Created, response);
-        var deviceId = (await Read<JsonObject>(response))["id"]!.GetValue<Guid>();
+        var created = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.Created, response);
+        var deviceId = created["id"]!.GetValue<Guid>();
 
         Tracker.Add($"device {deviceId}", () => DeleteIfPresent(Owner, $"{Paths.DevicesPath}/{deviceId}", DeviceGone));
         return deviceId;
@@ -82,8 +82,8 @@ public abstract partial class EnvironmentTest
             ["topic"] = topic ?? NewTopic("operation"),
         }));
 
-        await AssertStatus(HttpStatusCode.Created, response);
-        var operationId = (await Read<JsonObject>(response))["id"]!.GetValue<Guid>();
+        var created = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.Created, response);
+        var operationId = created["id"]!.GetValue<Guid>();
 
         Tracker.Add($"operation {operationId}", () => DeleteIfPresent(Owner, $"{Paths.OperationsPath}/{operationId}", OperationGone));
         return operationId;
@@ -118,8 +118,8 @@ public abstract partial class EnvironmentTest
             ["configuration"] = configuration ?? [],
         }));
 
-        await AssertStatus(HttpStatusCode.Created, response);
-        var widgetId = (await Read<JsonObject>(response))["id"]!.GetValue<Guid>();
+        var created = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.Created, response);
+        var widgetId = created["id"]!.GetValue<Guid>();
 
         Tracker.Add($"widget {widgetId}", () => DeleteIfPresent(Owner, $"{Paths.WidgetsPath}/{widgetId}", WidgetGone));
         return widgetId;
@@ -144,8 +144,8 @@ public abstract partial class EnvironmentTest
             },
         }));
 
-        await AssertStatus(HttpStatusCode.Created, response);
-        var dashboardId = (await Read<JsonObject>(response))["id"]!.GetValue<Guid>();
+        var created = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.Created, response);
+        var dashboardId = created["id"]!.GetValue<Guid>();
 
         Tracker.Add($"dashboard {dashboardId}", () => DeleteIfPresent(Owner, $"{Paths.DashboardsPath}/{dashboardId}", DashboardGone));
         return dashboardId;
@@ -166,7 +166,7 @@ public abstract partial class EnvironmentTest
             ["operationId"] = operationId,
         }));
 
-        await AssertStatus(HttpStatusCode.NoContent, response);
+        await Assert.Status(HttpStatusCode.NoContent, response);
         Tracker.Add($"tile of device {deviceId}", () => ResetTile(device));
     }
 
@@ -186,7 +186,7 @@ public abstract partial class EnvironmentTest
             ["sharingType"] = sharingType,
         }));
 
-        await AssertStatus(HttpStatusCode.NoContent, response);
+        await Assert.Status(HttpStatusCode.NoContent, response);
     }
 
     /// <summary>

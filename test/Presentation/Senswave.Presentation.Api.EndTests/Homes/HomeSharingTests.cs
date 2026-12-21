@@ -15,15 +15,15 @@ public class HomeSharingTests(EnvironmentFixture fixture, ITestOutputHelper outp
         // Assert: the owner lists the guest and the guest reads the home
         Assert.NotNull(await FindSharing(homeId, Settings.Guest.Email));
         using var guestRead = await Guest.GetAsync($"{Paths.HomesPath}/{homeId}");
-        await AssertStatus(HttpStatusCode.OK, guestRead);
+        await Assert.Status(HttpStatusCode.OK, guestRead);
 
         // Act: the guest leaves
         using var leave = await Guest.DeleteAsync($"{Paths.HomesPath}/sharings/leave/{homeId}");
 
         // Assert: the API answers 400 for a home that the account cannot see
-        await AssertStatus(HttpStatusCode.NoContent, leave);
+        await Assert.Status(HttpStatusCode.NoContent, leave);
         using var readAfterLeave = await Guest.GetAsync($"{Paths.HomesPath}/{homeId}");
-        await AssertStatus(HttpStatusCode.BadRequest, readAfterLeave);
+        await Assert.Status(HttpStatusCode.BadRequest, readAfterLeave);
         Assert.Null(await FindSharing(homeId, Settings.Guest.Email));
     }
 
@@ -38,9 +38,9 @@ public class HomeSharingTests(EnvironmentFixture fixture, ITestOutputHelper outp
         using var delete = await Owner.DeleteAsync($"{Paths.HomesPath}/sharings/{sharingId}");
 
         // Assert
-        await AssertStatus(HttpStatusCode.NoContent, delete);
+        await Assert.Status(HttpStatusCode.NoContent, delete);
         using var guestRead = await Guest.GetAsync($"{Paths.HomesPath}/{homeId}");
-        await AssertStatus(HttpStatusCode.BadRequest, guestRead);
+        await Assert.Status(HttpStatusCode.BadRequest, guestRead);
         Assert.Null(await FindSharing(homeId, Settings.Guest.Email));
     }
 }

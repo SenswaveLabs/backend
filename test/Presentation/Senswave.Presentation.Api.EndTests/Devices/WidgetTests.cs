@@ -47,19 +47,19 @@ public class WidgetTests(EnvironmentFixture fixture, ITestOutputHelper output) :
         using var disable = await PutState(widgetId, enabled: false);
 
         // Assert: the widget reads back disabled and refuses an action
-        await AssertStatus(HttpStatusCode.NoContent, disable);
+        await Assert.Status(HttpStatusCode.NoContent, disable);
         Assert.False((await ReadJson($"{Paths.WidgetsPath}/{widgetId}"))["enabled"]?.GetValue<bool>());
 
         using var action = await Owner.PostAsync(
             $"{Paths.WidgetsPath}/{widgetId}/action",
             Json(new JsonObject { ["value"] = true }));
-        await AssertStatus(HttpStatusCode.BadRequest, action);
+        await Assert.Status(HttpStatusCode.BadRequest, action);
 
         // Act: enable through the state
         using var enable = await PutState(widgetId, enabled: true);
 
         // Assert
-        await AssertStatus(HttpStatusCode.NoContent, enable);
+        await Assert.Status(HttpStatusCode.NoContent, enable);
         Assert.True((await ReadJson($"{Paths.WidgetsPath}/{widgetId}"))["enabled"]?.GetValue<bool>());
 
         // Act: rename and disable
@@ -68,7 +68,7 @@ public class WidgetTests(EnvironmentFixture fixture, ITestOutputHelper output) :
             Json(new JsonObject { ["name"] = newName, ["enabled"] = false }));
 
         // Assert: the type and the operation stay
-        await AssertStatus(HttpStatusCode.NoContent, patch);
+        await Assert.Status(HttpStatusCode.NoContent, patch);
         var changed = await ReadJson($"{Paths.WidgetsPath}/{widgetId}");
         Assert.Equal(newName, changed["name"]?.GetValue<string>());
         Assert.False(changed["enabled"]?.GetValue<bool>());
@@ -79,9 +79,9 @@ public class WidgetTests(EnvironmentFixture fixture, ITestOutputHelper output) :
         using var delete = await Owner.DeleteAsync($"{Paths.WidgetsPath}/{widgetId}");
 
         // Assert: the widget is gone
-        await AssertStatus(HttpStatusCode.NoContent, delete);
+        await Assert.Status(HttpStatusCode.NoContent, delete);
         using var read = await Owner.GetAsync($"{Paths.WidgetsPath}/{widgetId}");
-        await AssertStatus(HttpStatusCode.NotFound, read);
+        await Assert.Status(HttpStatusCode.NotFound, read);
 
         // Act: the widget types of a number operation of the same device. A number operation with
         // a range allows a slider, but not a switch, which needs a boolean.

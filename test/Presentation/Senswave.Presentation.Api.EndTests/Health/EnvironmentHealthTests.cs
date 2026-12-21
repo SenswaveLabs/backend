@@ -10,7 +10,7 @@ public class EnvironmentHealthTests(EnvironmentFixture fixture, ITestOutputHelpe
         using var response = await Anonymous.GetAsync("api/version");
 
         // Assert
-        await AssertStatus(HttpStatusCode.OK, response);
+        await Assert.Status(HttpStatusCode.OK, response);
         Assert.False(string.IsNullOrWhiteSpace(await response.Content.ReadAsStringAsync()));
     }
 
@@ -28,7 +28,7 @@ public class EnvironmentHealthTests(EnvironmentFixture fixture, ITestOutputHelpe
         using var response = await Anonymous.GetAsync(Settings.HealthUrl);
 
         // Assert
-        await AssertStatus(HttpStatusCode.OK, response);
+        await Assert.Status(HttpStatusCode.OK, response);
         var body = await response.Content.ReadFromJsonAsync<JsonObject>();
         Assert.Equal("Healthy", body?["status"]?.GetValue<string>());
     }
@@ -41,7 +41,7 @@ public class EnvironmentHealthTests(EnvironmentFixture fixture, ITestOutputHelpe
         using var appleAssociation = await Anonymous.GetAsync(".well-known/apple-app-site-association");
 
         // Assert
-        await AssertStatus(HttpStatusCode.OK, assetLinks);
-        await AssertStatus(HttpStatusCode.OK, appleAssociation);
+        await Assert.Status(HttpStatusCode.OK, assetLinks);
+        await Assert.Status(HttpStatusCode.OK, appleAssociation);
     }
 }

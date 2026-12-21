@@ -46,7 +46,7 @@ public class DeviceTests(EnvironmentFixture fixture, ITestOutputHelper output) :
             Json(new JsonObject { ["name"] = newName, ["icon"] = NewIcon }));
 
         // Assert: the room stays, because the request does not name one
-        await AssertStatus(HttpStatusCode.NoContent, patch);
+        await Assert.Status(HttpStatusCode.NoContent, patch);
         device = await ReadJson($"{Paths.DevicesPath}/{deviceId}");
         Assert.Equal(newName, device["name"]?.GetValue<string>());
         Assert.Equal(NewIcon, device["icon"]?.GetValue<string>());
@@ -56,9 +56,9 @@ public class DeviceTests(EnvironmentFixture fixture, ITestOutputHelper output) :
         using var delete = await Owner.DeleteAsync($"{Paths.DevicesPath}/{deviceId}");
 
         // Assert: the device is gone
-        await AssertStatus(HttpStatusCode.NoContent, delete);
+        await Assert.Status(HttpStatusCode.NoContent, delete);
         using var read = await Owner.GetAsync($"{Paths.DevicesPath}/{deviceId}");
-        await AssertStatus(HttpStatusCode.NotFound, read);
+        await Assert.Status(HttpStatusCode.NotFound, read);
     }
 
     [Fact]
@@ -68,8 +68,7 @@ public class DeviceTests(EnvironmentFixture fixture, ITestOutputHelper output) :
         using var response = await Owner.GetAsync($"{Paths.DevicesPath}/icons");
 
         // Assert
-        await AssertStatus(HttpStatusCode.OK, response);
-        var icons = (await Read<JsonArray>(response)).OfType<JsonObject>().ToList();
+        var icons = (await Assert.StatusAndBody<JsonArray>(HttpStatusCode.OK, response)).OfType<JsonObject>().ToList();
         Assert.Contains(icons, icon =>
             icon["key"]?.GetValue<string>() == DeviceIcon
             && icon["labelKey"]?.GetValue<string>() == $"icons.devices.{DeviceIcon}");

@@ -22,22 +22,22 @@ public class HomeTests(EnvironmentFixture fixture, ITestOutputHelper output) : E
         using var patch = await Owner.PatchAsync($"{Paths.HomesPath}/{homeId}", Json(new JsonObject { ["name"] = newName }));
 
         // Assert
-        await AssertStatus(HttpStatusCode.NoContent, patch);
+        await Assert.Status(HttpStatusCode.NoContent, patch);
         Assert.Equal(newName, await ReadName(homeId));
 
         // Act: the current home is computed from the homes of the account; it stores nothing
         using var current = await Owner.GetAsync($"{Paths.HomesPath}/current");
 
         // Assert
-        await AssertStatus(HttpStatusCode.OK, current);
+        await Assert.Status(HttpStatusCode.OK, current);
 
         // Act: delete
         using var delete = await Owner.DeleteAsync($"{Paths.HomesPath}/{homeId}");
 
         // Assert: the API answers 400 for a home that the account does not own, also a deleted one
-        await AssertStatus(HttpStatusCode.NoContent, delete);
+        await Assert.Status(HttpStatusCode.NoContent, delete);
         using var read = await Owner.GetAsync($"{Paths.HomesPath}/{homeId}");
-        await AssertStatus(HttpStatusCode.BadRequest, read);
+        await Assert.Status(HttpStatusCode.BadRequest, read);
     }
 
     [Fact]
@@ -47,24 +47,19 @@ public class HomeTests(EnvironmentFixture fixture, ITestOutputHelper output) : E
         using var response = await Owner.GetAsync($"{Paths.HomesPath}/icons");
 
         // Assert
-        await AssertStatus(HttpStatusCode.OK, response);
-        Assert.NotEmpty(await Read<JsonArray>(response));
+        Assert.NotEmpty(await Assert.StatusAndBody<JsonArray>(HttpStatusCode.OK, response));
     }
 
     private async Task<string?> ReadName(Guid homeId)
     {
         using var response = await Owner.GetAsync($"{Paths.HomesPath}/{homeId}");
-        await AssertStatus(HttpStatusCode.OK, response);
-
-        return (await Read<JsonObject>(response))["name"]?.GetValue<string>();
+        return (await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, response))["name"]?.GetValue<string>();
     }
 
     private async Task<IReadOnlyList<Guid>> ListedHomeIds(string path)
     {
         using var response = await Owner.GetAsync(path);
-        await AssertStatus(HttpStatusCode.OK, response);
-
-        return (await Read<JsonObject>(response))["items"]!.AsArray()
+        return (await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, response))["items"]!.AsArray()
             .Select(item => item!["id"]!.GetValue<Guid>())
             .ToList();
     }

@@ -19,13 +19,13 @@ public class RegistrationTests(EnvironmentFixture fixture, ITestOutputHelper out
         // Assert
         Assert.NotNull(session);
         using var user = await session.Client.GetAsync(Paths.UsersPath);
-        await AssertStatus(HttpStatusCode.OK, user);
+        await Assert.Status(HttpStatusCode.OK, user);
 
         // Act: delete the account
         using var delete = await session.Client.DeleteAsync($"{Paths.UsersPath}/account");
 
         // Assert
-        await AssertStatus(HttpStatusCode.NoContent, delete);
+        await Assert.Status(HttpStatusCode.NoContent, delete);
         Assert.Null(await ApiSession.TrySignIn(Settings, account));
     }
 }

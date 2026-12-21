@@ -34,22 +34,21 @@ public class DeviceSharingTests(EnvironmentFixture fixture, ITestOutputHelper ou
         using var delete = await Owner.DeleteAsync($"{Paths.DevicesPath}/sharings/{sharingId}");
 
         // Assert: the guest has the access of the home again, and the sharing is gone
-        await AssertStatus(HttpStatusCode.NoContent, delete);
+        await Assert.Status(HttpStatusCode.NoContent, delete);
 
         var afterDelete = await FindGuest(deviceId);
         Assert.Equal("Action", afterDelete["sharingType"]?.GetValue<string>());
         Assert.Null(afterDelete["sharingId"]?.GetValue<Guid?>());
 
         using var deleteAgain = await Owner.DeleteAsync($"{Paths.DevicesPath}/sharings/{sharingId}");
-        await AssertStatus(HttpStatusCode.NotFound, deleteAgain);
+        await Assert.Status(HttpStatusCode.NotFound, deleteAgain);
     }
 
     private async Task<JsonObject> FindGuest(Guid deviceId)
     {
         using var response = await Owner.GetAsync($"{Paths.DevicesPath}/sharings?deviceId={deviceId}");
-        await AssertStatus(HttpStatusCode.OK, response);
-
-        var items = (await Read<JsonObject>(response))["items"]!.AsArray().OfType<JsonObject>().ToList();
+        var answer = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, response);
+        var items = answer["items"]!.AsArray().OfType<JsonObject>().ToList();
         var guest = Assert.Single(items);
         Assert.Equal(Settings.Guest.Email, guest["friendEmail"]?.GetValue<string>(), StringComparer.OrdinalIgnoreCase);
         return guest;

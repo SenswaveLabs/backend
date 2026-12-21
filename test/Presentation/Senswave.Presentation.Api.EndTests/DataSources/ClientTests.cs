@@ -25,7 +25,7 @@ public class ClientTests(EnvironmentFixture fixture, ITestOutputHelper output) :
         using var restart = await Owner.PatchAsync($"{Paths.ClientsPath(brokerId)}/restart", null);
 
         // Assert
-        await AssertStatus(HttpStatusCode.BadRequest, restart);
+        await Assert.Status(HttpStatusCode.BadRequest, restart);
         await BrokerClients.WaitForStatus(Owner, brokerId, BrokerClients.Connected);
 
         // Act: stop (the helper asserts 204 and waits until the worker has no client)
@@ -34,14 +34,13 @@ public class ClientTests(EnvironmentFixture fixture, ITestOutputHelper output) :
         // Assert: a stopped client cannot be stopped again
         Assert.Equal(BrokerClients.NoClient, await ReadStatus(brokerId));
         using var stopAgain = await Owner.DeleteAsync(Paths.ClientsPath(brokerId));
-        await AssertStatus(HttpStatusCode.BadRequest, stopAgain);
+        await Assert.Status(HttpStatusCode.BadRequest, stopAgain);
 
         // Act: list the sessions
         using var sessions = await Owner.GetAsync(Paths.SessionsPath(brokerId));
 
         // Assert: the list holds the session, marked finished
-        await AssertStatus(HttpStatusCode.OK, sessions);
-        var session = (await Read<JsonObject>(sessions))["items"]!.AsArray()
+        var session = (await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, sessions))["items"]!.AsArray()
             .OfType<JsonObject>()
             .FirstOrDefault(item => item["id"]?.GetValue<Guid>() == sessionId);
         Assert.True(session is not null, $"The sessions of broker {brokerId} do not list session {sessionId}.");
@@ -63,8 +62,8 @@ public class ClientTests(EnvironmentFixture fixture, ITestOutputHelper output) :
         await StartClient(brokerId);
 
         using var readBroker = await Owner.GetAsync($"{Paths.BrokersPath}/{brokerId}");
-        await AssertStatus(HttpStatusCode.OK, readBroker);
-        var clientId = (await Read<JsonObject>(readBroker))["clientName"]!.GetValue<string>();
+        var answer = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, readBroker);
+        var clientId = answer["clientName"]!.GetValue<string>();
 
         // The test must never take over a session that is not its own on a shared broker.
         Assert.StartsWith(Settings.RunPrefix, clientId, StringComparison.Ordinal);
@@ -81,7 +80,7 @@ public class ClientTests(EnvironmentFixture fixture, ITestOutputHelper output) :
         using var restart = await Owner.PatchAsync($"{Paths.ClientsPath(brokerId)}/restart", null);
 
         // Assert
-        await AssertStatus(HttpStatusCode.NoContent, restart);
+        await Assert.Status(HttpStatusCode.NoContent, restart);
         await BrokerClients.WaitForStatus(Owner, brokerId, BrokerClients.Connected);
     }
 
@@ -94,7 +93,7 @@ public class ClientTests(EnvironmentFixture fixture, ITestOutputHelper output) :
         using var subscribe = await Owner.PostAsync(
             Paths.SubscribtionsPath(brokerId),
             Json(new JsonObject { ["topic"] = topic }));
-        await AssertStatus(HttpStatusCode.Created, subscribe);
+        await Assert.Status(HttpStatusCode.Created, subscribe);
 
         await StartClient(brokerId);
         var sessionId = await ReadLatestSessionId(brokerId);
@@ -121,9 +120,8 @@ public class ClientTests(EnvironmentFixture fixture, ITestOutputHelper output) :
     private async Task<string?> ReadStatus(Guid brokerId)
     {
         using var response = await Owner.GetAsync(Paths.ClientsPath(brokerId));
-        await AssertStatus(HttpStatusCode.OK, response);
-
-        return (await Read<JsonObject>(response))["connectionStatus"]?.GetValue<string>();
+        var broker = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, response);
+        return broker["connectionStatus"]?.GetValue<string>();
     }
 
     // The data of a received message is a JSON object with the topic.

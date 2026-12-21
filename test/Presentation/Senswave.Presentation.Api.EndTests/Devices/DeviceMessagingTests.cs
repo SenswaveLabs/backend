@@ -77,8 +77,7 @@ public class DeviceMessagingTests(EnvironmentFixture fixture, ITestOutputHelper 
             Json(new JsonObject { ["value"] = true }));
 
         // Assert: the answer is the device display with the value, and the device gets it
-        await AssertStatus(HttpStatusCode.OK, tileAction);
-        var display = await Read<JsonObject>(tileAction);
+        var display = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, tileAction);
         Assert.Equal(deviceId, display["id"]?.GetValue<Guid>());
         Assert.Equal("Switch", display["tile"]?["type"]?.GetValue<string>());
         Assert.True(display["tile"]?["value"]?.GetValue<bool>());
@@ -91,7 +90,7 @@ public class DeviceMessagingTests(EnvironmentFixture fixture, ITestOutputHelper 
             Json(new JsonObject { ["value"] = true }));
 
         // Assert: the device gets a second message
-        await AssertStatus(HttpStatusCode.NoContent, widgetAction);
+        await Assert.Status(HttpStatusCode.NoContent, widgetAction);
         Assert.Equal(TruePayload, await device.WaitForMessage(topic, MessageTimeout));
     }
 

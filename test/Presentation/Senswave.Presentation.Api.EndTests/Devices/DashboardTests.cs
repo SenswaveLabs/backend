@@ -50,7 +50,7 @@ public class DashboardTests(EnvironmentFixture fixture, ITestOutputHelper output
             Json(new JsonObject { ["name"] = newName, ["icon"] = NewIcon }));
 
         // Assert
-        await AssertStatus(HttpStatusCode.NoContent, patch);
+        await Assert.Status(HttpStatusCode.NoContent, patch);
         dashboard = await ReadJson($"{Paths.DashboardsPath}/{dashboardId}");
         Assert.Equal(newName, dashboard["name"]?.GetValue<string>());
         Assert.Equal(NewIcon, dashboard["icon"]?.GetValue<string>());
@@ -66,7 +66,7 @@ public class DashboardTests(EnvironmentFixture fixture, ITestOutputHelper output
         }));
 
         // Assert: the display shows the widget at its place and with its data
-        await AssertStatus(HttpStatusCode.NoContent, put);
+        await Assert.Status(HttpStatusCode.NoContent, put);
         var configuration = (await ReadDisplay(dashboardId))["configuration"]!;
         var positioned = Assert.Single(configuration["positionedWidgets"]!.AsArray().OfType<JsonObject>());
         Assert.Equal(widgetId, positioned["widgetId"]?.GetValue<Guid>());
@@ -79,7 +79,7 @@ public class DashboardTests(EnvironmentFixture fixture, ITestOutputHelper output
         using var remove = await Owner.DeleteAsync($"{Paths.DashboardsPath}/{dashboardId}/widgets/{widgetId}");
 
         // Assert: the dashboard is empty, the widget still exists
-        await AssertStatus(HttpStatusCode.NoContent, remove);
+        await Assert.Status(HttpStatusCode.NoContent, remove);
         Assert.Empty((await ReadDisplay(dashboardId))["configuration"]!["positionedWidgets"]!.AsArray());
         await ReadJson($"{Paths.WidgetsPath}/{widgetId}");
 
@@ -87,9 +87,9 @@ public class DashboardTests(EnvironmentFixture fixture, ITestOutputHelper output
         using var delete = await Owner.DeleteAsync($"{Paths.DashboardsPath}/{dashboardId}");
 
         // Assert: the dashboard is gone
-        await AssertStatus(HttpStatusCode.NoContent, delete);
+        await Assert.Status(HttpStatusCode.NoContent, delete);
         using var read = await Owner.GetAsync($"{Paths.DashboardsPath}/{dashboardId}");
-        await AssertStatus(HttpStatusCode.NotFound, read);
+        await Assert.Status(HttpStatusCode.NotFound, read);
     }
 
     private Task<JsonObject> ReadDisplay(Guid dashboardId) => ReadJson($"{Paths.DashboardsPath}/{dashboardId}/display");

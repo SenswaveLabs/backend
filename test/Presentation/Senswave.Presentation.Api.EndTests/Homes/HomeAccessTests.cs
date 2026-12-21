@@ -28,10 +28,10 @@ public class HomeAccessTests(EnvironmentFixture fixture, ITestOutputHelper outpu
             Json(new JsonObject { ["name"] = NewName("room") }));
 
         // Assert: a room that the guest created goes with the home, which the tracker deletes
-        await AssertStatus(HttpStatusCode.OK, read);
-        await AssertStatus(HttpStatusCode.OK, rooms);
-        await AssertStatus(patchStatus, patch);
-        await AssertStatus(createRoomStatus, createRoom);
+        await Assert.Status(HttpStatusCode.OK, read);
+        await Assert.Status(HttpStatusCode.OK, rooms);
+        await Assert.Status(patchStatus, patch);
+        await Assert.Status(createRoomStatus, createRoom);
     }
 
     [Fact]
@@ -50,13 +50,13 @@ public class HomeAccessTests(EnvironmentFixture fixture, ITestOutputHelper outpu
         using var rooms = await Intruder.GetAsync($"{Paths.RoomsPath(homeId)}/display");
 
         // Assert
-        await AssertStatus(HttpStatusCode.BadRequest, read);
-        await AssertStatus(HttpStatusCode.BadRequest, patch);
-        await AssertStatus(HttpStatusCode.BadRequest, delete);
-        await AssertStatus(HttpStatusCode.NotFound, rooms);
+        await Assert.Status(HttpStatusCode.BadRequest, read);
+        await Assert.Status(HttpStatusCode.BadRequest, patch);
+        await Assert.Status(HttpStatusCode.BadRequest, delete);
+        await Assert.Status(HttpStatusCode.NotFound, rooms);
 
         using var ownerRead = await Owner.GetAsync($"{Paths.HomesPath}/{homeId}");
-        await AssertStatus(HttpStatusCode.OK, ownerRead);
-        Assert.Equal(name, (await Read<JsonObject>(ownerRead))["name"]?.GetValue<string>());
+        var home = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, ownerRead);
+        Assert.Equal(name, home["name"]?.GetValue<string>());
     }
 }

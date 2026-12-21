@@ -29,7 +29,7 @@ public class HomeDataSourceTests(EnvironmentFixture fixture, ITestOutputHelper o
         using var delete = await Owner.DeleteAsync($"{Paths.HomesPath}/{homeId}/datasource");
 
         // Assert
-        await AssertStatus(HttpStatusCode.NoContent, delete);
+        await Assert.Status(HttpStatusCode.NoContent, delete);
         Assert.Null((await ReadHome(homeId))["dataSource"]);
         Assert.Null((await ListedHome(homeId))["dataSourceId"]);
     }
@@ -37,17 +37,13 @@ public class HomeDataSourceTests(EnvironmentFixture fixture, ITestOutputHelper o
     private async Task<JsonObject> ReadHome(Guid homeId)
     {
         using var response = await Owner.GetAsync($"{Paths.HomesPath}/{homeId}");
-        await AssertStatus(HttpStatusCode.OK, response);
-
-        return await Read<JsonObject>(response);
+        return await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, response);
     }
 
     private async Task<JsonObject> ListedHome(Guid homeId)
     {
         using var response = await Owner.GetAsync(Paths.HomesPath);
-        await AssertStatus(HttpStatusCode.OK, response);
-
-        var home = (await Read<JsonObject>(response))["items"]!.AsArray()
+        var home = (await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, response))["items"]!.AsArray()
             .OfType<JsonObject>()
             .FirstOrDefault(item => item["id"]?.GetValue<Guid>() == homeId);
 

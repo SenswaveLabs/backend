@@ -38,11 +38,11 @@ public class AutomationAccessTests(EnvironmentFixture fixture, ITestOutputHelper
         using var intruderDelete = await Intruder.DeleteAsync(automation);
 
         // Assert: the display answers 404, the other calls 400
-        await AssertStatus(HttpStatusCode.NotFound, intruderDisplay);
-        await AssertStatus(HttpStatusCode.BadRequest, intruderRead);
-        await AssertStatus(HttpStatusCode.BadRequest, intruderRename);
-        await AssertStatus(HttpStatusCode.BadRequest, intruderState);
-        await AssertStatus(HttpStatusCode.BadRequest, intruderDelete);
+        await Assert.Status(HttpStatusCode.NotFound, intruderDisplay);
+        await Assert.Status(HttpStatusCode.BadRequest, intruderRead);
+        await Assert.Status(HttpStatusCode.BadRequest, intruderRename);
+        await Assert.Status(HttpStatusCode.BadRequest, intruderState);
+        await Assert.Status(HttpStatusCode.BadRequest, intruderDelete);
 
         // Act: a guest with the home sharing Display
         var sharingId = await ShareHome(home.HomeId, Fixture.Guest, "Display");
@@ -51,25 +51,25 @@ public class AutomationAccessTests(EnvironmentFixture fixture, ITestOutputHelper
         using var displayRename = await Guest.PatchAsync(automation, Rename());
 
         // Assert: the guest sees the automation but changes nothing
-        await AssertStatus(HttpStatusCode.OK, displayList);
+        var listed = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, displayList);
         Assert.Contains(
-            (await Read<JsonObject>(displayList))["items"]!.AsArray().OfType<JsonObject>(),
+            listed["items"]!.AsArray().OfType<JsonObject>(),
             item => item["id"]?.GetValue<Guid>() == automationId);
-        await AssertStatus(HttpStatusCode.OK, displayRead);
-        await AssertStatus(HttpStatusCode.BadRequest, displayRename);
+        await Assert.Status(HttpStatusCode.OK, displayRead);
+        await Assert.Status(HttpStatusCode.BadRequest, displayRename);
         Assert.Equal(originalName, (await ReadAutomation(automationId))["name"]?.GetValue<string>());
 
         // Act: the same guest with the home sharing Manage
         using var unshare = await Owner.DeleteAsync($"{Paths.HomesPath}/sharings/{sharingId}");
-        await AssertStatus(HttpStatusCode.NoContent, unshare);
+        await Assert.Status(HttpStatusCode.NoContent, unshare);
         await ShareHome(home.HomeId, Fixture.Guest, "Manage");
         var manageName = NewName("automation");
         using var manageRename = await Guest.PatchAsync(automation, Rename(manageName));
         using var manageState = await Guest.PutAsync($"{automation}/state", Json(new JsonObject { ["isEnabled"] = false }));
 
         // Assert
-        await AssertStatus(HttpStatusCode.NoContent, manageRename);
-        await AssertStatus(HttpStatusCode.NoContent, manageState);
+        await Assert.Status(HttpStatusCode.NoContent, manageRename);
+        await Assert.Status(HttpStatusCode.NoContent, manageState);
 
         // Assert: the automation is still there, with the changes of the Manage guest only
         var after = await ReadAutomation(automationId);
