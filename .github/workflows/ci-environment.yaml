@@ -1,7 +1,9 @@
 name: CI - Environment 🌱
 
-# PRs to main only: start the full docker/docker-compose.yml environment and check that the
-# initial seed completes. Not run on main; ci.yaml covers tests there.
+# PRs to main only: upgrade test of the Docker Compose environment. The job starts the images
+# that main published (:latest), runs the BeforeUpgrade environment tests to create data, replaces
+# the images with the ones built from the branch on the same volumes, and runs the remaining
+# environment tests. Not run on main; ci.yaml covers tests there.
 
 on:
   pull_request:
@@ -17,11 +19,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  seed:
-    name: Seed smoke test
+  upgrade:
+    name: Upgrade and environment tests
     runs-on: self-hosted
-    # docker/docker-compose.yml uses fixed container names and host ports (7001-7006, 7070):
-    # only one seed run at a time across all runners that share a Docker host.
+    # docker/docker-compose.yml uses fixed container names and host ports (7001-7007, 7070, 7575, 7777):
+    # only one environment run at a time across all runners that share a Docker host.
     concurrency:
       group: backend-seed
       cancel-in-progress: false
@@ -30,56 +32,98 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Create env file
-        working-directory: docker
-        run: cp .env.template .env
-
-      - name: Build images
-        working-directory: docker
-        run: docker compose build
-
-      - name: Start containers
-        working-directory: docker
-        run: docker compose up -d
-
-      - name: Wait for seed to complete
+      - name: Check for .NET SDK
+        id: dotnet
+        # Use the runner's .NET when it satisfies global.json (`dotnet --version` fails otherwise).
+        # If not, setup-dotnet installs into the runner user's home: its default
+        # /usr/share/dotnet needs root on self-hosted runners.
         run: |
-          timeout=120
-          interval=5
-          elapsed=0
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+          if command -v dotnet >/dev/null && dotnet --version; then
+            echo "installed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "installed=false" >> "$GITHUB_OUTPUT"
+            echo "DOTNET_INSTALL_DIR=$HOME/.dotnet" >> "$GITHUB_ENV"
+          fi
 
-          while true; do
-            logs=$(docker logs Senswave.Seed 2>&1 || true)
+      - name: Set up .NET
+        if: steps.dotnet.outputs.installed != 'true'
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
 
-            if echo "$logs" | grep -q "Initial seed finished successfully."; then
-              echo "✅ Initial seed finished successfully."
-              break
-            elif echo "$logs" | grep -q "Initial seed finished with"; then
-              echo "❌ Initial seed finished with errors."
-              echo "$logs"
-              exit 1
-            fi
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'Directory.Packages.props', 'Directory.Build.props', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
 
-            sleep $interval
-            elapsed=$((elapsed + interval))
+      - name: Create env files
+        run: |
+          cp docker/.env.template docker/.env
+          cp test/Presentation/Senswave.Presentation.Api.EndTests/environment.env.template \
+             test/Presentation/Senswave.Presentation.Api.EndTests/environment.env
 
-            if [ "$elapsed" -ge "$timeout" ]; then
-              echo "❌ Timed out waiting for seed to complete."
-              echo "$logs"
-              exit 1
-            fi
-          done
+      - name: Build the test project
+        run: dotnet build test/Presentation/Senswave.Presentation.Api.EndTests
+
+      - name: Start the published version
+        working-directory: docker
+        run: |
+          docker compose -f docker-compose.yml -f docker-compose.latest.yml pull senswave.api senswave.datasource.worker
+          docker compose -f docker-compose.yml -f docker-compose.latest.yml up -d --wait \
+            senswave.api senswave.mail senswave.mqtt
+
+      - name: Create data on the published version and build the branch images
+        run: |
+          (cd docker && docker compose build senswave.api senswave.datasource.worker) > build.log 2>&1 &
+          build_pid=$!
+
+          test_status=0
+          dotnet test test/Presentation/Senswave.Presentation.Api.EndTests --no-build \
+            --filter "Phase=BeforeUpgrade" \
+            --logger "trx;LogFileName=before-upgrade.trx" --results-directory test-results || test_status=$?
+
+          build_status=0
+          wait "$build_pid" || build_status=$?
+
+          echo "::group::Image build log"
+          cat build.log
+          echo "::endgroup::"
+
+          if [ "$test_status" -ne 0 ]; then echo "Tests before the upgrade failed."; fi
+          if [ "$build_status" -ne 0 ]; then echo "The image build failed."; fi
+          [ "$test_status" -eq 0 ] && [ "$build_status" -eq 0 ]
+
+      - name: Upgrade to the branch
+        working-directory: docker
+        run: docker compose up -d --wait senswave.api senswave.mail senswave.mqtt
+
+      - name: Test the upgraded environment
+        run: |
+          dotnet test test/Presentation/Senswave.Presentation.Api.EndTests --no-build \
+            --filter "Collection=EnvironmentTests&Phase!=BeforeUpgrade" \
+            --logger "trx;LogFileName=after-upgrade.trx" --results-directory test-results
 
       - name: Show logs
         if: always()
         run: |
-          for c in Senswave.Api Senswave.Seed Senswave.DataSource.Worker; do
-            echo "📜 Logs from $c:"
+          for c in Senswave.Api Senswave.DataSource.Worker Senswave.Mqtt; do
+            echo "::group::Logs from $c"
             docker logs "$c" || true
+            echo "::endgroup::"
           done
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: environment-test-results
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 3
 
       - name: Teardown containers
         if: always()
