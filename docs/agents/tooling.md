@@ -8,7 +8,7 @@ Run commands from the repository root.
 | `dotnet format` | Fixes formatting and most style errors | `dotnet format Senswave.slnx --severity warn --exclude-diagnostics CS8618` |
 | `dotnet test` | Runs tests; select the kind with the `Collection` trait | `dotnet test Senswave.slnx --filter "Collection=UnitTests"` |
 | Docker | Integration and end-to-end tests start their own containers | Must be running. Do not stop or remove containers you did not start |
-| Docker Compose | Full local environment with test accounts | `docker compose up -d --build` in `docker`. Never use `down --volumes` without permission: it deletes the local database |
+| Docker Compose | Full local environment with test accounts, a Mosquitto MQTT broker and a mailbox (smtp4dev) | `docker compose up -d --build` in `docker`. Never use `down --volumes` without permission: it deletes the local database |
 | `dotnet ef` | Generates migrations, so that they match the model | See [development rules](development.md#work-with-the-database) |
 | Swagger | Shows the API contract of the running code | `/swagger`, only in the `Development` environment |
 | `gh` | Reads issues, pull requests and CI results | `gh issue view <number> --json title,body,comments` |
@@ -43,10 +43,12 @@ the [setup guide](../setup.md#4-run-the-api-from-source).
 
 | Workflow | When | What |
 |----------|------|------|
-| `dev-tests.yaml` | pull request to `main` | All tests and the Docker environment |
-| `staging-deploy.yml` | merge to `main` | Deploys to staging |
-| `prod-deploy.yml` | published release | Deploys the API to production |
-| `prod-worker-deploy.yml` | manual | Deploys the worker to production |
+| `ci.yaml` | pull request to `main`, push to `main` | Builds, runs the tests and measures coverage |
+| `ci-environment.yaml` | pull request to `main`, manual | Starts the published `:latest` images, runs the `BeforeUpgrade` environment tests, replaces the images with the ones built from the branch on the same database, and runs the other environment tests. The seed does not run |
+| `images-main.yaml` | push to `main` | Builds and pushes the images `:<commit-sha>` and `:latest` |
+| `images-weekly.yaml` | Sundays, manual | Rebuilds `main` from scratch and pushes `:<commit-sha>` and `:latest` |
+| `images-release.yaml` | published release | Builds both images and tags them with the release tag |
+| `images-cleanup.yaml` | Sundays, manual | Keeps the 20 newest versions of each image; never deletes release images and `:latest` |
 
-Merging and production releases are done only by people. Details are in the
-[setup guide](../setup.md#6-deploy).
+The deploy workflows are not in `.github/workflows` now. Merging and production releases are done
+only by people. Details are in the [setup guide](../setup.md#6-deploy).

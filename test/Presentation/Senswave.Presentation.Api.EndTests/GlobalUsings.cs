@@ -1,0 +1,9 @@
+global using System.Net;
+global using System.Net.Http.Json;
+global using System.Text.Json;
+global using System.Text.Json.Nodes;
+global using Senswave.Presentation.Api.EndTests.Environment;
+global using Senswave.Presentation.Api.EndTests.Infrastructure;
+global using Senswave.TestInfrastructure.TestEnvironments.Common;
+global using Xunit;
+global using Xunit.Abstractions;

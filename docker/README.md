@@ -31,3 +31,13 @@ Now you can start docker compose
 You can adjust ports in docker-compose on in .env.
 Command: `docker-compose up -d`.
 
+
+## MQTT broker
+
+The environment has a Mosquitto broker. Inside the Compose network its host is `mqtt` (port 1883). From your machine use `localhost:7007` (set by `MQTT_PORT`). The user file in `mosquitto/pwfile` holds only test credentials, and the broker also accepts anonymous clients.
+
+## Run the published version
+
+To run the images that the main branch published, instead of building from the working tree, add the override file:
+
+`docker compose -f docker-compose.yml -f docker-compose.latest.yml up -d`

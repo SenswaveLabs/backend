@@ -1,0 +1,12 @@
+# Runs the images that the main branch published, instead of building from the working tree.
+# Use: docker compose -f docker-compose.yml -f docker-compose.latest.yml up -d
+services:
+  senswave.api:
+    image: ghcr.io/senswavelabs/senswave-api:latest
+    build: !reset null
+    pull_policy: always
+
+  senswave.datasource.worker:
+    image: ghcr.io/senswavelabs/senswave-data-source-worker:latest
+    build: !reset null
+    pull_policy: always

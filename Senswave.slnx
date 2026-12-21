@@ -8,7 +8,10 @@
     <File Path="docker/.env" />
     <File Path="docker/.env.template" />
     <File Path="docker/.env.template.https" />
+    <File Path="docker/docker-compose.latest.yml" />
     <File Path="docker/docker-compose.yml" />
+    <File Path="docker/mosquitto/mosquitto.conf" />
+    <File Path="docker/mosquitto/pwfile" />
     <File Path="docker/README.md" />
   </Folder>
   <Folder Name="/Solution Items/">
@@ -100,13 +103,20 @@
       <BuildType Solution="Tests|*" Project="Debug" />
     </Project>
   </Folder>
+  <Folder Name="/test/Presentation/">
+    <Project Path="test/Presentation/Senswave.Presentation.Api.EndTests/Senswave.Presentation.Api.EndTests.csproj" />
+  </Folder>
   <Folder Name="/test/Shared/">
     <Project Path="test/Shared/Senswave.ArchitectureTests/Senswave.ArchitectureTests.csproj" />
+    <Project Path="test/Shared/Senswave.TestContracts/Senswave.TestContracts.csproj" />
     <Project Path="test/Shared/Senswave.TestInfrastructure/Senswave.TestInfrastructure.csproj" />
   </Folder>
   <Folder Name="/workflows/">
-    <File Path=".github/workflows/dev-tests.yaml" />
-    <File Path=".github/workflows/prod-deploy.yml" />
-    <File Path=".github/workflows/staging-deploy.yml" />
+    <File Path=".github/workflows/ci-environment.yaml" />
+    <File Path=".github/workflows/ci.yaml" />
+    <File Path=".github/workflows/images-cleanup.yaml" />
+    <File Path=".github/workflows/images-main.yaml" />
+    <File Path=".github/workflows/images-release.yaml" />
+    <File Path=".github/workflows/images-weekly.yaml" />
   </Folder>
 </Solution>

@@ -1,7 +1,7 @@
 name: CI 🧪
 
 # Runs on every PR to main and after every merge to main: tests + coverage.
-# Seed smoke test: ci-environment.yaml (PRs only). Images: images-main.yaml.
+# Upgrade and environment tests: ci-environment.yaml (PRs only). Images: images-main.yaml.
 
 on:
   pull_request:
