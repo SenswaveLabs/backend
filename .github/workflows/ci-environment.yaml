@@ -22,6 +22,7 @@ jobs:
   upgrade:
     name: Upgrade and environment tests
     runs-on: self-hosted
+    timeout-minutes: 45
     # docker/docker-compose.yml uses fixed container names and host ports (7001-7007, 7070, 7575, 7777):
     # only one environment run at a time across all runners that share a Docker host.
     concurrency:
@@ -78,19 +79,22 @@ jobs:
 
       - name: Create data on the published version and build the branch images
         run: |
-          (cd docker && docker compose build senswave.api senswave.datasource.worker) > build.log 2>&1 &
+          # Outside the repository: the image build uses the repository as its context.
+          build_log="$RUNNER_TEMP/build.log"
+          results="$RUNNER_TEMP/test-results"
+          (cd docker && docker compose build senswave.api senswave.datasource.worker) > "$build_log" 2>&1 &
           build_pid=$!
 
           test_status=0
           dotnet test test/Presentation/Senswave.Presentation.Api.EndTests --no-build \
             --filter "Phase=BeforeUpgrade" \
-            --logger "trx;LogFileName=before-upgrade.trx" --results-directory test-results || test_status=$?
+            --logger "trx;LogFileName=before-upgrade.trx" --results-directory "$results" || test_status=$?
 
           build_status=0
           wait "$build_pid" || build_status=$?
 
           echo "::group::Image build log"
-          cat build.log
+          cat "$build_log"
           echo "::endgroup::"
 
           if [ "$test_status" -ne 0 ]; then echo "Tests before the upgrade failed."; fi
@@ -105,12 +109,12 @@ jobs:
         run: |
           dotnet test test/Presentation/Senswave.Presentation.Api.EndTests --no-build \
             --filter "Collection=EnvironmentTests&Phase!=BeforeUpgrade" \
-            --logger "trx;LogFileName=after-upgrade.trx" --results-directory test-results
+            --logger "trx;LogFileName=after-upgrade.trx" --results-directory "$RUNNER_TEMP/test-results"
 
       - name: Show logs
         if: always()
         run: |
-          for c in Senswave.Api Senswave.DataSource.Worker Senswave.Mqtt; do
+          for c in Senswave.Api Senswave.DataSource.Worker Senswave.Mqtt Senswave.Database Senswave.MessageBus Senswave.Smtp; do
             echo "::group::Logs from $c"
             docker logs "$c" || true
             echo "::endgroup::"
@@ -121,7 +125,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: environment-test-results
-          path: test-results
+          path: ${{ runner.temp }}/test-results
           if-no-files-found: ignore
           retention-days: 3
 

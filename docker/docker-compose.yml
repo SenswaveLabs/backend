@@ -131,7 +131,7 @@ services:
     container_name: Senswave.Mqtt
     hostname: mqtt
     ports:
-      - ${MQTT_PORT}:1883
+      - ${MQTT_PORT:-7007}:1883
     networks:
       - senswave_network
     volumes:

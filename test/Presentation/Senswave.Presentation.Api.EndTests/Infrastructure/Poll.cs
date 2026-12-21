@@ -1,7 +1,8 @@
 namespace Senswave.Presentation.Api.EndTests.Infrastructure;
 
 /// <summary>
-/// Waits for a condition with a deadline. The only place that calls <see cref="Task.Delay(TimeSpan)"/>.
+/// Waits for a condition with a deadline. The place that waits for a condition. Tests never call <see cref="Task.Delay(TimeSpan)"/> for that;
+/// only this class and <c>RateLimitHandler</c> (which honours <c>Retry-After</c>) call it.
 /// </summary>
 public static class Poll
 {

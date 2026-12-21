@@ -19,7 +19,10 @@ public class EnvironmentHealthTests(EnvironmentFixture fixture, ITestOutputHelpe
     {
         // Arrange
         if (Settings.HealthUrl is null)
+        {
+            Output.WriteLine("Skipped: SENSWAVE_HEALTH_URL is not set, so the health check has no address.");
             return;
+        }
 
         // Act
         using var response = await Anonymous.GetAsync(Settings.HealthUrl);

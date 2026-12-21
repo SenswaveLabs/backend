@@ -65,8 +65,10 @@ test/Shared/Senswave.TestContracts/                    new, no reference to src
   Paths.cs                                             moved from TestInfrastructure/TestEnvironments/Common
 test/Shared/Senswave.TestInfrastructure/               gets a reference to TestContracts
 test/Presentation/Senswave.Presentation.Api.EndTests/  new
-  Environment/     EnvironmentSettings, EnvironmentFixture, EnvironmentCollection
-  Infrastructure/  EnvironmentTest, ResourceTracker, MailboxClient, MqttDevice, LiveUpdatesClient
+  Environment/     EnvironmentSettings, EnvFile, TestAccount
+  Infrastructure/  EnvironmentFixture, EnvironmentCollection, EnvironmentTest, ApiSession,
+                   RateLimitHandler, Poll, ResourceTracker, Sweeper, MailboxClient,
+                   ConfirmationLink (MqttDevice, LiveUpdatesClient come in later stages)
   Users/  Homes/   tests of stage 1
   Upgrade/         the two upgrade phases
   environment.env.template
@@ -129,7 +131,9 @@ All classes are in one xUnit collection and test parallelisation is off for the 
    registers the account, confirms the email, accepts the consents and signs in again. When no
    mailbox is configured, it stops with an error that names the account.
 4. Removes leftovers of earlier runs; see [Cleaning](#cleaning).
-5. Keeps the tokens and refreshes them through `auth/refresh` when they expire.
+5. Keeps the tokens for the run. A run is much shorter than the one-hour life of a token, so the
+   fixture does not refresh them; refreshing on expiry is added in the stage that makes a run
+   longer (issue 280).
 
 The fixture signs in each account once. Tests do not sign in themselves, except the tests of the
 sign-in. This keeps the number of calls to the rate-limited `auth` endpoints low. The plan counts
@@ -248,7 +252,7 @@ To confirm in the plan:
 | `HomeTests` | Create, read, list in v1 and v2, edit, read the current home, read icons, delete | Seven `homes` endpoints |
 | `RoomTests` | Create, read, list, edit, delete | Five `rooms` endpoints |
 | `HomeSharingTests` | Invite, accept as the guest, list, leave; invite again and delete as the owner | Five `homes/sharings` endpoints |
-| `HomeAccessTests` | Guest with `Display` reads and cannot edit; guest with `Manage` edits; the intruder gets 404 on read, edit and delete | Access matrix for homes and rooms |
+| `HomeAccessTests` | Guest with `Display` reads and cannot edit; guest with `Manage` edits; the intruder gets 400 on read, edit and delete of the home and 404 on the rooms list | Access matrix for homes and rooms |
 | `UpgradeTests` | The two phases | Home, room, sharing, settings |
 
 Not in stage 1:

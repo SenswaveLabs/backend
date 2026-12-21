@@ -2,8 +2,8 @@ namespace Senswave.Presentation.Api.EndTests.Homes;
 
 /// <summary>
 /// What a guest of each sharing type and a stranger can do with a home. The API answers 400, not
-/// 403, when an account lacks the right, and 400 or 404 to a stranger, as the end-to-end tests of
-/// the Homes module assert.
+/// 403, when an account lacks the right, and 400 to a stranger who reads, edits or deletes the
+/// home and 404 to a stranger who lists its rooms, as the end-to-end tests of the Homes module assert.
 /// </summary>
 [Trait("Collection", "EnvironmentTests")]
 public class HomeAccessTests(EnvironmentFixture fixture, ITestOutputHelper output) : EnvironmentTest(fixture, output)

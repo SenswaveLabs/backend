@@ -157,7 +157,7 @@ containers. Use the local Docker Compose environment from step 3, or any other e
 
 | Kind | What it checks | Needs a running environment | Command |
 |------|----------------|-----------------------------|---------|
-| Environment | The API of a running environment, and an upgrade between two versions | yes | `dotnet test test/Presentation/Senswave.Presentation.Api.EndTests --filter "Collection=EnvironmentTests"` |
+| Environment | The API of a running environment, and an upgrade between two versions | yes | `dotnet test test/Presentation/Senswave.Presentation.Api.EndTests --filter "Collection=EnvironmentTests&Phase!=BeforeUpgrade&Phase!=AfterUpgrade"` |
 
 On the local environment:
 
@@ -185,15 +185,17 @@ the shell wins over the file.
 
 The three accounts must be accounts made for tests. The tests delete the homes and other
 resources whose names start with the prefixes, on these accounts. Never use the account of a real
-person. Without a mailbox the accounts must already exist and have accepted the terms, and the
-tests with the trait `Requires=Mailbox` must be left out; the filter for that is in
+person. Without a mailbox each account must already exist, with a confirmed email and the right
+password, and the tests with the trait `Requires=Mailbox` must be left out; the filter for that is in
 [testing](agents/testing.md#environment-tests).
 
 The upgrade test runs the tests with `Phase=BeforeUpgrade` on one version, replaces the version
-without removing the database, and runs the rest. To try it locally, start the published images
-with `docker compose -f docker-compose.yml -f docker-compose.latest.yml up -d`, run the first
-phase, build and start the branch with `docker compose up -d --build`, and run the remaining tests
-(`Collection=EnvironmentTests&Phase!=BeforeUpgrade`).
+without removing the database, and runs the rest. The two phases are two separate commands, never
+one run. To try it locally, start the published images with
+`docker compose -f docker-compose.yml -f docker-compose.latest.yml up -d`, run
+`--filter "Phase=BeforeUpgrade"`, build and start the branch with `docker compose up -d --build`,
+then run `--filter "Phase=AfterUpgrade"` (or the filter of CI,
+`Collection=EnvironmentTests&Phase!=BeforeUpgrade`).
 
 Every pull request runs the unit, architecture, integration and end-to-end kinds in GitHub Actions
 (`ci.yaml`). A pull request to `main` also runs the upgrade and environment tests

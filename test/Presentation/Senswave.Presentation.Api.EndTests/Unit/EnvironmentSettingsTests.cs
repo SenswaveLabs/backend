@@ -44,6 +44,24 @@ public class EnvironmentSettingsTests
         Assert.Contains("SENSWAVE_GUEST_PASSWORD", error.Message);
     }
 
+    [Theory]
+    [InlineData("SENSWAVE_RUN_PREFIX", "h-")]
+    [InlineData("SENSWAVE_RUN_PREFIX", "e2e-run")]
+    [InlineData("SENSWAVE_UPGRADE_PREFIX", "up")]
+    [InlineData("SENSWAVE_UPGRADE_PREFIX", "e2e-upgrade")]
+    public void From_RejectsPrefixesThatAreTooShortOrHaveNoTrailingDash(string name, string prefix)
+    {
+        // Arrange
+        var values = Complete();
+        values[name] = prefix;
+
+        // Act
+        var error = Assert.Throws<InvalidOperationException>(() => EnvironmentSettings.From(values));
+
+        // Assert
+        Assert.Contains(name, error.Message);
+    }
+
     [Fact]
     public void From_RejectsEqualOrNestedPrefixes()
     {

@@ -19,6 +19,7 @@ public abstract class EnvironmentTest(EnvironmentFixture fixture, ITestOutputHel
     protected HttpClient Guest => Fixture.Guest.Client;
     protected HttpClient Intruder => Fixture.Intruder.Client;
     protected HttpClient Anonymous => _anonymous.Value;
+    protected ITestOutputHelper Output { get; } = output;
     protected ResourceTracker Tracker { get; } = new();
 
     public virtual Task InitializeAsync() => Task.CompletedTask;
@@ -26,7 +27,7 @@ public abstract class EnvironmentTest(EnvironmentFixture fixture, ITestOutputHel
     public virtual async Task DisposeAsync()
     {
         foreach (var failure in await Tracker.DeleteAll())
-            output.WriteLine(failure);
+            Output.WriteLine(failure);
 
         if (_anonymous.IsValueCreated)
             _anonymous.Value.Dispose();

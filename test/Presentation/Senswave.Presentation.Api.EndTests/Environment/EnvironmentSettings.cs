@@ -15,6 +15,7 @@ public sealed class EnvironmentSettings
     private const string UpgradePrefixName = "SENSWAVE_UPGRADE_PREFIX";
     private const string ReadyTimeoutName = "SENSWAVE_READY_TIMEOUT_SECONDS";
     private const string VariablePrefix = "SENSWAVE_";
+    private const int MinPrefixLength = 6;
 
     private EnvironmentSettings(
         Uri apiUrl,
@@ -99,6 +100,9 @@ public sealed class EnvironmentSettings
                 $"{RunPrefixName} '{runPrefix}' and {UpgradePrefixName} '{upgradePrefix}' must not start with each other.");
         }
 
+        RequireSafePrefix(RunPrefixName, runPrefix);
+        RequireSafePrefix(UpgradePrefixName, upgradePrefix);
+
         var readyTimeout = TimeSpan.FromSeconds(180);
         var readyTimeoutText = Optional(values, ReadyTimeoutName);
         if (readyTimeoutText is not null)
@@ -122,6 +126,16 @@ public sealed class EnvironmentSettings
             runPrefix,
             upgradePrefix,
             readyTimeout);
+    }
+
+    // The sweeper deletes every resource whose name starts with a prefix, so a short prefix is dangerous.
+    private static void RequireSafePrefix(string name, string prefix)
+    {
+        if (prefix.Length < MinPrefixLength || !prefix.EndsWith('-'))
+        {
+            throw new InvalidOperationException(
+                $"{name} '{prefix}' must be at least {MinPrefixLength} characters long and end with '-'.");
+        }
     }
 
     private static string? Optional(IReadOnlyDictionary<string, string> values, string name) =>

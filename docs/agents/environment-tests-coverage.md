@@ -25,7 +25,7 @@ home, room, sharing and user settings endpoints; the rows name the ordinary test
 
 | Method | Route | Version | Covering test | Stage |
 |--------|-------|---------|---------------|-------|
-| GET | /api/health (own port) | none | `EnvironmentHealthTests.Health_ReportsHealthy` | 1 |
+| GET | /api/health (own port, when `SENSWAVE_HEALTH_URL` is set) | none | `EnvironmentHealthTests.Health_ReportsHealthy` | 1 |
 | GET | api/version | none | `EnvironmentHealthTests.Version_ReturnsTheRunningVersion` | 1 |
 | GET | .well-known/assetlinks.json | none | `EnvironmentHealthTests.WellKnownFiles_AreServed` | 1 |
 | GET | .well-known/apple-app-site-association | none | `EnvironmentHealthTests.WellKnownFiles_AreServed` | 1 |
@@ -35,7 +35,7 @@ home, room, sharing and user settings endpoints; the rows name the ordinary test
 | POST | auth/login/google | 2 | needs a Google token, not covered | - |
 | POST | auth/register | 2 | `RegistrationTests.Register_Confirm_SignIn_DeleteAccount` (`Requires=Mailbox`) | 1 |
 | GET | auth/confirmEmail | 2 | `RegistrationTests.Register_Confirm_SignIn_DeleteAccount` (`Requires=Mailbox`) | 1 |
-| POST | users/consents | 1 | `ApiSession` sign-in of the fixture and `RegistrationTests.Register_Confirm_SignIn_DeleteAccount` (`Requires=Mailbox`) | 1 |
+| POST | users/consents | 1 | checked only as a success inside the sign-in of the fixture (`ApiSession`) and in `RegistrationTests.Register_Confirm_SignIn_DeleteAccount` (`Requires=Mailbox`) | 1 |
 | GET | users | 1 | `UserTests.GetUser_ReturnsTheSignedInAccount` | 1 |
 | PATCH | users/settings | 1 | `UserTests.UpdateSettings_ChangesAndRestoresASetting` | 1 |
 | DELETE | users/account | 1 | `RegistrationTests.Register_Confirm_SignIn_DeleteAccount` (`Requires=Mailbox`) | 1 |
