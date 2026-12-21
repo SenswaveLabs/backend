@@ -18,7 +18,6 @@ public class PutTriggerValidator : AbstractValidator<PutTriggerCommand>
             .ChildRules(trigger =>
             {
                 trigger.RuleFor(x => x.Type).NotEqual(TriggerType.Empty).NotEqual(TriggerType.Invalid);
-                // An operation trigger without an operation is a bad request, not a missing operation.
                 // NotEmpty would accept Guid.Empty here, because the default of Guid? is null.
                 trigger.RuleFor(x => x.OperationId).NotNull().NotEqual(Guid.Empty).When(x => x.Type == TriggerType.Operation);
                 trigger.RuleFor(x => x.Configuration).NotNull();

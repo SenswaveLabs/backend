@@ -4,7 +4,6 @@ namespace Senswave.Automations.Api.Features.PutTriggerToAutomation;
 
 public class PutTriggerRequest
 {
-    // Operation
     public string Type { get; set; } = string.Empty;
 
     public Guid OperationId { get; set; } = Guid.Empty;

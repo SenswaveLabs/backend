@@ -51,8 +51,6 @@ public class UserRateLimiterTests(LimitTestEnvironment factory) : LimitFeatureTe
         // Assert
         Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
 
-        // The first token comes back after a fraction of the period, so the test does not sleep
-        // for the whole period.
         await Wait.Until(
             async token =>
             {
@@ -64,10 +62,8 @@ public class UserRateLimiterTests(LimitTestEnvironment factory) : LimitFeatureTe
     }
 
     /// <summary>
-    /// Sends bursts of requests until the rate limiter rejects one, and returns the rejected response.
     /// The bucket refills all the time, not once per period, so a fixed number of requests one
     /// after another is not enough on a slow run: tokens come back while the test sends.
-    /// A burst of more requests than the bucket holds empties it faster than it refills.
     /// </summary>
     private static async Task<HttpResponseMessage> SendUntilRejected(
         HttpClient client, Guid brokerId, UserRateLimiterOptions options)

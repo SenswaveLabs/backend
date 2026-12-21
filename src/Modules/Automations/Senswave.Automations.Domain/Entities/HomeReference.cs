@@ -6,7 +6,6 @@ public class HomeReference : Entity
 
     public Guid HomeId { get; set; }
 
-    /// <summary>The UTC day that <see cref="RunsToday"/> counts.</summary>
     public DateOnly? RunsDayUtc { get; set; }
 
     public int RunsToday { get; set; }

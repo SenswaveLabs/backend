@@ -13,12 +13,6 @@ using System.Text.Json.Nodes;
 
 namespace Senswave.MqttEndTests.Automations;
 
-/// <summary>
-/// When an automation runs: a trigger value must change, the conditions must match and the limits
-/// must allow the run. A run is counted by the <see cref="ExternalDeviceActionRequest"/> that the
-/// automation publishes for its result operation. The host limits are: 30 s cooldown, 3 runs per
-/// automation and 4 runs per home in a UTC day.
-/// </summary>
 [Collection("Mqtt E2E Tests Collection")]
 [Trait("Collection", "MqttEndTest")]
 public class AutomationTriggerRunTest(MqttTestEnvironment factory) : MqttFeatureTest(factory)
@@ -98,7 +92,6 @@ public class AutomationTriggerRunTest(MqttTestEnvironment factory) : MqttFeature
         await Send(setup, setup.Trigger, false);
         var runsWithUnmetConditions = Runs(setup.Result);
 
-        // No time passes: a run that did not happen does not start the cooldown.
         await Send(setup, setup.Trigger, true);
 
         // Assert
@@ -123,7 +116,6 @@ public class AutomationTriggerRunTest(MqttTestEnvironment factory) : MqttFeature
         await StartBrokerClient(broker);
         var setup = new AutomationSetup(broker, Guid.Empty, trigger, result, await SubscriptionOf(trigger));
 
-        // The operation has the value true before the automation exists.
         await Send(setup, trigger, true);
 
         await PostAutomation(home, [], [CreateResult(result, JsonValue.Create(true))], [CreateTrigger(trigger)]);
@@ -335,8 +327,7 @@ public class AutomationTriggerRunTest(MqttTestEnvironment factory) : MqttFeature
     }
 
     /// <summary>
-    /// One automation with a trigger on a boolean operation. With a condition, the same operation
-    /// must be true for the automation to run. Starts at 01:00 UTC of the next day, so a test never
+    /// Starts at 01:00 UTC of the next day, so a test never
     /// crosses midnight and the daily counters cannot reset in the middle of it.
     /// </summary>
     private async Task<AutomationSetup> SetUpAutomation(bool withCondition)
@@ -376,10 +367,6 @@ public class AutomationTriggerRunTest(MqttTestEnvironment factory) : MqttFeature
         await Send(setup, trigger, true);
     }
 
-    /// <summary>
-    /// Sends a device message for the trigger operation and waits until the automations have
-    /// processed the value, so the run count that follows is final for this message.
-    /// </summary>
     private async Task Send(AutomationSetup setup, Guid trigger, bool value)
     {
         var consumedBefore = ConsumedTriggerEvents(trigger);

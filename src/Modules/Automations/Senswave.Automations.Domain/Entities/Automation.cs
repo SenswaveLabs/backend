@@ -17,7 +17,6 @@ public class Automation : AuditableEntity
 
     public DateTime? LastTriggeredAtUtc { get; set; }
 
-    /// <summary>The UTC day that <see cref="RunsToday"/> counts.</summary>
     public DateOnly? RunsDayUtc { get; set; }
 
     public int RunsToday { get; set; }

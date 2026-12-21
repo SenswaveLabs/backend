@@ -18,8 +18,6 @@ public class DeleteTriggerHandler(
         if (!automationAccessService.IsOwner(automationTrigger.Automation.HomesReference, request.UserId))
             return Result.Failure([DeleteTriggerErrors.AutomationTriggerNotFound]);
 
-        // Without a trigger the automation would never run. The repository checks again under a lock;
-        // this check only answers early.
         if (automationTrigger.Automation.Triggers.Count <= 1)
             return Result.Failure([DeleteTriggerErrors.DeleteLastTrigger]);
 

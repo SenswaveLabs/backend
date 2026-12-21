@@ -1002,10 +1002,6 @@ public class Tests
 
     #region Automations
 
-    /// <summary>
-    /// Posts an automation as the user. Without <paramref name="triggers"/> it gets one trigger on each
-    /// condition operation, see <see cref="PostTriggerItemRequest.For"/>.
-    /// </summary>
     public static async Task<Guid> PostAutomation(HttpClient client, Guid homeId, IList<PostConditionItemRequest> conditions,
         IList<PostResultItemRequest> results, IList<PostTriggerItemRequest>? triggers = null)
     {

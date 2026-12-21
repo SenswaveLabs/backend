@@ -120,7 +120,6 @@ public class DeleteTriggerTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         Assert.Equal(2, (await AutomationAssertions.GetTriggers(owner, entities.AutomationId)).Count);
     }
 
-    /// <summary>Adds a trigger on the result operation, so the automation has one to spare, and returns its id.</summary>
     private static async Task<Guid> AddSecondTrigger(HttpClient owner, BaseUserEntities entities)
     {
         var response = await owner.PutAsync(

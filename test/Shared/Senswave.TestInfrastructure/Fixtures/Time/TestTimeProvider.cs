@@ -10,14 +10,12 @@ public sealed class TestTimeProvider : TimeProvider
 
     public override DateTimeOffset GetUtcNow() => base.GetUtcNow().AddTicks(Interlocked.Read(ref _offsetTicks));
 
-    /// <summary>Moves the clock forward by <paramref name="by"/>.</summary>
     public void Advance(TimeSpan by)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(by, TimeSpan.Zero);
         Interlocked.Add(ref _offsetTicks, by.Ticks);
     }
 
-    /// <summary>Moves the clock forward to the given time of day on the next UTC day.</summary>
     public void MoveToNextUtcDay(TimeSpan timeOfDay)
     {
         var now = GetUtcNow();

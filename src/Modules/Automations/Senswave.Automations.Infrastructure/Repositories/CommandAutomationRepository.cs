@@ -141,7 +141,6 @@ internal sealed class CommandAutomationRepository(
         var today = DateOnly.FromDateTime(nowUtc);
         var cooldownEnd = nowUtc.AddSeconds(-limits.TriggerCooldownSeconds);
 
-        // On an exception the transaction is disposed without a commit, so nothing is saved.
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
 
         if (!await context.LockAutomation(automationId, cancellationToken))

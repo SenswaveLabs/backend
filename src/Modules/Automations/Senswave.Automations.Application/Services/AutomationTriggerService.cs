@@ -36,7 +36,6 @@ public class AutomationTriggerService(
             new LastOperationValueRequest { OperationId = operationId },
             cancellationToken);
 
-        // No value yet: the first value that comes fires the trigger.
         entity.LastValue = lastValue.Message.IsSuccess
             ? TriggerValue.ToComparable(lastValue.Message.LastValue)
             : null;

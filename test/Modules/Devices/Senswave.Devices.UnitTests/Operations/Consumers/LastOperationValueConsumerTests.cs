@@ -28,7 +28,6 @@ public class LastOperationValueConsumerTests
             .Returns(Task.CompletedTask);
     }
 
-    // The database returns values in no guaranteed order, so every position of the newest value is checked.
     [Theory]
     [InlineData(0)]
     [InlineData(1)]

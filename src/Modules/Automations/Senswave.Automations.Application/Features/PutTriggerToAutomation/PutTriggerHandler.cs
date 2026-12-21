@@ -30,7 +30,6 @@ public class PutTriggerHandler(
                 return Result.Failure([PutTriggerErrors.UserHasNoAccess]);
         }
 
-        // Checked before Prepare, which asks Devices for the operation and its last value.
         if (automation.Triggers.Any(x => x.OperationId == request.AutomationTrigger!.OperationId))
             return Result.Failure([PutTriggerErrors.DuplicateTrigger]);
 
@@ -47,7 +46,6 @@ public class PutTriggerHandler(
 
         if (dbTransaction.IsFailure)
         {
-            // The unique index catches a trigger that another request added after the check above.
             return dbTransaction.Errors.Any(x => x.Type == ErrorType.Conflict)
                 ? Result.Failure([PutTriggerErrors.DuplicateTrigger])
                 : Result.Failure([PutTriggerErrors.DatabaseError]);

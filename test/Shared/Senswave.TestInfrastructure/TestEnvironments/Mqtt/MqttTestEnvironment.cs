@@ -43,10 +43,6 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
 
     public IMqttFixture GetMqttProvider() => MqttFixture;
 
-    /// <summary>
-    /// The clock of this host. Each test class has its own host, so moving it affects only that class.
-    /// Tests move it forward to pass the trigger cooldown or to start a new UTC day.
-    /// </summary>
     public TestTimeProvider Time { get; } = new();
 
     #region Options

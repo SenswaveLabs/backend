@@ -173,7 +173,6 @@ public class CreateAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest
         var response = await client.PostAsync(Paths.AutomationPath, request.Serialize());
 
         // Assert
-        // The FluentValidation code of the GreaterThan(0) rule on the trigger count.
         await AutomationAssertions.AssertError(response, HttpStatusCode.BadRequest, "GreaterThanValidator");
     }
 
@@ -205,7 +204,6 @@ public class CreateAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest
         var response = await client.PostAsync(Paths.AutomationPath, request.Serialize());
 
         // Assert
-        // The FluentValidation code of the LessThanOrEqualTo(7) rule on the trigger count.
         await AutomationAssertions.AssertError(response, HttpStatusCode.BadRequest, "LessThanOrEqualValidator");
     }
 
@@ -221,7 +219,6 @@ public class CreateAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest
         var response = await client.PostAsync(Paths.AutomationPath, request.Serialize());
 
         // Assert
-        // A bad request, not a missing operation (404).
         await AutomationAssertions.AssertError(response, HttpStatusCode.BadRequest, "NotEqualValidator");
     }
 

@@ -2,7 +2,6 @@ using System.Text.Json.Nodes;
 
 namespace Senswave.EndTests.Automations;
 
-/// <summary>Reads automations through the API and checks error codes for the automation tests.</summary>
 internal static class AutomationAssertions
 {
     public static async Task<JsonObject> GetAutomation(HttpClient client, Guid automationId)
@@ -19,7 +18,6 @@ internal static class AutomationAssertions
     public static async Task<Guid> GetFirstTriggerId(HttpClient client, Guid automationId)
         => (await GetTriggers(client, automationId))[0]!["id"]!.GetValue<Guid>();
 
-    /// <summary>Checks the trigger fields of the API contract.</summary>
     public static void AssertOperationTrigger(JsonNode trigger, Guid operationId)
     {
         Assert.NotEqual(Guid.Empty, trigger["id"]!.GetValue<Guid>());
@@ -30,7 +28,6 @@ internal static class AutomationAssertions
         Assert.False(trigger.AsObject().ContainsKey("lastValue"));
     }
 
-    /// <summary>Checks the fields that triggers added and removed from an automation.</summary>
     public static void AssertNewAutomationContract(JsonObject automation, Guid triggerOperationId)
     {
         var trigger = Assert.Single(automation["triggers"]!.AsArray())!;

@@ -22,7 +22,6 @@ public static class TestHarrnessExtensions
     public static Task WaitForInSystem<T>(this ITestHarness testHarrness) where T : class
         => Wait.Until(testHarrness.IsMessageInSystem<T>, $"{typeof(T).Name} to be sent, published or consumed");
 
-    /// <summary>Waits until a published <typeparamref name="T"/> message matches the predicate and returns it.</summary>
     public static async Task<T> WaitForPublished<T>(this ITestHarness testHarrness, Func<T, bool> predicate) where T : class
     {
         await Wait.Until(

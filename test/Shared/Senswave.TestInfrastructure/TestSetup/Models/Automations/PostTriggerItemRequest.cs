@@ -13,10 +13,6 @@ public class PostTriggerItemRequest
     [JsonPropertyName("configuration")]
     public JsonObject Configuration { get; set; } = [];
 
-    /// <summary>
-    /// One trigger on each operation that the conditions check, or on the first result operation
-    /// when there are no conditions. Used by helpers whose callers do not choose triggers.
-    /// </summary>
     public static IList<PostTriggerItemRequest> For(
         IEnumerable<PostConditionItemRequest> conditions,
         IEnumerable<PostResultItemRequest> results)

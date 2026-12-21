@@ -128,7 +128,6 @@ public class PatchAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest
         var response = await client.PatchAsync($"{Paths.AutomationPath}/{entities.AutomationId}", request.Serialize());
 
         // Assert
-        // The old trigger must be deleted before the new one is inserted, or the unique index fails.
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var trigger = Assert.Single(await AutomationAssertions.GetTriggers(client, entities.AutomationId))!;
         AutomationAssertions.AssertOperationTrigger(trigger, entities.OperationId1);
