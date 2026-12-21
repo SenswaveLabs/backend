@@ -304,6 +304,34 @@ public class AutomationTriggerRunTest(MqttTestEnvironment factory) : MqttFeature
     }
 
     [Fact]
+    public async Task EnabledAutomationDoesNotRunOnValueThatChangedWhileItWasDisabled()
+    {
+        // Arrange
+        var setup = await SetUpAutomation(withCondition: false);
+        var client = CreateClient();
+        await AuthorizeClientAsUser(client);
+
+        // Act
+        await SetEnabled(client, setup.Automation, false);
+        await Send(setup, setup.Trigger, true);
+        var runsWhileDisabled = Runs(setup.Result);
+
+        await SetEnabled(client, setup.Automation, true);
+        await Send(setup, setup.Trigger, true);
+        var runsOnTheSameValue = Runs(setup.Result);
+
+        await Send(setup, setup.Trigger, false);
+
+        // Assert
+        Assert.Equal(0, runsWhileDisabled);
+        Assert.Equal(0, runsOnTheSameValue);
+        Assert.Equal(1, Runs(setup.Result));
+
+        // Cleanup
+        await StopBrokerClientInternal(setup.Broker);
+    }
+
+    [Fact]
     public async Task LastTriggeredAtUtcIsSetAfterRun()
     {
         // Arrange
@@ -400,6 +428,13 @@ public class AutomationTriggerRunTest(MqttTestEnvironment factory) : MqttFeature
         SubscribtionId = setup.Subscription,
         Payload = value ? /*lang=json,strict*/ "{\"value\": true}" : /*lang=json,strict*/ "{\"value\": false}"
     };
+
+    private static async Task SetEnabled(HttpClient client, Guid automationId, bool isEnabled)
+    {
+        var request = new JsonObject { ["isEnabled"] = isEnabled };
+        var response = await client.PutAsync($"{Paths.AutomationPath}/{automationId}/state", request.Serialize());
+        Assert.True(response.IsSuccessStatusCode);
+    }
 
     private static async Task<JsonNode> GetAutomation(HttpClient client, Guid automationId)
     {

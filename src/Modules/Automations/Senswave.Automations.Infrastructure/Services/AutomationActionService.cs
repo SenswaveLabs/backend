@@ -70,7 +70,7 @@ internal sealed class AutomationActionService(
         }
 
         var automation = locked.Data;
-        var trigger = automation.GetTriggerToFire(operationId, triggerFactory);
+        var trigger = automation.GetTrigger(operationId, triggerFactory);
 
         if (trigger.IsFailure)
         {
@@ -89,7 +89,10 @@ internal sealed class AutomationActionService(
         // From here every way out commits, so the new value stays saved when the run does not happen.
         await unitOfWork.Save(cancellationToken);
 
-        var run = await CheckConditions(automation, cancellationToken);
+        var run = CheckEnabled(automation);
+
+        if (run.IsSuccess)
+            run = await CheckConditions(automation, cancellationToken);
 
         if (run.IsSuccess)
             run = await CountRun(automation, cancellationToken);
@@ -99,6 +102,17 @@ internal sealed class AutomationActionService(
         return run.IsSuccess
             ? Result<Automation>.Success(automation)
             : Result<Automation>.Failure(run.Errors);
+    }
+
+    // A disabled automation still stores the value above. Otherwise it would run on the first
+    // message after it is enabled, although the value changed while it was disabled.
+    private Result CheckEnabled(Automation automation)
+    {
+        if (automation.IsEnabled)
+            return Result.Success();
+
+        logger.LogDebug("[Automation: {automation}] Automation is disabled, skipping.", automation.Id);
+        return Result.Failure(AutomationRunErrors.Disabled);
     }
 
     private async Task<Result> CheckConditions(Automation automation, CancellationToken cancellationToken)

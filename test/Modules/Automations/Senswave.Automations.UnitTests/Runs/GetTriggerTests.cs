@@ -7,46 +7,37 @@ using Xunit;
 namespace Senswave.Automations.UnitTests.Runs;
 
 [Trait("Collection", "UnitTests")]
-public class GetTriggerToFireTests
+public class GetTriggerTests
 {
     private static readonly TriggerFactory Factory = new();
     private static readonly Guid Operation = Guid.NewGuid();
 
-    private static Automation AutomationWith(TriggerType type, bool isEnabled = true) => new()
+    private static Automation AutomationWith(TriggerType type) => new()
     {
-        IsEnabled = isEnabled,
         Triggers = [new AutomationTrigger { Type = type, OperationId = Operation }]
     };
 
     [Fact]
     public void ReturnsTheTriggerOnTheOperation()
     {
-        var result = AutomationWith(TriggerType.Operation).GetTriggerToFire(Operation, Factory);
+        var result = AutomationWith(TriggerType.Operation).GetTrigger(Operation, Factory);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(Operation, result.Data.OperationId);
     }
 
     [Fact]
-    public void DisabledAutomationHasNoTriggerToFire()
+    public void AutomationWithoutTriggerOnTheOperationFails()
     {
-        var result = AutomationWith(TriggerType.Operation, isEnabled: false).GetTriggerToFire(Operation, Factory);
-
-        Assert.Equal(AutomationRunErrors.Disabled, Assert.Single(result.Errors));
-    }
-
-    [Fact]
-    public void AutomationWithoutTriggerOnTheOperationHasNoTriggerToFire()
-    {
-        var result = AutomationWith(TriggerType.Operation).GetTriggerToFire(Guid.NewGuid(), Factory);
+        var result = AutomationWith(TriggerType.Operation).GetTrigger(Guid.NewGuid(), Factory);
 
         Assert.Equal(AutomationRunErrors.NoTrigger, Assert.Single(result.Errors));
     }
 
     [Fact]
-    public void TriggerThatCannotBeCreatedIsNotFired()
+    public void TriggerThatCannotBeCreatedFails()
     {
-        var result = AutomationWith(TriggerType.Invalid).GetTriggerToFire(Operation, Factory);
+        var result = AutomationWith(TriggerType.Invalid).GetTrigger(Operation, Factory);
 
         Assert.Equal(AutomationRunErrors.InvalidTrigger, Assert.Single(result.Errors));
     }

@@ -34,11 +34,13 @@ automation with a trigger on the operation, `AutomationActionService` runs these
 transaction of the unit of work ([ADR 0012](0012-unit-of-work-for-multi-step-transactions.md)):
 
 1. Lock the automation row and load the automation.
-2. `AutomationRun.ValueChanged` compares the value with `LastValue` and stores it. An unchanged
+2. `OperationTrigger.TryFire` compares the value with `LastValue` and stores it. An unchanged
    value ends the run.
-3. Check the conditions.
-4. `AutomationRun.CheckAutomation` applies the cooldown and the daily limit of the automation.
-5. Lock the home row, read its counter again, and `AutomationRun.Complete` applies the daily limit
+3. Stop if the automation is disabled. The value from step 2 is already stored, so an automation
+   that is enabled later does not run on a value that changed while it was disabled.
+4. Check the conditions.
+5. `AutomationRun.CheckAutomation` applies the cooldown and the daily limit of the automation.
+6. Lock the home row, read its counter again, and `AutomationRun.Complete` applies the daily limit
    of the home and counts the run on the automation and the home.
 
 The rules are in the domain (`AutomationRun`, `AutomationRunRules`, `AutomationRunState`,
@@ -104,5 +106,5 @@ keeps its id, and a trigger keeps its `LastValue`, until that part itself is del
 - A user sees in `runLimits` whether a limit is reached, but not why one run did not happen. Only
   the log shows that.
 - Every message about a trigger operation costs one transaction with a row lock on the automation,
-  even when nothing changes.
+  even when nothing changes, and also for a disabled automation.
 - Runs of one home wait for each other for the moment in which the home counter is read and written.
