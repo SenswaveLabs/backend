@@ -35,6 +35,13 @@ internal static class AutomationAssertions
         Assert.False(automation.ContainsKey("conditionConnector"));
         Assert.True(automation.ContainsKey("lastTriggeredAtUtc"));
         Assert.Null(automation["lastTriggeredAtUtc"]);
+
+        var limits = automation["runLimits"]!;
+        Assert.Null(limits["cooldownEndsAtUtc"]);
+        Assert.Equal(0, limits["runsToday"]!.GetValue<int>());
+        Assert.True(limits["cooldownSeconds"]!.GetValue<int>() > 0);
+        Assert.True(limits["runsPerDay"]!.GetValue<int>() > 0);
+        Assert.False(limits.AsObject().ContainsKey("homeRunsToday"));
     }
 
     public static async Task AssertError(HttpResponseMessage response, HttpStatusCode statusCode, string code)

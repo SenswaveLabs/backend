@@ -1,31 +1,25 @@
-using Senswave.Automations.Domain.Enums;
 using Senswave.Automations.Domain.Options;
 
 namespace Senswave.Automations.Domain.Runs;
 
-/// <summary>
-/// Limits for automation runs. The database applies the same rules atomically; these methods
-/// name the reason when a run is blocked.
-/// </summary>
 public static class AutomationRunRules
 {
-    public static TriggerRunOutcome CheckAutomation(
-        AutomationRunState state, DateTime nowUtc, LimitsOptions limits)
+    public static Result CheckAutomation(AutomationRunState state, DateTime nowUtc, LimitsOptions limits)
     {
         if (state.IsCoolingDown(nowUtc, limits.TriggerCooldownSeconds))
-            return TriggerRunOutcome.Cooldown;
+            return Result.Failure(AutomationRunErrors.Cooldown);
 
         if (state.Daily.IsAtLimit(DateOnly.FromDateTime(nowUtc), limits.RunsPerAutomationPerDay))
-            return TriggerRunOutcome.AutomationDailyLimit;
+            return Result.Failure(AutomationRunErrors.AutomationDailyLimit);
 
-        return TriggerRunOutcome.Allowed;
+        return Result.Success();
     }
 
-    public static TriggerRunOutcome CheckHome(DailyRuns runs, DateTime nowUtc, LimitsOptions limits)
+    public static Result CheckHome(DailyRuns runs, DateTime nowUtc, LimitsOptions limits)
     {
         if (runs.IsAtLimit(DateOnly.FromDateTime(nowUtc), limits.RunsPerHomePerDay))
-            return TriggerRunOutcome.HomeDailyLimit;
+            return Result.Failure(AutomationRunErrors.HomeDailyLimit);
 
-        return TriggerRunOutcome.Allowed;
+        return Result.Success();
     }
 }

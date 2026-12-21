@@ -1,4 +1,4 @@
-using Senswave.Automations.Application.Services;
+using Senswave.Automations.Domain.Extensions;
 using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Options;
 using Senswave.Automations.Domain.Repositories;
@@ -120,7 +120,7 @@ public class CreateAutomationHandler(
             .Select(x => x.OperationId!.Value)
             .ToList();
 
-        var allOperations = TriggerOperations.Of(request.Triggers)
+        var allOperations = request.Triggers.OperationIds()
             .Union(conditionOperationIds)
             .Union(resultOperationIds)
             .ToList();

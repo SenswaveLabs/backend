@@ -11,4 +11,6 @@ public sealed record DailyRuns(DateOnly? DayUtc, int Count)
     public int CountOn(DateOnly todayUtc) => DayUtc == todayUtc ? Count : 0;
 
     public bool IsAtLimit(DateOnly todayUtc, int limit) => CountOn(todayUtc) >= limit;
+
+    public DailyRuns Register(DateOnly todayUtc) => new(todayUtc, CountOn(todayUtc) + 1);
 }

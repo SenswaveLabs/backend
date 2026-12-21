@@ -56,7 +56,7 @@ public class DeleteAutomationTests(BaseTestEnvironment factory) : BaseFeatureTes
 
     [Theory]
     [MemberData(nameof(HomePriviliges))]
-    public async Task HomeUsersWithPrivilegesCanNotDeleteAutomation(string privilege)
+    public async Task OnlyFriendWhoManagesHomeCanDeleteAutomation(string privilege)
     {
         // Arrange
         var notOwner = CreateUnauthorizedClient();
@@ -70,7 +70,7 @@ public class DeleteAutomationTests(BaseTestEnvironment factory) : BaseFeatureTes
         var response = await notOwner.DeleteAsync($"{Paths.AutomationPath}/{entities.AutomationId}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(privilege == ManagePrivilege ? HttpStatusCode.NoContent : HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]

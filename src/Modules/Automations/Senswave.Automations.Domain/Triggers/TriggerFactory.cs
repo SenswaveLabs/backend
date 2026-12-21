@@ -17,7 +17,7 @@ public sealed class TriggerFactory
             ITrigger? trigger = entity.Type switch
             {
                 TriggerType.Operation => entity.Configuration.Deserialize<OperationTriggerConfiguration>() is { } c
-                    ? new OperationTrigger(entity, c)
+                    ? new OperationTrigger(entity, WithOperation(c, entity))
                     : null,
                 _ => null
             };
@@ -30,6 +30,12 @@ public sealed class TriggerFactory
         {
             return Result<ITrigger>.Failure(FailedToCreateTrigger);
         }
+    }
+
+    private static OperationTriggerConfiguration WithOperation(OperationTriggerConfiguration configuration, AutomationTrigger entity)
+    {
+        configuration.OperationId = entity.OperationId ?? Guid.Empty;
+        return configuration;
     }
 
     public async Task<Result<ITrigger>> TryInitialize(

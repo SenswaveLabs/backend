@@ -15,7 +15,7 @@ public class DeleteTriggerHandler(
         if (automationTrigger is null)
             return Result.Failure([DeleteTriggerErrors.AutomationTriggerNotFound]);
 
-        if (!automationAccessService.IsOwner(automationTrigger.Automation.HomesReference, request.UserId))
+        if ((await automationAccessService.CanManageHome(automationTrigger.Automation.HomesReference, request.UserId, cancellationToken)).IsFailure)
             return Result.Failure([DeleteTriggerErrors.AutomationTriggerNotFound]);
 
         if (automationTrigger.Automation.Triggers.Count <= 1)

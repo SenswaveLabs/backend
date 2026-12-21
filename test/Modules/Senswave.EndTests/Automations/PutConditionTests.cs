@@ -58,7 +58,7 @@ public class PutConditionTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
 
     [Theory]
     [MemberData(nameof(HomePriviliges))]
-    public async Task MaliciousUserCanNotPutResult(string privilege)
+    public async Task OnlyFriendWhoManagesHomeCanPutCondition(string privilege)
     {
         // Arrange
         var notOwner = CreateUnauthorizedClient();
@@ -71,7 +71,7 @@ public class PutConditionTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var response = await notOwner.PutAsync($"{Paths.AutomationConditionsPath}/{entities.AutomationId}", request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(privilege == ManagePrivilege ? HttpStatusCode.OK : HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     private void CheckConditionPutted(Guid automationId, Guid conditionOperationId)

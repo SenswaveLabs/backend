@@ -21,21 +21,36 @@ When a new trigger is added, `LastValue` is set to the current value of the oper
 not fire on a value that is already there. The same operation cannot be a trigger of one automation
 twice.
 
-`LastValue` is text because a trigger only needs to know whether the value changed, and text lets
-one `UPDATE` compare and store it. Comparing text is valid because equal values always give the same
+`LastValue` is text because a trigger only needs to know whether the value changed. `OperationTrigger`
+compares and stores it. Comparing text is valid because equal values always give the same
 text. Devices turns every payload into a typed value before it sends it. A number becomes a `double`
 or an `int`, so the payloads `1`, `1.0` and `1.00` all give `1`. A boolean gives only `true` or
 `false`, whatever the device sent. A text gives one quoted string. No operation type has an object as
 its value, so the order of properties cannot differ. If Devices ever sends raw payloads or objects,
 the column must become `jsonb`, which PostgreSQL compares by meaning.
 
-Devices adds the stored processed value to `ProcessedOperationTriggerAutomationEvent`. Automations
-changes `LastValue` with one conditional `UPDATE`, which succeeds only if the value is different. Two
-concurrent messages cannot both see the change. Every write that touches an automation's triggers
-locks the automation row first: runs, edits and trigger deletes. So they lock rows in the same order,
-and a trigger delete counts the remaining triggers under the lock, so two deletes cannot remove the
-last one. Deleting an automation deletes the row itself. The change of `LastValue`, the check of conditions and the limit
-counters run in one transaction, with a savepoint, so an error leaves nothing saved.
+Devices adds the stored processed value to `ProcessedOperationTriggerAutomationEvent`. For each
+automation with a trigger on the operation, `AutomationActionService` runs these steps in one
+transaction of the unit of work ([ADR 0012](0012-unit-of-work-for-multi-step-transactions.md)):
+
+1. Lock the automation row and load the automation.
+2. `AutomationRun.ValueChanged` compares the value with `LastValue` and stores it. An unchanged
+   value ends the run.
+3. Check the conditions.
+4. `AutomationRun.CheckAutomation` applies the cooldown and the daily limit of the automation.
+5. Lock the home row, read its counter again, and `AutomationRun.Complete` applies the daily limit
+   of the home and counts the run on the automation and the home.
+
+The rules are in the domain (`AutomationRun`, `AutomationRunRules`, `AutomationRunState`,
+`DailyRuns`) and exist only there. The row locks make it safe to read, decide and write in separate
+steps: a second message for the same automation waits for the first and then sees what it saved, so
+two concurrent messages cannot both see the change or both pass a limit. A changed value stays saved
+when the conditions or a limit stop the run; an error rolls the whole transaction back.
+
+Every write that touches an automation's triggers locks the automation row first: runs, edits and
+trigger deletes. The home row is locked only after the automation row. So all transactions lock rows
+in the same order, and a trigger delete counts the remaining triggers under the lock, so two deletes
+cannot remove the last one. Deleting an automation deletes the row itself.
 
 When a trigger fires, all conditions of the automation must match. An automation without
 conditions matches. Conditions are checked before the limits, so a trigger whose conditions are
@@ -56,7 +71,14 @@ run of a new day starts it again from one. A run that a limit blocks is skipped 
 automation daily limit or home daily limit. It is not sent to the user. Runs are at most once: a
 run lost to an error or to a failed publish is not retried.
 
-The automation response has a new field, `lastTriggeredAtUtc`. It is nullable.
+The automation response has two new fields. `lastTriggeredAtUtc` is nullable. `runLimits` shows how
+often the automation ran today and the limits that apply to it: `cooldownSeconds`,
+`cooldownEndsAtUtc`, `runsToday` and `runsPerDay`. The list of automations of a home also has
+`homeRunLimits`, next to `items`, with `runsToday` and `runsPerDay` of the home.
+
+`PATCH` of an automation changes only the automation itself, its name and icon. Triggers, conditions
+and results change only through their own `PUT` and `DELETE` endpoints, so a part that is stored
+keeps its id, and a trigger keeps its `LastValue`, until that part itself is deleted.
 
 ## Alternatives considered
 
@@ -79,5 +101,8 @@ The automation response has a new field, `lastTriggeredAtUtc`. It is nullable.
 - A migration adds triggers, the counters and `LastTriggeredAtUtc`, and removes the connector.
 - Messages can arrive out of order. After the cooldown, one extra run is then possible.
 - The limits are the same for all homes. Changing them needs a configuration change and a restart.
-- A user cannot see why an automation did not run. Only the log shows it.
-- Every message about a trigger operation costs one conditional update, even when nothing changes.
+- A user sees in `runLimits` whether a limit is reached, but not why one run did not happen. Only
+  the log shows that.
+- Every message about a trigger operation costs one transaction with a row lock on the automation,
+  even when nothing changes.
+- Runs of one home wait for each other for the moment in which the home counter is read and written.

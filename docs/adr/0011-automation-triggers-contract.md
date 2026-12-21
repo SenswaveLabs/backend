@@ -19,7 +19,10 @@ The V1 automation contract changes:
   trigger.
 - `conditionConnector` is removed from the requests and the responses.
 - `PUT` and `DELETE` endpoints for triggers are added, as for conditions and results.
-- `lastTriggeredAtUtc` is added to the responses.
+- `lastTriggeredAtUtc` and `runLimits` are added to the responses. `homeRunLimits` is added to the
+  list response, next to `items`.
+- `conditions` and `results` are removed from the `PATCH` request. `PATCH` changes only the name and
+  the icon; triggers, conditions and results change through their own `PUT` and `DELETE` endpoints.
 
 This is an explicit exception to the rule "Never rename or remove a field of an existing API
 contract", as in [ADR 0008](0008-typed-automation-configuration.md). It is accepted because the
@@ -39,8 +42,8 @@ the old behavior.
 ## Consequences
 
 - Clients must send `triggers` and stop sending `conditionConnector`. An old `POST` fails
-  validation, because it has no triggers. An old `PATCH` that sends `conditionConnector` succeeds,
-  and the field is ignored.
+  validation, because it has no triggers. An old `PATCH` that sends `conditionConnector`, `conditions`
+  or `results` succeeds, and these fields are ignored: the conditions and the results do not change.
 - The mobile app and the backend are released together.
 - After the automations reach production, this kind of change needs a new API version. This
   exception does not apply then.

@@ -132,7 +132,7 @@ public class PutTriggerTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
 
     [Theory]
     [MemberData(nameof(HomePriviliges))]
-    public async Task FriendCanNotPutTrigger(string privilege)
+    public async Task OnlyFriendWhoManagesHomeCanPutTrigger(string privilege)
     {
         // Arrange
         var owner = await CreateUser();
@@ -144,8 +144,8 @@ public class PutTriggerTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var response = await PutTrigger(friend, entities.AutomationId, entities.OperationId2);
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-        Assert.Single(await AutomationAssertions.GetTriggers(owner, entities.AutomationId));
+        Assert.Equal(privilege == ManagePrivilege ? HttpStatusCode.OK : HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(privilege == ManagePrivilege ? 2 : 1, (await AutomationAssertions.GetTriggers(owner, entities.AutomationId)).Count);
     }
 
     private static Task<HttpResponseMessage> PutTrigger(HttpClient client, Guid automationId, Guid operationId)

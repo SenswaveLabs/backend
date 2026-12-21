@@ -41,6 +41,8 @@ Access levels are ordered; each includes the ones before it:
 `None` < `Display` < `Act` < `Manage` < `Owner`.
 
 - The owner of a home owns all its devices.
+- Automations of a home can be created, changed and deleted by its owner and by a person with
+  `Manage` on the home. Each operation that is added must also be one the person can act on.
 - A home is shared as `Display` or `Manage`. `Display` lets a person see the home and also act
   on its devices.
 - A device can be shared separately as `Display`, `Action` or `Manage`. That setting replaces

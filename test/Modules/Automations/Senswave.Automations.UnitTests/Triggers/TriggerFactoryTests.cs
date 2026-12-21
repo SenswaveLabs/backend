@@ -2,6 +2,7 @@ using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Enums;
 using Senswave.Automations.Domain.Extensions;
 using Senswave.Automations.Domain.Triggers;
+using Senswave.Automations.Domain.Triggers.Types.Operation;
 using System.Text.Json.Nodes;
 using Xunit;
 
@@ -29,7 +30,7 @@ public class TriggerFactoryTests
 
         Assert.True(result.IsSuccess);
         Assert.Equal(TriggerType.Operation, result.Data.Type);
-        Assert.Equal(entity.OperationId, result.Data.OperationId);
+        Assert.Equal(entity.OperationId, Assert.IsType<OperationTrigger>(result.Data).OperationId);
     }
 
     [Fact]

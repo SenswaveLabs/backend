@@ -119,6 +119,11 @@ These rules describe the rest of the existing style.
   [SessionEventsPublisher](../../src/Modules/DataSource/Senswave.DataSources.Infrastructure/Brokers/Sessions/Services/SessionEventsPublisher.cs).
 - Keep static classes for code without dependencies: registration extensions, mapping between
   the contract and the application models, and constants.
+- Do not write a static helper class, such as `TriggerValue.ToComparable(value)`. Put the logic in
+  the domain object that owns the data: a value object, an entity or a typed part such as
+  `OperationTrigger`. When it fits no object, write extension methods and put them in the
+  `Extensions` folder of the project. Example:
+  [AutomationTriggerExtensions](../../src/Modules/Automations/Senswave.Automations.Domain/Extensions/AutomationTriggerExtensions.cs).
 - Use a class with `{ get; set; }` properties for commands, queries, requests and responses. Use a
   record for messages in `Senswave.Integration`.
 - Give properties a safe default: `string.Empty`, `[]` or `Guid.Empty`.
@@ -134,6 +139,15 @@ These rules describe the rest of the existing style.
 **Methods**
 
 - Handle failures first and return early. Do not nest the successful path.
+- Do not return `null` to say that something is missing or did not happen. Return `Result` or
+  `Result<T>` with a named error, so the caller sees the reason and cannot forget the check. Put
+  the errors of one area in a static class, for example
+  [AutomationRunErrors](../../src/Modules/Automations/Senswave.Automations.Domain/Runs/AutomationRunErrors.cs).
+  This holds for new services, domain objects and new repository methods. Do not use `null` for
+  "nothing to do" or "skipped" either: that is a failure with its own error.
+- `null` is still correct for a value that is really optional, such as `DateTime? LastTriggeredAtUtc`
+  or an optional field of a request, and inside one method, for example after `FirstOrDefault`.
+  Older repositories return `null` for a missing row; when you change one, turn it to `Result`.
 - Leave out braces only when the body is a single line. Put an empty line between steps.
 - Use `var` for local variables and `is null` for null checks.
 - Use `switch` expressions to map enums, and always handle the unknown value.
@@ -142,8 +156,16 @@ These rules describe the rest of the existing style.
 
 **Comments**
 
-- Explain why, not what. Most code needs no comment.
-- Add `/// <summary>` to domain interfaces and to rules that the name does not explain.
+- Write no comment by default. This includes `/// <summary>`: do not add one to a type, a member
+  or a test when the name already says it.
+- Write a comment only when both are true: the reason cannot be read from the code, and a person
+  who does not know it will probably break something. Examples: the order in which rows are
+  locked, a call that looks removable but is not, a framework behaviour that surprises, a rule
+  that another module depends on.
+- Explain why, not what. Keep it to one or two lines. A longer reason belongs in an ADR.
+- Do not write comments that describe a change, such as "moved from" or "added for". That is
+  what the commit message is for.
+- Keep `// Arrange`, `// Act` and `// Assert` in tests.
 
 A typical handler body:
 
@@ -170,6 +192,10 @@ return Result<Widget>.Success(widget);
 
 - Every module has its own `DbContext` and PostgreSQL schema. Never read another module's tables.
 - Use separate query and command repositories. Read-only queries use `AsNoTracking()`.
+- A repository method does one read or one write. When a use case needs several of them in one
+  transaction, with rules between the steps, keep the steps in a service and the rules in the
+  domain, and use the unit of work of the module for the transaction and the row locks
+  ([ADR 0012](../adr/0012-unit-of-work-for-multi-step-transactions.md)).
 - Store dates in UTC: `DateTime.UtcNow`.
 - The API applies migrations at startup. Never edit a migration that has been merged.
 

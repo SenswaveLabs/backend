@@ -1,4 +1,4 @@
-using Senswave.Automations.Application.Services;
+using Senswave.Automations.Domain.Extensions;
 using Senswave.Automations.Domain.Repositories;
 using Senswave.Automations.Domain.Services;
 
@@ -18,10 +18,10 @@ public class PutTriggerHandler(
         if (automation is null)
             return Result.Failure([PutTriggerErrors.AutomationNotFound]);
 
-        if (!automationAccessService.IsOwner(automation.HomesReference, request.UserId))
+        if ((await automationAccessService.CanManageHome(automation.HomesReference, request.UserId, cancellationToken)).IsFailure)
             return Result.Failure([PutTriggerErrors.UserHasNoAccess]);
 
-        var operations = TriggerOperations.Of([request.AutomationTrigger!]).ToList();
+        var operations = new[] { request.AutomationTrigger! }.OperationIds().ToList();
         if (operations.Count != 0)
         {
             var canActOperation = await automationAccessService.CanActDevices(operations, request.UserId, cancellationToken);

@@ -322,6 +322,17 @@ public class AutomationTriggerRunTest(MqttTestEnvironment factory) : MqttFeature
         Assert.NotNull(after["lastTriggeredAtUtc"]);
         Assert.Equal(1, Runs(setup.Result));
 
+        Assert.Equal(0, before["runLimits"]!["runsToday"]!.GetValue<int>());
+        Assert.Equal(1, after["runLimits"]!["runsToday"]!.GetValue<int>());
+        Assert.Equal(3, after["runLimits"]!["runsPerDay"]!.GetValue<int>());
+
+        var list = await client.GetAsync($"{Paths.AutomationPath}/display?homeId={after["homeId"]!.GetValue<Guid>()}");
+        var homeLimits = JsonNode.Parse(await list.Content.ReadAsStringAsync())!["homeRunLimits"]!;
+        Assert.Equal(1, homeLimits["runsToday"]!.GetValue<int>());
+        Assert.Equal(4, homeLimits["runsPerDay"]!.GetValue<int>());
+        Assert.Equal(30, after["runLimits"]!["cooldownSeconds"]!.GetValue<int>());
+        Assert.NotNull(after["runLimits"]!["cooldownEndsAtUtc"]);
+
         // Cleanup
         await StopBrokerClientInternal(setup.Broker);
     }

@@ -19,6 +19,7 @@ public static class AutomationsExtensions
         services.AddScoped<ICommandResultRepository, CommandResultRepository>();
         services.AddScoped<ICommandConditionRepository, CommandConditionRepository>();
         services.AddScoped<ICommandTriggerRepository, CommandTriggerRepository>();
+        services.AddScoped<IAutomationUnitOfWork, AutomationUnitOfWork>();
 
         services.AddTransient<IAutomationActionService, AutomationActionService>();
 

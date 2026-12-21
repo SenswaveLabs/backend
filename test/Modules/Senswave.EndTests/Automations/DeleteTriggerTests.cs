@@ -103,7 +103,7 @@ public class DeleteTriggerTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
     [Theory]
     [MemberData(nameof(HomePriviliges))]
-    public async Task FriendCanNotDeleteTrigger(string privilege)
+    public async Task OnlyFriendWhoManagesHomeCanDeleteTrigger(string privilege)
     {
         // Arrange
         var owner = await CreateUser();
@@ -116,8 +116,8 @@ public class DeleteTriggerTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var response = await friend.DeleteAsync($"{Paths.AutomationTriggersPath}/{triggerId}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-        Assert.Equal(2, (await AutomationAssertions.GetTriggers(owner, entities.AutomationId)).Count);
+        Assert.Equal(privilege == ManagePrivilege ? HttpStatusCode.NoContent : HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(privilege == ManagePrivilege ? 1 : 2, (await AutomationAssertions.GetTriggers(owner, entities.AutomationId)).Count);
     }
 
     private static async Task<Guid> AddSecondTrigger(HttpClient owner, BaseUserEntities entities)

@@ -1,11 +1,13 @@
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Automations.Domain.Entities;
-using Senswave.Automations.Domain.Enums;
 using Senswave.Automations.Domain.Options;
 using Senswave.Automations.Domain.Repositories;
 using Senswave.Automations.Domain.Results;
 using Senswave.Automations.Domain.Results.Types.Operation;
+using Senswave.Automations.Domain.Runs;
 using Senswave.Automations.Domain.Services;
+using Senswave.Automations.Domain.Triggers;
+using Senswave.Automations.Domain.Triggers.Types.Operation;
 using Senswave.Integration.Automations.TriggerOperationEvent;
 using System.Text.Json.Nodes;
 
@@ -14,9 +16,10 @@ namespace Senswave.Automations.Infrastructure.Services;
 internal sealed class AutomationActionService(
     ILogger<AutomationActionService> logger,
     IAutomationInterpreter automationInterpreter,
-    ICommandAutomationRepository commandRepository,
+    IAutomationUnitOfWork unitOfWork,
     IOptions<AutomationOptions> options,
     TimeProvider timeProvider,
+    TriggerFactory triggerFactory,
     ResultFactory resultFactory,
     IPublishMessageBus bus) : IAutomationActionService
 {
@@ -26,44 +29,140 @@ internal sealed class AutomationActionService(
         JsonNode? value,
         CancellationToken cancellationToken)
     {
-        var comparableValue = TriggerValue.ToComparable(value);
-
         // A missing value says nothing about the operation, so it must not count as a change.
-        if (comparableValue is null)
+        if (value is null)
         {
             logger.LogDebug("[Operation: {operation}] Event has no value, skipping.", operationId);
             return;
         }
 
-        var automationsToRun = new List<Automation>();
+        var automationsThatRan = new List<Automation>();
 
-        foreach (var automation in automations)
+        foreach (var candidate in automations)
         {
             try
             {
-                if (await TryRun(automation, operationId, comparableValue, cancellationToken))
-                    automationsToRun.Add(automation);
+                var executed = await Execute(candidate.Id, operationId, value, cancellationToken);
+
+                if (executed.IsSuccess)
+                    automationsThatRan.Add(executed.Data);
             }
             catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
             {
-                // The repository rolled back this automation's transaction. The others still run,
+                // The transaction of this automation was rolled back. The others still run,
                 // and the runs that were already allowed are still published below.
-                logger.LogError(ex, "[Automation: {automation}] Failed to process automation.", automation.Id);
+                logger.LogError(ex, "[Automation: {automation}] Failed to process automation.", candidate.Id);
             }
         }
 
-        var resultsToRun = automationsToRun
-            .SelectMany(a => a.Results)
-            .ToList();
+        await SendResultsToDevices(automationsThatRan, cancellationToken);
+    }
 
-        if (resultsToRun.Count == 0)
+    private async Task<Result<Automation>> Execute(Guid automationId, Guid operationId, JsonNode value, CancellationToken cancellationToken)
+    {
+        await using var transaction = await unitOfWork.Begin(cancellationToken);
+
+        var locked = await unitOfWork.LockAutomation(automationId, cancellationToken);
+
+        if (locked.IsFailure)
         {
-            logger.LogDebug("No automation results to run.");
-            return;
+            logger.LogDebug("[Automation: {automation}] Automation no longer exists, skipping.", automationId);
+            return locked;
         }
 
+        var automation = locked.Data;
+        var trigger = FindTrigger(automation, operationId);
+
+        if (trigger.IsFailure)
+            return Result<Automation>.Failure(trigger.Errors);
+
+        if (!trigger.Data.TryFire(value))
+        {
+            logger.LogDebug("[Automation: {automation}] [Operation: {operation}] Value did not change, skipping.",
+                automationId, operationId);
+            return Result<Automation>.Failure(AutomationRunErrors.ValueNotChanged);
+        }
+
+        // From here every way out commits, so the new value stays saved when the run does not happen.
+        await unitOfWork.Save(cancellationToken);
+
+        var run = await CheckConditions(automation, cancellationToken);
+
+        if (run.IsSuccess)
+            run = await CountRun(automation, cancellationToken);
+
+        await transaction.Commit(cancellationToken);
+
+        return run.IsSuccess
+            ? Result<Automation>.Success(automation)
+            : Result<Automation>.Failure(run.Errors);
+    }
+
+    private Result<OperationTrigger> FindTrigger(Automation automation, Guid operationId)
+    {
+        if (!automation.IsEnabled)
+        {
+            logger.LogDebug("[Automation: {automation}] Automation is disabled, skipping.", automation.Id);
+            return Result<OperationTrigger>.Failure(AutomationRunErrors.Disabled);
+        }
+
+        var entity = automation.Triggers.FirstOrDefault(x => x.OperationId == operationId);
+
+        if (entity is null)
+        {
+            logger.LogDebug("[Automation: {automation}] Automation has no trigger on operation {operation}, skipping.",
+                automation.Id, operationId);
+            return Result<OperationTrigger>.Failure(AutomationRunErrors.NoTrigger);
+        }
+
+        var created = triggerFactory.Create(entity);
+
+        if (created.IsSuccess && created.Data is OperationTrigger trigger)
+            return Result<OperationTrigger>.Success(trigger);
+
+        logger.LogWarning("[AutomationTrigger: {triggerId}] Skipping a trigger that cannot be created.", entity.Id);
+        return Result<OperationTrigger>.Failure(AutomationRunErrors.InvalidTrigger);
+    }
+
+    private async Task<Result> CheckConditions(Automation automation, CancellationToken cancellationToken)
+    {
+        if (await automationInterpreter.Interpret(automation, cancellationToken))
+            return Result.Success();
+
+        logger.LogDebug("[Automation: {automation}] Conditions are not met, skipping.", automation.Id);
+        return Result.Failure(AutomationRunErrors.ConditionsNotMet);
+    }
+
+    private async Task<Result> CountRun(Automation automation, CancellationToken cancellationToken)
+    {
+        var run = new AutomationRun(automation, timeProvider.GetUtcNow().UtcDateTime, options.Value.Limits);
+
+        var allowed = run.CheckAutomation();
+
+        if (allowed.IsSuccess)
+        {
+            await unitOfWork.LockHome(automation.HomesReference, cancellationToken);
+            allowed = run.Complete();
+        }
+
+        if (allowed.IsFailure)
+        {
+            logger.LogInformation("[Automation: {automation}] Run blocked by a limit: {reason}.",
+                automation.Id, allowed.Errors[0].Code);
+            return allowed;
+        }
+
+        await unitOfWork.Save(cancellationToken);
+
+        logger.LogInformation("[Automation: {automation}] Automation runs.", automation.Id);
+        return Result.Success();
+    }
+
+    private async Task SendResultsToDevices(List<Automation> automations, CancellationToken cancellationToken)
+    {
         var operationsWithValues = new List<TriggerOperationWithValue>();
-        foreach (var result in resultsToRun)
+
+        foreach (var result in automations.SelectMany(a => a.Results))
         {
             var created = resultFactory.Create(result);
             if (created.IsSuccess && created.Data is OperationResult { OperationId: { } resultOperationId } operationResult)
@@ -76,59 +175,11 @@ internal sealed class AutomationActionService(
         }
 
         if (operationsWithValues.Count == 0)
+        {
+            logger.LogDebug("No automation results to run.");
             return;
-
-        var eventMessage = new ExternalDeviceActionRequest { OperationsWithValues = operationsWithValues };
-
-        await bus.Publish(eventMessage, cancellationToken);
-    }
-
-    private async Task<bool> TryRun(Automation automation, Guid operationId, string? value, CancellationToken cancellationToken)
-    {
-        if (!automation.IsEnabled)
-        {
-            logger.LogDebug("[Automation: {automation}] Automation is disabled, skipping.", automation.Id);
-            return false;
         }
 
-        var trigger = automation.Triggers.FirstOrDefault(x => x.OperationId == operationId);
-        if (trigger is null)
-        {
-            logger.LogDebug("[Automation: {automation}] Automation has no trigger on operation {operation}, skipping.",
-                automation.Id, operationId);
-            return false;
-        }
-
-        var outcome = await commandRepository.TryRunTrigger(
-            trigger.Id,
-            automation.Id,
-            automation.HomeReferenceId,
-            value,
-            ct => automationInterpreter.Interpret(automation, ct),
-            timeProvider.GetUtcNow().UtcDateTime,
-            options.Value.Limits,
-            cancellationToken);
-
-        switch (outcome)
-        {
-            case TriggerRunOutcome.Allowed:
-                logger.LogInformation("[Automation: {automation}] [Trigger: {trigger}] Automation runs.", automation.Id, trigger.Id);
-                return true;
-
-            case TriggerRunOutcome.NotChanged:
-                logger.LogDebug("[Automation: {automation}] [Trigger: {trigger}] Value did not change, skipping.",
-                    automation.Id, trigger.Id);
-                return false;
-
-            case TriggerRunOutcome.ConditionsNotMet:
-                logger.LogDebug("[Automation: {automation}] [Trigger: {trigger}] Conditions are not met, skipping.",
-                    automation.Id, trigger.Id);
-                return false;
-
-            default:
-                logger.LogInformation("[Automation: {automation}] [Trigger: {trigger}] Run blocked by a limit: {reason}.",
-                    automation.Id, trigger.Id, outcome);
-                return false;
-        }
+        await bus.Publish(new ExternalDeviceActionRequest { OperationsWithValues = operationsWithValues }, cancellationToken);
     }
 }

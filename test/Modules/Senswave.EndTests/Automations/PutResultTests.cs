@@ -61,7 +61,7 @@ public class PutResultTests(BaseTestEnvironment factory) : BaseFeatureTest(facto
 
     [Theory]
     [MemberData(nameof(HomePriviliges))]
-    public async Task MaliciousUserCanNotPutResult(string privilege)
+    public async Task OnlyFriendWhoManagesHomeCanPutResult(string privilege)
     {
         // Arrange
         var notOwner = CreateUnauthorizedClient();
@@ -74,7 +74,7 @@ public class PutResultTests(BaseTestEnvironment factory) : BaseFeatureTest(facto
         var response = await notOwner.PutAsync($"{Paths.AutomationResultsPath}/{entities.AutomationId}", request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(privilege == ManagePrivilege ? HttpStatusCode.OK : HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     private static PutResultRequest Request(Guid operationId, JsonNode value) => new()

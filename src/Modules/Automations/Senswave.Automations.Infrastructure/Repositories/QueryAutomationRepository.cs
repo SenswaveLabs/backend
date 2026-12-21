@@ -13,6 +13,7 @@ internal sealed class QueryAutomationRepository(AutomationsContext context) : IQ
         .Include(a => a.Conditions)
         .Include(a => a.Results)
         .Include(a => a.Triggers)
+        .AsNoTracking()
         .ToListAsync(cancellationToken);
 
     public Task<Automation?> GetAutomationByName(Guid homeId, string name, CancellationToken cancellationToken) => context.Automations

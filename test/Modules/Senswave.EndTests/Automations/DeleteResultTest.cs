@@ -48,7 +48,7 @@ public class DeleteResultTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
 
     [Theory]
     [MemberData(nameof(HomePriviliges))]
-    public async Task FriendCanNotDeleteResultFromAutomation(string privilege)
+    public async Task OnlyFriendWhoManagesHomeCanDeleteResult(string privilege)
     {
         // Arrange
         var client = await CreateUser();
@@ -57,6 +57,9 @@ public class DeleteResultTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var entities = await SetUpTestEntities();
         await PrepareHomeSharingForAdmin(entities.HomeId, privilege);
         var automationResultId = GetAutomationResultId(entities.AutomationId);
+        await client.PutAsync(
+            $"{Paths.AutomationResultsPath}/{entities.AutomationId}",
+            PutAdditionalResultToAutomationRequest(entities.OperationId2, 5).Serialize());
         var scope = Factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AutomationsContext>();
 
@@ -68,8 +71,8 @@ public class DeleteResultTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
             .AnyAsync();
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.True(automationResultExists);
+        Assert.Equal(privilege == ManagePrivilege ? HttpStatusCode.NoContent : HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(privilege != ManagePrivilege, automationResultExists);
     }
 
     [Fact]

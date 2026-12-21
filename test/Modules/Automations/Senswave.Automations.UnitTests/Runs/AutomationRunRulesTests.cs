@@ -1,4 +1,3 @@
-using Senswave.Automations.Domain.Enums;
 using Senswave.Automations.Domain.Options;
 using Senswave.Automations.Domain.Runs;
 using Xunit;
@@ -23,42 +22,47 @@ public class AutomationRunRulesTests
 
     [Fact]
     public void FirstRunIsAllowed() =>
-        Assert.Equal(TriggerRunOutcome.Allowed, AutomationRunRules.CheckAutomation(AutomationRunState.None, Now, Limits));
+        AssertAllowed(AutomationRunRules.CheckAutomation(AutomationRunState.None, Now, Limits));
 
     [Fact]
     public void RunInsideCooldownIsBlocked() =>
-        Assert.Equal(TriggerRunOutcome.Cooldown,
+        AssertBlocked(AutomationRunErrors.Cooldown,
             AutomationRunRules.CheckAutomation(State(Now.AddSeconds(-29), Today, 1), Now, Limits));
 
     [Fact]
     public void RunWhenCooldownEndsIsAllowed() =>
-        Assert.Equal(TriggerRunOutcome.Allowed,
+        AssertAllowed(
             AutomationRunRules.CheckAutomation(State(Now.AddSeconds(-30), Today, 1), Now, Limits));
 
     [Fact]
     public void RunOverDailyLimitIsBlocked() =>
-        Assert.Equal(TriggerRunOutcome.AutomationDailyLimit,
+        AssertBlocked(AutomationRunErrors.AutomationDailyLimit,
             AutomationRunRules.CheckAutomation(State(Now.AddMinutes(-5), Today, 20), Now, Limits));
 
     [Fact]
     public void NewDayResetsAutomationLimit() =>
-        Assert.Equal(TriggerRunOutcome.Allowed,
+        AssertAllowed(
             AutomationRunRules.CheckAutomation(State(Now.AddHours(-13), Today.AddDays(-1), 20), Now, Limits));
 
     [Fact]
     public void CooldownIsReportedBeforeDailyLimit() =>
-        Assert.Equal(TriggerRunOutcome.Cooldown,
+        AssertBlocked(AutomationRunErrors.Cooldown,
             AutomationRunRules.CheckAutomation(State(Now.AddSeconds(-1), Today, 20), Now, Limits));
 
     [Fact]
     public void HomeOverDailyLimitIsBlocked() =>
-        Assert.Equal(TriggerRunOutcome.HomeDailyLimit, AutomationRunRules.CheckHome(new(Today, 100), Now, Limits));
+        AssertBlocked(AutomationRunErrors.HomeDailyLimit, AutomationRunRules.CheckHome(new(Today, 100), Now, Limits));
 
     [Fact]
     public void HomeUnderDailyLimitIsAllowed() =>
-        Assert.Equal(TriggerRunOutcome.Allowed, AutomationRunRules.CheckHome(new(Today, 99), Now, Limits));
+        AssertAllowed(AutomationRunRules.CheckHome(new(Today, 99), Now, Limits));
 
     [Fact]
     public void NewDayResetsHomeLimit() =>
-        Assert.Equal(TriggerRunOutcome.Allowed, AutomationRunRules.CheckHome(new(Today.AddDays(-1), 100), Now, Limits));
+        AssertAllowed(AutomationRunRules.CheckHome(new(Today.AddDays(-1), 100), Now, Limits));
+
+    private static void AssertAllowed(Senswave.Abstractions.Resulting.Result result) => Assert.True(result.IsSuccess);
+
+    private static void AssertBlocked(Senswave.Abstractions.Resulting.Error reason, Senswave.Abstractions.Resulting.Result result) =>
+        Assert.Equal(reason, Assert.Single(result.Errors));
 }

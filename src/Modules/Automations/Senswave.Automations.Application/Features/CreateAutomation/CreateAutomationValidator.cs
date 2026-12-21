@@ -1,5 +1,5 @@
 using Senswave.Abstractions.Entities;
-using Senswave.Automations.Application.Services;
+using Senswave.Automations.Domain.Extensions;
 using Senswave.Automations.Domain.Enums;
 using Senswave.Infrastructure.Validation;
 
@@ -29,7 +29,7 @@ public class CreateAutomationValidator : AbstractValidator<CreateAutomationComma
             .LessThanOrEqualTo(7);
 
         RuleFor(x => x.Triggers)
-            .Must(TriggerOperations.AreUnique)
+            .Must(triggers => triggers.HaveUniqueOperations())
             .WithErrorCode(CreateAutomationErrors.DuplicateTrigger.Code)
             .WithMessage(CreateAutomationErrors.DuplicateTrigger.Description);
 

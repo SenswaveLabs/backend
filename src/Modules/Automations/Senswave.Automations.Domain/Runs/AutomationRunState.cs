@@ -1,9 +1,5 @@
 namespace Senswave.Automations.Domain.Runs;
 
-/// <summary>
-/// When an automation last ran and how often it ran today. Only runs change it, with atomic
-/// updates in the database; an edit of the automation never writes it.
-/// </summary>
 public sealed record AutomationRunState
 {
     public static AutomationRunState None => new();
@@ -14,5 +10,13 @@ public sealed record AutomationRunState
     public DailyRuns Daily { get; init; } = DailyRuns.None;
 
     public bool IsCoolingDown(DateTime nowUtc, int cooldownSeconds) =>
-        LastTriggeredAtUtc is { } last && last > nowUtc.AddSeconds(-cooldownSeconds);
+        CooldownEndsAtUtc(cooldownSeconds) is { } end && end > nowUtc;
+
+    public DateTime? CooldownEndsAtUtc(int cooldownSeconds) => LastTriggeredAtUtc?.AddSeconds(cooldownSeconds);
+
+    public AutomationRunState RegisterRun(DateTime nowUtc) => new()
+    {
+        LastTriggeredAtUtc = nowUtc,
+        Daily = Daily.Register(DateOnly.FromDateTime(nowUtc))
+    };
 }
