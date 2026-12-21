@@ -126,7 +126,7 @@ The live updates hub `signalr/liveupdates/live` is not an endpoint of this table
 | PUT | devices/widgets/{widgetId}/state | 1 | `WidgetTests.Widget_LifecycleStateAndTypes` | 3 |
 | PATCH | devices/widgets/{widgetId} | 1 | `WidgetTests.Widget_LifecycleStateAndTypes`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
 | PUT | automations/{automationId}/state | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationAccessTests.AccessFollowsTheHomeSharing`, `AutomationMessagingTests` (through `SetAutomationState`) | 4 |
-| POST | automations | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationMessagingTests`, `UpgradeTests.BeforeUpgrade_CreatesTheDataSet` | 4 |
+| POST | automations | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationMessagingTests` (through `CreateAutomation`), `UpgradeTests.BeforeUpgrade_CreatesTheDataSet` (through `CreateAutomation`) | 4 |
 | DELETE | automations/{automationId} | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationAccessTests.AccessFollowsTheHomeSharing` (400 for a stranger), `UpgradeTests.AfterUpgrade_TheDataSetSurvived` | 4 |
 | DELETE | automations/conditions/{conditionId} | 1 | `AutomationTests.OwnerAddsAndRemovesTriggersConditionsAndResults` | 4 |
 | DELETE | automations/results/{resultId} | 1 | `AutomationTests.OwnerAddsAndRemovesTriggersConditionsAndResults` | 4 |

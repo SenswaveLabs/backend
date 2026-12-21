@@ -124,7 +124,13 @@ public static class Sweeper
         }
 
         foreach (var id in ids)
-            await Delete(client, $"{Paths.AutomationPath}/{id}", where);
+        {
+            using var response = await client.DeleteAsync($"{Paths.AutomationPath}/{id}");
+
+            // 404: the automation is already gone.
+            if (response.StatusCode != HttpStatusCode.NotFound)
+                await EnsureStatus(response, HttpStatusCode.NoContent, where);
+        }
     }
 
     // The API keeps the devices of a deleted home, and nothing can reach them after that. A device

@@ -57,12 +57,14 @@ public class AutomationAccessTests(EnvironmentFixture fixture, ITestOutputHelper
             item => item["id"]?.GetValue<Guid>() == automationId);
         await AssertStatus(HttpStatusCode.OK, displayRead);
         await AssertStatus(HttpStatusCode.BadRequest, displayRename);
+        Assert.Equal(originalName, (await ReadAutomation(automationId))["name"]?.GetValue<string>());
 
         // Act: the same guest with the home sharing Manage
         using var unshare = await Owner.DeleteAsync($"{Paths.HomesPath}/sharings/{sharingId}");
         await AssertStatus(HttpStatusCode.NoContent, unshare);
         await ShareHome(home.HomeId, Fixture.Guest, "Manage");
-        using var manageRename = await Guest.PatchAsync(automation, Rename());
+        var manageName = NewName("automation");
+        using var manageRename = await Guest.PatchAsync(automation, Rename(manageName));
         using var manageState = await Guest.PutAsync($"{automation}/state", Json(new JsonObject { ["isEnabled"] = false }));
 
         // Assert
@@ -71,9 +73,9 @@ public class AutomationAccessTests(EnvironmentFixture fixture, ITestOutputHelper
 
         // Assert: the automation is still there, with the changes of the Manage guest only
         var after = await ReadAutomation(automationId);
-        Assert.NotEqual(originalName, after["name"]?.GetValue<string>());
+        Assert.Equal(manageName, after["name"]?.GetValue<string>());
         Assert.False(after["isEnabled"]?.GetValue<bool>());
     }
 
-    private HttpContent Rename() => Json(new JsonObject { ["name"] = NewName("automation") });
+    private HttpContent Rename(string? name = null) => Json(new JsonObject { ["name"] = name ?? NewName("automation") });
 }

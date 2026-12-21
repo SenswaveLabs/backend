@@ -42,7 +42,7 @@ public abstract partial class EnvironmentTest
         await AssertStatus(HttpStatusCode.Created, response);
         var automationId = (await Read<JsonObject>(response))["id"]!.GetValue<Guid>();
 
-        Tracker.Add($"automation {automationId}", () => DeleteIfPresent(creator, $"{Paths.AutomationPath}/{automationId}", AutomationGone));
+        Tracker.Add($"automation {automationId}", () => DeleteIfPresent(Owner, $"{Paths.AutomationPath}/{automationId}", AutomationGone));
         return automationId;
     }
 

@@ -32,6 +32,7 @@ public class AutomationTests(EnvironmentFixture fixture, ITestOutputHelper outpu
 
         var trigger = Assert.Single(automation["triggers"]!.AsArray().OfType<JsonObject>());
         Assert.Equal(sourceId, trigger["operationId"]?.GetValue<Guid>());
+        Assert.Equal("Operation", trigger["type"]?.GetValue<string>());
 
         var condition = Assert.Single(automation["conditions"]!.AsArray().OfType<JsonObject>());
         Assert.Equal(sourceId, condition["operationId"]?.GetValue<Guid>());
