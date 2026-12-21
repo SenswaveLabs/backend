@@ -8,7 +8,10 @@
     <File Path="docker/.env" />
     <File Path="docker/.env.template" />
     <File Path="docker/.env.template.https" />
+    <File Path="docker/docker-compose.latest.yml" />
     <File Path="docker/docker-compose.yml" />
+    <File Path="docker/mosquitto/mosquitto.conf" />
+    <File Path="docker/mosquitto/pwfile" />
     <File Path="docker/README.md" />
   </Folder>
   <Folder Name="/Solution Items/">
@@ -109,8 +112,11 @@
     <Project Path="test/Shared/Senswave.TestInfrastructure/Senswave.TestInfrastructure.csproj" />
   </Folder>
   <Folder Name="/workflows/">
-    <File Path=".github/workflows/dev-tests.yaml" />
-    <File Path=".github/workflows/prod-deploy.yml" />
-    <File Path=".github/workflows/staging-deploy.yml" />
+    <File Path=".github/workflows/ci-environment.yaml" />
+    <File Path=".github/workflows/ci.yaml" />
+    <File Path=".github/workflows/images-cleanup.yaml" />
+    <File Path=".github/workflows/images-main.yaml" />
+    <File Path=".github/workflows/images-release.yaml" />
+    <File Path=".github/workflows/images-weekly.yaml" />
   </Folder>
 </Solution>

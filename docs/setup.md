@@ -66,8 +66,9 @@ should show a version such as `{"version":"1.0.0"}`.
 | `http://localhost:7004` | RabbitMQ management |
 | `http://localhost:7006` | Traces and logs (Aspire dashboard). The login link is in `docker logs Senswave.Telemetry` |
 | `http://localhost:7777` | Emails sent by the API |
+| `localhost:7007` | MQTT broker (Mosquitto) |
 
-The seed container creates test accounts:
+The seed container creates test accounts for local use. CI does not run it:
 
 | Email | Password | Starts with |
 |-------|----------|-------------|
@@ -149,8 +150,54 @@ dotnet test test/Modules/Senswave.EndTests --filter "FullyQualifiedName~GetWidge
 
 Visual Studio, Rider and other test runners work too.
 
-Every pull request runs all of these kinds in GitHub Actions and also starts the full Docker
-environment with the seed.
+### Environment tests
+
+These tests check a running environment from the outside, through HTTP only. They do not start
+containers. Use the local Docker Compose environment from step 3, or any other environment.
+
+| Kind | What it checks | Needs a running environment | Command |
+|------|----------------|-----------------------------|---------|
+| Environment | The API of a running environment, and an upgrade between two versions | yes | `dotnet test test/Presentation/Senswave.Presentation.Api.EndTests --filter "Collection=EnvironmentTests"` |
+
+On the local environment:
+
+1. Start it: `docker compose up -d --build` in `docker`. The tests wait until the API is healthy.
+2. Copy `test/Presentation/Senswave.Presentation.Api.EndTests/environment.env.template` to
+   `environment.env` in the same folder. The template holds the values of the local environment,
+   and git ignores `environment.env`.
+3. Run the command above. The tests create the three accounts when they do not exist, because the
+   local environment has a mailbox (smtp4dev).
+
+On another environment, set the variables below in the shell or in `environment.env`. A variable in
+the shell wins over the file.
+
+| Variable | Meaning |
+|----------|---------|
+| `SENSWAVE_API_URL` | Address of the API. Required |
+| `SENSWAVE_HEALTH_URL` | Health endpoint, which has its own port. Optional; without it the tests wait for `api/version` |
+| `SENSWAVE_OWNER_EMAIL`, `SENSWAVE_OWNER_PASSWORD` | The owner account. Required |
+| `SENSWAVE_GUEST_EMAIL`, `SENSWAVE_GUEST_PASSWORD` | The account that receives sharings. Required |
+| `SENSWAVE_INTRUDER_EMAIL`, `SENSWAVE_INTRUDER_PASSWORD` | The account without access. Required |
+| `SENSWAVE_MAILBOX_URL` | API of smtp4dev. Empty means that no mailbox exists |
+| `SENSWAVE_RUN_PREFIX` | Prefix of the resources of ordinary tests. Default `e2e-run-` |
+| `SENSWAVE_UPGRADE_PREFIX` | Prefix of the upgrade data set. Default `e2e-upgrade-` |
+| `SENSWAVE_READY_TIMEOUT_SECONDS` | How long to wait for the environment to be ready. Default 180 |
+
+The three accounts must be accounts made for tests. The tests delete the homes and other
+resources whose names start with the prefixes, on these accounts. Never use the account of a real
+person. Without a mailbox the accounts must already exist and have accepted the terms, and the
+tests with the trait `Requires=Mailbox` must be left out; the filter for that is in
+[testing](agents/testing.md#environment-tests).
+
+The upgrade test runs the tests with `Phase=BeforeUpgrade` on one version, replaces the version
+without removing the database, and runs the rest. To try it locally, start the published images
+with `docker compose -f docker-compose.yml -f docker-compose.latest.yml up -d`, run the first
+phase, build and start the branch with `docker compose up -d --build`, and run the remaining tests
+(`Collection=EnvironmentTests&Phase!=BeforeUpgrade`).
+
+Every pull request runs the unit, architecture, integration and end-to-end kinds in GitHub Actions
+(`ci.yaml`). A pull request to `main` also runs the upgrade and environment tests
+(`ci-environment.yaml`). Neither runs the seed.
 
 ## 6. Deploy
 

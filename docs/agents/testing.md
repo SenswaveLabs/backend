@@ -13,6 +13,7 @@ that fails without the fix.
 | Behaviour that needs a real broker | End-to-end test with MQTT | `MqttEndTest` |
 | MQTT client itself | Integration test | `MqttIntegrationTests` |
 | Reference between projects | Covered by the architecture tests | `ArchitectureTests` |
+| New or changed endpoint, in addition to its end-to-end test | Environment test against a running environment, see [Environment tests](#environment-tests) | `EnvironmentTests` |
 
 Do not write unit tests for endpoints or handlers; see
 [ADR 0005](../adr/0005-test-handlers-through-the-api.md).
@@ -34,10 +35,55 @@ Do not write unit tests for endpoints or handlers; see
   background worker of any host can process data that your test created, so set up mocks for a
   unique value, such as the test's own email, and wait for the result instead of switching a worker
   off. `UpdateSetting` changes the configuration of your test's host only.
-- For an endpoint, cover no login (401), a stranger (404), a person with shared access, the
-  successful case and each error it returns.
+- For an endpoint, cover no login (401), a stranger, a person with shared access, the successful
+  case and each error it returns. A stranger gets 404, or 400 where the module answers so (for
+  example `homes/{homeId}`); assert what the existing tests of the module assert.
 - Split the test body with `// Arrange`, `// Act` and `// Assert`.
 - The target is 70% code coverage.
+
+## Environment tests
+
+`test/Presentation/Senswave.Presentation.Api.EndTests` tests a running environment from the
+outside: the Docker Compose environment, a local one, staging or production. It has no reference to
+`src`, so a test cannot read the database or a service of the API. The reasons are in
+[ADR 0013](../adr/0013-black-box-environment-tests.md). The table of endpoints and their tests is
+in [environment tests coverage](environment-tests-coverage.md).
+
+Rules:
+
+- Use only what a client can use: HTTP, and later SignalR and MQTT from the outside.
+- Extend `EnvironmentTest`, and put `[Trait("Collection", "EnvironmentTests")]` on the class. The
+  three accounts (owner, guest, intruder) are signed in once by the fixture. A test does not sign
+  in, except the tests of the sign-in itself.
+- Make names with `NewName`. They start with the run prefix, so the cleaning can find them.
+- Create resources through the helpers (`CreateHome`, `CreateRoom`, `ShareHome`), so the tracker
+  deletes them, also when the test fails. A resource without the prefix is never deleted.
+- A test that changes the state of an account restores it.
+- Tests must work with the production rate limits and with accounts that other runs also use. The
+  HTTP client waits and sends a request again after a 429 answer. Never raise a limit for the tests.
+- Mark a test with `[Trait("Phase", "BeforeUpgrade")]` when it creates the upgrade data set, and
+  with `[Trait("Phase", "AfterUpgrade")]` when it checks it. A `BeforeUpgrade` test may call only
+  endpoints that the published version has, so data for a new endpoint joins the upgrade data set
+  one pull request later.
+- Mark a test with `[Trait("Requires", "Mailbox")]` when it needs a mailbox, such as registration.
+- A new endpoint gets a row in the coverage table and an environment test in the same pull
+  request. An endpoint counts as covered when a test calls it and asserts on the answer.
+
+To run them on the local Docker Compose environment, start it as described in the
+[setup guide](../setup.md#environment-tests), then:
+
+```powershell
+dotnet test test/Presentation/Senswave.Presentation.Api.EndTests --filter "Collection=EnvironmentTests"
+```
+
+A full run takes about 1 to 2 minutes, of which up to a minute is waiting on the anonymous rate
+limit. For an environment without a mailbox and without upgrade phases, use:
+
+```powershell
+dotnet test test/Presentation/Senswave.Presentation.Api.EndTests --filter "Collection=EnvironmentTests&Phase!=BeforeUpgrade&Phase!=AfterUpgrade&Requires!=Mailbox"
+```
+
+CI runs these tests in `ci-environment.yaml`; see [Tools and CI](tooling.md#github-actions).
 
 ## What to run
 

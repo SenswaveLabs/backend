@@ -17,6 +17,7 @@ it was needed, what was chosen and what it costs.
 | [0010](0010-publish-events-after-the-save.md) | Publish events after the save, never from code that saves | Proposed |
 | [0011](0011-automation-triggers-contract.md) | Change the automation contract to add triggers | Proposed |
 | [0012](0012-unit-of-work-for-multi-step-transactions.md) | Use a unit of work for transactions with several steps | Proposed |
+| [0013](0013-black-box-environment-tests.md) | Test the running environment from the outside, and test the upgrade in CI | Proposed |
 
 Records 0001 to 0005 were written in December 2026, after the decisions were made. They are based
 on the code and pull requests. Where the original reason was not written down, the record says so.
