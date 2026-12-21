@@ -1,10 +1,14 @@
 namespace Senswave.Presentation.Api.EndTests.Devices;
 
+/// <summary>
+/// The widgets of a device. One device home serves the lifecycle, the state and the types, because
+/// a device home costs many calls against the rate limit.
+/// </summary>
 [Trait("Collection", "EnvironmentTests")]
 public class WidgetTests(EnvironmentFixture fixture, ITestOutputHelper output) : EnvironmentTest(fixture, output)
 {
     [Fact]
-    public async Task Widget_Lifecycle()
+    public async Task Widget_LifecycleStateAndTypes()
     {
         // Arrange
         var home = await CreateDeviceHome();
@@ -38,6 +42,26 @@ public class WidgetTests(EnvironmentFixture fixture, ITestOutputHelper output) :
         Assert.Equal(operationId, listed["operationId"]?.GetValue<Guid>());
         Assert.Equal("Boolean", listed["operationType"]?.GetValue<string>());
 
+        // Act: disable through the state. The state needs no running client: a disabled widget
+        // refuses an action before anything is sent.
+        using var disable = await PutState(widgetId, enabled: false);
+
+        // Assert: the widget reads back disabled and refuses an action
+        await AssertStatus(HttpStatusCode.NoContent, disable);
+        Assert.False((await ReadJson($"{Paths.WidgetsPath}/{widgetId}"))["enabled"]?.GetValue<bool>());
+
+        using var action = await Owner.PostAsync(
+            $"{Paths.WidgetsPath}/{widgetId}/action",
+            Json(new JsonObject { ["value"] = true }));
+        await AssertStatus(HttpStatusCode.BadRequest, action);
+
+        // Act: enable through the state
+        using var enable = await PutState(widgetId, enabled: true);
+
+        // Assert
+        await AssertStatus(HttpStatusCode.NoContent, enable);
+        Assert.True((await ReadJson($"{Paths.WidgetsPath}/{widgetId}"))["enabled"]?.GetValue<bool>());
+
         // Act: rename and disable
         using var patch = await Owner.PatchAsync(
             $"{Paths.WidgetsPath}/{widgetId}",
@@ -58,22 +82,14 @@ public class WidgetTests(EnvironmentFixture fixture, ITestOutputHelper output) :
         await AssertStatus(HttpStatusCode.NoContent, delete);
         using var read = await Owner.GetAsync($"{Paths.WidgetsPath}/{widgetId}");
         await AssertStatus(HttpStatusCode.NotFound, read);
-    }
 
-    // A number operation with a range allows a slider, but not a switch, which needs a boolean.
-    [Fact]
-    public async Task WidgetTypes_AreListedForAnOperation()
-    {
-        // Arrange
-        var home = await CreateDeviceHome();
-        var deviceId = await CreateDevice(home);
-        var operationId = await CreateNumberOperation(deviceId);
-
-        // Act
-        var types = await ReadJson($"{Paths.WidgetsPath}/types?operationId={operationId}");
+        // Act: the widget types of a number operation of the same device. A number operation with
+        // a range allows a slider, but not a switch, which needs a boolean.
+        var numberOperationId = await CreateNumberOperation(deviceId);
+        var types = await ReadJson($"{Paths.WidgetsPath}/types?operationId={numberOperationId}");
 
         // Assert
-        Assert.Equal(operationId, types["operationId"]?.GetValue<Guid>());
+        Assert.Equal(numberOperationId, types["operationId"]?.GetValue<Guid>());
 
         var available = types["available"]!.AsArray().OfType<JsonObject>()
             .Select(item => item["type"]?.GetValue<string>())
@@ -86,4 +102,7 @@ public class WidgetTests(EnvironmentFixture fixture, ITestOutputHelper output) :
         Assert.Contains(switchType["unavailabilityReasons"]!.AsArray().OfType<JsonObject>(), reason =>
             reason["code"]?.GetValue<string>() == "OperationTypeNotSupported");
     }
+
+    private Task<HttpResponseMessage> PutState(Guid widgetId, bool enabled) =>
+        Owner.PutAsync($"{Paths.WidgetsPath}/{widgetId}/state", Json(new JsonObject { ["enabled"] = enabled }));
 }

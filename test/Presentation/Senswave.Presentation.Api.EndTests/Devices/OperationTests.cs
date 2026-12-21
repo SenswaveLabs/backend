@@ -3,8 +3,10 @@ namespace Senswave.Presentation.Api.EndTests.Devices;
 [Trait("Collection", "EnvironmentTests")]
 public class OperationTests(EnvironmentFixture fixture, ITestOutputHelper output) : EnvironmentTest(fixture, output)
 {
+    // One device home serves the lifecycle and the types, because a device home costs many calls
+    // against the rate limit.
     [Fact]
-    public async Task Operation_Lifecycle()
+    public async Task Operation_LifecycleAndTypes()
     {
         // Arrange
         var home = await CreateDeviceHome();
@@ -48,17 +50,9 @@ public class OperationTests(EnvironmentFixture fixture, ITestOutputHelper output
         await AssertStatus(HttpStatusCode.NoContent, delete);
         using var read = await Owner.GetAsync($"{Paths.OperationsPath}/{operationId}");
         await AssertStatus(HttpStatusCode.NotFound, read);
-    }
 
-    // One device takes an operation of each type, each with its smallest valid configuration. A
-    // theory would need a broker, a home and a device for each type, which costs many more calls
-    // against the rate limit.
-    [Fact]
-    public async Task Operation_TypesAreAccepted()
-    {
-        // Arrange
-        var home = await CreateDeviceHome();
-        var deviceId = await CreateDevice(home);
+        // Act: the device takes an operation of each type, each with its smallest valid
+        // configuration
         var configurations = new Dictionary<string, JsonObject>
         {
             ["Text"] = [],
@@ -74,21 +68,14 @@ public class OperationTests(EnvironmentFixture fixture, ITestOutputHelper output
             },
         };
 
-        // Act
         var created = new Dictionary<string, Guid>();
         foreach (var (type, configuration) in configurations)
             created[type] = await CreateOperation(deviceId, type, configuration);
 
         // Assert
-        foreach (var (type, operationId) in created)
-            Assert.Equal(type, (await ReadOperation(operationId))["type"]?.GetValue<string>());
+        foreach (var (type, typedOperationId) in created)
+            Assert.Equal(type, (await ReadOperation(typedOperationId))["type"]?.GetValue<string>());
     }
 
-    private async Task<JsonObject> ReadOperation(Guid operationId)
-    {
-        using var response = await Owner.GetAsync($"{Paths.OperationsPath}/{operationId}");
-        await AssertStatus(HttpStatusCode.OK, response);
-
-        return await Read<JsonObject>(response);
-    }
+    private Task<JsonObject> ReadOperation(Guid operationId) => ReadJson($"{Paths.OperationsPath}/{operationId}");
 }

@@ -9,12 +9,11 @@ namespace Senswave.Presentation.Api.EndTests.Devices;
 [Trait("Collection", "EnvironmentTests")]
 public class DeviceAccessTests(EnvironmentFixture fixture, ITestOutputHelper output) : EnvironmentTest(fixture, output)
 {
-    // The home is shared for display only, so the access comes from the device sharing.
-    [Theory]
-    [InlineData("Display", HttpStatusCode.NotFound, HttpStatusCode.NotFound)]
-    [InlineData("Action", HttpStatusCode.NoContent, HttpStatusCode.NotFound)]
-    [InlineData("Manage", HttpStatusCode.NoContent, HttpStatusCode.NoContent)]
-    public async Task Guest_HasTheAccessOfTheDeviceSharing(string sharingType, HttpStatusCode actionStatus, HttpStatusCode patchStatus)
+    // The home is shared for display only, so the access comes from the device sharing. One device
+    // home serves the three levels: each ShareDevice replaces the level before it. The rename is
+    // allowed only at Manage, the last level, so no level sees a name that another level changed.
+    [Fact]
+    public async Task Guest_HasTheAccessOfTheDeviceSharing()
     {
         // Arrange
         var home = await CreateDeviceHome(startClient: true);
@@ -26,30 +25,16 @@ public class DeviceAccessTests(EnvironmentFixture fixture, ITestOutputHelper out
         var widgetId = await CreateWidget(operationId, "Switch");
 
         await ShareHome(home.HomeId, Fixture.Guest, "Display");
-        await ShareDevice(deviceId, Fixture.Guest, sharingType);
+        var level = new Level(deviceId, widgetId, topic, newName);
 
-        await using var device = await MqttDevice.Connect(Settings.Mqtt);
-        await device.Subscribe(topic);
+        // Act and Assert: Display reads, but neither acts nor renames
+        await CheckLevel(level, "Display", HttpStatusCode.NotFound, HttpStatusCode.NotFound, expectedName: name);
 
-        // Act
-        using var read = await Guest.GetAsync($"{Paths.DevicesPath}/{deviceId}");
-        using var action = await Guest.PostAsync(
-            $"{Paths.WidgetsPath}/{widgetId}/action",
-            Json(new JsonObject { ["value"] = true }));
-        using var patch = await Guest.PatchAsync(
-            $"{Paths.DevicesPath}/{deviceId}",
-            Json(new JsonObject { ["name"] = newName }));
+        // Act and Assert: Action reads and acts, but does not rename
+        await CheckLevel(level, "Action", HttpStatusCode.NoContent, HttpStatusCode.NotFound, expectedName: name);
 
-        // Assert
-        await AssertStatus(HttpStatusCode.OK, read);
-        await AssertStatus(actionStatus, action);
-        await AssertStatus(patchStatus, patch);
-
-        if (actionStatus == HttpStatusCode.NoContent)
-            Assert.Equal(TruePayload, await device.WaitForMessage(topic, MessageTimeout));
-
-        var expectedName = patchStatus == HttpStatusCode.NoContent ? newName : name;
-        Assert.Equal(expectedName, (await ReadJson($"{Paths.DevicesPath}/{deviceId}"))["name"]?.GetValue<string>());
+        // Act and Assert: Manage reads, acts and renames
+        await CheckLevel(level, "Manage", HttpStatusCode.NoContent, HttpStatusCode.NoContent, expectedName: newName);
     }
 
     [Fact]
@@ -105,6 +90,65 @@ public class DeviceAccessTests(EnvironmentFixture fixture, ITestOutputHelper out
             Assert.Equal(before[path], (await ReadJson(path)).ToJsonString());
     }
 
+    // Gives the guest the sharing type, then the guest reads, sends a widget action and renames the
+    // device. A device subscribed for this level only gets the message of an allowed action, so a
+    // message of an earlier level cannot pass for it. Every failure names the level.
+    private async Task CheckLevel(
+        Level level,
+        string sharingType,
+        HttpStatusCode actionStatus,
+        HttpStatusCode renameStatus,
+        string expectedName)
+    {
+        var device = $"{Paths.DevicesPath}/{level.DeviceId}";
+        await ShareDevice(level.DeviceId, Fixture.Guest, sharingType);
+
+        using var read = await Guest.GetAsync(device);
+        await AssertLevelStatus(sharingType, "GET the device", HttpStatusCode.OK, read);
+
+        await using (var mqttDevice = await MqttDevice.Connect(Settings.Mqtt))
+        {
+            await mqttDevice.Subscribe(level.Topic);
+
+            using var action = await Guest.PostAsync(
+                $"{Paths.WidgetsPath}/{level.WidgetId}/action",
+                Json(new JsonObject { ["value"] = true }));
+            await AssertLevelStatus(sharingType, "POST the widget action", actionStatus, action);
+
+            if (actionStatus == HttpStatusCode.NoContent)
+            {
+                string payload;
+                try
+                {
+                    payload = await mqttDevice.WaitForMessage(level.Topic, MessageTimeout);
+                }
+                catch (TimeoutException exception)
+                {
+                    throw new TimeoutException($"{sharingType}: {exception.Message}", exception);
+                }
+
+                Assert.True(payload == TruePayload, $"{sharingType}: the device got '{payload}' but expected '{TruePayload}'.");
+            }
+        }
+
+        using var rename = await Guest.PatchAsync(device, Json(new JsonObject { ["name"] = level.NewName }));
+        await AssertLevelStatus(sharingType, "PATCH the device name", renameStatus, rename);
+
+        var actualName = (await ReadJson(device))["name"]?.GetValue<string>();
+        Assert.True(
+            actualName == expectedName,
+            $"{sharingType}: the owner reads the name '{actualName}' but expected '{expectedName}'.");
+    }
+
+    private static async Task AssertLevelStatus(string sharingType, string call, HttpStatusCode expected, HttpResponseMessage response)
+    {
+        if (response.StatusCode == expected)
+            return;
+
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.Fail($"{sharingType}: {call} expected {(int)expected} but got {(int)response.StatusCode}: {body}");
+    }
+
     private HttpContent Rename(string kind) => Json(new JsonObject { ["name"] = NewName(kind) });
 
     private static async Task<Answer> Send(string call, HttpStatusCode expected, Task<HttpResponseMessage> request)
@@ -112,6 +156,8 @@ public class DeviceAccessTests(EnvironmentFixture fixture, ITestOutputHelper out
         using var response = await request;
         return new Answer(call, expected, response.StatusCode, await response.Content.ReadAsStringAsync());
     }
+
+    private sealed record Level(Guid DeviceId, Guid WidgetId, string Topic, string NewName);
 
     private sealed record Answer(string Call, HttpStatusCode Expected, HttpStatusCode Status, string Body);
 }
