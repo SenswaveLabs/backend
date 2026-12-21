@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Application.Dashboards.Services;
 using Senswave.Devices.Application.Devices.Services;
+using Senswave.Devices.Application.Diagnostics;
 using Senswave.Devices.Application.Operations.Services;
 using Senswave.Devices.Application.Widgets.Services;
 using Senswave.Devices.Domain.Dashboards.Services;
@@ -26,6 +27,8 @@ public static class DevicesExtensions
 
         services.AddScoped<IWidgetAccessService, WidgetAccessService>();
         services.AddScoped<IWidgetService, WidgetService>();
+
+        services.AddSingleton<DevicesMetrics>();
 
         return services;
     }

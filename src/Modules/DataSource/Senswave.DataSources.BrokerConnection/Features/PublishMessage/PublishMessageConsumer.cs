@@ -4,16 +4,20 @@ using Senswave.Abstractions.Resulting;
 using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
 using Senswave.Integration.Shared;
+using Senswave.DataSources.BrokerConnection.Diagnostics;
 
 namespace Senswave.DataSources.BrokerConnection.Features.PublishMessage;
 
 public class PublishMessageConsumer(
     IClientService clientService,
+    BrokerConnectionMetrics metrics,
     ILogger<PublishMessageConsumer> logger) : IConsumer<PublishMessageRequest>
 {
     public async Task Consume(ConsumeContext<PublishMessageRequest> context)
     {
         var result = await clientService.PublishToClient(context.Message.BrokerId, context.Message.Topic, context.Message.Payload, context.CancellationToken);
+
+        metrics.RecordMessagePublished(result);
 
         var status = result.IsSuccess ? Success() : Failure(result.Errors);
 

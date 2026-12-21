@@ -6,12 +6,14 @@ using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
 using Senswave.Integration.DataSource.BrokerConnection.Events;
 using Senswave.Integration.DataTransfer.MessageReceivedFromDevice;
 using System.Text.Json.Nodes;
+using Senswave.DataSources.Infrastructure.Diagnostics;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Features;
 
 internal sealed class MessageReceivedConsumer(IPublishMessageBus messageBus,
     ISubscribtionCommandRepository repository,
     ISessionCommandRepository sessionRepository,
+    DataSourcesMetrics metrics,
     ILogger<MessageReceivedConsumer> logger) : IConsumer<MessageReceivedEvent>
 {
     public async Task Consume(ConsumeContext<MessageReceivedEvent> context)
@@ -23,6 +25,7 @@ internal sealed class MessageReceivedConsumer(IPublishMessageBus messageBus,
             logger.LogWarning("[Broker: {brokerId}] [Topic: {topic}] Failed to match subscribtion for topic.",
                 context.Message.BrokerId,
                 context.Message.Topic);
+            metrics.RecordMessageReceived(MqttMessageResult.Unmatched);
             return;
         }
 
@@ -41,6 +44,8 @@ internal sealed class MessageReceivedConsumer(IPublishMessageBus messageBus,
             context.Message.Topic);
 
         await messageBus.Publish(message, context.CancellationToken);
+
+        metrics.RecordMessageReceived(MqttMessageResult.Accepted);
     }
 
     #region Privates

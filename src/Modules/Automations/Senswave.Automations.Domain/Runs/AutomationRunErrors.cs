@@ -20,6 +20,12 @@ public static class AutomationRunErrors
     public static Error ConditionsNotMet =>
         Error.Failure("ConditionsNotMet", "Not all conditions of the automation are met.");
 
+    public static Error ConditionValueMissing =>
+        Error.Failure("ConditionValueMissing", "The operation of a condition has no last value.");
+
+    public static Error InvalidCondition =>
+        Error.Failure("InvalidCondition", "The stored condition cannot be created.");
+
     public static Error Cooldown =>
         Error.Failure("Cooldown", "The automation ran too recently.");
 

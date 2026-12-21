@@ -9,4 +9,6 @@ public class UsersOptions
     public DeleteAccountOptions DeleteAccount { get; set; } = new();
 
     public ConfirmEmailV2Options ConfirmEmailV2 { get; set; } = new();
+
+    public UserActivityOptions Activity { get; set; } = new();
 }

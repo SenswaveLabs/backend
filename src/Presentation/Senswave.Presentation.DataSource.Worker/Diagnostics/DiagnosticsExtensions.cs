@@ -1,4 +1,5 @@
 ﻿using MassTransit.Logging;
+using MassTransit.Monitoring;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 using Senswave.DataSources.Domain.Diagnostics;
@@ -21,7 +22,7 @@ public static class DiagnosticsExtensions
 
         services.AddOpenTelemetry()
             .WithTracing(x => x
-                .SetSampler(new AlwaysOnSampler())
+                .SetSampler(new ParentBasedSampler(new TraceIdRatioBasedSampler(options.TraceSampleRatio)))
                 .AddSource(InfrastructureModule.DefaultListenerName)
                 .AddSource(DataSourcesActivityProvider.DefaultListenerName)
                 .AddSource(DiagnosticHeaders.DefaultListenerName)
@@ -30,6 +31,8 @@ public static class DiagnosticsExtensions
             ).WithMetrics(x => x
                 .AddRuntimeInstrumentation()
                 .AddProcessInstrumentation()
+                .AddMeter(SenswaveMeters.All)
+                .AddMeter(InstrumentationOptions.MeterName)
                 .AddOtlpExporter()
             );
 

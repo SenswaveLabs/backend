@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Senswave.Automations.Application.Diagnostics;
 using Senswave.Automations.Application.Services;
 using Senswave.Automations.Domain.Services;
 
@@ -15,6 +16,8 @@ public static class AutomationsExtensions
         services.AddTransient<IAutomationConditionService, AutomationConditionService>();
         services.AddTransient<IAutomationResultService, AutomationResultService>();
         services.AddTransient<IAutomationTriggerService, AutomationTriggerService>();
+
+        services.AddSingleton<AutomationsMetrics>();
 
         services.AddMediatR(config => config.RegisterServicesFromAssembly(assembly));
         services.AddValidatorsFromAssembly(assembly);

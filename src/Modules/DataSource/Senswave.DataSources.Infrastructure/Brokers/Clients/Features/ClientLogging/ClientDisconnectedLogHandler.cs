@@ -7,6 +7,7 @@ using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
 using Senswave.Integration.DataSource.BrokerConnection.Logging;
 using Senswave.Integration.DataTransfer.DataSourceState;
 using System.Text.Json.Nodes;
+using Senswave.DataSources.Infrastructure.Diagnostics;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Clients.Features.ClientLogging;
 
@@ -15,10 +16,13 @@ public class ClientDisconnectedLogHandler(
     IPublishMessageBus bus,
     ISessionCommandRepository repository,
     IBrokerQueryRepository brokerQueryRepository,
+    DataSourcesMetrics metrics,
     ILogger<ClientDisconnectedLogHandler> logger) : IConsumer<DisconnectedLog>
 {
     public async Task Consume(ConsumeContext<DisconnectedLog> context)
     {
+        metrics.RecordDisconnection(context.Message.Reason);
+
         var result = await repository.CreateSessionLog(context.Message.SessionId, CreateLog(context.Message.Reason), context.CancellationToken);
 
         if (result.IsSuccess)

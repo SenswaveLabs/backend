@@ -28,6 +28,12 @@ public class UsersContext(IOptions<PostgreSqlOptions> options, TimeProvider time
 
         modelBuilder.HasDefaultSchema(SchemaName);
 
+        modelBuilder.Entity<User>(x =>
+        {
+            x.HasIndex(x => x.LastActiveAtUtc)
+             .HasDatabaseName("Users_LastActiveAtUtc");
+        });
+
         modelBuilder.Entity<RemovedUser>(x =>
         {
             x.ToTable("RemovedUsers");

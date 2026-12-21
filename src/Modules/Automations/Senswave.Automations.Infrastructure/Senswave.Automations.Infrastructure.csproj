@@ -10,6 +10,7 @@
 	<ItemGroup>
 		<ProjectReference Include="..\..\..\Shared\Senswave.Infrastructure\Senswave.Infrastructure.csproj" />
 		<ProjectReference Include="..\..\..\Shared\Senswave.Integration\Senswave.Integration.csproj" />
+		<ProjectReference Include="..\Senswave.Automations.Application\Senswave.Automations.Application.csproj" />
 		<ProjectReference Include="..\Senswave.Automations.Domain\Senswave.Automations.Domain.csproj" />
 	</ItemGroup>
 

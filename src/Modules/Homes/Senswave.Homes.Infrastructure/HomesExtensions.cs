@@ -5,6 +5,7 @@ using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Rooms.Repositories;
 using Senswave.Homes.Domain.Sharings.Repositories;
 using Senswave.Homes.Infrastructure.Consumers;
+using Senswave.Homes.Infrastructure.Diagnostics;
 using Senswave.Homes.Infrastructure.Homes.Consumers;
 using Senswave.Homes.Infrastructure.Homes.Features.GetCurrentHome;
 using Senswave.Homes.Infrastructure.Homes.Repositories;
@@ -46,6 +47,9 @@ public static class HomesExtensions
 
         services.RegisterConsumer<RoomAccessConsumer>();
         services.RegisterConsumer<BrokerUsageConsumer>();
+
+        services.AddSingleton<HomesMetrics>();
+        services.AddHostedService<HomesStatisticsWorker>();
 
         return services;
     }

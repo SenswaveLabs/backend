@@ -2,10 +2,13 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Senswave.Users.Domain.Entity;
 using Senswave.Users.Domain.Interfaces;
 using Senswave.Users.Domain.Repositories;
 using Senswave.Users.Infrastructure.Consumers;
+using Senswave.Users.Infrastructure.Diagnostics;
+using Senswave.Users.Infrastructure.Middlewares;
 using Senswave.Users.Infrastructure.Options;
 using Senswave.Users.Infrastructure.Repositories;
 using Senswave.Users.Infrastructure.Services;
@@ -37,6 +40,14 @@ public static class UsersExtensions
         services.AddScoped<IQueryLegalRepository, QueryLegalRepository>();
 
         services.AddHostedService<DeleteAccountBackgroundWorker>();
+
+        services.AddMemoryCache();
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddScoped<IUserActivityService, UserActivityService>();
+        services.AddScoped<UserActivityMiddleware>();
+
+        services.AddSingleton<UsersMetrics>();
+        services.AddHostedService<UsersStatisticsWorker>();
 
         services.AddScoped<IUserService, UserService>();
         services.AddTransient<ILegalService, LagalPpAndTcService>();

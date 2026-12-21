@@ -1,5 +1,6 @@
 ﻿using MailKit;
 using MassTransit.Logging;
+using MassTransit.Monitoring;
 using Npgsql;
 using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
@@ -28,7 +29,7 @@ public static class DiagnosticsExtensions
 
         services.AddOpenTelemetry()
             .WithTracing(x => x
-                .SetSampler(new AlwaysOnSampler())
+                .SetSampler(new ParentBasedSampler(new TraceIdRatioBasedSampler(options.TraceSampleRatio)))
                 .AddSource(InfrastructureModule.DefaultListenerName)
                 .AddSource(DataSourcesModule.DefaultListenerName)
                 .AddSource(LiveUpdatesModule.DefaultListenerName)
@@ -70,7 +71,8 @@ public static class DiagnosticsExtensions
                 .AddRuntimeInstrumentation()
                 .AddProcessInstrumentation()
                 .AddMeter(Telemetry.SmtpClient.MeterName)
-                .AddMeter(LiveUpdatesModule.DefaultMeterName)
+                .AddMeter(SenswaveMeters.All)
+                .AddMeter(InstrumentationOptions.MeterName)
                 .AddOtlpExporter()
             );
 

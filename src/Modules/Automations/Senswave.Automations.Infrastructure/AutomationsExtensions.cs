@@ -5,6 +5,7 @@ using Senswave.Automations.Domain.Services;
 using Senswave.Automations.Infrastructure.Consumers;
 using Senswave.Automations.Infrastructure.Repositories;
 using Senswave.Automations.Infrastructure.Services;
+using Senswave.Automations.Infrastructure.Workers;
 
 namespace Senswave.Automations.Infrastructure;
 
@@ -22,6 +23,8 @@ public static class AutomationsExtensions
         services.AddScoped<IAutomationUnitOfWork, AutomationUnitOfWork>();
 
         services.AddTransient<IAutomationActionService, AutomationActionService>();
+
+        services.AddHostedService<AutomationsStatisticsWorker>();
 
         services.RegisterConsumer<AutomationTriggerConsumer>();
         services.RegisterConsumer<AutomationsRemovalConsumer>();
