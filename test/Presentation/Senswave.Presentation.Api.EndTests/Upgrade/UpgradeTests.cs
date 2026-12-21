@@ -30,6 +30,11 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
     private string WidgetName => $"{Settings.UpgradePrefix}widget";
     private string DashboardName => $"{Settings.UpgradePrefix}dashboard";
     private string OperationTopic => $"{Settings.Mqtt.TopicPrefix}upgrade/switch";
+    private string AutomationName => $"{Settings.UpgradePrefix}automation";
+    private string SourceName => $"{Settings.UpgradePrefix}automation-source";
+    private string TargetName => $"{Settings.UpgradePrefix}automation-target";
+    private string SourceTopic => $"{Settings.Mqtt.TopicPrefix}upgrade/automation-source";
+    private string TargetTopic => $"{Settings.Mqtt.TopicPrefix}upgrade/automation-target";
 
     [Fact]
     [Trait("Phase", "BeforeUpgrade")]
@@ -38,7 +43,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         // Arrange: full cleaning, the owner goes first so its homes are gone before the others leave
         // them; the sweep deletes the homes before the brokers they use
         var brokerHost = UpgradeBrokerHost();
-        foreach (var name in new[] { HomeName, RoomName, NewRoomName, BrokerName, ClientName, DeviceName, NewDeviceName, OperationName, WidgetName, DashboardName })
+        foreach (var name in new[] { HomeName, RoomName, NewRoomName, BrokerName, ClientName, DeviceName, NewDeviceName, OperationName, WidgetName, DashboardName, AutomationName, SourceName, TargetName })
         {
             if (name.Length > MaxNameLength)
                 throw new InvalidOperationException($"The name '{name}' is longer than {MaxNameLength} characters. Use a shorter upgrade prefix.");
@@ -158,6 +163,47 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
 
         await ShareDevice(deviceId, Fixture.Guest, DeviceSharingType);
 
+        // The automation reads a number and sends true to a boolean. The source takes the Unix time of
+        // the second phase, so its range is wide. Nothing is published to the source in this phase.
+        var sourceId = await CreateUpgradeResource(Paths.OperationsPath, new JsonObject
+        {
+            ["deviceId"] = deviceId,
+            ["name"] = SourceName,
+            ["type"] = "Number",
+            ["configuration"] = new JsonObject
+            {
+                ["isJson"] = true,
+                ["jsonNames"] = new JsonArray("value"),
+                ["decimalSeparator"] = ".",
+                ["min"] = 0,
+                ["max"] = 4_000_000_000,
+            },
+            ["topic"] = SourceTopic,
+        });
+
+        var targetId = await CreateUpgradeResource(Paths.OperationsPath, new JsonObject
+        {
+            ["deviceId"] = deviceId,
+            ["name"] = TargetName,
+            ["type"] = "Boolean",
+            ["configuration"] = new JsonObject
+            {
+                ["isJson"] = true,
+                ["jsonNames"] = new JsonArray("value"),
+            },
+            ["topic"] = TargetTopic,
+        });
+
+        await CreateUpgradeResource(Paths.AutomationPath, new JsonObject
+        {
+            ["homeId"] = homeId,
+            ["name"] = AutomationName,
+            ["icon"] = "gear",
+            ["triggers"] = new JsonArray(OperationTrigger(sourceId)),
+            ["conditions"] = new JsonArray(),
+            ["results"] = new JsonArray(OperationResult(targetId, true)),
+        });
+
         // Assert
         using var read = await Owner.GetAsync($"{Paths.HomesPath}/{homeId}");
         await AssertStatus(HttpStatusCode.OK, read);
@@ -226,6 +272,9 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         var operationId = await FindOperation(deviceId);
         var widgetId = await FindWidget(deviceId, operationId);
         var dashboardId = await FindDashboard(deviceId, widgetId);
+        var sourceId = await FindOperationId(deviceId, SourceName);
+        var targetId = await FindOperationId(deviceId, TargetName);
+        var automationId = await FindAutomation(homeId, sourceId, targetId);
 
         var guestSharing = await FindGuestDeviceSharing(deviceId);
         Assert.Equal(DeviceSharingType, guestSharing["sharingType"]?.GetValue<string>());
@@ -262,7 +311,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         // Act: the new worker connects with the broker that the old version wrote, and the widget
         // of the old version sends a value to the device. StartClient waits until the status says
         // connected.
-        await StartClient(brokerId);
+        await StartClientAndWaitForSubscriptions(brokerId);
         await using (var mqttDevice = await MqttDevice.Connect(Settings.Mqtt))
         {
             await mqttDevice.Subscribe(OperationTopic);
@@ -275,6 +324,21 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
             await AssertStatus(HttpStatusCode.NoContent, action);
             Assert.Equal(TruePayload, await mqttDevice.WaitForMessage(OperationTopic, MessageTimeout));
         }
+
+        // Act: a value that the trigger has never seen runs the automation of the old version. The
+        // Unix time in seconds differs from every value an earlier run could have stored.
+        await using (var automationDevice = await MqttDevice.Connect(Settings.Mqtt))
+        {
+            await automationDevice.Subscribe(TargetTopic);
+            var value = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            await automationDevice.Publish(SourceTopic, $"{{\"value\":{value}}}");
+
+            // Assert
+            var message = await automationDevice.WaitForMessage(TargetTopic, MessageTimeout);
+            Assert.True(JsonNode.DeepEquals(JsonNode.Parse(TruePayload), JsonNode.Parse(message)), $"The target got '{message}'.");
+        }
+
+        Assert.NotNull((await ReadAutomation(automationId))["lastTriggeredAtUtc"]);
 
         // Assert: the tile of the old version shows the value that the action stored
         await Poll.Until(
@@ -306,6 +370,10 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
             await AssertStatus(HttpStatusCode.NoContent, resetTile);
         }
 
+        // The API keeps the automations of a deleted home, so the automation goes first.
+        await DeleteUpgradeResource($"{Paths.AutomationPath}/{automationId}");
+        await DeleteUpgradeResource($"{Paths.OperationsPath}/{sourceId}");
+        await DeleteUpgradeResource($"{Paths.OperationsPath}/{targetId}");
         await DeleteUpgradeResource($"{Paths.DashboardsPath}/{dashboardId}");
         await DeleteUpgradeResource($"{Paths.WidgetsPath}/{widgetId}");
         await DeleteUpgradeResource($"{Paths.OperationsPath}/{operationId}");
@@ -374,12 +442,36 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         return deviceId;
     }
 
-    private async Task<Guid> FindOperation(Guid deviceId)
+    private async Task<Guid> FindOperationId(Guid deviceId, string name)
     {
         var listed = await ReadItems($"{Paths.OperationsPath}/display?deviceId={deviceId}&page=1&size=10");
-        var item = listed.FirstOrDefault(item => item["name"]?.GetValue<string>() == OperationName);
-        Assert.True(item is not null, $"Device {deviceId} has no operation '{OperationName}'.");
-        var operationId = item["id"]!.GetValue<Guid>();
+        var item = listed.FirstOrDefault(item => item["name"]?.GetValue<string>() == name);
+        Assert.True(item is not null, $"Device {deviceId} has no operation '{name}'.");
+
+        return item["id"]!.GetValue<Guid>();
+    }
+
+    // The display of the home lists the automation; it is enabled and keeps its trigger and result.
+    private async Task<Guid> FindAutomation(Guid homeId, Guid sourceId, Guid targetId)
+    {
+        var listed = await ReadItems($"{Paths.AutomationPath}/display?homeId={homeId}");
+        var item = listed.FirstOrDefault(item => item["name"]?.GetValue<string>() == AutomationName);
+        Assert.True(item is not null, $"Home {homeId} has no automation '{AutomationName}'.");
+        var automationId = item["id"]!.GetValue<Guid>();
+
+        var automation = await ReadAutomation(automationId);
+        Assert.True(automation["isEnabled"]?.GetValue<bool>());
+        Assert.Equal(sourceId, Assert.Single(automation["triggers"]!.AsArray().OfType<JsonObject>())["operationId"]?.GetValue<Guid>());
+        var result = Assert.Single(automation["results"]!.AsArray().OfType<JsonObject>());
+        Assert.Equal(targetId, result["operationId"]?.GetValue<Guid>());
+        Assert.True(result["configuration"]?["value"]?.GetValue<bool>());
+
+        return automationId;
+    }
+
+    private async Task<Guid> FindOperation(Guid deviceId)
+    {
+        var operationId = await FindOperationId(deviceId, OperationName);
 
         var operation = await ReadJson($"{Paths.OperationsPath}/{operationId}");
         Assert.Equal("Boolean", operation["type"]?.GetValue<string>());
