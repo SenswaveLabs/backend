@@ -7,8 +7,6 @@ namespace Senswave.Presentation.Api.EndTests.Devices;
 [Trait("Collection", "EnvironmentTests")]
 public class DeviceMessagingTests(EnvironmentFixture fixture, ITestOutputHelper output) : EnvironmentTest(fixture, output)
 {
-    private const string TruePayload = "{\"value\":true}";
-    private static readonly TimeSpan MessageTimeout = TimeSpan.FromSeconds(30);
 
     [Fact]
     public async Task DevicePublishes_ValueIsShownByTheApi()
@@ -123,12 +121,4 @@ public class DeviceMessagingTests(EnvironmentFixture fixture, ITestOutputHelper 
 
     private Task<HttpResponseMessage> PutState(Guid widgetId, bool enabled) =>
         Owner.PutAsync($"{Paths.WidgetsPath}/{widgetId}/state", Json(new JsonObject { ["enabled"] = enabled }));
-
-    private async Task<JsonObject> ReadJson(string path)
-    {
-        using var response = await Owner.GetAsync(path);
-        await AssertStatus(HttpStatusCode.OK, response);
-
-        return await Read<JsonObject>(response);
-    }
 }

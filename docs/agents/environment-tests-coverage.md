@@ -23,8 +23,9 @@ endpoint and its v2 twin have separate rows here.
 `UpgradeTests` (`BeforeUpgrade_CreatesTheDataSet`, `AfterUpgrade_TheDataSetSurvived`) also calls
 home, room, sharing, user settings, broker, subscription and home data source endpoints, starts
 and stops the MQTT client of the upgrade broker, and creates, reads and deletes a device with an
-operation, a widget on a dashboard and a device sharing, and sends a widget action; the rows name
-the ordinary tests only.
+operation, a Switch tile, a widget on a dashboard and a device sharing. The second phase reads the
+displays of the device and the dashboard, lets the guest rename the device through the device
+sharing, and sends a widget action; the rows name the ordinary tests only.
 
 The live updates hub `signalr/liveupdates/live` is not an endpoint of this table;
 `DeviceLiveUpdateTests.PublishedValue_ArrivesAsALiveUpdate` covers it.

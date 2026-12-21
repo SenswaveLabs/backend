@@ -11,6 +11,16 @@ public abstract partial class EnvironmentTest
     protected const int DashboardRows = 6;
     protected const int DashboardColumns = 4;
 
+    /// <summary>
+    /// What a device and the boolean operation of <see cref="CreateBooleanOperation"/> send for true.
+    /// </summary>
+    protected const string TruePayload = "{\"value\":true}";
+
+    /// <summary>
+    /// How long a test waits for a message on the broker or for a value the device published.
+    /// </summary>
+    protected static readonly TimeSpan MessageTimeout = TimeSpan.FromSeconds(30);
+
     private static readonly TimeSpan SubscriptionTimeout = TimeSpan.FromSeconds(30);
 
     /// <summary>
@@ -52,7 +62,7 @@ public abstract partial class EnvironmentTest
         await AssertStatus(HttpStatusCode.Created, response);
         var deviceId = (await Read<JsonObject>(response))["id"]!.GetValue<Guid>();
 
-        Tracker.Add($"device {deviceId}", () => DeleteIfPresent(Owner, $"{Paths.DevicesPath}/{deviceId}"));
+        Tracker.Add($"device {deviceId}", () => DeleteIfPresent(Owner, $"{Paths.DevicesPath}/{deviceId}", DeviceGone));
         return deviceId;
     }
 
@@ -75,7 +85,7 @@ public abstract partial class EnvironmentTest
         await AssertStatus(HttpStatusCode.Created, response);
         var operationId = (await Read<JsonObject>(response))["id"]!.GetValue<Guid>();
 
-        Tracker.Add($"operation {operationId}", () => DeleteIfPresent(Owner, $"{Paths.OperationsPath}/{operationId}"));
+        Tracker.Add($"operation {operationId}", () => DeleteIfPresent(Owner, $"{Paths.OperationsPath}/{operationId}", OperationGone));
         return operationId;
     }
 
@@ -111,7 +121,7 @@ public abstract partial class EnvironmentTest
         await AssertStatus(HttpStatusCode.Created, response);
         var widgetId = (await Read<JsonObject>(response))["id"]!.GetValue<Guid>();
 
-        Tracker.Add($"widget {widgetId}", () => DeleteIfPresent(Owner, $"{Paths.WidgetsPath}/{widgetId}"));
+        Tracker.Add($"widget {widgetId}", () => DeleteIfPresent(Owner, $"{Paths.WidgetsPath}/{widgetId}", WidgetGone));
         return widgetId;
     }
 
@@ -137,7 +147,7 @@ public abstract partial class EnvironmentTest
         await AssertStatus(HttpStatusCode.Created, response);
         var dashboardId = (await Read<JsonObject>(response))["id"]!.GetValue<Guid>();
 
-        Tracker.Add($"dashboard {dashboardId}", () => DeleteIfPresent(Owner, $"{Paths.DashboardsPath}/{dashboardId}"));
+        Tracker.Add($"dashboard {dashboardId}", () => DeleteIfPresent(Owner, $"{Paths.DashboardsPath}/{dashboardId}", DashboardGone));
         return dashboardId;
     }
 

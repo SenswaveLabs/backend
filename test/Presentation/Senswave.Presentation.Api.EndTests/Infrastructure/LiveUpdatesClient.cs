@@ -24,8 +24,12 @@ public sealed class LiveUpdatesClient : IAsyncDisposable
     {
         _connection = connection;
 
-        _connection.On<string, JsonNode>("Update", (type, data) =>
+        // An update without data matches nothing, so it is not kept.
+        _connection.On<string, JsonNode?>("Update", (type, data) =>
         {
+            if (data is null)
+                return;
+
             lock (_lock)
                 _updates.Add((type, data));
         });
@@ -61,6 +65,7 @@ public sealed class LiveUpdatesClient : IAsyncDisposable
     /// <summary>
     /// Subscribes the connection to the updates of the home, its data source and the devices that
     /// the home has now. A device created later is not included. Throws when the hub refuses.
+    /// Call it once at a time: a second call before the first returns replaces what the first waits for.
     /// </summary>
     public async Task Initialize(Guid homeId)
     {

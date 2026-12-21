@@ -28,7 +28,7 @@ public class DeviceLiveUpdateTests(EnvironmentFixture fixture, ITestOutputHelper
         await using var device = await MqttDevice.Connect(Settings.Mqtt);
 
         // Act
-        await device.Publish(topic, "{\"value\":true}");
+        await device.Publish(topic, TruePayload);
 
         // Assert: the update names the device and its widget
         var update = await liveUpdates.WaitFor(
@@ -39,6 +39,10 @@ public class DeviceLiveUpdateTests(EnvironmentFixture fixture, ITestOutputHelper
         Assert.Contains(update["items"]!.AsArray(), item => IsId(item, widgetId));
     }
 
-    private static bool IsId(JsonNode? node, Guid id) =>
-        Guid.TryParse(node?.GetValue<string>(), out var value) && value == id;
+    // An update of another shape does not match; it must not throw inside the wait.
+    private static bool IsId(JsonNode? node, Guid expected) =>
+        node is JsonValue value
+        && value.TryGetValue<string>(out var text)
+        && Guid.TryParse(text, out var id)
+        && id == expected;
 }

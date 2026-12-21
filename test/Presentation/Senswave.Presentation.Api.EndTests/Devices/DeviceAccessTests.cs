@@ -9,9 +9,6 @@ namespace Senswave.Presentation.Api.EndTests.Devices;
 [Trait("Collection", "EnvironmentTests")]
 public class DeviceAccessTests(EnvironmentFixture fixture, ITestOutputHelper output) : EnvironmentTest(fixture, output)
 {
-    private const string TruePayload = "{\"value\":true}";
-    private static readonly TimeSpan MessageTimeout = TimeSpan.FromSeconds(30);
-
     // The home is shared for display only, so the access comes from the device sharing.
     [Theory]
     [InlineData("Display", HttpStatusCode.NotFound, HttpStatusCode.NotFound)]
@@ -52,7 +49,7 @@ public class DeviceAccessTests(EnvironmentFixture fixture, ITestOutputHelper out
             Assert.Equal(TruePayload, await device.WaitForMessage(topic, MessageTimeout));
 
         var expectedName = patchStatus == HttpStatusCode.NoContent ? newName : name;
-        Assert.Equal(expectedName, (await ReadAsOwner($"{Paths.DevicesPath}/{deviceId}"))["name"]?.GetValue<string>());
+        Assert.Equal(expectedName, (await ReadJson($"{Paths.DevicesPath}/{deviceId}"))["name"]?.GetValue<string>());
     }
 
     [Fact]
@@ -73,7 +70,7 @@ public class DeviceAccessTests(EnvironmentFixture fixture, ITestOutputHelper out
 
         var before = new Dictionary<string, string>();
         foreach (var path in resources)
-            before[path] = (await ReadAsOwner(path)).ToJsonString();
+            before[path] = (await ReadJson(path)).ToJsonString();
 
         // Act
         List<Answer> answers =
@@ -105,7 +102,7 @@ public class DeviceAccessTests(EnvironmentFixture fixture, ITestOutputHelper out
                 $"{answer.Call}: expected {(int)answer.Expected} but got {(int)answer.Status}: {answer.Body}")));
 
         foreach (var path in resources)
-            Assert.Equal(before[path], (await ReadAsOwner(path)).ToJsonString());
+            Assert.Equal(before[path], (await ReadJson(path)).ToJsonString());
     }
 
     private HttpContent Rename(string kind) => Json(new JsonObject { ["name"] = NewName(kind) });
@@ -117,12 +114,4 @@ public class DeviceAccessTests(EnvironmentFixture fixture, ITestOutputHelper out
     }
 
     private sealed record Answer(string Call, HttpStatusCode Expected, HttpStatusCode Status, string Body);
-
-    private async Task<JsonObject> ReadAsOwner(string path)
-    {
-        using var response = await Owner.GetAsync(path);
-        await AssertStatus(HttpStatusCode.OK, response);
-
-        return await Read<JsonObject>(response);
-    }
 }

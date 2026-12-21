@@ -86,15 +86,4 @@ public class WidgetTests(EnvironmentFixture fixture, ITestOutputHelper output) :
         Assert.Contains(switchType["unavailabilityReasons"]!.AsArray().OfType<JsonObject>(), reason =>
             reason["code"]?.GetValue<string>() == "OperationTypeNotSupported");
     }
-
-    private async Task<List<JsonObject>> ReadItems(string path) =>
-        (await ReadJson(path))["items"]!.AsArray().OfType<JsonObject>().ToList();
-
-    private async Task<JsonObject> ReadJson(string path)
-    {
-        using var response = await Owner.GetAsync(path);
-        await AssertStatus(HttpStatusCode.OK, response);
-
-        return await Read<JsonObject>(response);
-    }
 }

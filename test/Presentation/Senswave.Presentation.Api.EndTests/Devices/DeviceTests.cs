@@ -75,15 +75,4 @@ public class DeviceTests(EnvironmentFixture fixture, ITestOutputHelper output) :
             && icon["labelKey"]?.GetValue<string>() == $"icons.devices.{DeviceIcon}");
         Assert.Contains(icons, icon => icon["key"]?.GetValue<string>() == NewIcon);
     }
-
-    private async Task<List<JsonObject>> ReadItems(string path) =>
-        (await ReadJson(path))["items"]!.AsArray().OfType<JsonObject>().ToList();
-
-    private async Task<JsonObject> ReadJson(string path)
-    {
-        using var response = await Owner.GetAsync(path);
-        await AssertStatus(HttpStatusCode.OK, response);
-
-        return await Read<JsonObject>(response);
-    }
 }

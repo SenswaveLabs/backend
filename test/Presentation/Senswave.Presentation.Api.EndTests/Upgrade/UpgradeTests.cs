@@ -16,8 +16,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
 
     private const string DeviceSharingType = "Manage";
     private const string WidgetType = "Switch";
-    private const string TruePayload = "{\"value\":true}";
-    private static readonly TimeSpan MessageTimeout = TimeSpan.FromSeconds(30);
+    private const string TileType = "Switch";
 
     private string HomeName => $"{Settings.UpgradePrefix}home";
     private string RoomName => $"{Settings.UpgradePrefix}room";
@@ -26,6 +25,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
     private string ClientName => $"{Settings.UpgradePrefix}client";
     private string Topic => $"{Settings.Mqtt.TopicPrefix}upgrade/state";
     private string DeviceName => $"{Settings.UpgradePrefix}device";
+    private string NewDeviceName => $"{Settings.UpgradePrefix}device-renamed";
     private string OperationName => $"{Settings.UpgradePrefix}operation";
     private string WidgetName => $"{Settings.UpgradePrefix}widget";
     private string DashboardName => $"{Settings.UpgradePrefix}dashboard";
@@ -38,7 +38,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         // Arrange: full cleaning, the owner goes first so its homes are gone before the others leave
         // them; the sweep deletes the homes before the brokers they use
         var brokerHost = UpgradeBrokerHost();
-        foreach (var name in new[] { HomeName, RoomName, NewRoomName, BrokerName, ClientName, DeviceName, OperationName, WidgetName, DashboardName })
+        foreach (var name in new[] { HomeName, RoomName, NewRoomName, BrokerName, ClientName, DeviceName, NewDeviceName, OperationName, WidgetName, DashboardName })
         {
             if (name.Length > MaxNameLength)
                 throw new InvalidOperationException($"The name '{name}' is longer than {MaxNameLength} characters. Use a shorter upgrade prefix.");
@@ -148,6 +148,14 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         }));
         await AssertStatus(HttpStatusCode.NoContent, putWidget);
 
+        // The tile uses the operation, so the second phase resets it before it deletes the operation.
+        using var setTile = await Owner.PatchAsync($"{Paths.DevicesPath}/{deviceId}", Json(new JsonObject
+        {
+            ["type"] = TileType,
+            ["operationId"] = operationId,
+        }));
+        await AssertStatus(HttpStatusCode.NoContent, setTile);
+
         await ShareDevice(deviceId, Fixture.Guest, DeviceSharingType);
 
         // Assert
@@ -225,6 +233,32 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         using var guestDevice = await Guest.GetAsync($"{Paths.DevicesPath}/{deviceId}");
         await AssertStatus(HttpStatusCode.OK, guestDevice);
 
+        // Assert: the displays show the tile of the device and the widget at its place
+        var deviceDisplay = await ReadJson($"{Paths.DevicesPath}/{deviceId}/display");
+        Assert.Equal(DeviceName, deviceDisplay["name"]?.GetValue<string>());
+        Assert.Equal(TileType, deviceDisplay["tile"]?["type"]?.GetValue<string>());
+
+        var dashboardDisplay = (await ReadJson($"{Paths.DashboardsPath}/{dashboardId}/display"))["configuration"]!;
+        var positioned = Assert.Single(dashboardDisplay["positionedWidgets"]!.AsArray().OfType<JsonObject>());
+        Assert.Equal(widgetId, positioned["widgetId"]?.GetValue<Guid>());
+        Assert.Equal(0, positioned["row"]?.GetValue<int>());
+        Assert.Equal(0, positioned["column"]?.GetValue<int>());
+        Assert.Equal(1, positioned["rowSpan"]?.GetValue<int>());
+        Assert.Equal(1, positioned["columnSpan"]?.GetValue<int>());
+        var calculated = Assert.Single(dashboardDisplay["calculatedWidgets"]!.AsArray().OfType<JsonObject>());
+        Assert.Equal(widgetId, calculated["id"]?.GetValue<Guid>());
+        Assert.Equal(WidgetType, calculated["type"]?.GetValue<string>());
+
+        // Act: the guest renames the device. The home sharing gives the guest display only, so the
+        // rename works only through the Manage device sharing of the old version.
+        using var guestRename = await Guest.PatchAsync(
+            $"{Paths.DevicesPath}/{deviceId}",
+            Json(new JsonObject { ["name"] = NewDeviceName }));
+
+        // Assert
+        await AssertStatus(HttpStatusCode.NoContent, guestRename);
+        Assert.Equal(NewDeviceName, (await ReadJson($"{Paths.DevicesPath}/{deviceId}"))["name"]?.GetValue<string>());
+
         // Act: the new worker connects with the broker that the old version wrote, and the widget
         // of the old version sends a value to the device. StartClient waits until the status says
         // connected.
@@ -242,6 +276,13 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
             Assert.Equal(TruePayload, await mqttDevice.WaitForMessage(OperationTopic, MessageTimeout));
         }
 
+        // Assert: the tile of the old version shows the value that the action stored
+        await Poll.Until(
+            async () => (await ReadJson($"{Paths.DevicesPath}/{deviceId}/display"))["tile"]?["value"] is JsonValue value
+                && value.GetValueKind() == JsonValueKind.True,
+            MessageTimeout,
+            $"the tile of device {deviceId} to show true");
+
         await StopClient(brokerId);
 
         // Act: edit the room
@@ -256,8 +297,15 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         Assert.Equal(NewRoomName, (await Read<JsonObject>(renamed))["name"]?.GetValue<string>());
 
         // Act: delete the devices part from the bottom up. The API refuses to delete an operation
-        // with a widget and a device with an operation or a dashboard, and it keeps the devices of
-        // a deleted home. The device sharing goes with the device.
+        // with a widget or a tile, and a device with an operation or a dashboard, and it keeps the
+        // devices of a deleted home. The device sharing goes with the device.
+        using (var resetTile = await Owner.PatchAsync(
+            $"{Paths.DevicesPath}/{deviceId}",
+            Json(new JsonObject { ["type"] = "Default" })))
+        {
+            await AssertStatus(HttpStatusCode.NoContent, resetTile);
+        }
+
         await DeleteUpgradeResource($"{Paths.DashboardsPath}/{dashboardId}");
         await DeleteUpgradeResource($"{Paths.WidgetsPath}/{widgetId}");
         await DeleteUpgradeResource($"{Paths.OperationsPath}/{operationId}");
@@ -391,17 +439,6 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         Assert.True(guest is not null, $"The sharings of device {deviceId} do not list {Settings.Guest.Email}.");
 
         return guest;
-    }
-
-    private async Task<List<JsonObject>> ReadItems(string path) =>
-        (await ReadJson(path))["items"]!.AsArray().OfType<JsonObject>().ToList();
-
-    private async Task<JsonObject> ReadJson(string path)
-    {
-        using var response = await Owner.GetAsync(path);
-        await AssertStatus(HttpStatusCode.OK, response);
-
-        return await Read<JsonObject>(response);
     }
 
     // The API allows one broker for each address, and this broker stays while the other tests run.
