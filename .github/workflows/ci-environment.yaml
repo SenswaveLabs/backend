@@ -115,7 +115,10 @@ jobs:
           # Outside the repository: the image build uses the repository as its context.
           build_log="$RUNNER_TEMP/build.log"
           results="$RUNNER_TEMP/test-results"
-          (cd docker && docker compose build senswave.api senswave.datasource.worker) > "$build_log" 2>&1 &
+          # The builder of the Docker daemon: the image workflows create and remove their own builder
+          # with setup-buildx-action, which is the current builder of the host while they run. A build
+          # on that builder stops when they remove it.
+          (cd docker && BUILDX_BUILDER=default docker compose build senswave.api senswave.datasource.worker) > "$build_log" 2>&1 &
           build_pid=$!
 
           test_status=0
