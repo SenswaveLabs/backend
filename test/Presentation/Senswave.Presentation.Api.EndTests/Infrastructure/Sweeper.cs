@@ -31,6 +31,7 @@ public static class Sweeper
         {
             if (home.IsOwner)
             {
+                await DeleteAutomations(client, home);
                 await DeleteDevices(client, home);
                 await DeleteHome(client, $"{Paths.HomesPath}/{home.Id}", home);
                 deleted++;
@@ -102,6 +103,28 @@ public static class Sweeper
 
         var list = await response.Content.ReadFromJsonAsync<JsonObject>();
         return (list?["items"]?.AsArray() ?? []).OfType<JsonObject>();
+    }
+
+    // The API keeps the automations of a deleted home, and they point to operations of its devices.
+    // The list answers 404 when the home has no automation.
+    private static async Task DeleteAutomations(HttpClient client, SweptHome home)
+    {
+        var where = $"home {home.Id} '{home.Name}'";
+        var listPath = $"{Paths.AutomationPath}/display?homeId={home.Id}";
+
+        List<Guid> ids;
+        using (var response = await client.GetAsync(listPath))
+        {
+            if (response.StatusCode == HttpStatusCode.NotFound)
+                return;
+
+            ids = (await ReadList(response, $"GET {listPath} of {where}"))
+                .Select(item => item["id"]!.GetValue<Guid>())
+                .ToList();
+        }
+
+        foreach (var id in ids)
+            await Delete(client, $"{Paths.AutomationPath}/{id}", where);
     }
 
     // The API keeps the devices of a deleted home, and nothing can reach them after that. A device
