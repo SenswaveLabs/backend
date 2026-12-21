@@ -130,6 +130,8 @@ The live updates hub `signalr/liveupdates/live` is not an endpoint of this table
 | GET | automations/{automationId} | 1 | none yet | 4 (#281) |
 | PUT | automations/conditions/{automationId} | 1 | none yet | 4 (#281) |
 | PUT | automations/results/{automationId} | 1 | none yet | 4 (#281) |
+| DELETE | automations/triggers/{triggerId} | 1 | none yet | 4 (#281) |
+| PUT | automations/triggers/{automationId} | 1 | none yet | 4 (#281) |
 | PATCH | automations/{automationId} | 1 | none yet | 4 (#281) |
 
 Not in this table: the other endpoints of `MapIdentityApi` (password reset, two-factor,
