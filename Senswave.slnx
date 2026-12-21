@@ -102,6 +102,7 @@
   </Folder>
   <Folder Name="/test/Shared/">
     <Project Path="test/Shared/Senswave.ArchitectureTests/Senswave.ArchitectureTests.csproj" />
+    <Project Path="test/Shared/Senswave.TestContracts/Senswave.TestContracts.csproj" />
     <Project Path="test/Shared/Senswave.TestInfrastructure/Senswave.TestInfrastructure.csproj" />
   </Folder>
   <Folder Name="/workflows/">

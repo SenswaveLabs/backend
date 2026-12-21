@@ -1,5 +1,3 @@
-using Senswave.Homes.Api.Homes.Features.GetHome;
-
 namespace Senswave.TestInfrastructure.TestSetup.Models.Homes;
 
 public class GetHomeResponse
