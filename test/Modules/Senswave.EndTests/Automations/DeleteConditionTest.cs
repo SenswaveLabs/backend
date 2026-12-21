@@ -66,7 +66,7 @@ public class DeleteConditionTest(BaseTestEnvironment factory) : BaseFeatureTest(
 
     [Theory]
     [MemberData(nameof(HomePriviliges))]
-    public async Task FriendCanNotDeleteConditionFromAutomation(string privilege)
+    public async Task OnlyFriendWhoManagesHomeCanDeleteCondition(string privilege)
     {
         // Arrange
         var notOwner = CreateUnauthorizedClient();
@@ -82,8 +82,10 @@ public class DeleteConditionTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var response = await notOwner.DeleteAsync($"{Paths.AutomationConditionsPath}/{automationConditionIdId}");
 
         // Assert
-        Assert.Equal(automationConditionIdId, GetAutomationConditionId(entities.AutomationId));
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(privilege == ManagePrivilege ? HttpStatusCode.NoContent : HttpStatusCode.BadRequest, response.StatusCode);
+
+        if (privilege != ManagePrivilege)
+            Assert.Equal(automationConditionIdId, GetAutomationConditionId(entities.AutomationId));
     }
 
 

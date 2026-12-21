@@ -1003,7 +1003,7 @@ public class Tests
     #region Automations
 
     public static async Task<Guid> PostAutomation(HttpClient client, Guid homeId, IList<PostConditionItemRequest> conditions,
-        IList<PostResultItemRequest> results)
+        IList<PostResultItemRequest> results, IList<PostTriggerItemRequest>? triggers = null)
     {
         await AuthorizeClientAsUser(client);
 
@@ -1012,7 +1012,7 @@ public class Tests
             HomeId = homeId,
             Name = Guid.NewGuid().ToString()[1..30],
             Icon = "gear",
-            ConditionConnector = "And",
+            Triggers = triggers ?? PostTriggerItemRequest.For(conditions, results),
             Conditions = conditions,
             Results = results
         };
@@ -1032,7 +1032,8 @@ public class Tests
         HttpClient client,
         Guid homeId,
         IList<PostConditionItemRequest> conditions,
-        IList<PostResultItemRequest> results)
+        IList<PostResultItemRequest> results,
+        IList<PostTriggerItemRequest>? triggers = null)
     {
         await AuthorizeClientAsUser(client);
 
@@ -1041,7 +1042,7 @@ public class Tests
             HomeId = homeId,
             Name = Guid.NewGuid().ToString()[1..29],
             Icon = "gear",
-            ConditionConnector = "And",
+            Triggers = triggers ?? PostTriggerItemRequest.For(conditions, results),
             Conditions = conditions,
             Results = results
         };

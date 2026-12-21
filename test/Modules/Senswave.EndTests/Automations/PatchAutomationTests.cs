@@ -99,6 +99,23 @@ public class PatchAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest
         await AssertNameChanged(getResponse, entities.AutomationId, automationName);
     }
 
+    [Fact]
+    public async Task PatchKeepsTriggers()
+    {
+        // Arrange
+        var client = await CreateUser();
+        var entities = await SetUpTestEntities();
+        var triggerId = await AutomationAssertions.GetFirstTriggerId(client, entities.AutomationId);
+
+        // Act
+        var response = await client.PatchAsync($"{Paths.AutomationPath}/{entities.AutomationId}", Request("Kept-Triggers").Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var trigger = Assert.Single(await AutomationAssertions.GetTriggers(client, entities.AutomationId))!;
+        Assert.Equal(triggerId, trigger["id"]!.GetValue<Guid>());
+    }
+
     private static async Task AssertNameChanged(HttpResponseMessage getResponse, Guid automationId, string newName)
     {
         var jsonObj = JObject.Parse(await getResponse.Content.ReadAsStringAsync());

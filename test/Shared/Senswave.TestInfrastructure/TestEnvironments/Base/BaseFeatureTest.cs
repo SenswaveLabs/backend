@@ -566,8 +566,16 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     #region Automations
 
-    protected async Task<Guid> PostAutomation(Guid homeId, IList<PostConditionItemRequest> conditions, IList<PostResultItemRequest> results)
-        => await Tests.PostAutomation(Factory.CreateClient(), homeId, conditions, results);
+    protected async Task<Guid> PostAutomation(Guid homeId, IList<PostConditionItemRequest> conditions, IList<PostResultItemRequest> results,
+        IList<PostTriggerItemRequest>? triggers = null)
+        => await Tests.PostAutomation(Factory.CreateClient(), homeId, conditions, results, triggers);
+
+    protected static PostTriggerItemRequest CreateTrigger(Guid operationId) => new()
+    {
+        Type = "Operation",
+        OperationId = operationId,
+        Configuration = []
+    };
 
     protected static PostConditionItemRequest CreateCondition(Guid operationId, string conditionType = "Boolean",
         JsonObject? conditionConfig = null)

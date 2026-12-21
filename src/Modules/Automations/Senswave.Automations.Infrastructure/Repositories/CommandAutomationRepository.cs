@@ -12,6 +12,7 @@ internal sealed class CommandAutomationRepository(
         .Where(x => x.Id == automationId)
         .Include(x => x.Conditions)
         .Include(x => x.Results)
+        .Include(x => x.Triggers)
         .Include(x => x.HomesReference)
         .FirstOrDefaultAsync(cancellationToken);
 
@@ -24,18 +25,15 @@ internal sealed class CommandAutomationRepository(
 
     public async Task<Result> UpdateAutomation(Automation automation, CancellationToken cancellationToken)
     {
-        // Replaced conditions and results are new entities whose ids are already set,
-        // so Update would treat them as modified rows instead of inserting them.
-        foreach (var condition in automation.Conditions.Where(x => context.Entry(x).State == EntityState.Detached))
-            context.Entry(condition).State = EntityState.Added;
-
-        foreach (var result in automation.Results.Where(x => context.Entry(x).State == EntityState.Detached))
-            context.Entry(result).State = EntityState.Added;
-
         var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
         try
         {
-            context.Automations.Update(automation);
+            if (!await context.LockAutomation(automation.Id, cancellationToken))
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return Result.Failure(Error.NotFound("AutomationNotFound", "Automation was not found."));
+            }
+
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             return Result.Success();

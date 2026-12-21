@@ -40,6 +40,20 @@ public class GetAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
 
     [Fact]
+    public async Task GetReturnsTriggersWithoutConditionConnector()
+    {
+        // Arrange
+        var client = await CreateUser();
+        var entities = await SetUpTestEntities();
+
+        // Act
+        var automation = await AutomationAssertions.GetAutomation(client, entities.AutomationId);
+
+        // Assert
+        AutomationAssertions.AssertNewAutomationContract(automation, entities.OperationId1);
+    }
+
+    [Fact]
     public async Task UserCanNotGetNotExistingAutomation()
     {
         // Arrange

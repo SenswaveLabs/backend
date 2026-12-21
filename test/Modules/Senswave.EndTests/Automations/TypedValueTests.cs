@@ -5,7 +5,6 @@ using Senswave.Automations.Api.Features.PutResultToAutomation;
 using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
-using Senswave.TestInfrastructure.TestSetup.Models.Automations;
 using System.Text.Json.Nodes;
 
 namespace Senswave.EndTests.Automations;
@@ -228,49 +227,6 @@ public class TypedValueTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
     }
 
     [Fact]
-    public async Task PatchRejectsResultValueOutOfRange()
-    {
-        // Arrange
-        var client = await CreateUser();
-        var entities = await SetUpTestEntities();
-        var operation = await PostInteger(entities.DeviceId);
-        var request = new PatchAutomationRequest
-        {
-            Results = [CreateResult(operation, JsonValue.Create(500))]
-        };
-
-        // Act
-        var response = await client.PatchAsync($"{Paths.AutomationPath}/{entities.AutomationId}", request.Serialize());
-
-        // Assert
-        await AssertError(response, HttpStatusCode.BadRequest, ValueNotAcceptedByOperation);
-    }
-
-    [Fact]
-    public async Task PatchReplacesConditionsAndResultsWithTypedValues()
-    {
-        // Arrange
-        var client = await CreateUser();
-        var entities = await SetUpTestEntities();
-        var operation = await PostInteger(entities.DeviceId);
-        var request = new PatchAutomationRequest
-        {
-            Conditions = [CreateCondition(operation, "Number", new JsonObject { ["min"] = 20, ["max"] = 25 })],
-            Results = [CreateResult(operation, JsonValue.Create(50))]
-        };
-
-        // Act
-        var response = await client.PatchAsync($"{Paths.AutomationPath}/{entities.AutomationId}", request.Serialize());
-
-        // Assert
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        var stored = await StoredResult(entities.AutomationId, operation);
-        Assert.Equal(50, stored.Configuration["value"]!.GetValue<int>());
-        await StoredCondition(entities.AutomationId, operation);
-        await AssertExactlyOneConditionAndOneResult(entities.AutomationId);
-    }
-
-    [Fact]
     public async Task NumberConditionAndOperationResultAreReturnedByGetAndDisplay()
     {
         // Arrange
@@ -317,20 +273,6 @@ public class TypedValueTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
         Assert.False(string.IsNullOrWhiteSpace(result["operationName"]!.GetValue<string>()));
         Assert.Equal(JsonValueKind.Number, result["configuration"]!["value"]!.GetValueKind());
         Assert.Equal(50, result["configuration"]!["value"]!.GetValue<int>());
-    }
-
-    private async Task AssertExactlyOneConditionAndOneResult(Guid automationId)
-    {
-        using var scope = Factory.Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<AutomationsContext>();
-
-        var automation = await context.Automations
-            .Include(automation => automation.Conditions)
-            .Include(automation => automation.Results)
-            .FirstAsync(automation => automation.Id == automationId);
-
-        Assert.Single(automation.Conditions);
-        Assert.Single(automation.Results);
     }
 
     private Task<Guid> PostBoolean(Guid deviceId) => PostOperation(deviceId, "Boolean", new JsonObject

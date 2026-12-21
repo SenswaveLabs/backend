@@ -16,8 +16,8 @@ public class DeleteConditionHandler(
         if (automationCondition is null)
             return Result.Failure([DeleteConditionErrors.AutomationConditionNotFound]);
 
-        var isOwner = automationAccessService.IsOwner(automationCondition.Automation.HomesReference, request.UserId);
-        if (!isOwner)
+        var canManage = await automationAccessService.CanManageHome(automationCondition.Automation.HomesReference, request.UserId, cancellationToken);
+        if (canManage.IsFailure)
             return Result.Failure([DeleteConditionErrors.UserHasNoAccess]);
 
         // TODO: Uncomment after implementing Put Condition(test issue)

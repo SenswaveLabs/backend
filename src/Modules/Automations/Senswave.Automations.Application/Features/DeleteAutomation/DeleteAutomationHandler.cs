@@ -16,9 +16,9 @@ public class DeleteAutomationHandler(
         if (automation == null)
             return Result.Failure([DeleteAutomationErrors.AutomationNotFound]);
 
-        var isOwner = automationAccessService.IsOwner(automation.HomesReference, request.UserId);
+        var canManage = await automationAccessService.CanManageHome(automation.HomesReference, request.UserId, cancellationToken);
 
-        if (!isOwner)
+        if (canManage.IsFailure)
             return Result.Failure([DeleteAutomationErrors.UserHasNoAccess]);
 
         if (automation.HomesReference.Automations.Count == 1)

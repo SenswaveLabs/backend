@@ -1,5 +1,4 @@
 using Senswave.Automations.Domain.Entities;
-using Senswave.Automations.Domain.Enums;
 
 namespace Senswave.Automations.Application.Features.CreateAutomation;
 
@@ -13,7 +12,7 @@ public class CreateAutomationCommand : ICommand<Automation>
 
     public bool IsEnabled { get; set; } = true;
 
-    public AutomationConditionConnector ConditionConnector { get; set; } = AutomationConditionConnector.Invalid;
+    public IList<AutomationTrigger> Triggers = [];
 
     public IList<AutomationCondition> Conditions = [];
 

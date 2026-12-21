@@ -34,8 +34,9 @@ From a device to the app:
 2. DataSources finds the subscription and publishes `MessageReceivedFromDeviceEvent`.
 3. Devices turns the payload into a value for each operation that uses the subscription and
    saves it.
-4. Devices publishes events. LiveUpdates uses them to notify apps, Automations to check
-   conditions.
+4. Devices publishes events, with the processed value. LiveUpdates uses them to notify apps.
+   Automations runs the automations whose trigger sees a changed value and whose conditions all
+   match, within the run limits ([ADR 0009](../adr/0009-automation-triggers-and-run-limits.md)).
 
 From the app to a device: a widget or tile action goes to Devices, which validates the value,
 builds the payload and sends `PublishMessageToDeviceRequest` to DataSources.

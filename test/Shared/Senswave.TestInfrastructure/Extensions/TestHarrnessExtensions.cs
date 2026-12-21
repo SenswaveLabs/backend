@@ -21,4 +21,13 @@ public static class TestHarrnessExtensions
     /// <summary>Waits until a <typeparamref name="T"/> message was sent, published or consumed.</summary>
     public static Task WaitForInSystem<T>(this ITestHarness testHarrness) where T : class
         => Wait.Until(testHarrness.IsMessageInSystem<T>, $"{typeof(T).Name} to be sent, published or consumed");
+
+    public static async Task<T> WaitForPublished<T>(this ITestHarness testHarrness, Func<T, bool> predicate) where T : class
+    {
+        await Wait.Until(
+            () => testHarrness.Published.Select<T>().Any(x => predicate(x.Context.Message)),
+            $"matching {typeof(T).Name} to be published");
+
+        return testHarrness.Published.Select<T>().Select(x => x.Context.Message).First(predicate);
+    }
 }

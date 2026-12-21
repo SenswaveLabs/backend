@@ -4,7 +4,7 @@ namespace Senswave.Automations.Domain.Repositories;
 
 public interface IQueryAutomationRepository
 {
-    Task<List<Automation>> GetAutomationsByHomeIdAndCondition(Guid homeId, Guid operationId, CancellationToken cancellationToken);
+    Task<List<Automation>> GetAutomationsByHomeIdAndTrigger(Guid homeId, Guid operationId, CancellationToken cancellationToken);
 
     Task<Automation?> GetAutomationByName(Guid homeId, string name, CancellationToken cancellationToken);
 

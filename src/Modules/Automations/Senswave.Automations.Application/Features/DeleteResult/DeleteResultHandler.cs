@@ -16,9 +16,9 @@ public class DeleteResultHandler(
         if (automationResult is null)
             return Result.Failure([DeleteResultErrors.ResultNotFound]);
 
-        var isOwner = automationAccessService.IsOwner(automationResult.Automation.HomesReference, request.UserId);
+        var canManage = await automationAccessService.CanManageHome(automationResult.Automation.HomesReference, request.UserId, cancellationToken);
 
-        if (!isOwner)
+        if (canManage.IsFailure)
             return Result.Failure([DeleteResultErrors.UserHasNoAccess]);
 
         // User can not delete AutomationResult if there is only one AutomationResult in Automation

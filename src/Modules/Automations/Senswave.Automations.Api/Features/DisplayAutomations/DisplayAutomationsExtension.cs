@@ -4,8 +4,9 @@ namespace Senswave.Automations.Api.Features.DisplayAutomations;
 
 internal static class DisplayAutomationsExtension
 {
-    public static DisplayAutomationsResponse ToResponse(this IEnumerable<AutomationModel> models) => new()
+    public static DisplayAutomationsResponse ToResponse(this AutomationListModel model) => new()
     {
-        Items = models.ToList()
+        Items = model.Items,
+        HomeRunLimits = model.HomeRunLimits
     };
 }

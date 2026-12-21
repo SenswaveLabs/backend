@@ -17,9 +17,9 @@ public class PutConditionHandler(
         if (automation is null)
             return Result.Failure([PutConditionErrors.AutomationNotFound]);
 
-        var isOwner = automationAccessService.IsOwner(automation.HomesReference, request.UserId);
+        var canManage = await automationAccessService.CanManageHome(automation.HomesReference, request.UserId, cancellationToken);
 
-        if (!isOwner)
+        if (canManage.IsFailure)
             return Result.Failure([PutConditionErrors.UserHasNoAccess]);
 
         var canActOperation =

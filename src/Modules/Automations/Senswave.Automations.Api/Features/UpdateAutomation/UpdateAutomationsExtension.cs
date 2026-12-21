@@ -1,6 +1,4 @@
-using Senswave.Automations.Api.Features.CreateAutomation;
 using Senswave.Automations.Application.Features.UpdateAutomation;
-using Senswave.Automations.Domain.Extensions;
 
 namespace Senswave.Automations.Api.Features.UpdateAutomation;
 
@@ -11,9 +9,6 @@ internal static class UpdateAutomationsExtension
         UserId = userId,
         AutomationId = automationId,
         Name = request.Name,
-        Icon = request.Icon,
-        ConditionConnector = request.ConditionConnector.ToAutomationConditionConnector(),
-        Conditions = request.Conditions.Select(x => x.ToCondition()).ToList(),
-        Results = request.Results.Select(x => x.ToResult()).ToList()
+        Icon = request.Icon
     };
 }

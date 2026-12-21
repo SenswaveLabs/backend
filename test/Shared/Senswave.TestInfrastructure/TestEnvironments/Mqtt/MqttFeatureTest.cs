@@ -433,6 +433,13 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     #endregion
 
     #region Automations
+    protected static PostTriggerItemRequest CreateTrigger(Guid operationId) => new()
+    {
+        Type = "Operation",
+        OperationId = operationId,
+        Configuration = []
+    };
+
     protected PostConditionItemRequest CreateCondition(Guid operationId, string conditionType = "Boolean",
         JsonObject? conditionConfig = null)
     {
@@ -454,8 +461,9 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         Configuration = new JsonObject { ["value"] = valueToSend ?? JsonValue.Create(true) }
     };
 
-    protected async Task<Guid> PostAutomation(Guid homeId, IList<PostConditionItemRequest> conditions, IList<PostResultItemRequest> results)
-        => await Tests.PostAutomation(Factory.CreateClient(), homeId, conditions, results);
+    protected async Task<Guid> PostAutomation(Guid homeId, IList<PostConditionItemRequest> conditions, IList<PostResultItemRequest> results,
+        IList<PostTriggerItemRequest>? triggers = null)
+        => await Tests.PostAutomation(Factory.CreateClient(), homeId, conditions, results, triggers);
 
     protected async Task<IDictionary<string, Guid>> BaseAutomationGuids()
     {

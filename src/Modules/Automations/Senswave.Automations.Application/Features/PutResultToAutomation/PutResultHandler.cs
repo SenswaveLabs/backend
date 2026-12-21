@@ -17,9 +17,9 @@ public class PutResultHandler(
         if (automation is null)
             return Result.Failure([PutResultErrors.AutomationNotFound]);
 
-        var isOwner = automationAccessService.IsOwner(automation.HomesReference, request.UserId);
+        var canManage = await automationAccessService.CanManageHome(automation.HomesReference, request.UserId, cancellationToken);
 
-        if (!isOwner)
+        if (canManage.IsFailure)
             return Result.Failure([PutResultErrors.UserHasNoAccess]);
 
         if (request.Result!.OperationId is { } operationId)
