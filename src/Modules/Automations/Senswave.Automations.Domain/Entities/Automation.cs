@@ -1,4 +1,6 @@
-﻿namespace Senswave.Automations.Domain.Entities;
+﻿using Senswave.Automations.Domain.Runs;
+
+namespace Senswave.Automations.Domain.Entities;
 
 public class Automation : AuditableEntity
 {
@@ -15,11 +17,7 @@ public class Automation : AuditableEntity
 
     public bool IsEnabled { get; set; } = true;
 
-    public DateTime? LastTriggeredAtUtc { get; set; }
-
-    public DateOnly? RunsDayUtc { get; set; }
-
-    public int RunsToday { get; set; }
+    public AutomationRunState RunState { get; set; } = AutomationRunState.None;
 
     public IList<AutomationCondition> Conditions { get; set; } = [];
 

@@ -69,6 +69,18 @@ public class AutomationsContext(IOptions<PostgreSqlOptions> options) : DbContext
             entity.HasOne(a => a.HomesReference)
                 .WithMany(hr => hr.Automations)
                 .HasForeignKey(a => a.HomeReferenceId);
+
+            // The column names are those the columns had as plain properties of the automation.
+            entity.ComplexProperty(a => a.RunState, state =>
+            {
+                state.Property(s => s.LastTriggeredAtUtc).HasColumnName("LastTriggeredAtUtc");
+
+                state.ComplexProperty(s => s.Daily, daily =>
+                {
+                    daily.Property(d => d.DayUtc).HasColumnName("RunsDayUtc");
+                    daily.Property(d => d.Count).HasColumnName("RunsToday");
+                });
+            });
         });
 
         modelBuilder.Entity<HomeReference>(entity =>
@@ -77,6 +89,12 @@ public class AutomationsContext(IOptions<PostgreSqlOptions> options) : DbContext
                 .HasIndex(hr => new { hr.OwnerId, hr.HomeId })
                 .IsUnique()
                 .HasDatabaseName("UX_HomeReference_OwnerId_HomeId");
+
+            entity.ComplexProperty(hr => hr.DailyRuns, daily =>
+            {
+                daily.Property(d => d.DayUtc).HasColumnName("RunsDayUtc");
+                daily.Property(d => d.Count).HasColumnName("RunsToday");
+            });
         });
 
     }

@@ -10,20 +10,20 @@ namespace Senswave.Automations.Domain.Runs;
 public static class AutomationRunRules
 {
     public static TriggerRunOutcome CheckAutomation(
-        DateTime? lastTriggeredAtUtc, DateOnly? runsDayUtc, int runsToday, DateTime nowUtc, LimitsOptions limits)
+        AutomationRunState state, DateTime nowUtc, LimitsOptions limits)
     {
-        if (lastTriggeredAtUtc is { } last && last > nowUtc.AddSeconds(-limits.TriggerCooldownSeconds))
+        if (state.IsCoolingDown(nowUtc, limits.TriggerCooldownSeconds))
             return TriggerRunOutcome.Cooldown;
 
-        if (runsDayUtc == DateOnly.FromDateTime(nowUtc) && runsToday >= limits.RunsPerAutomationPerDay)
+        if (state.Daily.IsAtLimit(DateOnly.FromDateTime(nowUtc), limits.RunsPerAutomationPerDay))
             return TriggerRunOutcome.AutomationDailyLimit;
 
         return TriggerRunOutcome.Allowed;
     }
 
-    public static TriggerRunOutcome CheckHome(DateOnly? runsDayUtc, int runsToday, DateTime nowUtc, LimitsOptions limits)
+    public static TriggerRunOutcome CheckHome(DailyRuns runs, DateTime nowUtc, LimitsOptions limits)
     {
-        if (runsDayUtc == DateOnly.FromDateTime(nowUtc) && runsToday >= limits.RunsPerHomePerDay)
+        if (runs.IsAtLimit(DateOnly.FromDateTime(nowUtc), limits.RunsPerHomePerDay))
             return TriggerRunOutcome.HomeDailyLimit;
 
         return TriggerRunOutcome.Allowed;

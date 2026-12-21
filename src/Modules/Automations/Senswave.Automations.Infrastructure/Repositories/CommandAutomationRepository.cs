@@ -56,10 +56,7 @@ internal sealed class CommandAutomationRepository(
             context.Automations.Update(automation);
 
             // Run state is changed only by atomic updates; an edit must not overwrite it with old values.
-            var entry = context.Entry(automation);
-            entry.Property(x => x.LastTriggeredAtUtc).IsModified = false;
-            entry.Property(x => x.RunsDayUtc).IsModified = false;
-            entry.Property(x => x.RunsToday).IsModified = false;
+            context.Entry(automation).ComplexProperty(x => x.RunState).IsModified = false;
 
             // The last value is changed only by runs; an edit must not overwrite it with an old value.
             foreach (var trigger in automation.Triggers.Where(x => context.Entry(x).State == EntityState.Modified))
@@ -173,32 +170,31 @@ internal sealed class CommandAutomationRepository(
 
         var automationUpdated = await context.Automations
             .Where(x => x.Id == automationId
-                && (x.LastTriggeredAtUtc == null || x.LastTriggeredAtUtc <= cooldownEnd)
-                && (x.RunsDayUtc != today || x.RunsToday < limits.RunsPerAutomationPerDay))
+                && (x.RunState.LastTriggeredAtUtc == null || x.RunState.LastTriggeredAtUtc <= cooldownEnd)
+                && (x.RunState.Daily.DayUtc != today || x.RunState.Daily.Count < limits.RunsPerAutomationPerDay))
             .ExecuteUpdateAsync(s => s
-                .SetProperty(x => x.RunsToday, x => x.RunsDayUtc == today ? x.RunsToday + 1 : 1)
-                .SetProperty(x => x.RunsDayUtc, today)
-                .SetProperty(x => x.LastTriggeredAtUtc, nowUtc), cancellationToken);
+                .SetProperty(x => x.RunState.Daily.Count, x => x.RunState.Daily.DayUtc == today ? x.RunState.Daily.Count + 1 : 1)
+                .SetProperty(x => x.RunState.Daily.DayUtc, today)
+                .SetProperty(x => x.RunState.LastTriggeredAtUtc, nowUtc), cancellationToken);
 
         if (automationUpdated == 0)
         {
-            var automation = await context.Automations.AsNoTracking()
+            var runState = await context.Automations.AsNoTracking()
                 .Where(x => x.Id == automationId)
-                .Select(x => new { x.LastTriggeredAtUtc, x.RunsDayUtc, x.RunsToday })
+                .Select(x => x.RunState)
                 .FirstAsync(cancellationToken);
 
             await transaction.RollbackToSavepointAsync(countersSavepoint, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
-            return NotAllowed(AutomationRunRules.CheckAutomation(
-                automation.LastTriggeredAtUtc, automation.RunsDayUtc, automation.RunsToday, nowUtc, limits));
+            return NotAllowed(AutomationRunRules.CheckAutomation(runState, nowUtc, limits));
         }
 
         var homeUpdated = await context.HomeReferences
             .Where(x => x.Id == homeReferenceId
-                && (x.RunsDayUtc != today || x.RunsToday < limits.RunsPerHomePerDay))
+                && (x.DailyRuns.DayUtc != today || x.DailyRuns.Count < limits.RunsPerHomePerDay))
             .ExecuteUpdateAsync(s => s
-                .SetProperty(x => x.RunsToday, x => x.RunsDayUtc == today ? x.RunsToday + 1 : 1)
-                .SetProperty(x => x.RunsDayUtc, today), cancellationToken);
+                .SetProperty(x => x.DailyRuns.Count, x => x.DailyRuns.DayUtc == today ? x.DailyRuns.Count + 1 : 1)
+                .SetProperty(x => x.DailyRuns.DayUtc, today), cancellationToken);
 
         if (homeUpdated == 0)
         {

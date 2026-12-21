@@ -29,7 +29,7 @@ public class AutomationModel
         Icon = automation.Icon,
 
         IsEnabled = automation.IsEnabled,
-        LastTriggeredAtUtc = automation.LastTriggeredAtUtc,
+        LastTriggeredAtUtc = automation.RunState.LastTriggeredAtUtc,
 
         Triggers = automation.Triggers
                 .Select(x => TriggerModel.ToDto(x, operationIdToOperationName))

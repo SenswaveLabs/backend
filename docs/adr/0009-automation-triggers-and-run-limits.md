@@ -49,8 +49,10 @@ Limits are a backstop, applied per home and per automation. They are set in the 
 - `RunsPerAutomationPerDay`: 20 runs of one automation per UTC calendar day.
 - `RunsPerHomePerDay`: 100 runs of all automations of one home per UTC calendar day.
 
-The counters are stored on the automation and on `HomeReference`, and they restart at the UTC
-midnight. A run that a limit blocks is skipped and written to the log with its reason: cooldown,
+The counters are stored on the automation and on `HomeReference`, as the value objects
+`AutomationRunState` and `DailyRuns`, in the columns of their own tables. A counter keeps the UTC day
+that it counts and nothing resets it at midnight: a count of another day is ignored, and the first
+run of a new day starts it again from one. A run that a limit blocks is skipped and written to the log with its reason: cooldown,
 automation daily limit or home daily limit. It is not sent to the user. Runs are at most once: a
 run lost to an error or to a failed publish is not retried.
 
