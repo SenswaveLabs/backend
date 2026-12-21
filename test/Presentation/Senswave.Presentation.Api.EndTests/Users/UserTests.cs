@@ -11,7 +11,7 @@ public class UserTests(EnvironmentFixture fixture, ITestOutputHelper output) : E
 
         // Assert
         var user = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, response);
-        Assert.Equal(Settings.Owner.Email, user["email"]?.GetValue<string>(), ignoreCase: true);
+        Assert.Equal(OwnerSession.Account.Email, user["email"]?.GetValue<string>(), ignoreCase: true);
     }
 
     [Fact]

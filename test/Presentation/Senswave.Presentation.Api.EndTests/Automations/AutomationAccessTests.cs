@@ -45,7 +45,7 @@ public class AutomationAccessTests(EnvironmentFixture fixture, ITestOutputHelper
         await Assert.Status(HttpStatusCode.BadRequest, intruderDelete);
 
         // Act: a guest with the home sharing Display
-        var sharingId = await ShareHome(home.HomeId, Fixture.Guest, "Display");
+        var sharingId = await ShareHome(home.HomeId, GuestSession, "Display");
         using var displayList = await Guest.GetAsync(display);
         using var displayRead = await Guest.GetAsync(automation);
         using var displayRename = await Guest.PatchAsync(automation, Rename());
@@ -62,7 +62,7 @@ public class AutomationAccessTests(EnvironmentFixture fixture, ITestOutputHelper
         // Act: the same guest with the home sharing Manage
         using var unshare = await Owner.DeleteAsync($"{Paths.HomesPath}/sharings/{sharingId}");
         await Assert.Status(HttpStatusCode.NoContent, unshare);
-        await ShareHome(home.HomeId, Fixture.Guest, "Manage");
+        await ShareHome(home.HomeId, GuestSession, "Manage");
         var manageName = NewName("automation");
         using var manageRename = await Guest.PatchAsync(automation, Rename(manageName));
         using var manageState = await Guest.PutAsync($"{automation}/state", Json(new JsonObject { ["isEnabled"] = false }));

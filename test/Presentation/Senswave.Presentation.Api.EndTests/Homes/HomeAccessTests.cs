@@ -15,7 +15,7 @@ public class HomeAccessTests(EnvironmentFixture fixture, ITestOutputHelper outpu
     {
         // Arrange
         var homeId = await CreateHome();
-        await ShareHome(homeId, Fixture.Guest, sharingType);
+        await ShareHome(homeId, GuestSession, sharingType);
 
         // Act
         using var read = await Guest.GetAsync($"{Paths.HomesPath}/{homeId}");

@@ -10,6 +10,10 @@ namespace Senswave.Presentation.Api.EndTests.Upgrade;
 [Trait("Collection", "EnvironmentTests")]
 public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) : EnvironmentTest(fixture, output)
 {
+    // The two phases are separate runs, and the second one must find the data set on the same
+    // accounts, so the roles do not rotate here.
+    protected override TestRoles Roles => Fixture.FixedRoles;
+
     // The two values differ, so a check of the known value proves that the change survived.
     private const string KnownTheme = "highcontrast";
     private const string NeutralTheme = "default";
@@ -49,7 +53,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
                 throw new InvalidOperationException($"The name '{name}' is longer than {MaxNameLength} characters. Use a shorter upgrade prefix.");
         }
 
-        foreach (var session in new[] { Fixture.Owner, Fixture.Guest, Fixture.Intruder })
+        foreach (var session in new[] { OwnerSession, GuestSession, IntruderSession })
             await Sweeper.DeleteByPrefix(session.Client, Settings.UpgradePrefix);
 
         // Act
@@ -69,7 +73,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         var createdRoom = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.Created, createRoom);
         var roomId = createdRoom["id"]!.GetValue<Guid>();
 
-        await ShareHome(homeId, Fixture.Guest, "Display");
+        await ShareHome(homeId, GuestSession, "Display");
 
         using var setTheme = await Owner.PatchAsync(
             $"{Paths.UsersPath}/settings",
@@ -161,7 +165,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         }));
         await Assert.Status(HttpStatusCode.NoContent, setTile);
 
-        await ShareDevice(deviceId, Fixture.Guest, DeviceSharingType);
+        await ShareDevice(deviceId, GuestSession, DeviceSharingType);
 
         // The automation reads a number and sends true to a boolean. The source takes the Unix time of
         // the second phase, so its range is wide. Nothing is published to the source in this phase.
@@ -244,7 +248,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         var home = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, read);
         Assert.Equal(brokerId, home["dataSource"]?["id"]?.GetValue<Guid>());
         Assert.Contains(await ReadRoomNames(homeId), name => name == RoomName);
-        Assert.NotNull(await FindSharing(homeId, Settings.Guest.Email));
+        Assert.NotNull(await FindSharing(homeId, GuestSession.Account.Email));
 
         // Assert: the guest reads the home, the intruder cannot reach it (the API answers 400)
         using var guestRead = await Guest.GetAsync($"{Paths.HomesPath}/{homeId}");
@@ -523,8 +527,8 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
     {
         var items = await ReadItems($"{Paths.DevicesPath}/sharings?deviceId={deviceId}");
         var guest = items.FirstOrDefault(item => string.Equals(
-            item["friendEmail"]?.GetValue<string>(), Settings.Guest.Email, StringComparison.OrdinalIgnoreCase));
-        Assert.True(guest is not null, $"The sharings of device {deviceId} do not list {Settings.Guest.Email}.");
+            item["friendEmail"]?.GetValue<string>(), GuestSession.Account.Email, StringComparison.OrdinalIgnoreCase));
+        Assert.True(guest is not null, $"The sharings of device {deviceId} do not list {GuestSession.Account.Email}.");
 
         return guest;
     }

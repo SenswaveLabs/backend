@@ -30,7 +30,7 @@ public class DeviceMessagingTests(EnvironmentFixture fixture, ITestOutputHelper 
         Assert.Equal("Switch", before["tile"]?["type"]?.GetValue<string>());
         Assert.Null(before["tile"]?["value"]);
 
-        await using var liveUpdates = await LiveUpdatesClient.Connect(Settings, Fixture.Owner);
+        await using var liveUpdates = await LiveUpdatesClient.Connect(Settings, OwnerSession);
         await liveUpdates.Initialize(home.HomeId);
 
         await using var device = await MqttDevice.Connect(Settings.Mqtt);

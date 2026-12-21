@@ -60,7 +60,7 @@ public class BrokerAccessTests(EnvironmentFixture fixture, ITestOutputHelper out
         var homeId = await CreateHome();
         var brokerId = await CreateBroker();
         await AttachBroker(homeId, brokerId);
-        await ShareHome(homeId, Fixture.Guest, "Manage");
+        await ShareHome(homeId, GuestSession, "Manage");
 
         // Act
         using var read = await Guest.GetAsync($"{Paths.BrokersPath}/{brokerId}");

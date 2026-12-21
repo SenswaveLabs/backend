@@ -5,6 +5,9 @@ namespace Senswave.Presentation.Api.EndTests.Infrastructure;
 /// <summary>
 /// Base class of the tests that call a running environment. It gives each test the signed-in
 /// clients of the fixture, a new anonymous client and a tracker that deletes what the test created.
+/// Which account is the owner, the guest and the intruder differs between test classes; read the
+/// account of a role from <see cref="OwnerSession"/>, <see cref="GuestSession"/> and
+/// <see cref="IntruderSession"/>, never from the settings.
 /// </summary>
 [Collection(EnvironmentCollection.Name)]
 public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestOutputHelper output) : IAsyncLifetime
@@ -15,12 +18,20 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
 
     protected EnvironmentFixture Fixture { get; } = fixture;
     protected EnvironmentSettings Settings => Fixture.Settings;
-    protected HttpClient Owner => Fixture.Owner.Client;
-    protected HttpClient Guest => Fixture.Guest.Client;
-    protected HttpClient Intruder => Fixture.Intruder.Client;
+    protected ApiSession OwnerSession => Roles.Owner;
+    protected ApiSession GuestSession => Roles.Guest;
+    protected ApiSession IntruderSession => Roles.Intruder;
+    protected HttpClient Owner => OwnerSession.Client;
+    protected HttpClient Guest => GuestSession.Client;
+    protected HttpClient Intruder => IntruderSession.Client;
     protected HttpClient Anonymous => _anonymous.Value;
     protected ITestOutputHelper Output { get; } = output;
     protected ResourceTracker Tracker { get; } = new();
+
+    /// <summary>
+    /// The accounts of the three roles. A class overrides it when a role needs a fixed account.
+    /// </summary>
+    protected virtual TestRoles Roles => Fixture.RolesFor(GetType());
 
     public virtual Task InitializeAsync() => Task.CompletedTask;
 

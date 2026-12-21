@@ -9,7 +9,7 @@ public class AuthTests(EnvironmentFixture fixture, ITestOutputHelper output) : E
     public async Task Login_ReturnsTokens()
     {
         // Arrange
-        var account = Settings.Intruder;
+        var account = IntruderSession.Account;
 
         // Act
         using var response = await Anonymous.PostAsync(
@@ -27,7 +27,7 @@ public class AuthTests(EnvironmentFixture fixture, ITestOutputHelper output) : E
     {
         // Arrange
         // A new session, so the shared sessions of the fixture keep valid tokens.
-        using var session = await ApiSession.TrySignIn(Settings, Settings.Intruder);
+        using var session = await ApiSession.TrySignIn(Settings, IntruderSession.Account);
         Assert.NotNull(session);
         var firstRefreshToken = session.RefreshToken;
 

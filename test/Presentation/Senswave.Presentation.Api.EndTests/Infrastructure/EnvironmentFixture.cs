@@ -3,6 +3,8 @@ namespace Senswave.Presentation.Api.EndTests.Infrastructure;
 /// <summary>
 /// Waits until the environment is ready and signs in the three fixed accounts. When an account
 /// cannot sign in and a mailbox is set, it registers the account and confirms its email first.
+/// The three accounts take the roles owner, guest and intruder in turn, a test class at a time,
+/// because the API limits the requests of each account and most requests come from the owner.
 /// </summary>
 public sealed class EnvironmentFixture : IAsyncLifetime
 {
@@ -12,6 +14,8 @@ public sealed class EnvironmentFixture : IAsyncLifetime
     public ApiSession Owner { get; private set; } = null!;
     public ApiSession Guest { get; private set; } = null!;
     public ApiSession Intruder { get; private set; } = null!;
+
+    private readonly Dictionary<Type, TestRoles> _roles = [];
 
     // The time a request may take on top of the waits of RateLimitHandler, for the sends themselves.
     private static readonly TimeSpan SendAllowance = TimeSpan.FromSeconds(60);
@@ -30,6 +34,32 @@ public sealed class EnvironmentFixture : IAsyncLifetime
 
     public HttpClient CreateAnonymousClient() => CreateHttpClient(Settings.ApiUrl);
 
+    /// <summary>
+    /// The roles as the settings name them. For a test that needs the same account in the same
+    /// role in every run, such as the two phases of the upgrade test.
+    /// </summary>
+    public TestRoles FixedRoles => new(Owner, Guest, Intruder);
+
+    /// <summary>
+    /// The roles for the tests of <paramref name="testClass"/>. Each new class gets the next
+    /// rotation of the three accounts, and all tests of a class share it.
+    /// </summary>
+    public TestRoles RolesFor(Type testClass)
+    {
+        if (_roles.TryGetValue(testClass, out var roles))
+            return roles;
+
+        ApiSession[] sessions = [Owner, Guest, Intruder];
+        var shift = _roles.Count % sessions.Length;
+        roles = new TestRoles(
+            sessions[shift],
+            sessions[(shift + 1) % sessions.Length],
+            sessions[(shift + 2) % sessions.Length]);
+
+        _roles.Add(testClass, roles);
+        return roles;
+    }
+
     public async Task InitializeAsync()
     {
         Settings = EnvironmentSettings.Load();
@@ -40,9 +70,8 @@ public sealed class EnvironmentFixture : IAsyncLifetime
         Guest = await SignIn(Settings.Guest);
         Intruder = await SignIn(Settings.Intruder);
 
-        // Homes and brokers that a stopped run left behind. The owner goes first, so its homes are
-        // gone before the others would have to leave them. The upgrade tests keep their own prefix
-        // and data.
+        // Homes and brokers that a stopped run left behind. Each account can own such homes,
+        // because the roles rotate. The upgrade tests keep their own prefix and data.
         foreach (var session in new[] { Owner, Guest, Intruder })
             await Sweeper.DeleteByPrefix(session.Client, Settings.RunPrefix);
     }

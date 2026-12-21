@@ -15,20 +15,20 @@ public class DeviceSharingTests(EnvironmentFixture fixture, ITestOutputHelper ou
         // Arrange: the API shares a device only with an account that the home is shared with
         var home = await CreateDeviceHome();
         var deviceId = await CreateDevice(home);
-        await ShareHome(home.HomeId, Fixture.Guest, "Display");
+        await ShareHome(home.HomeId, GuestSession, "Display");
 
         var fromHome = await FindGuest(deviceId);
         Assert.Equal("Action", fromHome["sharingType"]?.GetValue<string>());
         Assert.Null(fromHome["sharingId"]?.GetValue<Guid?>());
 
         // Act: set
-        await ShareDevice(deviceId, Fixture.Guest, "Manage");
+        await ShareDevice(deviceId, GuestSession, "Manage");
 
         // Assert: the list shows the device sharing
         var shared = await FindGuest(deviceId);
         Assert.Equal("Manage", shared["sharingType"]?.GetValue<string>());
         var sharingId = shared["sharingId"]?.GetValue<Guid?>();
-        Assert.True(sharingId is not null && sharingId != Guid.Empty, $"The device sharing of {Settings.Guest.Email} has no id.");
+        Assert.True(sharingId is not null && sharingId != Guid.Empty, $"The device sharing of {GuestSession.Account.Email} has no id.");
 
         // Act: delete
         using var delete = await Owner.DeleteAsync($"{Paths.DevicesPath}/sharings/{sharingId}");
@@ -50,7 +50,7 @@ public class DeviceSharingTests(EnvironmentFixture fixture, ITestOutputHelper ou
         var answer = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, response);
         var items = answer["items"]!.AsArray().OfType<JsonObject>().ToList();
         var guest = Assert.Single(items);
-        Assert.Equal(Settings.Guest.Email, guest["friendEmail"]?.GetValue<string>(), StringComparer.OrdinalIgnoreCase);
+        Assert.Equal(GuestSession.Account.Email, guest["friendEmail"]?.GetValue<string>(), StringComparer.OrdinalIgnoreCase);
         return guest;
     }
 }
