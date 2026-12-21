@@ -13,14 +13,19 @@ public sealed class EnvironmentFixture : IAsyncLifetime
     public ApiSession Guest { get; private set; } = null!;
     public ApiSession Intruder { get; private set; } = null!;
 
+    // The time a request may take on top of the waits of RateLimitHandler, for the sends themselves.
+    private static readonly TimeSpan SendAllowance = TimeSpan.FromSeconds(60);
+
     /// <summary>
     /// The one way to build an HTTP client in this project: it retries on 429 and does not follow
-    /// redirects, because <c>confirmEmail</c> can answer 302.
+    /// redirects, because <c>confirmEmail</c> can answer 302. The timeout covers all the waits of
+    /// <see cref="RateLimitHandler"/>; the default of 100 s would cancel them and hide the last 429.
     /// </summary>
     public static HttpClient CreateHttpClient(Uri baseAddress) =>
         new(new RateLimitHandler(new SocketsHttpHandler { AllowAutoRedirect = false }))
         {
             BaseAddress = baseAddress,
+            Timeout = RateLimitHandler.MaxTotalWait + SendAllowance,
         };
 
     public HttpClient CreateAnonymousClient() => CreateHttpClient(Settings.ApiUrl);
@@ -53,6 +58,10 @@ public sealed class EnvironmentFixture : IAsyncLifetime
             throw new InvalidOperationException($"Cannot register {account.Email}: SENSWAVE_MAILBOX_URL is not set.");
 
         using var client = CreateAnonymousClient();
+        var mailbox = new MailboxClient(Settings.MailboxUrl);
+
+        // A new registration sends a new message: only a message newer than this one counts.
+        var latestBefore = await mailbox.LatestReceivedDate(account.Email);
 
         using var register = await client.PostAsJsonAsync(
             $"{Paths.AuthPathV2}/register",
@@ -66,8 +75,10 @@ public sealed class EnvironmentFixture : IAsyncLifetime
         if (!register.IsSuccessStatusCode && !alreadyRegistered)
             throw new InvalidOperationException($"Failed to register {account.Email}: {(int)register.StatusCode} {body}");
 
-        var (userId, code) = await new MailboxClient(Settings.MailboxUrl)
-            .WaitForConfirmation(account.Email, ConfirmationTimeout);
+        var (userId, code) = await mailbox.WaitForConfirmation(
+            account.Email,
+            ConfirmationTimeout,
+            alreadyRegistered ? null : latestBefore ?? DateTimeOffset.MinValue);
 
         using var confirm = await client.GetAsync(
             $"{Paths.AuthPathV2}/confirmEmail?userId={Uri.EscapeDataString(userId)}&code={Uri.EscapeDataString(code)}");

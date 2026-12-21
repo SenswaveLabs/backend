@@ -8,7 +8,10 @@ public sealed class RateLimitHandler(HttpMessageHandler innerHandler) : Delegati
 {
     private const int MaxRetries = 4;
     private static readonly TimeSpan DefaultWait = TimeSpan.FromSeconds(30);
-    private static readonly TimeSpan MaxTotalWait = TimeSpan.FromSeconds(150);
+    /// <summary>
+    /// The longest time one request waits for the limit in total. A client must allow more than this.
+    /// </summary>
+    public static readonly TimeSpan MaxTotalWait = TimeSpan.FromSeconds(150);
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
