@@ -1,12 +1,15 @@
 namespace Senswave.Presentation.Api.EndTests.Infrastructure;
 
 /// <summary>
-/// Helpers for devices and operations. The API does not delete the devices of a home together with
-/// the home, so every device and operation has its own entry in <see cref="Tracker"/>.
+/// Helpers for devices, operations, widgets and dashboards. The API does not delete the devices of
+/// a home together with the home, so each of them has its own entry in <see cref="Tracker"/>.
 /// </summary>
 public abstract partial class EnvironmentTest
 {
     protected const string DeviceIcon = "bulb-outline";
+    protected const string DashboardIcon = "grid-outline";
+    protected const int DashboardRows = 6;
+    protected const int DashboardColumns = 4;
 
     /// <summary>
     /// A home with a room and a test broker attached; the client of the broker is started when asked.
@@ -87,6 +90,54 @@ public abstract partial class EnvironmentTest
     /// </summary>
     protected Task<Guid> CreateNumberOperation(Guid deviceId, string? topic = null) =>
         CreateOperation(deviceId, "Number", NumberConfiguration(), topic);
+
+    /// <summary>
+    /// Creates a widget of <paramref name="type"/> on the operation and registers its delete in
+    /// <see cref="Tracker"/>. The API refuses to delete an operation that has a widget, so create
+    /// the widget after its operation: the tracker deletes it first.
+    /// </summary>
+    protected async Task<Guid> CreateWidget(Guid operationId, string type, JsonObject? configuration = null)
+    {
+        using var response = await Owner.PostAsync(Paths.WidgetsPath, Json(new JsonObject
+        {
+            ["operationId"] = operationId,
+            ["name"] = NewName("widget"),
+            ["type"] = type,
+            ["configuration"] = configuration ?? [],
+        }));
+
+        await AssertStatus(HttpStatusCode.Created, response);
+        var widgetId = (await Read<JsonObject>(response))["id"]!.GetValue<Guid>();
+
+        Tracker.Add($"widget {widgetId}", () => DeleteIfPresent(Owner, $"{Paths.WidgetsPath}/{widgetId}"));
+        return widgetId;
+    }
+
+    /// <summary>
+    /// Creates an empty grid dashboard of <see cref="DashboardRows"/> by <see cref="DashboardColumns"/>
+    /// on the device and registers its delete in <see cref="Tracker"/>. The API refuses to delete a
+    /// device that has a dashboard, so create the dashboard after its device.
+    /// </summary>
+    protected async Task<Guid> CreateDashboard(Guid deviceId, string? name = null)
+    {
+        using var response = await Owner.PostAsync(Paths.DashboardsPath, Json(new JsonObject
+        {
+            ["deviceId"] = deviceId,
+            ["name"] = name ?? NewName("dashboard"),
+            ["icon"] = DashboardIcon,
+            ["configuration"] = new JsonObject
+            {
+                ["rows"] = DashboardRows,
+                ["columns"] = DashboardColumns,
+            },
+        }));
+
+        await AssertStatus(HttpStatusCode.Created, response);
+        var dashboardId = (await Read<JsonObject>(response))["id"]!.GetValue<Guid>();
+
+        Tracker.Add($"dashboard {dashboardId}", () => DeleteIfPresent(Owner, $"{Paths.DashboardsPath}/{dashboardId}"));
+        return dashboardId;
+    }
 
     private static JsonObject BooleanConfiguration() => new()
     {

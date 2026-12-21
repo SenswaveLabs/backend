@@ -230,7 +230,8 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
     }
 
     // A test may delete what it created itself. For a home that is gone the API answers 400, because
-    // the account no longer owns it; for a room, a device or an operation that is gone it answers 404.
+    // the account no longer owns it, and the same for a widget; for a room, a device, an operation or
+    // a dashboard that is gone it answers 404.
     private static async Task DeleteIfPresent(HttpClient client, string path)
     {
         using var response = await client.DeleteAsync(path);
