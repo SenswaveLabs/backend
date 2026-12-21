@@ -21,6 +21,14 @@ When a new trigger is added, `LastValue` is set to the current value of the oper
 not fire on a value that is already there. The same operation cannot be a trigger of one automation
 twice.
 
+`LastValue` is text because a trigger only needs to know whether the value changed, and text lets
+one `UPDATE` compare and store it. Comparing text is valid because equal values always give the same
+text. Devices turns every payload into a typed value before it sends it. A number becomes a `double`
+or an `int`, so the payloads `1`, `1.0` and `1.00` all give `1`. A boolean gives only `true` or
+`false`, whatever the device sent. A text gives one quoted string. No operation type has an object as
+its value, so the order of properties cannot differ. If Devices ever sends raw payloads or objects,
+the column must become `jsonb`, which PostgreSQL compares by meaning.
+
 Devices adds the stored processed value to `ProcessedOperationTriggerAutomationEvent`. Automations
 changes `LastValue` with one conditional `UPDATE`, which succeeds only if the value is different. Two
 concurrent messages cannot both see the change. Every write that touches an automation's triggers
