@@ -26,7 +26,11 @@ public sealed class MqttDevice : IAsyncDisposable
         _client.ApplicationMessageReceivedAsync += OnMessage;
     }
 
-    public static async Task<MqttDevice> Connect(MqttSettings settings)
+    /// <summary>
+    /// Connects a device. A <paramref name="clientId"/> that another client already uses makes the
+    /// broker take the session over and disconnect that client; by default the id is new.
+    /// </summary>
+    public static async Task<MqttDevice> Connect(MqttSettings settings, string? clientId = null)
     {
         var client = new MqttFactory().CreateMqttClient();
         var device = new MqttDevice(client);
@@ -34,7 +38,7 @@ public sealed class MqttDevice : IAsyncDisposable
         var options = new MqttClientOptionsBuilder()
             .WithTcpServer(settings.HostForTests, settings.PortForTests)
             .WithCredentials(settings.Username, settings.Password)
-            .WithClientId($"e2e-device-{Guid.NewGuid():N}")
+            .WithClientId(clientId ?? $"e2e-device-{Guid.NewGuid():N}")
             .WithProtocolVersion(MqttProtocolVersion.V500)
             .WithCleanSession()
             .Build();

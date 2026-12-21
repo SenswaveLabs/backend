@@ -11,6 +11,9 @@ public static class BrokerClients
     public const string Connected = "Working";
     public const string NoClient = "NotStarted";
 
+    // The worker still has the client, but it lost the connection and does not reconnect by itself.
+    public const string ConnectionLost = "Stopped";
+
     public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(60);
 
     /// <summary>

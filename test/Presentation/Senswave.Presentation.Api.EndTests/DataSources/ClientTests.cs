@@ -37,6 +37,32 @@ public class ClientTests(EnvironmentFixture fixture, ITestOutputHelper output) :
     }
 
     [Fact]
+    public async Task Client_RestartAfterLostConnection()
+    {
+        // Arrange: the worker connects with the client name of the broker as its MQTT client id
+        var brokerId = await CreateBroker();
+        await StartClient(brokerId);
+
+        using var readBroker = await Owner.GetAsync($"{Paths.BrokersPath}/{brokerId}");
+        await AssertStatus(HttpStatusCode.OK, readBroker);
+        var clientId = (await Read<JsonObject>(readBroker))["clientName"]!.GetValue<string>();
+
+        // A device with the same id takes the session over. The broker disconnects the worker's
+        // client, and the worker does not reconnect after a takeover.
+        await using (await MqttDevice.Connect(Settings.Mqtt, clientId))
+        {
+            await BrokerClients.WaitForStatus(Owner, brokerId, BrokerClients.ConnectionLost);
+        }
+
+        // Act
+        using var restart = await Owner.PatchAsync($"{Paths.ClientsPath(brokerId)}/restart", null);
+
+        // Assert
+        await AssertStatus(HttpStatusCode.NoContent, restart);
+        await BrokerClients.WaitForStatus(Owner, brokerId, BrokerClients.Connected);
+    }
+
+    [Fact]
     public async Task Client_ReceivesAMessageFromTheBroker()
     {
         // Arrange: a subscription that exists before the start, so the worker subscribes on connect
