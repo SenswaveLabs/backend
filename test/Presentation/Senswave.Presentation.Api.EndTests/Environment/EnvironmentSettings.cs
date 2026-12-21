@@ -7,6 +7,7 @@ namespace Senswave.Presentation.Api.EndTests.Environment;
 public sealed class EnvironmentSettings
 {
     public const string FileName = "environment.env";
+    public const string MqttUpgradeHostForWorkerName = "SENSWAVE_MQTT_UPGRADE_HOST_FOR_WORKER";
 
     private const string ApiUrlName = "SENSWAVE_API_URL";
     private const string HealthUrlName = "SENSWAVE_HEALTH_URL";
@@ -130,6 +131,14 @@ public sealed class EnvironmentSettings
         var healthUrl = Optional(values, HealthUrlName);
         var mailboxUrl = Optional(values, MailboxUrlName);
 
+        // The API allows one broker for each address, so the upgrade broker needs another name.
+        var mqttUpgradeHostForWorker = Optional(values, MqttUpgradeHostForWorkerName);
+        if (string.Equals(mqttUpgradeHostForWorker, mqttHostForWorker, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                $"{MqttUpgradeHostForWorkerName} '{mqttUpgradeHostForWorker}' must differ from {MqttHostForWorkerName}.");
+        }
+
         var mqtt = new MqttSettings(
             mqttHostForWorker,
             Port(MqttPortForWorkerName, mqttPortForWorker),
@@ -137,7 +146,8 @@ public sealed class EnvironmentSettings
             Port(MqttPortForTestsName, mqttPortForTests),
             mqttUsername,
             mqttPassword,
-            Optional(values, MqttTopicPrefixName) ?? "e2e/");
+            Optional(values, MqttTopicPrefixName) ?? "e2e/",
+            mqttUpgradeHostForWorker);
 
         return new EnvironmentSettings(
             DirectoryUrl(ApiUrlName, apiUrl),

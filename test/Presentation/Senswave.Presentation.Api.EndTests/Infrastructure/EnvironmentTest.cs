@@ -189,6 +189,33 @@ public abstract class EnvironmentTest(EnvironmentFixture fixture, ITestOutputHel
     }
 
     /// <summary>
+    /// The id of the latest session of the client of the broker, as <c>GET .../clients</c> reports it.
+    /// </summary>
+    protected async Task<Guid> ReadLatestSessionId(Guid brokerId)
+    {
+        using var response = await Owner.GetAsync(Paths.ClientsPath(brokerId));
+        await AssertStatus(HttpStatusCode.OK, response);
+
+        var sessionId = (await Read<JsonObject>(response))["latestSessionId"]?.GetValue<Guid?>();
+        Assert.True(sessionId is not null && sessionId != Guid.Empty, $"The client of broker {brokerId} reports no latest session.");
+        return sessionId.Value;
+    }
+
+    /// <summary>
+    /// The logs of a session of the broker: the event type and the data of each.
+    /// </summary>
+    protected async Task<IReadOnlyList<(string? EventType, string? Data)>> ReadSessionLogs(Guid brokerId, Guid sessionId)
+    {
+        using var response = await Owner.GetAsync($"{Paths.SessionsPath(brokerId)}/{sessionId}");
+        await AssertStatus(HttpStatusCode.OK, response);
+
+        return (await Read<JsonObject>(response))["logs"]!.AsArray()
+            .OfType<JsonObject>()
+            .Select(log => (log["eventType"]?.GetValue<string>(), log["data"]?.GetValue<string>()))
+            .ToList();
+    }
+
+    /// <summary>
     /// Makes the broker the data source of the home and registers in <see cref="Tracker"/> the
     /// removal of the data source, because the API refuses to delete a broker that a home uses.
     /// </summary>

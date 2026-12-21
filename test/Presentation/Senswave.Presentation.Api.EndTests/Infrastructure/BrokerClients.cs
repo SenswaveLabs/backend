@@ -46,17 +46,16 @@ public static class BrokerClients
     }
 
     /// <summary>
-    /// Stops the client of the broker when one runs, then deletes the broker. A broker that is
-    /// already gone is not an error. The API refuses to delete a broker with a running client and
-    /// a broker that a home uses.
+    /// Stops the client of the broker when one runs and waits until the worker no longer has it.
+    /// Returns false when the broker is gone.
     /// </summary>
-    public static async Task DeleteBroker(HttpClient client, Guid brokerId)
+    public static async Task<bool> StopIfRunning(HttpClient client, Guid brokerId)
     {
         using (var stop = await client.DeleteAsync(Paths.ClientsPath(brokerId)))
         {
             // 204: stopped. 400: no client runs. 404: the broker is gone.
             if (stop.StatusCode == HttpStatusCode.NotFound)
-                return;
+                return false;
 
             if (stop.StatusCode is not (HttpStatusCode.NoContent or HttpStatusCode.BadRequest))
             {
@@ -67,6 +66,18 @@ public static class BrokerClients
         }
 
         await WaitForStatus(client, brokerId, NoClient);
+        return true;
+    }
+
+    /// <summary>
+    /// Stops the client of the broker when one runs, then deletes the broker. A broker that is
+    /// already gone is not an error. The API refuses to delete a broker with a running client and
+    /// a broker that a home uses.
+    /// </summary>
+    public static async Task DeleteBroker(HttpClient client, Guid brokerId)
+    {
+        if (!await StopIfRunning(client, brokerId))
+            return;
 
         var path = $"{Paths.BrokersPath}/{brokerId}";
         using var delete = await client.DeleteAsync(path);

@@ -133,7 +133,9 @@ services:
     ports:
       - ${MQTT_PORT:-7007}:1883
     networks:
-      - senswave_network
+      senswave_network:
+        aliases:
+          - mqtt-upgrade
     volumes:
       - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
       - ./mosquitto/pwfile:/mosquitto/config/pwfile:ro
