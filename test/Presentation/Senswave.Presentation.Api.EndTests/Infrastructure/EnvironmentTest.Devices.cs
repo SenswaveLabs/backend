@@ -161,6 +161,25 @@ public abstract partial class EnvironmentTest
     }
 
     /// <summary>
+    /// The owner gives <paramref name="friend"/> the <paramref name="sharingType"/> access
+    /// (<c>Display</c>, <c>Action</c> or <c>Manage</c>) to the device, in place of the access that
+    /// the home sharing gives. The API refuses it unless the home is already shared with the friend,
+    /// so call <see cref="ShareHome"/> first. The sharing goes with the device, so it has no entry
+    /// in <see cref="Tracker"/>.
+    /// </summary>
+    protected async Task ShareDevice(Guid deviceId, ApiSession friend, string sharingType)
+    {
+        using var response = await Owner.PutAsync($"{Paths.DevicesPath}/sharings", Json(new JsonObject
+        {
+            ["deviceId"] = deviceId,
+            ["friendEmail"] = friend.Account.Email,
+            ["sharingType"] = sharingType,
+        }));
+
+        await AssertStatus(HttpStatusCode.NoContent, response);
+    }
+
+    /// <summary>
     /// Starts the client of the broker and waits until the worker has subscribed to the topics that
     /// exist now. Create the operations first: the worker subscribes to a later topic on its own
     /// time, and nothing shows when it has done so.
