@@ -30,9 +30,10 @@ published version to the branch.
 - The traits `Phase=BeforeUpgrade` and `Phase=AfterUpgrade` mark the two halves of the upgrade
   test. The first half creates a data set with fixed names through the API of the old version. The
   second half finds the data by name on the new version.
-- `ci-environment.yaml` starts the published `:latest` images with
-  `docker/docker-compose.latest.yml`, runs the first half, builds the images of the branch while
-  that runs, replaces the containers on the same volumes, and runs all other environment tests.
+- `ci-environment.yaml` starts the published images of the newest release with
+  `docker/docker-compose.latest.yml` (`:latest` when the registry has no images of that release),
+  runs the first half, builds the images of the branch while that runs, replaces the containers on
+  the same volumes, and runs all other environment tests.
   The API migrates the database when it starts.
 - Each endpoint has a successful call with an assertion. The table is in
   [environment-tests-coverage.md](../agents/environment-tests-coverage.md).

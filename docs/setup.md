@@ -1,15 +1,13 @@
 # Setup guide
 
-This guide takes you from an empty computer to a running backend and passing tests, then
-explains how a change reaches staging and production.
+This guide takes you from an empty computer to a running backend and passing tests.
 
 1. [Install the tools](#1-install-the-tools)
 2. [Get the code](#2-get-the-code)
 3. [Start everything in Docker](#3-start-everything-in-docker)
 4. [Run the API from source](#4-run-the-api-from-source)
 5. [Run the tests](#5-run-the-tests)
-6. [Deploy](#6-deploy)
-7. [Fix common problems](#7-fix-common-problems)
+6. [Fix common problems](#6-fix-common-problems)
 
 Commands are for PowerShell and run from the repository root unless stated otherwise.
 
@@ -215,58 +213,7 @@ Every pull request runs the unit, architecture, integration and end-to-end kinds
 (`ci.yaml`). A pull request to `main` also runs the upgrade and environment tests
 (`ci-environment.yaml`). Neither runs the seed.
 
-## 6. Deploy
-
-| Where | When | What is deployed |
-|-------|------|------------------|
-| Staging | on every merge to `main` | API and worker images |
-| Production API | when a GitHub release is published, or manually with a release tag | API only |
-| Production worker | manually with a release tag | Worker only |
-
-The worker keeps the MQTT connections open, so it is deployed separately. When a release
-changes the worker or the messages it exchanges with the API, deploy both.
-
-### Release to production
-
-1. Check that the change works on staging.
-2. Publish a GitHub release with a new version tag, for example `v1.2.3`. This deploys the API.
-3. If the worker changed, run **Production - Deploy Senswave DataSource Worker** in GitHub
-   Actions with the same tag.
-
-The API workflow backs up the database, starts the new version and waits up to two minutes for
-it to become healthy. If it does not, the workflow restores the database and the previous
-version, then fails. Backups older than seven days are deleted.
-
-### What the workflows need
-
-All deployments run on a self-hosted GitHub runner that has Docker, an image registry at
-`localhost:5000` and SSH access to the production server.
-
-| GitHub setting | Type | Value |
-|----------------|------|-------|
-| `PORTAINER_STAGING_API_WEBHOOK_URL` | secret | Webhook that updates staging |
-| `VPS_HOST`, `VPS_USER` | secret | Production server address and user |
-| `VPS_SSH_PORT` | secret | Optional, 22 by default |
-| `VPS_SSH_KEY_PATH` | variable | Path of the SSH private key on the runner |
-
-The production server has no image registry, so the workflows copy each image to it as a file.
-The server needs these files in `/opt/senswave-api`:
-
-| File | Content |
-|------|---------|
-| `docker-compose.yml` | The services and container names below |
-| `.env` | Application settings, including `PostgreSql__Database` and `PostgreSql__Username` |
-| `.backup-passphrase` | Password that encrypts database backups. Keep a copy elsewhere: without it, backups cannot be restored |
-
-The workflows depend on these names:
-
-| Service | Image | Container |
-|---------|-------|-----------|
-| `senswave.api` | `senswave-api:${IMAGE_TAG:-latest}` | `Senswave.Api.Production`, with a health check |
-| `senswave.datasource.worker` | `senswave-data-source-worker:${IMAGE_TAG:-latest}` | `Senswave.DataSource.Worker.Production` |
-| the database | PostgreSQL | `Senswave.Database.Production` |
-
-## 7. Fix common problems
+## 6. Fix common problems
 
 | What you see | What to do |
 |--------------|------------|

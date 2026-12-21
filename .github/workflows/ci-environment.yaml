@@ -1,15 +1,21 @@
 name: CI - Environment 🌱
 
-# PRs to main only: upgrade test of the Docker Compose environment. The job starts the images
-# that main published (:latest), runs the BeforeUpgrade environment tests to create data, replaces
-# the images with the ones built from the branch on the same volumes, and runs the remaining
-# environment tests. Not run on main; ci.yaml covers tests there.
+# PRs to main only: upgrade test of the Docker Compose environment. The job starts the images of
+# the newest release (the highest vX.Y.Z tag), runs the BeforeUpgrade environment tests to create
+# data, replaces the images with the ones built from the branch on the same volumes, and runs the
+# remaining environment tests. When the registry has no images of that release, the job starts the
+# images that main published (:latest). Not run on main; ci.yaml covers tests there.
 
 on:
   pull_request:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      base-tag:
+        description: Image tag to upgrade from, for example v1.1.2. Empty means the newest release.
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -70,6 +76,33 @@ jobs:
       - name: Build the test project
         run: dotnet build test/Presentation/Senswave.Presentation.Api.EndTests
 
+      - name: Choose the published version
+        env:
+          REQUESTED_TAG: ${{ inputs.base-tag }}
+        run: |
+          tag="$REQUESTED_TAG"
+          if [ -z "$tag" ]; then
+            # The highest release tag of the repository, without pre-releases.
+            tag=$(git ls-remote --tags --refs origin 'v*' | sed 's#.*refs/tags/##' \
+              | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)
+          fi
+
+          if [ -z "$tag" ]; then
+            echo "::warning::The repository has no release tag. The upgrade starts from :latest."
+            tag=latest
+          else
+            for image in senswave-api senswave-data-source-worker; do
+              if ! docker manifest inspect "ghcr.io/senswavelabs/$image:$tag" > /dev/null 2>&1; then
+                echo "::warning::No image $image:$tag in the registry. The upgrade starts from :latest."
+                tag=latest
+                break
+              fi
+            done
+          fi
+
+          echo "The upgrade starts from the images with the tag $tag."
+          echo "SENSWAVE_BASE_TAG=$tag" >> "$GITHUB_ENV"
+
       - name: Start the published version
         working-directory: docker
         run: |
@@ -101,7 +134,7 @@ jobs:
           if [ "$build_status" -ne 0 ]; then echo "The image build failed."; fi
           [ "$test_status" -eq 0 ] && [ "$build_status" -eq 0 ]
 
-      - name: Upgrade to the branch
+      - name: Upgrade from ${{ env.SENSWAVE_BASE_TAG }} to the branch
         working-directory: docker
         run: docker compose up -d --wait senswave.api senswave.mail senswave.mqtt
 

@@ -41,3 +41,5 @@ The environment has a Mosquitto broker. Inside the Compose network its host is `
 To run the images that the main branch published, instead of building from the working tree, add the override file:
 
 `docker compose -f docker-compose.yml -f docker-compose.latest.yml up -d`
+
+To run a release instead, set the tag: `SENSWAVE_BASE_TAG=v1.1.2` before the command (PowerShell: `$env:SENSWAVE_BASE_TAG = "v1.1.2"`).

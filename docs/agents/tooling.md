@@ -44,11 +44,10 @@ the [setup guide](../setup.md#4-run-the-api-from-source).
 | Workflow | When | What |
 |----------|------|------|
 | `ci.yaml` | pull request to `main`, push to `main` | Builds, runs the tests and measures coverage |
-| `ci-environment.yaml` | pull request to `main`, manual | Starts the published `:latest` images, runs the `BeforeUpgrade` environment tests, replaces the images with the ones built from the branch on the same database, and runs the other environment tests. The seed does not run |
+| `ci-environment.yaml` | pull request to `main`, manual | Starts the images of the newest release (the highest `vX.Y.Z` tag; `:latest` when the registry has no images of it), runs the `BeforeUpgrade` environment tests, replaces the images with the ones built from the branch on the same database, and runs the other environment tests. The seed does not run |
 | `images-main.yaml` | push to `main` | Builds and pushes the images `:<commit-sha>` and `:latest` |
 | `images-weekly.yaml` | Sundays, manual | Rebuilds `main` from scratch and pushes `:<commit-sha>` and `:latest` |
 | `images-release.yaml` | published release | Builds both images and tags them with the release tag |
 | `images-cleanup.yaml` | Sundays, manual | Keeps the 20 newest versions of each image; never deletes release images and `:latest` |
 
-The deploy workflows are not in `.github/workflows` now. Merging and production releases are done
-only by people. Details are in the [setup guide](../setup.md#6-deploy).
+This repository has no deploy workflows. Merging and releases are done only by people.

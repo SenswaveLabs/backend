@@ -67,4 +67,4 @@ The rules in this file come first when a skill says otherwise.
 | Writing or running tests | [Testing](docs/agents/testing.md) |
 | Commands, Docker, secrets or CI | [Tools and CI](docs/agents/tooling.md) |
 | Why something is built this way | [Decision records](docs/adr/README.md) |
-| Setting up a computer or deploying | [Setup guide](docs/setup.md) |
+| Setting up a computer | [Setup guide](docs/setup.md) |
