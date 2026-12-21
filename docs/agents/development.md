@@ -10,8 +10,8 @@ Each module in `src/Modules` has up to four projects. Dependencies point towards
 | Project | What belongs there | Senswave projects it may use |
 |---------|--------------------|-----------------|
 | `Domain` | Entities, business rules, options, repository and service interfaces | shared projects |
-| `Application` | One folder per feature with its handler, plus service implementations | Domain |
-| `Infrastructure` | `DbContext`, migrations, repositories, message consumers | Domain, Application |
+| `Application` | One folder per feature with its handler, plus services that use only interfaces | Domain |
+| `Infrastructure` | `DbContext`, migrations, repositories, message consumers, services that use the database, the message bus or MQTT | Domain, Application |
 | `Api` | Endpoints, request and response models, module registration | the whole module |
 
 The architecture tests check the Domain, Application and Infrastructure rows.
@@ -23,6 +23,11 @@ The architecture tests check the Domain, Application and Infrastructure rows.
 - to announce a change, publish an event with `IPublishMessageBus` after the change is saved;
 - to receive either, write an `IConsumer<T>` in `Infrastructure` and register it in the
   module's infrastructure extensions class.
+
+**Code that saves data never publishes.** A repository saves and returns what changed; the handler,
+consumer or service that called it publishes the events after the save succeeded, and publishes
+nothing when it failed. A lost event is acceptable, an event about a change that was not stored is
+not. The architecture tests check this; see [ADR 0010](../adr/0010-publish-events-after-the-save.md).
 
 ## Add an endpoint
 
@@ -99,6 +104,21 @@ These rules describe the rest of the existing style.
 - Take dependencies through a primary constructor and use its parameters directly, without copying
   them to fields.
 - Make endpoints `internal sealed` and repositories `internal`.
+- Put logic that needs a dependency, such as the message bus, a repository or options, in a class
+  that is injected, not in a static class that takes the dependency as a parameter. Give the
+  class an interface whenever its signature allows it and put the interface in `Domain`. An
+  implementation that talks to the database, the message bus or another outside system is an
+  `internal sealed` class in `Infrastructure`; handlers in `Application` use only its interface.
+  Without an interface, inject the `internal sealed` class itself.
+  The architecture tests check that classes in `Application`, other than handlers, do not use EF
+  Core, MQTTnet or a type that publishes or sends messages. Asking another module with
+  `IRequestClient` is still allowed there until
+  [issue #277](https://github.com/SenswaveLabs/backend/issues/277) replaces it.
+  Register it as scoped; use transient or singleton only when there is a reason, such as a
+  singleton that keeps state for the whole process. Example:
+  [SessionEventsPublisher](../../src/Modules/DataSource/Senswave.DataSources.Infrastructure/Brokers/Sessions/Services/SessionEventsPublisher.cs).
+- Keep static classes for code without dependencies: registration extensions, mapping between
+  the contract and the application models, and constants.
 - Use a class with `{ get; set; }` properties for commands, queries, requests and responses. Use a
   record for messages in `Senswave.Integration`.
 - Give properties a safe default: `string.Empty`, `[]` or `Guid.Empty`.

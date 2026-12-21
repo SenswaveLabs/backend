@@ -12,7 +12,6 @@ public static class AutomationsExtensions
 
         services.AddTransient<IAutomationInterpreter, AutomationInterpreter>();
         services.AddTransient<IAutomationAccessService, AutomationAccessService>();
-        services.AddTransient<IAutomationActionService, AutomationActionService>();
         services.AddTransient<IAutomationConditionService, AutomationConditionService>();
         services.AddTransient<IAutomationResultService, AutomationResultService>();
 

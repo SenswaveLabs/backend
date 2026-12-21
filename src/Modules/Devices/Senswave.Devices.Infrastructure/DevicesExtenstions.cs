@@ -1,16 +1,22 @@
 using MassTransit.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Domain.Dashboards.Repositories;
+using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Operations.Repositories;
+using Senswave.Devices.Domain.Operations.Services;
+using Senswave.Devices.Domain.Services;
 using Senswave.Devices.Domain.ShareDevices.Repositories;
 using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Infrastructure.Consumers;
 using Senswave.Devices.Infrastructure.Dashboards.Repositories;
 using Senswave.Devices.Infrastructure.Devices.Consumers;
 using Senswave.Devices.Infrastructure.Devices.Repositories;
+using Senswave.Devices.Infrastructure.Devices.Services;
 using Senswave.Devices.Infrastructure.Operations.Consumers;
 using Senswave.Devices.Infrastructure.Operations.Repositories;
+using Senswave.Devices.Infrastructure.Operations.Services;
+using Senswave.Devices.Infrastructure.Services;
 using Senswave.Devices.Infrastructure.ShareDevices.Consumers;
 using Senswave.Devices.Infrastructure.ShareDevices.Repositories;
 using Senswave.Devices.Infrastructure.Widgets.Repositories;
@@ -38,6 +44,10 @@ public static class DevicesExtenstions
 
         services.AddScoped<IDeviceSharingCommandRepository, DeviceSharingCommandRepository>();
         services.AddScoped<IDeviceSharingQueryRepository, DeviceSharingQueryRepository>();
+
+        services.AddScoped<IOperationActionService, OperationActionService>();
+        services.AddScoped<IDeviceService, DeviceService>();
+        services.AddScoped<IActionService, ActionService>();
 
         services.RegisterConsumer<DevicesRemovalConsumer>();
         services.RegisterConsumer<LastOperationValueConsumer>();

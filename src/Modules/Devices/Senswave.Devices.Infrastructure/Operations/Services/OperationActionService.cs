@@ -8,9 +8,9 @@ using Senswave.Integration.DataTransfer.MessageOperationProcessed;
 using Senswave.Integration.DataTransfer.PublishMessageToDevice;
 using System.Text.Json.Nodes;
 
-namespace Senswave.Devices.Application.Operations.Services;
+namespace Senswave.Devices.Infrastructure.Operations.Services;
 
-public class OperationActionService(
+internal sealed class OperationActionService(
     OperationFactory factory,
     IPublishMessageBus bus,
     IOperationCommandRepository commandRepository,

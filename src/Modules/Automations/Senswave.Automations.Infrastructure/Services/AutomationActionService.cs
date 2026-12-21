@@ -5,9 +5,9 @@ using Senswave.Automations.Domain.Results.Types.Operation;
 using Senswave.Automations.Domain.Services;
 using Senswave.Integration.Automations.TriggerOperationEvent;
 
-namespace Senswave.Automations.Application.Services;
+namespace Senswave.Automations.Infrastructure.Services;
 
-public class AutomationActionService(
+internal sealed class AutomationActionService(
     ILogger<AutomationActionService> logger,
     IAutomationInterpreter automationInterpreter,
     ResultFactory resultFactory,

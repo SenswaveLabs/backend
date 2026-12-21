@@ -11,6 +11,32 @@ public abstract class BaseModuleTest
     protected Assembly Infrastructure = typeof(InfrastructureModule).Assembly;
     protected Assembly Presentation = typeof(Api.Program).Assembly;
 
+    /// <summary>
+    /// Types that publish or send messages. Consumers may still use a DbContext and reply to a
+    /// request with ConsumeContext.RespondAsync.
+    /// </summary>
+    protected static readonly string[] PublishingTypes =
+    [
+        "Senswave.Abstractions.Messaging.Interfaces.IPublishMessageBus",
+        "Senswave.Abstractions.Messaging.Interfaces.IMessageBus",
+        "MassTransit.IPublishEndpoint",
+        "MassTransit.ISendEndpointProvider",
+        "MassTransit.IBus",
+        "Microsoft.AspNetCore.SignalR.IHubContext",
+    ];
+
+    /// <summary>
+    /// Outside systems that Application services must not use directly: the database, MQTT and
+    /// everything that publishes or sends messages. Asking another module with IRequestClient is
+    /// still allowed until issue #277 is done.
+    /// </summary>
+    protected static readonly string[] OutsideSystemTypes =
+    [
+        "Microsoft.EntityFrameworkCore",
+        "MQTTnet",
+        .. PublishingTypes,
+    ];
+
     protected static Assembly[] SharedAssemblies =>
         [
             typeof(ICommand).Assembly,

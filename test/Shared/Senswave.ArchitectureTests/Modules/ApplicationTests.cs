@@ -45,6 +45,55 @@ public class ApplicationTests : BaseModuleTest
         }
     }
 
+    /// <summary>
+    /// Services in Application hold the business logic and use only interfaces. A class that talks
+    /// to the database, the message bus or MQTT belongs in Infrastructure, behind an interface in
+    /// Domain. Services may still ask other modules with IRequestClient. Handlers may also publish
+    /// events after a successful save.
+    /// </summary>
+    [Fact]
+    public void ApplicationServicesDoNotUseOutsideSystems()
+    {
+        // Arrange
+        var application = GetApplicationAssemblies();
+
+        // Act
+        var result = Types.InAssemblies(application)
+            .That()
+            .AreClasses()
+            .And()
+            .DoNotHaveNameEndingWith("Handler")
+            .Should()
+            .NotHaveDependencyOnAny(OutsideSystemTypes)
+            .GetResult();
+
+        // Assert
+        Assert.NotEmpty(application);
+        Assert.True(
+            result.IsSuccessful,
+            "Move these classes to Infrastructure and use them through an interface in Domain: "
+            + string.Join(", ", result.FailingTypeNames ?? []));
+    }
+
+    [Fact]
+    public void ApplicationDoesNotUseTheDatabase()
+    {
+        // Arrange
+        var application = GetApplicationAssemblies();
+
+        // Act
+        var result = Types.InAssemblies(application)
+            .Should()
+            .NotHaveDependencyOn("Microsoft.EntityFrameworkCore")
+            .GetResult();
+
+        // Assert
+        Assert.NotEmpty(application);
+        Assert.True(
+            result.IsSuccessful,
+            "Use a repository from Domain instead of EF Core in: " + string.Join(", ", result.FailingTypeNames ?? []));
+    }
+
     [Fact]
     public void AllQueryImplementIQuery()
     {

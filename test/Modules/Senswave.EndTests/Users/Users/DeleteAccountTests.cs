@@ -6,6 +6,7 @@ using Senswave.DataSources.Infrastructure;
 using Senswave.Devices.Infrastructure;
 using Senswave.Homes.Infrastructure;
 using Senswave.Infrastructure.Module;
+using Senswave.TestInfrastructure.Helpers;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.Users.Infrastructure;
 
@@ -15,9 +16,6 @@ namespace Senswave.EndTests.Users.Users;
 public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
 {
     public const string Path = $"{Paths.UsersPath}/account";
-
-    private Task EnableWorker() => UpdateSetting("Modules:Users:DeleteAccount:WorkerEnabled", true);
-    private Task DisableWorker() => UpdateSetting("Modules:Users:DeleteAccount:WorkerEnabled", false);
 
     [Fact]
     public async Task ShouldBeSecuredEndpoint()
@@ -51,66 +49,40 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     {
         // Arrange
         var (client, email, password) = await CreateClientWithConsent();
-        var scope = Factory.Server.Services.CreateScope();
+        using var scope = Factory.Server.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<UsersContext>();
-
-        var userExistsBefore = false;
-        HttpResponseMessage? response;
-        var userDoesNotExistAfter = false;
-        var removedUserExists = false;
-
-        var emailTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-
-        (Factory as BaseTestEnvironment)!.EmailServiceMock
-            .Setup(x => x.SendEmailAsync(email, It.IsAny<string>(), It.IsAny<string>()))
-            .Returns((string to, string subject, string body) =>
-            {
-                emailTcs.TrySetResult(true);
-                return Task.CompletedTask;
-            });
-
-        // Act
-        await DisableWorker();
-        await Task.Delay(6000);
+        var (emailSent, releaseEmail) = HoldDeletionEmail(email);
 
         try
         {
-            userExistsBefore = await context.Users
-               .AnyAsync(x => x.Email == email);
+            // Act
+            var userExistsBefore = await context.Users.AnyAsync(x => x.Email == email);
+            var response = await client.DeleteAsync(Path);
+            var userExistsAfter = await context.Users.AnyAsync(x => x.Email == email);
 
-            response = await client.DeleteAsync(Path);
+            await Wait.Until(() => emailSent.Task.IsCompleted, $"deletion email to {email}");
+            var removedUserExistsBeforeHashing = await context.RemovedUsers.AnyAsync(x => x.HashedEmail == email);
 
-            userDoesNotExistAfter = await context.Users
-               .AnyAsync(x => x.Email == email);
+            releaseEmail.TrySetResult();
+            await Wait.Until(
+                async token => !await context.RemovedUsers.AnyAsync(x => x.HashedEmail == email, token),
+                $"email of removed user {email} to be hashed");
 
-            removedUserExists = await context.RemovedUsers
-               .AnyAsync(x => x.HashedEmail == email);
+            // Assert
+            Assert.True(userExistsBefore);
+            Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+            Assert.False(userExistsAfter);
+            Assert.True(removedUserExistsBeforeHashing);
+
+            await Assert.ThrowsAnyAsync<HttpRequestException>(async () =>
+            {
+                await client.PostLogin(email, password);
+            });
         }
         finally
         {
-            await EnableWorker();
+            releaseEmail.TrySetResult();
         }
-
-        var emailCompleted = await Task.WhenAny(emailTcs.Task, Task.Delay(12000));
-        var emailSend = emailCompleted == emailTcs.Task;
-
-        await Task.Delay(6000);
-
-        var userFoundAfterHashing = await context.RemovedUsers
-               .AnyAsync(x => x.HashedEmail == email);
-
-        // Assert
-        Assert.True(userExistsBefore);
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.False(userDoesNotExistAfter);
-        Assert.True(removedUserExists);
-        Assert.True(emailSend);
-        Assert.False(userFoundAfterHashing);
-
-        await Assert.ThrowsAnyAsync<HttpRequestException>(async () =>
-        {
-            await client.PostLogin(email, password);
-        });
     }
 
     [Fact]
@@ -118,47 +90,55 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     {
         // Arrange
         var (client, email, password) = await CreateClientWithConsent();
-        var scope = Factory.Server.Services.CreateScope();
+        using var scope = Factory.Server.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<UsersContext>();
-
-        var userExistsBefore = false;
-        HttpResponseMessage? response;
-        var userDoesNotExistAfter = false;
-        var removedUserExists = false;
-
-        // Act
-        await DisableWorker();
-        await Task.Delay(2000);
+        var (_, releaseEmail) = HoldDeletionEmail(email);
 
         try
         {
-            userExistsBefore = await context.Users
-               .AnyAsync(x => x.Email == email);
+            // Act
+            var userExistsBefore = await context.Users.AnyAsync(x => x.Email == email);
+            var response = await client.DeleteAsync(Path);
+            var userExistsAfter = await context.Users.AnyAsync(x => x.Email == email);
+            var removedUserExists = await context.RemovedUsers.AnyAsync(x => x.HashedEmail == email);
 
-            response = await client.DeleteAsync(Path);
+            // Assert
+            Assert.True(userExistsBefore);
+            Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+            Assert.False(userExistsAfter);
+            Assert.True(removedUserExists);
 
-            userDoesNotExistAfter = await context.Users
-               .AnyAsync(x => x.Email == email);
-
-            removedUserExists = await context.RemovedUsers
-               .AnyAsync(x => x.HashedEmail == email);
+            await Assert.ThrowsAnyAsync<HttpRequestException>(async () =>
+            {
+                await client.PostLogin(email, password);
+            });
         }
         finally
         {
-            await EnableWorker();
-            await Task.Delay(2000);
+            releaseEmail.TrySetResult();
         }
+    }
 
-        // Assert
-        Assert.True(userExistsBefore);
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.False(userDoesNotExistAfter);
-        Assert.True(removedUserExists);
+    /// <summary>
+    /// Holds the deletion email to <paramref name="email"/> until the returned release is set.
+    /// The background worker hashes the email only after sending it, so while the email is held
+    /// the removed user can still be found by its plain email. Any host's worker may send it,
+    /// because all hosts share the database and the email mock.
+    /// </summary>
+    private (TaskCompletionSource EmailSent, TaskCompletionSource ReleaseEmail) HoldDeletionEmail(string email)
+    {
+        var emailSent = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseEmail = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        await Assert.ThrowsAnyAsync<HttpRequestException>(async () =>
-        {
-            await client.PostLogin(email, password);
-        });
+        (Factory as BaseTestEnvironment)!.EmailServiceMock
+            .Setup(x => x.SendEmailAsync(email, It.IsAny<string>(), It.IsAny<string>()))
+            .Returns(async (string _, string _, string _) =>
+            {
+                emailSent.TrySetResult();
+                await releaseEmail.Task;
+            });
+
+        return (emailSent, releaseEmail);
     }
 
     [Fact]

@@ -9,7 +9,7 @@ using Senswave.Devices.Domain.Widgets.Services;
 using Senswave.Integration.DataTransfer.Devices;
 using System.Text.Json.Nodes;
 
-namespace Senswave.Devices.Application.Services;
+namespace Senswave.Devices.Infrastructure.Services;
 
 internal sealed class ActionService(
         IWidgetQueryRepository widgetQueryRepository,

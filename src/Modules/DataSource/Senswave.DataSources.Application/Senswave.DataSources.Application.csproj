@@ -9,7 +9,6 @@
 
 	<ItemGroup>
 		<PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
-		<PackageReference Include="MQTTnet" />
 	</ItemGroup>
 
 	<ItemGroup>

@@ -13,6 +13,7 @@ it was needed, what was chosen and what it costs.
 | [0006](0006-backend-decides-which-widgets-fit.md) | Let the backend decide which widgets fit an operation | Proposed |
 | [0007](0007-build-enforces-code-style.md) | Let the build enforce the code style | Proposed |
 | [0008](0008-typed-automation-configuration.md) | Store automation conditions and results as typed configuration | Proposed |
+| [0010](0010-publish-events-after-the-save.md) | Publish events after the save, never from code that saves | Proposed |
 
 Records 0001 to 0005 were written in December 2026, after the decisions were made. They are based
 on the code and pull requests. Where the original reason was not written down, the record says so.
