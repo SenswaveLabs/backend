@@ -21,8 +21,13 @@ endpoints that have a v2 twin ([283](https://github.com/SenswaveLabs/backend/iss
 endpoint and its v2 twin have separate rows here.
 
 `UpgradeTests` (`BeforeUpgrade_CreatesTheDataSet`, `AfterUpgrade_TheDataSetSurvived`) also calls
-home, room, sharing, user settings, broker, subscription and home data source endpoints, and
-starts and stops the MQTT client of the upgrade broker; the rows name the ordinary tests only.
+home, room, sharing, user settings, broker, subscription and home data source endpoints, starts
+and stops the MQTT client of the upgrade broker, and creates, reads and deletes a device with an
+operation, a widget on a dashboard and a device sharing, and sends a widget action; the rows name
+the ordinary tests only.
+
+The live updates hub `signalr/liveupdates/live` is not an endpoint of this table;
+`DeviceLiveUpdateTests.PublishedValue_ArrivesAsALiveUpdate` covers it.
 
 | Method | Route | Version | Covering test | Stage |
 |--------|-------|---------|---------------|-------|
@@ -78,43 +83,43 @@ starts and stops the MQTT client of the upgrade broker; the rows name the ordina
 | DELETE | datasources/brokers/{brokerId}/clients | 1 | `ClientTests.Client_StartStateRestartStop` (204, and 400 for a client that is not running) | 2 |
 | GET | datasources/brokers/{brokerId}/sessions/{sessionId} | 1 | `SessionTests.Sessions_AreListedAndReadable`, `ClientTests.Client_ReceivesAMessageFromTheBroker` | 2 |
 | GET | datasources/brokers/{brokerId}/sessions | 1 | `SessionTests.Sessions_AreListedAndReadable` | 2 |
-| POST | devices/dashboards | 1 | none yet | 3 (#280) |
-| DELETE | devices/dashboards/{dashboardId}/widgets/{widgetId} | 1 | none yet | 3 (#280) |
-| DELETE | devices/dashboards/{dashboardId} | 1 | none yet | 3 (#280) |
-| GET | devices/dashboards/{dashboardId}/display | 1 | none yet | 3 (#280) |
-| GET | devices/dashboards/display | 2 | none yet | 3 (#280) |
-| GET | devices/dashboards/display | 1 | none yet | 3 (#280) |
-| GET | devices/dashboards/{dashboardId} | 1 | none yet | 3 (#280) |
-| PUT | devices/dashboards/{dashboardId}/widgets | 1 | none yet | 3 (#280) |
-| PATCH | devices/dashboards/{dashboardId} | 1 | none yet | 3 (#280) |
-| POST | devices | 1 | none yet | 3 (#280) |
-| DELETE | devices/{deviceId} | 1 | none yet | 3 (#280) |
-| POST | devices/{deviceId}/tile/action | 1 | none yet | 3 (#280) |
-| GET | devices/{deviceId}/display | 1 | none yet | 3 (#280) |
-| GET | devices/display | 2 | none yet | 3 (#280) |
-| GET | devices/display | 1 | none yet | 3 (#280) |
-| GET | devices/icons | 1 | none yet | 3 (#280) |
-| GET | devices/{deviceId} | 2 | none yet | 3 (#280) |
-| GET | devices/{deviceId} | 1 | none yet | 3 (#280) |
-| GET | devices | 1 | none yet | 3 (#280) |
-| PATCH | devices/{deviceId} | 1 | none yet | 3 (#280) |
-| POST | devices/operations | 1 | none yet | 3 (#280) |
-| DELETE | devices/operations/{operationId} | 1 | none yet | 3 (#280) |
-| GET | devices/operations/display | 1 | none yet | 3 (#280) |
-| GET | devices/operations/{operationId} | 1 | none yet | 3 (#280) |
-| PATCH | devices/operations/{operationId} | 1 | none yet | 3 (#280) |
-| DELETE | devices/sharings/{deviceSharingId} | 1 | none yet | 3 (#280) |
-| GET | devices/sharings | 1 | none yet | 3 (#280) |
-| PUT | devices/sharings | 1 | none yet | 3 (#280) |
-| POST | devices/widgets/{widgetId}/action | 1 | none yet | 3 (#280) |
-| POST | devices/widgets | 1 | none yet | 3 (#280) |
-| DELETE | devices/widgets/{widgetId} | 1 | none yet | 3 (#280) |
-| GET | devices/widgets/display | 2 | none yet | 3 (#280) |
-| GET | devices/widgets/display | 1 | none yet | 3 (#280) |
-| GET | devices/widgets/types | 1 | none yet | 3 (#280) |
-| GET | devices/widgets/{widgetId} | 1 | none yet | 3 (#280) |
-| PUT | devices/widgets/{widgetId}/state | 1 | none yet | 3 (#280) |
-| PATCH | devices/widgets/{widgetId} | 1 | none yet | 3 (#280) |
+| POST | devices/dashboards | 1 | `DashboardTests.Dashboard_Lifecycle` (through `CreateDashboard`) | 3 |
+| DELETE | devices/dashboards/{dashboardId}/widgets/{widgetId} | 1 | `DashboardTests.Dashboard_Lifecycle` | 3 |
+| DELETE | devices/dashboards/{dashboardId} | 1 | `DashboardTests.Dashboard_Lifecycle`, `DeviceAccessTests.Intruder_CannotReachTheDevice` (404 for a stranger) | 3 |
+| GET | devices/dashboards/{dashboardId}/display | 1 | `DashboardTests.Dashboard_Lifecycle` | 3 |
+| GET | devices/dashboards/display | 2 | `DashboardTests.Dashboard_Lifecycle` | 3 |
+| GET | devices/dashboards/display | 1 | `DashboardTests.Dashboard_Lifecycle` | 3 |
+| GET | devices/dashboards/{dashboardId} | 1 | `DashboardTests.Dashboard_Lifecycle`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
+| PUT | devices/dashboards/{dashboardId}/widgets | 1 | `DashboardTests.Dashboard_Lifecycle` | 3 |
+| PATCH | devices/dashboards/{dashboardId} | 1 | `DashboardTests.Dashboard_Lifecycle`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
+| POST | devices | 1 | `DeviceTests.Device_Lifecycle` (through `CreateDevice`) | 3 |
+| DELETE | devices/{deviceId} | 1 | `DeviceTests.Device_Lifecycle`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
+| POST | devices/{deviceId}/tile/action | 1 | `DeviceMessagingTests.TileAction_ReachesTheDevice` | 3 |
+| GET | devices/{deviceId}/display | 1 | `DeviceTests.Device_Lifecycle`, `DeviceMessagingTests.DevicePublishes_ValueIsShownByTheApi` | 3 |
+| GET | devices/display | 2 | `DeviceTests.Device_Lifecycle` | 3 |
+| GET | devices/display | 1 | `DeviceTests.Device_Lifecycle` | 3 |
+| GET | devices/icons | 1 | `DeviceTests.DeviceIcons_AreListed` | 3 |
+| GET | devices/{deviceId} | 2 | `DeviceTests.Device_Lifecycle` | 3 |
+| GET | devices/{deviceId} | 1 | `DeviceTests.Device_Lifecycle`, `DeviceAccessTests` | 3 |
+| GET | devices | 1 | `DeviceTests.Device_Lifecycle` | 3 |
+| PATCH | devices/{deviceId} | 1 | `DeviceTests.Device_Lifecycle`, `DeviceAccessTests`, `DeviceMessagingTests` (the tile, through `SetSwitchTile`) | 3 |
+| POST | devices/operations | 1 | `OperationTests.Operation_Lifecycle`, `OperationTests.Operation_TypesAreAccepted` | 3 |
+| DELETE | devices/operations/{operationId} | 1 | `OperationTests.Operation_Lifecycle`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
+| GET | devices/operations/display | 1 | `OperationTests.Operation_Lifecycle` | 3 |
+| GET | devices/operations/{operationId} | 1 | `OperationTests.Operation_Lifecycle`, `OperationTests.Operation_TypesAreAccepted` | 3 |
+| PATCH | devices/operations/{operationId} | 1 | `OperationTests.Operation_Lifecycle`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
+| DELETE | devices/sharings/{deviceSharingId} | 1 | `DeviceSharingTests.DeviceSharing_SetListDelete` | 3 |
+| GET | devices/sharings | 1 | `DeviceSharingTests.DeviceSharing_SetListDelete` | 3 |
+| PUT | devices/sharings | 1 | `DeviceSharingTests.DeviceSharing_SetListDelete` (through `ShareDevice`), `DeviceAccessTests.Guest_HasTheAccessOfTheDeviceSharing` | 3 |
+| POST | devices/widgets/{widgetId}/action | 1 | `DeviceMessagingTests.WidgetAction_ReachesTheDevice`, `DeviceMessagingTests.WidgetState_IsStored` (400 for a disabled widget), `DeviceAccessTests` | 3 |
+| POST | devices/widgets | 1 | `WidgetTests.Widget_Lifecycle` (through `CreateWidget`) | 3 |
+| DELETE | devices/widgets/{widgetId} | 1 | `WidgetTests.Widget_Lifecycle`, `DeviceAccessTests.Intruder_CannotReachTheDevice` (400 for a stranger) | 3 |
+| GET | devices/widgets/display | 2 | `WidgetTests.Widget_Lifecycle` | 3 |
+| GET | devices/widgets/display | 1 | `WidgetTests.Widget_Lifecycle` | 3 |
+| GET | devices/widgets/types | 1 | `WidgetTests.WidgetTypes_AreListedForAnOperation` | 3 |
+| GET | devices/widgets/{widgetId} | 1 | `WidgetTests.Widget_Lifecycle`, `DeviceMessagingTests.WidgetState_IsStored`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
+| PUT | devices/widgets/{widgetId}/state | 1 | `DeviceMessagingTests.WidgetState_IsStored` | 3 |
+| PATCH | devices/widgets/{widgetId} | 1 | `WidgetTests.Widget_Lifecycle`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
 | PUT | automations/{automationId}/state | 1 | none yet | 4 (#281) |
 | POST | automations | 1 | none yet | 4 (#281) |
 | DELETE | automations/{automationId} | 1 | none yet | 4 (#281) |

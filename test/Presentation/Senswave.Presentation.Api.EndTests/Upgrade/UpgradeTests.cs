@@ -4,7 +4,8 @@ namespace Senswave.Presentation.Api.EndTests.Upgrade;
 /// The two phases of an upgrade check. CI runs the first phase on the published version, replaces
 /// the containers with the new version on the same database and runs the second phase. The data of
 /// the first phase has to survive. Unlike the other tests, the first phase tracks nothing for
-/// deletion: the second phase does the cleaning, and the first phase sweeps what a failed run left.
+/// deletion: the second phase deletes the data set in the order the API needs, its tracker sweeps
+/// what a failed second phase left, and the first phase sweeps what a failed run left.
 /// </summary>
 [Trait("Collection", "EnvironmentTests")]
 public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) : EnvironmentTest(fixture, output)
@@ -13,12 +14,22 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
     private const string KnownTheme = "highcontrast";
     private const string NeutralTheme = "default";
 
+    private const string DeviceSharingType = "Manage";
+    private const string WidgetType = "Switch";
+    private const string TruePayload = "{\"value\":true}";
+    private static readonly TimeSpan MessageTimeout = TimeSpan.FromSeconds(30);
+
     private string HomeName => $"{Settings.UpgradePrefix}home";
     private string RoomName => $"{Settings.UpgradePrefix}room";
     private string NewRoomName => $"{Settings.UpgradePrefix}room-renamed";
     private string BrokerName => $"{Settings.UpgradePrefix}broker";
     private string ClientName => $"{Settings.UpgradePrefix}client";
     private string Topic => $"{Settings.Mqtt.TopicPrefix}upgrade/state";
+    private string DeviceName => $"{Settings.UpgradePrefix}device";
+    private string OperationName => $"{Settings.UpgradePrefix}operation";
+    private string WidgetName => $"{Settings.UpgradePrefix}widget";
+    private string DashboardName => $"{Settings.UpgradePrefix}dashboard";
+    private string OperationTopic => $"{Settings.Mqtt.TopicPrefix}upgrade/switch";
 
     [Fact]
     [Trait("Phase", "BeforeUpgrade")]
@@ -27,7 +38,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         // Arrange: full cleaning, the owner goes first so its homes are gone before the others leave
         // them; the sweep deletes the homes before the brokers they use
         var brokerHost = UpgradeBrokerHost();
-        foreach (var name in new[] { BrokerName, ClientName })
+        foreach (var name in new[] { HomeName, RoomName, NewRoomName, BrokerName, ClientName, DeviceName, OperationName, WidgetName, DashboardName })
         {
             if (name.Length > MaxNameLength)
                 throw new InvalidOperationException($"The name '{name}' is longer than {MaxNameLength} characters. Use a shorter upgrade prefix.");
@@ -51,6 +62,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
             Paths.RoomsPath(homeId),
             Json(new JsonObject { ["name"] = RoomName }));
         await AssertStatus(HttpStatusCode.Created, createRoom);
+        var roomId = (await Read<JsonObject>(createRoom))["id"]!.GetValue<Guid>();
 
         await ShareHome(homeId, Fixture.Guest, "Display");
 
@@ -84,6 +96,60 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
             Json(new JsonObject { ["brokerId"] = brokerId }));
         await AssertStatus(HttpStatusCode.NoContent, attach);
 
+        // A device needs the data source of the home, a device sharing needs the sharing of the home.
+        var deviceId = await CreateUpgradeResource(Paths.DevicesPath, new JsonObject
+        {
+            ["homeId"] = homeId,
+            ["roomId"] = roomId,
+            ["name"] = DeviceName,
+            ["icon"] = DeviceIcon,
+        });
+
+        var operationId = await CreateUpgradeResource(Paths.OperationsPath, new JsonObject
+        {
+            ["deviceId"] = deviceId,
+            ["name"] = OperationName,
+            ["type"] = "Boolean",
+            ["configuration"] = new JsonObject
+            {
+                ["isJson"] = true,
+                ["jsonNames"] = new JsonArray("value"),
+            },
+            ["topic"] = OperationTopic,
+        });
+
+        var widgetId = await CreateUpgradeResource(Paths.WidgetsPath, new JsonObject
+        {
+            ["operationId"] = operationId,
+            ["name"] = WidgetName,
+            ["type"] = WidgetType,
+            ["configuration"] = new JsonObject(),
+        });
+
+        var dashboardId = await CreateUpgradeResource(Paths.DashboardsPath, new JsonObject
+        {
+            ["deviceId"] = deviceId,
+            ["name"] = DashboardName,
+            ["icon"] = DashboardIcon,
+            ["configuration"] = new JsonObject
+            {
+                ["rows"] = DashboardRows,
+                ["columns"] = DashboardColumns,
+            },
+        });
+
+        using var putWidget = await Owner.PutAsync($"{Paths.DashboardsPath}/{dashboardId}/widgets", Json(new JsonObject
+        {
+            ["widgetId"] = widgetId,
+            ["row"] = 0,
+            ["rowSpan"] = 1,
+            ["column"] = 0,
+            ["columnSpan"] = 1,
+        }));
+        await AssertStatus(HttpStatusCode.NoContent, putWidget);
+
+        await ShareDevice(deviceId, Fixture.Guest, DeviceSharingType);
+
         // Assert
         using var read = await Owner.GetAsync($"{Paths.HomesPath}/{homeId}");
         await AssertStatus(HttpStatusCode.OK, read);
@@ -93,6 +159,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         Assert.Contains(await ReadRoomNames(homeId), name => name == RoomName);
         Assert.Equal(KnownTheme, await ReadTheme());
         Assert.Contains(Topic, await ReadTopics(Paths.SubscribtionsPathV2(brokerId)));
+        Assert.Equal(DeviceSharingType, (await FindGuestDeviceSharing(deviceId))["sharingType"]?.GetValue<string>());
     }
 
     [Fact]
@@ -113,8 +180,10 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
             await AssertStatus(HttpStatusCode.NoContent, restore);
         });
 
-        // A client left running by a failed assertion is stopped. The next first phase deletes the rest.
-        Tracker.Add($"client of broker {brokerId}", () => BrokerClients.StopIfRunning(Owner, brokerId));
+        // When an assertion fails, the sweep deletes what is left of the data set: the devices with
+        // their operations, widgets and dashboards, the home, and the broker after its client stops.
+        // After a successful run it finds nothing.
+        Tracker.Add("the upgrade data set", () => Sweeper.DeleteByPrefix(Owner, Settings.UpgradePrefix));
 
         // Assert: both versions of the API list the home, the room and the sharing are there
         Assert.Equal(homeId, await FindHomeId(Paths.HomesPathV2));
@@ -142,13 +211,40 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         Assert.Contains(Topic, await ReadTopics(Paths.SubscribtionsPath(brokerId)));
         Assert.Contains(Topic, await ReadTopics(Paths.SubscribtionsPathV2(brokerId)));
 
-        // Act: the new worker connects with the broker that the old version wrote. The helpers
-        // assert 204 and wait until the status says connected, then that no client runs.
+        // Assert: the device, its operation, widget, dashboard and the guest's sharing, in every
+        // version the API has
+        var roomId = await FindRoomId(homeId, RoomName);
+        var deviceId = await FindDevice(homeId, roomId);
+        var operationId = await FindOperation(deviceId);
+        var widgetId = await FindWidget(deviceId, operationId);
+        var dashboardId = await FindDashboard(deviceId, widgetId);
+
+        var guestSharing = await FindGuestDeviceSharing(deviceId);
+        Assert.Equal(DeviceSharingType, guestSharing["sharingType"]?.GetValue<string>());
+        Assert.NotNull(guestSharing["sharingId"]?.GetValue<Guid?>());
+        using var guestDevice = await Guest.GetAsync($"{Paths.DevicesPath}/{deviceId}");
+        await AssertStatus(HttpStatusCode.OK, guestDevice);
+
+        // Act: the new worker connects with the broker that the old version wrote, and the widget
+        // of the old version sends a value to the device. StartClient waits until the status says
+        // connected.
         await StartClient(brokerId);
+        await using (var mqttDevice = await MqttDevice.Connect(Settings.Mqtt))
+        {
+            await mqttDevice.Subscribe(OperationTopic);
+
+            using var action = await Owner.PostAsync(
+                $"{Paths.WidgetsPath}/{widgetId}/action",
+                Json(new JsonObject { ["value"] = true }));
+
+            // Assert
+            await AssertStatus(HttpStatusCode.NoContent, action);
+            Assert.Equal(TruePayload, await mqttDevice.WaitForMessage(OperationTopic, MessageTimeout));
+        }
+
         await StopClient(brokerId);
 
         // Act: edit the room
-        var roomId = await FindRoomId(homeId, RoomName);
         using var rename = await Owner.PatchAsync(
             Paths.RoomPath(homeId, roomId),
             Json(new JsonObject { ["name"] = NewRoomName }));
@@ -158,6 +254,18 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         using var renamed = await Owner.GetAsync(Paths.RoomPath(homeId, roomId));
         await AssertStatus(HttpStatusCode.OK, renamed);
         Assert.Equal(NewRoomName, (await Read<JsonObject>(renamed))["name"]?.GetValue<string>());
+
+        // Act: delete the devices part from the bottom up. The API refuses to delete an operation
+        // with a widget and a device with an operation or a dashboard, and it keeps the devices of
+        // a deleted home. The device sharing goes with the device.
+        await DeleteUpgradeResource($"{Paths.DashboardsPath}/{dashboardId}");
+        await DeleteUpgradeResource($"{Paths.WidgetsPath}/{widgetId}");
+        await DeleteUpgradeResource($"{Paths.OperationsPath}/{operationId}");
+        await DeleteUpgradeResource($"{Paths.DevicesPath}/{deviceId}");
+
+        // Assert
+        using var readDeletedDevice = await Owner.GetAsync($"{Paths.DevicesPath}/{deviceId}");
+        await AssertStatus(HttpStatusCode.NotFound, readDeletedDevice);
 
         // Act: delete the home
         using var delete = await Owner.DeleteAsync($"{Paths.HomesPath}/{homeId}");
@@ -174,6 +282,126 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         await AssertStatus(HttpStatusCode.NoContent, deleteBroker);
         using var readDeletedBroker = await Owner.GetAsync($"{Paths.BrokersPath}/{brokerId}");
         await AssertStatus(HttpStatusCode.NotFound, readDeletedBroker);
+    }
+
+    // The first phase creates without the tracker: the data set has to stay for the second phase.
+    private async Task<Guid> CreateUpgradeResource(string path, JsonObject body)
+    {
+        using var response = await Owner.PostAsync(path, Json(body));
+        await AssertStatus(HttpStatusCode.Created, response);
+
+        return (await Read<JsonObject>(response))["id"]!.GetValue<Guid>();
+    }
+
+    private async Task DeleteUpgradeResource(string path)
+    {
+        using var response = await Owner.DeleteAsync(path);
+        await AssertStatus(HttpStatusCode.NoContent, response);
+    }
+
+    // The list finds the device, then both versions read it and both versions of the display list
+    // show it.
+    private async Task<Guid> FindDevice(Guid homeId, Guid roomId)
+    {
+        var listed = await ReadItems($"{Paths.DevicesPath}?homeId={homeId}&page=1&size=10");
+        var item = listed.FirstOrDefault(item => item["name"]?.GetValue<string>() == DeviceName);
+        Assert.True(item is not null, $"Home {homeId} has no device '{DeviceName}'.");
+        var deviceId = item["id"]!.GetValue<Guid>();
+
+        var device = await ReadJson($"{Paths.DevicesPath}/{deviceId}");
+        Assert.Equal(DeviceName, device["name"]?.GetValue<string>());
+        Assert.Equal(DeviceIcon, device["icon"]?.GetValue<string>());
+        Assert.Equal(roomId, device["roomId"]?.GetValue<Guid>());
+
+        var deviceV2 = await ReadJson($"{Paths.DevicesPathV2}/{deviceId}");
+        Assert.Equal(DeviceName, deviceV2["name"]?.GetValue<string>());
+        Assert.Equal(homeId, deviceV2["home"]?["id"]?.GetValue<Guid>());
+        Assert.Equal(roomId, deviceV2["room"]?["id"]?.GetValue<Guid>());
+
+        var displayed = await ReadItems($"{Paths.DevicesPath}/display?homeId={homeId}&page=1&size=10");
+        Assert.Contains(displayed, item => item["id"]?.GetValue<Guid>() == deviceId);
+        var displayedV2 = await ReadItems($"{Paths.DevicesPathV2}/display?homeId={homeId}&page=1&size=10");
+        Assert.Contains(displayedV2, item => item["id"]?.GetValue<Guid>() == deviceId);
+
+        return deviceId;
+    }
+
+    private async Task<Guid> FindOperation(Guid deviceId)
+    {
+        var listed = await ReadItems($"{Paths.OperationsPath}/display?deviceId={deviceId}&page=1&size=10");
+        var item = listed.FirstOrDefault(item => item["name"]?.GetValue<string>() == OperationName);
+        Assert.True(item is not null, $"Device {deviceId} has no operation '{OperationName}'.");
+        var operationId = item["id"]!.GetValue<Guid>();
+
+        var operation = await ReadJson($"{Paths.OperationsPath}/{operationId}");
+        Assert.Equal("Boolean", operation["type"]?.GetValue<string>());
+        Assert.Equal(OperationTopic, operation["topic"]?.GetValue<string>());
+
+        return operationId;
+    }
+
+    // Version 1 lists the widgets under their operation, version 2 in a flat page.
+    private async Task<Guid> FindWidget(Guid deviceId, Guid operationId)
+    {
+        var groups = await ReadItems($"{Paths.WidgetsPath}/display?deviceId={deviceId}");
+        var group = groups.FirstOrDefault(group => group["operation"]?["id"]?.GetValue<Guid>() == operationId);
+        Assert.True(group is not null, $"Device {deviceId} lists no widgets of operation {operationId}.");
+        var item = group["widgets"]!.AsArray().OfType<JsonObject>()
+            .FirstOrDefault(item => item["name"]?.GetValue<string>() == WidgetName);
+        Assert.True(item is not null, $"Operation {operationId} has no widget '{WidgetName}'.");
+        var widgetId = item["id"]!.GetValue<Guid>();
+
+        var listedV2 = await ReadItems($"{Paths.WidgetsPathV2}/display?deviceId={deviceId}&page=1&pageSize=10");
+        Assert.Contains(listedV2, item => item["id"]?.GetValue<Guid>() == widgetId);
+
+        var widget = await ReadJson($"{Paths.WidgetsPath}/{widgetId}");
+        Assert.Equal(operationId, widget["operationId"]?.GetValue<Guid>());
+        Assert.Equal(WidgetType, widget["type"]?.GetValue<string>());
+        Assert.True(widget["enabled"]?.GetValue<bool>());
+
+        return widgetId;
+    }
+
+    private async Task<Guid> FindDashboard(Guid deviceId, Guid widgetId)
+    {
+        var listed = await ReadItems($"{Paths.DashboardsPath}/display?deviceId={deviceId}");
+        var item = listed.FirstOrDefault(item => item["name"]?.GetValue<string>() == DashboardName);
+        Assert.True(item is not null, $"Device {deviceId} has no dashboard '{DashboardName}'.");
+        var dashboardId = item["id"]!.GetValue<Guid>();
+
+        var listedV2 = await ReadItems($"{Paths.DashboardsPathV2}/display?deviceId={deviceId}&page=1&pageSize=10");
+        var itemV2 = listedV2.FirstOrDefault(item => item["id"]?.GetValue<Guid>() == dashboardId);
+        Assert.True(itemV2 is not null, $"Version 2 does not list dashboard {dashboardId}.");
+        Assert.Contains(itemV2["positionedWidgets"]!.AsArray().OfType<JsonObject>(), positioned =>
+            positioned["widgetId"]?.GetValue<Guid>() == widgetId);
+
+        var dashboard = await ReadJson($"{Paths.DashboardsPath}/{dashboardId}");
+        Assert.Equal(DashboardRows, dashboard["configuration"]?["rows"]?.GetValue<int>());
+        Assert.Contains(dashboard["configuration"]!["positionedWidgets"]!.AsArray().OfType<JsonObject>(), positioned =>
+            positioned["widgetId"]?.GetValue<Guid>() == widgetId);
+
+        return dashboardId;
+    }
+
+    private async Task<JsonObject> FindGuestDeviceSharing(Guid deviceId)
+    {
+        var items = await ReadItems($"{Paths.DevicesPath}/sharings?deviceId={deviceId}");
+        var guest = items.FirstOrDefault(item => string.Equals(
+            item["friendEmail"]?.GetValue<string>(), Settings.Guest.Email, StringComparison.OrdinalIgnoreCase));
+        Assert.True(guest is not null, $"The sharings of device {deviceId} do not list {Settings.Guest.Email}.");
+
+        return guest;
+    }
+
+    private async Task<List<JsonObject>> ReadItems(string path) =>
+        (await ReadJson(path))["items"]!.AsArray().OfType<JsonObject>().ToList();
+
+    private async Task<JsonObject> ReadJson(string path)
+    {
+        using var response = await Owner.GetAsync(path);
+        await AssertStatus(HttpStatusCode.OK, response);
+
+        return await Read<JsonObject>(response);
     }
 
     // The API allows one broker for each address, and this broker stays while the other tests run.
