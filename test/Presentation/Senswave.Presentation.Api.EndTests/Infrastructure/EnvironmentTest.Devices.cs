@@ -11,6 +11,8 @@ public abstract partial class EnvironmentTest
     protected const int DashboardRows = 6;
     protected const int DashboardColumns = 4;
 
+    private static readonly TimeSpan SubscriptionTimeout = TimeSpan.FromSeconds(30);
+
     /// <summary>
     /// A home with a room and a test broker attached; the client of the broker is started when asked.
     /// </summary>
@@ -137,6 +139,53 @@ public abstract partial class EnvironmentTest
 
         Tracker.Add($"dashboard {dashboardId}", () => DeleteIfPresent(Owner, $"{Paths.DashboardsPath}/{dashboardId}"));
         return dashboardId;
+    }
+
+    /// <summary>
+    /// Gives the device a Switch tile on the boolean operation and registers in <see cref="Tracker"/>
+    /// the reset to the default tile, because the API refuses to delete an operation that a tile
+    /// uses. Set the tile after the operation is created: the tracker resets it first.
+    /// </summary>
+    protected async Task SetSwitchTile(Guid deviceId, Guid operationId)
+    {
+        var device = $"{Paths.DevicesPath}/{deviceId}";
+
+        using var response = await Owner.PatchAsync(device, Json(new JsonObject
+        {
+            ["type"] = "Switch",
+            ["operationId"] = operationId,
+        }));
+
+        await AssertStatus(HttpStatusCode.NoContent, response);
+        Tracker.Add($"tile of device {deviceId}", () => ResetTile(device));
+    }
+
+    /// <summary>
+    /// Starts the client of the broker and waits until the worker has subscribed to the topics that
+    /// exist now. Create the operations first: the worker subscribes to a later topic on its own
+    /// time, and nothing shows when it has done so.
+    /// </summary>
+    protected async Task StartClientAndWaitForSubscriptions(Guid brokerId)
+    {
+        await StartClient(brokerId);
+        var sessionId = await ReadLatestSessionId(brokerId);
+
+        // The worker logs Connected after it has subscribed to the topics of the broker.
+        await Poll.Until(
+            async () => (await ReadSessionLogs(brokerId, sessionId)).Any(log => log.EventType == "Connected"),
+            SubscriptionTimeout,
+            $"session {sessionId} to log Connected");
+    }
+
+    // The default tile uses no operation. A device that is gone answers 404.
+    private async Task ResetTile(string device)
+    {
+        using var response = await Owner.PatchAsync(device, Json(new JsonObject { ["type"] = "Default" }));
+        if (response.StatusCode is HttpStatusCode.NoContent or HttpStatusCode.NotFound)
+            return;
+
+        var body = await response.Content.ReadAsStringAsync();
+        throw new InvalidOperationException($"PATCH {device} to the default tile answered {(int)response.StatusCode}: {body}");
     }
 
     private static JsonObject BooleanConfiguration() => new()

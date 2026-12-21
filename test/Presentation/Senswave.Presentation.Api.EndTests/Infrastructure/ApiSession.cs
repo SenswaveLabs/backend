@@ -20,6 +20,12 @@ public sealed class ApiSession : IDisposable
     public string RefreshToken { get; private set; } = string.Empty;
 
     /// <summary>
+    /// The current access token, for clients that do not send through <see cref="Client"/>, such as
+    /// the live updates hub.
+    /// </summary>
+    public string AccessToken { get; private set; } = string.Empty;
+
+    /// <summary>
     /// Signs in and accepts the current terms. Returns null when the API answers 401, for example
     /// when the account does not exist or its email is not confirmed.
     /// </summary>
@@ -70,6 +76,7 @@ public sealed class ApiSession : IDisposable
     private void Use(AuthResponse tokens)
     {
         Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokens.AccessToken);
+        AccessToken = tokens.AccessToken;
         RefreshToken = tokens.RefreshToken;
     }
 
