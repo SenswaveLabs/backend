@@ -14,6 +14,11 @@ public sealed class EnvironmentSettings
     private const string RunPrefixName = "SENSWAVE_RUN_PREFIX";
     private const string UpgradePrefixName = "SENSWAVE_UPGRADE_PREFIX";
     private const string ReadyTimeoutName = "SENSWAVE_READY_TIMEOUT_SECONDS";
+    private const string MqttHostForWorkerName = "SENSWAVE_MQTT_HOST_FOR_WORKER";
+    private const string MqttPortForWorkerName = "SENSWAVE_MQTT_PORT_FOR_WORKER";
+    private const string MqttHostForTestsName = "SENSWAVE_MQTT_HOST_FOR_TESTS";
+    private const string MqttPortForTestsName = "SENSWAVE_MQTT_PORT_FOR_TESTS";
+    private const string MqttTopicPrefixName = "SENSWAVE_MQTT_TOPIC_PREFIX";
     private const string VariablePrefix = "SENSWAVE_";
     private const int MinPrefixLength = 6;
 
@@ -26,7 +31,8 @@ public sealed class EnvironmentSettings
         TestAccount intruder,
         string runPrefix,
         string upgradePrefix,
-        TimeSpan readyTimeout)
+        TimeSpan readyTimeout,
+        MqttSettings mqtt)
     {
         ApiUrl = apiUrl;
         HealthUrl = healthUrl;
@@ -37,6 +43,7 @@ public sealed class EnvironmentSettings
         RunPrefix = runPrefix;
         UpgradePrefix = upgradePrefix;
         ReadyTimeout = readyTimeout;
+        Mqtt = mqtt;
     }
 
     public Uri ApiUrl { get; }
@@ -48,6 +55,7 @@ public sealed class EnvironmentSettings
     public string RunPrefix { get; }
     public string UpgradePrefix { get; }
     public TimeSpan ReadyTimeout { get; }
+    public MqttSettings Mqtt { get; }
 
     public static EnvironmentSettings Load()
     {
@@ -84,6 +92,12 @@ public sealed class EnvironmentSettings
         var owner = new TestAccount(Required("SENSWAVE_OWNER_EMAIL"), Required("SENSWAVE_OWNER_PASSWORD"));
         var guest = new TestAccount(Required("SENSWAVE_GUEST_EMAIL"), Required("SENSWAVE_GUEST_PASSWORD"));
         var intruder = new TestAccount(Required("SENSWAVE_INTRUDER_EMAIL"), Required("SENSWAVE_INTRUDER_PASSWORD"));
+        var mqttHostForWorker = Required(MqttHostForWorkerName);
+        var mqttPortForWorker = Required(MqttPortForWorkerName);
+        var mqttHostForTests = Required(MqttHostForTestsName);
+        var mqttPortForTests = Required(MqttPortForTestsName);
+        var mqttUsername = Required("SENSWAVE_MQTT_USERNAME");
+        var mqttPassword = Required("SENSWAVE_MQTT_PASSWORD");
 
         if (missing.Count > 0)
         {
@@ -116,6 +130,15 @@ public sealed class EnvironmentSettings
         var healthUrl = Optional(values, HealthUrlName);
         var mailboxUrl = Optional(values, MailboxUrlName);
 
+        var mqtt = new MqttSettings(
+            mqttHostForWorker,
+            Port(MqttPortForWorkerName, mqttPortForWorker),
+            mqttHostForTests,
+            Port(MqttPortForTestsName, mqttPortForTests),
+            mqttUsername,
+            mqttPassword,
+            Optional(values, MqttTopicPrefixName) ?? "e2e/");
+
         return new EnvironmentSettings(
             DirectoryUrl(ApiUrlName, apiUrl),
             healthUrl is null ? null : AbsoluteUrl(HealthUrlName, healthUrl),
@@ -125,7 +148,8 @@ public sealed class EnvironmentSettings
             intruder,
             runPrefix,
             upgradePrefix,
-            readyTimeout);
+            readyTimeout,
+            mqtt);
     }
 
     // The sweeper deletes every resource whose name starts with a prefix, so a short prefix is dangerous.
@@ -137,6 +161,11 @@ public sealed class EnvironmentSettings
                 $"{name} '{prefix}' must be at least {MinPrefixLength} characters long and end with '-'.");
         }
     }
+
+    private static int Port(string name, string value) =>
+        int.TryParse(value, out var port) && port is >= 1 and <= 65535
+            ? port
+            : throw new InvalidOperationException($"{name} '{value}' must be a port number from 1 to 65535.");
 
     private static string? Optional(IReadOnlyDictionary<string, string> values, string name) =>
         values.TryGetValue(name, out var value) && !string.IsNullOrWhiteSpace(value) ? value.Trim() : null;

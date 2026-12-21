@@ -125,6 +125,83 @@ public abstract class EnvironmentTest(EnvironmentFixture fixture, ITestOutputHel
                 item["friendEmail"]?.GetValue<string>(), email, StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>
+    /// A unique topic under the topic prefix: <c>{prefix}{kind}/{8 hex characters}</c>.
+    /// </summary>
+    protected string NewTopic(string kind) => $"{Settings.Mqtt.TopicPrefix}{kind}/{Guid.NewGuid():N}"[..(Settings.Mqtt.TopicPrefix.Length + kind.Length + 9)];
+
+    /// <summary>
+    /// Creates a broker that points to the MQTT broker of the settings, as the worker reaches it, and
+    /// registers in <see cref="Tracker"/> a delete that first stops its client.
+    /// </summary>
+    protected async Task<Guid> CreateBroker(HttpClient? client = null, string? name = null)
+    {
+        var creator = client ?? Owner;
+        var mqtt = Settings.Mqtt;
+
+        using var response = await creator.PostAsync(Paths.BrokersPath, Json(new JsonObject
+        {
+            ["name"] = name ?? NewName("broker"),
+            ["url"] = mqtt.HostForWorker,
+            ["clientName"] = NewName("client"),
+            ["port"] = mqtt.PortForWorker,
+            ["protocolVersion"] = "MqttV5",
+            ["useTls"] = false,
+            ["username"] = mqtt.Username,
+            ["password"] = mqtt.Password,
+        }));
+
+        await AssertStatus(HttpStatusCode.Created, response);
+        var brokerId = (await Read<JsonObject>(response))["id"]!.GetValue<Guid>();
+
+        Tracker.Add($"broker {brokerId}", () => BrokerClients.DeleteBroker(creator, brokerId));
+        return brokerId;
+    }
+
+    /// <summary>
+    /// Starts the MQTT client of the broker in the worker and waits until it is connected.
+    /// </summary>
+    protected async Task StartClient(Guid brokerId, HttpClient? client = null)
+    {
+        var owner = client ?? Owner;
+
+        using var response = await owner.PostAsync(Paths.ClientsPath(brokerId), Json(new JsonObject
+        {
+            ["username"] = Settings.Mqtt.Username,
+            ["password"] = Settings.Mqtt.Password,
+        }));
+
+        await AssertStatus(HttpStatusCode.NoContent, response);
+        await BrokerClients.WaitForStatus(owner, brokerId, BrokerClients.Connected);
+    }
+
+    /// <summary>
+    /// Stops the MQTT client of the broker and waits until the worker no longer has it.
+    /// </summary>
+    protected async Task StopClient(Guid brokerId, HttpClient? client = null)
+    {
+        var owner = client ?? Owner;
+
+        using var response = await owner.DeleteAsync(Paths.ClientsPath(brokerId));
+
+        await AssertStatus(HttpStatusCode.NoContent, response);
+        await BrokerClients.WaitForStatus(owner, brokerId, BrokerClients.NoClient);
+    }
+
+    /// <summary>
+    /// Makes the broker the data source of the home and registers in <see cref="Tracker"/> the
+    /// removal of the data source, because the API refuses to delete a broker that a home uses.
+    /// </summary>
+    protected async Task AttachBroker(Guid homeId, Guid brokerId)
+    {
+        var path = $"{Paths.HomesPath}/{homeId}/datasource";
+
+        using var response = await Owner.PutAsync(path, Json(new JsonObject { ["brokerId"] = brokerId }));
+
+        await AssertStatus(HttpStatusCode.NoContent, response);
+        Tracker.Add($"data source of home {homeId}", () => DeleteIfPresent(Owner, path));
+    }
+
     // A test may delete what it created itself. For a home that is gone the API answers 400, because
     // the account no longer owns it; for a room that is gone it answers 404.
     private static async Task DeleteIfPresent(HttpClient client, string path)

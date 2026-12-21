@@ -40,7 +40,7 @@ public sealed class EnvironmentFixture : IAsyncLifetime
         Guest = await SignIn(Settings.Guest);
         Intruder = await SignIn(Settings.Intruder);
 
-        // Homes that a stopped run left behind. The owner goes first, so its homes are gone before
+        // Homes and brokers that a stopped run left behind. The owner goes first, so its homes are gone before
         // the others would have to leave them. The upgrade tests keep their own prefix and data.
         foreach (var session in new[] { Owner, Guest, Intruder })
             await Sweeper.DeleteByPrefix(session.Client, Settings.RunPrefix);
