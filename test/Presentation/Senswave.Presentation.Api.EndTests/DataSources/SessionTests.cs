@@ -23,18 +23,11 @@ public class SessionTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         Assert.True(session is not null, $"The sessions of broker {brokerId} do not list session {sessionId}.");
         Assert.True(session["finished"]?.GetValue<bool>(), $"Session {sessionId} of a stopped client is not finished.");
 
-        // Act: the worker writes the logs through the message bus, so the Connected log may come a
-        // moment after the client connected
-        var logs = await Poll.Until(
-            async () =>
-            {
-                var read = await ReadSessionLogs(brokerId, sessionId);
-                return read.Any(log => log.EventType == "Connected") ? read : null;
-            },
+        // Act and Assert: the worker writes the logs through the message bus, so the Connected log
+        // may come a moment after the client connected. The poll fails when it never comes.
+        await Poll.Until(
+            async () => (await ReadSessionLogs(brokerId, sessionId)).Any(log => log.EventType == "Connected"),
             TimeSpan.FromSeconds(30),
             $"session {sessionId} to log Connected");
-
-        // Assert
-        Assert.Contains(logs, log => log.EventType == "Connected");
     }
 }

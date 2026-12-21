@@ -9,7 +9,7 @@ namespace Senswave.Presentation.Api.EndTests.Infrastructure;
 [Collection(EnvironmentCollection.Name)]
 public abstract class EnvironmentTest(EnvironmentFixture fixture, ITestOutputHelper output) : IAsyncLifetime
 {
-    private const int MaxNameLength = 29;
+    internal const int MaxNameLength = 29;
 
     private readonly Lazy<HttpClient> _anonymous = new(fixture.CreateAnonymousClient);
 
@@ -128,7 +128,7 @@ public abstract class EnvironmentTest(EnvironmentFixture fixture, ITestOutputHel
     /// <summary>
     /// A unique topic under the topic prefix: <c>{prefix}{kind}/{8 hex characters}</c>.
     /// </summary>
-    protected string NewTopic(string kind) => $"{Settings.Mqtt.TopicPrefix}{kind}/{Guid.NewGuid():N}"[..(Settings.Mqtt.TopicPrefix.Length + kind.Length + 9)];
+    protected string NewTopic(string kind) => $"{Settings.Mqtt.TopicPrefix}{kind}/{Guid.NewGuid().ToString("N")[..8]}";
 
     /// <summary>
     /// Creates a broker that points to the MQTT broker of the settings, as the worker reaches it, and

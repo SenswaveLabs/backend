@@ -115,10 +115,15 @@ public sealed class MqttDevice : IAsyncDisposable
     {
         _client.ApplicationMessageReceivedAsync -= OnMessage;
 
-        if (_client.IsConnected)
-            await _client.DisconnectAsync();
-
-        _client.Dispose();
+        try
+        {
+            if (_client.IsConnected)
+                await _client.DisconnectAsync();
+        }
+        finally
+        {
+            _client.Dispose();
+        }
     }
 
     private Task OnMessage(MqttApplicationMessageReceivedEventArgs args)

@@ -21,8 +21,8 @@ endpoints that have a v2 twin ([283](https://github.com/SenswaveLabs/backend/iss
 endpoint and its v2 twin have separate rows here.
 
 `UpgradeTests` (`BeforeUpgrade_CreatesTheDataSet`, `AfterUpgrade_TheDataSetSurvived`) also calls
-home, room, sharing, user settings, broker, subscription and home data source endpoints, and starts and stops
-the MQTT client of the upgrade broker; the rows name the ordinary tests only.
+home, room, sharing, user settings, broker, subscription and home data source endpoints, and
+starts and stops the MQTT client of the upgrade broker; the rows name the ordinary tests only.
 
 | Method | Route | Version | Covering test | Stage |
 |--------|-------|---------|---------------|-------|

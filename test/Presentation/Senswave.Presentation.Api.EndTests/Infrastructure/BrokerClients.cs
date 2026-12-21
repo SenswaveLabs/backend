@@ -18,9 +18,9 @@ public static class BrokerClients
 
     /// <summary>
     /// Waits until the client of the broker reports <paramref name="expected"/>. The error names the
-    /// last status it saw.
+    /// last status it saw, and <paramref name="note"/> when given.
     /// </summary>
-    public static async Task WaitForStatus(HttpClient client, Guid brokerId, string expected)
+    public static async Task WaitForStatus(HttpClient client, Guid brokerId, string expected, string? note = null)
     {
         var last = "no answer yet";
         try
@@ -44,7 +44,7 @@ public static class BrokerClients
         }
         catch (TimeoutException exception)
         {
-            throw new TimeoutException($"{exception.Message} The last status was: {last}.", exception);
+            throw new TimeoutException($"{exception.Message} The last status was: {last}.{note}", exception);
         }
     }
 
@@ -54,21 +54,26 @@ public static class BrokerClients
     /// </summary>
     public static async Task<bool> StopIfRunning(HttpClient client, Guid brokerId)
     {
+        string? note = null;
         using (var stop = await client.DeleteAsync(Paths.ClientsPath(brokerId)))
         {
             // 204: stopped. 400: no client runs. 404: the broker is gone.
             if (stop.StatusCode == HttpStatusCode.NotFound)
                 return false;
 
+            var body = await stop.Content.ReadAsStringAsync();
             if (stop.StatusCode is not (HttpStatusCode.NoContent or HttpStatusCode.BadRequest))
             {
-                var body = await stop.Content.ReadAsStringAsync();
                 throw new InvalidOperationException(
                     $"DELETE {Paths.ClientsPath(brokerId)} answered {(int)stop.StatusCode}: {body}");
             }
+
+            // A 400 is taken as "no client runs"; its body shows the cause when it was not that.
+            if (stop.StatusCode == HttpStatusCode.BadRequest)
+                note = $" The stop request answered 400: {body}";
         }
 
-        await WaitForStatus(client, brokerId, NoClient);
+        await WaitForStatus(client, brokerId, NoClient, note);
         return true;
     }
 

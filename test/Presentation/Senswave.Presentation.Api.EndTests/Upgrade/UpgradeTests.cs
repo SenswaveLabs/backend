@@ -27,6 +27,12 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         // Arrange: full cleaning, the owner goes first so its homes are gone before the others leave
         // them; the sweep deletes the homes before the brokers they use
         var brokerHost = UpgradeBrokerHost();
+        foreach (var name in new[] { BrokerName, ClientName })
+        {
+            if (name.Length > MaxNameLength)
+                throw new InvalidOperationException($"The name '{name}' is longer than {MaxNameLength} characters. Use a shorter upgrade prefix.");
+        }
+
         foreach (var session in new[] { Fixture.Owner, Fixture.Guest, Fixture.Intruder })
             await Sweeper.DeleteByPrefix(session.Client, Settings.UpgradePrefix);
 

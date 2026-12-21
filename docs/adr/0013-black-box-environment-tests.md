@@ -21,7 +21,7 @@ The API is also tested from the outside, against a running environment, and CI u
 published version to the branch.
 
 - The project `test/Presentation/Senswave.Presentation.Api.EndTests` talks to the API only through
-  HTTP, and later SignalR and MQTT. It references `Senswave.TestContracts` (response models and
+  HTTP and MQTT, and later SignalR. It references `Senswave.TestContracts` (response models and
   paths) and no project in `src`, so the compiler stops a test from reading the database or a
   service. The trait is `Collection=EnvironmentTests`, so `ci.yaml` never runs these tests.
 - The address and the three accounts (owner, guest, intruder) come from `SENSWAVE_*` variables

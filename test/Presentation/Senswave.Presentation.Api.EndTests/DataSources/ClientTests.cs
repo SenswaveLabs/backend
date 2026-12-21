@@ -47,6 +47,9 @@ public class ClientTests(EnvironmentFixture fixture, ITestOutputHelper output) :
         await AssertStatus(HttpStatusCode.OK, readBroker);
         var clientId = (await Read<JsonObject>(readBroker))["clientName"]!.GetValue<string>();
 
+        // The test must never take over a session that is not its own on a shared broker.
+        Assert.StartsWith(Settings.RunPrefix, clientId, StringComparison.Ordinal);
+
         // A device with the same id takes the session over. The broker disconnects the worker's
         // client, and the worker does not reconnect after a takeover.
         await using (await MqttDevice.Connect(Settings.Mqtt, clientId))
@@ -54,7 +57,8 @@ public class ClientTests(EnvironmentFixture fixture, ITestOutputHelper output) :
             await BrokerClients.WaitForStatus(Owner, brokerId, BrokerClients.ConnectionLost);
         }
 
-        // Act
+        // Act: the Stopped state lasts only for the cleanup span of the worker (120 seconds by
+        // default). A restart that answers 400 after a long wait means that window was missed.
         using var restart = await Owner.PatchAsync($"{Paths.ClientsPath(brokerId)}/restart", null);
 
         // Assert
