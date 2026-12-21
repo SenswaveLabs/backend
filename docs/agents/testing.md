@@ -51,13 +51,23 @@ in [environment tests coverage](environment-tests-coverage.md).
 
 Rules:
 
-- Use only what a client can use: HTTP, and later SignalR and MQTT from the outside.
+- Use only what a client can use: HTTP, MQTT from the outside, and later SignalR.
 - Extend `EnvironmentTest`, and put `[Trait("Collection", "EnvironmentTests")]` on the class. The
   three accounts (owner, guest, intruder) are signed in once by the fixture. A test does not sign
   in, except the tests of the sign-in itself.
 - Make names with `NewName`. They start with the run prefix, so the cleaning can find them.
 - Create resources through the helpers (`CreateHome`, `CreateRoom`, `ShareHome`), so the tracker
   deletes them, also when the test fails. A resource without the prefix is never deleted.
+- MQTT: `CreateBroker` makes a broker that points to the test broker, as the worker sees it, and
+  the tracker stops its client and deletes it. `StartClient` starts the MQTT client of the worker
+  and waits until it is connected. `MqttDevice` is a device that connects to the test broker from
+  the machine of the test, and publishes or waits for a message. `NewTopic` makes a topic under
+  `SENSWAVE_MQTT_TOPIC_PREFIX`. Wait for a message or a state with `Poll.Until`, never with a fixed
+  delay.
+- A broker address (url and port) is unique across all accounts: a second broker with the same
+  address gets 409. So a scenario holds at most one broker (an account may have 2), and the tests
+  of one environment must not run in parallel. The upgrade data set has its own broker under a
+  second name of the same test broker (`SENSWAVE_MQTT_UPGRADE_HOST_FOR_WORKER`).
 - A test that changes the state of an account restores it.
 - Tests must work with the production rate limits and with accounts that other runs also use. The
   HTTP client waits and sends a request again after a 429 answer. Never raise a limit for the tests.

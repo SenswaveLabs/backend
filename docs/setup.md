@@ -182,6 +182,20 @@ the shell wins over the file.
 | `SENSWAVE_RUN_PREFIX` | Prefix of the resources of ordinary tests. Default `e2e-run-` |
 | `SENSWAVE_UPGRADE_PREFIX` | Prefix of the upgrade data set. Default `e2e-upgrade-` |
 | `SENSWAVE_READY_TIMEOUT_SECONDS` | How long to wait for the environment to be ready. Default 180 |
+| `SENSWAVE_MQTT_HOST_FOR_WORKER`, `SENSWAVE_MQTT_PORT_FOR_WORKER` | Address of the MQTT broker as the worker of the environment reaches it. The tests write it into the brokers they create. Required |
+| `SENSWAVE_MQTT_HOST_FOR_TESTS`, `SENSWAVE_MQTT_PORT_FOR_TESTS` | Address of the same broker as the machine that runs the tests reaches it. Required |
+| `SENSWAVE_MQTT_USERNAME`, `SENSWAVE_MQTT_PASSWORD` | Credentials of the broker, used by the worker and by the tests. Required |
+| `SENSWAVE_MQTT_UPGRADE_HOST_FOR_WORKER` | A second name of the same broker for the upgrade data set, because the API allows one broker for each address. Different from the host above. Needed only for the two upgrade phases |
+| `SENSWAVE_MQTT_TOPIC_PREFIX` | Prefix of the topics of the tests. Default `e2e/` |
+
+The MQTT broker has two addresses because two programs reach it. On the local environment the
+worker is in the Docker network and uses `mqtt:1883`, and the tests use `localhost:7007`; the second
+name `mqtt-upgrade` is a network alias of the `senswave.mqtt` service in `docker/docker-compose.yml`.
+On another environment (staging, production) the broker must be reachable from the worker of that
+environment under the "for worker" address, and from the machine that runs the tests under the
+"for tests" address. The address must belong to the tests: no real user may use it, because a
+broker address is unique across all accounts and a second broker with it gets 409. The tests start
+MQTT clients of the worker and publish to the broker, so use a broker made for tests.
 
 The three accounts must be accounts made for tests. The tests delete the homes and other
 resources whose names start with the prefixes, on these accounts. Never use the account of a real

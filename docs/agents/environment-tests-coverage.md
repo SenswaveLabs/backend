@@ -21,7 +21,8 @@ endpoints that have a v2 twin ([283](https://github.com/SenswaveLabs/backend/iss
 endpoint and its v2 twin have separate rows here.
 
 `UpgradeTests` (`BeforeUpgrade_CreatesTheDataSet`, `AfterUpgrade_TheDataSetSurvived`) also calls
-home, room, sharing and user settings endpoints; the rows name the ordinary tests only.
+home, room, sharing, user settings, broker, subscription and home data source endpoints, and
+starts and stops the MQTT client of the upgrade broker; the rows name the ordinary tests only.
 
 | Method | Route | Version | Covering test | Stage |
 |--------|-------|---------|---------------|-------|
@@ -49,8 +50,8 @@ home, room, sharing and user settings endpoints; the rows name the ordinary test
 | DELETE | homes/{homeId} | 1 | `HomeTests.Home_Lifecycle` | 1 |
 | GET | homes/current | 1 | `HomeTests.Home_Lifecycle` | 1 |
 | GET | homes/icons | 1 | `HomeTests.HomeIcons_AreListed` | 1 |
-| PUT | homes/{homeId}/datasource | 1 | needs a broker | 2 (#279) |
-| DELETE | homes/{homeId}/datasource | 1 | needs a broker | 2 (#279) |
+| PUT | homes/{homeId}/datasource | 1 | `HomeDataSourceTests.HomeDataSource_SetAndRemove` | 2 |
+| DELETE | homes/{homeId}/datasource | 1 | `HomeDataSourceTests.HomeDataSource_SetAndRemove` | 2 |
 | POST | homes/{homeId}/rooms | 1 | `RoomTests.Room_Lifecycle`, `HomeAccessTests` | 1 |
 | GET | homes/{homeId}/rooms/{roomId} | 1 | `RoomTests.Room_Lifecycle` | 1 |
 | GET | homes/{homeId}/rooms/display | 1 | `RoomTests.Room_Lifecycle`, `HomeAccessTests` | 1 |
@@ -61,22 +62,22 @@ home, room, sharing and user settings endpoints; the rows name the ordinary test
 | GET | homes/sharings | 1 | `HomeSharingTests`.Sharing_InviteAcceptListLeave | 1 |
 | DELETE | homes/sharings/leave/{homeId} | 1 | `HomeSharingTests`.Sharing_InviteAcceptListLeave | 1 |
 | DELETE | homes/sharings/{homeSharingId} | 1 | `HomeSharingTests`.Sharing_OwnerDeletesIt | 1 |
-| POST | datasources/brokers | 1 | none yet | 2 (#279) |
-| POST | datasources/brokers/{brokerId}/subscriptions | 1 | none yet | 2 (#279) |
-| DELETE | datasources/brokers/{brokerId} | 1 | none yet | 2 (#279) |
-| DELETE | datasources/brokers/{brokerId}/subscriptions/{subscriptionId} | 1 | none yet | 2 (#279) |
-| GET | datasources/brokers/{brokerId} | 1 | none yet | 2 (#279) |
-| GET | datasources/brokers | 2 | none yet | 2 (#279) |
-| GET | datasources/brokers | 1 | none yet | 2 (#279) |
-| GET | datasources/brokers/{brokerId}/subscriptions | 2 | none yet | 2 (#279) |
-| GET | datasources/brokers/{brokerId}/subscriptions | 1 | none yet | 2 (#279) |
-| PATCH | datasources/brokers/{brokerId} | 1 | none yet | 2 (#279) |
-| GET | datasources/brokers/{brokerId}/clients | 1 | none yet | 2 (#279) |
-| PATCH | datasources/brokers/{brokerId}/clients/restart | 1 | none yet | 2 (#279) |
-| POST | datasources/brokers/{brokerId}/clients | 1 | none yet | 2 (#279) |
-| DELETE | datasources/brokers/{brokerId}/clients | 1 | none yet | 2 (#279) |
-| GET | datasources/brokers/{brokerId}/sessions/{sessionId} | 1 | none yet | 2 (#279) |
-| GET | datasources/brokers/{brokerId}/sessions | 1 | none yet | 2 (#279) |
+| POST | datasources/brokers | 1 | `BrokerTests.Broker_Lifecycle` (through `CreateBroker`) | 2 |
+| POST | datasources/brokers/{brokerId}/subscriptions | 1 | `SubscriptionTests.Subscription_Lifecycle`, `BrokerAccessTests.Intruder_CannotReachTheBroker` | 2 |
+| DELETE | datasources/brokers/{brokerId} | 1 | `BrokerTests.Broker_Lifecycle`, `BrokerAccessTests.Intruder_CannotReachTheBroker` | 2 |
+| DELETE | datasources/brokers/{brokerId}/subscriptions/{subscriptionId} | 1 | `SubscriptionTests.Subscription_Lifecycle` | 2 |
+| GET | datasources/brokers/{brokerId} | 1 | `BrokerTests.Broker_Lifecycle`, `BrokerAccessTests` | 2 |
+| GET | datasources/brokers | 2 | `BrokerTests.Broker_Lifecycle` | 2 |
+| GET | datasources/brokers | 1 | `BrokerTests.Broker_Lifecycle` | 2 |
+| GET | datasources/brokers/{brokerId}/subscriptions | 2 | `SubscriptionTests.Subscription_Lifecycle`, `BrokerAccessTests.Intruder_CannotReachTheBroker` (an empty list for a foreign broker) | 2 |
+| GET | datasources/brokers/{brokerId}/subscriptions | 1 | `SubscriptionTests.Subscription_Lifecycle`, `BrokerAccessTests.Intruder_CannotReachTheBroker` (404 for a foreign broker) | 2 |
+| PATCH | datasources/brokers/{brokerId} | 1 | `BrokerTests.Broker_Lifecycle`, `BrokerAccessTests.Intruder_CannotReachTheBroker` | 2 |
+| GET | datasources/brokers/{brokerId}/clients | 1 | `ClientTests.Client_StartStateRestartStop`, `ClientTests.Client_RestartAfterLostConnection` | 2 |
+| PATCH | datasources/brokers/{brokerId}/clients/restart | 1 | `ClientTests.Client_RestartAfterLostConnection` (204, after the MQTT session was taken over), `ClientTests.Client_StartStateRestartStop` (400 for a connected client) | 2 |
+| POST | datasources/brokers/{brokerId}/clients | 1 | `ClientTests.Client_StartStateRestartStop`, `ClientTests.Client_ReceivesAMessageFromTheBroker` | 2 |
+| DELETE | datasources/brokers/{brokerId}/clients | 1 | `ClientTests.Client_StartStateRestartStop` (204, and 400 for a client that is not running) | 2 |
+| GET | datasources/brokers/{brokerId}/sessions/{sessionId} | 1 | `SessionTests.Sessions_AreListedAndReadable`, `ClientTests.Client_ReceivesAMessageFromTheBroker` | 2 |
+| GET | datasources/brokers/{brokerId}/sessions | 1 | `SessionTests.Sessions_AreListedAndReadable` | 2 |
 | POST | devices/dashboards | 1 | none yet | 3 (#280) |
 | DELETE | devices/dashboards/{dashboardId}/widgets/{widgetId} | 1 | none yet | 3 (#280) |
 | DELETE | devices/dashboards/{dashboardId} | 1 | none yet | 3 (#280) |

@@ -34,7 +34,7 @@ Command: `docker-compose up -d`.
 
 ## MQTT broker
 
-The environment has a Mosquitto broker. Inside the Compose network its host is `mqtt` (port 1883). From your machine use `localhost:7007` (set by `MQTT_PORT`). The user file in `mosquitto/pwfile` holds only test credentials, and the broker also accepts anonymous clients.
+The environment has a Mosquitto broker. Inside the Compose network its host is `mqtt` (port 1883). From your machine use `localhost:7007` (set by `MQTT_PORT`). The user file in `mosquitto/pwfile` holds only test credentials, and the broker also accepts anonymous clients. The same broker also answers to the second name `mqtt-upgrade`, because the API allows one broker for each address and the upgrade test keeps its own broker while the other environment tests run.
 
 ## Run the published version
 
