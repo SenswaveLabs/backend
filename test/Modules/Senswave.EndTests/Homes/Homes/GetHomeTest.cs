@@ -107,7 +107,7 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(homeDto);
         Assert.NotEmpty(homeDto.Rooms);
-        Assert.NotEqual(room, homeDto.Rooms.First().Id);
+        Assert.Equal(room, homeDto.Rooms.First().Id);
     }
 
     [Fact]
