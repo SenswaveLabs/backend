@@ -23,7 +23,8 @@ public class LastOperationValueConsumer(
 
         var response = new LastOperationValueResponse
         {
-            LastValue = operation!.Values.Last().Value
+            // The values come from the database in no guaranteed order, so the newest is chosen by time.
+            LastValue = operation.Values.MaxBy(value => value.ProcessedAtUtc)!.Value
         };
 
         logger.LogInformation(
