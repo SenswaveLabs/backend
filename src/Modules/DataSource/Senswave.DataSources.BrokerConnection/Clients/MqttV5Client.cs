@@ -18,8 +18,9 @@ public class MqttV5Client(
         IMqttClient client,
         IMessageBus messageBus,
         IDataSourcesActivityProvider activityProvider,
+        TimeProvider timeProvider,
         ILogger<BaseClient> logger)
-    : BaseClient(brokerId, sessionId, optionsBuilder, options, brokerRateLimiter, subscribtions, client, messageBus, activityProvider, logger)
+    : BaseClient(brokerId, sessionId, optionsBuilder, options, brokerRateLimiter, subscribtions, client, messageBus, activityProvider, timeProvider, logger)
 {
     #region Protected
 

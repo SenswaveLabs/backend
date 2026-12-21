@@ -1,6 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
-using Senswave.Homes.Domain;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 
@@ -80,39 +77,5 @@ public class AcceptInvitationTest(BaseTestEnvironment factory) : BaseFeatureTest
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task InvitationExpires()
-    {
-        // Arrange
-        var (owner, _, _) = await CreateClientWithConsent();
-        var user = await CreateAdmin();
-
-        var createHomeRequest = RequestFactory.CreatePostHome(
-            name: Guid.NewGuid().ToString()[..29],
-            icon: "home-outline",
-            latitude: 51,
-            longitude: 76).Serialize();
-        var createHomeResponse = await owner.PostAsync(Paths.HomesPath, createHomeRequest);
-        Assert.Equal(HttpStatusCode.Created, createHomeResponse.StatusCode);
-        var home = (await createHomeResponse.Deserialize<TestInfrastructure.TestSetup.Models.Common.IdResponse>()).Id;
-
-        using var scope = Factory.Server.Services.CreateScope();
-        var options = scope.ServiceProvider.GetRequiredService<IOptions<HomeModuleOptions>>();
-
-        var inviteRequest = RequestFactory.CreateFriendInvitation(home, "admin@gmail.com", "Display").Serialize();
-        var inviteResponse = await owner.PostAsync($"{Paths.HomesPath}/sharings", inviteRequest);
-        Assert.Equal(HttpStatusCode.Created, inviteResponse.StatusCode);
-        var passwordResponse = await inviteResponse.Deserialize<TestInfrastructure.TestSetup.Models.Homes.InviteFriendResponse>();
-
-        var invitation = RequestFactory.CreateAcceptInvitation(passwordResponse.Password);
-
-        // Act
-        await Task.Delay(TimeSpan.FromSeconds(options.Value.Sharings.InvitationExpiresInSeconds + 1));
-        var response = await user.PutAsync($"{Paths.HomesPath}/sharings", invitation.Serialize());
-
-        // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }

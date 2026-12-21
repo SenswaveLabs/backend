@@ -196,7 +196,7 @@ return Result<Widget>.Success(widget);
   transaction, with rules between the steps, keep the steps in a service and the rules in the
   domain, and use the unit of work of the module for the transaction and the row locks
   ([ADR 0012](../adr/0012-unit-of-work-for-multi-step-transactions.md)).
-- Store dates in UTC: `DateTime.UtcNow`.
+- Store dates in UTC: `timeProvider.GetUtcNow().UtcDateTime`. See [Read the clock](#read-the-clock).
 - The API applies migrations at startup. Never edit a migration that has been merged.
 
 Add a migration, here for Devices:
@@ -207,6 +207,27 @@ dotnet ef migrations add <Name> --project src/Modules/Devices/Senswave.Devices.I
 
 Review the generated migration before you merge: renames can be generated as drop and create,
 which loses data.
+
+## Read the clock
+
+Read the current time only from an injected `TimeProvider`, never from `DateTime.UtcNow` or
+`DateTimeOffset.UtcNow`. The hosts register `TimeProvider.System` once, in
+`Senswave.Infrastructure`.
+
+- Compare with the clock in the application, not in SQL: pass `now` as a parameter to the query, so
+  that tests can move time.
+- Rules in `Domain` take `now` as a parameter instead of a `TimeProvider`.
+- Wait with `Task.Delay(delay, timeProvider, cancellationToken)` and set timeouts with
+  `new CancellationTokenSource(timeout, timeProvider)`.
+
+In tests, move the clock instead of waiting:
+
+- unit tests use `FakeTimeProvider` from `Microsoft.Extensions.TimeProvider.Testing`. Check both
+  sides of a limit: one tick before and one tick after;
+- end-to-end tests use `Time.Advance(...)`. `TestTimeProvider` is the real clock plus an offset, so
+  tokens and background workers of the host keep running. The clock of a host stays moved for
+  every test of the class, and all hosts share one database, so put such tests in their own class
+  and use only users they create. Example: `InvitationExpiryTests`.
 
 ## Log and trace
 

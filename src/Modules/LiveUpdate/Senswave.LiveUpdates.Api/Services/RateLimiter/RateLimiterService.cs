@@ -6,13 +6,14 @@ namespace Senswave.LiveUpdates.Api.Services.RateLimiter;
 
 public class RateLimitingService(
     IOptions<LiveUpdatesOptions> options,
+    TimeProvider timeProvider,
     ILogger<RateLimitingService> logger) : IRateLimiterService
 {
     private ConcurrentDictionary<string, ConcurrentQueue<DateTime>> Connections { get; } = new();
 
     public Task<Result> RateLimitingAllowsToWork(string connectionId)
     {
-        var now = DateTime.UtcNow;
+        var now = timeProvider.GetUtcNow().UtcDateTime;
 
         var timeWindow = TimeSpan.FromSeconds(options.Value.RateLimiter.ReplenishmentPeriodSeconds);
         var maxTokens = options.Value.RateLimiter.TokensPerPeriod;

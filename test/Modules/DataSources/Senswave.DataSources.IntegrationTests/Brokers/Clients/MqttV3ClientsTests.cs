@@ -115,7 +115,8 @@ public class MqttV3ClientsTests : IClassFixture<MosquittoContainerFixture>
             _loggerMock.Object,
             _clientLoggerMock.Object,
             _rateLimiterLoggerMock.Object,
-            _mqttFactory);
+            _mqttFactory,
+            TimeProvider.System);
     }
 
     [Theory]

@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Senswave.Infrastructure.Behaviors;
 using Senswave.Infrastructure.Diagnostics;
 using Senswave.Infrastructure.Messaging.Extensions;
@@ -28,6 +29,9 @@ public static class InfrastructureModule
         // Cache
         services.AddDistributedMemoryCache();
 
+        // Time: read the clock only through TimeProvider, so tests can move it.
+        services.TryAddSingleton(TimeProvider.System);
+
         // Http
         services.AddOptions();
 
@@ -48,6 +52,9 @@ public static class InfrastructureModule
 
         // Cache
         services.AddDistributedMemoryCache();
+
+        // Time: read the clock only through TimeProvider, so tests can move it.
+        services.TryAddSingleton(TimeProvider.System);
 
         // Http
         services.AddOptions();

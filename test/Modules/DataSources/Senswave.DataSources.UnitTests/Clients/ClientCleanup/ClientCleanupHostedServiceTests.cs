@@ -49,6 +49,7 @@ public class ClientCleanupHostedServiceTests
         _cleanupService = new CleanupService(
             _clientServiceMock.Object,
             _clientCleanupOptions.Object,
+            TimeProvider.System,
             _cleanupLogger.Object);
 
         _gracefulStopClientService = new();

@@ -9,6 +9,7 @@ namespace Senswave.DataSources.BrokerConnection.Features.Cleanup;
 
 public class CleanupService(IClientService clientService,
     IOptions<ClientCleanupOptions> cleanupOptions,
+    TimeProvider timeProvider,
     ILogger<CleanupService> logger) : ICleanupService
 {
 
@@ -67,7 +68,7 @@ public class CleanupService(IClientService clientService,
             logger.LogError("[Client Cleaner][Client: {ClientId}] Failed to transfer client to cleanup.", clientIdentifier);
     }
     private bool ShouldBeRemoved(IClient client) => client.Remove &&
-        DateTime.UtcNow - client.DisconnectedAtUtc > TimeSpan.FromMilliseconds(_configuration.ClientCleanupSpanMiliseconds);
+        timeProvider.GetUtcNow().UtcDateTime - client.DisconnectedAtUtc > TimeSpan.FromMilliseconds(_configuration.ClientCleanupSpanMiliseconds);
 
     #endregion
 }

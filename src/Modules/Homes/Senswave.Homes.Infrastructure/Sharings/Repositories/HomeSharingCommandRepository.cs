@@ -6,7 +6,8 @@ namespace Senswave.Homes.Infrastructure.Sharings.Repositories;
 
 internal sealed class HomeSharingCommandRepository(
     ILogger<HomeSharingCommandRepository> logger,
-    HomesContext context) : IHomeSharingCommandRepository
+    HomesContext context,
+    TimeProvider timeProvider) : IHomeSharingCommandRepository
 {
     public async Task<Result> CreateHomeSharing(HomeSharing homeSharing, int maxUsersPerHome, CancellationToken cancellationToken)
     {
@@ -53,9 +54,12 @@ internal sealed class HomeSharingCommandRepository(
 
         try
         {
+            // Compared with the application clock, not the database clock, so tests can move time.
+            var now = timeProvider.GetUtcNow().UtcDateTime;
+
             // One statement, because a concurrent request may delete the same expired invitations first
             await context.HomeInvitations
-                .Where(x => x.Home!.OwnerId == ownerId && x.ExpirationTimeUtc <= DateTime.UtcNow)
+                .Where(x => x.Home!.OwnerId == ownerId && x.ExpirationTimeUtc <= now)
                 .ExecuteDeleteAsync(cancellationToken);
 
             var existingInvitation = await context.HomeInvitations
@@ -68,7 +72,7 @@ internal sealed class HomeSharingCommandRepository(
             }
 
             var activeCount = await context.HomeInvitations
-                .Where(x => x.Home!.OwnerId == ownerId && x.ExpirationTimeUtc > DateTime.UtcNow)
+                .Where(x => x.Home!.OwnerId == ownerId && x.ExpirationTimeUtc > now)
                 .CountAsync(cancellationToken);
 
             if (activeCount >= maxActiveInvitations)

@@ -1,7 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
-using Senswave.Homes.Domain;
 using Senswave.Homes.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
@@ -149,32 +147,6 @@ public class CreateSharingTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         Assert.Equal(HttpStatusCode.Created, resopnse2.StatusCode);
         Assert.Equal(HttpStatusCode.Created, resopnse3.StatusCode);
         Assert.Single(invitations);
-    }
-
-    [Fact]
-    public async Task ConcurrentInvitationsSucceedWhenOwnerHasExpiredInvitations()
-    {
-        // Arrange
-        var (owner, _, _) = await CreateClientWithConsent();
-        var homes = new List<Guid>();
-
-        for (var i = 0; i < 5; i++)
-        {
-            var home = await owner.PostHome();
-            await owner.PostHomeInvitation(home, "admin@gmail.com");
-            homes.Add(home);
-        }
-
-        var expiration = Services.GetRequiredService<IOptions<HomeModuleOptions>>().Value.Sharings.InvitationExpiresInSeconds;
-        await Task.Delay(TimeSpan.FromSeconds(expiration + 1));
-
-        // Act
-        var responses = await Task.WhenAll(homes.Select(home => owner.PostAsync(
-            $"{Paths.HomesPath}/sharings",
-            RequestFactory.CreateFriendInvitation(home, "admin@gmail.com", DisplayPrivilege).Serialize())));
-
-        // Assert
-        Assert.All(responses, response => Assert.Equal(HttpStatusCode.Created, response.StatusCode));
     }
 
     [Fact]

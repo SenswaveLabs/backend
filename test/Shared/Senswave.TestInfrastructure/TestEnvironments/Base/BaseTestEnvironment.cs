@@ -19,6 +19,7 @@ using Senswave.TestInfrastructure.Helpers;
 using Senswave.TestInfrastructure.TestSetup.Initializers;
 using Senswave.Users.Application.Auth.Google.Services;
 using Senswave.Users.Domain.Interfaces;
+using Senswave.TestInfrastructure.Fixtures.Time;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
@@ -109,6 +110,11 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
 
     public Mock<IGoogleService> GoogleServiceMock { get; } = new();
 
+    /// <summary>
+    /// The clock of this host. Move it forward instead of waiting in a test.
+    /// </summary>
+    public TestTimeProvider Time { get; } = new();
+
     private static readonly Mock<IEmailService> SharedEmailServiceMock = new();
 
     /// <summary>
@@ -142,6 +148,7 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
 
             services.ReplaceService(GoogleServiceMock.Object);
             services.ReplaceService(EmailServiceMock.Object);
+            services.ReplaceService<TimeProvider>(Time);
         });
 
 

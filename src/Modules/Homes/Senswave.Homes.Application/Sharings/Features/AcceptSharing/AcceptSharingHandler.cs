@@ -10,6 +10,7 @@ public class AcceptSharingHandler(
     IHomeSharingCommandRepository repository,
     IPublishMessageBus messageBus,
     IPasswordHashingService hashingService,
+    TimeProvider timeProvider,
     ILogger<AcceptSharingHandler> logger) : ICommandHandler<AcceptSharingCommand>
 {
     public async Task<Result> Handle(AcceptSharingCommand request, CancellationToken cancellationToken)
@@ -35,7 +36,9 @@ public class AcceptSharingHandler(
 
     private async Task<Result> AcceptInvitation(HomeSharingInvitation invitation, CancellationToken cancellationToken)
     {
-        if (invitation.ExpirationTimeUtc < DateTime.UtcNow)
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+
+        if (invitation.ExpirationTimeUtc < now)
         {
             var deleteResult = await repository.DeleteSharingInvitation(invitation, cancellationToken);
             if (deleteResult.IsFailure)
@@ -68,8 +71,8 @@ public class AcceptSharingHandler(
             UserId = invitation.FriendId,
             SharingType = invitation.Type,
 
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow
+            CreatedAtUtc = now,
+            UpdatedAtUtc = now
         };
 
         var result = await repository.CreateHomeSharing(homeSharing, options.Value.Limits.UsersPerHome, cancellationToken);
