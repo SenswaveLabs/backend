@@ -100,6 +100,9 @@
       <BuildType Solution="Tests|*" Project="Debug" />
     </Project>
   </Folder>
+  <Folder Name="/test/Presentation/">
+    <Project Path="test/Presentation/Senswave.Presentation.Api.EndTests/Senswave.Presentation.Api.EndTests.csproj" />
+  </Folder>
   <Folder Name="/test/Shared/">
     <Project Path="test/Shared/Senswave.ArchitectureTests/Senswave.ArchitectureTests.csproj" />
     <Project Path="test/Shared/Senswave.TestContracts/Senswave.TestContracts.csproj" />

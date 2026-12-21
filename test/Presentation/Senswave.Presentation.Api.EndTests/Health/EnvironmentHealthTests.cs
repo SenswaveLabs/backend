@@ -1,0 +1,44 @@
+namespace Senswave.Presentation.Api.EndTests.Health;
+
+[Trait("Collection", "EnvironmentTests")]
+public class EnvironmentHealthTests(EnvironmentFixture fixture, ITestOutputHelper output) : EnvironmentTest(fixture, output)
+{
+    [Fact]
+    public async Task Version_ReturnsTheRunningVersion()
+    {
+        // Act
+        using var response = await Anonymous.GetAsync("api/version");
+
+        // Assert
+        await AssertStatus(HttpStatusCode.OK, response);
+        Assert.False(string.IsNullOrWhiteSpace(await response.Content.ReadAsStringAsync()));
+    }
+
+    [Fact]
+    public async Task Health_ReportsHealthy()
+    {
+        // Arrange
+        if (Settings.HealthUrl is null)
+            return;
+
+        // Act
+        using var response = await Anonymous.GetAsync(Settings.HealthUrl);
+
+        // Assert
+        await AssertStatus(HttpStatusCode.OK, response);
+        var body = await response.Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal("Healthy", body?["status"]?.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task WellKnownFiles_AreServed()
+    {
+        // Act
+        using var assetLinks = await Anonymous.GetAsync(".well-known/assetlinks.json");
+        using var appleAssociation = await Anonymous.GetAsync(".well-known/apple-app-site-association");
+
+        // Assert
+        await AssertStatus(HttpStatusCode.OK, assetLinks);
+        await AssertStatus(HttpStatusCode.OK, appleAssociation);
+    }
+}
