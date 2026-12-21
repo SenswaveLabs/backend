@@ -34,7 +34,6 @@ internal sealed class BrokerCommandRepository(
 
         try
         {
-            broker.UpdatedAtUtc = DateTime.UtcNow;
             context.Update(broker);
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);

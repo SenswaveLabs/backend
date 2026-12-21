@@ -42,9 +42,6 @@ public class ClientConnectedLogHandler(
         Type = SessionEventType.Connected,
 
         Data = "{}",
-
-        CreatedAtUtc = DateTime.UtcNow,
-        UpdatedAtUtc = DateTime.UtcNow,
     };
 
     #endregion

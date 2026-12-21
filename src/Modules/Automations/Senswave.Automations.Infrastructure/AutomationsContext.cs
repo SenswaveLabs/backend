@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 
 namespace Senswave.Automations.Infrastructure;
 
-public class AutomationsContext(IOptions<PostgreSqlOptions> options) : DbContext(options.GetPostgresOptions<AutomationsContext>())
+public class AutomationsContext(IOptions<PostgreSqlOptions> options, TimeProvider timeProvider) : DbContext(options.GetPostgresOptions<AutomationsContext>(timeProvider))
 {
     public DbSet<Automation> Automations { get; set; }
     public DbSet<AutomationCondition> AutomationConditions { get; set; }

@@ -70,9 +70,6 @@ public class AcceptSharingHandler(
             HomeId = invitation.HomeId,
             UserId = invitation.FriendId,
             SharingType = invitation.Type,
-
-            CreatedAtUtc = now,
-            UpdatedAtUtc = now
         };
 
         var result = await repository.CreateHomeSharing(homeSharing, options.Value.Limits.UsersPerHome, cancellationToken);

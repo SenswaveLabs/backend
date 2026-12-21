@@ -72,9 +72,6 @@ public class CreateDeviceHandler(
 
             Tile = new(),
             Presence = new(),
-
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow
         };
 
         if (request.RoomId.HasValue)

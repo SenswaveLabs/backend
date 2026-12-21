@@ -8,7 +8,7 @@ using Senswave.Users.Domain.Entity;
 
 namespace Senswave.Users.Infrastructure;
 
-public class UsersContext(IOptions<PostgreSqlOptions> options) : IdentityDbContext<User, IdentityRole<Guid>, Guid>(options.GetPostgresOptions<UsersContext>()), IDataProtectionKeyContext
+public class UsersContext(IOptions<PostgreSqlOptions> options, TimeProvider timeProvider) : IdentityDbContext<User, IdentityRole<Guid>, Guid>(options.GetPostgresOptions<UsersContext>(timeProvider)), IDataProtectionKeyContext
 {
     public const string SchemaName = "Users";
 

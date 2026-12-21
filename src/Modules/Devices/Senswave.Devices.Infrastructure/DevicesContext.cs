@@ -10,7 +10,7 @@ using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Infrastructure;
 
-public class DevicesContext(IOptions<PostgreSqlOptions> options) : DbContext(options.GetPostgresOptions<DevicesContext>())
+public class DevicesContext(IOptions<PostgreSqlOptions> options, TimeProvider timeProvider) : DbContext(options.GetPostgresOptions<DevicesContext>(timeProvider))
 {
     public DbSet<DeviceSharing> DeviceSharings { get; set; }
 

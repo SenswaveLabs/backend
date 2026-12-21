@@ -47,8 +47,6 @@ public sealed class ConditionFactory
             OperationId = operationId,
             Type = type,
             Configuration = configuration,
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow
         };
 
         var condition = Create(entity);

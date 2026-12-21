@@ -34,7 +34,6 @@ internal sealed class DashboardCommandRepository(
 
         try
         {
-            dashboard.UpdatedAtUtc = DateTime.UtcNow;
             context.Dashboards.Attach(dashboard);
             context.Dashboards.Update(dashboard);
             await context.SaveChangesAsync(cancellationToken);

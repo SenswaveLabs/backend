@@ -53,7 +53,6 @@ public class WidgetCommandRepository(
 
         try
         {
-            widget.UpdatedAtUtc = DateTime.UtcNow;
             context.Widgets.Update(widget);
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);

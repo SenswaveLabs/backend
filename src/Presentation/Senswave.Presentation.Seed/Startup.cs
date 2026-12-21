@@ -18,6 +18,7 @@ using Senswave.Presentation.Seed.Seed.Services;
 using Senswave.Presentation.Seed.Users.Clients;
 using Senswave.Users.Domain.Entity;
 using Senswave.Users.Infrastructure;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Senswave.Presentation.Seed;
 
@@ -64,6 +65,7 @@ public class Startup(IConfiguration configuration)
         services.AddRefitClient<IAutomationClient>()
             .ConfigureHttpClient(c => c.BaseAddress = new Uri(seedOptions.Instance));
 
+        services.TryAddSingleton(TimeProvider.System);
         services.AddDbContext<UsersContext>();
         services.AddDbContext<DataSourcesContext>();
 
