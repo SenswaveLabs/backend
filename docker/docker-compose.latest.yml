@@ -1,12 +1,14 @@
-# Runs the images that the main branch published, instead of building from the working tree.
+# Runs published images, instead of building from the working tree.
 # Use: docker compose -f docker-compose.yml -f docker-compose.latest.yml up -d
+# SENSWAVE_BASE_TAG chooses the image tag, for example a release (v1.1.2). Without it the images
+# are the ones that the main branch published (:latest).
 services:
   senswave.api:
-    image: ghcr.io/senswavelabs/senswave-api:latest
+    image: ghcr.io/senswavelabs/senswave-api:${SENSWAVE_BASE_TAG:-latest}
     build: !reset null
     pull_policy: always
 
   senswave.datasource.worker:
-    image: ghcr.io/senswavelabs/senswave-data-source-worker:latest
+    image: ghcr.io/senswavelabs/senswave-data-source-worker:${SENSWAVE_BASE_TAG:-latest}
     build: !reset null
     pull_policy: always
