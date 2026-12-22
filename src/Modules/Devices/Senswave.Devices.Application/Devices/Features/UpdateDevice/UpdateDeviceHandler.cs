@@ -70,14 +70,6 @@ public class UpdateDeviceHandler(
             }
         }
 
-        // TODO: Solve with Github - 187
-        var presenceCreated = false;
-        if (device.Presence is null)
-        {
-            device.Presence = new();
-            presenceCreated = true;
-        }
-
         if (request.PresenceType == DevicePresenceType.Default)
         {
             device.Presence.OperationId = null;
@@ -104,12 +96,7 @@ public class UpdateDeviceHandler(
             device.Presence.Type = request.PresenceType;
         }
 
-        var result = Result.Failure();
-
-        if (presenceCreated)
-            result = await commandRepository.UpdateDeviceWithAddingPresence(device, cancellationToken);
-        else
-            result = await commandRepository.UpdateDevice(device, cancellationToken);
+        var result = await commandRepository.UpdateDevice(device, cancellationToken);
 
         if (!result)
         {

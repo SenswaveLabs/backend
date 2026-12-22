@@ -1,6 +1,5 @@
 ﻿using Senswave.Abstractions.Resulting;
 using Senswave.Devices.Domain.Devices.Entities;
-using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Extensions;
 
 namespace Senswave.Devices.Api.Devices.GetDevice;
@@ -21,8 +20,8 @@ internal static class GetDeviceExtensions
         },
         Presence = new DevicePresenceDto
         {
-            Type = (result.Data.Presence?.Type ?? DevicePresenceType.Default).FromDevicePresenceType(),
-            OperationId = result.Data.Presence?.OperationId?.ToString(),
+            Type = result.Data.Presence.Type.FromDevicePresenceType(),
+            OperationId = result.Data.Presence.OperationId?.ToString(),
         },
         RoomId = result.Data.RoomReferenceId
     };

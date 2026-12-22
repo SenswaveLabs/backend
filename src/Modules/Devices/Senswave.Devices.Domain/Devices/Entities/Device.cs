@@ -22,8 +22,8 @@ public class Device : AuditableEntity
     [Required]
     public DeviceTile Tile { get; set; } = new();
 
-    /* Future Required References */
-    public DevicePresence? Presence { get; set; }
+    [Required]
+    public DevicePresence Presence { get; set; } = new();
 
     /* Optional References */
 

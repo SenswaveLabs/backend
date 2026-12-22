@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Domain.Devices.Entities;
+using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
@@ -82,32 +83,24 @@ public class PresenceGetDeviceTests(BaseTestEnvironment factory) : BaseFeatureTe
     }
 
     [Fact]
-    public async Task DefaultPresenceReturnedWhenPresenceEntityMissing()
+    public async Task CreatedDeviceHasDefaultPresenceEntity()
     {
         // Arrange
         var client = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(client);
 
         var home = await PostHomeWithBroker();
-        var deviceId = await PostDevice(home);
-
-        using var scope = Factory.Server.Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
-        var presence = await context.Set<DevicePresence>().FirstOrDefaultAsync(x => x.DeviceId == deviceId);
-        if (presence != null)
-        {
-            context.Set<DevicePresence>().Remove(presence);
-            await context.SaveChangesAsync();
-        }
 
         // Act
-        var response = await client.GetAsync($"{Paths.DevicesPath}/{deviceId}");
-        var data = await response.Content.ReadAsStringAsync();
-        var device = JsonSerializer.Deserialize<GetDeviceResponse>(data)!;
+        var deviceId = await PostDevice(home);
 
         // Assert
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("Default", device.Presence.Type);
-        Assert.Null(device.Presence.OperationId);
+        using var scope = Factory.Server.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+        var presence = await context.Set<DevicePresence>().SingleOrDefaultAsync(x => x.DeviceId == deviceId);
+
+        Assert.NotNull(presence);
+        Assert.Equal(DevicePresenceType.Default, presence.Type);
+        Assert.Null(presence.OperationId);
     }
 }
