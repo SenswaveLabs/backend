@@ -18,8 +18,12 @@ group and recipient counts into attributes.
   `Diagnostics:OpenTelemetry:TraceSampleRatio`, 0.01 by default. A trace continued in the worker
   follows the decision of the API.
 - Each module creates its own meter named `Senswave.<Module>` (see `SenswaveMeters`) through
-  `IMeterFactory`, in a `<Module>Metrics` class registered as a singleton. The programs export
-  `Senswave.*`, so a new meter needs no change in the programs. MassTransit metrics are exported too.
+  `IMeterFactory`, in a `<Module>Metrics` class registered as a singleton.
+- Every exported meter has a switch in `Diagnostics:OpenTelemetry:Metrics`
+  (`OpenTelemetryMetricsOptions`), for example `Diagnostics__OpenTelemetry__Metrics__Devices=false`.
+  The programs read the switches at startup, so a change needs a restart. All meters are on by
+  default except MassTransit, whose counters and histograms for every consumer and message type
+  make thousands of series. A turned-off module meter also stops its statistics worker.
 - Instruments are named `senswave.<area>.<thing>`. Attribute values come from a small, fixed set:
   enums mapped by a `switch`, or error codes in `error.type`. Ids, counts and free text are never
   attributes; counts go to a histogram.

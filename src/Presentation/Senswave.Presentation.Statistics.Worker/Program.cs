@@ -20,11 +20,22 @@ builder.Services.TryAddSingleton(TimeProvider.System);
 
 builder.Services.AddDiagnostics(builder.Configuration);
 
-builder.Services
-    .AddUsersStatistics()
-    .AddDevicesStatistics()
-    .AddHomesStatistics()
-    .AddAutomationsStatistics();
+var metrics = builder.Configuration
+    .GetSection(OpenTelemetryOptions.SectionName)
+    .Get<OpenTelemetryOptions>()?.Metrics ?? new();
+
+// A turned-off meter is not exported, so its counts are not read either.
+if (metrics.Users)
+    builder.Services.AddUsersStatistics();
+
+if (metrics.Devices)
+    builder.Services.AddDevicesStatistics();
+
+if (metrics.Homes)
+    builder.Services.AddHomesStatistics();
+
+if (metrics.Automations)
+    builder.Services.AddAutomationsStatistics();
 
 builder.Host.UseSerilog((context, services, configuration) =>
 {

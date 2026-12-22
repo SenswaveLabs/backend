@@ -13,4 +13,6 @@ public class OpenTelemetryOptions
     public double TraceSampleRatio { get; set; } = 0.01;
 
     public int StatisticsRefreshSeconds { get; set; } = 60;
+
+    public OpenTelemetryMetricsOptions Metrics { get; set; } = new();
 }

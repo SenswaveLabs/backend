@@ -2,8 +2,6 @@ namespace Senswave.Infrastructure.Diagnostics.OpenTelemetry;
 
 public static class SenswaveMeters
 {
-    public const string All = "Senswave.*";
-
     public const string Users = "Senswave.Users";
 
     public const string Devices = "Senswave.Devices";
@@ -15,6 +13,8 @@ public static class SenswaveMeters
     public const string DataSources = "Senswave.DataSources";
 
     public const string BrokerConnection = "Senswave.DataSources.BrokerConnection";
+
+    public const string LiveUpdates = "Senswave.LiveUpdate";
 
     /// <summary>
     /// Bucket bounds in seconds for durations of our own work. The SDK default suits milliseconds.

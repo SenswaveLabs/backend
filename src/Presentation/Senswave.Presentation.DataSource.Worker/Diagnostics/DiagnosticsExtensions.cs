@@ -28,13 +28,22 @@ public static class DiagnosticsExtensions
                 .AddSource(DiagnosticHeaders.DefaultListenerName)
                 .AddEntityFrameworkCoreInstrumentation()
                 .AddOtlpExporter()
-            ).WithMetrics(x => x
-                .AddRuntimeInstrumentation()
-                .AddProcessInstrumentation()
-                .AddMeter(SenswaveMeters.All)
-                .AddMeter(InstrumentationOptions.MeterName)
-                .AddOtlpExporter()
-            );
+            ).WithMetrics(x =>
+            {
+                var metrics = options.Metrics;
+
+                if (metrics.Runtime)
+                    x.AddRuntimeInstrumentation();
+
+                if (metrics.Process)
+                    x.AddProcessInstrumentation();
+
+                if (metrics.MassTransit)
+                    x.AddMeter(InstrumentationOptions.MeterName);
+
+                x.AddMeter([.. metrics.SenswaveMeterNames()]);
+                x.AddOtlpExporter();
+            });
 
         return services;
     }

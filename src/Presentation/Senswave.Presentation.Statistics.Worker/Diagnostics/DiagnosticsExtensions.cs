@@ -16,12 +16,19 @@ public static class DiagnosticsExtensions
             return services;
 
         services.AddOpenTelemetry()
-            .WithMetrics(x => x
-                .AddRuntimeInstrumentation()
-                .AddProcessInstrumentation()
-                .AddMeter(SenswaveMeters.All)
-                .AddOtlpExporter()
-            );
+            .WithMetrics(x =>
+            {
+                var metrics = options.Metrics;
+
+                if (metrics.Runtime)
+                    x.AddRuntimeInstrumentation();
+
+                if (metrics.Process)
+                    x.AddProcessInstrumentation();
+
+                x.AddMeter([.. metrics.SenswaveMeterNames()]);
+                x.AddOtlpExporter();
+            });
 
         return services;
     }
