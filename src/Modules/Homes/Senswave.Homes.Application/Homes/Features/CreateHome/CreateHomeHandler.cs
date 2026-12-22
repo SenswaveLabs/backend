@@ -8,6 +8,7 @@ using Senswave.Integration.DataSource.BrokerAccess;
 namespace Senswave.Homes.Application.Homes.Features.CreateHome;
 
 public class CreateHomeHandler(
+    TimeProvider timeProvider,
     IOptions<HomeModuleOptions> options,
     IHomeQueryRepository queryRepository,
     IHomeCommandRepository repository,
@@ -97,6 +98,7 @@ public class CreateHomeHandler(
 
         await messageBus.Publish(new HomeChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             HomeId = home.Id,
             Resource = HomeChangeResource.Topology,
             Change = HomeChangeKind.Created,

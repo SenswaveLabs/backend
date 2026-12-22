@@ -4,6 +4,7 @@ using Senswave.Homes.Domain.Homes.Services;
 namespace Senswave.Homes.Application.Homes.Features.DeleteHome;
 
 public class DeleteHomeHandler(
+    TimeProvider timeProvider,
     IHomeAccessService accessService,
     IHomeQueryRepository queryRepository,
     IHomeCommandRepository repository,
@@ -35,6 +36,7 @@ public class DeleteHomeHandler(
 
         await messageBus.Publish(new HomeChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             HomeId = request.HomeId,
             Resource = HomeChangeResource.Topology,
             Change = HomeChangeKind.Deleted,

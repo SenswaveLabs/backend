@@ -216,9 +216,12 @@ Read the current time only from an injected `TimeProvider`, never from `DateTime
 
 - Compare with the clock in the application, not in SQL: pass `now` as a parameter to the query, so
   that tests can move time.
-- Rules in `Domain` take `now` as a parameter instead of a `TimeProvider`.
+- Rules in `Domain` take `now` as a parameter instead of a `TimeProvider`. Domain services that a
+  factory builds from DI, such as the operation types of `OperationFactory`, take the `TimeProvider`.
 - Do not set `CreatedAtUtc` or `UpdatedAtUtc`. `AuditTimestampsInterceptor` sets them from the
   `TimeProvider` when changes are saved, and an update never changes `CreatedAtUtc`.
+- Set `OccurredAtUtc` of an integration event from the `TimeProvider` where the event is made. The
+  property is `required`, so the compiler shows a missing date.
 - Wait with `Task.Delay(delay, timeProvider, cancellationToken)` and set timeouts with
   `new CancellationTokenSource(timeout, timeProvider)`.
 

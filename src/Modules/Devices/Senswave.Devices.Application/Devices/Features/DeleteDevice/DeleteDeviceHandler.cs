@@ -6,6 +6,7 @@ using Senswave.Integration.Devices.Events;
 namespace Senswave.Devices.Application.Devices.Features.DeleteDevice;
 
 public class DeleteDeviceHandler(
+    TimeProvider timeProvider,
     IDeviceAccessService accessService,
     IDeviceCommandRepository commandRepository,
     ILogger<DeleteDeviceHandler> logger,
@@ -48,6 +49,7 @@ public class DeleteDeviceHandler(
         logger.LogInformation("[UserId: {UserId}][DeviceId: {DeviceId}] Device deleted successfully.", request.UserId, request.DeviceId);
         await messageBus.Publish(new DeviceTopologyChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             HomeId = device.HomeReference.HomeId,
             DeviceId = device.Id,
             IsDeleted = true

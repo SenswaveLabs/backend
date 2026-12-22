@@ -6,6 +6,7 @@ using Senswave.Integration.Devices.Events;
 namespace Senswave.Devices.Application.Widgets.Features.DeleteWidget;
 
 public class DeleteWidgetHandler(
+    TimeProvider timeProvider,
     IWidgetAccessService accessService,
     IWidgetCommandRepository commandRepository,
     ILogger<DeleteWidgetHandler> logger,
@@ -44,6 +45,7 @@ public class DeleteWidgetHandler(
             request.WidgetId);
         await messageBus.Publish(new DeviceConfigurationChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             DeviceId = widget.Operation.DeviceId,
             WidgetId = widget.Id,
             ChangeType = DeviceConfigurationChangeType.Widgets,

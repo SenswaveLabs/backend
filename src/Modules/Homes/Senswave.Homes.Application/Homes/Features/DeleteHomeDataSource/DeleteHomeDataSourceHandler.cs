@@ -6,6 +6,7 @@ using Senswave.Integration.Devices.DevicesInHome;
 namespace Senswave.Homes.Application.Homes.Features.DeleteHomeDataSource;
 
 internal sealed class DeleteHomeDataSourceHandler(
+    TimeProvider timeProvider,
     IHomeAccessService accessService,
     IHomeCommandRepository repository,
     IRequestClient<DeleteAllSubscribtionsRequest> deleteAllSubscribtionsRequestClient,
@@ -70,6 +71,7 @@ internal sealed class DeleteHomeDataSourceHandler(
         {
             await messageBus.Publish(new HomeDataSourceTopologyChangedEvent
             {
+                OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
                 HomeId = command.HomeId,
                 PreviousDataSourceId = previousDataSourceId,
                 Change = HomeChangeKind.Deleted

@@ -7,6 +7,7 @@ using Senswave.Integration.Devices.Events;
 namespace Senswave.Devices.Application.Dashboards.Features.DeleteDashboardWidget;
 
 internal sealed class DeleteDashboardWidgetHandler(
+    TimeProvider timeProvider,
     IDashboardAccessService accessService,
     IDashboardCommandRepository commandRepository,
     DashboardFactory factory,
@@ -52,6 +53,7 @@ internal sealed class DeleteDashboardWidgetHandler(
         {
             await messageBus.Publish(new DeviceConfigurationChangedEvent
             {
+                OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
                 DeviceId = dashboard.DeviceId,
                 DashboardId = dashboard.Id,
                 WidgetId = request.WidgetId,

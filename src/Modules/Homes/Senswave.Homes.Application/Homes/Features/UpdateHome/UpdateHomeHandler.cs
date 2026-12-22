@@ -12,6 +12,7 @@ using Senswave.Integration.Devices.DevicesInHome;
 namespace Senswave.Homes.Application.Homes.Features.UpdateHome;
 
 public class UpdateHomeHandler(
+    TimeProvider timeProvider,
     IHomeAccessService accessService,
     IHomeCommandRepository repository,
     IRequestClient<BrokerAccessRequest> brokerAccessClient,
@@ -133,6 +134,7 @@ public class UpdateHomeHandler(
 
         await messageBus.Publish(new HomeChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             HomeId = request.HomeId,
             Resource = HomeChangeResource.Metadata,
             Change = HomeChangeKind.Updated
@@ -142,6 +144,7 @@ public class UpdateHomeHandler(
         {
             await messageBus.Publish(new HomeDataSourceTopologyChangedEvent
             {
+                OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
                 HomeId = request.HomeId,
                 PreviousDataSourceId = previousDataSourceId,
                 CurrentDataSourceId = request.DataSourceId,

@@ -10,6 +10,7 @@ using Senswave.Integration.DataSource.Events;
 namespace Senswave.DataSources.Application.Brokers.Brokers.Features.UpdateBroker;
 
 public class UpdateBrokerHandler(
+    TimeProvider timeProvider,
     IBrokerService brokerService,
     IClientProxy clienProxy,
     IBrokerQueryRepository queryRepository,
@@ -132,6 +133,7 @@ public class UpdateBrokerHandler(
         logger.LogInformation("[User: {userId}] [Broker: {brokerId}] Broker sucessfully updated.", request.UserId, broker.Id);
         await messageBus.Publish(new DataSourceChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             DataSourceId = broker.Id,
             OwnerId = broker.OwnerId,
             Resource = DataSourceChangeResource.Metadata,

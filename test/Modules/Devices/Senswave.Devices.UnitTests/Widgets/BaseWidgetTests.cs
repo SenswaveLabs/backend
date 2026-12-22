@@ -24,7 +24,7 @@ public abstract class BaseWidgetTests
     {
         var operationFactoryLogger = new Mock<ILogger<OperationFactory>>();
         var operationLogger = new Mock<ILogger<IOperation>>();
-        operationFactory = new OperationFactory(operationLogger.Object, operationFactoryLogger.Object);
+        operationFactory = new OperationFactory(TimeProvider.System, operationLogger.Object, operationFactoryLogger.Object);
 
         widgetQueryRepository = new Mock<IWidgetQueryRepository>();
         var widgetLogger = new Mock<ILogger<WidgetFactory>>();

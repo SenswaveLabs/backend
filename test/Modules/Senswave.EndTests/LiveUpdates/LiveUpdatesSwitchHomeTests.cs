@@ -136,8 +136,8 @@ public class LiveUpdatesSwitchHomeTests(BaseTestEnvironment factory) : BaseSigna
 
         // Act: publish for the old home's DataSource A, then for the new home's DataSource B.
         // The first event is handled before the second is published, so an update for it would arrive first.
-        await PublishAndWaitUntilConsumed(new DataSourceStateEvent { DataSourceId = brokerA, State = "Working" }, e => e.DataSourceId == brokerA);
-        await Publish(new DataSourceStateEvent { DataSourceId = brokerB, State = "Working" });
+        await PublishAndWaitUntilConsumed(new DataSourceStateEvent { OccurredAtUtc = Time.GetUtcNow().UtcDateTime, DataSourceId = brokerA, State = "Working" }, e => e.DataSourceId == brokerA);
+        await Publish(new DataSourceStateEvent { OccurredAtUtc = Time.GetUtcNow().UtcDateTime, DataSourceId = brokerB, State = "Working" });
         await Wait.Until(() => receivedDataSourceUpdates.Contains(brokerB), "data source update of the new home");
 
         // Assert
@@ -382,7 +382,7 @@ public class LiveUpdatesSwitchHomeTests(BaseTestEnvironment factory) : BaseSigna
         // Act: Publish updates
         await PublishAndWaitUntilConsumed(new DeviceTileActionEvent { DeviceId = deviceA }, e => e.DeviceId == deviceA);
         await Publish(new DeviceTileActionEvent { DeviceId = deviceB });
-        await Publish(new DataSourceStateEvent { DataSourceId = sharedBroker, State = "Working" });
+        await Publish(new DataSourceStateEvent { OccurredAtUtc = Time.GetUtcNow().UtcDateTime, DataSourceId = sharedBroker, State = "Working" });
         await Wait.Until(
             () => receivedTileUpdates.Contains(deviceB) && receivedDataSourceUpdates.Contains(sharedBroker),
             "tile update of device B and the shared data source update");

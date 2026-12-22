@@ -11,6 +11,7 @@ namespace Senswave.Devices.Domain.Operations.Types.Text;
 public sealed class TextOperation(
     Operation operation,
     TextOperationConfiguration configuration,
+    TimeProvider timeProvider,
     ILogger<IOperation> logger) : BaseOperation(operation, configuration)
 {
     public const int MaxInputLength = 2048;
@@ -37,7 +38,7 @@ public sealed class TextOperation(
             {
                 Operation = _operation,
                 Value = value,
-                ProcessedAtUtc = DateTime.UtcNow,
+                ProcessedAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             };
 
             if (!Configuration.IsJson)
@@ -90,7 +91,7 @@ public sealed class TextOperation(
                     {
                         ["value"] = payload
                     },
-                    ProcessedAtUtc = DateTime.UtcNow
+                    ProcessedAtUtc = timeProvider.GetUtcNow().UtcDateTime
                 };
 
                 return Result<OperationValue>.Success(operationValue);
@@ -115,7 +116,7 @@ public sealed class TextOperation(
             {
                 Operation = _operation,
                 Value = value,
-                ProcessedAtUtc = DateTime.UtcNow
+                ProcessedAtUtc = timeProvider.GetUtcNow().UtcDateTime
             };
 
             return Result<OperationValue>.Success(operationValueFromJson);

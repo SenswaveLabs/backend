@@ -11,5 +11,5 @@ public sealed record DataSourceSessionChangedEvent
     public Guid OwnerId { get; init; }
     public Guid SessionId { get; init; }
     public DataSourceSessionChange Change { get; init; }
-    public DateTime OccurredAtUtc { get; init; } = DateTime.UtcNow;
+    public required DateTime OccurredAtUtc { get; init; }
 }

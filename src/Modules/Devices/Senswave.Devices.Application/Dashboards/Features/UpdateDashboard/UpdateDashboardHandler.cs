@@ -7,6 +7,7 @@ using Senswave.Integration.Devices.Events;
 namespace Senswave.Devices.Application.Dashboards.Features.UpdateDashboard;
 
 public class UpdateDashboardHandler(
+    TimeProvider timeProvider,
     IDashboardAccessService accessService,
     IDashboardsQueryRespository dashboardsQueryRespository,
     IDashboardCommandRepository commandRepository,
@@ -57,6 +58,7 @@ public class UpdateDashboardHandler(
         {
             await messageBus.Publish(new DeviceConfigurationChangedEvent
             {
+                OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
                 DeviceId = dashboard.DeviceId,
                 DashboardId = dashboard.Id,
                 ChangeType = DeviceConfigurationChangeType.Dashboards,

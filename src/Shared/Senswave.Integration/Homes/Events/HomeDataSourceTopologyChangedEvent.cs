@@ -10,5 +10,5 @@ public record HomeDataSourceTopologyChangedEvent
     public Guid? PreviousDataSourceId { get; init; }
     public Guid? CurrentDataSourceId { get; init; }
     public HomeChangeKind Change { get; init; }
-    public DateTime OccurredAtUtc { get; init; } = DateTime.UtcNow;
+    public required DateTime OccurredAtUtc { get; init; }
 }

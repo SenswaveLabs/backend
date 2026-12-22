@@ -13,6 +13,7 @@ namespace Senswave.Devices.Domain.Operations.Types.Number;
 public sealed class NumberOperation(
     Operation operation,
     NumberOperationConfiguration configuration,
+    TimeProvider timeProvider,
     ILogger<IOperation> logger) : BaseOperation(operation, configuration), IRangeCharacteristic<double>
 {
     private const double MinimalStep = 0.0001;
@@ -46,7 +47,7 @@ public sealed class NumberOperation(
             {
                 Operation = _operation,
                 Value = value,
-                ProcessedAtUtc = DateTime.UtcNow,
+                ProcessedAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             };
 
             if (!Configuration.IsJson)
@@ -116,7 +117,7 @@ public sealed class NumberOperation(
                 {
                     Operation = _operation,
                     Value = parsedValue,
-                    ProcessedAtUtc = DateTime.UtcNow
+                    ProcessedAtUtc = timeProvider.GetUtcNow().UtcDateTime
                 };
 
                 return Result<OperationValue>.Success(operationValue);
@@ -141,7 +142,7 @@ public sealed class NumberOperation(
             {
                 Operation = _operation,
                 Value = value,
-                ProcessedAtUtc = DateTime.UtcNow
+                ProcessedAtUtc = timeProvider.GetUtcNow().UtcDateTime
             };
 
             return Result<OperationValue>.Success(operationValueFromJson);

@@ -7,6 +7,7 @@ using Senswave.Integration.Shared;
 namespace Senswave.DataSources.Infrastructure.Brokers.Brokers.Features;
 
 internal sealed class DeleteAllSubscribtionsConsumer(
+    TimeProvider timeProvider,
     ISubscribtionCommandRepository repository,
     ISubscribtionQueryRepository queryRepository,
     IBrokerQueryRepository brokerQueryRepository,
@@ -37,6 +38,7 @@ internal sealed class DeleteAllSubscribtionsConsumer(
             {
                 await messageBus.Publish(new DataSourceChangedEvent
                 {
+                    OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
                     DataSourceId = context.Message.DataSourceId,
                     OwnerId = broker.OwnerId,
                     Resource = DataSourceChangeResource.Subscriptions,

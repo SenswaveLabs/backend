@@ -8,6 +8,7 @@ using Senswave.Integration.User;
 namespace Senswave.Devices.Application.ShareDevices.Features.SetDeviceSharing;
 
 public class SetDeviceSharingsHandler(
+    TimeProvider timeProvider,
     IDeviceAccessService accessService,
     IRequestClient<UserByEmailRequest> userIdRequestClient,
     IRequestClient<HomeSharedRequest> isHomeSharedRequestClient,
@@ -83,6 +84,7 @@ public class SetDeviceSharingsHandler(
 
         await messageBus.Publish(new DevicePermissionsChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             DeviceId = request.DeviceId,
             ActorUserId = request.UserId,
             UserId = friendIdResponse.Message.UserId

@@ -7,11 +7,12 @@ internal static class OptionOperationExtensions
 {
     internal static OptionOperation AsOptionsOperation(
         this Operation operation,
+        TimeProvider timeProvider,
         ILogger<IOperation> logger)
     {
         var configuration = JsonSerializer
             .Deserialize<OptionOperationConfiguration>(operation.Configuration)!;
 
-        return new OptionOperation(operation, configuration, logger);
+        return new OptionOperation(operation, configuration, timeProvider, logger);
     }
 }

@@ -5,6 +5,7 @@ using Senswave.Integration.Devices.RemoveDeviceSharings;
 namespace Senswave.Homes.Application.Sharings.Features.DeleteSharing;
 
 public class DeleteSharingHandler(
+    TimeProvider timeProvider,
     IHomeAccessService accessService,
     IRequestClient<RemoveDeviceSharingsRequest> removeDeviceSharingsClient,
     IHomeSharingCommandRepository repository,
@@ -51,6 +52,7 @@ public class DeleteSharingHandler(
         logger.LogInformation("[HomeSharing: {HomeSharingId}] Home sharing deleted successfully.", request.HomeSharingId);
         await messageBus.Publish(new HomeChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             HomeId = homeSharing.HomeId,
             Resource = HomeChangeResource.Sharings,
             ResourceId = homeSharing.Id,
@@ -59,6 +61,7 @@ public class DeleteSharingHandler(
         }, cancellationToken);
         await messageBus.Publish(new HomeChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             HomeId = homeSharing.HomeId,
             Resource = HomeChangeResource.Topology,
             Change = HomeChangeKind.Deleted,

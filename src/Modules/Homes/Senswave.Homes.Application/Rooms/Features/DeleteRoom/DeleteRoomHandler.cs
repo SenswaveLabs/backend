@@ -6,6 +6,7 @@ using Senswave.Integration.Devices.UnassignRoomDevices;
 namespace Senswave.Homes.Application.Rooms.Features.DeleteRoom;
 
 public class DeleteRoomHandler(
+    TimeProvider timeProvider,
     IRoomAccessService accessService,
     IRoomQueryRepository queryRepository,
     IRoomCommandRepository commandRepository,
@@ -62,6 +63,7 @@ public class DeleteRoomHandler(
 
         await messageBus.Publish(new HomeChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             HomeId = request.HomeId,
             Resource = HomeChangeResource.Rooms,
             ResourceId = request.RoomId,

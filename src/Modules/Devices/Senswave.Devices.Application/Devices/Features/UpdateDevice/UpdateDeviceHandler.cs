@@ -12,6 +12,7 @@ using Senswave.Integration.Homes.RoomAccess;
 namespace Senswave.Devices.Application.Devices.Features.UpdateDevice;
 
 public class UpdateDeviceHandler(
+    TimeProvider timeProvider,
     IDeviceAccessService deviceAccessService,
     IRequestClient<RoomAccessRequest> roomAccessClient,
     IDeviceQueryRepository queryRepository,
@@ -119,6 +120,7 @@ public class UpdateDeviceHandler(
         logger.LogInformation("[User: {userId}] [Device: {deviceId}] Device updated successfully.", request.UserId, request.DeviceId);
         await messageBus.Publish(new DeviceConfigurationChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             DeviceId = request.DeviceId,
             ChangeType = DeviceConfigurationChangeType.Metadata,
             Change = DeviceChangeKind.Updated

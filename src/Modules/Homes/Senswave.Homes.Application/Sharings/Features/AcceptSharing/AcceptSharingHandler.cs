@@ -50,6 +50,7 @@ public class AcceptSharingHandler(
 
             await messageBus.Publish(new HomeChangedEvent
             {
+                OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
                 HomeId = invitation.HomeId,
                 Resource = HomeChangeResource.SharingInvitations,
                 ResourceId = invitation.Id,
@@ -84,6 +85,7 @@ public class AcceptSharingHandler(
 
         await messageBus.Publish(new HomeChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             HomeId = invitation.HomeId,
             Resource = HomeChangeResource.SharingInvitations,
             ResourceId = invitation.Id,
@@ -92,6 +94,7 @@ public class AcceptSharingHandler(
         }, cancellationToken);
         await messageBus.Publish(new HomeChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             HomeId = invitation.HomeId,
             Resource = HomeChangeResource.Sharings,
             ResourceId = homeSharing.Id,
@@ -100,6 +103,7 @@ public class AcceptSharingHandler(
         }, cancellationToken);
         await messageBus.Publish(new HomeChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             HomeId = invitation.HomeId,
             Resource = HomeChangeResource.Topology,
             Change = HomeChangeKind.Created,

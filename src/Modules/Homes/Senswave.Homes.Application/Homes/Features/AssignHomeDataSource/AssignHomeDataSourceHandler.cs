@@ -6,6 +6,7 @@ using Senswave.Integration.Devices.DevicesInHome;
 namespace Senswave.Homes.Application.Homes.Features.AssignHomeDataSource;
 
 internal sealed class AssignHomeDataSourceHandler(
+    TimeProvider timeProvider,
     IHomeAccessService accessService,
     IHomeCommandRepository repository,
     IRequestClient<BrokerAccessRequest> requestClient,
@@ -79,6 +80,7 @@ internal sealed class AssignHomeDataSourceHandler(
         {
             await messageBus.Publish(new HomeDataSourceTopologyChangedEvent
             {
+                OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
                 HomeId = command.HomeId,
                 CurrentDataSourceId = command.DataSourceId,
                 Change = HomeChangeKind.Created

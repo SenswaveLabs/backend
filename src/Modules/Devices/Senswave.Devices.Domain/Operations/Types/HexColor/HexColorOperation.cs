@@ -11,6 +11,7 @@ namespace Senswave.Devices.Domain.Operations.Types.HexColor;
 public class HexColorOperation(
     Operation operation,
     HexColorOperationConfiguration configuration,
+    TimeProvider timeProvider,
     ILogger<IOperation> logger) : BaseOperation(operation, configuration)
 {
     public override Result<OperationAssembledModel> CreatePayload(JsonValue value)
@@ -41,7 +42,7 @@ public class HexColorOperation(
                     {
                         Operation = _operation,
                         Value = data,
-                        ProcessedAtUtc = DateTime.UtcNow,
+                        ProcessedAtUtc = timeProvider.GetUtcNow().UtcDateTime,
                     }
                 };
                 return Result<OperationAssembledModel>.Success(assembled);
@@ -56,7 +57,7 @@ public class HexColorOperation(
                 {
                     Operation = _operation,
                     Value = data,
-                    ProcessedAtUtc = DateTime.UtcNow,
+                    ProcessedAtUtc = timeProvider.GetUtcNow().UtcDateTime,
                 }
             };
 
@@ -124,7 +125,7 @@ public class HexColorOperation(
                 {
                     Operation = _operation,
                     Value = payload,
-                    ProcessedAtUtc = DateTime.UtcNow,
+                    ProcessedAtUtc = timeProvider.GetUtcNow().UtcDateTime,
                 };
 
                 return Result<OperationValue>.Success(notJsonValue);
@@ -170,7 +171,7 @@ public class HexColorOperation(
             {
                 Operation = _operation,
                 Value = hexColor,
-                ProcessedAtUtc = DateTime.UtcNow,
+                ProcessedAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             };
 
             return Result<OperationValue>.Success(operationValue);

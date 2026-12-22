@@ -10,6 +10,7 @@ using Senswave.Integration.DataTransfer.DataSourceState;
 namespace Senswave.DataSources.Infrastructure.Brokers.Clients.Features.ClientLogging;
 
 public class ClientConnectedLogHandler(
+    TimeProvider timeProvider,
     IPublishMessageBus bus,
     ISessionCommandRepository repository,
     IBrokerQueryRepository brokerQueryRepository,
@@ -27,6 +28,7 @@ public class ClientConnectedLogHandler(
         var broker = await brokerQueryRepository.GetBroker(context.Message.BrokerId, context.CancellationToken);
         var internalEvent = new DataSourceStateEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             DataSourceId = context.Message.BrokerId,
             OwnerId = broker?.OwnerId ?? Guid.Empty,
             State = ClientState.Working.ToString()
