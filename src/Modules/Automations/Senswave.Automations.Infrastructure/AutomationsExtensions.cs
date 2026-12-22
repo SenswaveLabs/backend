@@ -1,5 +1,6 @@
 ﻿using MassTransit.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Senswave.Automations.Application.Diagnostics;
 using Senswave.Automations.Domain.Repositories;
 using Senswave.Automations.Domain.Services;
 using Senswave.Automations.Infrastructure.Consumers;
@@ -24,10 +25,21 @@ public static class AutomationsExtensions
 
         services.AddTransient<IAutomationActionService, AutomationActionService>();
 
-        services.AddHostedService<AutomationsStatisticsWorker>();
-
         services.RegisterConsumer<AutomationTriggerConsumer>();
         services.RegisterConsumer<AutomationsRemovalConsumer>();
+
+        return services;
+    }
+
+    /// <summary>
+    /// Registers the worker that reads automation counts for metrics. Only the statistics worker
+    /// program calls this, because it runs as one instance.
+    /// </summary>
+    public static IServiceCollection AddAutomationsStatistics(this IServiceCollection services)
+    {
+        services.AddDbContext<AutomationsContext>();
+        services.AddSingleton<AutomationsInventoryMetrics>();
+        services.AddHostedService<AutomationsStatisticsWorker>();
 
         return services;
     }

@@ -12,7 +12,7 @@ The backend is a modular monolith. The reasons behind the main choices are in th
 | `src/Shared/Senswave.Infrastructure` | Validation and logging pipeline, messaging, database and telemetry setup |
 | `src/Shared/Senswave.Infrastructure.Web` | Endpoints, error responses, health checks |
 | `src/Shared/Senswave.Integration` | Messages exchanged between modules |
-| `src/Presentation` | Programs that run: API, data source worker, seed |
+| `src/Presentation` | Programs that run: API, data source worker, statistics worker, seed |
 | `test` | Tests, in the same layout |
 
 ## Modules

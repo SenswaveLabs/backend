@@ -1,5 +1,6 @@
 using MassTransit.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Senswave.Devices.Application.Diagnostics;
 using Senswave.Devices.Domain.Dashboards.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Devices.Repositories;
@@ -50,8 +51,6 @@ public static class DevicesExtenstions
         services.AddScoped<IDeviceService, DeviceService>();
         services.AddScoped<IActionService, ActionService>();
 
-        services.AddHostedService<DevicesStatisticsWorker>();
-
         services.RegisterConsumer<DevicesRemovalConsumer>();
         services.RegisterConsumer<LastOperationValueConsumer>();
         services.RegisterConsumer<MessageForProcessingConsumer>();
@@ -65,6 +64,19 @@ public static class DevicesExtenstions
         services.RegisterConsumer<OperationValueCheck>();
         services.RegisterConsumer<SubscriptionUsageConsumer>();
         services.RegisterConsumer<UnassignRoomDevicesConsumer>();
+
+        return services;
+    }
+
+    /// <summary>
+    /// Registers the worker that reads device counts for metrics. Only the statistics worker program
+    /// calls this, because it runs as one instance.
+    /// </summary>
+    public static IServiceCollection AddDevicesStatistics(this IServiceCollection services)
+    {
+        services.AddDbContext<DevicesContext>();
+        services.AddSingleton<DevicesInventoryMetrics>();
+        services.AddHostedService<DevicesStatisticsWorker>();
 
         return services;
     }

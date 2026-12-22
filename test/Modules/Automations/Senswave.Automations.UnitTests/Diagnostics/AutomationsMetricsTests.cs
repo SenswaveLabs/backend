@@ -69,8 +69,9 @@ public sealed class AutomationsMetricsTests : IDisposable
     public void GaugeReportsEnabledAndDisabledAutomations()
     {
         // Arrange
-        using var automations = new MetricRecorder<long>(_meterFactory, AutomationsMetrics.AutomationsName);
-        _metrics.SetAutomations(enabled: 3, disabled: 2);
+        var inventory = new AutomationsInventoryMetrics(_meterFactory);
+        using var automations = new MetricRecorder<long>(_meterFactory, AutomationsInventoryMetrics.AutomationsName);
+        inventory.SetAutomations(enabled: 3, disabled: 2);
 
         // Act
         var measurements = automations.Observe();

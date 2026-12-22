@@ -15,8 +15,5 @@ public interface ICommandUserRepository
 
     Task<Result> RemoveUser(User user, RemovedUser removedUser, CancellationToken cancellationToken);
 
-    /// <summary>
-    /// Saves the time of the last activity of the user without loading the user.
-    /// </summary>
     Task MarkActive(Guid userId, DateTime activeAtUtc, CancellationToken cancellationToken);
 }

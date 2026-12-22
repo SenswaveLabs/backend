@@ -48,6 +48,16 @@ public static class HomesExtensions
         services.RegisterConsumer<RoomAccessConsumer>();
         services.RegisterConsumer<BrokerUsageConsumer>();
 
+        return services;
+    }
+
+    /// <summary>
+    /// Registers the worker that reads home counts for metrics. Only the statistics worker program
+    /// calls this, because it runs as one instance.
+    /// </summary>
+    public static IServiceCollection AddHomesStatistics(this IServiceCollection services)
+    {
+        services.AddDbContext<HomesContext>();
         services.AddSingleton<HomesMetrics>();
         services.AddHostedService<HomesStatisticsWorker>();
 

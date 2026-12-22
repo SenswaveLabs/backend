@@ -9,17 +9,12 @@ public sealed class AutomationsMetrics
     public const string EvaluationsName = "senswave.automations.evaluations";
     public const string EvaluationDurationName = "senswave.automations.evaluation.duration";
     public const string ResultsTriggeredName = "senswave.automations.results.triggered";
-    public const string AutomationsName = "senswave.inventory.automations";
 
-    /// <summary>The <c>automation.reason</c> of a run that threw an exception.</summary>
     public const string ExceptionReason = "Exception";
 
     private readonly Counter<long> _evaluations;
     private readonly Histogram<double> _evaluationDuration;
     private readonly Counter<long> _resultsTriggered;
-
-    private long _enabledAutomations;
-    private long _disabledAutomations;
 
     public AutomationsMetrics(IMeterFactory meterFactory)
     {
@@ -40,22 +35,8 @@ public sealed class AutomationsMetrics
             ResultsTriggeredName,
             unit: "{result}",
             description: "Values sent to devices by executed automations.");
-
-        meter.CreateObservableGauge(
-            AutomationsName,
-            () => new Measurement<long>[]
-            {
-                new(Interlocked.Read(ref _enabledAutomations), new KeyValuePair<string, object?>("automation.enabled", true)),
-                new(Interlocked.Read(ref _disabledAutomations), new KeyValuePair<string, object?>("automation.enabled", false))
-            },
-            unit: "{automation}",
-            description: "Number of automations.");
     }
 
-    /// <summary>
-    /// Records one run. Does nothing when the trigger did not fire; see
-    /// <see cref="AutomationRunOutcomes.From"/>.
-    /// </summary>
     public void RecordRun(Result run, TimeSpan duration)
     {
         if (AutomationRunOutcomes.From(run) is not { } outcome)
@@ -70,12 +51,6 @@ public sealed class AutomationsMetrics
         RecordEvaluation(AutomationRunOutcome.Failed, ExceptionReason, duration);
 
     public void RecordResultsTriggered(int count) => _resultsTriggered.Add(count);
-
-    public void SetAutomations(long enabled, long disabled)
-    {
-        Interlocked.Exchange(ref _enabledAutomations, enabled);
-        Interlocked.Exchange(ref _disabledAutomations, disabled);
-    }
 
     private void RecordEvaluation(AutomationRunOutcome outcome, string reason, TimeSpan duration)
     {

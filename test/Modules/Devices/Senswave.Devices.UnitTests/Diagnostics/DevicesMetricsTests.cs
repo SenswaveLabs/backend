@@ -67,8 +67,9 @@ public sealed class DevicesMetricsTests : IDisposable
     public void GaugeReportsTheLastDeviceCount()
     {
         // Arrange
-        using var devices = new MetricRecorder<long>(_meterFactory, DevicesMetrics.DevicesName);
-        _metrics.SetDevices(7);
+        var inventory = new DevicesInventoryMetrics(_meterFactory);
+        using var devices = new MetricRecorder<long>(_meterFactory, DevicesInventoryMetrics.DevicesName);
+        inventory.SetDevices(7);
 
         // Act
         var measurement = Assert.Single(devices.Observe());

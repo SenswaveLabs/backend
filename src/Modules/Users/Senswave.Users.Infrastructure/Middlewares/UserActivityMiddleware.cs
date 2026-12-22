@@ -4,9 +4,6 @@ using Senswave.Users.Domain.Interfaces;
 
 namespace Senswave.Users.Infrastructure.Middlewares;
 
-/// <summary>
-/// Saves the last activity of a signed-in user. Runs after authentication.
-/// </summary>
 public class UserActivityMiddleware(
     IRequestContext requestContext,
     IUserActivityService activityService) : IMiddleware

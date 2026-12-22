@@ -64,6 +64,9 @@
     <Project Path="src/Presentation/Senswave.Presentation.Seed/Senswave.Presentation.Seed.csproj">
       <BuildType Solution="Tests|*" Project="Debug" />
     </Project>
+    <Project Path="src/Presentation/Senswave.Presentation.Statistics.Worker/Senswave.Presentation.Statistics.Worker.csproj">
+      <BuildType Solution="Tests|*" Project="Debug" />
+    </Project>
   </Folder>
   <Folder Name="/src/Shared/">
     <Project Path="src/Shared/Senswave.Abstractions/Senswave.Abstractions.csproj" />

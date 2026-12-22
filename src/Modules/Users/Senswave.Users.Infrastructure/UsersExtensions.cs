@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Senswave.Users.Domain.Entity;
 using Senswave.Users.Domain.Interfaces;
 using Senswave.Users.Domain.Repositories;
@@ -41,18 +40,26 @@ public static class UsersExtensions
 
         services.AddHostedService<DeleteAccountBackgroundWorker>();
 
-        services.AddMemoryCache();
-        services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<IUserActivityService, UserActivityService>();
         services.AddScoped<UserActivityMiddleware>();
-
-        services.AddSingleton<UsersMetrics>();
-        services.AddHostedService<UsersStatisticsWorker>();
 
         services.AddScoped<IUserService, UserService>();
         services.AddTransient<ILegalService, LagalPpAndTcService>();
 
         services.RegisterConsumer<UserByEmailConsumer>();
         services.RegisterConsumer<UsersEmailsConsumer>();
+    }
+
+    /// <summary>
+    /// Registers the worker that reads user counts for metrics. Only the statistics worker program
+    /// calls this, because it runs as one instance.
+    /// </summary>
+    public static IServiceCollection AddUsersStatistics(this IServiceCollection services)
+    {
+        services.AddDbContext<UsersContext>();
+        services.AddSingleton<UsersMetrics>();
+        services.AddHostedService<UsersStatisticsWorker>();
+
+        return services;
     }
 }

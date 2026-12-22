@@ -8,7 +8,7 @@ namespace Senswave.Devices.Infrastructure.Workers;
 internal sealed class DevicesStatisticsWorker(
     IServiceScopeFactory scopeFactory,
     IOptions<OpenTelemetryOptions> options,
-    DevicesMetrics metrics,
+    DevicesInventoryMetrics metrics,
     ILogger<DevicesStatisticsWorker> logger) : StatisticsWorker(scopeFactory, options, logger)
 {
     protected override async Task Refresh(IServiceProvider services, CancellationToken cancellationToken)

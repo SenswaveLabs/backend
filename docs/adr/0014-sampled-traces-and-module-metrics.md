@@ -25,8 +25,11 @@ group and recipient counts into attributes.
   attributes; counts go to a histogram.
 - Gauges that need the database (active users, number of devices, homes, automations) are filled by
   a `StatisticsWorker` every `StatisticsRefreshSeconds`, and the gauge only returns the last value.
-  The workers do nothing when OpenTelemetry is disabled. Every API instance reports the same value,
-  so dashboards use `max()`, not `sum()`.
+  The workers do nothing when OpenTelemetry is disabled.
+- The statistics workers run only in a separate program, `Senswave.Presentation.Statistics.Worker`
+  (image `senswave-statistics-worker`), registered by each module's `Add<Module>Statistics()`. It
+  runs as **one instance**, so the API can scale without reporting every count twice. Event metrics
+  (counters and histograms) stay in the API and the data source worker, where the events happen.
 - Active users come from `User.LastActiveAtUtc`, saved by `UserActivityMiddleware` at most once per
   `Modules:Users:Activity:TrackingIntervalMinutes` (10 by default) for each user.
 
@@ -38,6 +41,11 @@ group and recipient counts into attributes.
 - **User id as a metric attribute.** One time series per user.
 - **Query the database inside gauge callbacks.** Callbacks run on the exporter thread and would
   block it on the database.
+- **Statistics workers in the API.** Each API instance would report the same counts, so dashboards
+  would need `max()` instead of `sum()`, and the database would get the same queries from every
+  instance.
+- **One API instance elected with a PostgreSQL advisory lock.** No new program, but more code, and
+  the other instances must report no value rather than zero.
 
 ## Consequences
 

@@ -7,12 +7,9 @@ public sealed class DevicesMetrics
 {
     public const string ActionsName = "senswave.devices.actions";
     public const string ActionDurationName = "senswave.devices.action.duration";
-    public const string DevicesName = "senswave.inventory.devices";
 
     private readonly Counter<long> _actions;
     private readonly Histogram<double> _actionDuration;
-
-    private long _devices;
 
     public DevicesMetrics(IMeterFactory meterFactory)
     {
@@ -28,12 +25,6 @@ public sealed class DevicesMetrics
             unit: "s",
             description: "Time to send a value to a device.",
             advice: new InstrumentAdvice<double> { HistogramBucketBoundaries = SenswaveMeters.DurationBuckets });
-
-        meter.CreateObservableGauge(
-            DevicesName,
-            () => Interlocked.Read(ref _devices),
-            unit: "{device}",
-            description: "Number of devices.");
     }
 
     public void RecordAction(DeviceActionSource source, Result result)
@@ -55,8 +46,6 @@ public sealed class DevicesMetrics
     public void RecordActionDuration(DeviceActionSource source, TimeSpan duration) =>
         _actionDuration.Record(duration.TotalSeconds,
             new KeyValuePair<string, object?>("action.source", SourceName(source)));
-
-    public void SetDevices(long count) => Interlocked.Exchange(ref _devices, count);
 
     private static string SourceName(DeviceActionSource source) => source switch
     {

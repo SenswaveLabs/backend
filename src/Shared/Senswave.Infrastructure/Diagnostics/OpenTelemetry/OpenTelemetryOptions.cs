@@ -12,8 +12,5 @@ public class OpenTelemetryOptions
     /// </summary>
     public double TraceSampleRatio { get; set; } = 0.01;
 
-    /// <summary>
-    /// How often gauges that read the database, such as active users, refresh their values.
-    /// </summary>
     public int StatisticsRefreshSeconds { get; set; } = 60;
 }

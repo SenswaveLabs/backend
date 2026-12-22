@@ -8,7 +8,6 @@ public sealed class UsersMetrics
     public const string ActiveName = "senswave.users.active";
     public const string RegisteredName = "senswave.users.registered";
 
-    /// <summary>Windows of the active users gauge, as the value of <c>activity.window</c>.</summary>
     public static readonly IReadOnlyList<(string Name, TimeSpan Length)> Windows =
     [
         ("1d", TimeSpan.FromDays(1)),
@@ -36,7 +35,6 @@ public sealed class UsersMetrics
             description: "Number of user accounts.");
     }
 
-    /// <param name="active">Active users for each of <see cref="Windows"/>, in the same order.</param>
     public void SetUsers(long registered, IReadOnlyList<long> active)
     {
         Interlocked.Exchange(ref _registered, registered);

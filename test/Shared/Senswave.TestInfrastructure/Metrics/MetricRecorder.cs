@@ -7,9 +7,6 @@ public sealed record RecordedMeasurement<T>(T Value, IReadOnlyDictionary<string,
     public object? Tag(string name) => Tags.TryGetValue(name, out var value) ? value : null;
 }
 
-/// <summary>
-/// Records the measurements of one instrument created by one <see cref="TestMeterFactory"/>.
-/// </summary>
 public sealed class MetricRecorder<T> : IDisposable where T : struct
 {
     private readonly MeterListener _listener = new();
@@ -44,7 +41,6 @@ public sealed class MetricRecorder<T> : IDisposable where T : struct
         }
     }
 
-    /// <summary>Reads observable instruments, such as gauges, once.</summary>
     public IReadOnlyList<RecordedMeasurement<T>> Observe()
     {
         lock (_lock)

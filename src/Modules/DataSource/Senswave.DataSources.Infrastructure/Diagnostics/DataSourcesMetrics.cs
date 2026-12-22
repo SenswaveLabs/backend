@@ -3,10 +3,6 @@ using System.Diagnostics.Metrics;
 
 namespace Senswave.DataSources.Infrastructure.Diagnostics;
 
-/// <summary>
-/// MQTT events that the worker reports to the API. The worker keeps its own meter for the state
-/// of its connections.
-/// </summary>
 public sealed class DataSourcesMetrics
 {
     public const string MessagesReceivedName = "senswave.mqtt.messages.received";
@@ -40,11 +36,9 @@ public sealed class DataSourcesMetrics
     public void RecordMessageReceived(MqttMessageResult result) =>
         _messagesReceived.Add(1, new KeyValuePair<string, object?>("mqtt.message.result", ResultName(result)));
 
-    /// <param name="reason">A reason from the worker: a name of an MQTT disconnect reason or a fixed text.</param>
     public void RecordDisconnection(string reason) =>
         _disconnections.Add(1, new KeyValuePair<string, object?>("mqtt.disconnect.reason", reason));
 
-    /// <param name="reason">A reason from the worker: a name of an MQTT disconnect reason or a fixed text.</param>
     public void RecordReconnect(string reason) =>
         _reconnects.Add(1, new KeyValuePair<string, object?>("mqtt.disconnect.reason", reason));
 
