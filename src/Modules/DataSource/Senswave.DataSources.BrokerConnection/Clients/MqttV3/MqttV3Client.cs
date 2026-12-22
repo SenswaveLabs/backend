@@ -21,8 +21,9 @@ public class MqttV3Client(
         IMqttClient client,
         IMessageBus messageBus,
         IDataSourcesActivityProvider activityProvider,
+        TimeProvider timeProvider,
         ILogger<BaseClient> logger)
-    : BaseClient(brokerId, sessionId, optionsBuilder, options, rateLimiter, subscribtions, client, messageBus, activityProvider, logger)
+    : BaseClient(brokerId, sessionId, optionsBuilder, options, rateLimiter, subscribtions, client, messageBus, activityProvider, timeProvider, logger)
 {
 
     #region Errors
@@ -65,12 +66,12 @@ public class MqttV3Client(
             if (!_publishedMessages.TryGetValue(topic, out var value))
             {
                 var dict = new ConcurrentDictionary<DateTime, string>();
-                dict[DateTime.UtcNow] = payload;
+                dict[_timeProvider.GetUtcNow().UtcDateTime] = payload;
                 _publishedMessages.TryAdd(topic, dict);
             }
             else
             {
-                value[DateTime.UtcNow] = payload;
+                value[_timeProvider.GetUtcNow().UtcDateTime] = payload;
             }
 
             await _client.PublishAsync(BuildMessage(topic, payload), cancellation);
@@ -123,7 +124,7 @@ public class MqttV3Client(
         {
             var messaeTimeout = TimeSpan.FromMilliseconds(_options.MqttV3.MessageTimeoutMiliseconds);
 
-            var now = DateTime.UtcNow;
+            var now = _timeProvider.GetUtcNow().UtcDateTime;
 
             dictionary!.Where(x => x.Key + messaeTimeout < now)
                 .Select(x => x.Key)

@@ -6,7 +6,8 @@ namespace Senswave.DataSources.BrokerConnection.RateLimiters.Message;
 
 public class MessageRateLimiter(
     ILogger<MessageRateLimiter> logger,
-    IOptionsMonitor<RateLimitersOptions> options) : IBrokerRateLimiter
+    IOptionsMonitor<RateLimitersOptions> options,
+    TimeProvider timeProvider) : IBrokerRateLimiter
 {
     private readonly ConcurrentQueue<DateTime> _processingTimes = new();
 
@@ -18,7 +19,7 @@ public class MessageRateLimiter(
     {
         var maxTokens = options.CurrentValue.MessageRateLimiter.TokenLimit;
         var timeWindow = TimeSpan.FromSeconds(options.CurrentValue.MessageRateLimiter.KeepTokenSeconds);
-        var now = DateTime.UtcNow;
+        var now = timeProvider.GetUtcNow().UtcDateTime;
 
         lock (_cleanLock)
         {

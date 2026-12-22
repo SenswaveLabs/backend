@@ -26,7 +26,8 @@ public class ClientFactory(
     ILogger<ClientFactory> logger,
     ILogger<BaseClient> baseClientLogger,
     ILogger<MessageRateLimiter> rateLimiterLogger,
-    MqttFactory factory)
+    MqttFactory factory,
+    TimeProvider timeProvider)
 {
     #region Errors
 
@@ -60,7 +61,7 @@ public class ClientFactory(
         var clientOptions = options.Value?.Client ?? new ClientOptions();
         var mqttClient = factory.CreateMqttClient();
 
-        var rateLimiter = new MessageRateLimiter(rateLimiterLogger, rateLimiterOptions);
+        var rateLimiter = new MessageRateLimiter(rateLimiterLogger, rateLimiterOptions, timeProvider);
 
         if (data.ProtocolVersion == BrokerProtocolVersion.MqttV5)
         {
@@ -79,6 +80,7 @@ public class ClientFactory(
                 mqttClient,
                 messageBus,
                 activityProvider,
+                timeProvider,
                 baseClientLogger);
 
             logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Protocol: {protocol}] Prepared V5 client.",
@@ -103,6 +105,7 @@ public class ClientFactory(
                 mqttClient,
                 messageBus,
                 activityProvider,
+                timeProvider,
                 baseClientLogger);
 
             logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Protocol: {protocol}] Prepared V3 client.",

@@ -14,6 +14,7 @@ namespace Senswave.Users.Infrastructure.Workers;
 public class DeleteAccountBackgroundWorker(
     IServiceProvider serviceProvider,
     IUsersActivityProvider activityProvider,
+    TimeProvider timeProvider,
     ILogger<DeleteAccountBackgroundWorker> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -55,7 +56,7 @@ public class DeleteAccountBackgroundWorker(
                 }
             }
 
-            await Task.Delay(TimeSpan.FromSeconds(options.Value.DeleteAccount.DelaySeconds), cancellationToken);
+            await Task.Delay(TimeSpan.FromSeconds(options.Value.DeleteAccount.DelaySeconds), timeProvider, cancellationToken);
         }
     }
 
@@ -93,7 +94,7 @@ public class DeleteAccountBackgroundWorker(
 
                 userToRemove.HashedEmail = Convert.ToBase64String(hash);
                 userToRemove.SecurityStamp = Convert.ToBase64String(salt);
-                userToRemove.UpdatedAtUtc = DateTime.UtcNow;
+                userToRemove.UpdatedAtUtc = timeProvider.GetUtcNow().UtcDateTime;
                 userToRemove.Status = UserRemovalStatus.Finalized;
 
                 await context.SaveChangesAsync(cancellationToken);
@@ -104,10 +105,12 @@ public class DeleteAccountBackgroundWorker(
             {
                 logger.LogError(ex, "Exception occurred while removing user account data.");
 
-                if (DateTime.UtcNow - userToRemove.CreatedAtUtc > TimeSpan.FromSeconds(15 * options.DeleteAccount.DelaySeconds))
+                var now = timeProvider.GetUtcNow().UtcDateTime;
+
+                if (now - userToRemove.CreatedAtUtc > TimeSpan.FromSeconds(15 * options.DeleteAccount.DelaySeconds))
                 {
                     userToRemove.Status = UserRemovalStatus.Error;
-                    userToRemove.UpdatedAtUtc = DateTime.UtcNow;
+                    userToRemove.UpdatedAtUtc = now;
                     await context.SaveChangesAsync(cancellationToken);
 
                     logger.LogError("[UserToRemoveId: {userToRemoveId}] User to remove state set to error. Manual intervetion required.", userToRemove.Id);

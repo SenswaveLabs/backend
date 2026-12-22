@@ -24,6 +24,7 @@ using Senswave.Users.Domain.ValueObjects;
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Senswave.TestInfrastructure.Fixtures.Time;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
@@ -63,6 +64,10 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
     protected WebApplicationFactory<Program> Factory => factory;
 
     protected IServiceProvider Services => Factory.Server.Services;
+
+    protected TestTimeProvider Time => factory is BaseTestEnvironment environment
+        ? environment.Time
+        : throw new InvalidOperationException($"{factory.GetType().Name} has no test clock.");
 
     protected HttpClient CreateUnauthorizedClient(bool allowRedirect = true)
     {

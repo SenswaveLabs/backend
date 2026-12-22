@@ -54,6 +54,8 @@ public abstract class BaseClient : IClient
 
     protected readonly IDataSourcesActivityProvider _activityProvider;
 
+    protected readonly TimeProvider _timeProvider;
+
     #endregion
 
     #region Properties
@@ -70,7 +72,7 @@ public abstract class BaseClient : IClient
         get => _remove;
         private set
         {
-            DisconnectedAtUtc = value ? DateTime.UtcNow : DateTime.MaxValue;
+            DisconnectedAtUtc = value ? _timeProvider.GetUtcNow().UtcDateTime : DateTime.MaxValue;
             _remove = value;
         }
     }
@@ -101,6 +103,7 @@ public abstract class BaseClient : IClient
         IMqttClient client,
         IMessageBus messageBus,
         IDataSourcesActivityProvider activityProvider,
+        TimeProvider timeProvider,
         ILogger<BaseClient> logger)
     {
 
@@ -114,6 +117,7 @@ public abstract class BaseClient : IClient
         _bus = messageBus;
         _logger = logger;
         _activityProvider = activityProvider;
+        _timeProvider = timeProvider;
 
         _client = client;
         _client.ConnectedAsync += OnConnected;

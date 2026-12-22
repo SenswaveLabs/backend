@@ -4,6 +4,7 @@ using Moq;
 using Senswave.LiveUpdates.Api;
 using Senswave.LiveUpdates.Api.Options;
 using Senswave.LiveUpdates.Api.Services.RateLimiter;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Senswave.LiveUpdates.UnitTests.Services;
 
@@ -13,6 +14,7 @@ public class RateLimiterServiceTests
     private const int Tokens = 5;
     private const int PeriodSeconds = 1;
 
+    private readonly FakeTimeProvider _time = new();
     private readonly RateLimitingService _rateLimiterService;
 
     public RateLimiterServiceTests()
@@ -30,7 +32,7 @@ public class RateLimiterServiceTests
 
         optionsMock.Setup(o => o.Value).Returns(options);
 
-        _rateLimiterService = new RateLimitingService(optionsMock.Object, loggerMock.Object);
+        _rateLimiterService = new RateLimitingService(optionsMock.Object, _time, loggerMock.Object);
     }
 
     [Fact]
@@ -79,13 +81,32 @@ public class RateLimiterServiceTests
             await _rateLimiterService.RateLimitingAllowsToWork(connectionId);
         }
 
-        // Wait for the period to reset
-        await Task.Delay(TimeSpan.FromMilliseconds(1200));
+        _time.Advance(TimeSpan.FromSeconds(PeriodSeconds) + TimeSpan.FromTicks(1));
 
         var result = await _rateLimiterService.RateLimitingAllowsToWork(connectionId);
 
         // Assert
         Assert.True(result.IsSuccess);
+    }
+
+    [Fact]
+    public async Task LimitStaysUntilThePeriodHasPassed()
+    {
+        // Arrange
+        var connectionId = "test-connection-10";
+
+        for (var i = 0; i < Tokens; i++)
+        {
+            await _rateLimiterService.RateLimitingAllowsToWork(connectionId);
+        }
+
+        // Act
+        _time.Advance(TimeSpan.FromSeconds(PeriodSeconds));
+
+        var result = await _rateLimiterService.RateLimitingAllowsToWork(connectionId);
+
+        // Assert
+        Assert.False(result.IsSuccess);
     }
 
     [Fact]

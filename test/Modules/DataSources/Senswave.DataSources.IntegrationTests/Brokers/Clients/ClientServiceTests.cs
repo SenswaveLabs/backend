@@ -114,7 +114,8 @@ public class ClientServiceTests : IClassFixture<MosquittoContainerFixture>
             _loggerMock.Object,
             _clientLoggerMock.Object,
             _rateLimiterLoggerMock.Object,
-            _mqttFactory);
+            _mqttFactory,
+            TimeProvider.System);
 
         _mediatorMock = new();
         _mediatorMock.Setup(x => x.Publish(It.IsAny<TerminateEvent>(), default))

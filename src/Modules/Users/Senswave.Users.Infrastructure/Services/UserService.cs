@@ -15,6 +15,7 @@ internal sealed class UserService(
     ILegalService legalService,
     UsersContext context,
     UserManager<User> userManager,
+    TimeProvider timeProvider,
     ILogger<UserService> logger) : IUserService
 {
     private readonly Dictionary<Guid, DateTime> _userConsentCache = [];
@@ -31,7 +32,7 @@ internal sealed class UserService(
         {
             var cacheDuration = TimeSpan.FromSeconds(options.Value.ConsentCacheDurationInSeconds);
 
-            if (DateTime.UtcNow - cachedTime < cacheDuration)
+            if (timeProvider.GetUtcNow().UtcDateTime - cachedTime < cacheDuration)
             {
                 logger.LogDebug("[UserId: {UserId}] User consent check served from cache.", userId);
                 return Result.Success();
@@ -68,7 +69,7 @@ internal sealed class UserService(
             return Result.Failure(Error.Failure("NoConsents", "Please consent to latest privacy policy and terms and conditions first."));
         }
 
-        _userConsentCache[userId] = DateTime.UtcNow;
+        _userConsentCache[userId] = timeProvider.GetUtcNow().UtcDateTime;
         logger.LogDebug("[UserId: {UserId}] User has latest consents.", userId);
 
         return Result.Success();

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using Moq;
 using Senswave.DataSources.BrokerConnection.RateLimiters;
 using Senswave.DataSources.BrokerConnection.RateLimiters.Message;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Senswave.DataSources.UnitTests.Clients.RateLimiters;
 
@@ -11,6 +12,7 @@ public class MessageRateLimiterTests
 {
     private readonly Mock<ILogger<MessageRateLimiter>> _loggerMock = new();
     private readonly Mock<IOptionsMonitor<RateLimitersOptions>> _optionsMock = new();
+    private readonly FakeTimeProvider _time = new();
 
     private MessageRateLimiter CreateLimiter(int tokenLimit = 100, int keepTokenSeconds = 60)
     {
@@ -23,7 +25,7 @@ public class MessageRateLimiterTests
             }
         });
 
-        return new MessageRateLimiter(_loggerMock.Object, _optionsMock.Object);
+        return new MessageRateLimiter(_loggerMock.Object, _optionsMock.Object, _time);
     }
 
     [Fact]
@@ -92,9 +94,11 @@ public class MessageRateLimiterTests
         var blocked = await limiter.CanProcessMessage(Guid.NewGuid(), Guid.NewGuid(), "test/topic");
         Assert.False(blocked);
 
-        // Wait for tokens to expire
-        await Task.Delay(1100);
+        _time.Advance(TimeSpan.FromSeconds(1));
+        var stillBlocked = await limiter.CanProcessMessage(Guid.NewGuid(), Guid.NewGuid(), "test/topic");
+        Assert.False(stillBlocked);
 
+        _time.Advance(TimeSpan.FromTicks(1));
         var allowedAgain = await limiter.CanProcessMessage(Guid.NewGuid(), Guid.NewGuid(), "test/topic");
         Assert.True(allowedAgain);
     }

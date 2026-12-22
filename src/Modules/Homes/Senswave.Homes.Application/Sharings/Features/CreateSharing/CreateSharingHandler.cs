@@ -16,6 +16,7 @@ public class CreateSharingHandler(
     IPublishMessageBus messageBus,
     ISharingPasswordGeneratorService passwordGeneratorService,
     IPasswordHashingService hashingService,
+    TimeProvider timeProvider,
     ILogger<CreateSharingHandler> logger) : ICommandHandler<CreateSharingCommand, CreateSharingDto>
 {
     public async Task<Result<CreateSharingDto>> Handle(CreateSharingCommand request, CancellationToken cancellationToken)
@@ -56,6 +57,7 @@ public class CreateSharingHandler(
         var expirationSeconds = options.Value.Sharings.InvitationExpiresInSeconds;
         var maxActiveInvitations = options.Value.Sharings.ActiveInvitationsPerOwner;
 
+        var now = timeProvider.GetUtcNow().UtcDateTime;
         var password = passwordGeneratorService.GeneratePassword();
         var hashedPassword = hashingService.HashPassword(password);
 
@@ -65,10 +67,10 @@ public class CreateSharingHandler(
             HomeId = request.HomeId,
             Password = hashedPassword,
             Type = request.SharingType,
-            ExpirationTimeUtc = DateTime.UtcNow.AddSeconds(expirationSeconds),
+            ExpirationTimeUtc = now.AddSeconds(expirationSeconds),
 
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow
+            CreatedAtUtc = now,
+            UpdatedAtUtc = now
         };
 
         var result = await commandRepository.CreateHomeSharingInvitation(request.OwnerId, invitation, maxActiveInvitations, cancellationToken);
