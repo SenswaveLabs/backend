@@ -7,7 +7,7 @@ using Senswave.Infrastructure.Persistence;
 
 namespace Senswave.Homes.Infrastructure;
 
-public class HomesContext(IOptions<PostgreSqlOptions> options) : DbContext(options.GetPostgresOptions<HomesContext>())
+public class HomesContext(IOptions<PostgreSqlOptions> options, TimeProvider timeProvider) : DbContext(options.GetPostgresOptions<HomesContext>(timeProvider))
 {
     public DbSet<Home> Homes { get; set; }
 

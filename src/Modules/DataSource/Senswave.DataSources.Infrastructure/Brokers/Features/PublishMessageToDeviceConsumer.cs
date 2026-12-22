@@ -72,9 +72,6 @@ public class PublishMessageToDeviceConsumer(
             Type = isSuccess ? SessionEventType.MessagePublished : SessionEventType.FailedToPublishMessage,
 
             Data = jsonObject.ToJsonString(),
-
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow,
         };
     }
 

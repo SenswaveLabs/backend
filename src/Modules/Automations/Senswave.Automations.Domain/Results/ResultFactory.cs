@@ -43,8 +43,6 @@ public sealed class ResultFactory
             Type = type,
             OperationId = operationId,
             Configuration = configuration,
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow
         };
 
         var result = Create(entity);

@@ -24,6 +24,9 @@ public class InvalidWidget : IWidget
         Enabled = false,
 
         Configuration = [],
+
+        // A placeholder shown in place of a widget that cannot be read. It is never saved, so its
+        // dates mean nothing and do not need TimeProvider.
         CreatedAtUtc = DateTime.UtcNow,
         UpdatedAtUtc = DateTime.UtcNow
     });

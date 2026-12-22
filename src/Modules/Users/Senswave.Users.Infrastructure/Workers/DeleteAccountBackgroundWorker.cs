@@ -94,7 +94,6 @@ public class DeleteAccountBackgroundWorker(
 
                 userToRemove.HashedEmail = Convert.ToBase64String(hash);
                 userToRemove.SecurityStamp = Convert.ToBase64String(salt);
-                userToRemove.UpdatedAtUtc = timeProvider.GetUtcNow().UtcDateTime;
                 userToRemove.Status = UserRemovalStatus.Finalized;
 
                 await context.SaveChangesAsync(cancellationToken);
@@ -110,7 +109,6 @@ public class DeleteAccountBackgroundWorker(
                 if (now - userToRemove.CreatedAtUtc > TimeSpan.FromSeconds(15 * options.DeleteAccount.DelaySeconds))
                 {
                     userToRemove.Status = UserRemovalStatus.Error;
-                    userToRemove.UpdatedAtUtc = now;
                     await context.SaveChangesAsync(cancellationToken);
 
                     logger.LogError("[UserToRemoveId: {userToRemoveId}] User to remove state set to error. Manual intervetion required.", userToRemove.Id);

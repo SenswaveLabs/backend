@@ -10,5 +10,5 @@ public class GetPrivacyPolicyResponse
 
     public string Summary { get; set; } = string.Empty;
 
-    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime CreatedAtUtc { get; set; }
 }

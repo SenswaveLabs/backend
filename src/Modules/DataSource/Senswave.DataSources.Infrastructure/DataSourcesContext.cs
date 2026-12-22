@@ -6,7 +6,7 @@ using Senswave.Infrastructure.Persistence;
 
 namespace Senswave.DataSources.Infrastructure;
 
-public class DataSourcesContext(IOptions<PostgreSqlOptions> options) : DbContext(options.GetPostgresOptions<DataSourcesContext>())
+public class DataSourcesContext(IOptions<PostgreSqlOptions> options, TimeProvider timeProvider) : DbContext(options.GetPostgresOptions<DataSourcesContext>(timeProvider))
 {
     public DbSet<Broker> Brokers { get; set; }
 

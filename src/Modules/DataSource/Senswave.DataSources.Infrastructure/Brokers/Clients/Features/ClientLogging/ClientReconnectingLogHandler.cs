@@ -56,8 +56,6 @@ internal sealed class ClientReconnectingLogHandler(
         {
             Type = SessionEventType.Reconnecting,
             Data = jsonObject.ToJsonString(),
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow,
         };
     }
 

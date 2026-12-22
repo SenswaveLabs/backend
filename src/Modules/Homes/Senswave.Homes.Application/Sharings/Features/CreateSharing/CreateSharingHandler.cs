@@ -68,9 +68,6 @@ public class CreateSharingHandler(
             Password = hashedPassword,
             Type = request.SharingType,
             ExpirationTimeUtc = now.AddSeconds(expirationSeconds),
-
-            CreatedAtUtc = now,
-            UpdatedAtUtc = now
         };
 
         var result = await commandRepository.CreateHomeSharingInvitation(request.OwnerId, invitation, maxActiveInvitations, cancellationToken);

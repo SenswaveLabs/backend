@@ -39,7 +39,6 @@ internal sealed class CreateConsentsHandler(
             UserId = user.Id,
             TermsAndConditionsId = terms.Id,
             PrivacyPolicyId = privacy.Id,
-            CreatedAtUtc = DateTime.UtcNow,
         };
 
         var update = await commandUserRepository.CreateUserConsents(consent, cancellationToken);

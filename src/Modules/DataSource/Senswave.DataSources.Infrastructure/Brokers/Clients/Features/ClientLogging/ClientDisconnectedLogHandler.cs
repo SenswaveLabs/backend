@@ -56,9 +56,6 @@ public class ClientDisconnectedLogHandler(
             Type = SessionEventType.Disconnected,
 
             Data = jsonObject.ToJsonString(),
-
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow,
         };
     }
 

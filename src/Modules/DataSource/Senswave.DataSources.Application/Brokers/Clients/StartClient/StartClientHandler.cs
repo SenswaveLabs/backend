@@ -52,9 +52,6 @@ internal sealed class StartClientHandler(
 
             Finished = false,
             Logs = [],
-
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow
         };
 
         var createSessionResult = await sessionRepository.CreateSession(newSession, cancellationToken);

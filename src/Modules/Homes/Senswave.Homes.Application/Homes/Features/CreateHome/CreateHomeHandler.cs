@@ -85,9 +85,6 @@ public class CreateHomeHandler(
             Icon = request.Icon,
             DataSourceReference = dataSourceReference,
             Location = location,
-
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow
         };
 
         var result = await repository.CreateHome(home, cancellationToken);

@@ -42,9 +42,6 @@ public class MessageIgnoredLogHandler(
             Type = SessionEventType.MessageIgnored,
 
             Data = jsonObject.ToJsonString(),
-
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow,
         };
     }
 

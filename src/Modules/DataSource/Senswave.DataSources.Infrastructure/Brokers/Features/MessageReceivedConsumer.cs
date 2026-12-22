@@ -57,9 +57,6 @@ internal sealed class MessageReceivedConsumer(IPublishMessageBus messageBus,
             Type = SessionEventType.MessageReceived,
 
             Data = jsonObject.ToJsonString(),
-
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow,
         };
     }
 

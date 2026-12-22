@@ -217,6 +217,8 @@ Read the current time only from an injected `TimeProvider`, never from `DateTime
 - Compare with the clock in the application, not in SQL: pass `now` as a parameter to the query, so
   that tests can move time.
 - Rules in `Domain` take `now` as a parameter instead of a `TimeProvider`.
+- Do not set `CreatedAtUtc` or `UpdatedAtUtc`. `AuditTimestampsInterceptor` sets them from the
+  `TimeProvider` when changes are saved, and an update never changes `CreatedAtUtc`.
 - Wait with `Task.Delay(delay, timeProvider, cancellationToken)` and set timeouts with
   `new CancellationTokenSource(timeout, timeProvider)`.
 
@@ -227,7 +229,9 @@ In tests, move the clock instead of waiting:
 - end-to-end tests use `Time.Advance(...)`. `TestTimeProvider` is the real clock plus an offset, so
   tokens and background workers of the host keep running. The clock of a host stays moved for
   every test of the class, and all hosts share one database, so put such tests in their own class
-  and use only users they create. Example: `InvitationExpiryTests`.
+  and use only users they create. Example: `InvitationExpiryTests`. Moving the clock past the
+  access token lifetime signs the user out; sign in again after `Advance`, as in
+  `AuditTimestampsTests`.
 
 ## Log and trace
 

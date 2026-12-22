@@ -49,8 +49,6 @@ public sealed class TriggerFactory
             Type = type,
             OperationId = operationId,
             Configuration = configuration,
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow
         };
 
         var result = Create(entity);

@@ -88,9 +88,6 @@ public class CreateAutomationHandler(
             Triggers = triggers,
             Conditions = conditions,
             Results = results,
-
-            CreatedAtUtc = DateTime.UtcNow,
-            UpdatedAtUtc = DateTime.UtcNow
         };
 
         var result = await commandRepository.CreateAutomation(automation, cancellationToken);

@@ -5,13 +5,14 @@ using Microsoft.Extensions.Logging;
 
 namespace Senswave.Infrastructure.Web.Exceptions;
 
-public class GlobalExceptionHandlerMiddleware(ILogger<GlobalExceptionHandlerMiddleware> logger) : IExceptionHandler
+public class GlobalExceptionHandlerMiddleware(
+    TimeProvider timeProvider,
+    ILogger<GlobalExceptionHandlerMiddleware> logger) : IExceptionHandler
 {
-
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
         logger.LogError("Time: {@DateTimeUtc}, Exception: {@ExceptioName}, Exception Message: {ExceptionMessage}",
-            DateTime.UtcNow,
+            timeProvider.GetUtcNow().UtcDateTime,
             nameof(exception),
             exception.Message);
 
