@@ -10,21 +10,21 @@ public class HomeSharingTests(EnvironmentFixture fixture, ITestOutputHelper outp
         var homeId = await CreateHome();
 
         // Act: the owner invites the guest and the guest accepts
-        await ShareHome(homeId, Fixture.Guest, "Display");
+        await ShareHome(homeId, GuestSession, "Display");
 
         // Assert: the owner lists the guest and the guest reads the home
-        Assert.NotNull(await FindSharing(homeId, Settings.Guest.Email));
+        Assert.NotNull(await FindSharing(homeId, GuestSession.Account.Email));
         using var guestRead = await Guest.GetAsync($"{Paths.HomesPath}/{homeId}");
-        await AssertStatus(HttpStatusCode.OK, guestRead);
+        await Assert.Status(HttpStatusCode.OK, guestRead);
 
         // Act: the guest leaves
         using var leave = await Guest.DeleteAsync($"{Paths.HomesPath}/sharings/leave/{homeId}");
 
         // Assert: the API answers 400 for a home that the account cannot see
-        await AssertStatus(HttpStatusCode.NoContent, leave);
+        await Assert.Status(HttpStatusCode.NoContent, leave);
         using var readAfterLeave = await Guest.GetAsync($"{Paths.HomesPath}/{homeId}");
-        await AssertStatus(HttpStatusCode.BadRequest, readAfterLeave);
-        Assert.Null(await FindSharing(homeId, Settings.Guest.Email));
+        await Assert.Status(HttpStatusCode.BadRequest, readAfterLeave);
+        Assert.Null(await FindSharing(homeId, GuestSession.Account.Email));
     }
 
     [Fact]
@@ -32,15 +32,15 @@ public class HomeSharingTests(EnvironmentFixture fixture, ITestOutputHelper outp
     {
         // Arrange
         var homeId = await CreateHome();
-        var sharingId = await ShareHome(homeId, Fixture.Guest, "Display");
+        var sharingId = await ShareHome(homeId, GuestSession, "Display");
 
         // Act
         using var delete = await Owner.DeleteAsync($"{Paths.HomesPath}/sharings/{sharingId}");
 
         // Assert
-        await AssertStatus(HttpStatusCode.NoContent, delete);
+        await Assert.Status(HttpStatusCode.NoContent, delete);
         using var guestRead = await Guest.GetAsync($"{Paths.HomesPath}/{homeId}");
-        await AssertStatus(HttpStatusCode.BadRequest, guestRead);
-        Assert.Null(await FindSharing(homeId, Settings.Guest.Email));
+        await Assert.Status(HttpStatusCode.BadRequest, guestRead);
+        Assert.Null(await FindSharing(homeId, GuestSession.Account.Email));
     }
 }

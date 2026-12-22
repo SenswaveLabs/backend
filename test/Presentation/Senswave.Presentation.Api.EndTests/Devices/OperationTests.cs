@@ -25,8 +25,7 @@ public class OperationTests(EnvironmentFixture fixture, ITestOutputHelper output
         Assert.True(operation["configuration"]?["isJson"]?.GetValue<bool>());
 
         using var display = await Owner.GetAsync($"{Paths.OperationsPath}/display?deviceId={deviceId}&page=1&size=10");
-        await AssertStatus(HttpStatusCode.OK, display);
-        var listed = await Read<JsonObject>(display);
+        var listed = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, display);
         Assert.Equal(1, listed["totalCount"]?.GetValue<int>());
         Assert.Contains(listed["items"]!.AsArray().OfType<JsonObject>(), item =>
             item["id"]?.GetValue<Guid>() == operationId && item["type"]?.GetValue<string>() == "Boolean");
@@ -37,7 +36,7 @@ public class OperationTests(EnvironmentFixture fixture, ITestOutputHelper output
             Json(new JsonObject { ["name"] = newName }));
 
         // Assert: only the name changes
-        await AssertStatus(HttpStatusCode.NoContent, patch);
+        await Assert.Status(HttpStatusCode.NoContent, patch);
         var renamed = await ReadOperation(operationId);
         Assert.Equal(newName, renamed["name"]?.GetValue<string>());
         Assert.Equal(topic, renamed["topic"]?.GetValue<string>());
@@ -47,9 +46,9 @@ public class OperationTests(EnvironmentFixture fixture, ITestOutputHelper output
         using var delete = await Owner.DeleteAsync($"{Paths.OperationsPath}/{operationId}");
 
         // Assert: the operation is gone
-        await AssertStatus(HttpStatusCode.NoContent, delete);
+        await Assert.Status(HttpStatusCode.NoContent, delete);
         using var read = await Owner.GetAsync($"{Paths.OperationsPath}/{operationId}");
-        await AssertStatus(HttpStatusCode.NotFound, read);
+        await Assert.Status(HttpStatusCode.NotFound, read);
 
         // Act: the device takes an operation of each type, each with its smallest valid
         // configuration

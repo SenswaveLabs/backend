@@ -18,7 +18,7 @@ public class BrokerAccessTests(EnvironmentFixture fixture, ITestOutputHelper out
         using var subscribe = await Owner.PostAsync(
             Paths.SubscribtionsPath(brokerId),
             Json(new JsonObject { ["topic"] = topic }));
-        await AssertStatus(HttpStatusCode.Created, subscribe);
+        await Assert.Status(HttpStatusCode.Created, subscribe);
 
         // Act
         using var read = await Intruder.GetAsync($"{Paths.BrokersPath}/{brokerId}");
@@ -34,22 +34,20 @@ public class BrokerAccessTests(EnvironmentFixture fixture, ITestOutputHelper out
         using var clientState = await Intruder.GetAsync(Paths.ClientsPath(brokerId));
 
         // Assert
-        await AssertStatus(HttpStatusCode.NotFound, read);
-        await AssertStatus(HttpStatusCode.NotFound, patch);
-        await AssertStatus(HttpStatusCode.NotFound, delete);
-        await AssertStatus(HttpStatusCode.NotFound, subscriptionsV1);
-        await AssertStatus(HttpStatusCode.OK, subscriptionsV2);
-        Assert.Empty((await Read<JsonObject>(subscriptionsV2))["items"]!.AsArray());
-        await AssertStatus(HttpStatusCode.NotFound, createSubscription);
-        await AssertStatus(HttpStatusCode.NotFound, clientState);
+        await Assert.Status(HttpStatusCode.NotFound, read);
+        await Assert.Status(HttpStatusCode.NotFound, patch);
+        await Assert.Status(HttpStatusCode.NotFound, delete);
+        await Assert.Status(HttpStatusCode.NotFound, subscriptionsV1);
+        Assert.Empty((await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, subscriptionsV2))["items"]!.AsArray());
+        await Assert.Status(HttpStatusCode.NotFound, createSubscription);
+        await Assert.Status(HttpStatusCode.NotFound, clientState);
 
         using var ownerRead = await Owner.GetAsync($"{Paths.BrokersPath}/{brokerId}");
-        await AssertStatus(HttpStatusCode.OK, ownerRead);
-        Assert.Equal(name, (await Read<JsonObject>(ownerRead))["name"]?.GetValue<string>());
+        var broker = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, ownerRead);
+        Assert.Equal(name, broker["name"]?.GetValue<string>());
 
         using var ownerSubscriptions = await Owner.GetAsync(Paths.SubscribtionsPath(brokerId));
-        await AssertStatus(HttpStatusCode.OK, ownerSubscriptions);
-        var topics = (await Read<JsonObject>(ownerSubscriptions))["items"]!.AsArray()
+        var topics = (await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, ownerSubscriptions))["items"]!.AsArray()
             .Select(item => item!["topic"]?.GetValue<string>())
             .ToList();
         Assert.Equal([topic], topics);
@@ -62,12 +60,12 @@ public class BrokerAccessTests(EnvironmentFixture fixture, ITestOutputHelper out
         var homeId = await CreateHome();
         var brokerId = await CreateBroker();
         await AttachBroker(homeId, brokerId);
-        await ShareHome(homeId, Fixture.Guest, "Manage");
+        await ShareHome(homeId, GuestSession, "Manage");
 
         // Act
         using var read = await Guest.GetAsync($"{Paths.BrokersPath}/{brokerId}");
 
         // Assert
-        await AssertStatus(HttpStatusCode.NotFound, read);
+        await Assert.Status(HttpStatusCode.NotFound, read);
     }
 }

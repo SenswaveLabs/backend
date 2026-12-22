@@ -10,6 +10,10 @@ namespace Senswave.Presentation.Api.EndTests.Upgrade;
 [Trait("Collection", "EnvironmentTests")]
 public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) : EnvironmentTest(fixture, output)
 {
+    // The two phases are separate runs, and the second one must find the data set on the same
+    // accounts, so the roles do not rotate here.
+    protected override TestRoles Roles => Fixture.FixedRoles;
+
     // The two values differ, so a check of the known value proves that the change survived.
     private const string KnownTheme = "highcontrast";
     private const string NeutralTheme = "default";
@@ -49,7 +53,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
                 throw new InvalidOperationException($"The name '{name}' is longer than {MaxNameLength} characters. Use a shorter upgrade prefix.");
         }
 
-        foreach (var session in new[] { Fixture.Owner, Fixture.Guest, Fixture.Intruder })
+        foreach (var session in new[] { OwnerSession, GuestSession, IntruderSession })
             await Sweeper.DeleteByPrefix(session.Client, Settings.UpgradePrefix);
 
         // Act
@@ -60,21 +64,21 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
             ["latitude"] = 50,
             ["longitude"] = 20,
         }));
-        await AssertStatus(HttpStatusCode.Created, createHome);
-        var homeId = (await Read<JsonObject>(createHome))["id"]!.GetValue<Guid>();
+        var createdHome = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.Created, createHome);
+        var homeId = createdHome["id"]!.GetValue<Guid>();
 
         using var createRoom = await Owner.PostAsync(
             Paths.RoomsPath(homeId),
             Json(new JsonObject { ["name"] = RoomName }));
-        await AssertStatus(HttpStatusCode.Created, createRoom);
-        var roomId = (await Read<JsonObject>(createRoom))["id"]!.GetValue<Guid>();
+        var createdRoom = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.Created, createRoom);
+        var roomId = createdRoom["id"]!.GetValue<Guid>();
 
-        await ShareHome(homeId, Fixture.Guest, "Display");
+        await ShareHome(homeId, GuestSession, "Display");
 
         using var setTheme = await Owner.PatchAsync(
             $"{Paths.UsersPath}/settings",
             Json(new JsonObject { ["theme"] = KnownTheme }));
-        await AssertStatus(HttpStatusCode.NoContent, setTheme);
+        await Assert.Status(HttpStatusCode.NoContent, setTheme);
 
         // The broker has no running client: the second phase starts it on the new version.
         using var createBroker = await Owner.PostAsync(Paths.BrokersPath, Json(new JsonObject
@@ -88,18 +92,18 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
             ["username"] = Settings.Mqtt.Username,
             ["password"] = Settings.Mqtt.Password,
         }));
-        await AssertStatus(HttpStatusCode.Created, createBroker);
-        var brokerId = (await Read<JsonObject>(createBroker))["id"]!.GetValue<Guid>();
+        var createdBroker = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.Created, createBroker);
+        var brokerId = createdBroker["id"]!.GetValue<Guid>();
 
         using var createSubscription = await Owner.PostAsync(
             Paths.SubscribtionsPath(brokerId),
             Json(new JsonObject { ["topic"] = Topic }));
-        await AssertStatus(HttpStatusCode.Created, createSubscription);
+        await Assert.Status(HttpStatusCode.Created, createSubscription);
 
         using var attach = await Owner.PutAsync(
             $"{Paths.HomesPath}/{homeId}/datasource",
             Json(new JsonObject { ["brokerId"] = brokerId }));
-        await AssertStatus(HttpStatusCode.NoContent, attach);
+        await Assert.Status(HttpStatusCode.NoContent, attach);
 
         // A device needs the data source of the home, a device sharing needs the sharing of the home.
         var deviceId = await CreateUpgradeResource(Paths.DevicesPath, new JsonObject
@@ -151,7 +155,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
             ["column"] = 0,
             ["columnSpan"] = 1,
         }));
-        await AssertStatus(HttpStatusCode.NoContent, putWidget);
+        await Assert.Status(HttpStatusCode.NoContent, putWidget);
 
         // The tile uses the operation, so the second phase resets it before it deletes the operation.
         using var setTile = await Owner.PatchAsync($"{Paths.DevicesPath}/{deviceId}", Json(new JsonObject
@@ -159,9 +163,9 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
             ["type"] = TileType,
             ["operationId"] = operationId,
         }));
-        await AssertStatus(HttpStatusCode.NoContent, setTile);
+        await Assert.Status(HttpStatusCode.NoContent, setTile);
 
-        await ShareDevice(deviceId, Fixture.Guest, DeviceSharingType);
+        await ShareDevice(deviceId, GuestSession, DeviceSharingType);
 
         // The automation reads a number and sends true to a boolean. The source takes the Unix time of
         // the second phase, so its range is wide. Nothing is published to the source in this phase.
@@ -206,8 +210,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
 
         // Assert
         using var read = await Owner.GetAsync($"{Paths.HomesPath}/{homeId}");
-        await AssertStatus(HttpStatusCode.OK, read);
-        var home = await Read<JsonObject>(read);
+        var home = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, read);
         Assert.Equal(HomeName, home["name"]?.GetValue<string>());
         Assert.Equal(brokerId, home["dataSource"]?["id"]?.GetValue<Guid>());
         Assert.Contains(await ReadRoomNames(homeId), name => name == RoomName);
@@ -231,7 +234,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
             using var restore = await Owner.PatchAsync(
                 $"{Paths.UsersPath}/settings",
                 Json(new JsonObject { ["theme"] = NeutralTheme }));
-            await AssertStatus(HttpStatusCode.NoContent, restore);
+            await Assert.Status(HttpStatusCode.NoContent, restore);
         });
 
         // When an assertion fails, the sweep deletes what is left of the data set: the devices with
@@ -242,24 +245,23 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         // Assert: both versions of the API list the home, the room and the sharing are there
         Assert.Equal(homeId, await FindHomeId(Paths.HomesPathV2));
         using var read = await Owner.GetAsync($"{Paths.HomesPath}/{homeId}");
-        await AssertStatus(HttpStatusCode.OK, read);
-        Assert.Equal(brokerId, (await Read<JsonObject>(read))["dataSource"]?["id"]?.GetValue<Guid>());
+        var home = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, read);
+        Assert.Equal(brokerId, home["dataSource"]?["id"]?.GetValue<Guid>());
         Assert.Contains(await ReadRoomNames(homeId), name => name == RoomName);
-        Assert.NotNull(await FindSharing(homeId, Settings.Guest.Email));
+        Assert.NotNull(await FindSharing(homeId, GuestSession.Account.Email));
 
         // Assert: the guest reads the home, the intruder cannot reach it (the API answers 400)
         using var guestRead = await Guest.GetAsync($"{Paths.HomesPath}/{homeId}");
-        await AssertStatus(HttpStatusCode.OK, guestRead);
+        await Assert.Status(HttpStatusCode.OK, guestRead);
         using var intruderRead = await Intruder.GetAsync($"{Paths.HomesPath}/{homeId}");
-        await AssertStatus(HttpStatusCode.BadRequest, intruderRead);
+        await Assert.Status(HttpStatusCode.BadRequest, intruderRead);
 
         // Assert: the setting of the first phase is still there
         Assert.Equal(KnownTheme, await ReadTheme());
 
         // Assert: the broker reads with its address, both versions list its subscription
         using var readBroker = await Owner.GetAsync($"{Paths.BrokersPath}/{brokerId}");
-        await AssertStatus(HttpStatusCode.OK, readBroker);
-        var broker = await Read<JsonObject>(readBroker);
+        var broker = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, readBroker);
         Assert.Equal(brokerHost, broker["url"]?.GetValue<string>());
         Assert.Equal(Settings.Mqtt.PortForWorker, broker["port"]?.GetValue<int>());
         Assert.Contains(Topic, await ReadTopics(Paths.SubscribtionsPath(brokerId)));
@@ -280,7 +282,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         Assert.Equal(DeviceSharingType, guestSharing["sharingType"]?.GetValue<string>());
         Assert.NotNull(guestSharing["sharingId"]?.GetValue<Guid?>());
         using var guestDevice = await Guest.GetAsync($"{Paths.DevicesPath}/{deviceId}");
-        await AssertStatus(HttpStatusCode.OK, guestDevice);
+        await Assert.Status(HttpStatusCode.OK, guestDevice);
 
         // Assert: the displays show the tile of the device and the widget at its place
         var deviceDisplay = await ReadJson($"{Paths.DevicesPath}/{deviceId}/display");
@@ -305,7 +307,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
             Json(new JsonObject { ["name"] = NewDeviceName }));
 
         // Assert
-        await AssertStatus(HttpStatusCode.NoContent, guestRename);
+        await Assert.Status(HttpStatusCode.NoContent, guestRename);
         Assert.Equal(NewDeviceName, (await ReadJson($"{Paths.DevicesPath}/{deviceId}"))["name"]?.GetValue<string>());
 
         // Act: the new worker connects with the broker that the old version wrote, and the widget
@@ -321,7 +323,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
                 Json(new JsonObject { ["value"] = true }));
 
             // Assert
-            await AssertStatus(HttpStatusCode.NoContent, action);
+            await Assert.Status(HttpStatusCode.NoContent, action);
             Assert.Equal(TruePayload, await mqttDevice.WaitForMessage(OperationTopic, MessageTimeout));
         }
 
@@ -355,10 +357,10 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
             Json(new JsonObject { ["name"] = NewRoomName }));
 
         // Assert
-        await AssertStatus(HttpStatusCode.NoContent, rename);
+        await Assert.Status(HttpStatusCode.NoContent, rename);
         using var renamed = await Owner.GetAsync(Paths.RoomPath(homeId, roomId));
-        await AssertStatus(HttpStatusCode.OK, renamed);
-        Assert.Equal(NewRoomName, (await Read<JsonObject>(renamed))["name"]?.GetValue<string>());
+        var room = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, renamed);
+        Assert.Equal(NewRoomName, room["name"]?.GetValue<string>());
 
         // Act: delete the devices part from the bottom up. The API refuses to delete an operation
         // with a widget or a tile, and a device with an operation or a dashboard, and it keeps the
@@ -367,7 +369,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
             $"{Paths.DevicesPath}/{deviceId}",
             Json(new JsonObject { ["type"] = "Default" })))
         {
-            await AssertStatus(HttpStatusCode.NoContent, resetTile);
+            await Assert.Status(HttpStatusCode.NoContent, resetTile);
         }
 
         // The API keeps the automations of a deleted home, so the automation goes first.
@@ -381,38 +383,36 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
 
         // Assert
         using var readDeletedDevice = await Owner.GetAsync($"{Paths.DevicesPath}/{deviceId}");
-        await AssertStatus(HttpStatusCode.NotFound, readDeletedDevice);
+        await Assert.Status(HttpStatusCode.NotFound, readDeletedDevice);
 
         // Act: delete the home
         using var delete = await Owner.DeleteAsync($"{Paths.HomesPath}/{homeId}");
 
         // Assert: the API answers 400 for a home that the account does not own, also a deleted one
-        await AssertStatus(HttpStatusCode.NoContent, delete);
+        await Assert.Status(HttpStatusCode.NoContent, delete);
         using var readDeleted = await Owner.GetAsync($"{Paths.HomesPath}/{homeId}");
-        await AssertStatus(HttpStatusCode.BadRequest, readDeleted);
+        await Assert.Status(HttpStatusCode.BadRequest, readDeleted);
 
         // Act: delete the broker, which the API allows only when no home uses it
         using var deleteBroker = await Owner.DeleteAsync($"{Paths.BrokersPath}/{brokerId}");
 
         // Assert
-        await AssertStatus(HttpStatusCode.NoContent, deleteBroker);
+        await Assert.Status(HttpStatusCode.NoContent, deleteBroker);
         using var readDeletedBroker = await Owner.GetAsync($"{Paths.BrokersPath}/{brokerId}");
-        await AssertStatus(HttpStatusCode.NotFound, readDeletedBroker);
+        await Assert.Status(HttpStatusCode.NotFound, readDeletedBroker);
     }
 
     // The first phase creates without the tracker: the data set has to stay for the second phase.
     private async Task<Guid> CreateUpgradeResource(string path, JsonObject body)
     {
         using var response = await Owner.PostAsync(path, Json(body));
-        await AssertStatus(HttpStatusCode.Created, response);
-
-        return (await Read<JsonObject>(response))["id"]!.GetValue<Guid>();
+        return (await Assert.StatusAndBody<JsonObject>(HttpStatusCode.Created, response))["id"]!.GetValue<Guid>();
     }
 
     private async Task DeleteUpgradeResource(string path)
     {
         using var response = await Owner.DeleteAsync(path);
-        await AssertStatus(HttpStatusCode.NoContent, response);
+        await Assert.Status(HttpStatusCode.NoContent, response);
     }
 
     // The list finds the device, then both versions read it and both versions of the display list
@@ -527,8 +527,8 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
     {
         var items = await ReadItems($"{Paths.DevicesPath}/sharings?deviceId={deviceId}");
         var guest = items.FirstOrDefault(item => string.Equals(
-            item["friendEmail"]?.GetValue<string>(), Settings.Guest.Email, StringComparison.OrdinalIgnoreCase));
-        Assert.True(guest is not null, $"The sharings of device {deviceId} do not list {Settings.Guest.Email}.");
+            item["friendEmail"]?.GetValue<string>(), GuestSession.Account.Email, StringComparison.OrdinalIgnoreCase));
+        Assert.True(guest is not null, $"The sharings of device {deviceId} do not list {GuestSession.Account.Email}.");
 
         return guest;
     }
@@ -548,9 +548,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
     {
         // Version 2 answers an empty list when the account has no broker.
         using var response = await Owner.GetAsync($"{Paths.BrokersPathV2}?page=1&size=100");
-        await AssertStatus(HttpStatusCode.OK, response);
-
-        var broker = (await Read<JsonObject>(response))["items"]!.AsArray()
+        var broker = (await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, response))["items"]!.AsArray()
             .OfType<JsonObject>()
             .FirstOrDefault(item => item["name"]?.GetValue<string>() == BrokerName);
 
@@ -561,9 +559,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
     private async Task<IReadOnlyList<string?>> ReadTopics(string path)
     {
         using var response = await Owner.GetAsync(path);
-        await AssertStatus(HttpStatusCode.OK, response);
-
-        return (await Read<JsonObject>(response))["items"]!.AsArray()
+        return (await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, response))["items"]!.AsArray()
             .OfType<JsonObject>()
             .Select(item => item["topic"]?.GetValue<string>())
             .ToList();
@@ -576,9 +572,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         // The API answers 404 when the account has no home.
         if (response.StatusCode != HttpStatusCode.NotFound)
         {
-            await AssertStatus(HttpStatusCode.OK, response);
-
-            var home = (await Read<JsonObject>(response))["items"]!.AsArray()
+            var home = (await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, response))["items"]!.AsArray()
                 .OfType<JsonObject>()
                 .FirstOrDefault(item => item["name"]?.GetValue<string>() == HomeName);
 
@@ -593,9 +587,8 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
     private async Task<IReadOnlyList<JsonObject>> ReadRooms(Guid homeId)
     {
         using var response = await Owner.GetAsync($"{Paths.RoomsPath(homeId)}/display");
-        await AssertStatus(HttpStatusCode.OK, response);
-
-        return (await Read<JsonObject>(response))["items"]!.AsArray().OfType<JsonObject>().ToList();
+        var list = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, response);
+        return list["items"]!.AsArray().OfType<JsonObject>().ToList();
     }
 
     private async Task<IReadOnlyList<string?>> ReadRoomNames(Guid homeId) =>
@@ -612,8 +605,6 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
     private async Task<string?> ReadTheme()
     {
         using var response = await Owner.GetAsync(Paths.UsersPath);
-        await AssertStatus(HttpStatusCode.OK, response);
-
-        return (await Read<JsonObject>(response))["theme"]?.GetValue<string>();
+        return (await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, response))["theme"]?.GetValue<string>();
     }
 }

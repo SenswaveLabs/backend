@@ -33,32 +33,28 @@ public class BrokerTests(EnvironmentFixture fixture, ITestOutputHelper output) :
             Json(new JsonObject { ["name"] = newName }));
 
         // Assert
-        await AssertStatus(HttpStatusCode.NoContent, patch);
+        await Assert.Status(HttpStatusCode.NoContent, patch);
         Assert.Equal(newName, (await ReadBroker(brokerId))["name"]?.GetValue<string>());
 
         // Act: delete
         using var delete = await Owner.DeleteAsync($"{Paths.BrokersPath}/{brokerId}");
 
         // Assert: a broker that is gone reads as 404, the same as a broker of another account
-        await AssertStatus(HttpStatusCode.NoContent, delete);
+        await Assert.Status(HttpStatusCode.NoContent, delete);
         using var read = await Owner.GetAsync($"{Paths.BrokersPath}/{brokerId}");
-        await AssertStatus(HttpStatusCode.NotFound, read);
+        await Assert.Status(HttpStatusCode.NotFound, read);
     }
 
     private async Task<JsonObject> ReadBroker(Guid brokerId)
     {
         using var response = await Owner.GetAsync($"{Paths.BrokersPath}/{brokerId}");
-        await AssertStatus(HttpStatusCode.OK, response);
-
-        return await Read<JsonObject>(response);
+        return await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, response);
     }
 
     private async Task<IReadOnlyList<Guid>> ListedBrokerIds(string path)
     {
         using var response = await Owner.GetAsync(path);
-        await AssertStatus(HttpStatusCode.OK, response);
-
-        return (await Read<JsonObject>(response))["items"]!.AsArray()
+        return (await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, response))["items"]!.AsArray()
             .Select(item => item!["id"]!.GetValue<Guid>())
             .ToList();
     }

@@ -53,8 +53,13 @@ Rules:
 
 - Use only what a client can use: HTTP, MQTT from the outside, and SignalR.
 - Extend `EnvironmentTest`, and put `[Trait("Collection", "EnvironmentTests")]` on the class. The
-  three accounts (owner, guest, intruder) are signed in once by the fixture. A test does not sign
-  in, except the tests of the sign-in itself.
+  three accounts are signed in once by the fixture. A test does not sign in, except the tests of
+  the sign-in itself.
+- The three accounts take the roles owner, guest and intruder in turn: each test class gets the
+  next rotation, because the API limits the requests of each account. Use `Owner`, `Guest` and
+  `Intruder` for the clients, and `OwnerSession`, `GuestSession` and `IntruderSession` for the
+  account of a role. Never read an account from the settings. A class that needs the same account
+  in the same role in every run, such as the upgrade test, overrides `Roles`.
 - Make names with `NewName`. They start with the run prefix, so the cleaning can find them.
 - Create resources through the helpers (`CreateHome`, `CreateRoom`, `ShareHome`), so the tracker
   deletes them, also when the test fails. A resource without the prefix is never deleted.
@@ -102,8 +107,8 @@ To run them on the local Docker Compose environment, start it as described in th
 dotnet test test/Presentation/Senswave.Presentation.Api.EndTests --filter "Collection=EnvironmentTests&Phase!=BeforeUpgrade&Phase!=AfterUpgrade"
 ```
 
-A full run takes about 8 minutes, and most of that time is waiting on the rate limit of the owner
-account. The two upgrade phases are not part of this command. Run them as two separate commands,
+A full run takes about 4 minutes, and most of that time is waiting on the rate limits of the
+accounts. The two upgrade phases are not part of this command. Run them as two separate commands,
 in this order, with the environment upgraded in between: first `--filter "Phase=BeforeUpgrade"`,
 then `--filter "Phase=AfterUpgrade"` (or the filter of CI). For an environment without a mailbox, use:
 

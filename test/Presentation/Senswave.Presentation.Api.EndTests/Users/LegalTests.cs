@@ -10,8 +10,7 @@ public class LegalTests(EnvironmentFixture fixture, ITestOutputHelper output) : 
         using var response = await Anonymous.GetAsync($"{Paths.LegalPath}/terms");
 
         // Assert
-        await AssertStatus(HttpStatusCode.OK, response);
-        var terms = await Read<JsonObject>(response);
+        var terms = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, response);
         Assert.False(string.IsNullOrWhiteSpace(terms["content"]?.GetValue<string>()));
     }
 
@@ -22,8 +21,7 @@ public class LegalTests(EnvironmentFixture fixture, ITestOutputHelper output) : 
         using var response = await Anonymous.GetAsync($"{Paths.LegalPath}/privacy");
 
         // Assert
-        await AssertStatus(HttpStatusCode.OK, response);
-        var policy = await Read<JsonObject>(response);
+        var policy = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, response);
         Assert.False(string.IsNullOrWhiteSpace(policy["content"]?.GetValue<string>()));
     }
 }

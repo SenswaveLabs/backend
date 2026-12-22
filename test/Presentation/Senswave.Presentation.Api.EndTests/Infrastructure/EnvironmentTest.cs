@@ -5,6 +5,9 @@ namespace Senswave.Presentation.Api.EndTests.Infrastructure;
 /// <summary>
 /// Base class of the tests that call a running environment. It gives each test the signed-in
 /// clients of the fixture, a new anonymous client and a tracker that deletes what the test created.
+/// Which account is the owner, the guest and the intruder differs between test classes; read the
+/// account of a role from <see cref="OwnerSession"/>, <see cref="GuestSession"/> and
+/// <see cref="IntruderSession"/>, never from the settings.
 /// </summary>
 [Collection(EnvironmentCollection.Name)]
 public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestOutputHelper output) : IAsyncLifetime
@@ -15,12 +18,20 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
 
     protected EnvironmentFixture Fixture { get; } = fixture;
     protected EnvironmentSettings Settings => Fixture.Settings;
-    protected HttpClient Owner => Fixture.Owner.Client;
-    protected HttpClient Guest => Fixture.Guest.Client;
-    protected HttpClient Intruder => Fixture.Intruder.Client;
+    protected ApiSession OwnerSession => Roles.Owner;
+    protected ApiSession GuestSession => Roles.Guest;
+    protected ApiSession IntruderSession => Roles.Intruder;
+    protected HttpClient Owner => OwnerSession.Client;
+    protected HttpClient Guest => GuestSession.Client;
+    protected HttpClient Intruder => IntruderSession.Client;
     protected HttpClient Anonymous => _anonymous.Value;
     protected ITestOutputHelper Output { get; } = output;
     protected ResourceTracker Tracker { get; } = new();
+
+    /// <summary>
+    /// The accounts of the three roles. A class overrides it when a role needs a fixed account.
+    /// </summary>
+    protected virtual TestRoles Roles => Fixture.RolesFor(GetType());
 
     public virtual Task InitializeAsync() => Task.CompletedTask;
 
@@ -61,8 +72,7 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
             ["longitude"] = 20,
         }));
 
-        await AssertStatus(HttpStatusCode.Created, response);
-        var homeId = (await Read<JsonObject>(response))["id"]!.GetValue<Guid>();
+        var homeId = (await Assert.StatusAndBody<JsonObject>(HttpStatusCode.Created, response))["id"]!.GetValue<Guid>();
 
         Tracker.Add($"home {homeId}", () => DeleteIfPresent(creator, $"{Paths.HomesPath}/{homeId}", HomeGone));
         return homeId;
@@ -79,8 +89,7 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
             Paths.RoomsPath(homeId),
             Json(new JsonObject { ["name"] = name ?? NewName("room") }));
 
-        await AssertStatus(HttpStatusCode.Created, response);
-        var roomId = (await Read<JsonObject>(response))["id"]!.GetValue<Guid>();
+        var roomId = (await Assert.StatusAndBody<JsonObject>(HttpStatusCode.Created, response))["id"]!.GetValue<Guid>();
 
         Tracker.Add($"room {roomId}", () => DeleteIfPresent(creator, Paths.RoomPath(homeId, roomId), RoomGone));
         return roomId;
@@ -98,13 +107,13 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
             ["friendEmail"] = friend.Account.Email,
             ["sharingType"] = sharingType,
         }));
-        await AssertStatus(HttpStatusCode.Created, invite);
-        var password = (await Read<JsonObject>(invite))["password"]!.GetValue<string>();
+        var created = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.Created, invite);
+        var password = created["password"]!.GetValue<string>();
 
         using var accept = await friend.Client.PutAsync(
             $"{Paths.HomesPath}/sharings",
             Json(new JsonObject { ["password"] = password }));
-        await AssertStatus(HttpStatusCode.NoContent, accept);
+        await Assert.Status(HttpStatusCode.NoContent, accept);
 
         var sharing = await FindSharing(homeId, friend.Account.Email);
         Assert.True(sharing is not null, $"The sharings of home {homeId} do not list {friend.Account.Email}.");
@@ -117,9 +126,7 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
     protected async Task<JsonObject?> FindSharing(Guid homeId, string email)
     {
         using var response = await Owner.GetAsync($"{Paths.HomesPath}/sharings?homeId={homeId}");
-        await AssertStatus(HttpStatusCode.OK, response);
-
-        return (await Read<JsonObject>(response))["items"]!.AsArray()
+        return (await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, response))["items"]!.AsArray()
             .OfType<JsonObject>()
             .FirstOrDefault(item => string.Equals(
                 item["friendEmail"]?.GetValue<string>(), email, StringComparison.OrdinalIgnoreCase));
@@ -151,8 +158,8 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
             ["password"] = mqtt.Password,
         }));
 
-        await AssertStatus(HttpStatusCode.Created, response);
-        var brokerId = (await Read<JsonObject>(response))["id"]!.GetValue<Guid>();
+        var created = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.Created, response);
+        var brokerId = created["id"]!.GetValue<Guid>();
 
         Tracker.Add($"broker {brokerId}", () => BrokerClients.DeleteBroker(creator, brokerId));
         return brokerId;
@@ -171,7 +178,7 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
             ["password"] = Settings.Mqtt.Password,
         }));
 
-        await AssertStatus(HttpStatusCode.NoContent, response);
+        await Assert.Status(HttpStatusCode.NoContent, response);
         await BrokerClients.WaitForStatus(owner, brokerId, BrokerClients.Connected);
     }
 
@@ -184,7 +191,7 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
 
         using var response = await owner.DeleteAsync(Paths.ClientsPath(brokerId));
 
-        await AssertStatus(HttpStatusCode.NoContent, response);
+        await Assert.Status(HttpStatusCode.NoContent, response);
         await BrokerClients.WaitForStatus(owner, brokerId, BrokerClients.NoClient);
     }
 
@@ -194,9 +201,8 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
     protected async Task<Guid> ReadLatestSessionId(Guid brokerId)
     {
         using var response = await Owner.GetAsync(Paths.ClientsPath(brokerId));
-        await AssertStatus(HttpStatusCode.OK, response);
-
-        var sessionId = (await Read<JsonObject>(response))["latestSessionId"]?.GetValue<Guid?>();
+        var answer = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, response);
+        var sessionId = answer["latestSessionId"]?.GetValue<Guid?>();
         Assert.True(sessionId is not null && sessionId != Guid.Empty, $"The client of broker {brokerId} reports no latest session.");
         return sessionId.Value;
     }
@@ -207,9 +213,7 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
     protected async Task<IReadOnlyList<(string? EventType, string? Data)>> ReadSessionLogs(Guid brokerId, Guid sessionId)
     {
         using var response = await Owner.GetAsync($"{Paths.SessionsPath(brokerId)}/{sessionId}");
-        await AssertStatus(HttpStatusCode.OK, response);
-
-        return (await Read<JsonObject>(response))["logs"]!.AsArray()
+        return (await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, response))["logs"]!.AsArray()
             .OfType<JsonObject>()
             .Select(log => (log["eventType"]?.GetValue<string>(), log["data"]?.GetValue<string>()))
             .ToList();
@@ -226,7 +230,7 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
 
         using var response = await Owner.PutAsync(path, Json(new JsonObject { ["brokerId"] = brokerId }));
 
-        await AssertStatus(HttpStatusCode.NoContent, response);
+        await Assert.Status(HttpStatusCode.NoContent, response);
         Tracker.Add($"data source of home {homeId}", () => RemoveDataSourceIfSet(homeId));
     }
 
@@ -242,13 +246,7 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
             if (read.StatusCode == HttpStatusCode.BadRequest)
                 return;
 
-            if (read.StatusCode != HttpStatusCode.OK)
-            {
-                var body = await read.Content.ReadAsStringAsync();
-                throw new InvalidOperationException($"GET {home} answered {(int)read.StatusCode}: {body}");
-            }
-
-            if ((await Read<JsonObject>(read))["dataSource"] is null)
+            if ((await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, read))["dataSource"] is null)
                 return;
         }
 
@@ -287,9 +285,7 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
     protected async Task<JsonObject> ReadJson(string path)
     {
         using var response = await Owner.GetAsync(path);
-        await AssertStatus(HttpStatusCode.OK, response);
-
-        return await Read<JsonObject>(response);
+        return await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, response);
     }
 
     /// <summary>
@@ -300,20 +296,4 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
 
     protected static HttpContent Json(JsonNode body) =>
         new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
-
-    protected static async Task<T> Read<T>(HttpResponseMessage response)
-    {
-        var body = await response.Content.ReadAsStringAsync();
-        return JsonSerializer.Deserialize<T>(body, JsonSerializerOptions.Web)
-            ?? throw new InvalidOperationException($"The answer is not a {typeof(T).Name}: {body}");
-    }
-
-    protected static async Task AssertStatus(HttpStatusCode expected, HttpResponseMessage response)
-    {
-        if (response.StatusCode == expected)
-            return;
-
-        var body = await response.Content.ReadAsStringAsync();
-        Assert.Fail($"Expected {expected} but got {(int)response.StatusCode}: {body}");
-    }
 }

@@ -56,7 +56,7 @@ public class AutomationTests(EnvironmentFixture fixture, ITestOutputHelper outpu
             Json(new JsonObject { ["name"] = newName }));
 
         // Assert
-        await AssertStatus(HttpStatusCode.NoContent, patch);
+        await Assert.Status(HttpStatusCode.NoContent, patch);
         Assert.Equal(newName, (await ReadAutomation(automationId))["name"]?.GetValue<string>());
 
         // Act and assert: disable, then enable
@@ -71,8 +71,8 @@ public class AutomationTests(EnvironmentFixture fixture, ITestOutputHelper outpu
         using var deleteAgain = await Owner.DeleteAsync($"{Paths.AutomationPath}/{automationId}");
 
         // Assert: the second delete finds nothing
-        await AssertStatus(HttpStatusCode.NoContent, delete);
-        await AssertStatus(HttpStatusCode.NotFound, deleteAgain);
+        await Assert.Status(HttpStatusCode.NoContent, delete);
+        await Assert.Status(HttpStatusCode.NotFound, deleteAgain);
     }
 
     [Fact]
@@ -95,9 +95,9 @@ public class AutomationTests(EnvironmentFixture fixture, ITestOutputHelper outpu
             $"{Paths.AutomationResultsPath}/{automationId}", Json(OperationResult(operationB, true)));
 
         // Assert: the calls return no id, so the ids come from the automation
-        await AssertStatus(HttpStatusCode.OK, putTrigger);
-        await AssertStatus(HttpStatusCode.OK, putCondition);
-        await AssertStatus(HttpStatusCode.OK, putResult);
+        await Assert.Status(HttpStatusCode.OK, putTrigger);
+        await Assert.Status(HttpStatusCode.OK, putCondition);
+        await Assert.Status(HttpStatusCode.OK, putResult);
 
         var automation = await ReadAutomation(automationId);
         Assert.Equal(2, automation["triggers"]!.AsArray().Count);
@@ -114,9 +114,9 @@ public class AutomationTests(EnvironmentFixture fixture, ITestOutputHelper outpu
         using var deleteResult = await Owner.DeleteAsync($"{Paths.AutomationResultsPath}/{resultId}");
 
         // Assert
-        await AssertStatus(HttpStatusCode.NoContent, deleteTrigger);
-        await AssertStatus(HttpStatusCode.NoContent, deleteCondition);
-        await AssertStatus(HttpStatusCode.NoContent, deleteResult);
+        await Assert.Status(HttpStatusCode.NoContent, deleteTrigger);
+        await Assert.Status(HttpStatusCode.NoContent, deleteCondition);
+        await Assert.Status(HttpStatusCode.NoContent, deleteResult);
 
         var remaining = await ReadAutomation(automationId);
         Assert.Single(remaining["triggers"]!.AsArray());

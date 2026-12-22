@@ -9,7 +9,7 @@ public class AuthTests(EnvironmentFixture fixture, ITestOutputHelper output) : E
     public async Task Login_ReturnsTokens()
     {
         // Arrange
-        var account = Settings.Intruder;
+        var account = IntruderSession.Account;
 
         // Act
         using var response = await Anonymous.PostAsync(
@@ -17,8 +17,7 @@ public class AuthTests(EnvironmentFixture fixture, ITestOutputHelper output) : E
             Json(new JsonObject { ["email"] = account.Email, ["password"] = account.Password }));
 
         // Assert
-        await AssertStatus(HttpStatusCode.OK, response);
-        var tokens = await Read<AuthResponse>(response);
+        var tokens = await Assert.StatusAndBody<AuthResponse>(HttpStatusCode.OK, response);
         Assert.False(string.IsNullOrEmpty(tokens.AccessToken));
         Assert.False(string.IsNullOrEmpty(tokens.RefreshToken));
     }
@@ -28,7 +27,7 @@ public class AuthTests(EnvironmentFixture fixture, ITestOutputHelper output) : E
     {
         // Arrange
         // A new session, so the shared sessions of the fixture keep valid tokens.
-        using var session = await ApiSession.TrySignIn(Settings, Settings.Intruder);
+        using var session = await ApiSession.TrySignIn(Settings, IntruderSession.Account);
         Assert.NotNull(session);
         var firstRefreshToken = session.RefreshToken;
 
@@ -37,7 +36,7 @@ public class AuthTests(EnvironmentFixture fixture, ITestOutputHelper output) : E
         using var response = await session.Client.GetAsync(Paths.UsersPath);
 
         // Assert
-        await AssertStatus(HttpStatusCode.OK, response);
+        await Assert.Status(HttpStatusCode.OK, response);
         Assert.NotEqual(firstRefreshToken, session.RefreshToken);
     }
 
@@ -48,6 +47,6 @@ public class AuthTests(EnvironmentFixture fixture, ITestOutputHelper output) : E
         using var response = await Anonymous.GetAsync(Paths.HomesPath);
 
         // Assert
-        await AssertStatus(HttpStatusCode.Unauthorized, response);
+        await Assert.Status(HttpStatusCode.Unauthorized, response);
     }
 }

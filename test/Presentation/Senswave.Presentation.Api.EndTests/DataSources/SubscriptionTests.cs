@@ -16,8 +16,8 @@ public class SubscriptionTests(EnvironmentFixture fixture, ITestOutputHelper out
             Json(new JsonObject { ["topic"] = topic }));
 
         // Assert: both versions list it
-        await AssertStatus(HttpStatusCode.Created, create);
-        var subscriptionId = (await Read<JsonObject>(create))["id"]!.GetValue<Guid>();
+        var created = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.Created, create);
+        var subscriptionId = created["id"]!.GetValue<Guid>();
 
         var listed = await ListSubscriptions(Paths.SubscribtionsPath(brokerId));
         Assert.Contains(listed, item => item.Id == subscriptionId && item.Topic == topic);
@@ -28,18 +28,16 @@ public class SubscriptionTests(EnvironmentFixture fixture, ITestOutputHelper out
         using var delete = await Owner.DeleteAsync(Paths.SubscribtionPath(brokerId, subscriptionId));
 
         // Assert: version 1 answers 404 for a broker without subscriptions, version 2 an empty list
-        await AssertStatus(HttpStatusCode.NoContent, delete);
+        await Assert.Status(HttpStatusCode.NoContent, delete);
         using var listV1 = await Owner.GetAsync(Paths.SubscribtionsPath(brokerId));
-        await AssertStatus(HttpStatusCode.NotFound, listV1);
+        await Assert.Status(HttpStatusCode.NotFound, listV1);
         Assert.DoesNotContain(await ListSubscriptions(Paths.SubscribtionsPathV2(brokerId)), item => item.Id == subscriptionId);
     }
 
     private async Task<IReadOnlyList<(Guid Id, string? Topic)>> ListSubscriptions(string path)
     {
         using var response = await Owner.GetAsync(path);
-        await AssertStatus(HttpStatusCode.OK, response);
-
-        return (await Read<JsonObject>(response))["items"]!.AsArray()
+        return (await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, response))["items"]!.AsArray()
             .Select(item => (item!["id"]!.GetValue<Guid>(), item["topic"]?.GetValue<string>()))
             .ToList();
     }

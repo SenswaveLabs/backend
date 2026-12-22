@@ -24,7 +24,7 @@ public class DeviceAccessTests(EnvironmentFixture fixture, ITestOutputHelper out
         var operationId = await CreateBooleanOperation(deviceId, topic);
         var widgetId = await CreateWidget(operationId, "Switch");
 
-        await ShareHome(home.HomeId, Fixture.Guest, "Display");
+        await ShareHome(home.HomeId, GuestSession, "Display");
         var level = new Level(deviceId, widgetId, topic, newName);
 
         // Act and Assert: Display reads, but neither acts nor renames
@@ -101,7 +101,7 @@ public class DeviceAccessTests(EnvironmentFixture fixture, ITestOutputHelper out
         string expectedName)
     {
         var device = $"{Paths.DevicesPath}/{level.DeviceId}";
-        await ShareDevice(level.DeviceId, Fixture.Guest, sharingType);
+        await ShareDevice(level.DeviceId, GuestSession, sharingType);
 
         using var read = await Guest.GetAsync(device);
         await AssertLevelStatus(sharingType, "GET the device", HttpStatusCode.OK, read);

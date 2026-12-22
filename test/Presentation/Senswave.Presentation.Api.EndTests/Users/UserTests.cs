@@ -10,9 +10,8 @@ public class UserTests(EnvironmentFixture fixture, ITestOutputHelper output) : E
         using var response = await Owner.GetAsync(Paths.UsersPath);
 
         // Assert
-        await AssertStatus(HttpStatusCode.OK, response);
-        var user = await Read<JsonObject>(response);
-        Assert.Equal(Settings.Owner.Email, user["email"]?.GetValue<string>(), ignoreCase: true);
+        var user = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, response);
+        Assert.Equal(OwnerSession.Account.Email, user["email"]?.GetValue<string>(), ignoreCase: true);
     }
 
     [Fact]
@@ -20,8 +19,7 @@ public class UserTests(EnvironmentFixture fixture, ITestOutputHelper output) : E
     {
         // Arrange
         using var before = await Owner.GetAsync(Paths.UsersPath);
-        await AssertStatus(HttpStatusCode.OK, before);
-        var original = await Read<JsonObject>(before);
+        var original = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, before);
         var originalTheme = original["theme"]!.GetValue<string>();
         var originalLanguage = original["language"]!.GetValue<string>();
         var newTheme = string.Equals(originalTheme, "dark", StringComparison.OrdinalIgnoreCase) ? "light" : "dark";
@@ -32,7 +30,7 @@ public class UserTests(EnvironmentFixture fixture, ITestOutputHelper output) : E
             using var restore = await Owner.PatchAsync(
                 $"{Paths.UsersPath}/settings",
                 Json(new JsonObject { ["theme"] = originalTheme, ["language"] = originalLanguage }));
-            await AssertStatus(HttpStatusCode.NoContent, restore);
+            await Assert.Status(HttpStatusCode.NoContent, restore);
         });
 
         // Act
@@ -41,10 +39,9 @@ public class UserTests(EnvironmentFixture fixture, ITestOutputHelper output) : E
             Json(new JsonObject { ["theme"] = newTheme }));
 
         // Assert
-        await AssertStatus(HttpStatusCode.NoContent, patch);
+        await Assert.Status(HttpStatusCode.NoContent, patch);
         using var after = await Owner.GetAsync(Paths.UsersPath);
-        await AssertStatus(HttpStatusCode.OK, after);
-        var changed = await Read<JsonObject>(after);
+        var changed = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, after);
         Assert.Equal(newTheme, changed["theme"]?.GetValue<string>(), ignoreCase: true);
     }
 }

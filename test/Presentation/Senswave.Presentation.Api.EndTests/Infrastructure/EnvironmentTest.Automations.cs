@@ -39,8 +39,8 @@ public abstract partial class EnvironmentTest
             ["results"] = results,
         }));
 
-        await AssertStatus(HttpStatusCode.Created, response);
-        var automationId = (await Read<JsonObject>(response))["id"]!.GetValue<Guid>();
+        var created = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.Created, response);
+        var automationId = created["id"]!.GetValue<Guid>();
 
         Tracker.Add($"automation {automationId}", () => DeleteIfPresent(Owner, $"{Paths.AutomationPath}/{automationId}", AutomationGone));
         return automationId;
@@ -91,6 +91,6 @@ public abstract partial class EnvironmentTest
             $"{Paths.AutomationPath}/{automationId}/state",
             Json(new JsonObject { ["isEnabled"] = isEnabled }));
 
-        await AssertStatus(HttpStatusCode.NoContent, response);
+        await Assert.Status(HttpStatusCode.NoContent, response);
     }
 }
