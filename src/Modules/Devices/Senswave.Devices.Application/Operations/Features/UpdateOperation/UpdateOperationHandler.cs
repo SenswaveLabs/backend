@@ -11,6 +11,7 @@ using System.Text.Json.Nodes;
 namespace Senswave.Devices.Application.Operations.Features.UpdateOperation;
 
 public class UpdateOperationHandler(
+    TimeProvider timeProvider,
     OperationFactory factory,
     IOperationAccessService accessService,
     IOperationCommandRepository commandRepository,
@@ -74,6 +75,7 @@ public class UpdateOperationHandler(
 
         await messageBus.Publish(new DeviceConfigurationChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             DeviceId = operation.DeviceId,
             OperationId = operation.Id,
             ChangeType = DeviceConfigurationChangeType.Operations,

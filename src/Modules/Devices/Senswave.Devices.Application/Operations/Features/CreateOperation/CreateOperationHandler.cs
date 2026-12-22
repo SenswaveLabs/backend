@@ -12,6 +12,7 @@ using Senswave.Integration.Homes.HomeDataSource;
 namespace Senswave.Devices.Application.Operations.Features.CreateOperation;
 
 public class CreateOperationHandler(
+    TimeProvider timeProvider,
     OperationFactory factory,
     IOperationAccessService accessService,
     IOperationQueryRepository queryRepository,
@@ -115,6 +116,7 @@ public class CreateOperationHandler(
 
         await messageBus.Publish(new DeviceConfigurationChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             DeviceId = request.DeviceId,
             OperationId = operation.Id,
             ChangeType = DeviceConfigurationChangeType.Operations,

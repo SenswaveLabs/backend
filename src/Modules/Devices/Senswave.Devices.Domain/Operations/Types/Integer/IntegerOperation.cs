@@ -12,6 +12,7 @@ namespace Senswave.Devices.Domain.Operations.Types.Integer;
 public sealed class IntegerOperation(
     Operation operation,
     IntegerOperationConfiguration configuration,
+    TimeProvider timeProvider,
     ILogger<IOperation> logger) : BaseOperation(operation, configuration), IRangeCharacteristic<int>
 {
     private static readonly Error IntegerIsNotInRange = Error.Failure("IntegerIsNotInRange", "Integer is not matching provided operation range.");
@@ -38,7 +39,7 @@ public sealed class IntegerOperation(
             {
                 Operation = _operation,
                 Value = value,
-                ProcessedAtUtc = DateTime.UtcNow,
+                ProcessedAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             };
 
             if (!Configuration.IsJson)
@@ -90,7 +91,7 @@ public sealed class IntegerOperation(
                 {
                     Operation = _operation,
                     Value = parsedValue,
-                    ProcessedAtUtc = DateTime.UtcNow
+                    ProcessedAtUtc = timeProvider.GetUtcNow().UtcDateTime
                 };
 
                 return Result<OperationValue>.Success(operationValue);
@@ -115,7 +116,7 @@ public sealed class IntegerOperation(
             {
                 Operation = _operation,
                 Value = value,
-                ProcessedAtUtc = DateTime.UtcNow
+                ProcessedAtUtc = timeProvider.GetUtcNow().UtcDateTime
             };
 
             return Result<OperationValue>.Success(operationValueFromJson);

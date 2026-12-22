@@ -9,6 +9,7 @@ using Senswave.Integration.DataSource.Events;
 namespace Senswave.DataSources.Application.Brokers.Brokers.Features.CreateBroker;
 
 public class PostBrokerConnectionHandler(
+    TimeProvider timeProvider,
     IBrokerService brokerService,
     IBrokerQueryRepository queryRepository,
     IBrokerCommandRepository commandRepository,
@@ -111,6 +112,7 @@ public class PostBrokerConnectionHandler(
 
         await messageBus.Publish(new DataSourceChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             DataSourceId = broker.Id,
             OwnerId = broker.OwnerId,
             Resource = DataSourceChangeResource.Topology,

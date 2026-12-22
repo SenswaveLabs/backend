@@ -6,6 +6,7 @@ using Senswave.Integration.Devices.Events;
 namespace Senswave.Devices.Application.ShareDevices.Features.DeleteDeviceSharing;
 
 public class DeleteDeviceSharingHandler(
+    TimeProvider timeProvider,
     IDeviceAccessService accessService,
     IDeviceSharingCommandRepository sharingRepository,
     ILogger<DeleteDeviceSharingHandler> logger,
@@ -38,6 +39,7 @@ public class DeleteDeviceSharingHandler(
         logger.LogInformation("[User: {UserId}] Device sharing deleted successfully: {DeviceSharingId}", request.UserId, request.DeviceSharingId);
         await messageBus.Publish(new DevicePermissionsChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             DeviceId = deviceSharing.DeviceId,
             ActorUserId = request.UserId,
             UserId = deviceSharing.UserId

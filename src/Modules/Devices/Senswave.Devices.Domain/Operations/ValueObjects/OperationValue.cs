@@ -18,5 +18,5 @@ public class OperationValue
         set => InternalValue["value"] = value;
     }
 
-    public DateTime ProcessedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime ProcessedAtUtc { get; set; }
 }

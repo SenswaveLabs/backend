@@ -10,5 +10,5 @@ public record DevicePermissionsChangedEvent
     public Guid DeviceId { get; init; }
     public Guid ActorUserId { get; init; }
     public Guid UserId { get; init; }
-    public DateTime OccurredAtUtc { get; init; } = DateTime.UtcNow;
+    public required DateTime OccurredAtUtc { get; init; }
 }

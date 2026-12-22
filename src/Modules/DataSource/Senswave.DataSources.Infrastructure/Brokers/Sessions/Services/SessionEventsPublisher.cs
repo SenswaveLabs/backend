@@ -5,7 +5,7 @@ using Senswave.Integration.DataSource.Events;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Sessions.Services;
 
-internal sealed class SessionEventsPublisher(IPublishMessageBus messageBus) : ISessionEventsPublisher
+internal sealed class SessionEventsPublisher(IPublishMessageBus messageBus, TimeProvider timeProvider) : ISessionEventsPublisher
 {
     public Task PublishCreated(Broker broker, Guid sessionId, CancellationToken cancellationToken) =>
         Publish(broker, [sessionId], DataSourceSessionChange.Created, cancellationToken);
@@ -23,6 +23,7 @@ internal sealed class SessionEventsPublisher(IPublishMessageBus messageBus) : IS
         {
             await messageBus.Publish(new DataSourceSessionChangedEvent
             {
+                OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
                 DataSourceId = broker.Id,
                 OwnerId = broker.OwnerId,
                 SessionId = sessionId,

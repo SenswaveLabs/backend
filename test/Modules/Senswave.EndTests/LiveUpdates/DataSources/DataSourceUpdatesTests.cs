@@ -33,6 +33,7 @@ public class DataSourceUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFe
 
         var message = new DataSourceStateEvent
         {
+            OccurredAtUtc = Time.GetUtcNow().UtcDateTime,
             DataSourceId = brokerId,
             State = "Stopped"
         };
@@ -96,6 +97,7 @@ public class DataSourceUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFe
         var bus = scope.ServiceProvider.GetRequiredService<IPublishMessageBus>();
         await bus.Publish(new DataSourceChangedEvent
         {
+            OccurredAtUtc = Time.GetUtcNow().UtcDateTime,
             DataSourceId = brokerId,
             OwnerId = Guid.NewGuid(),
             Resource = DataSourceChangeResource.Metadata,
@@ -127,6 +129,7 @@ public class DataSourceUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFe
 
         var message = new DataSourceStateEvent
         {
+            OccurredAtUtc = Time.GetUtcNow().UtcDateTime,
             DataSourceId = brokerId,
             State = "Working"
         };
@@ -157,6 +160,7 @@ public class DataSourceUpdatesTests(BaseTestEnvironment factory) : BaseSignalRFe
         var bus = scope.ServiceProvider.GetRequiredService<IPublishMessageBus>();
         await bus.Publish(new DataSourceSessionChangedEvent
         {
+            OccurredAtUtc = Time.GetUtcNow().UtcDateTime,
             DataSourceId = brokerId,
             OwnerId = Guid.NewGuid(),
             SessionId = sessionId,

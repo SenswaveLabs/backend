@@ -11,5 +11,5 @@ public record DeviceTopologyChangedEvent
     public Guid DeviceId { get; init; }
     public bool IsDeleted { get; init; }
     public DeviceChangeKind Change => IsDeleted ? DeviceChangeKind.Deleted : DeviceChangeKind.Created;
-    public DateTime OccurredAtUtc { get; init; } = DateTime.UtcNow;
+    public required DateTime OccurredAtUtc { get; init; }
 }

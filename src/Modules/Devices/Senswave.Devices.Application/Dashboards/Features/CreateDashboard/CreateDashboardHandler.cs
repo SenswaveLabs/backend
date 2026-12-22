@@ -9,6 +9,7 @@ using Senswave.Integration.Devices.Events;
 namespace Senswave.Devices.Application.Dashboards.Features.CreateDashboard;
 
 public class CreateDashboardHandler(
+    TimeProvider timeProvider,
     DashboardFactory factory,
     IDashboardAccessService accessService,
     IDashboardsQueryRespository queryRepository,
@@ -71,6 +72,7 @@ public class CreateDashboardHandler(
         {
             await messageBus.Publish(new DeviceConfigurationChangedEvent
             {
+                OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
                 DeviceId = request.DeviceId,
                 DashboardId = dashboard.Id,
                 ChangeType = DeviceConfigurationChangeType.Dashboards,

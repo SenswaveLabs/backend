@@ -10,6 +10,7 @@ namespace Senswave.Devices.Domain.Operations.Types.Boolean;
 public sealed class BooleanOperation(
     Operation operation,
     BooleanOperationConfiguration configuration,
+    TimeProvider timeProvider,
     ILogger<IOperation> logger) : BaseOperation(operation, configuration)
 {
     public new BooleanOperationConfiguration Configuration => configuration;
@@ -29,7 +30,7 @@ public sealed class BooleanOperation(
             var data = new OperationValue
             {
                 Value = value,
-                ProcessedAtUtc = DateTime.UtcNow,
+                ProcessedAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             };
 
             var payload = Configuration.IsJson
@@ -78,7 +79,7 @@ public sealed class BooleanOperation(
             {
                 Operation = _operation,
                 InternalValue = new() { ["value"] = resolved.Data },
-                ProcessedAtUtc = DateTime.UtcNow
+                ProcessedAtUtc = timeProvider.GetUtcNow().UtcDateTime
             };
 
             return Result<OperationValue>.Success(operationValue);

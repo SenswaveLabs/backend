@@ -21,6 +21,7 @@ public class PresenceInterpreterTests
     public PresenceInterpreterTests()
     {
         var operationFactory = new OperationFactory(
+            TimeProvider.System,
             new Mock<ILogger<IOperation>>().Object,
             new Mock<ILogger<OperationFactory>>().Object);
 

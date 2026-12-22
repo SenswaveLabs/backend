@@ -4,6 +4,7 @@ using Senswave.Homes.Domain.Rooms.Services;
 namespace Senswave.Homes.Application.Rooms.Features.UpdateRoom;
 
 public class UpdateRoomHandler(
+    TimeProvider timeProvider,
     IRoomAccessService accessService,
     IRoomQueryRepository queryRepository,
     IRoomCommandRepository commandRepository,
@@ -39,6 +40,7 @@ public class UpdateRoomHandler(
 
         await messageBus.Publish(new HomeChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             HomeId = request.HomeId,
             Resource = HomeChangeResource.Rooms,
             ResourceId = request.RoomId,

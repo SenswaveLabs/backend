@@ -7,6 +7,7 @@ using Senswave.Integration.Devices.Events;
 namespace Senswave.Devices.Application.Dashboards.Features.DeleteDashboard;
 
 public class DeleteDashboardHandler(
+    TimeProvider timeProvider,
     IDashboardAccessService accessService,
     IDashboardCommandRepository commandRepository,
     ILogger<DeleteDashboardHandler> logger,
@@ -34,6 +35,7 @@ public class DeleteDashboardHandler(
         {
             await messageBus.Publish(new DeviceConfigurationChangedEvent
             {
+                OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
                 DeviceId = dashboard.DeviceId,
                 DashboardId = dashboard.Id,
                 ChangeType = DeviceConfigurationChangeType.Dashboards,

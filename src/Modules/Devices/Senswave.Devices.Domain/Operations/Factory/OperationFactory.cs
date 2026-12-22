@@ -11,6 +11,7 @@ using Senswave.Devices.Domain.Operations.Types.Text;
 namespace Senswave.Devices.Domain.Operations.Factory;
 
 public sealed class OperationFactory(
+    TimeProvider timeProvider,
     ILogger<IOperation> operationLogger,
     ILogger<OperationFactory> logger)
 {
@@ -65,12 +66,12 @@ public sealed class OperationFactory(
         {
             var result = operation.Type switch
             {
-                OperationType.Boolean => Result<IOperation>.Success(operation.AsBooleanOperation(operationLogger)),
-                OperationType.Integer => Result<IOperation>.Success(operation.AsIntegerOperation(operationLogger)),
-                OperationType.Number => Result<IOperation>.Success(operation.AsNumberOperation(operationLogger)),
-                OperationType.Text => Result<IOperation>.Success(operation.AsTextOperation(operationLogger)),
-                OperationType.Options => Result<IOperation>.Success(operation.AsOptionsOperation(operationLogger)),
-                OperationType.HexColor => Result<IOperation>.Success(operation.AsHexColorOperation(operationLogger)),
+                OperationType.Boolean => Result<IOperation>.Success(operation.AsBooleanOperation(timeProvider, operationLogger)),
+                OperationType.Integer => Result<IOperation>.Success(operation.AsIntegerOperation(timeProvider, operationLogger)),
+                OperationType.Number => Result<IOperation>.Success(operation.AsNumberOperation(timeProvider, operationLogger)),
+                OperationType.Text => Result<IOperation>.Success(operation.AsTextOperation(timeProvider, operationLogger)),
+                OperationType.Options => Result<IOperation>.Success(operation.AsOptionsOperation(timeProvider, operationLogger)),
+                OperationType.HexColor => Result<IOperation>.Success(operation.AsHexColorOperation(timeProvider, operationLogger)),
                 _ => Result<IOperation>.Failure(Error.Failure("InvalidOperationType", "Cannot create operation implementation.")),
             };
 

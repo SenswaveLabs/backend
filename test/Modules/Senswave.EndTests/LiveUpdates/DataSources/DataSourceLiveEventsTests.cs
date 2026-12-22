@@ -100,6 +100,6 @@ public class DataSourceLiveEventsTests(BaseTestEnvironment factory) : BaseLiveEv
     {
         using var scope = Factory.Services.CreateScope();
         await scope.ServiceProvider.GetRequiredService<IPublishMessageBus>()
-            .Publish(new DataSourceStateEvent { DataSourceId = dataSourceId, State = "Stopped" });
+            .Publish(new DataSourceStateEvent { OccurredAtUtc = Time.GetUtcNow().UtcDateTime, DataSourceId = dataSourceId, State = "Stopped" });
     }
 }

@@ -12,5 +12,5 @@ public sealed record DataSourceChangedEvent
     public DataSourceChangeResource Resource { get; init; }
     public DataSourceChangeKind Change { get; init; }
     public Guid? SubscriptionId { get; init; }
-    public DateTime OccurredAtUtc { get; init; } = DateTime.UtcNow;
+    public required DateTime OccurredAtUtc { get; init; }
 }

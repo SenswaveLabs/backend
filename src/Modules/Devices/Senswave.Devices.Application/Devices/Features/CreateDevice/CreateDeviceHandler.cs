@@ -10,6 +10,7 @@ using Senswave.Integration.Homes.RoomAccess;
 namespace Senswave.Devices.Application.Devices.Features.CreateDevice;
 
 public class CreateDeviceHandler(
+    TimeProvider timeProvider,
     IDeviceAccessService accessService,
     IDeviceCommandRepository commandRepository,
     IDeviceQueryRepository queryRepository,
@@ -103,6 +104,7 @@ public class CreateDeviceHandler(
         logger.LogInformation("[User: {userId}][Home: {homeId}] Device created successfully.", request.UserId, request.HomeId);
         await messageBus.Publish(new DeviceTopologyChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             HomeId = request.HomeId,
             DeviceId = device.Id
         }, cancellationToken);

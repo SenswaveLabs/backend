@@ -6,6 +6,7 @@ using Senswave.Homes.Domain.Rooms.Services;
 namespace Senswave.Homes.Application.Rooms.Features.CreateRoom;
 
 public sealed class CreateRoomHandler(
+    TimeProvider timeProvider,
     IOptions<HomeModuleOptions> options,
     IRoomAccessService accessService,
     IRoomQueryRepository queryRepository,
@@ -44,6 +45,7 @@ public sealed class CreateRoomHandler(
 
         await messageBus.Publish(new HomeChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             HomeId = request.HomeId,
             Resource = HomeChangeResource.Rooms,
             ResourceId = room.Id,

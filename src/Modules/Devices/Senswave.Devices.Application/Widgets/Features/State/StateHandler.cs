@@ -6,6 +6,7 @@ using Senswave.Integration.Devices.Events;
 namespace Senswave.Devices.Application.Widgets.Features.State;
 
 public class StateHandler(
+    TimeProvider timeProvider,
     IWidgetAccessService accessService,
     IWidgetCommandRepository repository,
     ILogger<StateHandler> logger,
@@ -55,6 +56,7 @@ public class StateHandler(
         {
             await messageBus.Publish(new DeviceConfigurationChangedEvent
             {
+                OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
                 DeviceId = widget.Operation.DeviceId,
                 WidgetId = widget.Id,
                 ChangeType = DeviceConfigurationChangeType.Widgets,

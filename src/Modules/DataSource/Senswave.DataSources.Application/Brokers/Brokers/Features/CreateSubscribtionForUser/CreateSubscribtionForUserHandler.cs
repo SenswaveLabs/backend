@@ -7,6 +7,7 @@ using Senswave.Integration.DataSource.Events;
 namespace Senswave.DataSources.Application.Brokers.Brokers.Features.CreateSubscribtionForUser;
 
 internal sealed class CreateSubscribtionForUserHandler(
+    TimeProvider timeProvider,
     IMessageBus messageBus,
     ISubscribtionCommandRepository commandRepository,
     ISubscribtionQueryRepository queryRepository,
@@ -69,6 +70,7 @@ internal sealed class CreateSubscribtionForUserHandler(
         await messageBus.Publish(message, cancellationToken);
         await messageBus.Publish(new DataSourceChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             DataSourceId = request.BrokerId,
             OwnerId = request.UserId,
             Resource = DataSourceChangeResource.Subscriptions,

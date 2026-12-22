@@ -11,6 +11,7 @@ using Senswave.Integration.DataTransfer.DataSourceState;
 namespace Senswave.DataSources.Application.Brokers.Clients.StartClient;
 
 internal sealed class StartClientHandler(
+    TimeProvider timeProvider,
     IClientProxy clientProxy,
     ISessionQueryRepository queryRepository,
     ISessionCommandRepository sessionRepository,
@@ -79,6 +80,7 @@ internal sealed class StartClientHandler(
 
         await messageBus.Publish(new DataSourceStateEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             DataSourceId = broker.Id,
             OwnerId = broker.OwnerId,
             State = "NotStarted",

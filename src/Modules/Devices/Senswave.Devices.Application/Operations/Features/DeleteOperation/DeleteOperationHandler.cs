@@ -8,6 +8,7 @@ using Senswave.Integration.Devices.Events;
 namespace Senswave.Devices.Application.Operations.Features.DeleteOperation;
 
 public class DeleteOperationHandler(
+    TimeProvider timeProvider,
     IOperationAccessService accessService,
     IOperationQueryRepository queryRepository,
     IDeviceQueryRepository deviceQueryRepository,
@@ -63,6 +64,7 @@ public class DeleteOperationHandler(
             request.OperationId);
         await messageBus.Publish(new DeviceConfigurationChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             DeviceId = deviceId,
             OperationId = request.OperationId,
             ChangeType = DeviceConfigurationChangeType.Operations,

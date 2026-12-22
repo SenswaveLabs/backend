@@ -8,6 +8,7 @@ using Senswave.Integration.Devices.Events;
 namespace Senswave.Devices.Application.Dashboards.Features.SetWidgetOnDashboard;
 
 public class SetWidgetOnDashboardHandler(
+    TimeProvider timeProvider,
     IDashboardsQueryRespository queryRespository,
     IDashboardCommandRepository commandRepository,
     IDashboardAccessService accessService,
@@ -96,6 +97,7 @@ public class SetWidgetOnDashboardHandler(
         {
             await messageBus.Publish(new DeviceConfigurationChangedEvent
             {
+                OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
                 DeviceId = dashboard.DeviceId,
                 DashboardId = dashboard.Id,
                 WidgetId = request.WidgetId,

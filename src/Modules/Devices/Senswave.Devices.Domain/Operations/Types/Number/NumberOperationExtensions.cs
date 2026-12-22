@@ -7,11 +7,12 @@ internal static class NumberOperationExtensions
 {
     internal static NumberOperation AsNumberOperation(
         this Operation operation,
+        TimeProvider timeProvider,
         ILogger<IOperation> logger)
     {
         var configuration = JsonSerializer
             .Deserialize<NumberOperationConfiguration>(operation.Configuration)!;
 
-        return new NumberOperation(operation, configuration, logger);
+        return new NumberOperation(operation, configuration, timeProvider, logger);
     }
 }

@@ -12,6 +12,7 @@ namespace Senswave.Devices.Domain.Operations.Types.Option;
 public class OptionOperation(
     Operation operation,
     OptionOperationConfiguration configuration,
+    TimeProvider timeProvider,
     ILogger<IOperation> logger) : BaseOperation(operation, configuration)
 {
     public new OptionOperationConfiguration Configuration => configuration;
@@ -39,7 +40,7 @@ public class OptionOperation(
             {
                 Operation = _operation,
                 Value = matchedByName.Data.Name,
-                ProcessedAtUtc = DateTime.UtcNow
+                ProcessedAtUtc = timeProvider.GetUtcNow().UtcDateTime
             };
 
             if (!Configuration.IsJson)
@@ -120,7 +121,7 @@ public class OptionOperation(
                             {
                                 Operation = _operation,
                                 Value = option.Name,
-                                ProcessedAtUtc = DateTime.UtcNow
+                                ProcessedAtUtc = timeProvider.GetUtcNow().UtcDateTime
                             };
 
                             return Result<OperationValue>.Success(operationValueData);
@@ -134,7 +135,7 @@ public class OptionOperation(
                         {
                             Operation = _operation,
                             Value = option.Name,
-                            ProcessedAtUtc = DateTime.UtcNow
+                            ProcessedAtUtc = timeProvider.GetUtcNow().UtcDateTime
                         };
 
                         return Result<OperationValue>.Success(operationValueNumber);
@@ -148,7 +149,7 @@ public class OptionOperation(
                         {
                             Operation = _operation,
                             Value = option.Name,
-                            ProcessedAtUtc = DateTime.UtcNow
+                            ProcessedAtUtc = timeProvider.GetUtcNow().UtcDateTime
                         };
 
                         return Result<OperationValue>.Success(operationValueData);
@@ -182,7 +183,7 @@ public class OptionOperation(
             {
                 Operation = _operation,
                 Value = matchedByValue.Data.Name,
-                ProcessedAtUtc = DateTime.UtcNow
+                ProcessedAtUtc = timeProvider.GetUtcNow().UtcDateTime
             };
 
             return Result<OperationValue>.Success(operationValueFromJson);

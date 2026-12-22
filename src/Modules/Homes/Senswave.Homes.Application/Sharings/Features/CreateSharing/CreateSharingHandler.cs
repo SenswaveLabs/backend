@@ -94,6 +94,7 @@ public class CreateSharingHandler(
 
         await messageBus.Publish(new HomeChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             HomeId = request.HomeId,
             Resource = HomeChangeResource.SharingInvitations,
             ResourceId = invitation.Id,

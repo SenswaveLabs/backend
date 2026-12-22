@@ -9,6 +9,7 @@ using Senswave.Integration.Homes.BrokerUsedInHome;
 namespace Senswave.DataSources.Application.Brokers.Brokers.Features.DeleteBroker;
 
 public class DeleteBrokerHandler(
+    TimeProvider timeProvider,
     IClientProxy clienProxy,
     IBrokerCommandRepository repository,
     IRequestClient<BrokerUsageRequest> requestClient,
@@ -55,6 +56,7 @@ public class DeleteBrokerHandler(
         logger.LogInformation("[User: {userId}] [Broker: {brokerId}] Broker was removed.", request.UserId, request.BrokerId);
         await messageBus.Publish(new DataSourceChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             DataSourceId = broker.Id,
             OwnerId = broker.OwnerId,
             Resource = DataSourceChangeResource.Topology,

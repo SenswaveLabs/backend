@@ -7,6 +7,7 @@ using Senswave.Integration.Devices.SubscriptionUsage;
 namespace Senswave.DataSources.Application.Brokers.Brokers.Features.DeleteSubscribtion;
 
 internal sealed class DeleteSubscribtionHandler(
+    TimeProvider timeProvider,
     IMessageBus messageBus,
     ISubscribtionCommandRepository commandRepository,
     ISubscribtionQueryRepository queryRepository,
@@ -70,6 +71,7 @@ internal sealed class DeleteSubscribtionHandler(
         await messageBus.Publish(message, cancellationToken);
         await messageBus.Publish(new DataSourceChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             DataSourceId = request.BrokerId,
             OwnerId = request.UserId,
             Resource = DataSourceChangeResource.Subscriptions,

@@ -9,6 +9,7 @@ using Senswave.Integration.Devices.Events;
 namespace Senswave.Devices.Application.Widgets.Features.CreateWidget;
 
 public class CreateWidgetHandler(
+    TimeProvider timeProvider,
     WidgetFactory factory,
     IWidgetAccessService widgetAccessService,
     IWidgetCommandRepository repository,
@@ -76,6 +77,7 @@ public class CreateWidgetHandler(
             operation.Id);
         await messageBus.Publish(new DeviceConfigurationChangedEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             DeviceId = operation.DeviceId,
             WidgetId = widgetResult.Data.Id,
             ChangeType = DeviceConfigurationChangeType.Widgets,

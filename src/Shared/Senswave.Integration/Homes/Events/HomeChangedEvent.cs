@@ -12,5 +12,5 @@ public sealed record HomeChangedEvent
     public HomeChangeKind Change { get; init; }
     public Guid? ResourceId { get; init; }
     public IReadOnlyCollection<Guid> TargetUserIds { get; init; } = [];
-    public DateTime OccurredAtUtc { get; init; } = DateTime.UtcNow;
+    public required DateTime OccurredAtUtc { get; init; }
 }

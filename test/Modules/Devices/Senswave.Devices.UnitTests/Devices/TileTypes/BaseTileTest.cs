@@ -22,6 +22,7 @@ public abstract class BaseTileTest
         deviceQueryRepository = new Mock<IDeviceQueryRepository>();
 
         operationFactory = new OperationFactory(
+            TimeProvider.System,
             new Mock<ILogger<IOperation>>().Object,
             new Mock<ILogger<OperationFactory>>().Object);
 

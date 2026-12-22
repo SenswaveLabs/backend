@@ -13,5 +13,5 @@ public record DeviceConfigurationChangedEvent
     public Guid? DashboardId { get; init; }
     public DeviceConfigurationChangeType ChangeType { get; init; }
     public DeviceChangeKind Change { get; init; }
-    public DateTime OccurredAtUtc { get; init; } = DateTime.UtcNow;
+    public required DateTime OccurredAtUtc { get; init; }
 }

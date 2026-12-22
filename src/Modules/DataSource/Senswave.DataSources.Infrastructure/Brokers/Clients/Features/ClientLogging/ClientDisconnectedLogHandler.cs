@@ -11,6 +11,7 @@ using System.Text.Json.Nodes;
 namespace Senswave.DataSources.Infrastructure.Brokers.Clients.Features.ClientLogging;
 
 public class ClientDisconnectedLogHandler(
+    TimeProvider timeProvider,
     IPublishMessageBus bus,
     ISessionCommandRepository repository,
     IBrokerQueryRepository brokerQueryRepository,
@@ -34,6 +35,7 @@ public class ClientDisconnectedLogHandler(
         var broker = await brokerQueryRepository.GetBroker(context.Message.BrokerId, context.CancellationToken);
         var internalEvent = new DataSourceStateEvent
         {
+            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             DataSourceId = context.Message.BrokerId,
             OwnerId = broker?.OwnerId ?? Guid.Empty,
             State = ClientState.Stopped.ToString()
