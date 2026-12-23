@@ -4,6 +4,7 @@ using Senswave.DataSources.Domain.Brokers.Clients.Enums;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
+using Senswave.DataSources.Infrastructure.Diagnostics;
 using Senswave.Integration.DataSource.BrokerConnection.Logging;
 using Senswave.Integration.DataTransfer.DataSourceState;
 using System.Text.Json.Nodes;
@@ -15,11 +16,14 @@ internal sealed class ClientReconnectingLogHandler(
     IPublishMessageBus bus,
     ISessionCommandRepository repository,
     IBrokerQueryRepository brokerQueryRepository,
+    DataSourcesMetrics metrics,
     ILogger<ClientReconnectingLogHandler> logger)
     : IConsumer<ReconnectingLog>
 {
     public async Task Consume(ConsumeContext<ReconnectingLog> context)
     {
+        metrics.RecordReconnect(context.Message.Reason);
+
         var result = await repository.CreateSessionLog(context.Message.SessionId, CreateLog(context.Message.Reason), context.CancellationToken);
 
         if (result)

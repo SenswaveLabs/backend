@@ -12,6 +12,8 @@ public interface IClientService : IAsyncDisposable
     Result<IClient> GetClient(Guid brokerId);
     Result<List<Guid>> GetClientIds();
 
+    (int Connected, int Disconnected) CountClients();
+
     Task<Result> PublishToClient(Guid brokerId, string topic, string payload, CancellationToken cancellationToken);
     Task<Result> SubscribeTopicForClient(Guid brokerId, string topic, CancellationToken cancellationToken);
     Task<Result> UnsubscribeTopicFromClient(Guid brokerId, string topic, CancellationToken cancellationToken);

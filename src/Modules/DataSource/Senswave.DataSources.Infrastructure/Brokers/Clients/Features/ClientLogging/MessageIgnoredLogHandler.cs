@@ -1,6 +1,7 @@
 ﻿using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 using Senswave.DataSources.Domain.Brokers.Sessions.Repositories;
+using Senswave.DataSources.Infrastructure.Diagnostics;
 using Senswave.Integration.DataSource.BrokerConnection.Logging;
 using System.Text.Json.Nodes;
 
@@ -8,10 +9,13 @@ namespace Senswave.DataSources.Infrastructure.Brokers.Clients.Features.ClientLog
 
 public class MessageIgnoredLogHandler(
     ISessionCommandRepository repository,
+    DataSourcesMetrics metrics,
     ILogger<MessageIgnoredLogHandler> logger) : IConsumer<MessageIgnoredLog>
 {
     public async Task Consume(ConsumeContext<MessageIgnoredLog> context)
     {
+        metrics.RecordMessageRateLimited();
+
         var result = await repository.CreateSessionLog(context.Message.SessionId, CreateLog(context.Message.Topic), context.CancellationToken);
 
         if (result)

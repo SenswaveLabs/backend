@@ -312,6 +312,14 @@ public class ClientService(ILogger<ClientService> logger,
         return Result<List<Guid>>.Success(clients);
     }
 
+    public (int Connected, int Disconnected) CountClients()
+    {
+        var clients = _clients.Values;
+        var connected = clients.Count(client => client.IsConnected);
+
+        return (connected, clients.Count - connected);
+    }
+
     #region Events
 
     private async Task TerminateClient(IClient client, CancellationToken cancellationToken)

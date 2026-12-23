@@ -17,6 +17,7 @@ using Senswave.DataSources.Infrastructure.Brokers.Sessions.Repositories;
 using Senswave.DataSources.Infrastructure.Brokers.Sessions.Services;
 using Senswave.DataSources.Infrastructure.Consumers;
 using Senswave.DataSources.Infrastructure.DataSources.Consumers;
+using Senswave.DataSources.Infrastructure.Diagnostics;
 
 namespace Senswave.DataSources.Infrastructure;
 
@@ -30,6 +31,7 @@ public static class DataSourcesExtensions
 
         services.TryAddTransient<MqttFactory>();
         services.AddSingleton<IBrokerService, BrokerService>();
+        services.AddSingleton<DataSourcesMetrics>();
 
         services.AddScoped<IBrokerCommandRepository, BrokerCommandRepository>();
         services.AddScoped<IBrokerQueryRepository, BrokerQueryRepository>();
