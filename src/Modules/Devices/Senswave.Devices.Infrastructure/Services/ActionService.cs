@@ -1,4 +1,5 @@
 ﻿using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Devices.Application.Diagnostics;
 using Senswave.Devices.Domain.Devices.Factory;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
@@ -7,6 +8,7 @@ using Senswave.Devices.Domain.Services;
 using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
 using Senswave.Integration.DataTransfer.Devices;
+using System.Diagnostics;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Devices.Infrastructure.Services;
@@ -19,6 +21,7 @@ internal sealed class ActionService(
         DeviceTileFactory deviceTileFactory,
         IOperationActionService operationActionService,
         IPublishMessageBus bus,
+        DevicesMetrics metrics,
         ILogger<ActionService> logger
         ) : IActionService
 {
@@ -33,7 +36,28 @@ internal sealed class ActionService(
         return Result.Success();
     }
 
-    public async Task<Result> TileAction(Guid deviceId, JsonValue value, CancellationToken cancellationToken)
+    public Task<Result> TileAction(Guid deviceId, JsonValue value, CancellationToken cancellationToken) =>
+        Measure(DeviceActionSource.Tile, () => SendTileAction(deviceId, value, cancellationToken));
+
+    public Task<Result> WidgetAction(Guid widgetId, JsonValue value, CancellationToken cancellationToken) =>
+        Measure(DeviceActionSource.Widget, () => SendWidgetAction(widgetId, value, cancellationToken));
+
+    public Task<Result> ExternalAction(Guid operationId, JsonValue value, CancellationToken cancellationToken) =>
+        Measure(DeviceActionSource.Automation, () => SendExternalAction(operationId, value, cancellationToken));
+
+    private async Task<Result> Measure(DeviceActionSource source, Func<Task<Result>> action)
+    {
+        var startedAt = Stopwatch.GetTimestamp();
+
+        var result = await action();
+
+        metrics.RecordActionDuration(source, Stopwatch.GetElapsedTime(startedAt));
+        metrics.RecordAction(source, result);
+
+        return result;
+    }
+
+    private async Task<Result> SendTileAction(Guid deviceId, JsonValue value, CancellationToken cancellationToken)
     {
         logger.LogDebug("[Device: {deviceId}]Starting device tile action.", deviceId);
 
@@ -68,7 +92,7 @@ internal sealed class ActionService(
         return Result.Success();
     }
 
-    public async Task<Result> WidgetAction(Guid widgetId, JsonValue value, CancellationToken cancellationToken)
+    private async Task<Result> SendWidgetAction(Guid widgetId, JsonValue value, CancellationToken cancellationToken)
     {
         logger.LogDebug("[Widget: {widgetId}] Starting widget action.", widgetId);
 
@@ -101,7 +125,7 @@ internal sealed class ActionService(
         return Result.Success();
     }
 
-    public async Task<Result> ExternalAction(Guid operationId, JsonValue value, CancellationToken cancellationToken)
+    private async Task<Result> SendExternalAction(Guid operationId, JsonValue value, CancellationToken cancellationToken)
     {
         logger.LogDebug("[Operation: {operationId}] Starting external action.", operationId);
 
