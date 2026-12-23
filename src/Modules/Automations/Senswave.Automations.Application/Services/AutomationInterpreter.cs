@@ -1,5 +1,6 @@
 using Senswave.Automations.Domain.Conditions;
 using Senswave.Automations.Domain.Entities;
+using Senswave.Automations.Domain.Runs;
 using Senswave.Automations.Domain.Services;
 using Senswave.Integration.Devices.LastOperationValue;
 using System.Text.Json.Nodes;
@@ -11,7 +12,7 @@ public class AutomationInterpreter(
     ConditionFactory conditionFactory)
     : IAutomationInterpreter
 {
-    public async Task<bool> Interpret(Automation automation, CancellationToken cancellationToken)
+    public async Task<Result> Interpret(Automation automation, CancellationToken cancellationToken)
     {
         foreach (var condition in automation.Conditions)
         {
@@ -21,23 +22,29 @@ public class AutomationInterpreter(
                     cancellationToken);
 
             if (lastValueMessage.Message.IsFailure)
-                return false;
+                return Result.Failure(AutomationRunErrors.ConditionValueMissing);
 
             var conditionMet = InterpretCondition(
                 condition,
                 lastValueMessage.Message.LastValue.AsValue());
 
-            if (!conditionMet)
-                return false;
+            if (conditionMet.IsFailure)
+                return conditionMet;
         }
 
-        return true;
+        return Result.Success();
     }
 
-    private bool InterpretCondition(AutomationCondition automationCondition, JsonValue lastValue)
+    private Result InterpretCondition(AutomationCondition automationCondition, JsonValue lastValue)
     {
         var condition = conditionFactory.Create(automationCondition);
-        return condition.IsSuccess && condition.Data.Check(lastValue);
+
+        if (condition.IsFailure)
+            return Result.Failure(AutomationRunErrors.InvalidCondition);
+
+        return condition.Data.Check(lastValue)
+            ? Result.Success()
+            : Result.Failure(AutomationRunErrors.ConditionsNotMet);
     }
 
     private static LastOperationValueRequest LastValueRequest(Guid operationId) => new()

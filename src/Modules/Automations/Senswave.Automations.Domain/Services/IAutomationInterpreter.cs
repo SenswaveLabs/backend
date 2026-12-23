@@ -4,5 +4,10 @@ namespace Senswave.Automations.Domain.Services;
 
 public interface IAutomationInterpreter
 {
-    Task<bool> Interpret(Automation automation, CancellationToken cancellationToken);
+    /// <summary>
+    /// Checks all conditions of the automation. Fails with <c>ConditionsNotMet</c> when a condition
+    /// is false, and with <c>ConditionValueMissing</c> or <c>InvalidCondition</c> when a condition
+    /// cannot be evaluated.
+    /// </summary>
+    Task<Result> Interpret(Automation automation, CancellationToken cancellationToken);
 }
