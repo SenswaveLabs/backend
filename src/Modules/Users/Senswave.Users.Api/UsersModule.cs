@@ -2,9 +2,11 @@ using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Senswave.Abstractions.Modules;
 using Senswave.Abstractions.Persistence;
 using Senswave.Users.Application;
+using Senswave.Users.Application.Auth;
 using Senswave.Users.Domain.Diagnostics;
 using Senswave.Users.Domain.ValueObjects;
 using Senswave.Users.Infrastructure;
@@ -99,6 +101,13 @@ public class UsersModule : ISenswaveModule
                         return Task.CompletedTask;
                     }
                 };
+            });
+
+        services.AddOptions<BearerTokenOptions>(IdentityConstants.BearerScheme)
+            .Configure<IOptions<AuthOptions>>((bearer, auth) =>
+            {
+                bearer.BearerTokenExpiration = TimeSpan.FromMinutes(auth.Value.AccessTokenExpirationMinutes);
+                bearer.RefreshTokenExpiration = TimeSpan.FromDays(auth.Value.RefreshTokenExpirationDays);
             });
 
         services.AddTransient<IDatabaseInitializer, RoleInitializer>();
