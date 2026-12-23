@@ -31,34 +31,6 @@ Now you can start docker compose
 You can adjust ports in docker-compose on in .env.
 Command: `docker-compose up -d`.
 
-## Move a local database from PostgreSQL 17 to 18
-
-PostgreSQL 18 does not open the data of version 17, so `senswave.database` stops with the error `there appears to be PostgreSQL data in: /var/lib/postgresql`. If you do not need the data, run `docker compose down --volumes` and start the environment again.
-
-To keep the data, run these commands in `docker`. Before you update the repository:
-
-```
-docker compose stop senswave.api senswave.datasource.worker
-docker compose exec senswave.database sh -c 'pg_dump -U "$POSTGRES_USER" -f /tmp/senswave.sql "$POSTGRES_DB"'
-docker compose cp senswave.database:/tmp/senswave.sql ./senswave.sql
-```
-
-Check that the end of `senswave.sql` says `PostgreSQL database dump complete`. **The next command deletes the old database**, and all other volumes of the environment:
-
-```
-docker compose down --volumes
-```
-
-After you update the repository, load the data before the API starts:
-
-```
-docker compose up -d --wait senswave.database
-docker compose cp ./senswave.sql senswave.database:/tmp/senswave.sql
-docker compose exec senswave.database sh -c 'psql -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /tmp/senswave.sql'
-docker compose up -d --build
-```
-
-Then delete `senswave.sql`. It holds the data of the accounts.
 
 ## MQTT broker
 
