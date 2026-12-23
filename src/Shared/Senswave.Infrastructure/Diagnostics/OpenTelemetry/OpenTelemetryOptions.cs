@@ -12,5 +12,10 @@ public class OpenTelemetryOptions
     /// </summary>
     public double TraceSampleRatio { get; set; } = 0.01;
 
+    /// <summary>
+    /// Time between two reads of the database counts by the statistics worker.
+    /// </summary>
+    public int StatisticsRefreshSeconds { get; set; } = 300;
+
     public OpenTelemetryMetricsOptions Metrics { get; set; } = new();
 }

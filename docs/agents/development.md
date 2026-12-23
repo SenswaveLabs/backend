@@ -254,10 +254,11 @@ Each module has one `<Module>Metrics` class with a meter named after `SenswaveMe
 
 - A new meter gets a switch in `OpenTelemetryMetricsOptions`, on by default, and the programs add
   it only when the switch is on. A new module meter goes into `SenswaveMeterNames()`.
-
 - Name instruments `senswave.<area>.<thing>` and give them a unit, such as `s` or `{action}`.
 - Use attributes with a few fixed values: enums mapped by a `switch`, or the error code in
   `error.type` (`SenswaveMeters.ErrorType`). Never use ids, counts or free text as attributes.
+- A gauge that needs the database goes into `StatisticsWorker` and `StatisticsMetrics` of the
+  statistics worker program. Never query the database in a gauge callback or in the API.
 - Record durations in seconds with `SenswaveMeters.DurationBuckets`.
 - **Every new endpoint or consumer that sends a value to a device** adds a `DeviceActionSource`
   and records `DevicesMetrics.RecordAction`. `ActionService` already does this for its methods.
