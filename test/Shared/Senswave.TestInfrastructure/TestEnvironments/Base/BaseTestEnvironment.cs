@@ -170,7 +170,7 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
             {
                 throw new InvalidOperationException(
                     $"End-test environment did not start PostgreSQL/RabbitMQ within {InitializationTimeout.TotalSeconds} seconds. " +
-                    "Verify Docker daemon access and availability of the postgres:17.6 and rabbitmq:4.1.3-management images.",
+                    "Verify Docker daemon access and availability of the postgres:18.7 and rabbitmq:4.1.3-management images.",
                     exception);
             }
 

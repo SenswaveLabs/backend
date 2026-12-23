@@ -64,7 +64,7 @@ services:
       start_period: 3s
 
   senswave.database:
-    image: postgres:17.6
+    image: postgres:18.7
     container_name: Senswave.Database
     hostname: database
     ports:
@@ -72,7 +72,8 @@ services:
     networks:
       - senswave_network
     volumes:
-      - database-data:/var/lib/postgresql/data
+      # Images from version 18 keep the data in a folder of their version, such as 18/docker.
+      - database-data:/var/lib/postgresql
     environment:
       - POSTGRES_DB=${PostgreSql__Database}
       - POSTGRES_USER=${PostgreSql__Username}
