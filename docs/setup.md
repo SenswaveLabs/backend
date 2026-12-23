@@ -217,7 +217,7 @@ Every pull request runs the unit, architecture, integration and end-to-end kinds
 
 | What you see | What to do |
 |--------------|------------|
-| `Verify Docker daemon access...` in a test | Start Docker. If it runs, pull `postgres:17.6` and `rabbitmq:4.1.3-management`, because the first download can exceed the time limit |
+| `Verify Docker daemon access...` in a test | Start Docker. If it runs, pull `postgres:18.7` and `rabbitmq:4.1.3-management`, because the first download can exceed the time limit |
 | `port is already allocated` | Change that port in `docker/.env` |
 | Build fails because a `.dll` is used by another process | Stop the API you started from source |
 | `A compatible .NET SDK was not found` | Install the .NET 10 SDK; `global.json` requires it |
