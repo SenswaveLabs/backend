@@ -39,7 +39,6 @@ public static class UsersExtensions
 
         services.AddHostedService<DeleteAccountBackgroundWorker>();
 
-        services.AddMemoryCache();
         services.AddScoped<UserActivityMiddleware>();
 
         services.AddScoped<IUserService, UserService>();
