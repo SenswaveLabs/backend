@@ -28,7 +28,7 @@ internal sealed class DevicesQueryRepository(DevicesContext context) : IDeviceQu
             .Include(x => x.Tile)
                 .ThenInclude(x => x.DisplayableOperation)
             .Include(x => x.Presence)
-                .ThenInclude(x => x!.Operation)
+                .ThenInclude(x => x.Operation)
             .AsNoTracking()
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -48,7 +48,7 @@ internal sealed class DevicesQueryRepository(DevicesContext context) : IDeviceQu
             .Include(x => x.Tile)
                 .ThenInclude(x => x.DisplayableOperation)
             .Include(x => x.Presence)
-                .ThenInclude(x => x!.Operation)
+                .ThenInclude(x => x.Operation)
             .AsNoTracking()
             .ToListAsync(cancellationToken);
 
@@ -66,7 +66,7 @@ internal sealed class DevicesQueryRepository(DevicesContext context) : IDeviceQu
             .Include(x => x.Tile)
                 .ThenInclude(x => x.DisplayableOperation)
             .Include(x => x.Presence)
-                .ThenInclude(x => x!.Operation)
+                .ThenInclude(x => x.Operation)
             .AsNoTracking()
             .ToListAsync(cancellationToken);
 
@@ -148,7 +148,7 @@ internal sealed class DevicesQueryRepository(DevicesContext context) : IDeviceQu
     public Task<Device?> GetDeviceForOnlineStatus(Guid deviceId, CancellationToken cancellationToken) => context.Devices
         .Where(x => x.Id == deviceId)
         .Include(x => x.Presence)
-            .ThenInclude(x => x!.Operation)
+            .ThenInclude(x => x.Operation)
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 
@@ -179,7 +179,7 @@ internal sealed class DevicesQueryRepository(DevicesContext context) : IDeviceQu
             .Include(x => x.Tile)
                 .ThenInclude(x => x.DisplayableOperation)
             .Include(x => x.Presence)
-                .ThenInclude(x => x!.Operation)
+                .ThenInclude(x => x.Operation)
             .AsNoTracking()
             .ToListAsync(cancellationToken);
 

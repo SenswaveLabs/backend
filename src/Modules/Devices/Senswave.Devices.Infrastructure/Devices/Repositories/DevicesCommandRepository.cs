@@ -61,7 +61,7 @@ public class DevicesCommandRepository(
         {
             context.Update(device);
             context.Update(device.Tile);
-            context.Update(device.Presence!);
+            context.Update(device.Presence);
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             return Result.Success();
@@ -116,25 +116,4 @@ public class DevicesCommandRepository(
         .Include(x => x.Tile)
             .ThenInclude(x => x.DisplayableOperation)
         .FirstOrDefaultAsync(cancellationToken);
-
-    public async Task<Result> UpdateDeviceWithAddingPresence(Device device, CancellationToken cancellationToken)
-    {
-        var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
-
-        try
-        {
-            context.Update(device);
-            context.Update(device.Tile);
-            context.Add(device.Presence!);
-            await context.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-            return Result.Success();
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Error while updating device.");
-            await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
-        }
-    }
 }

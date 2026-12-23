@@ -475,7 +475,8 @@ namespace Senswave.Devices.Infrastructure.Migrations
 
                     b.Navigation("Operations");
 
-                    b.Navigation("Presence");
+                    b.Navigation("Presence")
+                        .IsRequired();
 
                     b.Navigation("Tile")
                         .IsRequired();

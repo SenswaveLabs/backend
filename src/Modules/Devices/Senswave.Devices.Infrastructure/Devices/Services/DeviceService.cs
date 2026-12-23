@@ -61,12 +61,6 @@ public sealed class DeviceService(
 
     private async Task<Result> IsDevicePresent(Device device)
     {
-        if (device.Presence is null)
-        {
-            logger.LogWarning("[Device: {deviceId}] Device does not have presence information.", device.Id);
-            return Result.Success();
-        }
-
         if (device.Presence.OperationId is null || device.Presence.Operation is null)
         {
             logger.LogInformation("[Device: {deviceId}] Device presence type.", device.Id);

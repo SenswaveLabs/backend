@@ -37,7 +37,7 @@ public class CustomizableDevice(
 
         try
         {
-            if (device.Presence is null || device.Presence.Type == DevicePresenceType.Default)
+            if (device.Presence.Type == DevicePresenceType.Default)
             {
                 model.Presence = new DisplayPresenceModel { Type = DevicePresenceType.Default };
             }

@@ -43,7 +43,7 @@ public class PresenceInterpreterTests
             new Mock<ILogger<DeviceService>>().Object);
     }
 
-    private static Device BuildDevice(DevicePresence? presence) => new()
+    private static Device BuildDevice(DevicePresence presence) => new()
     {
         Id = Guid.NewGuid(),
         Name = "Device",
@@ -53,17 +53,6 @@ public class PresenceInterpreterTests
         CreatedAtUtc = DateTime.UtcNow,
         UpdatedAtUtc = DateTime.UtcNow
     };
-
-    [Fact]
-    public async Task Presence_Null_ReturnsDefaultPresence()
-    {
-        var result = await _interpreter.Interpret(BuildDevice(presence: null));
-
-        Assert.True(result.IsSuccess);
-        Assert.Equal(DevicePresenceType.Default, result.Data.Presence.Type);
-        Assert.Null(result.Data.Presence.Value);
-        Assert.Null(result.Data.Presence.LastSeenAtUtc);
-    }
 
     [Fact]
     public async Task Presence_DefaultType_ReturnsDefaultPresence()
