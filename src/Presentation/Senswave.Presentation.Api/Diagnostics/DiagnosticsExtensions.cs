@@ -1,5 +1,6 @@
 ﻿using MailKit;
 using MassTransit.Logging;
+using MassTransit.Monitoring;
 using Npgsql;
 using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
@@ -28,7 +29,7 @@ public static class DiagnosticsExtensions
 
         services.AddOpenTelemetry()
             .WithTracing(x => x
-                .SetSampler(new AlwaysOnSampler())
+                .SetSampler(new ParentBasedSampler(new TraceIdRatioBasedSampler(options.TraceSampleRatio)))
                 .AddSource(InfrastructureModule.DefaultListenerName)
                 .AddSource(DataSourcesModule.DefaultListenerName)
                 .AddSource(LiveUpdatesModule.DefaultListenerName)
@@ -62,17 +63,37 @@ public static class DiagnosticsExtensions
                 .AddSqlClientInstrumentation()
                 .AddNpgsql()
                 .AddOtlpExporter()
-            ).WithMetrics(x => x
-                .AddNpgsqlInstrumentation()
-                .AddAspNetCoreInstrumentation()
-                .AddHttpClientInstrumentation()
-                .AddSqlClientInstrumentation()
-                .AddRuntimeInstrumentation()
-                .AddProcessInstrumentation()
-                .AddMeter(Telemetry.SmtpClient.MeterName)
-                .AddMeter(LiveUpdatesModule.DefaultMeterName)
-                .AddOtlpExporter()
-            );
+            ).WithMetrics(x =>
+            {
+                var metrics = options.Metrics;
+
+                if (metrics.Npgsql)
+                    x.AddNpgsqlInstrumentation();
+
+                if (metrics.AspNetCore)
+                    x.AddAspNetCoreInstrumentation();
+
+                if (metrics.HttpClient)
+                    x.AddHttpClientInstrumentation();
+
+                if (metrics.SqlClient)
+                    x.AddSqlClientInstrumentation();
+
+                if (metrics.Runtime)
+                    x.AddRuntimeInstrumentation();
+
+                if (metrics.Process)
+                    x.AddProcessInstrumentation();
+
+                if (metrics.Smtp)
+                    x.AddMeter(Telemetry.SmtpClient.MeterName);
+
+                if (metrics.MassTransit)
+                    x.AddMeter(InstrumentationOptions.MeterName);
+
+                x.AddMeter([.. metrics.SenswaveMeterNames()]);
+                x.AddOtlpExporter();
+            });
 
         return services;
     }
