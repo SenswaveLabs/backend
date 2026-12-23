@@ -10,4 +10,6 @@ public class User : IdentityUser<Guid>
     public Language Language { get; set; } = Language.English;
 
     public Theme Theme { get; set; } = Theme.Default;
+
+    public DateTime? LastActiveAtUtc { get; set; }
 }

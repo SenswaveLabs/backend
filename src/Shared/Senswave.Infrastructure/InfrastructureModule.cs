@@ -28,6 +28,7 @@ public static class InfrastructureModule
 
         // Cache
         services.AddDistributedMemoryCache();
+        services.AddMemoryCache();
 
         // Time: read the clock only through TimeProvider, so tests can move it.
         services.TryAddSingleton(TimeProvider.System);
