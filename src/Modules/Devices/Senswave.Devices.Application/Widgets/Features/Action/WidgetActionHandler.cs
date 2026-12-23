@@ -1,4 +1,5 @@
-﻿using Senswave.Devices.Domain.Services;
+﻿using Senswave.Devices.Application.Diagnostics;
+using Senswave.Devices.Domain.Services;
 using Senswave.Devices.Domain.Widgets.Services;
 
 namespace Senswave.Devices.Application.Widgets.Features.Action;
@@ -6,6 +7,7 @@ namespace Senswave.Devices.Application.Widgets.Features.Action;
 public sealed class WidgetActionHandler(
     IWidgetAccessService accessService,
     IActionService actionService,
+    DevicesMetrics metrics,
     ILogger<WidgetActionHandler> logger) : ICommandHandler<WidgetActionCommand>
 {
     public async Task<Result> Handle(WidgetActionCommand request, CancellationToken cancellationToken)
@@ -15,6 +17,7 @@ public sealed class WidgetActionHandler(
         if (!canAct)
         {
             logger.LogWarning("[Widget: {widgetId}] User has no access to widget.", request.WidgetId);
+            metrics.RecordAction(DeviceActionSource.Widget, canAct);
             return Result.Failure(canAct.Errors);
         }
 

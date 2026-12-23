@@ -259,6 +259,9 @@ Each module has one `<Module>Metrics` class with a meter named after `SenswaveMe
 - Use attributes with a few fixed values: enums mapped by a `switch`, or the error code in
   `error.type` (`SenswaveMeters.ErrorType`). Never use ids, counts or free text as attributes.
 - Record durations in seconds with `SenswaveMeters.DurationBuckets`.
+- **Every new endpoint or consumer that sends a value to a device** adds a `DeviceActionSource`
+  and records `DevicesMetrics.RecordAction`. `ActionService` already does this for its methods.
+  Tell the people who keep the Grafana dashboard about the new source.
 
 ## Write tests and record decisions
 
