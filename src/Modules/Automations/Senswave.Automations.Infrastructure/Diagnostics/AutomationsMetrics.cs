@@ -7,13 +7,11 @@ public sealed class AutomationsMetrics
 {
     public const string EvaluationsName = "senswave.automations.evaluations";
     public const string EvaluationDurationName = "senswave.automations.evaluation.duration";
-    public const string ResultsTriggeredName = "senswave.automations.results.triggered";
 
     public const string ExceptionReason = "Exception";
 
     private readonly Counter<long> _evaluations;
     private readonly Histogram<double> _evaluationDuration;
-    private readonly Counter<long> _resultsTriggered;
 
     public AutomationsMetrics(IMeterFactory meterFactory)
     {
@@ -29,11 +27,6 @@ public sealed class AutomationsMetrics
             unit: "s",
             description: "Time to evaluate one automation after its trigger fired.",
             advice: new InstrumentAdvice<double> { HistogramBucketBoundaries = SenswaveMeters.DurationBuckets });
-
-        _resultsTriggered = meter.CreateCounter<long>(
-            ResultsTriggeredName,
-            unit: "{result}",
-            description: "Values sent to devices by executed automations.");
     }
 
     /// <summary>
@@ -55,8 +48,6 @@ public sealed class AutomationsMetrics
     }
 
     public void RecordException(TimeSpan duration) => RecordEvaluation("failed", ExceptionReason, duration);
-
-    public void RecordResultsTriggered(int count) => _resultsTriggered.Add(count);
 
     private void RecordEvaluation(string outcome, string reason, TimeSpan duration)
     {

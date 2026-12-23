@@ -184,7 +184,5 @@ internal sealed class AutomationActionService(
         }
 
         await bus.Publish(new ExternalDeviceActionRequest { OperationsWithValues = operationsWithValues }, cancellationToken);
-
-        metrics.RecordResultsTriggered(operationsWithValues.Count);
     }
 }
