@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Abstractions.Modules;
+using Senswave.Infrastructure.Diagnostics.OpenTelemetry;
 using Senswave.LiveUpdates.Api.Consumers;
 using Senswave.LiveUpdates.Api.Diagnostics;
 using Senswave.LiveUpdates.Api.Services.DataSourcesUpdates;
@@ -15,7 +16,7 @@ namespace Senswave.LiveUpdates.Api;
 public class LiveUpdatesModule : ISenswaveModule
 {
     public const string DefaultListenerName = "Senswave.LiveUpdate";
-    public const string DefaultMeterName = "Senswave.LiveUpdate";
+    public const string DefaultMeterName = SenswaveMeters.LiveUpdates;
 
     public const string InitializationTag = $"{ModuleName} - Initialization";
     public const string LiveUpdatesTag = $"{ModuleName} - Live Updates";

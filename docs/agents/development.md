@@ -247,6 +247,19 @@ logger.LogWarning("[User: {userId}] [Widget: {widgetId}] Widget not found.", use
 Never log passwords, tokens or message bus credentials. Add a trace activity for work that
 OpenTelemetry does not cover by itself, such as MQTT; see `IActivityProvider`.
 
+## Add metrics
+
+Each module has one `<Module>Metrics` class with a meter named after `SenswaveMeters`. See
+[ADR 0014](../adr/0014-sampled-traces-and-module-metrics.md).
+
+- A new meter gets a switch in `OpenTelemetryMetricsOptions`, on by default, and the programs add
+  it only when the switch is on. A new module meter goes into `SenswaveMeterNames()`.
+
+- Name instruments `senswave.<area>.<thing>` and give them a unit, such as `s` or `{action}`.
+- Use attributes with a few fixed values: enums mapped by a `switch`, or the error code in
+  `error.type` (`SenswaveMeters.ErrorType`). Never use ids, counts or free text as attributes.
+- Record durations in seconds with `SenswaveMeters.DurationBuckets`.
+
 ## Write tests and record decisions
 
 Add tests in the same change: end-to-end tests for endpoints and handlers, unit tests for rules in
