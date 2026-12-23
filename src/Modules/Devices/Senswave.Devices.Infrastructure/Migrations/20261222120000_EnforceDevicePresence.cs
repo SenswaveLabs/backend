@@ -12,9 +12,10 @@ namespace Senswave.Devices.Infrastructure.Migrations
         {
             // Devices created before presence existed have no presence row. Every device now needs one,
             // so they get the default presence (Type 1 = DevicePresenceType.Default, no operation).
+            // uuidv7() needs PostgreSQL 18.
             migrationBuilder.Sql("""
                 INSERT INTO "Devices"."DevicePresence" ("Id", "Type", "DeviceId", "OperationId", "CreatedAtUtc", "UpdatedAtUtc")
-                SELECT gen_random_uuid(), 1, d."Id", NULL, now(), now()
+                SELECT uuidv7(), 1, d."Id", NULL, now(), now()
                 FROM "Devices"."Devices" d
                 WHERE NOT EXISTS (
                     SELECT 1 FROM "Devices"."DevicePresence" p WHERE p."DeviceId" = d."Id"
