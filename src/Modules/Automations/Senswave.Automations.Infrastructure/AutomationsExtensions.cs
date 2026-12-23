@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Senswave.Automations.Domain.Repositories;
 using Senswave.Automations.Domain.Services;
 using Senswave.Automations.Infrastructure.Consumers;
+using Senswave.Automations.Infrastructure.Diagnostics;
 using Senswave.Automations.Infrastructure.Repositories;
 using Senswave.Automations.Infrastructure.Services;
 
@@ -25,6 +26,8 @@ public static class AutomationsExtensions
 
         services.RegisterConsumer<AutomationTriggerConsumer>();
         services.RegisterConsumer<AutomationsRemovalConsumer>();
+
+        services.AddSingleton<AutomationsMetrics>();
 
         return services;
     }

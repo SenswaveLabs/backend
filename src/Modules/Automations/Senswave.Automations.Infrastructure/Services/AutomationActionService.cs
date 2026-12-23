@@ -7,7 +7,9 @@ using Senswave.Automations.Domain.Results.Types.Operation;
 using Senswave.Automations.Domain.Runs;
 using Senswave.Automations.Domain.Services;
 using Senswave.Automations.Domain.Triggers;
+using Senswave.Automations.Infrastructure.Diagnostics;
 using Senswave.Integration.Automations.TriggerOperationEvent;
+using System.Diagnostics;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Automations.Infrastructure.Services;
@@ -20,6 +22,7 @@ internal sealed class AutomationActionService(
     TimeProvider timeProvider,
     TriggerFactory triggerFactory,
     ResultFactory resultFactory,
+    AutomationsMetrics metrics,
     IPublishMessageBus bus) : IAutomationActionService
 {
     public async Task ProcessAutomationWithEvent(
@@ -39,9 +42,13 @@ internal sealed class AutomationActionService(
 
         foreach (var candidate in automations)
         {
+            var startedAt = Stopwatch.GetTimestamp();
+
             try
             {
                 var executed = await Execute(candidate.Id, operationId, value, cancellationToken);
+
+                metrics.RecordRun(executed, Stopwatch.GetElapsedTime(startedAt));
 
                 if (executed.IsSuccess)
                     automationsThatRan.Add(executed.Data);
@@ -51,6 +58,7 @@ internal sealed class AutomationActionService(
                 // The transaction of this automation was rolled back. The others still run,
                 // and the runs that were already allowed are still published below.
                 logger.LogError(ex, "[Automation: {automation}] Failed to process automation.", candidate.Id);
+                metrics.RecordException(Stopwatch.GetElapsedTime(startedAt));
             }
         }
 
@@ -117,11 +125,15 @@ internal sealed class AutomationActionService(
 
     private async Task<Result> CheckConditions(Automation automation, CancellationToken cancellationToken)
     {
-        if (await automationInterpreter.Interpret(automation, cancellationToken))
-            return Result.Success();
+        var conditions = await automationInterpreter.Interpret(automation, cancellationToken);
 
-        logger.LogDebug("[Automation: {automation}] Conditions are not met, skipping.", automation.Id);
-        return Result.Failure(AutomationRunErrors.ConditionsNotMet);
+        if (conditions.IsFailure)
+        {
+            logger.LogDebug("[Automation: {automation}] Conditions are not met: {reason}, skipping.",
+                automation.Id, conditions.Errors[0].Code);
+        }
+
+        return conditions;
     }
 
     private async Task<Result> CountRun(Automation automation, CancellationToken cancellationToken)
