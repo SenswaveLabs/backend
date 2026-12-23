@@ -7,5 +7,9 @@ public class AuthOptions
 {
     public const string SectionName = $"{UsersOptions.SectionName}:Auth";
 
+    public int AccessTokenExpirationMinutes { get; set; } = 5;
+
+    public int RefreshTokenExpirationDays { get; set; } = 14;
+
     public GoogleAuthOptions Google { get; set; } = new();
 }
