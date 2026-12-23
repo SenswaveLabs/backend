@@ -164,7 +164,7 @@ services:
     env_file:
     - .env
     depends_on:
-      senswave.api:
+      senswave.database:
         condition: service_healthy
 
   senswave.seed:
