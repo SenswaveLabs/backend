@@ -8,6 +8,10 @@ internal sealed class CommandUserRepository(
     UsersContext context,
     ILogger<CommandUserRepository> logger) : ICommandUserRepository
 {
+    public Task MarkActive(Guid userId, DateTime activeAtUtc, CancellationToken cancellationToken) => context.Users
+        .Where(u => u.Id == userId)
+        .ExecuteUpdateAsync(u => u.SetProperty(x => x.LastActiveAtUtc, activeAtUtc), cancellationToken);
+
     public Task<User?> GetUser(Guid userId, CancellationToken cancellation) => context.Users
         .Where(u => u.Id == userId)
         .FirstOrDefaultAsync(cancellation);

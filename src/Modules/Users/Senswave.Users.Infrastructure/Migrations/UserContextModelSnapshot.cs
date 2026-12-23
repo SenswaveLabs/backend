@@ -18,7 +18,7 @@ namespace Senswave.Users.Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("Users")
-                .HasAnnotation("ProductVersion", "9.0.9")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -299,6 +299,9 @@ namespace Senswave.Users.Infrastructure.Migrations
 
                     b.Property<int>("Language")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime?>("LastActiveAtUtc")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");

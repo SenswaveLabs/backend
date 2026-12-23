@@ -34,8 +34,8 @@ group and recipient counts into attributes.
   (image `senswave-statistics-worker`), registered by each module's `Add<Module>Statistics()`. It
   runs as **one instance**, so the API can scale without reporting every count twice. Event metrics
   (counters and histograms) stay in the API and the data source worker, where the events happen.
-- Active users come from `User.LastActiveAtUtc`, saved by `UserActivityMiddleware` at most once per
-  `Modules:Users:Activity:TrackingIntervalMinutes` (10 by default) for each user.
+- Active users come from `User.LastActiveAtUtc`, saved by `UserActivityMiddleware` at most once every
+  10 minutes for each user.
 
 ## Alternatives considered
 
