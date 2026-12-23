@@ -146,6 +146,27 @@ services:
       timeout: 5s
       retries: 10
 
+  senswave.statistics.worker:
+    # Not started by default: start it with `docker compose --profile statistics up -d`.
+    profiles: [statistics]
+    build:
+      context: ../
+      dockerfile: src/Presentation/Senswave.Presentation.Statistics.Worker/Dockerfile
+      args:
+        BUILD_CONFIGURATION: ${BUILD_CONFIGURATION}
+        BUILD_IMAGE_CONFIGURATION: ${BUILD_IMAGE_CONFIGURATION}
+    container_name: Senswave.Statistics.Worker
+    hostname: statistics-worker
+    networks:
+      - senswave_network
+    volumes:
+      - statistics-worker-log:/app/logs
+    env_file:
+    - .env
+    depends_on:
+      senswave.api:
+        condition: service_healthy
+
   senswave.seed:
     build:
         context: ../
@@ -181,4 +202,6 @@ volumes:
   api-log:
     driver: local
   datasource-worker-log:
+    driver: local
+  statistics-worker-log:
     driver: local

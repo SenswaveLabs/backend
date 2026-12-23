@@ -23,17 +23,19 @@ group and recipient counts into attributes.
   (`OpenTelemetryMetricsOptions`), for example `Diagnostics__OpenTelemetry__Metrics__Devices=false`.
   The programs read the switches at startup, so a change needs a restart. All meters are on by
   default except MassTransit, whose counters and histograms for every consumer and message type
-  make thousands of series. A turned-off module meter also stops its statistics worker.
+  make thousands of series. The statistics worker skips a module whose meter
+  is off.
 - Instruments are named `senswave.<area>.<thing>`. Attribute values come from a small, fixed set:
   enums mapped by a `switch`, or error codes in `error.type`. Ids, counts and free text are never
   attributes; counts go to a histogram.
-- Gauges that need the database (active users, number of devices, homes, automations) are filled by
-  a `StatisticsWorker` every `StatisticsRefreshSeconds`, and the gauge only returns the last value.
-  The workers do nothing when OpenTelemetry is disabled.
-- The statistics workers run only in a separate program, `Senswave.Presentation.Statistics.Worker`
-  (image `senswave-statistics-worker`), registered by each module's `Add<Module>Statistics()`. It
-  runs as **one instance**, so the API can scale without reporting every count twice. Event metrics
-  (counters and histograms) stay in the API and the data source worker, where the events happen.
+- Gauges that need the database (registered and active users, number of devices, homes, automations)
+  come from a separate program, `Senswave.Presentation.Statistics.Worker` (image
+  `senswave-statistics-worker`). One `StatisticsWorker` reads the counts of all modules every
+  `StatisticsRefreshSeconds` (300 by default) and records them on the meters of the modules. It does
+  nothing when OpenTelemetry is disabled.
+- That program runs as **one instance**, so the API can scale without reporting every count twice. It
+  has no HTTP server and no health check, which keeps its deployment simple. Event metrics (counters
+  and histograms) stay in the API and the data source worker, where the events happen.
 - Active users come from `User.LastActiveAtUtc`, saved by `UserActivityMiddleware` at most once every
   10 minutes for each user.
 

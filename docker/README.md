@@ -31,6 +31,8 @@ Now you can start docker compose
 You can adjust ports in docker-compose on in .env.
 Command: `docker-compose up -d`.
 
+The statistics worker, which fills the database gauges of the metrics, is not started by default. Start it with `docker compose --profile statistics up -d`.
+
 
 ## MQTT broker
 

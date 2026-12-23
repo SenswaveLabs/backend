@@ -34,3 +34,14 @@ jobs:
           package-type: container
           min-versions-to-keep: 20
           ignore-versions: '^(latest|v?\d+\.\d+.*)$'
+
+  statistics-worker:
+    name: senswave-statistics-worker
+    runs-on: self-hosted
+    steps:
+      - uses: actions/delete-package-versions@v5
+        with:
+          package-name: senswave-statistics-worker
+          package-type: container
+          min-versions-to-keep: 20
+          ignore-versions: '^(latest|v?\d+\.\d+.*)$'
