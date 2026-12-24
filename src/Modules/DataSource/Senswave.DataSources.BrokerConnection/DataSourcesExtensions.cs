@@ -6,7 +6,6 @@ using MQTTnet;
 using Senswave.DataSources.BrokerConnection.Factories;
 using Senswave.DataSources.BrokerConnection.Features.Cleanup;
 using Senswave.DataSources.BrokerConnection.Features.ClientExists;
-using Senswave.DataSources.BrokerConnection.Features.GetClientState;
 using Senswave.DataSources.BrokerConnection.Features.GetClientStates;
 using Senswave.DataSources.BrokerConnection.Features.PublishMessage;
 using Senswave.DataSources.BrokerConnection.Features.Restart;
@@ -37,7 +36,6 @@ public static class DataSourcesExtensions
         services.RegisterConsumer<SubscribeConsumer>();
         services.RegisterConsumer<UnsubscribeConsumer>();
         services.RegisterConsumer<ClientExistsConsumer>();
-        services.RegisterConsumer<ClientStateConsumer>();
         services.RegisterConsumer<ClientStatesConsumer>();
         services.RegisterConsumer<WorkerStatusConsumer>();
 
