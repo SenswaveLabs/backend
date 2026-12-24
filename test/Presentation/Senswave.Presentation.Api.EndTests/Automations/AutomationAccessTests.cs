@@ -3,7 +3,7 @@ namespace Senswave.Presentation.Api.EndTests.Automations;
 /// <summary>
 /// What a guest of each home sharing type and a stranger can do with an automation. An automation
 /// follows the sharing of its home, not the sharing of a device. The API answers 404 to a
-/// stranger, the same as for an automation that does not exist, and 400 to a guest who lacks the
+/// stranger, the same as for an automation that does not exist, and 403 to a guest who lacks the
 /// right. The guest never creates an automation: it would belong to another account than the home.
 /// </summary>
 [Trait("Collection", "EnvironmentTests")]
@@ -55,7 +55,7 @@ public class AutomationAccessTests(EnvironmentFixture fixture, ITestOutputHelper
             listed["items"]!.AsArray().OfType<JsonObject>(),
             item => item["id"]?.GetValue<Guid>() == automationId);
         await Assert.Status(HttpStatusCode.OK, displayRead);
-        await Assert.Status(HttpStatusCode.BadRequest, displayRename);
+        await Assert.Status(HttpStatusCode.Forbidden, displayRename);
         Assert.Equal(originalName, (await ReadAutomation(automationId))["name"]?.GetValue<string>());
 
         // Act: the same guest with the home sharing Manage

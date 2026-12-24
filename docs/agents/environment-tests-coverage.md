@@ -29,7 +29,7 @@ the device sharing, sends a widget action, and runs the automation with a messag
 rows name the ordinary tests first.
 
 In Homes and Automations a stranger gets 404 on every endpoint, the same as for a missing id. A guest
-who lacks the right gets 400.
+who lacks the right gets 403.
 
 The live updates hub `signalr/liveupdates/live` is not an endpoint of this table;
 `DeviceMessagingTests.DevicePublishes_ValueIsShownAndArrivesAsALiveUpdate` covers it.

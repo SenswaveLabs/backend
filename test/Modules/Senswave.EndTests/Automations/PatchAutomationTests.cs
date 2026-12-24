@@ -76,7 +76,7 @@ public class PatchAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest
         var patch = await client.PatchAsync($"{Paths.AutomationPath}/{entities.AutomationId}", request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, patch.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, patch.StatusCode);
     }
 
     [Fact]

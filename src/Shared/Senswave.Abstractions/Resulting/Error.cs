@@ -24,6 +24,8 @@ public record Error
         => new(code, ErrorType.Validation, description);
     public static Error Conflict(string code, string? description = null)
         => new(code, ErrorType.Conflict, description);
+    public static Error Forbidden(string code, string? description = null)
+        => new(code, ErrorType.Forbidden, description);
     public static Error Failure(string code, string? description = null)
         => new(code, ErrorType.Failure, description);
     public static Error ServerError(string code, string? description = null)

@@ -71,7 +71,7 @@ public class PutConditionTests(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var response = await notOwner.PutAsync($"{Paths.AutomationConditionsPath}/{entities.AutomationId}", request.Serialize());
 
         // Assert
-        Assert.Equal(privilege == ManagePrivilege ? HttpStatusCode.OK : HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(privilege == ManagePrivilege ? HttpStatusCode.OK : HttpStatusCode.Forbidden, response.StatusCode);
     }
 
     private void CheckConditionPutted(Guid automationId, Guid conditionOperationId)
