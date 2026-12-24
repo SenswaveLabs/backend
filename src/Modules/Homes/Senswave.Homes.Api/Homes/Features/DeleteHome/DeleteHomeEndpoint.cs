@@ -10,6 +10,7 @@ internal sealed class DeleteHomeEndpoint : IEndpoint
             .WithGroupName(HomesModule.GroupName)
             .Produces(204)
             .Produces<ErrorProblemDetails>(400)
+            .Produces<ErrorProblemDetails>(403)
             .Produces<ErrorProblemDetails>(404);
     }
 

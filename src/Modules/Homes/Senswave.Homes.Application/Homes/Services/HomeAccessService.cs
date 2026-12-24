@@ -8,7 +8,7 @@ public class HomeAccessService(IHomeQueryRepository queryRepository,
 {
     #region Error    
 
-    private static readonly Error AccessDenied = Error.Failure("AccessDenied", "User does not have the right to do this");
+    private static readonly Error AccessDenied = Error.Forbidden("AccessDenied", "User does not have the right to do this");
 
     private static readonly Error HomeNotFound = Error.NotFound("HomeNotFound", "Home not found for user.");
 

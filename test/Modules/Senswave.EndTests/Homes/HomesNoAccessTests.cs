@@ -74,7 +74,7 @@ public class HomesNoAccessTests(BaseTestEnvironment factory) : BaseFeatureTest(f
     }
 
     [Fact]
-    public async Task GuestWithoutTheRightGetsBadRequest()
+    public async Task GuestWithoutTheRightGetsForbidden()
     {
         // Arrange
         var guest = await CreateAdmin();
@@ -86,9 +86,9 @@ public class HomesNoAccessTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var deleteSharing = await guest.DeleteAsync($"{Paths.HomesPath}/sharings/{sharingId}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, delete.StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, sharings.StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, deleteSharing.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, delete.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, sharings.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, deleteSharing.StatusCode);
     }
 
     private async Task<(Guid HomeId, Guid SharingId)> PostSharedHome()

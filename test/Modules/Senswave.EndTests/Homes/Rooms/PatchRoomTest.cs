@@ -111,7 +111,7 @@ public class PatchRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var response = await client.PatchAsync($"{Paths.HomesPath}/{homeId}/rooms/{roomId}", request);
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
     [Fact]
