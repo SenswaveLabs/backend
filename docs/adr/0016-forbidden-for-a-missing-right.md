@@ -31,7 +31,9 @@ type `Forbidden` gives the status 403.
 
 ## Consequences
 
-- Statuses and some error codes of existing v1 endpoints change. No field changes.
+- Statuses and some error codes of existing v1 endpoints change, without a new version of the
+  endpoints. This is an accepted exception to the rule that error codes are stable and that a
+  breaking change needs a new version. No field changes.
 - Mobile app versions that log out on every 403 must be replaced before this is released. A 403 for
   missing consents has its own problem `type`, and only that one may end a session.
 - A refused action needs one more check, to choose between 403 and 404.
