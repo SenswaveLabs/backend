@@ -12,7 +12,8 @@ internal sealed class GetDevicesEndpoint : IEndpoint
             .WithGroupName(DevicesModule.GroupName)
             .Produces<GetDevicesResponse>(200)
             .Produces(401)
-            .Produces<ErrorProblemDetails>(400);
+            .Produces<ErrorProblemDetails>(400)
+            .Produces<ErrorProblemDetails>(404);
     }
 
     [Authorize(AuthenticationSchemes = "Identity.Bearer")]

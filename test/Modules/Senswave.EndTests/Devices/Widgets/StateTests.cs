@@ -97,7 +97,7 @@ public class StateTests(BaseTestEnvironment environment) : BaseFeatureTest(envir
         var result = await friend.PutAsync($"{Paths.WidgetsPath}/{widget}/state", request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, result.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, result.StatusCode);
     }
 
     private async Task<(Guid, Guid, Guid, Guid)> Arrange()

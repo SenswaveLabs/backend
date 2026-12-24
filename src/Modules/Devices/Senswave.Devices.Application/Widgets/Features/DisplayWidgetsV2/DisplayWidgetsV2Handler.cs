@@ -12,7 +12,7 @@ internal sealed class DisplayWidgetsV2Handler(
     {
         var access = await accessService.GetAccessLevel(request.UserId, request.DeviceId, cancellationToken);
         if (!access.CanDisplay())
-            return Result<WidgetsV2Model>.Failure(DeviceAccessErrors.NoAccess);
+            return Result<WidgetsV2Model>.Failure(DeviceAccessErrors.DeviceNotFound);
 
         var operations = await repository.GetOperationWithWidgets(request.DeviceId, cancellationToken);
         var allWidgets = operations.SelectMany(operation => operation.Widgets.Select(widget => new WidgetV2Model

@@ -203,7 +203,7 @@ public class DeviceTileActionTests(BaseTestEnvironment factory) : BaseFeatureTes
         var response = await adminClient.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", tileAction);
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
     [Fact]
@@ -334,21 +334,14 @@ public class DeviceTileActionTests(BaseTestEnvironment factory) : BaseFeatureTes
         var actionPayload = RequestFactory.CreateActionRequest(value: true).Serialize();
 
         // 2. Test each device against action endpoint:
-        // If canAct == true, action endpoint must pass CanAct layer (returns 400 Bad Request because no live broker)
-        // If canAct == false, action endpoint must reject with 404 NotFound (not revealing existence)
+        // If canAct == true, action endpoint must pass CanAct layer (returns 400 because no live broker)
+        // If canAct == false, action endpoint must reject with 403 Forbidden
 
         foreach (var (deviceId, canAct) in itemMap)
         {
             var actionResponse = await adminClient.PostAsync($"{Paths.DevicesPath}/{deviceId}/tile/action", actionPayload);
 
-            if (canAct)
-            {
-                Assert.Equal(HttpStatusCode.BadRequest, actionResponse.StatusCode);
-            }
-            else
-            {
-                Assert.Equal(HttpStatusCode.NotFound, actionResponse.StatusCode);
-            }
+            Assert.Equal(canAct ? HttpStatusCode.BadRequest : HttpStatusCode.Forbidden, actionResponse.StatusCode);
         }
     }
 }

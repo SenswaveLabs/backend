@@ -10,6 +10,7 @@ internal sealed class ActionEndpoint : IEndpoint
             .WithGroupName(DevicesModule.GroupName)
             .Produces(204)
             .ProducesProblem(401)
+            .Produces<ErrorProblemDetails>(403)
             .Produces<ErrorProblemDetails>(404)
             .Produces<ErrorProblemDetails>(400);
     }

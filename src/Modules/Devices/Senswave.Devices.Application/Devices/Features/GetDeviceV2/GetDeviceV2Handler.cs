@@ -1,4 +1,4 @@
-using Senswave.Devices.Application.Devices.Features.GetDevice;
+using Senswave.Devices.Application.Devices.Services;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Integration.Homes.HomeDetails;
@@ -19,7 +19,7 @@ public class GetDeviceV2Handler(
         if (!access.CanDisplay())
         {
             logger.LogWarning("[UserId: {UserId}][DeviceId: {DeviceId}] User has no access to device.", request.UserId, request.DeviceId);
-            return Result<DeviceV2Model>.Failure(GetDeviceErrors.NoAccess);
+            return Result<DeviceV2Model>.Failure(DeviceAccessErrors.DeviceNotFound);
         }
 
         var deviceResult = await repository.GetDeviceDetails(request.DeviceId, cancellationToken);
@@ -27,7 +27,7 @@ public class GetDeviceV2Handler(
         if (deviceResult.IsFailure)
         {
             logger.LogWarning("[UserId: {UserId}][DeviceId: {DeviceId}] Device not found.", request.UserId, request.DeviceId);
-            return Result<DeviceV2Model>.Failure(GetDeviceErrors.NoAccess);
+            return Result<DeviceV2Model>.Failure(DeviceAccessErrors.DeviceNotFound);
         }
 
         var device = deviceResult.Data;
@@ -49,7 +49,7 @@ public class GetDeviceV2Handler(
                 request.UserId,
                 request.DeviceId,
                 homeId);
-            return Result<DeviceV2Model>.Failure(GetDeviceErrors.NoAccess);
+            return Result<DeviceV2Model>.Failure(DeviceAccessErrors.DeviceNotFound);
         }
 
         var room = device.RoomReferenceId.HasValue

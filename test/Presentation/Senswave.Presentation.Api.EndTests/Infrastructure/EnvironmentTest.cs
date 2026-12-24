@@ -246,8 +246,8 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
     private static readonly HttpStatusCode[] DeviceGone = [HttpStatusCode.NotFound];
     private static readonly HttpStatusCode[] OperationGone = [HttpStatusCode.NotFound];
     private static readonly HttpStatusCode[] DashboardGone = [HttpStatusCode.NotFound];
-    // A widget: 400, because the API checks the access first and a widget that is gone gives none.
-    private static readonly HttpStatusCode[] WidgetGone = [HttpStatusCode.BadRequest];
+    // A widget: 404.
+    private static readonly HttpStatusCode[] WidgetGone = [HttpStatusCode.NotFound];
 
     private static async Task DeleteIfPresent(HttpClient client, string path, HttpStatusCode[] gone)
     {

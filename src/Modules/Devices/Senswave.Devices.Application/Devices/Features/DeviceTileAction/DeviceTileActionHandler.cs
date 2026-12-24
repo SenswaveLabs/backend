@@ -20,7 +20,7 @@ public sealed class DeviceTileActionHandler(
         {
             logger.LogError("[UserId: {UserId}][DeviceId: {DeviceId}] User has no access to device.", request.UserId, request.DeviceId);
             metrics.RecordAction(DeviceActionSource.Tile, canAct);
-            return Result<DisplayDeviceModel>.Failure(DeviceTileActionErrors.NoAccess, canAct.Errors);
+            return Result<DisplayDeviceModel>.Failure(canAct.Errors);
         }
 
         var sendingResult = await actionService.TileAction(request.DeviceId, request.Value, cancellationToken);

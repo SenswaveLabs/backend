@@ -2,185 +2,44 @@ using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.ShareDevices.Enums;
-using Senswave.Integration.Homes.CanDisplayHome;
-using Senswave.Integration.Homes.CanManageHome;
 using Senswave.Integration.Homes.HomeAccessLevel;
 
 namespace Senswave.Devices.Application.Devices.Services;
 
 public class DeviceAccessService(
-    IRequestClient<CanDisplayHomeRequest> displayHomeClient,
-    IRequestClient<CanManageHomeRequest> manageHomeClient,
     IRequestClient<HomeAccessLevelRequest> homeAccessLevelClient,
     IDeviceQueryRepository queryRepository,
     ILogger<DeviceAccessService> logger) : IDeviceAccessService
 {
-    private static readonly Error UserHasNoAccess = DeviceAccessErrors.NoAccess;
-
-    public async Task<Result> IsOwner(Guid userId, Guid deviceId, CancellationToken cancellationToken)
-    {
-        var isOwner = await queryRepository.IsDeviceOwner(userId, deviceId, cancellationToken);
-
-        if (isOwner)
-        {
-            logger.LogInformation("[User: {UserId}] is the owner of device: {DeviceId}.", userId, deviceId);
-            return Result.Success();
-        }
-
-        logger.LogWarning("[User: {UserId}] is not the owner of device: {DeviceId}.", userId, deviceId);
-        return Result.Failure(UserHasNoAccess);
-    }
-
     public async Task<Result> CanDisplayHome(Guid userId, Guid homeId, CancellationToken cancellationToken)
-    {
-        var request = new CanDisplayHomeRequest
-        {
-            UserId = userId,
-            HomeId = homeId
-        };
-
-        var result = await displayHomeClient.GetResponse<CanDisplayHomeResponse>(request, cancellationToken);
-
-        if (result.Message.IsSuccess)
-        {
-            logger.LogInformation("[User: {UserId}] has access to display home: {HomeId}.", userId, homeId);
-            return Result.Success();
-        }
-
-        logger.LogWarning("[User: {UserId}] has no access to display home: {HomeId}.", userId, homeId);
-        return Result.Failure(UserHasNoAccess);
-    }
+        => Check(await GetHomeAccessLevel(userId, homeId, cancellationToken), AccessLevel.Display, DeviceAccessErrors.HomeNotFound);
 
     public async Task<Result> CanManageHome(Guid userId, Guid homeId, CancellationToken cancellationToken)
-    {
-        var request = new CanManageHomeRequest
-        {
-            UserId = userId,
-            HomeId = homeId
-        };
+        => Check(await GetHomeAccessLevel(userId, homeId, cancellationToken), AccessLevel.Manage, DeviceAccessErrors.HomeNotFound);
 
-        var result = await manageHomeClient.GetResponse<CanManageHomeResponse>(request, cancellationToken);
+    public Task<Result> CanDisplay(Guid userId, Guid deviceId, CancellationToken cancellationToken)
+        => CanDisplay(userId, deviceId, DeviceAccessErrors.DeviceNotFound, cancellationToken);
 
-        if (result.Message.IsSuccess)
-        {
-            logger.LogInformation("[User: {UserId}] has access to manage home: {HomeId}.", userId, homeId);
-            return Result.Success();
-        }
+    public async Task<Result> CanDisplay(Guid userId, Guid deviceId, Error notFound, CancellationToken cancellationToken)
+        => Check(await GetAccessLevel(userId, deviceId, cancellationToken), AccessLevel.Display, notFound);
 
-        logger.LogWarning("[User: {UserId}] has no access to manage home: {HomeId}.", userId, homeId);
-        return Result.Failure(UserHasNoAccess);
-    }
+    public Task<Result> CanAct(Guid userId, Guid deviceId, CancellationToken cancellationToken)
+        => CanAct(userId, deviceId, DeviceAccessErrors.DeviceNotFound, cancellationToken);
 
-    public async Task<Result> CanDisplay(Guid userId, Guid deviceId, CancellationToken cancellationToken)
-    {
-        var isOwner = await queryRepository.IsDeviceOwner(userId, deviceId, cancellationToken);
+    public async Task<Result> CanAct(Guid userId, Guid deviceId, Error notFound, CancellationToken cancellationToken)
+        => Check(await GetAccessLevel(userId, deviceId, cancellationToken), AccessLevel.Act, notFound);
 
-        if (isOwner)
-        {
-            logger.LogInformation("[User: {UserId}] is the owner of device: {DeviceId}.", userId, deviceId);
-            return Result.Success();
-        }
+    public Task<Result> CanManage(Guid userId, Guid deviceId, CancellationToken cancellationToken)
+        => CanManage(userId, deviceId, DeviceAccessErrors.DeviceNotFound, cancellationToken);
 
-        var isOverrided = await queryRepository.IsDeviceShared(userId, deviceId, cancellationToken);
+    public async Task<Result> CanManage(Guid userId, Guid deviceId, Error notFound, CancellationToken cancellationToken)
+        => Check(await GetAccessLevel(userId, deviceId, cancellationToken), AccessLevel.Manage, notFound);
 
-        if (!isOverrided)
-        {
-            var homeId = await queryRepository.GetHomeIdByDevice(deviceId, cancellationToken);
+    public Task<Result> IsOwner(Guid userId, Guid deviceId, CancellationToken cancellationToken)
+        => IsOwner(userId, deviceId, DeviceAccessErrors.DeviceNotFound, cancellationToken);
 
-            if (homeId == Guid.Empty)
-            {
-                logger.LogWarning("[User: {UserId}] has no access to device: {DeviceId} because it is not assigned to any home.", userId, deviceId);
-                return Result.Failure(UserHasNoAccess);
-            }
-
-            return await CanDisplayHome(userId, homeId, cancellationToken);
-        }
-
-        var hasAccess = await queryRepository.HasDisplayAccessToDevice(userId, deviceId, cancellationToken);
-
-        if (!hasAccess)
-        {
-            logger.LogWarning("[User: {UserId}] has no access to display device: {DeviceId}.", userId, deviceId);
-            return Result.Failure(UserHasNoAccess);
-        }
-
-        logger.LogInformation("[User: {UserId}] has access to display device: {DeviceId}.", userId, deviceId);
-        return Result.Success();
-    }
-
-    public async Task<Result> CanAct(Guid userId, Guid deviceId, CancellationToken cancellationToken)
-    {
-        var isOwner = await queryRepository.IsDeviceOwner(userId, deviceId, cancellationToken);
-
-        if (isOwner)
-        {
-            logger.LogInformation("[User: {UserId}] is the owner of device: {DeviceId}.", userId, deviceId);
-            return Result.Success();
-        }
-
-        var isOverrided = await queryRepository.IsDeviceShared(userId, deviceId, cancellationToken);
-
-        if (!isOverrided)
-        {
-            var homeId = await queryRepository.GetHomeIdByDevice(deviceId, cancellationToken);
-
-            if (homeId == Guid.Empty)
-            {
-                logger.LogWarning("[User: {UserId}] has no access to device: {DeviceId} because it is not assigned to any home.", userId, deviceId);
-                return Result.Failure(UserHasNoAccess);
-            }
-
-            return await CanDisplayHome(userId, homeId, cancellationToken);
-        }
-
-        var hasAccess = await queryRepository.HasActionAccessToDevice(userId, deviceId, cancellationToken);
-
-        if (!hasAccess)
-        {
-            logger.LogWarning("[User: {UserId}] has no access to act on device: {DeviceId}.", userId, deviceId);
-            return Result.Failure(UserHasNoAccess);
-        }
-
-        logger.LogInformation("[User: {UserId}] has access to act on device: {DeviceId}.", userId, deviceId);
-        return Result.Success();
-    }
-
-    public async Task<Result> CanManage(Guid userId, Guid deviceId, CancellationToken cancellationToken)
-    {
-        var isOwner = await queryRepository.IsDeviceOwner(userId, deviceId, cancellationToken);
-
-        if (isOwner)
-        {
-            logger.LogInformation("[User: {UserId}] is the owner of device: {DeviceId}.", userId, deviceId);
-            return Result.Success();
-        }
-
-        var isOverrided = await queryRepository.IsDeviceShared(userId, deviceId, cancellationToken);
-
-        if (!isOverrided)
-        {
-            var homeId = await queryRepository.GetHomeIdByDevice(deviceId, cancellationToken);
-
-            if (homeId == Guid.Empty)
-            {
-                logger.LogWarning("[User: {UserId}] has no access to device: {DeviceId} because it is not assigned to any home.", userId, deviceId);
-                return Result.Failure(UserHasNoAccess);
-            }
-
-            return await CanManageHome(userId, homeId, cancellationToken);
-        }
-
-        var hasAccess = await queryRepository.HasManageAccessToDevice(userId, deviceId, cancellationToken);
-
-        if (!hasAccess)
-        {
-            logger.LogWarning("[User: {UserId}] has no access to manage device: {DeviceId}.", userId, deviceId);
-            return Result.Failure(UserHasNoAccess);
-        }
-
-        logger.LogInformation("[User: {UserId}] has access to manage device: {DeviceId}.", userId, deviceId);
-        return Result.Success();
-    }
+    public async Task<Result> IsOwner(Guid userId, Guid deviceId, Error notFound, CancellationToken cancellationToken)
+        => Check(await GetAccessLevel(userId, deviceId, cancellationToken), AccessLevel.Owner, notFound);
 
     public async Task<AccessLevel> GetAccessLevel(Guid userId, Guid deviceId, CancellationToken cancellationToken)
     {
@@ -201,6 +60,7 @@ public class DeviceAccessService(
             [new DeviceAccessScope(device.Id, device.HomeOwnerId, homeAccess)],
             cancellationToken);
 
+        logger.LogInformation("[User: {UserId}] has {Access} access to device: {DeviceId}.", userId, levels[device.Id], deviceId);
         return levels[device.Id];
     }
 
@@ -231,6 +91,14 @@ public class DeviceAccessService(
         return devices.ToDictionary(
             device => device.DeviceId,
             device => Resolve(userId, device, sharings.TryGetValue(device.DeviceId, out var sharing) ? sharing : null));
+    }
+
+    private static Result Check(AccessLevel access, AccessLevel required, Error notFound)
+    {
+        if (access >= required)
+            return Result.Success();
+
+        return Result.Failure(access.CanDisplay() ? DeviceAccessErrors.AccessDenied : notFound);
     }
 
     /// <summary>

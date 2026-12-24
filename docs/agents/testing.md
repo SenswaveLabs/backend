@@ -36,8 +36,8 @@ Do not write unit tests for endpoints or handlers; see
   unique value, such as the test's own email, and wait for the result instead of switching a worker
   off. `UpdateSetting` changes the configuration of your test's host only.
 - For an endpoint, cover no login (401), a stranger, a person with shared access, the successful
-  case and each error it returns. A stranger gets 404, or 400 where the module answers so (for
-  example `homes/{homeId}`); assert what the existing tests of the module assert.
+  case and each error it returns. A stranger gets 404 with the same errors as for a missing id. A person
+  who sees the resource but lacks the right gets 403 `AccessDenied`.
 - Split the test body with `// Arrange`, `// Act` and `// Assert`.
 - The target is 70% code coverage.
 

@@ -12,6 +12,7 @@ public class DeleteDashboardWidgetEndpoint : IEndpoint
             .WithGroupName(DevicesModule.GroupName)
             .Produces(StatusCodes.Status204NoContent)
             .Produces<ErrorProblemDetails>(StatusCodes.Status400BadRequest)
+            .Produces<ErrorProblemDetails>(StatusCodes.Status403Forbidden)
             .Produces<ErrorProblemDetails>(StatusCodes.Status404NotFound);
     }
 

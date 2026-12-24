@@ -92,7 +92,7 @@ public class DeleteDashboardWidgetTests(BaseTestEnvironment factory) : BaseFeatu
         var response = await client.DeleteAsync($"{Paths.DashboardsPath}/{dashboard}/widgets/{widget}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
     private async Task<(Guid, Guid, Guid, Guid)> Arrange()

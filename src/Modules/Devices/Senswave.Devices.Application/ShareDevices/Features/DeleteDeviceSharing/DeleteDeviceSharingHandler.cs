@@ -23,7 +23,8 @@ public class DeleteDeviceSharingHandler(
             return Result.Failure(DeleteDeviceSharingErrors.DeviceSharingNotFound);
         }
 
-        var isOwner = await accessService.IsOwner(request.UserId, deviceSharing.DeviceId, cancellationToken);
+        var isOwner = await accessService.IsOwner(
+            request.UserId, deviceSharing.DeviceId, DeleteDeviceSharingErrors.DeviceSharingNotFound, cancellationToken);
 
         if (!isOwner)
             return Result.Failure(isOwner.Errors);
