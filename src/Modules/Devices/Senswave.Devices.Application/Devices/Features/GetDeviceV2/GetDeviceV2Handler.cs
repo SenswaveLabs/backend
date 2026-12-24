@@ -22,20 +22,23 @@ public class GetDeviceV2Handler(
             return Result<DeviceV2Model>.Failure(GetDeviceErrors.NoAccess);
         }
 
-        var device = await repository.GetDeviceSummary(request.DeviceId, cancellationToken);
+        var deviceResult = await repository.GetDeviceDetails(request.DeviceId, cancellationToken);
 
-        if (device is null)
+        if (deviceResult.IsFailure)
         {
             logger.LogWarning("[UserId: {UserId}][DeviceId: {DeviceId}] Device not found.", request.UserId, request.DeviceId);
             return Result<DeviceV2Model>.Failure(GetDeviceErrors.NoAccess);
         }
 
+        var device = deviceResult.Data;
+        var homeId = device.HomeReference.HomeId;
+
         var homeAccess = access.IsOwner()
             ? AccessLevel.Owner
-            : await accessService.GetHomeAccessLevel(request.UserId, device.HomeId, cancellationToken);
+            : await accessService.GetHomeAccessLevel(request.UserId, homeId, cancellationToken);
 
         var homeResponse = await homeDetailsClient.GetResponse<HomeDetailsResponse>(
-            new HomeDetailsRequest { HomeId = device.HomeId },
+            new HomeDetailsRequest { HomeId = homeId },
             cancellationToken);
         var home = homeResponse.Message.Home;
 
@@ -45,12 +48,12 @@ public class GetDeviceV2Handler(
                 "[UserId: {UserId}][DeviceId: {DeviceId}][HomeId: {HomeId}] Device home not found.",
                 request.UserId,
                 request.DeviceId,
-                device.HomeId);
+                homeId);
             return Result<DeviceV2Model>.Failure(GetDeviceErrors.NoAccess);
         }
 
-        var room = device.RoomId.HasValue
-            ? home.Rooms.FirstOrDefault(item => item.Id == device.RoomId.Value)
+        var room = device.RoomReferenceId.HasValue
+            ? home.Rooms.FirstOrDefault(item => item.Id == device.RoomReferenceId.Value)
             : null;
 
         var model = new DeviceV2Model
@@ -66,6 +69,8 @@ public class GetDeviceV2Handler(
                 Icon = home.Icon,
                 Access = homeAccess
             },
+            Tile = device.Tile,
+            Presence = device.Presence,
             CreatedAtUtc = device.CreatedAtUtc,
             UpdatedAtUtc = device.UpdatedAtUtc,
             Access = access

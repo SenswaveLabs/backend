@@ -1,4 +1,6 @@
 using Senswave.Devices.Application.Devices.Features.DisplayDevices;
+using Senswave.Devices.Domain.Devices.Entities;
+using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
@@ -74,7 +76,8 @@ public sealed class DisplayDevicesV2Handler(
                     device.Id,
                     result.Errors);
 
-                return Result<DisplayDevicesV2Model>.Failure(result.Errors);
+                items.Add(ToUnreadableItem(device, home, accessLevels[device.Id], result.Errors.FirstOrDefault()));
+                continue;
             }
 
             var displayModel = result.Data;
@@ -90,7 +93,8 @@ public sealed class DisplayDevicesV2Handler(
                 Presence = displayModel.Presence,
                 CreatedAtUtc = displayModel.CreatedAtUtc,
                 UpdatedAtUtc = displayModel.UpdatedAtUtc,
-                Access = accessLevels[device.Id]
+                Access = accessLevels[device.Id],
+                Error = displayModel.Error is null ? null : DisplayDevicesV2Errors.DeviceParsingFailed(displayModel.Error)
             });
         }
 
@@ -108,4 +112,20 @@ public sealed class DisplayDevicesV2Handler(
             CanCreate = homeAccess.CanManage()
         });
     }
+
+    private static DisplayDeviceItemV2Model ToUnreadableItem(Device device, HomeDetails home, AccessLevel access, Error? cause) => new()
+    {
+        Id = device.Id,
+        HomeId = home.Id,
+        HomeName = home.Name,
+        RoomId = device.RoomReferenceId,
+        Name = device.Name,
+        Icon = device.Icon,
+        Tile = new DisplayDeviceTileModel { Type = DeviceTileType.Invalid },
+        Presence = new DisplayPresenceModel { Type = device.Presence.Type },
+        CreatedAtUtc = device.CreatedAtUtc,
+        UpdatedAtUtc = device.UpdatedAtUtc,
+        Access = access,
+        Error = DisplayDevicesV2Errors.DeviceParsingFailed(cause)
+    };
 }

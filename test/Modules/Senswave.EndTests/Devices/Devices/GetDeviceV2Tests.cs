@@ -43,8 +43,10 @@ public class GetDeviceV2Tests(BaseTestEnvironment factory) : BaseFeatureTest(fac
         Assert.Null(jsonNode["room"]);
         Assert.True(jsonNode["permissions"]!["manages"]!.GetValue<bool>());
         Assert.True(jsonNode["permissions"]!["owns"]!.GetValue<bool>());
-        Assert.False(jsonNode.AsObject().ContainsKey("tile"));
-        Assert.False(jsonNode.AsObject().ContainsKey("presence"));
+        Assert.Equal("Default", jsonNode["tile"]!["type"]!.GetValue<string>());
+        Assert.Null(jsonNode["tile"]!["operationId"]);
+        Assert.Equal("Default", jsonNode["presence"]!["type"]!.GetValue<string>());
+        Assert.Null(jsonNode["presence"]!["operationId"]);
     }
 
     [Fact]
@@ -63,6 +65,31 @@ public class GetDeviceV2Tests(BaseTestEnvironment factory) : BaseFeatureTest(fac
         Assert.Equal(roomId, data["room"]!["id"]!.GetValue<Guid>());
         Assert.Equal("Office", data["room"]!["name"]!.GetValue<string>());
         Assert.Equal(homeId, data["home"]!["id"]!.GetValue<Guid>());
+    }
+
+    [Fact]
+    public async Task TileAndPresenceMatchVersionOne()
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
+        var (_, deviceId) = await Arrange();
+        var tileOperation = await PostNumberOperation(deviceId);
+        var presenceOperation = await PostBooleanOperation(deviceId);
+        await PatchDeviceWithDisplayTile(deviceId, tileOperation, new JsonObject { ["unit"] = "°C" });
+        await PatchDeviceWithBooleanPresence(deviceId, presenceOperation);
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var v1 = JsonNode.Parse(await client.GetStringAsync($"{Paths.DevicesPath}/{deviceId}"))!;
+        var v2 = JsonNode.Parse(await client.GetStringAsync($"{Paths.DevicesPathV2}/{deviceId}"))!;
+
+        // Assert
+        Assert.Equal("Display", v2["tile"]!["type"]!.GetValue<string>());
+        Assert.Equal(tileOperation.ToString(), v2["tile"]!["displayableOperationId"]!.GetValue<string>());
+        Assert.Equal("BooleanOperation", v2["presence"]!["type"]!.GetValue<string>());
+        Assert.Equal(presenceOperation.ToString(), v2["presence"]!["operationId"]!.GetValue<string>());
+        Assert.True(JsonNode.DeepEquals(v1["tile"], v2["tile"]));
+        Assert.True(JsonNode.DeepEquals(v1["presence"], v2["presence"]));
     }
 
     [Fact]

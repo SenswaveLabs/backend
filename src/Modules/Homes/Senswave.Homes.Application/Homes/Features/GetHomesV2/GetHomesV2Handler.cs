@@ -1,18 +1,23 @@
 using Senswave.Homes.Application.Homes.Models;
+using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Sharings.Enums;
 using Senswave.Homes.Domain.Sharings.Repositories;
-using Senswave.Integration.DataSource.State;
+using Senswave.Integration.DataSource.States;
 
 namespace Senswave.Homes.Application.Homes.Features.GetHomesV2;
 
 public class GetHomesV2Handler(
     IHomeQueryRepository repository,
     IHomeSharingQueryRepository sharingRepository,
-    IRequestClient<DataSourceStateRequest> client,
+    IRequestClient<DataSourceStatesRequest> client,
     ILogger<GetHomesV2Handler> logger)
     : IQueryHandler<GetHomesV2Query, IEnumerable<GetHomeModel>>
 {
+    private static readonly TimeSpan DataSourceStateTimeout = TimeSpan.FromSeconds(7.5);
+
+    private const string UnknownState = "Empty";
+
     public async Task<Result<IEnumerable<GetHomeModel>>> Handle(GetHomesV2Query request, CancellationToken cancellationToken)
     {
         var page = (request.Page - 1) * request.Size;
@@ -36,56 +41,53 @@ public class GetHomesV2Handler(
             .GroupBy(x => x.HomeId)
             .ToDictionary(g => g.Key, g => g.First().SharingType);
 
-        var resultModels = new List<GetHomeModel>();
+        var dataSources = await GetDataSources(allHomesToReturn, cancellationToken);
 
-        foreach (var home in allHomesToReturn)
-        {
-            var isOwner = home.OwnerId == request.UserId;
-            var canManage = isOwner || (sharingDict.TryGetValue(home.Id, out var sharingType) && sharingType >= HomeSharingType.Manage);
-
-            var model = new GetHomeModel
+        var resultModels = allHomesToReturn
+            .Select(home => new GetHomeModel
             {
                 Home = home,
-                CanManage = canManage
-            };
-
-            if (home.DataSourceReference is not null)
-            {
-                using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                cts.CancelAfter(7500);
-
-                try
-                {
-                    var internalRequest = new DataSourceStateRequest
-                    {
-                        DataSourceReferenceId = home.DataSourceReference.DataSourceId
-                    };
-
-                    var homeStateResult = await client.GetResponse<DataSourceStateResponse>(internalRequest, cts.Token);
-
-                    model.DataSource = new DataSourceModel
-                    {
-                        Id = home.DataSourceReference.DataSourceId,
-                        Name = homeStateResult.Message.Name,
-                        State = homeStateResult.Message.State
-                    };
-                }
-                catch (Exception ex)
-                {
-                    logger.LogError(ex, "[Home: {HomeId}] Failed to retrieve data source state.", home.Id);
-
-                    model.DataSource = new DataSourceModel
-                    {
-                        Id = home.DataSourceReference.DataSourceId,
-                        State = "Empty"
-                    };
-                }
-            }
-
-            resultModels.Add(model);
-        }
+                CanManage = home.OwnerId == request.UserId
+                    || (sharingDict.TryGetValue(home.Id, out var sharingType) && sharingType >= HomeSharingType.Manage),
+                DataSource = home.DataSourceReference is null
+                    ? null
+                    : dataSources.GetValueOrDefault(home.DataSourceReference.DataSourceId)
+                        ?? new DataSourceModel { Id = home.DataSourceReference.DataSourceId, State = UnknownState }
+            })
+            .ToList();
 
         logger.LogInformation("[User: {UserId}] Retrieved {Count} homes.", request.UserId, resultModels.Count);
         return Result<IEnumerable<GetHomeModel>>.Success(resultModels);
+    }
+
+    private async Task<Dictionary<Guid, DataSourceModel>> GetDataSources(List<Home> homes, CancellationToken cancellationToken)
+    {
+        var dataSourceIds = homes
+            .Where(home => home.DataSourceReference is not null)
+            .Select(home => home.DataSourceReference!.DataSourceId)
+            .Distinct()
+            .ToList();
+
+        if (dataSourceIds.Count == 0)
+            return [];
+
+        using var stateTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        stateTimeout.CancelAfter(DataSourceStateTimeout);
+
+        try
+        {
+            var response = await client.GetResponse<DataSourceStatesResponse>(
+                new DataSourceStatesRequest { DataSourceReferenceIds = dataSourceIds },
+                stateTimeout.Token);
+
+            return response.Message.DataSources.ToDictionary(
+                x => x.DataSourceReferenceId,
+                x => new DataSourceModel { Id = x.DataSourceReferenceId, Name = x.Name, State = x.State });
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to retrieve states of {Count} data sources.", dataSourceIds.Count);
+            return [];
+        }
     }
 }

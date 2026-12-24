@@ -1,13 +1,13 @@
 using Senswave.Homes.Application.Homes.Models;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Homes.Services;
-using Senswave.Integration.DataSource.State;
+using Senswave.Integration.DataSource.States;
 
 namespace Senswave.Homes.Application.Homes.Features.GetHome;
 
 public class GetHomeHandler(
     ILogger<GetHomeHandler> logger,
-    IRequestClient<DataSourceStateRequest> client,
+    IRequestClient<DataSourceStatesRequest> client,
     IHomeAccessService accessService,
     IHomeQueryRepository repository) : IQueryHandler<GetHomeQuery, GetHomeModel>
 {
@@ -41,18 +41,19 @@ public class GetHomeHandler(
 
             try
             {
-                var internalRequest = new DataSourceStateRequest
+                var internalRequest = new DataSourceStatesRequest
                 {
-                    DataSourceReferenceId = home.DataSourceReference!.DataSourceId
+                    DataSourceReferenceIds = [home.DataSourceReference!.DataSourceId]
                 };
 
-                var homeStateResult = await client.GetResponse<DataSourceStateResponse>(internalRequest, cts.Token);
+                var response = await client.GetResponse<DataSourceStatesResponse>(internalRequest, cts.Token);
+                var dataSource = response.Message.DataSources.FirstOrDefault();
 
                 model.DataSource = new()
                 {
                     Id = home.DataSourceReference!.DataSourceId,
-                    Name = homeStateResult.Message.Name,
-                    State = homeStateResult.Message.State
+                    Name = dataSource?.Name ?? string.Empty,
+                    State = dataSource?.State ?? string.Empty
                 };
             }
             catch (OperationCanceledException ex)

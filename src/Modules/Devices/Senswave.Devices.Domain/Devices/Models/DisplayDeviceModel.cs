@@ -12,6 +12,11 @@ public class DisplayDeviceModel
 
     public DisplayPresenceModel Presence { get; set; } = new();
 
+    /// <summary>
+    /// Why the device could not be read. The tile is Invalid then.
+    /// </summary>
+    public Error? Error { get; set; }
+
     public DateTime CreatedAtUtc { get; set; }
 
     public DateTime UpdatedAtUtc { get; set; }

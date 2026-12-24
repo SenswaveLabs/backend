@@ -15,6 +15,8 @@ public class DisplayDeviceItemV2Model
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
     public AccessLevel Access { get; set; }
+
+    public Error? Error { get; set; }
 }
 
 public class DisplayDevicesV2Model

@@ -1,3 +1,7 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Senswave.Devices.Domain.Operations.Enums;
+using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Text.Json.Nodes;
 
@@ -393,6 +397,53 @@ public class DisplayDevicesV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
                 Assert.True(currentId.CompareTo(nextId) < 0,
                     $"Expected Id {currentId} < {nextId} for identical name '{currentName}' at position {i}");
             }
+        }
+    }
+
+    [Fact]
+    public async Task DeviceThatCannotBeReadIsListedWithAnError()
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
+        var home = await PostHomeWithBroker();
+        var healthyDevice = await PostDevice(home);
+
+        var brokenPresenceDevice = await PostDevice(home);
+        var presenceOperation = await PostBooleanOperation(brokenPresenceDevice);
+        await PatchDeviceWithBooleanPresence(brokenPresenceDevice, presenceOperation);
+
+        var brokenTileDevice = await PostDevice(home);
+        var tileOperation = await PostBooleanOperation(brokenTileDevice);
+        await PatchDeviceWithSwitchTile(brokenTileDevice, tileOperation);
+
+        using (var scope = Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+            await context.Operations
+                .Where(x => x.Id == presenceOperation || x.Id == tileOperation)
+                .ExecuteUpdateAsync(x => x.SetProperty(operation => operation.Type, OperationType.Invalid));
+        }
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.GetAsync($"{Paths.DevicesPathV2}/display?homeId={home}");
+        var content = JsonNode.Parse(await response.Content.ReadAsStringAsync())!;
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(3, content["totalCount"]!.GetValue<int>());
+        var items = content["items"]!.AsArray().ToDictionary(x => x!["id"]!.GetValue<Guid>());
+        Assert.Equal(3, items.Count);
+        Assert.Null(items[healthyDevice]!["error"]);
+        Assert.Equal("Default", items[healthyDevice]!["tile"]!["type"]!.GetValue<string>());
+
+        foreach (var broken in new[] { items[brokenPresenceDevice]!, items[brokenTileDevice]! })
+        {
+            Assert.Equal("DeviceParsingFailed", broken["error"]!["code"]!.GetValue<string>());
+            Assert.False(string.IsNullOrWhiteSpace(broken["error"]!["description"]!.GetValue<string>()));
+            Assert.Equal(string.Empty, broken["tile"]!["type"]!.GetValue<string>());
+            Assert.False(string.IsNullOrWhiteSpace(broken["name"]!.GetValue<string>()));
+            Assert.True(broken["permissions"]!["owns"]!.GetValue<bool>());
         }
     }
 

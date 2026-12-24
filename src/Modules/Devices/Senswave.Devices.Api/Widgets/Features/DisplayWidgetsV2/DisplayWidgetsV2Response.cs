@@ -5,6 +5,11 @@ namespace Senswave.Devices.Api.Widgets.Features.DisplayWidgetsV2;
 internal sealed class DisplayWidgetsV2Response
 {
     public List<WidgetV2Dto> Items { get; init; } = [];
+
+    /// <summary>
+    /// All operations of the device, also those without widgets. The same on every page.
+    /// </summary>
+    public List<WidgetOperationV2Dto> Operations { get; init; } = [];
     public int Page { get; init; }
     public int PageSize { get; init; }
     public int TotalCount { get; init; }

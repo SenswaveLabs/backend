@@ -87,6 +87,7 @@ The live updates hub `signalr/liveupdates/live` is not an endpoint of this table
 | POST | datasources/brokers/{brokerId}/clients | 1 | `ClientTests.Client_StartStateRestartStopAndSessions`, `ClientTests.Client_ReceivesAMessageFromTheBroker` | 2 |
 | DELETE | datasources/brokers/{brokerId}/clients | 1 | `ClientTests.Client_StartStateRestartStopAndSessions` (204, and 400 for a client that is not running) | 2 |
 | GET | datasources/brokers/{brokerId}/sessions/{sessionId} | 1 | `ClientTests.Client_StartStateRestartStopAndSessions`, `ClientTests.Client_ReceivesAMessageFromTheBroker` | 2 |
+| GET | datasources/brokers/{brokerId}/sessions | 2 | `ClientTests.Client_StartStateRestartStopAndSessions` (also an empty list), `BrokerAccessTests.Intruder_CannotReachTheBroker` (404 for a foreign broker) | 2 |
 | GET | datasources/brokers/{brokerId}/sessions | 1 | `ClientTests.Client_StartStateRestartStopAndSessions` | 2 |
 | POST | devices/dashboards | 1 | `DashboardTests.Dashboard_Lifecycle` (through `CreateDashboard`) | 3 |
 | DELETE | devices/dashboards/{dashboardId}/widgets/{widgetId} | 1 | `DashboardTests.Dashboard_Lifecycle` | 3 |

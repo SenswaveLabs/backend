@@ -31,6 +31,8 @@ public interface IDeviceQueryRepository
 
     Task<Device?> GetDevice(Guid deviceId, CancellationToken cancellationToken);
 
+    Task<Result<Device>> GetDeviceDetails(Guid deviceId, CancellationToken cancellationToken);
+
     Task<Device?> GetDeviceByName(Guid homeId, string name, CancellationToken cancellationToken);
 
     Task<int> CountDevicesForHome(Guid homeId, CancellationToken cancellationToken);

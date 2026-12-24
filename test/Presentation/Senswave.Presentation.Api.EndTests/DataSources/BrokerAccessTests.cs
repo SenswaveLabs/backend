@@ -32,6 +32,7 @@ public class BrokerAccessTests(EnvironmentFixture fixture, ITestOutputHelper out
             Paths.SubscribtionsPath(brokerId),
             Json(new JsonObject { ["topic"] = NewTopic("access") }));
         using var clientState = await Intruder.GetAsync(Paths.ClientsPath(brokerId));
+        using var sessionsV2 = await Intruder.GetAsync(Paths.SessionsPathV2(brokerId));
 
         // Assert
         await Assert.Status(HttpStatusCode.NotFound, read);
@@ -41,6 +42,7 @@ public class BrokerAccessTests(EnvironmentFixture fixture, ITestOutputHelper out
         Assert.Empty((await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, subscriptionsV2))["items"]!.AsArray());
         await Assert.Status(HttpStatusCode.NotFound, createSubscription);
         await Assert.Status(HttpStatusCode.NotFound, clientState);
+        await Assert.Status(HttpStatusCode.NotFound, sessionsV2);
 
         using var ownerRead = await Owner.GetAsync($"{Paths.BrokersPath}/{brokerId}");
         var broker = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, ownerRead);

@@ -1,4 +1,5 @@
 using Senswave.Abstractions.Resulting;
+using Senswave.Devices.Api.Devices.GetDevice;
 using Senswave.Devices.Application.Devices.Features.GetDeviceV2;
 
 namespace Senswave.Devices.Api.Devices.GetDeviceV2;
@@ -20,6 +21,8 @@ internal static class GetDeviceV2Extensions
             Icon = model.Home.Icon,
             Permissions = model.Home.Access.ToManagementPermissionsDto()
         },
+        Tile = model.Tile.ToDto(),
+        Presence = model.Presence.ToDto(),
         CreatedAtUtc = model.CreatedAtUtc,
         UpdatedAtUtc = model.UpdatedAtUtc,
         Permissions = model.Access.ToPermissionsDto()

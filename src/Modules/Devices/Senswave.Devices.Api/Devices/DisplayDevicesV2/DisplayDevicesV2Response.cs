@@ -37,6 +37,8 @@ public class DisplayDeviceV2Dto
     public DateTime UpdatedAtUtc { get; set; }
 
     public PermissionsDto Permissions { get; set; } = new();
+
+    public DisplayDeviceErrorV2Dto? Error { get; set; }
 }
 
 public class DisplayDevicesV2Response

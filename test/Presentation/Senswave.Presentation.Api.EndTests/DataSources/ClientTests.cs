@@ -13,6 +13,12 @@ public class ClientTests(EnvironmentFixture fixture, ITestOutputHelper output) :
         var brokerId = await CreateBroker();
         Assert.Equal(BrokerClients.NoClient, await ReadStatus(brokerId));
 
+        // Act: list the sessions of a broker that never had a client
+        using var noSessions = await Owner.GetAsync(Paths.SessionsPathV2(brokerId));
+
+        // Assert
+        Assert.Empty((await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, noSessions))["items"]!.AsArray());
+
         // Act: start (the helper asserts 204 and waits until the client is connected)
         await StartClient(brokerId);
 
@@ -45,6 +51,14 @@ public class ClientTests(EnvironmentFixture fixture, ITestOutputHelper output) :
             .FirstOrDefault(item => item["id"]?.GetValue<Guid>() == sessionId);
         Assert.True(session is not null, $"The sessions of broker {brokerId} do not list session {sessionId}.");
         Assert.True(session["finished"]?.GetValue<bool>(), $"Session {sessionId} of a stopped client is not finished.");
+
+        // Act: list the sessions in version 2
+        using var sessionsV2 = await Owner.GetAsync(Paths.SessionsPathV2(brokerId));
+
+        // Assert
+        var sessionIds = (await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, sessionsV2))["items"]!.AsArray()
+            .Select(item => item!["id"]!.GetValue<Guid>());
+        Assert.Contains(sessionId, sessionIds);
 
         // Act and Assert: the worker writes the logs through the message bus, so the Connected log
         // may come a moment after the client connected. The poll fails when it never comes.
