@@ -31,6 +31,7 @@ public class GoogleJwtAuthTests(BaseTestEnvironment factory) : BaseFeatureTest(f
                 new ExternalUserDataModel
                 {
                     Email = email,
+                    EmailVerified = true,
                     Subject = userId
                 }));
 
@@ -87,6 +88,7 @@ public class GoogleJwtAuthTests(BaseTestEnvironment factory) : BaseFeatureTest(f
                 new ExternalUserDataModel
                 {
                     Email = email,
+                    EmailVerified = true,
                     Subject = userId
                 }));
 
@@ -135,6 +137,7 @@ public class GoogleJwtAuthTests(BaseTestEnvironment factory) : BaseFeatureTest(f
                 new ExternalUserDataModel
                 {
                     Email = email,
+                    EmailVerified = true,
                     Subject = userId
                 }));
 
@@ -193,6 +196,7 @@ public class GoogleJwtAuthTests(BaseTestEnvironment factory) : BaseFeatureTest(f
                 new ExternalUserDataModel
                 {
                     Email = email,
+                    EmailVerified = true,
                     Subject = userId
                 }));
 
