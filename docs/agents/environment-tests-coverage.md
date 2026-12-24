@@ -119,7 +119,7 @@ The live updates hub `signalr/liveupdates/live` is not an endpoint of this table
 | PUT | devices/sharings | 1 | `DeviceSharingTests.DeviceSharing_SetListDelete` (through `ShareDevice`), `DeviceAccessTests.Guest_HasTheAccessOfTheDeviceSharing` | 3 |
 | POST | devices/widgets/{widgetId}/action | 1 | `DeviceMessagingTests.TileAndWidgetActions_ReachTheDevice`, `WidgetTests.Widget_LifecycleStateAndTypes` (400 for a disabled widget), `DeviceAccessTests` | 3 |
 | POST | devices/widgets | 1 | `WidgetTests.Widget_LifecycleStateAndTypes` (through `CreateWidget`) | 3 |
-| DELETE | devices/widgets/{widgetId} | 1 | `WidgetTests.Widget_LifecycleStateAndTypes`, `DeviceAccessTests.Intruder_CannotReachTheDevice` (400 for a stranger) | 3 |
+| DELETE | devices/widgets/{widgetId} | 1 | `WidgetTests.Widget_LifecycleStateAndTypes`, `DeviceAccessTests.Intruder_CannotReachTheDevice` (404 for a stranger) | 3 |
 | GET | devices/widgets/display | 2 | `WidgetTests.Widget_LifecycleStateAndTypes` | 3 |
 | GET | devices/widgets/display | 1 | `WidgetTests.Widget_LifecycleStateAndTypes` | 3 |
 | GET | devices/widgets/types | 1 | `WidgetTests.Widget_LifecycleStateAndTypes` | 3 |

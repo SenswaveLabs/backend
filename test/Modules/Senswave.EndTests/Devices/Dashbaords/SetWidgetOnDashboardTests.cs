@@ -130,7 +130,7 @@ public class SetWidgetOnDashboardTests(BaseTestEnvironment factory) : BaseFeatur
         var response = await client.PutAsync($"{Paths.DashboardsPath}/{dashboard}/widgets", request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     private static JsonObject Request(Guid widgetId) => new()

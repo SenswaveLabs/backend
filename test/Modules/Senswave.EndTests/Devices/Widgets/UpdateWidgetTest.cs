@@ -83,7 +83,7 @@ public class UpdateWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var response = await friend.PatchAsync(WidgetPath(widget), request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]

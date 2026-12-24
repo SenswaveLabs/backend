@@ -145,7 +145,7 @@ public class CreateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var response = await friend.PostAsync(Paths.DashboardsPath, request.Serialize());
 
         // Arrange
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     private static JsonObject CreateRequest(Guid deviceId) =>

@@ -10,7 +10,9 @@ internal sealed class DisplayWidgetsV2Endpoint : IEndpoint
             .MapToApiVersion(2)
             .WithTags(DevicesModule.WidgetsTag)
             .WithGroupName(DevicesModule.GroupName)
-            .Produces<DisplayWidgetsV2Response>(200);
+            .Produces<DisplayWidgetsV2Response>(200)
+            .Produces<ErrorProblemDetails>(400)
+            .Produces<ErrorProblemDetails>(404);
     }
 
     [Authorize(AuthenticationSchemes = "Identity.Bearer")]

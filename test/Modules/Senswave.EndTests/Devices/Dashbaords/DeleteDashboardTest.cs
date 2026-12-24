@@ -85,13 +85,14 @@ public class DeleteDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var (home, device, dashboard) = await Arrange();
         await PrepareHomeSharingForAdmin(home, ManagePrivilege);
         await PrepareDeviceSharing(privilege, device);
+        var friend = await CreateAdmin();
 
         // Act
-        var response = await client.DeleteAsync($"{Paths.DashboardsPath}/{Guid.NewGuid()}");
+        var response = await friend.DeleteAsync($"{Paths.DashboardsPath}/{dashboard}");
         var getDashboardResponse = await client.GetAsync($"{Paths.DashboardsPath}/{dashboard}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, getDashboardResponse.StatusCode);
     }
 

@@ -131,7 +131,7 @@ public class DisplayDevicesV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
         await AuthorizeClientAsIntruder(client);
         var response = await client.GetAsync($"{Paths.DevicesPathV2}/display?homeId={home}");
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Fact]

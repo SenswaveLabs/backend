@@ -22,7 +22,7 @@ public class SetDeviceSharingsHandler(
         var isOwner = await accessService.IsOwner(request.UserId, request.DeviceId, cancellationToken);
 
         if (!isOwner)
-            return Result.Failure(SetDeviceSharingsErrors.NoAccess);
+            return Result.Failure(isOwner.Errors);
 
         var friendIdRequest = new UserByEmailRequest
         {

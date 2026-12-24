@@ -15,7 +15,7 @@ internal sealed class DisplayDashboardsV2Handler(
     {
         var access = await accessService.GetAccessLevel(request.UserId, request.DeviceId, cancellationToken);
         if (!access.CanDisplay())
-            return Result<DashboardsV2Model>.Failure(DeviceAccessErrors.NoAccess);
+            return Result<DashboardsV2Model>.Failure(DeviceAccessErrors.DeviceNotFound);
 
         var dashboards = (await repository.GetDashboards(request.DeviceId, cancellationToken))
             .OrderBy(dashboard => dashboard.Name).ThenBy(dashboard => dashboard.Id).ToList();

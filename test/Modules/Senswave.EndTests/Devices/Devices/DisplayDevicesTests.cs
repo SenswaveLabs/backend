@@ -150,7 +150,7 @@ public class DisplayDevicesTests(BaseTestEnvironment factory) : BaseFeatureTest(
         var response = await client.GetAsync($"{Paths.DevicesPath}/display?homeId={home}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     private static async Task<List<Guid>> GetDeviceIds(HttpClient client, Guid home, int page, int size)

@@ -109,7 +109,7 @@ public sealed class GetDevicesTests(BaseTestEnvironment factory) : BaseFeatureTe
 
         var response = await client.GetAsync($"{Paths.DevicesPath}?homeId={homeId}");
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Fact]

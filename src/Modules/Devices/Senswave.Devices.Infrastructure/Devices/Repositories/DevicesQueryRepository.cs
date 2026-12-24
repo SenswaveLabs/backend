@@ -105,45 +105,6 @@ internal sealed class DevicesQueryRepository(DevicesContext context) : IDeviceQu
         .AsNoTracking()
         .ToListAsync(cancellationToken);
 
-    public Task<Guid> GetHomeIdByDevice(Guid deviceId, CancellationToken cancellationToken) => context.Devices
-        .Where(x => x.Id == deviceId)
-        .AsNoTracking()
-        .Select(x => x.HomeReference.HomeId)
-        .FirstOrDefaultAsync(cancellationToken);
-
-    public Task<bool> IsDeviceOwner(Guid userId, Guid deviceId, CancellationToken cancellationToken) => context.Devices
-        .Where(x => x.HomeReference.OwnerId == userId)
-        .Where(x => x.Id == deviceId)
-        .AsNoTracking()
-        .AnyAsync(cancellationToken);
-
-    public Task<bool> IsDeviceShared(Guid userId, Guid deviceId, CancellationToken cancellationToken) => context.DeviceSharings
-        .Where(x => x.UserId == userId)
-        .Where(x => x.Device!.Id == deviceId)
-        .AsNoTracking()
-        .AnyAsync(cancellationToken);
-
-    public Task<bool> HasDisplayAccessToDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken) => context.DeviceSharings
-        .Where(x => x.UserId == userId)
-        .Where(x => x.Device!.Id == deviceId)
-        .Where(x => x.SharingType >= DeviceSharingType.Display)
-        .AsNoTracking()
-        .AnyAsync(cancellationToken);
-
-    public Task<bool> HasActionAccessToDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken) => context.DeviceSharings
-        .Where(x => x.UserId == userId)
-        .Where(x => x.Device!.Id == deviceId)
-        .Where(x => x.SharingType >= DeviceSharingType.Action)
-        .AsNoTracking()
-        .AnyAsync(cancellationToken);
-
-    public Task<bool> HasManageAccessToDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken) => context.DeviceSharings
-        .Where(x => x.UserId == userId)
-        .Where(x => x.Device!.Id == deviceId)
-        .Where(x => x.SharingType >= DeviceSharingType.Manage)
-        .AsNoTracking()
-        .AnyAsync(cancellationToken);
-
     public Task<bool> DeviceNameUsedInHome(Guid homeId, string name, CancellationToken cancellationToken) => context.Devices
         .Where(x => x.HomeReference.HomeId == homeId)
         .Where(x => x.Name == name)

@@ -2,8 +2,8 @@ namespace Senswave.Presentation.Api.EndTests.Devices;
 
 /// <summary>
 /// What a guest with each device sharing type and a stranger can do with a device. The API answers
-/// 404 when an account lacks the right, and 400 to a stranger who deletes a widget, as the
-/// end-to-end tests of the Devices module assert. The guest only reads, acts and renames: a
+/// 404 to a stranger, the same as for a resource that does not exist, and 400 to a guest who lacks
+/// the right. The guest only reads, acts and renames: a
 /// resource that the guest created would belong to another account than the home.
 /// </summary>
 [Trait("Collection", "EnvironmentTests")]
@@ -28,10 +28,10 @@ public class DeviceAccessTests(EnvironmentFixture fixture, ITestOutputHelper out
         var level = new Level(deviceId, widgetId, topic, newName);
 
         // Act and Assert: Display reads, but neither acts nor renames
-        await CheckLevel(level, "Display", HttpStatusCode.NotFound, HttpStatusCode.NotFound, expectedName: name);
+        await CheckLevel(level, "Display", HttpStatusCode.BadRequest, HttpStatusCode.BadRequest, expectedName: name);
 
         // Act and Assert: Action reads and acts, but does not rename
-        await CheckLevel(level, "Action", HttpStatusCode.NoContent, HttpStatusCode.NotFound, expectedName: name);
+        await CheckLevel(level, "Action", HttpStatusCode.NoContent, HttpStatusCode.BadRequest, expectedName: name);
 
         // Act and Assert: Manage reads, acts and renames
         await CheckLevel(level, "Manage", HttpStatusCode.NoContent, HttpStatusCode.NoContent, expectedName: newName);
@@ -71,8 +71,7 @@ public class DeviceAccessTests(EnvironmentFixture fixture, ITestOutputHelper out
             await Send($"GET {widget}", HttpStatusCode.NotFound, Intruder.GetAsync(widget)),
             await Send($"PATCH {widget}", HttpStatusCode.NotFound, Intruder.PatchAsync(widget, Rename("widget"))),
             await Send($"POST {widget}/action", HttpStatusCode.NotFound, Intruder.PostAsync($"{widget}/action", Json(new JsonObject { ["value"] = true }))),
-            // The widget delete answers 400 without access.
-            await Send($"DELETE {widget}", HttpStatusCode.BadRequest, Intruder.DeleteAsync(widget)),
+            await Send($"DELETE {widget}", HttpStatusCode.NotFound, Intruder.DeleteAsync(widget)),
 
             await Send($"GET {dashboard}", HttpStatusCode.NotFound, Intruder.GetAsync(dashboard)),
             await Send($"PATCH {dashboard}", HttpStatusCode.NotFound, Intruder.PatchAsync(dashboard, Rename("dashboard"))),

@@ -19,7 +19,7 @@ public class GetDeviceSharingsHandler(
         var isOwner = await accessService.IsOwner(request.UserId, request.DeviceId, cancellationToken);
 
         if (!isOwner)
-            return Result<List<DeviceSharingModel>>.Failure(SetDeviceSharingsErrors.NoAccess);
+            return Result<List<DeviceSharingModel>>.Failure(isOwner.Errors);
 
         var device = await repository.GetDevice(request.DeviceId, cancellationToken);
 

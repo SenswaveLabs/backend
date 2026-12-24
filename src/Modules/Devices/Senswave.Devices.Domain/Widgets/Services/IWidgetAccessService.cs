@@ -6,6 +6,6 @@ public interface IWidgetAccessService
     Task<Result> CanDisplay(Guid userId, Guid widgetId, CancellationToken cancellationToken);
     Task<Result> CanDisplayDevice(Guid userId, Guid dashboardId, CancellationToken cancellationToken);
     Task<Result> CanManage(Guid userId, Guid widgetId, CancellationToken cancellationToken);
-    Task<Result> CanManageDevice(Guid userId, Guid dashboardId, CancellationToken cancellationToken);
+    Task<Result> CanManageDevice(Guid userId, Guid deviceId, Error notFound, CancellationToken cancellationToken);
     Task<Result> IsOwner(Guid userId, Guid widgetId, CancellationToken cancellationToken);
 }

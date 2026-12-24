@@ -80,7 +80,7 @@ public class DeleteWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
             .GetAsync($"{Paths.WidgetsPath}/{widget}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, result.StatusCode);
         Assert.Equal(HttpStatusCode.OK, getResults.StatusCode);
     }
 
