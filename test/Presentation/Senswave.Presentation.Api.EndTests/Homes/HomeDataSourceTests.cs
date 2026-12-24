@@ -32,6 +32,12 @@ public class HomeDataSourceTests(EnvironmentFixture fixture, ITestOutputHelper o
         await Assert.Status(HttpStatusCode.NoContent, delete);
         Assert.Null((await ReadHome(homeId))["dataSource"]);
         Assert.Null((await ListedHome(homeId))["dataSourceId"]);
+
+        // Act: remove again
+        using var secondDelete = await Owner.DeleteAsync($"{Paths.HomesPath}/{homeId}/datasource");
+
+        // Assert
+        await Assert.Status(HttpStatusCode.NotFound, secondDelete);
     }
 
     private async Task<JsonObject> ReadHome(Guid homeId)

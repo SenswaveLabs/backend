@@ -29,6 +29,12 @@ internal sealed class DeleteHomeDataSourceHandler(
             return Result.Failure(DeleteHomeDataSourceErrors.HomeNotFound);
         }
 
+        if (home.DataSourceReference is null)
+        {
+            logger.LogWarning("[User: {UserId}] [Home: {HomeId}] Home has no data source.", command.UserId, command.HomeId);
+            return Result.Failure(DeleteHomeDataSourceErrors.DataSourceNotFound);
+        }
+
         var devicesInHomeRequest = new DevicesInHomeRequest
         {
             HomeId = command.HomeId
@@ -42,21 +48,18 @@ internal sealed class DeleteHomeDataSourceHandler(
             return Result.Failure(DeleteHomeDataSourceErrors.DevicesExist);
         }
 
-        var previousDataSourceId = home.DataSourceReference?.DataSourceId;
-        if (home.DataSourceReference is not null)
+        var previousDataSourceId = home.DataSourceReference.DataSourceId;
+        var deleteAllSubscribtionsRequest = new DeleteAllSubscribtionsRequest
         {
-            var deleteAllSubscribtionsRequest = new DeleteAllSubscribtionsRequest
-            {
-                DataSourceId = home.DataSourceReference.DataSourceId
-            };
+            DataSourceId = previousDataSourceId
+        };
 
-            var removeSubscribtions = await deleteAllSubscribtionsRequestClient.GetResponse<DeleteAllSubscribtionsResponse>(deleteAllSubscribtionsRequest, cancellationToken);
+        var removeSubscribtions = await deleteAllSubscribtionsRequestClient.GetResponse<DeleteAllSubscribtionsResponse>(deleteAllSubscribtionsRequest, cancellationToken);
 
-            if (removeSubscribtions.Message.IsFailure)
-            {
-                logger.LogError("[User: {UserId}] [Home: {HomeId}] Failed to remove data source subscriptions.", command.UserId, command.HomeId);
-                return Result.Failure(DeleteHomeDataSourceErrors.FailedToCleanSubscribtionsForDataSource);
-            }
+        if (removeSubscribtions.Message.IsFailure)
+        {
+            logger.LogError("[User: {UserId}] [Home: {HomeId}] Failed to remove data source subscriptions.", command.UserId, command.HomeId);
+            return Result.Failure(DeleteHomeDataSourceErrors.FailedToCleanSubscribtionsForDataSource);
         }
 
         var result = await repository.DeleteDataSourceFromHome(home, cancellationToken);

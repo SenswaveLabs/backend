@@ -100,6 +100,25 @@ public class DeleteHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
     }
 
     [Fact]
+    public async Task SecondDeleteReturnsNotFound()
+    {
+        // Arrange
+        var client = await CreateUser();
+        var brokerId = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(brokerId, homeId);
+
+        // Act
+        var first = await client.DeleteAsync($"{Paths.HomesPath}/{homeId}/datasource");
+        var second = await client.DeleteAsync($"{Paths.HomesPath}/{homeId}/datasource");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, first.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, second.StatusCode);
+        Assert.Contains("DataSourceNotFound", await second.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task FriendCannotDeleteBrokerFromHome()
     {
         // Arrange

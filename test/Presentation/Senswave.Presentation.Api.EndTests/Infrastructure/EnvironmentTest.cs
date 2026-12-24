@@ -221,8 +221,7 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
 
     /// <summary>
     /// Makes the broker the data source of the home and registers in <see cref="Tracker"/> the
-    /// removal of the data source, because the API refuses to delete a broker that a home uses. The
-    /// removal is sent only when the home still has a data source.
+    /// removal of the data source, because the API refuses to delete a broker that a home uses.
     /// </summary>
     protected async Task AttachBroker(Guid homeId, Guid brokerId)
     {
@@ -231,26 +230,7 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
         using var response = await Owner.PutAsync(path, Json(new JsonObject { ["brokerId"] = brokerId }));
 
         await Assert.Status(HttpStatusCode.NoContent, response);
-        Tracker.Add($"data source of home {homeId}", () => RemoveDataSourceIfSet(homeId));
-    }
-
-    // The API answers 500 to the removal of a data source that the home no longer has, for example
-    // after a test removed it itself, so the tracker first reads the home.
-    private async Task RemoveDataSourceIfSet(Guid homeId)
-    {
-        var home = $"{Paths.HomesPath}/{homeId}";
-
-        using (var read = await Owner.GetAsync(home))
-        {
-            // 400: the home is gone, and its data source with it.
-            if (read.StatusCode == HttpStatusCode.BadRequest)
-                return;
-
-            if ((await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, read))["dataSource"] is null)
-                return;
-        }
-
-        await DeleteIfPresent(Owner, $"{home}/datasource", DataSourceGone);
+        Tracker.Add($"data source of home {homeId}", () => DeleteIfPresent(Owner, path, DataSourceGone));
     }
 
     // What the API answers to the delete of a resource that is gone. A test may delete what it
@@ -260,8 +240,8 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
     private static readonly HttpStatusCode[] HomeGone = [HttpStatusCode.BadRequest];
     // A room: 404 in a home that exists, and 400 when the home is gone too.
     private static readonly HttpStatusCode[] RoomGone = [HttpStatusCode.NotFound, HttpStatusCode.BadRequest];
-    // A data source: the tracker removes it only after it read that the home still has one.
-    private static readonly HttpStatusCode[] DataSourceGone = [];
+    // A data source: 404 in a home that exists, and 400 when the home is gone too.
+    private static readonly HttpStatusCode[] DataSourceGone = [HttpStatusCode.NotFound, HttpStatusCode.BadRequest];
     // A device, an operation or a dashboard: 404.
     private static readonly HttpStatusCode[] DeviceGone = [HttpStatusCode.NotFound];
     private static readonly HttpStatusCode[] OperationGone = [HttpStatusCode.NotFound];
