@@ -139,7 +139,7 @@ public class CreateAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest
         var response = await friend.PostAsync(Paths.AutomationPath, request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
     [Fact]

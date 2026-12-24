@@ -74,7 +74,7 @@ public class PutResultTests(BaseTestEnvironment factory) : BaseFeatureTest(facto
         var response = await notOwner.PutAsync($"{Paths.AutomationResultsPath}/{entities.AutomationId}", request.Serialize());
 
         // Assert
-        Assert.Equal(privilege == ManagePrivilege ? HttpStatusCode.OK : HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(privilege == ManagePrivilege ? HttpStatusCode.OK : HttpStatusCode.Forbidden, response.StatusCode);
     }
 
     private static PutResultRequest Request(Guid operationId, JsonNode value) => new()

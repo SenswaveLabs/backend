@@ -14,13 +14,13 @@ public class UpdateAutomationHandler(
             .GetAutomation(request.AutomationId, cancellationToken);
 
         if (automation == null)
-            return Result.Failure(UpdateAutomationErrors.AutomationNotFound);
+            return Result.Failure(AutomationAccessErrors.AutomationNotFound);
 
         var homeAccess = await accessService
             .CanManageHome(automation.HomesReference, request.UserId, cancellationToken);
 
         if (homeAccess.IsFailure)
-            return Result.Failure(UpdateAutomationErrors.AccessDenied);
+            return Result.Failure(homeAccess.Errors);
 
         if (request.Name != string.Empty)
             automation.Name = request.Name;

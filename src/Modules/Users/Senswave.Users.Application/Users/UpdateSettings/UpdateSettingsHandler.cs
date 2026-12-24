@@ -14,7 +14,7 @@ internal sealed class UpdateSettingsHandler(
         if (user is null)
         {
             logger.LogError("[User: {userId}] User not found", request.UserId);
-            return Result.Failure([UpdateSettingsError.UserNotFound]);
+            return Result.Failure(UpdateSettingsError.UserNotFound);
         }
 
         if (request.Language != Language.Empty)

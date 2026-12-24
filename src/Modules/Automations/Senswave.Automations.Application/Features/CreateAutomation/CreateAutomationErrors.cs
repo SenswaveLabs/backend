@@ -8,9 +8,6 @@ public static class CreateAutomationErrors
     public static Error FailedToCreate =>
         Error.ServerError("FailedToCreate", "Failed to create automation");
 
-    public static Error AccessDenied =>
-        Error.NotFound("AccessDenied", "Access to home/devices not granted");
-
     public static Error NameAlreadyExists =>
         Error.Conflict("NameAlreadyExists", "Automation with given name already exists in the home");
 

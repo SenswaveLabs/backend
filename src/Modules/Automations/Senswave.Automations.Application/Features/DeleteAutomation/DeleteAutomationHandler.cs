@@ -14,26 +14,26 @@ public class DeleteAutomationHandler(
         var automation = await commandAutomationRepository.GetAutomationToDelete(request.AutomationId, cancellationToken);
 
         if (automation == null)
-            return Result.Failure([DeleteAutomationErrors.AutomationNotFound]);
+            return Result.Failure(AutomationAccessErrors.AutomationNotFound);
 
         var canManage = await automationAccessService.CanManageHome(automation.HomesReference, request.UserId, cancellationToken);
 
         if (canManage.IsFailure)
-            return Result.Failure([DeleteAutomationErrors.UserHasNoAccess]);
+            return Result.Failure(canManage.Errors);
 
         if (automation.HomesReference.Automations.Count == 1)
         {
             var deleteHomeReference = await commandAutomationRepository.DeleteHomeReference(automation.HomesReference, cancellationToken);
 
             if (deleteHomeReference.IsFailure)
-                return Result.Failure([DeleteAutomationErrors.CanNotDeleteHomeReference]);
+                return Result.Failure(DeleteAutomationErrors.CanNotDeleteHomeReference);
             return Result.Success();
         }
 
         var automationDeleted = await commandAutomationRepository.DeleteAutomation(automation, cancellationToken);
 
         if (automationDeleted.IsFailure)
-            return Result.Failure([DeleteAutomationErrors.CanNotDeleteAutomation]);
+            return Result.Failure(DeleteAutomationErrors.CanNotDeleteAutomation);
 
         return Result.Success();
     }

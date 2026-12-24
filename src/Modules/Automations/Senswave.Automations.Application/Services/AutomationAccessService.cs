@@ -11,12 +11,6 @@ public class AutomationAccessService(
     IRequestClient<CanManageHomeRequest> manageHomeClient,
     IRequestClient<ActionAccessToOperationsRequest> operationAccessClient) : IAutomationAccessService
 {
-    #region Error
-
-    private static readonly Error AccessDenied = Error.Failure("AccessDenied", "Access denied or element not found.");
-
-    #endregion
-
     public bool IsOwner(HomeReference homeReference, Guid userId)
     {
         return homeReference.OwnerId == userId;
@@ -38,7 +32,7 @@ public class AutomationAccessService(
         if (result.Message.IsSuccess)
             return Result.Success();
 
-        return Result.Failure(AccessDenied);
+        return Result.Failure(AutomationAccessErrors.AutomationNotFound);
     }
 
     public async Task<Result> CanDisplayHome(Guid homeId, Guid userId, CancellationToken cancellationToken)
@@ -54,10 +48,13 @@ public class AutomationAccessService(
         if (result.Message.IsSuccess)
             return Result.Success();
 
-        return Result.Failure(AccessDenied);
+        return Result.Failure(AutomationAccessErrors.AutomationNotFound);
     }
 
-    public async Task<Result> CanManageHome(HomeReference homeReference, Guid userId, CancellationToken cancellationToken)
+    public Task<Result> CanManageHome(HomeReference homeReference, Guid userId, CancellationToken cancellationToken)
+        => CanManageHome(homeReference, userId, AutomationAccessErrors.AutomationNotFound, cancellationToken);
+
+    public async Task<Result> CanManageHome(HomeReference homeReference, Guid userId, Error notFound, CancellationToken cancellationToken)
     {
         if (IsOwner(homeReference, userId))
             return Result.Success();
@@ -73,7 +70,9 @@ public class AutomationAccessService(
         if (result.Message.IsSuccess)
             return Result.Success();
 
-        return Result.Failure(AccessDenied);
+        var canDisplay = await CanDisplayHome(homeReference, userId, cancellationToken);
+
+        return Result.Failure(canDisplay.IsSuccess ? AutomationAccessErrors.AccessDenied : notFound);
     }
 
     public async Task<Result> CanActDevices(IList<Guid> operationIds, Guid userId, CancellationToken cancellationToken)
@@ -89,6 +88,6 @@ public class AutomationAccessService(
         if (access.Message.IsSuccess)
             return Result.Success();
 
-        return Result.Failure(AccessDenied);
+        return Result.Failure(AutomationAccessErrors.AccessDenied);
     }
 }

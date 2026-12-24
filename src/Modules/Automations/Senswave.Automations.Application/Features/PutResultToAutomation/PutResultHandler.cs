@@ -15,19 +15,19 @@ public class PutResultHandler(
         // Only owner of the home can modify automation ( like adding results )
         var automation = await commandAutomationRepository.GetAutomation(request.AutomationId, cancellationToken);
         if (automation is null)
-            return Result.Failure([PutResultErrors.AutomationNotFound]);
+            return Result.Failure(AutomationAccessErrors.AutomationNotFound);
 
         var canManage = await automationAccessService.CanManageHome(automation.HomesReference, request.UserId, cancellationToken);
 
         if (canManage.IsFailure)
-            return Result.Failure([PutResultErrors.UserHasNoAccess]);
+            return Result.Failure(canManage.Errors);
 
         if (request.Result!.OperationId is { } operationId)
         {
             var canActOperation = await automationAccessService.CanActDevices([operationId], request.UserId, cancellationToken);
 
             if (!canActOperation)
-                return Result.Failure([PutResultErrors.UserHasNoAccess]);
+                return Result.Failure(canActOperation.Errors);
         }
 
         var prepared = await resultService.Prepare(request.Result, cancellationToken);
@@ -40,7 +40,7 @@ public class PutResultHandler(
 
         var response = await commandResultRepository.AddResult(automationResult, cancellationToken);
         if (response.IsFailure)
-            return Result.Failure([PutResultErrors.DatabaseError]);
+            return Result.Failure(PutResultErrors.DatabaseError);
 
         return Result.Success();
     }

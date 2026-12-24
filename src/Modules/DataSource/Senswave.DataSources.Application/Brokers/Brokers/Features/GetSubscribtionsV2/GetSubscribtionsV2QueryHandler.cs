@@ -16,7 +16,7 @@ public class GetSubscribtionsV2QueryHandler(
         if (!brokerExists)
         {
             logger.LogWarning("[User: {userId}] Broker with id = {brokerId} not found.", request.UserId, request.BrokerId);
-            return Result<IEnumerable<Subscribtion>>.Failure([GetSubscribtionsErrors.BrokerNotFound]);
+            return Result<IEnumerable<Subscribtion>>.Failure(GetSubscribtionsErrors.BrokerNotFound);
         }
 
         var skip = (request.Page - 1) * request.Size;

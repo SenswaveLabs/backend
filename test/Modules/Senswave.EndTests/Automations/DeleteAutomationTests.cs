@@ -70,7 +70,7 @@ public class DeleteAutomationTests(BaseTestEnvironment factory) : BaseFeatureTes
         var response = await notOwner.DeleteAsync($"{Paths.AutomationPath}/{entities.AutomationId}");
 
         // Assert
-        Assert.Equal(privilege == ManagePrivilege ? HttpStatusCode.NoContent : HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(privilege == ManagePrivilege ? HttpStatusCode.NoContent : HttpStatusCode.Forbidden, response.StatusCode);
     }
 
     [Fact]

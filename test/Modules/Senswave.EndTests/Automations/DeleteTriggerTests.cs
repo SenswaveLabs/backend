@@ -116,7 +116,7 @@ public class DeleteTriggerTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var response = await friend.DeleteAsync($"{Paths.AutomationTriggersPath}/{triggerId}");
 
         // Assert
-        Assert.Equal(privilege == ManagePrivilege ? HttpStatusCode.NoContent : HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(privilege == ManagePrivilege ? HttpStatusCode.NoContent : HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Equal(privilege == ManagePrivilege ? 1 : 2, (await AutomationAssertions.GetTriggers(owner, entities.AutomationId)).Count);
     }
 

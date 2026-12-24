@@ -11,6 +11,7 @@ internal sealed class DeleteAutomationEndpoint : IEndpoint
             .Produces(204)
             .Produces(401)
             .Produces<ErrorProblemDetails>(400)
+            .Produces<ErrorProblemDetails>(403)
             .Produces<ErrorProblemDetails>(404);
     }
 

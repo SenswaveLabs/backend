@@ -16,10 +16,12 @@ public class PutTriggerHandler(
         var automation = await commandAutomationRepository.GetAutomation(request.AutomationId, cancellationToken);
 
         if (automation is null)
-            return Result.Failure([PutTriggerErrors.AutomationNotFound]);
+            return Result.Failure(AutomationAccessErrors.AutomationNotFound);
 
-        if ((await automationAccessService.CanManageHome(automation.HomesReference, request.UserId, cancellationToken)).IsFailure)
-            return Result.Failure([PutTriggerErrors.UserHasNoAccess]);
+        var canManage = await automationAccessService.CanManageHome(automation.HomesReference, request.UserId, cancellationToken);
+
+        if (canManage.IsFailure)
+            return Result.Failure(canManage.Errors);
 
         var operations = new[] { request.AutomationTrigger! }.OperationIds().ToList();
         if (operations.Count != 0)
@@ -27,11 +29,11 @@ public class PutTriggerHandler(
             var canActOperation = await automationAccessService.CanActDevices(operations, request.UserId, cancellationToken);
 
             if (canActOperation.IsFailure)
-                return Result.Failure([PutTriggerErrors.UserHasNoAccess]);
+                return Result.Failure(canActOperation.Errors);
         }
 
         if (automation.Triggers.Any(x => x.OperationId == request.AutomationTrigger!.OperationId))
-            return Result.Failure([PutTriggerErrors.DuplicateTrigger]);
+            return Result.Failure(PutTriggerErrors.DuplicateTrigger);
 
         var prepared = await triggerService.Prepare(request.AutomationTrigger!, cancellationToken);
 
@@ -47,8 +49,8 @@ public class PutTriggerHandler(
         if (dbTransaction.IsFailure)
         {
             return dbTransaction.Errors.Any(x => x.Type == ErrorType.Conflict)
-                ? Result.Failure([PutTriggerErrors.DuplicateTrigger])
-                : Result.Failure([PutTriggerErrors.DatabaseError]);
+                ? Result.Failure(PutTriggerErrors.DuplicateTrigger)
+                : Result.Failure(PutTriggerErrors.DatabaseError);
         }
 
         return Result.Success();
