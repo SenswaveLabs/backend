@@ -85,7 +85,7 @@ public class PostRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(factor
         var response = await client.PostAsync($"{Paths.HomesPath}/{Guid.NewGuid()}/rooms", request);
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Fact]

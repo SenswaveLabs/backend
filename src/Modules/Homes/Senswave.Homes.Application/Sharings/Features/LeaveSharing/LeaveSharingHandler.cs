@@ -1,4 +1,5 @@
 using Senswave.Homes.Domain.Homes.Repositories;
+using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Homes.Domain.Sharings.Repositories;
 using Senswave.Integration.Devices.RemoveDeviceSharings;
 
@@ -6,6 +7,7 @@ namespace Senswave.Homes.Application.Sharings.Features.LeaveSharing;
 
 public class LeaveSharingHandler(
     TimeProvider timeProvider,
+    IHomeAccessService accessService,
     IRequestClient<RemoveDeviceSharingsRequest> removeDeviceSharingsClient,
     IHomeSharingCommandRepository repository,
     IHomeQueryRepository homeQueryRepository,
@@ -15,6 +17,11 @@ public class LeaveSharingHandler(
 {
     public async Task<Result> Handle(LeaveSharingCommand request, CancellationToken cancellationToken)
     {
+        var canDisplay = await accessService.CanDisplay(request.UserId, request.HomeId, cancellationToken);
+
+        if (!canDisplay)
+            return Result.Failure(canDisplay.Errors);
+
         var homeSharing = await repository.GetHomeSharingForUser(request.HomeId, request.UserId, cancellationToken);
 
         if (homeSharing is null)

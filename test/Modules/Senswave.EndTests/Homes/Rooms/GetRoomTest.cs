@@ -52,7 +52,7 @@ public class GetRoomTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var response = await client.GetAsync(Paths.RoomPath(home, room));
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Theory]

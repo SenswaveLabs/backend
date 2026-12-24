@@ -210,7 +210,7 @@ public class CreateSharingTest(BaseTestEnvironment factory) : BaseFeatureTest(fa
         var response = await user.PostAsync($"{Paths.HomesPath}/sharings", invitation);
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Theory]

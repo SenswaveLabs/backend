@@ -8,11 +8,16 @@ public class HomeAccessService(IHomeQueryRepository queryRepository,
 {
     #region Error    
 
-    private static readonly Error UserHasNoAccess = Error.Failure("UserHasNoAccessToHome", "User does not have access to this home.");
+    private static readonly Error AccessDenied = Error.Failure("AccessDenied", "User does not have the right to do this");
+
+    private static readonly Error HomeNotFound = Error.NotFound("HomeNotFound", "Home not found for user.");
 
     #endregion
 
-    public async Task<Result> IsOwner(Guid userId, Guid homeId, CancellationToken cancellationToken)
+    public Task<Result> IsOwner(Guid userId, Guid homeId, CancellationToken cancellationToken)
+        => IsOwner(userId, homeId, HomeNotFound, cancellationToken);
+
+    public async Task<Result> IsOwner(Guid userId, Guid homeId, Error notFound, CancellationToken cancellationToken)
     {
         var isOwner = await queryRepository.IsHomeOwner(userId, homeId, cancellationToken);
 
@@ -23,7 +28,7 @@ public class HomeAccessService(IHomeQueryRepository queryRepository,
         }
 
         logger.LogWarning("[Home: {HomeId}] User {UserId} is not the owner.", homeId, userId);
-        return Result.Failure(UserHasNoAccess);
+        return await MissingRight(userId, homeId, notFound, cancellationToken);
     }
 
     public async Task<Result> CanDisplay(Guid userId, Guid homeId, CancellationToken cancellationToken)
@@ -41,7 +46,7 @@ public class HomeAccessService(IHomeQueryRepository queryRepository,
         if (!hasAccess)
         {
             logger.LogWarning("[Home: {HomeId}] User {UserId} has no display access.", homeId, userId);
-            return Result.Failure(UserHasNoAccess);
+            return Result.Failure(HomeNotFound);
         }
 
         logger.LogInformation("[Home: {HomeId}] User {UserId} has display access.", homeId, userId);
@@ -63,10 +68,17 @@ public class HomeAccessService(IHomeQueryRepository queryRepository,
         if (!hasAccess)
         {
             logger.LogWarning("[Home: {HomeId}] User {UserId} has no manage access.", homeId, userId);
-            return Result.Failure(UserHasNoAccess);
+            return await MissingRight(userId, homeId, HomeNotFound, cancellationToken);
         }
 
         logger.LogInformation("[Home: {HomeId}] User {UserId} has manage access.", homeId, userId);
         return Result.Success();
+    }
+
+    private async Task<Result> MissingRight(Guid userId, Guid homeId, Error notFound, CancellationToken cancellationToken)
+    {
+        var seesHome = await queryRepository.HasDisplayAccessToHome(userId, homeId, cancellationToken);
+
+        return Result.Failure(seesHome ? AccessDenied : notFound);
     }
 }

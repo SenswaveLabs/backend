@@ -236,12 +236,12 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
     // What the API answers to the delete of a resource that is gone. A test may delete what it
     // created itself, so the tracker accepts this answer besides 204. Any other answer is a cleanup
     // failure.
-    // A home: 400, because the account no longer owns it.
-    private static readonly HttpStatusCode[] HomeGone = [HttpStatusCode.BadRequest];
-    // A room: 404 in a home that exists, and 400 when the home is gone too.
-    private static readonly HttpStatusCode[] RoomGone = [HttpStatusCode.NotFound, HttpStatusCode.BadRequest];
-    // A data source: 404 in a home that exists, and 400 when the home is gone too.
-    private static readonly HttpStatusCode[] DataSourceGone = [HttpStatusCode.NotFound, HttpStatusCode.BadRequest];
+    // A home: 404.
+    private static readonly HttpStatusCode[] HomeGone = [HttpStatusCode.NotFound];
+    // A room: 404, also when the home is gone too.
+    private static readonly HttpStatusCode[] RoomGone = [HttpStatusCode.NotFound];
+    // A data source: 404, also when the home is gone too.
+    private static readonly HttpStatusCode[] DataSourceGone = [HttpStatusCode.NotFound];
     // A device, an operation or a dashboard: 404.
     private static readonly HttpStatusCode[] DeviceGone = [HttpStatusCode.NotFound];
     private static readonly HttpStatusCode[] OperationGone = [HttpStatusCode.NotFound];

@@ -34,10 +34,10 @@ public class HomeTests(EnvironmentFixture fixture, ITestOutputHelper output) : E
         // Act: delete
         using var delete = await Owner.DeleteAsync($"{Paths.HomesPath}/{homeId}");
 
-        // Assert: the API answers 400 for a home that the account does not own, also a deleted one
+        // Assert: the API answers 404 for a deleted home
         await Assert.Status(HttpStatusCode.NoContent, delete);
         using var read = await Owner.GetAsync($"{Paths.HomesPath}/{homeId}");
-        await Assert.Status(HttpStatusCode.BadRequest, read);
+        await Assert.Status(HttpStatusCode.NotFound, read);
     }
 
     [Fact]
