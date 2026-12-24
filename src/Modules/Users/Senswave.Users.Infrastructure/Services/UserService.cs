@@ -75,7 +75,38 @@ internal sealed class UserService(
         return Result.Success();
     }
 
-    public async Task<Result<User>> Register(ExternalProvider provider, string email, string subject, CancellationToken cancellationToken = default)
+    public async Task<Result<User>> GetOrRegisterExternalUser(ExternalProvider provider, string email, bool emailVerified, string subject, CancellationToken cancellationToken = default)
+    {
+        var providerName = provider.FromExternalProvider();
+
+        if (!emailVerified)
+        {
+            logger.LogWarning("[Subject: {subject}] [Provider: {provider}] Email of the external account is not verified.",
+                subject, providerName);
+            return Result<User>.Failure(ExternalUserServiceErrors.ExternalEmailNotVerified);
+        }
+
+        // The subject comes first: a person can change the email of the external account, but not its subject.
+        var linkedUser = await userManager.FindByLoginAsync(providerName, subject);
+
+        if (linkedUser is not null)
+        {
+            var emailMatches = linkedUser.NormalizedEmail == userManager.NormalizeEmail(email);
+
+            return emailMatches
+                ? await ConfirmEmailOwner(linkedUser)
+                : Result<User>.Success(linkedUser);
+        }
+
+        var user = await userManager.FindByEmailAsync(email);
+
+        if (user is null)
+            return await Register(provider, email, subject, cancellationToken);
+
+        return await LinkExternalProvider(provider, user, subject, cancellationToken);
+    }
+
+    private async Task<Result<User>> Register(ExternalProvider provider, string email, string subject, CancellationToken cancellationToken)
     {
         var providerName = provider.FromExternalProvider();
         var userLoginInfo = new UserLoginInfo(providerName, subject, providerName);
@@ -132,7 +163,7 @@ internal sealed class UserService(
         }
     }
 
-    public async Task<Result> LinkExtenralProvider(ExternalProvider provider, User user, string subject, CancellationToken cancellationToken = default)
+    private async Task<Result<User>> LinkExternalProvider(ExternalProvider provider, User user, string subject, CancellationToken cancellationToken)
     {
         var providerName = provider.FromExternalProvider();
 
@@ -140,15 +171,23 @@ internal sealed class UserService(
 
         if (logins.Any(x => x.LoginProvider == providerName))
         {
-            logger.LogInformation("[Subject: {subject}][Provider: {provider}] User already linked with provider.",
-                subject, providerName);
-            return Result.Success();
+            logger.LogWarning("[UserId: {UserId}] [Subject: {subject}] [Provider: {provider}] User is linked to a different external account.",
+                user.Id, subject, providerName);
+            return Result<User>.Failure(ExternalUserServiceErrors.ExternalAccountMismatch);
         }
 
         using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
 
         try
         {
+            var confirmResult = await ConfirmEmailOwner(user);
+
+            if (confirmResult.IsFailure)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return confirmResult;
+            }
+
             var userLoginInfo = new UserLoginInfo(providerName, subject, providerName);
 
             var userLoginInfoResult = await userManager
@@ -179,5 +218,29 @@ internal sealed class UserService(
 
             return Result<User>.Failure(ExternalUserServiceErrors.ExternalUserLinkingFailed);
         }
+    }
+
+    private async Task<Result<User>> ConfirmEmailOwner(User user)
+    {
+        if (user.EmailConfirmed)
+            return Result<User>.Success(user);
+
+        user.EmailConfirmed = true;
+
+        // The password may come from a stranger who registered with this email, so it must not start to work.
+        // Removing it also renews the security stamp, which cancels confirmation links sent before.
+        var result = await userManager.RemovePasswordAsync(user);
+
+        if (!result.Succeeded)
+        {
+            logger.LogError("[UserId: {UserId}] Failed to remove password of unconfirmed user. {result}",
+                user.Id, result.ToString());
+            return Result<User>.Failure(ExternalUserServiceErrors.ExternalUserLinkingFailed);
+        }
+
+        logger.LogInformation("[UserId: {UserId}] Email confirmed by external provider and unconfirmed password removed.",
+            user.Id);
+
+        return Result<User>.Success(user);
     }
 }

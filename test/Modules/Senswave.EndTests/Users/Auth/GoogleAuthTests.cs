@@ -31,6 +31,7 @@ public class GoogleAuthTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
                 new ExternalUserDataModel
                 {
                     Email = email,
+                    EmailVerified = true,
                     Subject = userId
                 }));
 
@@ -86,6 +87,7 @@ public class GoogleAuthTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
                 new ExternalUserDataModel
                 {
                     Email = email,
+                    EmailVerified = true,
                     Subject = userId
                 }));
 
@@ -134,6 +136,7 @@ public class GoogleAuthTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
                 new ExternalUserDataModel
                 {
                     Email = email,
+                    EmailVerified = true,
                     Subject = userId
                 }));
 
@@ -192,6 +195,7 @@ public class GoogleAuthTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
                 new ExternalUserDataModel
                 {
                     Email = email,
+                    EmailVerified = true,
                     Subject = userId
                 }));
 

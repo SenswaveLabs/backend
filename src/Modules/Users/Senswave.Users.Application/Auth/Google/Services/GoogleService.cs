@@ -16,21 +16,7 @@ internal sealed class GoogleService(
     {
         try
         {
-            var payload = await GoogleJsonWebSignature.ValidateAsync(
-                jwtToken,
-                new GoogleJsonWebSignature.ValidationSettings
-                {
-                    Audience = [_options.ClientId]
-                });
-
-            logger.LogInformation("[Subject: {subject}] Retrieved external user info successfully.", payload.Subject);
-
-            return Result<ExternalUserDataModel>.Success(
-                new ExternalUserDataModel
-                {
-                    Email = payload.Email,
-                    Subject = payload.Subject
-                });
+            return await ReadIdToken(jwtToken);
         }
         catch (Exception ex)
         {
@@ -51,27 +37,33 @@ internal sealed class GoogleService(
                 return Result<ExternalUserDataModel>.Failure(GoogleAuthErrors.FailedToRetriveGoogleToken);
             }
 
-            var payload = await GoogleJsonWebSignature.ValidateAsync(
-                tokenResponse.IdToken,
-                new GoogleJsonWebSignature.ValidationSettings
-                {
-                    Audience = [_options.ClientId]
-                });
-
-            logger.LogInformation("[Subject: {subject}] Retrieved external user info successfully.", payload.Subject);
-
-            return Result<ExternalUserDataModel>.Success(
-                new ExternalUserDataModel
-                {
-                    Email = payload.Email,
-                    Subject = payload.Subject
-                });
+            return await ReadIdToken(tokenResponse.IdToken);
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "An error occurred while retrieving google external user info.");
             return Result<ExternalUserDataModel>.Failure(GoogleAuthErrors.FailedToRetriveGoogleToken);
         }
+    }
+
+    private async Task<Result<ExternalUserDataModel>> ReadIdToken(string idToken)
+    {
+        var payload = await GoogleJsonWebSignature.ValidateAsync(
+            idToken,
+            new GoogleJsonWebSignature.ValidationSettings
+            {
+                Audience = [_options.ClientId]
+            });
+
+        logger.LogInformation("[Subject: {subject}] Retrieved external user info successfully.", payload.Subject);
+
+        return Result<ExternalUserDataModel>.Success(
+            new ExternalUserDataModel
+            {
+                Email = payload.Email,
+                EmailVerified = payload.EmailVerified,
+                Subject = payload.Subject
+            });
     }
 
     private async Task<TokenResponse> RetrieveGoogleToken(string code, CancellationToken cancellationToken)

@@ -9,9 +9,8 @@ namespace Senswave.Users.Application.Auth.Google.Login;
 
 
 internal sealed class GoogleAuthHandler(
-    UserManager<User> userManager,
     SignInManager<User> singInManager,
-    IUserService externalUserService,
+    IUserService userService,
     IGoogleService googleService,
     ILogger<GoogleAuthHandler> logger) : ICommandHandler<GoogleAuthCommand>
 {
@@ -27,43 +26,26 @@ internal sealed class GoogleAuthHandler(
                 return Result.Failure(externalUserResult.Errors);
             }
 
-            var user = await userManager.FindByEmailAsync(externalUserResult.Data.Email);
+            var userResult = await userService.GetOrRegisterExternalUser(
+                ExternalProvider.Google,
+                externalUserResult.Data.Email,
+                externalUserResult.Data.EmailVerified,
+                externalUserResult.Data.Subject,
+                cancellationToken);
 
-            if (user is null)
+            if (userResult.IsFailure)
             {
-                var registerResult = await externalUserService.Register(
-                    ExternalProvider.Google,
-                    externalUserResult.Data.Email,
-                    externalUserResult.Data.Subject,
-                    cancellationToken);
-
-                if (registerResult.IsFailure)
-                {
-                    logger.LogWarning("Failed to register google user.");
-                    return Result.Failure(registerResult.Errors);
-                }
-
-                user = registerResult.Data;
+                logger.LogWarning("[Subject: {subject}] Failed to match google account with user.",
+                    externalUserResult.Data.Subject);
+                return Result.Failure(userResult.Errors);
             }
-            else
-            {
-                var registerResult = await externalUserService.LinkExtenralProvider(
-                    ExternalProvider.Google,
-                    user,
-                    externalUserResult.Data.Subject,
-                    cancellationToken);
 
-                if (registerResult.IsFailure)
-                {
-                    logger.LogWarning("Failed to register google user.");
-                    return Result.Failure(registerResult.Errors);
-                }
-            }
+            var user = userResult.Data;
 
             singInManager.AuthenticationScheme = IdentityConstants.BearerScheme;
             await singInManager.SignInAsync(user, false);
 
-            logger.LogInformation("[User: {user}] User registered and logged successfully.", user.Id);
+            logger.LogInformation("[User: {user}] User logged in successfully.", user.Id);
 
             return Result.Success();
         }
