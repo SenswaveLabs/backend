@@ -4,6 +4,7 @@ using Senswave.DataSources.Domain.Brokers.Clients.Enums;
 using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
 using Senswave.Integration.DataSource.BrokerConnection.ClientExists;
 using Senswave.Integration.DataSource.BrokerConnection.ClientState;
+using Senswave.Integration.DataSource.BrokerConnection.ClientStates;
 using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
 using Senswave.Integration.DataSource.BrokerConnection.Restart;
 using Senswave.Integration.DataSource.BrokerConnection.Start;
@@ -17,6 +18,7 @@ internal sealed class ClientProxy(
     IRequestClient<StartClientRequest> startRequestClient,
     IRequestClient<RestartClientRequest> restartRequestClient,
     IRequestClient<ClientStateRequest> clientStateRequestClient,
+    IRequestClient<ClientStatesRequest> clientStatesRequestClient,
     IRequestClient<PublishMessageRequest> publishMessageRequestClient,
     ILogger<ClientProxy> logger)
     : IClientProxy
@@ -59,6 +61,26 @@ internal sealed class ClientProxy(
 
         logger.LogError("[Broker: {brokerId}] Failed to retrieve client state. Error: {error}", brokerId, response.Message.Error);
         return Result<ClientState>.Failure([]);
+    }
+
+    public async Task<Result<IReadOnlyDictionary<Guid, ClientState>>> ClientStates(IReadOnlyCollection<Guid> brokerIds, CancellationToken cancellationToken)
+    {
+        var request = new ClientStatesRequest
+        {
+            BrokerIds = [.. brokerIds],
+        };
+
+        var response = await clientStatesRequestClient.GetResponse<ClientStatesResponse>(request, cancellationToken);
+
+        if (response.Message.IsSuccess)
+        {
+            logger.LogInformation("Client states of {Count} brokers retrieved successfully.", brokerIds.Count);
+            return Result<IReadOnlyDictionary<Guid, ClientState>>.Success(
+                response.Message.Clients.ToDictionary(x => x.BrokerId, x => (ClientState)x.ClientState));
+        }
+
+        logger.LogError("Failed to retrieve client states of {Count} brokers. Error: {Error}", brokerIds.Count, response.Message.Error);
+        return Result<IReadOnlyDictionary<Guid, ClientState>>.Failure(response.Message.Error);
     }
 
     public async Task<Result> ClientExists(Guid brokerId, CancellationToken cancellationToken)

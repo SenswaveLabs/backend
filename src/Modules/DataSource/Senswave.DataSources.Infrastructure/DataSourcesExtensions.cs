@@ -58,6 +58,7 @@ public static class DataSourcesExtensions
         services.RegisterConsumer<MessageIgnoredLogHandler>();
 
         services.RegisterConsumer<DataSourcesStateConsumer>();
+        services.RegisterConsumer<DataSourceStatesConsumer>();
 
         return services;
     }

@@ -24,6 +24,11 @@ internal sealed class BrokerQueryRepository(DataSourcesContext context) : IBroke
         .AsNoTracking()
         .ToListAsync(cancellationToken);
 
+    public Task<List<Broker>> GetBrokers(IReadOnlyCollection<Guid> brokerIds, CancellationToken cancellationToken) => context.Brokers
+        .Where(x => brokerIds.Contains(x.Id))
+        .AsNoTracking()
+        .ToListAsync(cancellationToken);
+
     public Task<bool> BrokerNameUsedByUser(string name, Guid userId, CancellationToken cancellationToken) => context.Brokers
         .Where(x => x.Name == name)
         .Where(x => x.OwnerId == userId)

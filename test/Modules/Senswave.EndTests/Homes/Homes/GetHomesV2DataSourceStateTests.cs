@@ -1,3 +1,4 @@
+using Moq;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using System.Text.Json.Nodes;
@@ -5,11 +6,11 @@ using System.Text.Json.Nodes;
 namespace Senswave.EndTests.Homes.Homes;
 
 [Trait("Collection", "EndTest")]
-public class GetHomesV2DataSourceStateTests(WaitingClientProxyEnvironment factory)
-    : BaseFeatureTest(factory), IClassFixture<WaitingClientProxyEnvironment>
+public class GetHomesV2DataSourceStateTests(WorkingClientProxyEnvironment factory)
+    : BaseFeatureTest(factory), IClassFixture<WorkingClientProxyEnvironment>
 {
     [Fact]
-    public async Task StatesOfAllHomesAreRequestedAtTheSameTime()
+    public async Task StatesOfAllHomesAreReadWithOneRequest()
     {
         // Arrange
         var (client, _, _) = await CreateClientWithConsent();
@@ -26,8 +27,6 @@ public class GetHomesV2DataSourceStateTests(WaitingClientProxyEnvironment factor
             brokers.Add(home, broker);
         }
 
-        factory.ExpectedBrokers = brokers.Values;
-
         // Act
         var response = await client.GetAsync(Paths.HomesPathV2);
 
@@ -39,7 +38,14 @@ public class GetHomesV2DataSourceStateTests(WaitingClientProxyEnvironment factor
         {
             Assert.Equal(brokers[home.Id], home.DataSource!.Id);
             Assert.Equal("Working", home.DataSource.State);
+            Assert.NotEmpty(home.DataSource.Name);
         });
+        factory.Proxy.Verify(
+            x => x.ClientStates(
+                It.Is<IReadOnlyCollection<Guid>>(ids => ids.Order().SequenceEqual(brokers.Values.Order())),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+        factory.Proxy.Verify(x => x.ClientState(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     private static async Task<Guid> PostBrokerAs(HttpClient client)

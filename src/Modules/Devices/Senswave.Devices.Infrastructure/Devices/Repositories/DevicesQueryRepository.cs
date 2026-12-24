@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Senswave.Devices.Domain.Devices;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.Repositories;
@@ -34,6 +35,21 @@ internal sealed class DevicesQueryRepository(DevicesContext context) : IDeviceQu
 
         if (device is not null) await LoadOperations([device], cancellationToken);
         return device;
+    }
+
+    public async Task<Result<Device>> GetDeviceDetails(Guid deviceId, CancellationToken cancellationToken)
+    {
+        var device = await context.Devices
+            .Where(x => x.Id == deviceId)
+            .Include(x => x.HomeReference)
+            .Include(x => x.Tile)
+            .Include(x => x.Presence)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return device is null
+            ? Result<Device>.Failure(DeviceErrors.NotFound)
+            : Result<Device>.Success(device);
     }
 
     public async Task<List<Device>> GetDevices(Guid homeId, int page, int size, CancellationToken cancellationToken)

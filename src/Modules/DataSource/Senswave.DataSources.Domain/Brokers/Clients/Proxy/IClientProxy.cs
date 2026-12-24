@@ -14,6 +14,8 @@ public interface IClientProxy
 
     Task<Result<ClientState>> ClientState(Guid brokerId, CancellationToken cancellationToken);
 
+    Task<Result<IReadOnlyDictionary<Guid, ClientState>>> ClientStates(IReadOnlyCollection<Guid> brokerIds, CancellationToken cancellationToken);
+
     Task<Result> Restart(Guid brokerId, CancellationToken cancellationToken);
     Task<Result<Guid>> Stop(Guid brokerId, CancellationToken cancellationToken);
     Task<Result> Start(Broker broker, Guid sessionId, string username, string password, CancellationToken cancellationToken);

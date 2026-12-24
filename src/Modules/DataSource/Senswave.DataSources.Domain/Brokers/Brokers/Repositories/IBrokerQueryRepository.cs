@@ -10,6 +10,8 @@ public interface IBrokerQueryRepository
 
     Task<List<Broker>> GetBrokers(Guid userId, int skip, int size, CancellationToken cancellationToken);
 
+    Task<List<Broker>> GetBrokers(IReadOnlyCollection<Guid> brokerIds, CancellationToken cancellationToken);
+
     Task<bool> BrokerExists(string url, int port, CancellationToken cancellationToken);
 
     Task<bool> BrokerNameUsedByUser(string name, Guid userId, CancellationToken cancellationToken);
