@@ -23,7 +23,8 @@ public static class UsersExtensions
         services.AddIdentity<User, IdentityRole<Guid>>()
             .AddEntityFrameworkStores<UsersContext>()
             .AddApiEndpoints()
-            .AddDefaultTokenProviders();
+            .AddDefaultTokenProviders()
+            .AddTokenProvider<PasswordResetTokenProvider>(PasswordResetTokenOptions.ProviderName);
 
         services.AddTransient<IEmailSender<User>, HtmlEmailSender>();
         services.AddTransient<IDeleteAccountService, HtmlEmailSender>();

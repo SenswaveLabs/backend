@@ -10,6 +10,7 @@ using Senswave.Users.Application.Auth;
 using Senswave.Users.Domain.Diagnostics;
 using Senswave.Users.Domain.ValueObjects;
 using Senswave.Users.Infrastructure;
+using Senswave.Users.Infrastructure.Options;
 
 namespace Senswave.Users.Api;
 
@@ -55,18 +56,14 @@ public class UsersModule : ISenswaveModule
             // SignIn settings.
             options.SignIn.RequireConfirmedEmail = true;
 
-            // ForgotPasswordSettings
-            options.Tokens.PasswordResetTokenProvider = TokenOptions.DefaultEmailProvider;
+            // The reset endpoint does not count wrong codes, so the code must be long. The email and phone
+            // providers of Identity make 6-digit codes that can be guessed.
+            options.Tokens.PasswordResetTokenProvider = PasswordResetTokenOptions.ProviderName;
         });
 
         services.Configure<DataProtectionTokenProviderOptions>(o =>
         {
             o.TokenLifespan = TimeSpan.FromDays(1);
-        });
-
-        services.Configure<DataProtectionTokenProviderOptions>(TokenOptions.DefaultEmailProvider, o =>
-        {
-            o.TokenLifespan = TimeSpan.FromMinutes(15);
         });
 
         services.AddAuthorizationBuilder()
