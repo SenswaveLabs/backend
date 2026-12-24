@@ -445,7 +445,7 @@ public abstract class BaseClient : IClient
         catch (OperationCanceledException)
         {
             _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Unsubscribe operation was cancelled.", BrokerId, SessionId);
-            return Result.Failure([OperationCancelled]);
+            return Result.Failure(OperationCancelled);
         }
     }
 

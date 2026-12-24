@@ -19,12 +19,12 @@ public class GetAutomationHandler(
         var automation = await queryAutomationRepository.GetAutomation(request.AutomationId, cancellationToken);
 
         if (automation is null)
-            return Result<Models.AutomationModel>.Failure([GetAutomationErrors.AutomationNotFound]);
+            return Result<Models.AutomationModel>.Failure(AutomationAccessErrors.AutomationNotFound);
 
         var canDisplay = await accessService.CanDisplayHome(automation.HomesReference, request.UserId, cancellationToken);
 
         if (canDisplay.IsFailure)
-            return Result<Models.AutomationModel>.Failure([GetAutomationErrors.AccessDenied]);
+            return Result<Models.AutomationModel>.Failure(canDisplay.Errors);
 
         var allOperations = new HashSet<Guid>(
             automation.Conditions.Select(c => c.OperationId)

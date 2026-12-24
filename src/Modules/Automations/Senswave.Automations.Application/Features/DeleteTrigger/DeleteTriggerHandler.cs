@@ -13,18 +13,21 @@ public class DeleteTriggerHandler(
         var automationTrigger = await commandTriggerRepository.GetAutomationTrigger(request.TriggerId, cancellationToken);
 
         if (automationTrigger is null)
-            return Result.Failure([DeleteTriggerErrors.AutomationTriggerNotFound]);
+            return Result.Failure(DeleteTriggerErrors.AutomationTriggerNotFound);
 
-        if ((await automationAccessService.CanManageHome(automationTrigger.Automation.HomesReference, request.UserId, cancellationToken)).IsFailure)
-            return Result.Failure([DeleteTriggerErrors.AutomationTriggerNotFound]);
+        var canManage = await automationAccessService.CanManageHome(
+            automationTrigger.Automation.HomesReference, request.UserId, DeleteTriggerErrors.AutomationTriggerNotFound, cancellationToken);
+
+        if (canManage.IsFailure)
+            return Result.Failure(canManage.Errors);
 
         if (automationTrigger.Automation.Triggers.Count <= 1)
-            return Result.Failure([DeleteTriggerErrors.DeleteLastTrigger]);
+            return Result.Failure(DeleteTriggerErrors.DeleteLastTrigger);
 
         var dbTransactionResult = await commandTriggerRepository.DeleteAutomationTrigger(automationTrigger, cancellationToken);
 
         if (dbTransactionResult.IsFailure)
-            return Result.Failure([MapDeleteError(dbTransactionResult.Errors[0])]);
+            return Result.Failure(MapDeleteError(dbTransactionResult.Errors[0]));
 
         return Result.Success();
     }

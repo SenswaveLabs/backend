@@ -106,7 +106,7 @@ internal sealed class ClientProxy(
         }
 
         logger.LogError("[Broker: {brokerId}] Failed to restart client. Error: {error}", brokerId, response.Message.Error);
-        return Result.Failure([response.Message.Error]);
+        return Result.Failure(response.Message.Error);
     }
 
     public async Task<Result> Start(Broker broker, Guid sessionId, string username, string password, CancellationToken cancellationToken)

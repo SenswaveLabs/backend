@@ -2,10 +2,9 @@ namespace Senswave.Presentation.Api.EndTests.Automations;
 
 /// <summary>
 /// What a guest of each home sharing type and a stranger can do with an automation. An automation
-/// follows the sharing of its home, not the sharing of a device. The API answers 400, not 404, to a
-/// stranger who reads, renames, switches or deletes an automation and 404 to a stranger who lists
-/// the automations of the home, as the end-to-end tests of the Automations module assert. The guest
-/// never creates an automation: it would belong to another account than the home.
+/// follows the sharing of its home, not the sharing of a device. The API answers 404 to a
+/// stranger, the same as for an automation that does not exist, and 400 to a guest who lacks the
+/// right. The guest never creates an automation: it would belong to another account than the home.
 /// </summary>
 [Trait("Collection", "EnvironmentTests")]
 public class AutomationAccessTests(EnvironmentFixture fixture, ITestOutputHelper output) : EnvironmentTest(fixture, output)
@@ -37,12 +36,12 @@ public class AutomationAccessTests(EnvironmentFixture fixture, ITestOutputHelper
         using var intruderState = await Intruder.PutAsync($"{automation}/state", Json(new JsonObject { ["isEnabled"] = false }));
         using var intruderDelete = await Intruder.DeleteAsync(automation);
 
-        // Assert: the display answers 404, the other calls 400
+        // Assert
         await Assert.Status(HttpStatusCode.NotFound, intruderDisplay);
-        await Assert.Status(HttpStatusCode.BadRequest, intruderRead);
-        await Assert.Status(HttpStatusCode.BadRequest, intruderRename);
-        await Assert.Status(HttpStatusCode.BadRequest, intruderState);
-        await Assert.Status(HttpStatusCode.BadRequest, intruderDelete);
+        await Assert.Status(HttpStatusCode.NotFound, intruderRead);
+        await Assert.Status(HttpStatusCode.NotFound, intruderRename);
+        await Assert.Status(HttpStatusCode.NotFound, intruderState);
+        await Assert.Status(HttpStatusCode.NotFound, intruderDelete);
 
         // Act: a guest with the home sharing Display
         var sharingId = await ShareHome(home.HomeId, GuestSession, "Display");

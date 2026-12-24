@@ -27,8 +27,10 @@ public class CreateAutomationHandler(
             return Result<Automation>.Failure(CreateAutomationErrors.FailedToGetHomeOwner);
         }
 
-        if (!await CheckPrivilege(request, homeOwnerResult.Data, cancellationToken))
-            return Result<Automation>.Failure(CreateAutomationErrors.AccessDenied);
+        var access = await CheckPrivilege(request, homeOwnerResult.Data, cancellationToken);
+
+        if (access.IsFailure)
+            return Result<Automation>.Failure(access.Errors);
 
         var triggers = new List<AutomationTrigger>();
         foreach (var draft in request.Triggers)
@@ -100,13 +102,14 @@ public class CreateAutomationHandler(
         return Result<Automation>.Success(automation);
     }
 
-    private async Task<bool> CheckPrivilege(CreateAutomationCommand request, Guid ownerId, CancellationToken cancellationToken)
+    private async Task<Result> CheckPrivilege(CreateAutomationCommand request, Guid ownerId, CancellationToken cancellationToken)
     {
         var homeReference = new HomeReference { HomeId = request.HomeId, OwnerId = ownerId };
-        var homeAccess = await automationAccessService.CanManageHome(homeReference, request.UserId, cancellationToken);
+        var homeAccess = await automationAccessService.CanManageHome(
+            homeReference, request.UserId, CreateAutomationErrors.FailedToGetHomeOwner, cancellationToken);
 
         if (homeAccess.IsFailure)
-            return false;
+            return homeAccess;
 
         var conditionOperationIds = request.Conditions
             .Select(x => x.OperationId)
@@ -122,12 +125,7 @@ public class CreateAutomationHandler(
             .Union(resultOperationIds)
             .ToList();
 
-        var operationAccess = await automationAccessService.CanActDevices(allOperations, request.UserId, cancellationToken);
-
-        if (operationAccess.IsFailure)
-            return false;
-
-        return true;
+        return await automationAccessService.CanActDevices(allOperations, request.UserId, cancellationToken);
     }
 
     private async Task<HomeReference> GetHomeReference(Guid homeId, Guid ownerId, CancellationToken cancellationToken)
@@ -154,7 +152,7 @@ public class CreateAutomationHandler(
         if (response.Message.IsFailure)
         {
             logger.LogError("[Home: {homeId}] Failed to get home owner from Home module ", homeId);
-            return Result<Guid>.Failure(response.Message.Error);
+            return Result<Guid>.Failure(CreateAutomationErrors.FailedToGetHomeOwner);
         }
 
         return Result<Guid>.Success(response.Message.OwnerId);
