@@ -79,7 +79,7 @@ public class AssignHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
         var response = await client.PutAsync($"{Paths.HomesPath}/{homeId}/datasource", request);
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
     [Fact]

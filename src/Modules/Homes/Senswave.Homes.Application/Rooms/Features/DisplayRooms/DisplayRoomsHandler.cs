@@ -13,7 +13,7 @@ internal sealed class DisplayRoomsHandler(
         var hasAccess = await accessService.CanDisplayHome(request.UserId, request.HomeId, cancellationToken);
 
         if (!hasAccess)
-            return Result<List<Room>>.Failure(DisplayRoomsErrors.AccessDeniedForUser, hasAccess.Errors);
+            return Result<List<Room>>.Failure(hasAccess.Errors);
 
         var roomsInHome = await repository.GetRooms(request.HomeId, cancellationToken);
 

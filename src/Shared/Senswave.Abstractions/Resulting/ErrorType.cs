@@ -7,5 +7,6 @@ public enum ErrorType
     Validation,
     NotFound,
     Conflict,
-    ServerFail
+    ServerFail,
+    Forbidden
 }

@@ -65,7 +65,8 @@ store; there is no external cache.
   which clients may depend on, and a `description`.
 - A resource the user cannot access gives 404, the same as a missing one.
 - Existing request and response fields are never renamed or removed. Adding a field is fine. A
-  breaking change needs a new version of the endpoint next to the old one. [ADR 0008](../adr/0008-typed-automation-configuration.md) records one exception.
+  breaking change needs a new version of the endpoint next to the old one. [ADR 0008](../adr/0008-typed-automation-configuration.md) and
+  [ADR 0016](../adr/0016-forbidden-for-a-missing-right.md) record the exceptions.
 - Enum values travel as text, for example `"TimeSeriesGraph"`.
 - Home and device icon keys are shared with the mobile app. See
   [resource-icon-contract.json](../resource-icon-contract.json) and change both sides together.
