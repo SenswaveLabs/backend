@@ -65,6 +65,31 @@ public class DisplayWidgetsV2Tests(BaseTestEnvironment factory) : BaseFeatureTes
     }
 
     [Fact]
+    public async Task EveryPageListsAllOperationsAlsoWithoutWidgets()
+    {
+        // Arrange
+        var client = CreateUnauthorizedClient();
+        var (_, device, operation, _, operation2, _) = await Arrange();
+        var emptyOperation = await PostNumberOperation(device);
+
+        // Act
+        await AuthorizeClientAsUser(client);
+        var response = await client.GetAsync($"{Paths.WidgetsPathV2}/display?deviceId={device}&page=2&pageSize=1");
+        var json = JsonNode.Parse(await response.Content.ReadAsStringAsync())!;
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Single(json["items"]!.AsArray());
+        Assert.Equal(2, json["totalCount"]!.GetValue<int>());
+        var operations = json["operations"]!.AsArray().ToDictionary(x => x!["id"]!.GetValue<Guid>());
+        Assert.Equal(
+            new[] { operation, operation2, emptyOperation }.Order(),
+            operations.Keys.Order());
+        Assert.Equal("Number", operations[emptyOperation]!["type"]!.GetValue<string>());
+        Assert.False(string.IsNullOrWhiteSpace(operations[emptyOperation]!["name"]!.GetValue<string>()));
+    }
+
+    [Fact]
     public async Task IntruderGetsNotFound()
     {
         // Arrange

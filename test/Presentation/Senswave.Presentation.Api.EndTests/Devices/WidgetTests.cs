@@ -41,6 +41,7 @@ public class WidgetTests(EnvironmentFixture fixture, ITestOutputHelper output) :
         Assert.Equal(widgetId, listed["id"]?.GetValue<Guid>());
         Assert.Equal(operationId, listed["operationId"]?.GetValue<Guid>());
         Assert.Equal("Boolean", listed["operationType"]?.GetValue<string>());
+        Assert.Contains(page["operations"]!.AsArray(), item => item!["id"]?.GetValue<Guid>() == operationId);
 
         // Act: disable through the state. The state needs no running client: a disabled widget
         // refuses an action before anything is sent.

@@ -12,6 +12,12 @@ internal static class DisplayWidgetsV2Extensions
     internal static DisplayWidgetsV2Response ToResponse(this WidgetsV2Model model) => new()
     {
         Items = [.. model.Items.Select(x => x.ToDto())],
+        Operations = [.. model.Operations.Select(x => new WidgetOperationV2Dto
+        {
+            Id = x.Id,
+            Name = x.Name,
+            Type = x.Type.FromOperationType()
+        })],
         Page = model.Page,
         PageSize = model.PageSize,
         TotalCount = model.TotalCount,

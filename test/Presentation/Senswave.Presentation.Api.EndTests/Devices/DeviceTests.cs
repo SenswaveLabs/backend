@@ -26,6 +26,8 @@ public class DeviceTests(EnvironmentFixture fixture, ITestOutputHelper output) :
         Assert.Equal(name, deviceV2["name"]?.GetValue<string>());
         Assert.Equal(home.HomeId, deviceV2["home"]?["id"]?.GetValue<Guid>());
         Assert.Equal(home.RoomId, deviceV2["room"]?["id"]?.GetValue<Guid>());
+        Assert.Equal("Default", deviceV2["tile"]?["type"]?.GetValue<string>());
+        Assert.Equal("Default", deviceV2["presence"]?["type"]?.GetValue<string>());
 
         // Assert: the list and both versions of the display list show it; they need the home
         var listed = await ReadItems($"{Paths.DevicesPath}?homeId={home.HomeId}&page=1&size=10");

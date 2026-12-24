@@ -30,6 +30,15 @@ internal sealed class DisplayWidgetsV2Handler(
         return Result<WidgetsV2Model>.Success(new WidgetsV2Model
         {
             Items = allWidgets.Skip((request.Page - 1) * request.PageSize).Take(request.PageSize).ToList(),
+            Operations = [.. operations
+                .OrderBy(operation => operation.Name)
+                .ThenBy(operation => operation.Id)
+                .Select(operation => new WidgetOperationV2Model
+                {
+                    Id = operation.Id,
+                    Name = operation.Name,
+                    Type = operation.Type
+                })],
             Page = request.Page,
             PageSize = request.PageSize,
             TotalCount = allWidgets.Count,

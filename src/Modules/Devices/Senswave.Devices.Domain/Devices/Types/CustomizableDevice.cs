@@ -16,6 +16,9 @@ public class CustomizableDevice(
     private static readonly Error FailedToCreatePresenceOperation =
         Error.Failure("FailedToCreatePresenceOperation", "Failed to create operation for device presence.");
 
+    private static readonly Error FailedToDisplayDevice =
+        Error.Failure("FailedToDisplayDevice", "Failed to read the device.");
+
     public Guid Id => device.Id;
 
     public IDeviceTile Tile => tile;
@@ -65,14 +68,20 @@ public class CustomizableDevice(
             if (tileDisplayResult.IsSuccess)
                 model.Tile = tileDisplayResult.Data;
             else
-                model.Tile.Type = DeviceTileType.Invalid;
+                SetError(model, tileDisplayResult.Errors.FirstOrDefault() ?? FailedToDisplayDevice);
         }
         catch (Exception ex)
         {
             logger.LogCritical(ex, "[Device: {deviceId}] Error assembling device display.", device.Id);
-            model.Tile.Type = DeviceTileType.Invalid;
+            SetError(model, FailedToDisplayDevice);
         }
 
         return Result<DisplayDeviceModel>.Success(model);
+    }
+
+    private static void SetError(DisplayDeviceModel model, Error error)
+    {
+        model.Tile.Type = DeviceTileType.Invalid;
+        model.Error = error;
     }
 }

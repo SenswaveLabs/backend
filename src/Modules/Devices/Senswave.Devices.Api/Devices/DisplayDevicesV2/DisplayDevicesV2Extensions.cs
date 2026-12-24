@@ -30,7 +30,10 @@ internal static class DisplayDevicesV2Extensions
             },
             CreatedAtUtc = x.CreatedAtUtc,
             UpdatedAtUtc = x.UpdatedAtUtc,
-            Permissions = x.Access.ToPermissionsDto()
+            Permissions = x.Access.ToPermissionsDto(),
+            Error = x.Error is null
+                ? null
+                : new DisplayDeviceErrorV2Dto { Code = x.Error.Code, Description = x.Error.Description }
         })],
         Page = model.Page,
         PageSize = model.PageSize,

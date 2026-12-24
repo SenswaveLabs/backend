@@ -115,6 +115,7 @@ public sealed class DeviceService(
                 Name = device.Name,
                 Icon = device.Icon,
                 Tile = new() { Type = DeviceTileType.Invalid },
+                Error = deviceResult.Errors.FirstOrDefault(),
                 CreatedAtUtc = device.CreatedAtUtc,
                 UpdatedAtUtc = device.UpdatedAtUtc
             });

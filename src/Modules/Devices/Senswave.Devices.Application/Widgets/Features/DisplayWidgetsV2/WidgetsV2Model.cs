@@ -7,6 +7,8 @@ namespace Senswave.Devices.Application.Widgets.Features.DisplayWidgetsV2;
 public sealed class WidgetsV2Model
 {
     public List<WidgetV2Model> Items { get; init; } = [];
+
+    public List<WidgetOperationV2Model> Operations { get; init; } = [];
     public int Page { get; init; }
     public int PageSize { get; init; }
     public int TotalCount { get; init; }

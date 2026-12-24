@@ -30,6 +30,14 @@ public class GetDeviceV2Handler(
             return Result<DeviceV2Model>.Failure(GetDeviceErrors.NoAccess);
         }
 
+        var deviceWithTile = await repository.GetDevice(request.DeviceId, cancellationToken);
+
+        if (deviceWithTile is null)
+        {
+            logger.LogWarning("[UserId: {UserId}][DeviceId: {DeviceId}] Device not found.", request.UserId, request.DeviceId);
+            return Result<DeviceV2Model>.Failure(GetDeviceErrors.NoAccess);
+        }
+
         var homeAccess = access.IsOwner()
             ? AccessLevel.Owner
             : await accessService.GetHomeAccessLevel(request.UserId, device.HomeId, cancellationToken);
@@ -66,6 +74,8 @@ public class GetDeviceV2Handler(
                 Icon = home.Icon,
                 Access = homeAccess
             },
+            Tile = deviceWithTile.Tile,
+            Presence = deviceWithTile.Presence,
             CreatedAtUtc = device.CreatedAtUtc,
             UpdatedAtUtc = device.UpdatedAtUtc,
             Access = access

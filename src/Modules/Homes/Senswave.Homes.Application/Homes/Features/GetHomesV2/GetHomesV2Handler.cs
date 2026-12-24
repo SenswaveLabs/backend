@@ -13,6 +13,8 @@ public class GetHomesV2Handler(
     ILogger<GetHomesV2Handler> logger)
     : IQueryHandler<GetHomesV2Query, IEnumerable<GetHomeModel>>
 {
+    private static readonly TimeSpan DataSourceStateTimeout = TimeSpan.FromSeconds(7.5);
+
     public async Task<Result<IEnumerable<GetHomeModel>>> Handle(GetHomesV2Query request, CancellationToken cancellationToken)
     {
         var page = (request.Page - 1) * request.Size;
@@ -36,56 +38,51 @@ public class GetHomesV2Handler(
             .GroupBy(x => x.HomeId)
             .ToDictionary(g => g.Key, g => g.First().SharingType);
 
-        var resultModels = new List<GetHomeModel>();
+        using var stateTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        stateTimeout.CancelAfter(DataSourceStateTimeout);
 
-        foreach (var home in allHomesToReturn)
+        var resultModels = await Task.WhenAll(allHomesToReturn.Select(async home =>
         {
             var isOwner = home.OwnerId == request.UserId;
             var canManage = isOwner || (sharingDict.TryGetValue(home.Id, out var sharingType) && sharingType >= HomeSharingType.Manage);
 
-            var model = new GetHomeModel
+            return new GetHomeModel
             {
                 Home = home,
-                CanManage = canManage
+                CanManage = canManage,
+                DataSource = home.DataSourceReference is null
+                    ? null
+                    : await GetDataSource(home.Id, home.DataSourceReference.DataSourceId, stateTimeout.Token)
             };
+        }));
 
-            if (home.DataSourceReference is not null)
-            {
-                using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                cts.CancelAfter(7500);
-
-                try
-                {
-                    var internalRequest = new DataSourceStateRequest
-                    {
-                        DataSourceReferenceId = home.DataSourceReference.DataSourceId
-                    };
-
-                    var homeStateResult = await client.GetResponse<DataSourceStateResponse>(internalRequest, cts.Token);
-
-                    model.DataSource = new DataSourceModel
-                    {
-                        Id = home.DataSourceReference.DataSourceId,
-                        Name = homeStateResult.Message.Name,
-                        State = homeStateResult.Message.State
-                    };
-                }
-                catch (Exception ex)
-                {
-                    logger.LogError(ex, "[Home: {HomeId}] Failed to retrieve data source state.", home.Id);
-
-                    model.DataSource = new DataSourceModel
-                    {
-                        Id = home.DataSourceReference.DataSourceId,
-                        State = "Empty"
-                    };
-                }
-            }
-
-            resultModels.Add(model);
-        }
-
-        logger.LogInformation("[User: {UserId}] Retrieved {Count} homes.", request.UserId, resultModels.Count);
+        logger.LogInformation("[User: {UserId}] Retrieved {Count} homes.", request.UserId, resultModels.Length);
         return Result<IEnumerable<GetHomeModel>>.Success(resultModels);
+    }
+
+    private async Task<DataSourceModel> GetDataSource(Guid homeId, Guid dataSourceId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var state = await client.GetResponse<DataSourceStateResponse>(
+                new DataSourceStateRequest { DataSourceReferenceId = dataSourceId },
+                cancellationToken);
+
+            return new DataSourceModel
+            {
+                Id = dataSourceId,
+                Name = state.Message.Name,
+                State = state.Message.State
+            };
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "[Home: {HomeId}] Failed to retrieve data source state.", homeId);
+            return new DataSourceModel
+            {
+                Id = dataSourceId,
+                State = "Empty"
+            };
+        }
     }
 }
