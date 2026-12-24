@@ -10,6 +10,7 @@ namespace Senswave.Users.Infrastructure.Services;
 
 internal sealed class HtmlEmailSender(
     IOptionsMonitor<EmailSenderOptions> emailOptions,
+    IOptions<PasswordResetTokenOptions> resetTokenOptions,
     IEmailService emailService,
     IHttpContextAccessor httpContextAccessor,
     ILogger<HtmlEmailSender> logger) : IEmailSender<User>, IDeleteAccountService
@@ -55,15 +56,21 @@ internal sealed class HtmlEmailSender(
     {
         logger.LogInformation("[User: {user}] Sending password reset code.", user.Id);
 
+        var minutes = (int)resetTokenOptions.Value.TokenLifespan.TotalMinutes;
+
         var content = @$"
             <table>
                 <tbody>
                     <tr>
-                        <td><p>We have received a request to change the password for your account. Please enter code:</p></td>
+                        <td><p>We have received a request to change the password for your account. The request expires in {minutes} minutes.</p></td>
                     </tr>
-
-                    <tr style=""width: 100%; justify-content: center; margin-top: 16px; margin-bottom: 16px;"">
-                        <td><h2 >{resetCode}</h2></td>
+                    {ResetButton(email, resetCode)}
+                    <tr>
+                        <td>
+                            <p>In the mobile app, copy this code and paste it on the reset screen:</p>
+                            <p style=""word-break: break-all;""><code>{resetCode}</code></p>
+                            <p>If you did not ask for this, ignore this email. Your password stays the same.</p>
+                        </td>
                     </tr>
                 </tbody>
             </table>
@@ -152,6 +159,28 @@ internal sealed class HtmlEmailSender(
             return originalLink;
 
         return $"{domain}?{paths[1]}";
+    }
+
+    private string ResetButton(string email, string resetCode)
+    {
+        var resetUrl = emailOptions.CurrentValue.ResetUrl;
+
+        if (string.IsNullOrEmpty(resetUrl))
+            return string.Empty;
+
+        // The code is in the fragment, because browsers do not send it to servers, so it stays out of their logs.
+        var link = $"{resetUrl}#email={Uri.EscapeDataString(email)}&amp;code={resetCode}";
+
+        return @$"
+                    <tr>
+                      <td style=""padding-top:16px; padding-bottom:16px;"">
+                        <div style=""display: inline-block;"">
+                          <a href=""{link}"" style=""background-color: #EBAB17; color: #F5F5F5; padding: 12px 16px; border-radius: 8px; text-decoration: none; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"">
+                            <b>Reset Password</b>
+                          </a>
+                        </div>
+                      </td>
+                    </tr>";
     }
 
     private string UpdateResetLink(string originalLink)
