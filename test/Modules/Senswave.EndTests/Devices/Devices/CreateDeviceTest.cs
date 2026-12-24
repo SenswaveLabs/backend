@@ -157,7 +157,7 @@ public class CreateDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var response = await friend.PostAsync(Paths.DevicesPath, request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
     private static JsonObject CreateExampleRequest(Guid homeId, string name) =>

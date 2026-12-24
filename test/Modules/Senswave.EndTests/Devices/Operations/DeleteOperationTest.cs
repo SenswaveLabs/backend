@@ -193,7 +193,7 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var checkExistenceResponse = await client.GetAsync($"{Paths.OperationsPath}/{operation}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, checkExistenceResponse.StatusCode);
     }
 

@@ -126,7 +126,7 @@ public class DeleteWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var getResults = await client.GetAsync($"{Paths.WidgetsPath}/{widget}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, result.StatusCode);
         Assert.Equal(HttpStatusCode.OK, getResults.StatusCode);
     }
 

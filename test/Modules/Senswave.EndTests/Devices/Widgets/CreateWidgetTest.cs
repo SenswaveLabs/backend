@@ -142,7 +142,7 @@ public class CreateWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var response = await friend.PostAsync(Paths.WidgetsPath, request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
 

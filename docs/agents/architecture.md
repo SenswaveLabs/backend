@@ -64,7 +64,7 @@ store; there is no external cache.
 - Failures use the problem details format with an `errors` list. Each error has a stable `code`,
   which clients may depend on, and a `description`.
 - A resource the user cannot access gives 404, the same as a missing one. A user who sees the
-  resource but lacks the right for the action gets 400. The access services of the modules decide it,
+  resource but lacks the right for the action gets 403. The access services of the modules decide it,
   and handlers pass their errors on.
 - Existing request and response fields are never renamed or removed. Adding a field is fine. A
   breaking change needs a new version of the endpoint next to the old one. [ADR 0008](../adr/0008-typed-automation-configuration.md) records one exception.

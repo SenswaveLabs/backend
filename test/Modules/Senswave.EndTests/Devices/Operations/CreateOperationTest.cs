@@ -131,7 +131,7 @@ public class CreateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var response = await friend.PostAsync(Paths.OperationsPath, request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.False(await SubscriptionExists(request["topic"]!.GetValue<string>()));
     }
 

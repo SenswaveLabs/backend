@@ -31,7 +31,7 @@ public class DevicesNoAccessTests(BaseTestEnvironment factory) : BaseFeatureTest
     [InlineData(DisplayPrivilege, new[] { Act, Manage, Own })]
     [InlineData(ActionPrivilege, new[] { Manage, Own })]
     [InlineData(ManagePrivilege, new[] { Own })]
-    public async Task GuestWithoutTheRightGetsBadRequest(string privilege, string[] refused)
+    public async Task GuestWithoutTheRightGetsForbidden(string privilege, string[] refused)
     {
         // Arrange
         var guest = await CreateAdmin();
@@ -45,7 +45,7 @@ public class DevicesNoAccessTests(BaseTestEnvironment factory) : BaseFeatureTest
             var body = await response.Content.ReadAsStringAsync();
 
             // Assert
-            Assert.True(response.StatusCode == HttpStatusCode.BadRequest, $"{name}: {response.StatusCode} {body}");
+            Assert.True(response.StatusCode == HttpStatusCode.Forbidden, $"{name}: {response.StatusCode} {body}");
             Assert.Contains("\"AccessDenied\"", body);
         }
     }
@@ -62,7 +62,7 @@ public class DevicesNoAccessTests(BaseTestEnvironment factory) : BaseFeatureTest
         var response = await guest.PostAsync(Paths.DevicesPath, NewDevice(homeId));
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Contains("\"AccessDenied\"", await response.Content.ReadAsStringAsync());
     }
 

@@ -225,7 +225,7 @@ public class UpdateDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var response = await friend.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
     [Fact]
@@ -269,7 +269,7 @@ public class UpdateDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         var response = await friend.PatchAsync($"{Paths.DevicesPath}/{userDevice}", request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
     [Fact]

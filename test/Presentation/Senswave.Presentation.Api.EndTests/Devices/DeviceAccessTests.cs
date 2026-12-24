@@ -2,7 +2,7 @@ namespace Senswave.Presentation.Api.EndTests.Devices;
 
 /// <summary>
 /// What a guest with each device sharing type and a stranger can do with a device. The API answers
-/// 404 to a stranger, the same as for a resource that does not exist, and 400 to a guest who lacks
+/// 404 to a stranger, the same as for a resource that does not exist, and 403 to a guest who lacks
 /// the right. The guest only reads, acts and renames: a
 /// resource that the guest created would belong to another account than the home.
 /// </summary>
@@ -28,10 +28,10 @@ public class DeviceAccessTests(EnvironmentFixture fixture, ITestOutputHelper out
         var level = new Level(deviceId, widgetId, topic, newName);
 
         // Act and Assert: Display reads, but neither acts nor renames
-        await CheckLevel(level, "Display", HttpStatusCode.BadRequest, HttpStatusCode.BadRequest, expectedName: name);
+        await CheckLevel(level, "Display", HttpStatusCode.Forbidden, HttpStatusCode.Forbidden, expectedName: name);
 
         // Act and Assert: Action reads and acts, but does not rename
-        await CheckLevel(level, "Action", HttpStatusCode.NoContent, HttpStatusCode.BadRequest, expectedName: name);
+        await CheckLevel(level, "Action", HttpStatusCode.NoContent, HttpStatusCode.Forbidden, expectedName: name);
 
         // Act and Assert: Manage reads, acts and renames
         await CheckLevel(level, "Manage", HttpStatusCode.NoContent, HttpStatusCode.NoContent, expectedName: newName);
