@@ -15,9 +15,10 @@ public class ModuleRateLimiterTests(LimitTestEnvironment factory) : LimitFeature
     public async Task RateLimiterWorks()
     {
         // Arrange 
-        var client = CreateClient();
+        using var host = CreateHostWithDefaultRateLimits();
+        var client = host.CreateClient();
 
-        using var scope = Factory.Server.Services.CreateScope();
+        using var scope = host.Services.CreateScope();
         var options = scope.ServiceProvider.GetRequiredService<IOptions<RateLimitersOptions>>().Value.Module;
 
         // Act
@@ -36,9 +37,10 @@ public class ModuleRateLimiterTests(LimitTestEnvironment factory) : LimitFeature
     public async Task RateLimiterRefreshesTokens()
     {
         // Arrange 
-        var client = CreateClient();
+        using var host = CreateHostWithDefaultRateLimits();
+        var client = host.CreateClient();
 
-        using var scope = Factory.Server.Services.CreateScope();
+        using var scope = host.Services.CreateScope();
         var options = scope.ServiceProvider.GetRequiredService<IOptions<RateLimitersOptions>>().Value.Module;
 
         // Act

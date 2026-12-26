@@ -4,7 +4,7 @@ namespace Senswave.Presentation.Api.EndTests.Infrastructure;
 /// Waits until the environment is ready and signs in the three fixed accounts. When an account
 /// cannot sign in and a mailbox is set, it registers the account and confirms its email first.
 /// The three accounts take the roles owner, guest and intruder in turn, a test class at a time,
-/// because the API limits the requests of each account and most requests come from the owner.
+/// so that no account collects all the data of a run.
 /// </summary>
 public sealed class EnvironmentFixture : IAsyncLifetime
 {

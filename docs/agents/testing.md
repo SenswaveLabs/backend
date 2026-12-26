@@ -107,8 +107,8 @@ To run them on the local Docker Compose environment, start it as described in th
 dotnet test test/Presentation/Senswave.Presentation.Api.EndTests --filter "Collection=EnvironmentTests&Phase!=BeforeUpgrade&Phase!=AfterUpgrade"
 ```
 
-A full run takes about 4 minutes, and most of that time is waiting on the rate limits of the
-accounts. The two upgrade phases are not part of this command. Run them as two separate commands,
+A full run takes about 10 minutes, and most of that time is waiting on the rate limit of the IP
+address. The two upgrade phases are not part of this command. Run them as two separate commands,
 in this order, with the environment upgraded in between: first `--filter "Phase=BeforeUpgrade"`,
 then `--filter "Phase=AfterUpgrade"` (or the filter of CI). For an environment without a mailbox, use:
 
