@@ -21,8 +21,9 @@ public class AuthRateLimiterTests(LimitTestEnvironment factory) : LimitFeatureTe
             ["password"] = "Valid123!234234",
         }.Serialize();
 
-        var client = CreateClient();
-        using var scope = Factory.Server.Services.CreateScope();
+        using var host = CreateHostWithDefaultRateLimits();
+        var client = host.CreateClient();
+        using var scope = host.Services.CreateScope();
         var options = scope.ServiceProvider.GetRequiredService<IOptions<RateLimitersOptions>>().Value.Auth;
 
         // Act
@@ -42,8 +43,9 @@ public class AuthRateLimiterTests(LimitTestEnvironment factory) : LimitFeatureTe
     public async Task RateLimiterRefreshesTokens()
     {
         // Arrange 
-        var client = CreateClient();
-        using var scope = Factory.Server.Services.CreateScope();
+        using var host = CreateHostWithDefaultRateLimits();
+        var client = host.CreateClient();
+        using var scope = host.Services.CreateScope();
         var options = scope.ServiceProvider.GetRequiredService<IOptions<RateLimitersOptions>>().Value.Auth;
 
         var path = "api/v1/auth/login";
