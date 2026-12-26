@@ -25,7 +25,7 @@ public static class EndpointsExtensions
     {
         foreach (var endpoint in endpoints)
         {
-            if (endpoint is IPublicEndpoint)
+            if (endpoint is IPublicEndpoint or IAuthEndpoint)
                 continue;
 
             endpoint.Map(endpointRouteBuilder);
@@ -37,6 +37,17 @@ public static class EndpointsExtensions
         foreach (var endpoint in endpoints)
         {
             if (endpoint is not IPublicEndpoint)
+                continue;
+
+            endpoint.Map(endpointRouteBuilder);
+        }
+    }
+
+    public static void MapAuthEndpoints(this IEndpointRouteBuilder endpointRouteBuilder, IEnumerable<IEndpoint> endpoints)
+    {
+        foreach (var endpoint in endpoints)
+        {
+            if (endpoint is not IAuthEndpoint)
                 continue;
 
             endpoint.Map(endpointRouteBuilder);

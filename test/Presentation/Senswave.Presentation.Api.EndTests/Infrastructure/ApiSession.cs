@@ -8,6 +8,11 @@ namespace Senswave.Presentation.Api.EndTests.Infrastructure;
 /// </summary>
 public sealed class ApiSession : IDisposable
 {
+    // An access token is valid for 5 minutes. A test must have enough time left to finish with it.
+    private static readonly TimeSpan MaxTokenAge = TimeSpan.FromMinutes(2);
+
+    private DateTime _tokensReceivedAt;
+
     private ApiSession(HttpClient client, TestAccount account, AuthResponse tokens)
     {
         Client = client;
@@ -71,6 +76,12 @@ public sealed class ApiSession : IDisposable
         Use(await ReadTokens(response));
     }
 
+    /// <summary>
+    /// Refreshes the token when it is old. A run is longer than the lifetime of one token.
+    /// </summary>
+    public Task RefreshWhenOld() =>
+        DateTime.UtcNow - _tokensReceivedAt < MaxTokenAge ? Task.CompletedTask : Refresh();
+
     public void Dispose() => Client.Dispose();
 
     private void Use(AuthResponse tokens)
@@ -78,6 +89,7 @@ public sealed class ApiSession : IDisposable
         Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokens.AccessToken);
         AccessToken = tokens.AccessToken;
         RefreshToken = tokens.RefreshToken;
+        _tokensReceivedAt = DateTime.UtcNow;
     }
 
     private static async Task<AuthResponse> ReadTokens(HttpResponseMessage response)
