@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Senswave.Automations.Infrastructure;
+using Senswave.DataSources.Infrastructure;
 using Senswave.Devices.Infrastructure;
 using Senswave.Homes.Infrastructure;
 using Senswave.Infrastructure.Diagnostics.OpenTelemetry;
@@ -42,6 +43,9 @@ public sealed class StatisticsWorker(
 
             if (switches.Automations)
                 await Refresh<AutomationsContext>(ReadAutomations, stoppingToken);
+
+            if (switches.DataSources)
+                await Refresh<DataSourcesContext>(ReadDataSources, stoppingToken);
         }
         while (await timer.WaitForNextTickAsync(stoppingToken));
     }
@@ -85,4 +89,7 @@ public sealed class StatisticsWorker(
         metrics.RecordAutomations(enabled: true, await context.Automations.LongCountAsync(x => x.IsEnabled, cancellationToken));
         metrics.RecordAutomations(enabled: false, await context.Automations.LongCountAsync(x => !x.IsEnabled, cancellationToken));
     }
+
+    private async Task ReadDataSources(DataSourcesContext context, CancellationToken cancellationToken) =>
+        metrics.RecordBrokers(await context.Brokers.LongCountAsync(cancellationToken));
 }
