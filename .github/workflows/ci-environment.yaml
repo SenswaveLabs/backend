@@ -73,6 +73,11 @@ jobs:
           cp docker/.env.template docker/.env
           cp test/Presentation/Senswave.Presentation.Api.EndTests/environment.env.template \
              test/Presentation/Senswave.Presentation.Api.EndTests/environment.env
+          # In a runner that is a container, localhost is the runner, not the Docker host with the published ports.
+          if [ -f /.dockerenv ]; then
+            docker_host=$(docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}')
+            sed -i "s/localhost/$docker_host/g" test/Presentation/Senswave.Presentation.Api.EndTests/environment.env
+          fi
 
       - name: Build the test project
         run: dotnet build test/Presentation/Senswave.Presentation.Api.EndTests
