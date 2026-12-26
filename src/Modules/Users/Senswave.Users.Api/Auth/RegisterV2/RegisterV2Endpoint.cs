@@ -8,7 +8,7 @@ using System.Text;
 
 namespace Senswave.Users.Api.Auth.RegisterV2;
 
-public class RegisterV2Endpoint : IEndpoint, IPublicEndpoint
+public class RegisterV2Endpoint : IEndpoint, IAuthEndpoint
 {
     public void Map(IEndpointRouteBuilder app)
     {

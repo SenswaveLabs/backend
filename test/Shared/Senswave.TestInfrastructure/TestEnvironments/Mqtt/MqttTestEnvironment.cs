@@ -3,8 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Api;
-using Senswave.Api.RateLimiters.Anonymous;
-using Senswave.Api.RateLimiters.User;
+using Senswave.Api.RateLimiters;
 using Senswave.Automations.Domain.Options;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.Devices.Domain.Devices.Options;
@@ -87,20 +86,26 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
         }
     };
 
-    public static readonly AnonymousRateLimiterOptions AnonymousRateLimiterOptions = new()
+    public static readonly RateLimitersOptions RateLimitersOptions = new()
     {
-        ReplenishmentPeriodSeconds = 1,
-        TokenLimit = 100,
-        QueueLimit = 0,
-        TokensPerPeriod = 100
-    };
-
-    public static readonly UserRateLimiterOptions UserRateLimiterOptions = new()
-    {
-        ReplenishmentPeriodSeconds = 1,
-        TokenLimit = 100,
-        QueueLimit = 0,
-        TokensPerPeriod = 100
+        Module = new()
+        {
+            TokenLimit = 100,
+            TokensPerPeriod = 100,
+            ReplenishmentPeriod = TimeSpan.FromSeconds(1)
+        },
+        Auth = new()
+        {
+            TokenLimit = 100,
+            TokensPerPeriod = 100,
+            ReplenishmentPeriod = TimeSpan.FromSeconds(1)
+        },
+        Public = new()
+        {
+            TokenLimit = 100,
+            TokensPerPeriod = 100,
+            ReplenishmentPeriod = TimeSpan.FromSeconds(1)
+        }
     };
 
     #endregion
@@ -118,8 +123,7 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
             services.ReplaceOptions(AutomationOptions);
             services.ReplaceService<TimeProvider>(Time);
 
-            services.ReplaceOptions(AnonymousRateLimiterOptions);
-            services.ReplaceOptions(UserRateLimiterOptions);
+            services.ReplaceOptions(RateLimitersOptions);
         });
     }
 

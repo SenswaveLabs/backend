@@ -8,8 +8,6 @@ using Senswave.Api.Diagnostics;
 using Senswave.Api.OpenApi;
 using Senswave.Api.Public;
 using Senswave.Api.RateLimiters;
-using Senswave.Api.RateLimiters.Anonymous;
-using Senswave.Api.RateLimiters.User;
 using Senswave.Automations.Api;
 using Senswave.DataSources.Api;
 using Senswave.Devices.Api;
@@ -202,6 +200,8 @@ public class Startup
     {
         logger.LogInformation("Modules: {modules}", string.Join(", ", _modules.Select(x => x.Name)));
 
+        app.UseTrustedProxies(rateLimitingOptions.Value);
+
         app.UseMiddleware<DiagnosticsMiddleware>();
 
         if (_environment.IsDevelopment())
@@ -251,27 +251,35 @@ public class Startup
             var defaultGroutBuilder = endpoints
                 .MapGroup("/api/v{version:apiVersion}")
                 .WithApiVersionSet(apiVersionSet)
-                .RequireRateLimiting(UserRateLimiter.PolicyName);
+                .RequireRateLimiting(RateLimiter.ModulePolicy);
 
             defaultGroutBuilder.MapEndpoints(minimalApiEndpoints);
 
             var publicVersionedGroupBuilder = endpoints
                 .MapGroup("/api/v{version:apiVersion}")
                 .WithApiVersionSet(apiVersionSet)
-                .RequireRateLimiting(AnonymousRateLimiter.PolicyName);
+                .RequireRateLimiting(RateLimiter.PublicPolicy);
 
             publicVersionedGroupBuilder.MapPublicEndpoints(minimalApiEndpoints);
 
             var publicNotVersionedGroupBuilder = endpoints
                 .MapGroup("")
-                .RequireRateLimiting(AnonymousRateLimiter.PolicyName);
+                .RequireRateLimiting(RateLimiter.PublicPolicy);
 
             publicNotVersionedGroupBuilder.MapApiPublicEndpoints();
 
             endpoints.UseLiveUpdates();
 
-            // Separte Rate Limiter
-            endpoints.UseAuthEndpoints(AnonymousRateLimiter.PolicyName);
+            var authGroupBuilder = endpoints
+                .MapGroup("")
+                .RequireRateLimiting(RateLimiter.AuthPolicy);
+
+            authGroupBuilder
+                .MapGroup("/api/v{version:apiVersion}")
+                .WithApiVersionSet(apiVersionSet)
+                .MapAuthEndpoints(minimalApiEndpoints);
+
+            authGroupBuilder.UseIdentityEndpoints();
         });
     }
 }

@@ -3,7 +3,7 @@ using Senswave.Users.Application.Auth.Google.LoginV2;
 
 namespace Senswave.Users.Api.Auth.GoogleV2;
 
-public class GoogleJwtAuthEndpoint : IEndpoint
+public class GoogleJwtAuthEndpoint : IEndpoint, IAuthEndpoint
 {
     public void Map(IEndpointRouteBuilder app)
     {
