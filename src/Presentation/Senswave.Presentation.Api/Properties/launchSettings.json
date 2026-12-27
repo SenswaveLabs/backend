@@ -13,6 +13,8 @@
 
         "MessageBus__Type": "InMemory",
 
+        "Modules__DataSource__Brokers__AllowPrivateAddresses": "true",
+
         "Diagnostics__OpenTelemetry__Enabled": "true",
         "Diagnostics__Health__Port": "5001",
 
@@ -38,6 +40,7 @@
         "MessageBus__Type": "RabbitMq",
 
         "Modules__DataSource__Brokers__IsCluster": "true",
+        "Modules__DataSource__Brokers__AllowPrivateAddresses": "true",
         "Modules__Users__Sender__ConfirmationUrl": "http://localhost:7070/api/v2/auth/confirmEmail",
         "Modules__Users__Sender__ConfirmationUrlMobile": "http://localhost:7070/api/v2/auth/confirmEmail",
         "Modules__Users__Sender__ConfirmationUrlWeb": "http://localhost:3000/confirm-email",

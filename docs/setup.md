@@ -221,5 +221,6 @@ Every pull request runs the unit, architecture, integration and end-to-end kinds
 | `port is already allocated` | Change that port in `docker/.env` |
 | Build fails because a `.dll` is used by another process | Stop the API you started from source |
 | `A compatible .NET SDK was not found` | Install the .NET 10 SDK; `global.json` requires it |
+| A local broker answers `YourServerIsNotReachable` | Set `Modules__DataSource__Brokers__AllowPrivateAddresses=true` for the API and the worker. The launch profiles and `docker/.env.template` already do. Never set it in production |
 | The API stops right after the start | Check in its log that it can reach PostgreSQL on the expected port |
 | The pre-push check does not run | Run `git config core.hooksPath`. It should print `.githooks` |

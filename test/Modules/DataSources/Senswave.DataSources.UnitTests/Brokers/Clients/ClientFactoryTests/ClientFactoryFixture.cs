@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Options;
 using Moq;
 using MQTTnet;
+using MQTTnet.Implementations;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.BrokerConnection.Clients;
 using Senswave.DataSources.BrokerConnection.Factories;
@@ -58,6 +59,7 @@ public class ClientFactoryFixture
             _clientLoggerMock.Object,
             _rateLimiterLoggerMock.Object,
             _mqttFactory,
+            new MqttClientAdapterFactory(),
             TimeProvider.System);
     }
 

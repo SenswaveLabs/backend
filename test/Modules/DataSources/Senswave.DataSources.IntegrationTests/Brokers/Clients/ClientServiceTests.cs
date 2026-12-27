@@ -115,6 +115,7 @@ public class ClientServiceTests : IClassFixture<MosquittoContainerFixture>
             _clientLoggerMock.Object,
             _rateLimiterLoggerMock.Object,
             _mqttFactory,
+            LocalBrokerAdapterFactory.Create(),
             TimeProvider.System);
 
         _mediatorMock = new();

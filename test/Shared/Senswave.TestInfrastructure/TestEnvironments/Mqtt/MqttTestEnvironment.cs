@@ -73,7 +73,8 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
         Limits = new()
         {
             Brokers = 10000
-        }
+        },
+        AllowPrivateAddresses = true
     };
 
     public static readonly HomeModuleOptions HomeOptions = new()

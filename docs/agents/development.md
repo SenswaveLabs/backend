@@ -236,6 +236,13 @@ In tests, move the clock instead of waiting:
   access token lifetime signs the user out; sign in again after `Advance`, as in
   `AuditTimestampsTests`.
 
+## Connect to a broker
+
+The address of a broker comes from a user. Create every MQTT client with the injected
+`IMqttClientAdapterFactory`: `mqttFactory.CreateMqttClient(adapterFactory)`. It resolves the host on
+each connection, rejects addresses that are not public and connects to the address it checked. Never
+call `CreateMqttClient()` without it in `src`.
+
 ## Log and trace
 
 Use message templates with the identifiers first, not string interpolation:

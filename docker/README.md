@@ -38,6 +38,8 @@ The statistics worker, which fills the database gauges of the metrics, is not st
 
 The environment has a Mosquitto broker. Inside the Compose network its host is `mqtt` (port 1883). From your machine use `localhost:7007` (set by `MQTT_PORT`). The user file in `mosquitto/pwfile` holds only test credentials, and the broker also accepts anonymous clients. The same broker also answers to the second name `mqtt-upgrade`, because the API allows one broker for each address and the upgrade test keeps its own broker while the other environment tests run.
 
+This broker has a private address, so `.env.template` sets `Modules__DataSource__Brokers__AllowPrivateAddresses=true` for the API and the worker. An `.env` file made from an older template needs this line too. Never set it in production.
+
 ## Run the published version
 
 To run the images that the main branch published, instead of building from the working tree, add the override file:

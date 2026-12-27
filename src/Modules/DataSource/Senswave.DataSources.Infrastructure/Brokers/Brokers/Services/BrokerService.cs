@@ -10,6 +10,7 @@ namespace Senswave.DataSources.Infrastructure.Brokers.Brokers.Services;
 
 internal sealed class BrokerService(
     MqttFactory factory,
+    IMqttClientAdapterFactory adapterFactory,
     ILogger<BrokerService> logger) : IBrokerService
 {
     #region Error
@@ -31,7 +32,7 @@ internal sealed class BrokerService(
         string password,
         CancellationToken cancellationToken)
     {
-        using var mqttClient = factory.CreateMqttClient();
+        using var mqttClient = factory.CreateMqttClient(adapterFactory);
 
         var disconnectOptions = new MqttClientDisconnectOptionsBuilder()
             .WithReason(MqttClientDisconnectOptionsReason.NormalDisconnection)

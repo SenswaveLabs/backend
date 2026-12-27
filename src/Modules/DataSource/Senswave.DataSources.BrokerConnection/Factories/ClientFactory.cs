@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MQTTnet;
+using MQTTnet.Adapter;
 using MQTTnet.Client;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Abstractions.Resulting;
@@ -27,6 +28,7 @@ public class ClientFactory(
     ILogger<BaseClient> baseClientLogger,
     ILogger<MessageRateLimiter> rateLimiterLogger,
     MqttFactory factory,
+    IMqttClientAdapterFactory adapterFactory,
     TimeProvider timeProvider)
 {
     #region Errors
@@ -59,7 +61,7 @@ public class ClientFactory(
             mqttOptionsBuilder.WithTlsOptions(new MqttClientTlsOptions { UseTls = true });
 
         var clientOptions = options.Value?.Client ?? new ClientOptions();
-        var mqttClient = factory.CreateMqttClient();
+        var mqttClient = factory.CreateMqttClient(adapterFactory);
 
         var rateLimiter = new MessageRateLimiter(rateLimiterLogger, rateLimiterOptions, timeProvider);
 

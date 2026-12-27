@@ -4,7 +4,8 @@
       "commandName": "Project",
       "environmentVariables": {
         "DOTNET_ENVIRONMENT": "Development",
-        "Diagnostics__Health__Port": "7001"
+        "Diagnostics__Health__Port": "7001",
+        "Modules__DataSource__Brokers__AllowPrivateAddresses": "true"
       },
       "launchBrowser": true,
       "dotnetRunMessages": true,
