@@ -24,14 +24,18 @@ public class ClientAddressTests(LimitTestEnvironment factory) : LimitFeatureTest
     private const string ConnectingIpHeader = "CF-Connecting-IP";
     private const string ForwardedForHeader = "X-Forwarded-For";
 
+    private static readonly Dictionary<(string?, string), WebApplicationFactory<Program>> Hosts = [];
+
+    private static int LastAddress;
+
     #region Public
 
     [Fact]
     public async Task Public_ConstantForwardedFor_IsLimited()
     {
         // Arrange
-        using var host = CreateHost();
-        using var client = CreateClient(host, ProxyAddress);
+        var host = GetHost();
+        using var client = CreateClient(host, NewAddress());
 
         // Act
         var accepted = await CountAccepted(client, PublicPath,
@@ -45,8 +49,8 @@ public class ClientAddressTests(LimitTestEnvironment factory) : LimitFeatureTest
     public async Task Public_RandomForwardedFor_IsLimited()
     {
         // Arrange
-        using var host = CreateHost();
-        using var client = CreateClient(host, ProxyAddress);
+        var host = GetHost();
+        using var client = CreateClient(host, NewAddress());
 
         // Act
         var accepted = await CountAccepted(client, PublicPath,
@@ -62,8 +66,8 @@ public class ClientAddressTests(LimitTestEnvironment factory) : LimitFeatureTest
     public async Task Public_HeaderFromUntrustedAddress_IsIgnored(string header)
     {
         // Arrange
-        using var host = CreateHost(TrustedNetwork, header);
-        using var client = CreateClient(host, "198.51.100.1");
+        var host = GetHost(TrustedNetwork, header);
+        using var client = CreateClient(host, NewAddress());
 
         // Act
         var accepted = await CountAccepted(client, PublicPath,
@@ -77,8 +81,8 @@ public class ClientAddressTests(LimitTestEnvironment factory) : LimitFeatureTest
     public async Task Public_ConnectingIpWithoutTrustedProxies_IsIgnored()
     {
         // Arrange
-        using var host = CreateHost();
-        using var client = CreateClient(host, ProxyAddress);
+        var host = GetHost();
+        using var client = CreateClient(host, NewAddress());
 
         // Act
         var accepted = await CountAccepted(client, PublicPath,
@@ -94,14 +98,15 @@ public class ClientAddressTests(LimitTestEnvironment factory) : LimitFeatureTest
     public async Task Public_ClientsBehindTrustedProxy_HaveSeparateLimits(string proxyAddress)
     {
         // Arrange
-        using var host = CreateHost(TrustedNetwork);
+        var host = GetHost(TrustedNetwork);
         using var client = CreateClient(host, proxyAddress);
+        var (firstAddress, secondAddress) = (NewAddress(), NewAddress());
 
         // Act
         var first = await CountAccepted(client, PublicPath,
-            (request, _) => request.Headers.Add(ConnectingIpHeader, "203.0.113.7"));
+            (request, _) => request.Headers.Add(ConnectingIpHeader, firstAddress));
         var second = await CountAccepted(client, PublicPath,
-            (request, _) => request.Headers.Add(ConnectingIpHeader, "203.0.113.8"));
+            (request, _) => request.Headers.Add(ConnectingIpHeader, secondAddress));
 
         // Assert
         Assert.Equal(Limit, first);
@@ -112,7 +117,7 @@ public class ClientAddressTests(LimitTestEnvironment factory) : LimitFeatureTest
     public async Task Public_AddressesOfOneIpv6Network_ShareLimit()
     {
         // Arrange
-        using var host = CreateHost(TrustedNetwork);
+        var host = GetHost(TrustedNetwork);
         using var client = CreateClient(host, ProxyAddress);
 
         // Act
@@ -130,14 +135,15 @@ public class ClientAddressTests(LimitTestEnvironment factory) : LimitFeatureTest
     public async Task Public_ForwardedFor_UsesOnlyAddressAddedByProxy()
     {
         // Arrange
-        using var host = CreateHost(TrustedNetwork, ForwardedForHeader);
+        var host = GetHost(TrustedNetwork, ForwardedForHeader);
         using var client = CreateClient(host, ProxyAddress);
+        var (firstAddress, secondAddress) = (NewAddress(), NewAddress());
 
         // Act
         var first = await CountAccepted(client, PublicPath,
-            (request, i) => request.Headers.Add(ForwardedForHeader, $"192.0.2.{i}, 203.0.113.7"));
+            (request, i) => request.Headers.Add(ForwardedForHeader, $"192.0.2.{i}, {firstAddress}"));
         var second = await CountAccepted(client, PublicPath,
-            (request, _) => request.Headers.Add(ForwardedForHeader, $"{Guid.NewGuid()}, 203.0.113.8"));
+            (request, _) => request.Headers.Add(ForwardedForHeader, $"{Guid.NewGuid()}, {secondAddress}"));
 
         // Assert
         Assert.Equal(Limit, first);
@@ -150,15 +156,16 @@ public class ClientAddressTests(LimitTestEnvironment factory) : LimitFeatureTest
     public async Task Public_HeaderThatIsNotSelected_IsIgnored(string selected, string notSelected)
     {
         // Arrange
-        using var host = CreateHost(TrustedNetwork, selected);
+        var host = GetHost(TrustedNetwork, selected);
         using var client = CreateClient(host, ProxyAddress);
+        var address = NewAddress();
 
         // Act
         var onlyNotSelected = await CountAccepted(client, PublicPath,
             (request, i) => request.Headers.Add(notSelected, $"203.0.113.{i}"));
         var both = await CountAccepted(client, PublicPath, (request, i) =>
         {
-            request.Headers.Add(selected, "198.51.100.7");
+            request.Headers.Add(selected, address);
             request.Headers.Add(notSelected, $"203.0.113.{i}");
         });
 
@@ -175,8 +182,8 @@ public class ClientAddressTests(LimitTestEnvironment factory) : LimitFeatureTest
     public async Task Module_RandomAuthorization_IsLimited()
     {
         // Arrange
-        using var host = CreateHost();
-        using var client = CreateClient(host, "198.51.100.1");
+        var host = GetHost();
+        using var client = CreateClient(host, NewAddress());
 
         // Act
         var accepted = await CountAccepted(client, ModulePath,
@@ -190,10 +197,11 @@ public class ClientAddressTests(LimitTestEnvironment factory) : LimitFeatureTest
     public async Task Module_UsersOnSameAddress_ShareLimit()
     {
         // Arrange
-        using var host = CreateHost();
-        using var firstClient = CreateClient(host, "198.51.100.1");
-        using var secondClient = CreateClient(host, "198.51.100.1");
-        using var otherAddressClient = CreateClient(host, "198.51.100.2");
+        var host = GetHost();
+        var sharedAddress = NewAddress();
+        using var firstClient = CreateClient(host, sharedAddress);
+        using var secondClient = CreateClient(host, sharedAddress);
+        using var otherAddressClient = CreateClient(host, NewAddress());
         await Tests.AuthorizeClient(firstClient, "user1@gmail.com");
         await Tests.AuthorizeClient(secondClient, "user2@gmail.com");
         await Tests.AuthorizeClient(otherAddressClient, "user1@gmail.com");
@@ -211,8 +219,22 @@ public class ClientAddressTests(LimitTestEnvironment factory) : LimitFeatureTest
 
     #endregion
 
-    private WebApplicationFactory<Program> CreateHost(
+    /// <summary>
+    /// Tests share a host, because a host with the rate limiter on stays in memory until the end of the run.
+    /// Each test uses its own client addresses, so tests do not share limits.
+    /// </summary>
+    private WebApplicationFactory<Program> GetHost(
         string? trustedProxy = null, string clientAddressHeader = ConnectingIpHeader)
+    {
+        var key = (trustedProxy, clientAddressHeader);
+
+        if (!Hosts.TryGetValue(key, out var host))
+            Hosts[key] = host = CreateHost(trustedProxy, clientAddressHeader);
+
+        return host;
+    }
+
+    private WebApplicationFactory<Program> CreateHost(string? trustedProxy, string clientAddressHeader)
         => Factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IStartupFilter, RemoteAddressStartupFilter>();
@@ -224,6 +246,8 @@ public class ClientAddressTests(LimitTestEnvironment factory) : LimitFeatureTest
                 Public = CreateLimit()
             });
         }));
+
+    private static string NewAddress() => $"198.51.100.{++LastAddress}";
 
     private static TokenBucketRateLimiterOptions CreateLimit() => new()
     {

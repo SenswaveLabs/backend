@@ -86,27 +86,10 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
         }
     };
 
-    public static readonly RateLimitersOptions RateLimitersOptions = new()
-    {
-        Module = new()
-        {
-            TokenLimit = 100,
-            TokensPerPeriod = 100,
-            ReplenishmentPeriod = TimeSpan.FromSeconds(1)
-        },
-        Auth = new()
-        {
-            TokenLimit = 100,
-            TokensPerPeriod = 100,
-            ReplenishmentPeriod = TimeSpan.FromSeconds(1)
-        },
-        Public = new()
-        {
-            TokenLimit = 100,
-            TokensPerPeriod = 100,
-            ReplenishmentPeriod = TimeSpan.FromSeconds(1)
-        }
-    };
+    /// <summary>
+    /// ASP.NET Core never disposes the rate limiter, so an enabled one keeps every finished host in memory.
+    /// </summary>
+    public static readonly RateLimitersOptions RateLimitersOptions = new() { Enabled = false };
 
     #endregion
 

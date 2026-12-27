@@ -97,7 +97,7 @@ public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifeti
             services.ReplaceOptions(DevicesOptions);
             services.ReplaceOptions(AutomationOptions);
 
-            // All tests share one address, so the production limits would reject them.
+            // Tests of the rate limiter turn it on in their own host.
             services.ReplaceOptions(BaseTestEnvironment.RateLimitersOptions);
         });
     }
