@@ -16,28 +16,23 @@ public class DisplayAutomationsHandler(
 {
     public async Task<Result<Models.AutomationListModel>> Handle(DisplayAutomationsQuery request, CancellationToken cancellationToken)
     {
-        // Check if user has got access to get this automations
+        var access = await automationAccessService.CanDisplayHome(
+            request.HomeId, request.UserId, DisplayAutomationsErrors.AutomationsNotFound, cancellationToken);
+
+        if (access.IsFailure)
+            return Result<Models.AutomationListModel>.Failure(access.Errors);
+
+        // The reference exists only while the home has automations.
         var homeReference = await queryAutomationRepository.GetHomeReference(request.HomeId, cancellationToken);
 
         if (homeReference is null)
         {
-            // The reference exists only while the home has automations, so ask Homes about access.
-            var access = await automationAccessService.CanDisplayHome(request.HomeId, request.UserId, cancellationToken);
-
-            if (access.IsFailure)
-                return Result<Models.AutomationListModel>.Failure(DisplayAutomationsErrors.AutomationsNotFound);
-
             logger.LogInformation("[Home: {homeId}] Home has no automations, returning an empty list.", request.HomeId);
             return Result<Models.AutomationListModel>.Success(new()
             {
                 HomeRunLimits = Models.HomeRunLimitsModel.ToDto(null, options.Value.Limits, timeProvider.GetUtcNow().UtcDateTime)
             });
         }
-
-        var homeAccess = await automationAccessService.CanDisplayHome(homeReference, request.UserId, cancellationToken);
-
-        if (homeAccess.IsFailure)
-            return Result<Models.AutomationListModel>.Failure(DisplayAutomationsErrors.AutomationsNotFound);
 
         var automations = await queryAutomationRepository.GetAutomationByHomeId(request.HomeId, cancellationToken);
 

@@ -21,21 +21,10 @@ public class AutomationAccessService(
         if (IsOwner(homeReference, userId))
             return Result.Success();
 
-        var request = new CanDisplayHomeRequest
-        {
-            UserId = userId,
-            HomeId = homeReference.HomeId
-        };
-
-        var result = await displayHomeClient.GetResponse<CanDisplayHomeResponse>(request, cancellationToken);
-
-        if (result.Message.IsSuccess)
-            return Result.Success();
-
-        return Result.Failure(AutomationAccessErrors.AutomationNotFound);
+        return await CanDisplayHome(homeReference.HomeId, userId, AutomationAccessErrors.AutomationNotFound, cancellationToken);
     }
 
-    public async Task<Result> CanDisplayHome(Guid homeId, Guid userId, CancellationToken cancellationToken)
+    public async Task<Result> CanDisplayHome(Guid homeId, Guid userId, Error notFound, CancellationToken cancellationToken)
     {
         var request = new CanDisplayHomeRequest
         {
@@ -48,7 +37,7 @@ public class AutomationAccessService(
         if (result.Message.IsSuccess)
             return Result.Success();
 
-        return Result.Failure(AutomationAccessErrors.AutomationNotFound);
+        return Result.Failure(notFound);
     }
 
     public Task<Result> CanManageHome(HomeReference homeReference, Guid userId, CancellationToken cancellationToken)
