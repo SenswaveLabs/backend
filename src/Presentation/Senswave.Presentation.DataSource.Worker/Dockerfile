@@ -14,13 +14,13 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS build-release
 WORKDIR /app
 COPY --from=build /app/publish .
 
-RUN apt-get update && apt-get install -y curl
+RUN apt-get update && apt-get install -y --no-install-recommends curl
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS build-debug
 WORKDIR /app
 COPY --from=build /app/publish .
 
-RUN apt-get update && apt-get install -y curl unzip procps
+RUN apt-get update && apt-get install -y --no-install-recommends curl unzip procps
 RUN curl -sSL https://aka.ms/getvsdbgsh | bash /dev/stdin -v latest -l /vsdbg
 
 FROM build-${BUILD_IMAGE_CONFIGURATION} AS final

@@ -10,7 +10,7 @@ RUN dotnet publish "./Senswave.Presentation.Seed.csproj" -c $BUILD_CONFIGURATION
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 
-RUN apt-get update && apt-get install -y curl
+RUN apt-get update && apt-get install -y --no-install-recommends curl
 
 WORKDIR /app
 
