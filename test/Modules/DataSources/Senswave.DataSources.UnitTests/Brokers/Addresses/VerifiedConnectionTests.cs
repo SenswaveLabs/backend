@@ -96,7 +96,7 @@ public sealed class VerifiedConnectionTests : IDisposable
         };
 
         var resolver = new FakeBrokerAddressResolver(["127.0.0.1"], ["127.0.0.1"], []);
-        using var client = new MqttFactory().CreateMqttClient(new VerifiedMqttClientAdapterFactory(resolver));
+        using var client = new MqttFactory().CreateMqttClient(CreateFactory(resolver));
 
         var clientOptions = new MqttClientOptionsBuilder()
             .WithTcpServer(Host, serverOptions.DefaultEndpointOptions.Port)
@@ -174,6 +174,9 @@ public sealed class VerifiedConnectionTests : IDisposable
         _timeout.Dispose();
     }
 
+    private static VerifiedMqttClientAdapterFactory CreateFactory(IBrokerAddressResolver resolver)
+        => new(resolver, Options.Create(new BrokerOptions()));
+
     private IMqttChannelAdapter CreateAdapter(
         IBrokerAddressResolver resolver, MqttClientTlsOptions? tlsOptions = null, string host = Host)
     {
@@ -182,7 +185,7 @@ public sealed class VerifiedConnectionTests : IDisposable
         if (tlsOptions is not null)
             builder.WithTlsOptions(tlsOptions);
 
-        return new VerifiedMqttClientAdapterFactory(resolver).CreateClientAdapter(builder.Build(), null!, MqttNetNullLogger.Instance);
+        return CreateFactory(resolver).CreateClientAdapter(builder.Build(), null!, MqttNetNullLogger.Instance);
     }
 
     private async Task<string> AcceptTls(X509Certificate2 certificate)

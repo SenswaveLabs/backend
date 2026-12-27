@@ -69,7 +69,7 @@ public class ClientFactory(
         {
             mqttOptionsBuilder
                 .WithProtocolVersion(MQTTnet.Formatter.MqttProtocolVersion.V500)
-                .WithMaximumPacketSize((uint)clientOptions.MaximalSizeOfMessageInBytes)
+                .WithMaximumPacketSize((uint)clientOptions.MaximalSizeOfPacketInBytes)
                 .WithCleanStart();
 
             var client = new MqttV5Client(
