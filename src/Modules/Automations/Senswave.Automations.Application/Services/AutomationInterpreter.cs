@@ -24,6 +24,9 @@ public class AutomationInterpreter(
             if (lastValueMessage.Message.IsFailure)
                 return Result.Failure(AutomationRunErrors.ConditionValueMissing);
 
+            if (lastValueMessage.Message.HomeId != automation.HomesReference.HomeId)
+                return Result.Failure(AutomationRunErrors.ConditionInAnotherHome);
+
             var conditionMet = InterpretCondition(
                 condition,
                 lastValueMessage.Message.LastValue.AsValue());

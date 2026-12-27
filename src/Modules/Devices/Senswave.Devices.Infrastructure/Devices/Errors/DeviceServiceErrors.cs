@@ -10,6 +10,8 @@ internal sealed class DeviceServiceErrors
 
     public static Error FailedToFindDevice = Error.NotFound("FailedToFindDevice", "Device not found as a user device.");
 
+    public static Error OperationNotInHome = Error.NotFound("OperationNotInHome", "Operation not found in the home.");
+
     public static Error DeviceIsNotPresent = Error.Conflict("DeviceIsNotPresent", "Device is not connected to the service currently.");
 
     public static Error UnsupportedDeviceTileType = Error.Failure("UnsupportedDeviceTileType", "Device tile is not allowed to send updates, please verify device tile configuration.");

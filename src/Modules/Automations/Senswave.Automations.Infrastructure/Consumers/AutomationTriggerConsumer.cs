@@ -22,6 +22,6 @@ public class AutomationTriggerConsumer(
             .GetAutomationsByHomeIdAndTrigger(homeId, operationId, context.CancellationToken);
 
         await automationActionService.ProcessAutomationWithEvent(
-            automationsToCheck, operationId, context.Message.Value, context.CancellationToken);
+            homeId, automationsToCheck, operationId, context.Message.Value, context.CancellationToken);
     }
 }

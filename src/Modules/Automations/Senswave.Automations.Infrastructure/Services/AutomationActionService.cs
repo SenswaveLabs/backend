@@ -26,6 +26,7 @@ internal sealed class AutomationActionService(
     IPublishMessageBus bus) : IAutomationActionService
 {
     public async Task ProcessAutomationWithEvent(
+        Guid homeId,
         IList<Automation> automations,
         Guid operationId,
         JsonNode? value,
@@ -62,7 +63,7 @@ internal sealed class AutomationActionService(
             }
         }
 
-        await SendResultsToDevices(automationsThatRan, cancellationToken);
+        await SendResultsToDevices(homeId, automationsThatRan, cancellationToken);
     }
 
     private async Task<Result<Automation>> Execute(Guid automationId, Guid operationId, JsonNode value, CancellationToken cancellationToken)
@@ -161,7 +162,7 @@ internal sealed class AutomationActionService(
         return Result.Success();
     }
 
-    private async Task SendResultsToDevices(List<Automation> automations, CancellationToken cancellationToken)
+    private async Task SendResultsToDevices(Guid homeId, List<Automation> automations, CancellationToken cancellationToken)
     {
         var operationsWithValues = new List<TriggerOperationWithValue>();
 
@@ -183,6 +184,8 @@ internal sealed class AutomationActionService(
             return;
         }
 
-        await bus.Publish(new ExternalDeviceActionRequest { OperationsWithValues = operationsWithValues }, cancellationToken);
+        await bus.Publish(
+            new ExternalDeviceActionRequest { HomeId = homeId, OperationsWithValues = operationsWithValues },
+            cancellationToken);
     }
 }

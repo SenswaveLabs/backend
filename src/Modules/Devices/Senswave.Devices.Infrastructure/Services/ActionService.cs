@@ -3,10 +3,12 @@ using Senswave.Devices.Application.Diagnostics;
 using Senswave.Devices.Domain.Devices.Factory;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
+using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Devices.Domain.Services;
 using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
+using Senswave.Devices.Infrastructure.Devices.Errors;
 using Senswave.Integration.DataTransfer.Devices;
 using System.Diagnostics;
 using System.Text.Json.Nodes;
@@ -18,6 +20,7 @@ internal sealed class ActionService(
         IWidgetService widgetService,
         IDeviceService deviceService,
         IDeviceQueryRepository deviceQueryRepository,
+        IOperationQueryRepository operationQueryRepository,
         DeviceTileFactory deviceTileFactory,
         IOperationActionService operationActionService,
         IPublishMessageBus bus,
@@ -42,8 +45,8 @@ internal sealed class ActionService(
     public Task<Result> WidgetAction(Guid widgetId, JsonValue value, CancellationToken cancellationToken) =>
         Measure(DeviceActionSource.Widget, () => SendWidgetAction(widgetId, value, cancellationToken));
 
-    public Task<Result> ExternalAction(Guid operationId, JsonValue value, CancellationToken cancellationToken) =>
-        Measure(DeviceActionSource.Automation, () => SendExternalAction(operationId, value, cancellationToken));
+    public Task<Result> ExternalAction(Guid homeId, Guid operationId, JsonValue value, CancellationToken cancellationToken) =>
+        Measure(DeviceActionSource.Automation, () => SendExternalAction(homeId, operationId, value, cancellationToken));
 
     private async Task<Result> Measure(DeviceActionSource source, Func<Task<Result>> action)
     {
@@ -125,9 +128,18 @@ internal sealed class ActionService(
         return Result.Success();
     }
 
-    private async Task<Result> SendExternalAction(Guid operationId, JsonValue value, CancellationToken cancellationToken)
+    private async Task<Result> SendExternalAction(Guid homeId, Guid operationId, JsonValue value, CancellationToken cancellationToken)
     {
         logger.LogDebug("[Operation: {operationId}] Starting external action.", operationId);
+
+        var isInHome = await operationQueryRepository.AreOperationsInHome(homeId, [operationId], cancellationToken);
+
+        if (!isInHome)
+        {
+            logger.LogWarning("[Operation: {operationId}] [Home: {homeId}] Operation does not belong to the home of the action.",
+                operationId, homeId);
+            return Result.Failure(DeviceServiceErrors.OperationNotInHome);
+        }
 
         var presence = await deviceService.IsDevicePresentByOperationId(operationId, cancellationToken);
 

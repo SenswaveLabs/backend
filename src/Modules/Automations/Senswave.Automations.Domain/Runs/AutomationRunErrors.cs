@@ -23,6 +23,9 @@ public static class AutomationRunErrors
     public static Error ConditionValueMissing =>
         Error.Failure("ConditionValueMissing", "The operation of a condition has no last value.");
 
+    public static Error ConditionInAnotherHome =>
+        Error.Failure("ConditionInAnotherHome", "The operation of a condition belongs to another home.");
+
     public static Error InvalidCondition =>
         Error.Failure("InvalidCondition", "The stored condition cannot be created.");
 

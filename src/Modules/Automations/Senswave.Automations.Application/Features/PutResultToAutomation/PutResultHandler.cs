@@ -24,7 +24,8 @@ public class PutResultHandler(
 
         if (request.Result!.OperationId is { } operationId)
         {
-            var canActOperation = await automationAccessService.CanActDevices([operationId], request.UserId, cancellationToken);
+            var canActOperation = await automationAccessService.CanActDevices(
+                automation.HomesReference.HomeId, [operationId], request.UserId, cancellationToken);
 
             if (!canActOperation)
                 return Result.Failure(canActOperation.Errors);

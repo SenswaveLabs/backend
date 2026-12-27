@@ -198,6 +198,7 @@ public class TriggerAutomationFromDeviceTest(MqttTestEnvironment factory) : Mqtt
         // but in the meantime the device turns off so we cannot send it normally
         var request = new ExternalDeviceActionRequest
         {
+            HomeId = home,
             OperationsWithValues =
             [
                 new TriggerOperationWithValue

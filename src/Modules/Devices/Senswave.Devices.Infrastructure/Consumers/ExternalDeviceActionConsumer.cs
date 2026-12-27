@@ -18,6 +18,7 @@ public class ExternalDeviceActionConsumer(
                 operationWithValue.OperationId);
 
             var result = await actionService.ExternalAction(
+                request.HomeId,
                 operationWithValue.OperationId,
                 operationWithValue.Value,
                 context.CancellationToken);

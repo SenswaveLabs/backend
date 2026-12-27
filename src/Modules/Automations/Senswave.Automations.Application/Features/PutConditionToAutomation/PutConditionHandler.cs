@@ -22,8 +22,8 @@ public class PutConditionHandler(
         if (canManage.IsFailure)
             return Result.Failure(canManage.Errors);
 
-        var canActOperation =
-            await automationAccessService.CanActDevices([request.AutomationCondition!.OperationId], request.UserId, cancellationToken);
+        var canActOperation = await automationAccessService.CanActDevices(
+            automation.HomesReference.HomeId, [request.AutomationCondition!.OperationId], request.UserId, cancellationToken);
 
         if (!canActOperation)
             return Result.Failure(canActOperation.Errors);
