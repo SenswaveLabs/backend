@@ -10,6 +10,7 @@ internal sealed class CreateDeviceEndpoint : IEndpoint
             .WithGroupName(DevicesModule.GroupName)
             .Produces<DeviceCreatedResponse>(201)
             .Produces(401)
+            .Produces<ErrorProblemDetails>(403)
             .Produces<ErrorProblemDetails>(404)
             .Produces<ErrorProblemDetails>(400);
     }
