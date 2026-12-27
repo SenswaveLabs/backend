@@ -134,6 +134,6 @@ public class DeleteHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
         var response = await client.DeleteAsync($"{Paths.HomesPath}/{homeId}/datasource");
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 }

@@ -10,6 +10,7 @@ internal sealed class DeleteRoomEndpoint : IEndpoint
             .WithGroupName(HomesModule.GroupName)
             .WithDescription("Delete a room from a home.")
             .Produces(204)
+            .Produces<ErrorProblemDetails>(403)
             .Produces<ErrorProblemDetails>(404)
             .Produces<ErrorProblemDetails>(400);
     }

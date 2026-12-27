@@ -75,7 +75,7 @@ if (widget is null)
 
 - When something you called returns a failure, pass on its `Errors`. Do not replace them with
   a more general error.
-- The error type sets the status code: `Validation` and `Failure` 400, `NotFound` 404,
+- The error type sets the status code: `Validation` and `Failure` 400, `Forbidden` 403, `NotFound` 404,
   `Conflict` 409, `ServerError` 500.
 - Accept a `CancellationToken` and pass it to every database and message call.
 - Put rules about operations, widgets, tiles and dashboards in `Domain`, so that every feature

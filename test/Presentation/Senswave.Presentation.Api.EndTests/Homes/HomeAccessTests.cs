@@ -1,15 +1,15 @@
 namespace Senswave.Presentation.Api.EndTests.Homes;
 
 /// <summary>
-/// What a guest of each sharing type and a stranger can do with a home. The API answers 400, not
-/// 403, when an account lacks the right, and 400 to a stranger who reads, edits or deletes the
-/// home and 404 to a stranger who lists its rooms, as the end-to-end tests of the Homes module assert.
+/// What a guest of each sharing type and a stranger can do with a home. The API answers 403
+/// to a guest who lacks the right, and 404 to a stranger, the same as for a home that does not
+/// exist.
 /// </summary>
 [Trait("Collection", "EnvironmentTests")]
 public class HomeAccessTests(EnvironmentFixture fixture, ITestOutputHelper output) : EnvironmentTest(fixture, output)
 {
     [Theory]
-    [InlineData("Display", HttpStatusCode.BadRequest, HttpStatusCode.BadRequest)]
+    [InlineData("Display", HttpStatusCode.Forbidden, HttpStatusCode.Forbidden)]
     [InlineData("Manage", HttpStatusCode.NoContent, HttpStatusCode.Created)]
     public async Task Guest_HasTheAccessOfTheSharingType(string sharingType, HttpStatusCode patchStatus, HttpStatusCode createRoomStatus)
     {
@@ -50,9 +50,9 @@ public class HomeAccessTests(EnvironmentFixture fixture, ITestOutputHelper outpu
         using var rooms = await Intruder.GetAsync($"{Paths.RoomsPath(homeId)}/display");
 
         // Assert
-        await Assert.Status(HttpStatusCode.BadRequest, read);
-        await Assert.Status(HttpStatusCode.BadRequest, patch);
-        await Assert.Status(HttpStatusCode.BadRequest, delete);
+        await Assert.Status(HttpStatusCode.NotFound, read);
+        await Assert.Status(HttpStatusCode.NotFound, patch);
+        await Assert.Status(HttpStatusCode.NotFound, delete);
         await Assert.Status(HttpStatusCode.NotFound, rooms);
 
         using var ownerRead = await Owner.GetAsync($"{Paths.HomesPath}/{homeId}");

@@ -250,11 +250,11 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         Assert.Contains(await ReadRoomNames(homeId), name => name == RoomName);
         Assert.NotNull(await FindSharing(homeId, GuestSession.Account.Email));
 
-        // Assert: the guest reads the home, the intruder cannot reach it (the API answers 400)
+        // Assert: the guest reads the home, the intruder cannot reach it (the API answers 404)
         using var guestRead = await Guest.GetAsync($"{Paths.HomesPath}/{homeId}");
         await Assert.Status(HttpStatusCode.OK, guestRead);
         using var intruderRead = await Intruder.GetAsync($"{Paths.HomesPath}/{homeId}");
-        await Assert.Status(HttpStatusCode.BadRequest, intruderRead);
+        await Assert.Status(HttpStatusCode.NotFound, intruderRead);
 
         // Assert: the setting of the first phase is still there
         Assert.Equal(KnownTheme, await ReadTheme());
@@ -388,10 +388,10 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         // Act: delete the home
         using var delete = await Owner.DeleteAsync($"{Paths.HomesPath}/{homeId}");
 
-        // Assert: the API answers 400 for a home that the account does not own, also a deleted one
+        // Assert: the API answers 404 for a deleted home
         await Assert.Status(HttpStatusCode.NoContent, delete);
         using var readDeleted = await Owner.GetAsync($"{Paths.HomesPath}/{homeId}");
-        await Assert.Status(HttpStatusCode.BadRequest, readDeleted);
+        await Assert.Status(HttpStatusCode.NotFound, readDeleted);
 
         // Act: delete the broker, which the API allows only when no home uses it
         using var deleteBroker = await Owner.DeleteAsync($"{Paths.BrokersPath}/{brokerId}");

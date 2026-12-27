@@ -20,10 +20,10 @@ public class HomeSharingTests(EnvironmentFixture fixture, ITestOutputHelper outp
         // Act: the guest leaves
         using var leave = await Guest.DeleteAsync($"{Paths.HomesPath}/sharings/leave/{homeId}");
 
-        // Assert: the API answers 400 for a home that the account cannot see
+        // Assert: the API answers 404 for a home that the account cannot see
         await Assert.Status(HttpStatusCode.NoContent, leave);
         using var readAfterLeave = await Guest.GetAsync($"{Paths.HomesPath}/{homeId}");
-        await Assert.Status(HttpStatusCode.BadRequest, readAfterLeave);
+        await Assert.Status(HttpStatusCode.NotFound, readAfterLeave);
         Assert.Null(await FindSharing(homeId, GuestSession.Account.Email));
     }
 
@@ -40,7 +40,7 @@ public class HomeSharingTests(EnvironmentFixture fixture, ITestOutputHelper outp
         // Assert
         await Assert.Status(HttpStatusCode.NoContent, delete);
         using var guestRead = await Guest.GetAsync($"{Paths.HomesPath}/{homeId}");
-        await Assert.Status(HttpStatusCode.BadRequest, guestRead);
+        await Assert.Status(HttpStatusCode.NotFound, guestRead);
         Assert.Null(await FindSharing(homeId, GuestSession.Account.Email));
     }
 }
