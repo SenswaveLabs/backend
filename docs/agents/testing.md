@@ -35,6 +35,9 @@ Do not write unit tests for endpoints or handlers; see
   background worker of any host can process data that your test created, so set up mocks for a
   unique value, such as the test's own email, and wait for the result instead of switching a worker
   off. `UpdateSetting` changes the configuration of your test's host only.
+- `appsettings.Test.json` turns off the rate limiter and the telemetry export. ASP.NET Core never
+  disposes the limiter, so its timer keeps every finished host in memory and CI runs out of it. Test
+  rate limits in `LimitTestEnvironment`, which has the limiter on.
 - For an endpoint, cover no login (401), a stranger, a person with shared access, the successful
   case and each error it returns. A stranger gets 404, or 400 where the module answers so (for
   example `homes/{homeId}`); assert what the existing tests of the module assert.

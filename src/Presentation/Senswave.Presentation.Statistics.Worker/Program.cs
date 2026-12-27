@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Senswave.Automations.Infrastructure;
+using Senswave.DataSources.Infrastructure;
 using Senswave.Devices.Infrastructure;
 using Senswave.Homes.Infrastructure;
 using Senswave.Infrastructure.Diagnostics.OpenTelemetry;
@@ -22,6 +23,7 @@ builder.Services.AddDbContext<UsersContext>();
 builder.Services.AddDbContext<DevicesContext>();
 builder.Services.AddDbContext<HomesContext>();
 builder.Services.AddDbContext<AutomationsContext>();
+builder.Services.AddDbContext<DataSourcesContext>();
 builder.Services.AddSingleton<StatisticsMetrics>();
 builder.Services.AddHostedService<StatisticsWorker>();
 

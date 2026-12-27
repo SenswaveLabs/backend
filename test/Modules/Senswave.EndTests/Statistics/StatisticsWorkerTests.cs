@@ -20,6 +20,7 @@ public class StatisticsWorkerTests(BaseTestEnvironment factory) : BaseFeatureTes
         // Arrange
         var (client, _, _) = await CreateClientWithConsent();
         await client.GetAsync(Paths.UsersPath);
+        await PostBroker();
 
         using var meterFactory = new TestMeterFactory();
         using var registered = new MetricRecorder<long>(meterFactory, "senswave.users.registered");
@@ -27,11 +28,12 @@ public class StatisticsWorkerTests(BaseTestEnvironment factory) : BaseFeatureTes
         using var devices = new MetricRecorder<long>(meterFactory, "senswave.inventory.devices");
         using var homes = new MetricRecorder<long>(meterFactory, "senswave.inventory.homes");
         using var automations = new MetricRecorder<long>(meterFactory, "senswave.inventory.automations");
+        using var brokers = new MetricRecorder<long>(meterFactory, "senswave.inventory.brokers");
         using var worker = CreateWorker(meterFactory, new OpenTelemetryOptions { Enabled = true });
 
         // Act
         await worker.StartAsync(CancellationToken.None);
-        await WaitUntil(() => automations.Measurements.Count == 2);
+        await WaitUntil(() => brokers.Measurements.Count == 1);
         await worker.StopAsync(CancellationToken.None);
 
         // Assert: other tests use the same database, so exact counts are not known.
@@ -41,6 +43,7 @@ public class StatisticsWorkerTests(BaseTestEnvironment factory) : BaseFeatureTes
         Assert.Single(devices.Measurements);
         Assert.Single(homes.Measurements);
         Assert.Equal([true, false], automations.Measurements.Select(x => x.Tag("automation.enabled")));
+        Assert.True(Assert.Single(brokers.Measurements).Value >= 1);
     }
 
     [Fact]

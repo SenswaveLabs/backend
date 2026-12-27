@@ -24,6 +24,9 @@ public sealed class StatisticsMetrics(IMeterFactory meterFactory)
     private readonly Gauge<long> _automations = meterFactory.Create(SenswaveMeters.Automations)
         .CreateGauge<long>("senswave.inventory.automations", "{automation}", "Number of automations.");
 
+    private readonly Gauge<long> _brokers = meterFactory.Create(SenswaveMeters.DataSources)
+        .CreateGauge<long>("senswave.inventory.brokers", "{broker}", "Number of brokers.");
+
     public void RecordRegisteredUsers(long count) => _registeredUsers.Record(count);
 
     public void RecordActiveUsers(int windowDays, long count) =>
@@ -35,4 +38,6 @@ public sealed class StatisticsMetrics(IMeterFactory meterFactory)
 
     public void RecordAutomations(bool enabled, long count) =>
         _automations.Record(count, new KeyValuePair<string, object?>("automation.enabled", enabled));
+
+    public void RecordBrokers(long count) => _brokers.Record(count);
 }

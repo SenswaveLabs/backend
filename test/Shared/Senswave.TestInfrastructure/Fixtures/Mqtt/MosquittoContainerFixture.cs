@@ -9,7 +9,7 @@ public class MosquittoContainerFixture : IMqttFixture
     private IContainer? _container;
     private IFutureDockerImage? _image;
 
-    public string Hostname => "localhost";
+    public string Hostname => _container!.Hostname;
 
     public int Port => _container!.GetMappedPublicPort(1883);
 

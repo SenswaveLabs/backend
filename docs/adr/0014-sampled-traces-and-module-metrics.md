@@ -28,8 +28,8 @@ group and recipient counts into attributes.
 - Instruments are named `senswave.<area>.<thing>`. Attribute values come from a small, fixed set:
   enums mapped by a `switch`, or error codes in `error.type`. Ids, counts and free text are never
   attributes; counts go to a histogram.
-- Gauges that need the database (registered and active users, number of devices, homes, automations)
-  come from a separate program, `Senswave.Presentation.Statistics.Worker` (image
+- Gauges that need the database (registered and active users, number of devices, homes, automations,
+  brokers) come from a separate program, `Senswave.Presentation.Statistics.Worker` (image
   `senswave-statistics-worker`). One `StatisticsWorker` reads the counts of all modules every
   `StatisticsRefreshSeconds` (300 by default) and records them on the meters of the modules. It does
   nothing when OpenTelemetry is disabled.
