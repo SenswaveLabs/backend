@@ -4,6 +4,7 @@ using MQTTnet.Client;
 using Senswave.Abstractions.Collections;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Abstractions.Resulting;
+using Senswave.DataSources.BrokerConnection.Channels;
 using Senswave.DataSources.BrokerConnection.RateLimiters;
 using Senswave.DataSources.Domain.Brokers.Clients.Entities;
 using Senswave.DataSources.Domain.Brokers.Clients.Options;
@@ -61,6 +62,8 @@ public abstract class BaseClient : IClient
     #region Properties
 
     private bool _clientStoppedByUser = false;
+
+    private volatile bool _packetLimitExceeded;
 
     public bool AllowReconnecting { get; private set; } = true;
 
@@ -460,6 +463,9 @@ public abstract class BaseClient : IClient
         activity?.AddTag("mqtt.client.session_id", SessionId);
         activity?.AddTag("mqtt.event.topic", args.ApplicationMessage.Topic);
 
+        if (IsTooLong(args.ApplicationMessage, activity))
+            return;
+
         var message = Encoding.UTF8.GetString(args.ApplicationMessage.PayloadSegment);
 
         await ProcessReceivedMessage(args.ApplicationMessage.Topic, message);
@@ -513,6 +519,12 @@ public abstract class BaseClient : IClient
     {
         try
         {
+            if (arg.Exception?.GetBaseException() is PacketTooLargeException)
+            {
+                await StopAfterTooLargePacket();
+                return;
+            }
+
             if (Remove)
                 return;
 
@@ -576,6 +588,21 @@ public abstract class BaseClient : IClient
 
     #region Protected
 
+    protected bool IsTooLong(MqttApplicationMessage message, Activity? activity)
+    {
+        if (message.PayloadSegment.Count <= _options.MaximalSizeOfMessageInBytes)
+            return false;
+
+        _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Message is too long ignoring message.",
+            BrokerId,
+            SessionId,
+            message.Topic);
+
+        activity?.AddEvent(new("Message is too long."));
+
+        return true;
+    }
+
     protected virtual async Task ProcessReceivedMessage(string topic, string message)
     {
         using var activity = _activityProvider.StartActivity("Mqtt /callback/received");
@@ -632,6 +659,34 @@ public abstract class BaseClient : IClient
         }
     }
 
+    private async Task StopAfterTooLargePacket()
+    {
+        _packetLimitExceeded = true;
+
+        // Start, Restart and Reconnect hold the semaphore until OnConnected ends. Without the wait,
+        // OnConnected could still report the client as connected after it was stopped here.
+        await _stateSemaphore.WaitAsync();
+
+        try
+        {
+            if (Remove || _clientStoppedByUser || _client.IsConnected)
+                return;
+
+            _logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] Broker sent a packet over the size limit, client stopping.",
+                BrokerId, SessionId);
+
+            Remove = true;
+            await _bus.Publish(
+                Disconnected($"The broker sent a packet larger than {_options.MaximalSizeOfPacketInBytes} bytes, so the connection was stopped. " +
+                    "Remove the large message from the broker, also if it is retained, and start the connection again."),
+                DefaultCanncellation);
+        }
+        finally
+        {
+            _packetLimitExceeded = false;
+            _stateSemaphore.Release();
+        }
+    }
 
     protected async Task Reconnect(string reason)
     {
@@ -679,6 +734,9 @@ public abstract class BaseClient : IClient
 
                 var delay = _options.ReconnectMilisecondSpanBetweenAttempts * tries;
                 await Task.Delay(delay);
+
+                if (_packetLimitExceeded)
+                    return;
 
                 if (_client.IsConnected)
                 {

@@ -31,6 +31,9 @@ The backend is a modular monolith. The reasons behind the main choices are in th
 From a device to the app:
 
 1. The broker connection receives an MQTT message and publishes `MessageReceivedEvent`.
+   It ignores a message over `MaximalSizeOfMessageInBytes`. A packet over
+   `MaximalSizeOfPacketInBytes` stops the client, without reconnecting. An MQTT 5 client
+   also tells the broker this limit, so a correct broker does not send such a packet.
 2. DataSources finds the subscription and publishes `MessageReceivedFromDeviceEvent`.
 3. Devices turns the payload into a value for each operation that uses the subscription and
    saves it.

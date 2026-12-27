@@ -103,20 +103,10 @@ public class MqttV3Client(
         activity?.AddTag("mqtt.client.session_id", SessionId);
         activity?.AddTag("mqtt.event.topic", args.ApplicationMessage.Topic);
 
-        var payloadLength = args.ApplicationMessage.PayloadSegment.Count;
-
-        if (payloadLength > _options.MaximalSizeOfMessageInBytes)
-        {
-            _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Message is too long ignoring message.",
-                BrokerId,
-                SessionId,
-                args.ApplicationMessage.Topic);
-
-            activity?.AddEvent(new("Message is too long."));
+        if (IsTooLong(args.ApplicationMessage, activity))
             return;
-        }
 
-        activity?.AddTag("mqtt.event.length", payloadLength);
+        activity?.AddTag("mqtt.event.length", args.ApplicationMessage.PayloadSegment.Count);
 
         var message = Encoding.UTF8.GetString(args.ApplicationMessage.PayloadSegment);
 
