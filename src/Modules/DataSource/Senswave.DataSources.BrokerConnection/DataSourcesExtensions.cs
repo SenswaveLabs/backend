@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MQTTnet;
+using Senswave.DataSources.BrokerConnection.Addresses;
 using Senswave.DataSources.BrokerConnection.Factories;
 using Senswave.DataSources.BrokerConnection.Features.Cleanup;
 using Senswave.DataSources.BrokerConnection.Features.ClientExists;
@@ -40,6 +41,7 @@ public static class DataSourcesExtensions
         services.RegisterConsumer<WorkerStatusConsumer>();
 
         services.TryAddTransient<MqttFactory>();
+        services.AddVerifiedBrokerAddresses();
         services.AddTransient<ClientFactory>();
 
         services.AddSingleton<IClientService, ClientService>();

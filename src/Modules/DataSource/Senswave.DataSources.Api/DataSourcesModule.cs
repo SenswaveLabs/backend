@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Senswave.Abstractions.Modules;
 using Senswave.DataSources.Application;
 using Senswave.DataSources.BrokerConnection;
+using Senswave.DataSources.BrokerConnection.Addresses;
 using Senswave.DataSources.BrokerConnection.Features.Status;
 using Senswave.DataSources.Domain;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
@@ -30,7 +31,8 @@ public class DataSourcesModule : ISenswaveModule
     {
         services.AddDataSourcesDomain(configuration)
             .AddDataSourcesInfrastructure()
-            .AddDataSourcesApplication();
+            .AddDataSourcesApplication()
+            .AddVerifiedBrokerAddresses();
 
         var assembly = typeof(DataSourcesModule).Assembly;
 
