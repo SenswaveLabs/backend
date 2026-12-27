@@ -30,4 +30,9 @@ WORKDIR /app
 EXPOSE 5001
 EXPOSE 8080
 
+# The app writes its log files here. A new named volume gets this owner too.
+RUN mkdir -p logs && chown $APP_UID:$APP_UID logs
+
+USER $APP_UID
+
 ENTRYPOINT ["dotnet", "Senswave.Presentation.DataSource.Worker.dll"]
