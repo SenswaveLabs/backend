@@ -20,4 +20,9 @@ WORKDIR /app
 
 COPY --from=build /app/publish .
 
+# The app writes its log files here. A new named volume gets this owner too.
+RUN mkdir -p Logs && chown $APP_UID:$APP_UID Logs
+
+USER $APP_UID
+
 ENTRYPOINT ["dotnet", "Senswave.Presentation.Seed.dll"]

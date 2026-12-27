@@ -25,4 +25,9 @@ FROM build-${BUILD_IMAGE_CONFIGURATION} AS final
 
 WORKDIR /app
 
+# The app writes its log files here. A new named volume gets this owner too.
+RUN mkdir -p logs && chown $APP_UID:$APP_UID logs
+
+USER $APP_UID
+
 ENTRYPOINT ["dotnet", "Senswave.Presentation.Statistics.Worker.dll"]
