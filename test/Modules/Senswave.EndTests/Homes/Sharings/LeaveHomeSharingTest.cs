@@ -107,7 +107,7 @@ public class LeaveHomeSharingTest(BaseTestEnvironment factory) : BaseFeatureTest
         var jsonResponseAssert = JsonSerializer.Deserialize<HomeSharingResponse>(await getResponseAssert.Content.ReadAsStringAsync());
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
         Assert.Equal(HttpStatusCode.OK, getResponseAssert.StatusCode);
         Assert.NotNull(jsonResponseAssert);

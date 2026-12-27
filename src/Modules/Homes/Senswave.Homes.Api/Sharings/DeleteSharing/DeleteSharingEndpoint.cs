@@ -9,6 +9,8 @@ internal sealed class DeleteSharingEndpoint : IEndpoint
             .WithTags(HomesModule.SharingTag)
             .WithGroupName(HomesModule.GroupName)
             .Produces(204)
+            .Produces<ErrorProblemDetails>(400)
+            .Produces<ErrorProblemDetails>(403)
             .Produces<ErrorProblemDetails>(404);
     }
 

@@ -22,7 +22,8 @@ public class DeleteSharingHandler(
             return Result<Guid>.Failure(DeleteSharingErrors.HomeSharingNotFound);
         }
 
-        var isOwner = await accessService.IsOwner(request.UserId, homeSharing.HomeId, cancellationToken);
+        var isOwner = await accessService.IsOwner(
+            request.UserId, homeSharing.HomeId, DeleteSharingErrors.HomeSharingNotFound, cancellationToken);
 
         if (!isOwner)
             return Result<Guid>.Failure(isOwner.Errors);

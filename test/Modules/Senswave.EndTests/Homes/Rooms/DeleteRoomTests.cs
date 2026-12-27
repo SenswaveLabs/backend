@@ -74,7 +74,7 @@ public class DeleteRoomTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var roomsResponse = await client.GetAsync($"{Paths.RoomsPath(home)}/display");
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, roomsResponse.StatusCode);
     }
 }

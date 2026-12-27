@@ -11,6 +11,7 @@ internal sealed class LeaveSharingEndpoint : IEndpoint
             .WithDescription("Allows user to leave home that he was invited to.")
             .Produces(204)
             .Produces<ErrorProblemDetails>(400)
+            .Produces<ErrorProblemDetails>(404)
             .Produces<ErrorProblemDetails>(500);
     }
 

@@ -23,7 +23,7 @@ public sealed class CreateRoomHandler(
         var roomExists = await queryRepository.RoomExists(request.HomeId, request.Name, cancellationToken);
 
         if (roomExists)
-            return Result<Room>.Failure([CreateRoomError.RoomAlreadyExists]);
+            return Result<Room>.Failure(CreateRoomError.RoomAlreadyExists);
 
         //TODO: Redis Lock per User
 

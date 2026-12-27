@@ -86,7 +86,7 @@ public class GetHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factory)
         var response = await client.GetAsync($"{Paths.HomesPath}/{id}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Fact]
