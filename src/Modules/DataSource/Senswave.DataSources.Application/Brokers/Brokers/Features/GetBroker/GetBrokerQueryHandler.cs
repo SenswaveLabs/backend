@@ -14,7 +14,7 @@ public class GetBrokerQueryHandler(
         if (broker is null)
         {
             logger.LogWarning("[User: {userId}] Broker with id = {brokerId} not found.", request.UserId, request.BrokerId);
-            return Result<Broker>.Failure([GetBrokerErrors.NotFound]);
+            return Result<Broker>.Failure(GetBrokerErrors.NotFound);
         }
 
         logger.LogDebug("[User: {userId}] [Broker: {brokerId}] Broker found.", request.UserId, request.BrokerId);

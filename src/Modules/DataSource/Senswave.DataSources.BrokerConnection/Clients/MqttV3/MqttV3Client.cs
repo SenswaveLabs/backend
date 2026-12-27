@@ -52,7 +52,7 @@ public class MqttV3Client(
             if (!_client.IsConnected)
             {
                 _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cannot publish message when client is disconnected.", BrokerId, SessionId);
-                return Result.Failure([ClientNotConnected]);
+                return Result.Failure(ClientNotConnected);
             }
 
             var semaphorePublishTimeout = _options.MqttV3.PublishTimeoutMiliseconds;
@@ -61,7 +61,7 @@ public class MqttV3Client(
 
             // If no access return
             if (!enteredSemaphore)
-                return Result.Failure([FailedToSendMessage]);
+                return Result.Failure(FailedToSendMessage);
 
             if (!_publishedMessages.TryGetValue(topic, out var value))
             {
@@ -83,7 +83,7 @@ public class MqttV3Client(
         catch (OperationCanceledException)
         {
             _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Publish operation was cancelled.", BrokerId, SessionId);
-            return Result.Failure([OperationCancelled]);
+            return Result.Failure(OperationCancelled);
         }
         finally
         {

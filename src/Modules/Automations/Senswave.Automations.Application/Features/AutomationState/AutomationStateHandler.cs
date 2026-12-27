@@ -13,12 +13,12 @@ public class AutomationStateHandler(
         var automation = await commandAutomationRepository.GetAutomation(request.AutomationId, cancellationToken);
 
         if (automation == null)
-            return Result.Failure([AutomationStateErrors.AutomationNotFound]);
+            return Result.Failure(AutomationAccessErrors.AutomationNotFound);
 
         var canEnable = await accessService.CanManageHome(automation.HomesReference, request.UserId, cancellationToken);
 
         if (canEnable.IsFailure)
-            return Result.Failure([AutomationStateErrors.AccessDenied]);
+            return Result.Failure(canEnable.Errors);
 
         automation.IsEnabled = request.IsEnabled;
 

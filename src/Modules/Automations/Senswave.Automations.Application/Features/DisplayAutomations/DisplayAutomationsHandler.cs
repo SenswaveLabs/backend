@@ -25,7 +25,7 @@ public class DisplayAutomationsHandler(
             var access = await automationAccessService.CanDisplayHome(request.HomeId, request.UserId, cancellationToken);
 
             if (access.IsFailure)
-                return Result<Models.AutomationListModel>.Failure([DisplayAutomationsErrors.AutomationsNotFound]);
+                return Result<Models.AutomationListModel>.Failure(DisplayAutomationsErrors.AutomationsNotFound);
 
             logger.LogInformation("[Home: {homeId}] Home has no automations, returning an empty list.", request.HomeId);
             return Result<Models.AutomationListModel>.Success(new()
@@ -37,7 +37,7 @@ public class DisplayAutomationsHandler(
         var homeAccess = await automationAccessService.CanDisplayHome(homeReference, request.UserId, cancellationToken);
 
         if (homeAccess.IsFailure)
-            return Result<Models.AutomationListModel>.Failure([DisplayAutomationsErrors.AutomationsNotFound]);
+            return Result<Models.AutomationListModel>.Failure(DisplayAutomationsErrors.AutomationsNotFound);
 
         var automations = await queryAutomationRepository.GetAutomationByHomeId(request.HomeId, cancellationToken);
 

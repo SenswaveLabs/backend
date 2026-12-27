@@ -46,7 +46,7 @@ public class ClientFactory(
                 data.BrokerId,
                 data.SessionId);
 
-            return Result<IClient>.Failure([ClientHasInvalidConfigration]);
+            return Result<IClient>.Failure(ClientHasInvalidConfigration);
         }
 
         var mqttOptionsBuilder = new MqttClientOptionsBuilder();
@@ -122,6 +122,6 @@ public class ClientFactory(
             data.BrokerId,
             data.SessionId);
 
-        return Result<IClient>.Failure([FailedToCreateClient]);
+        return Result<IClient>.Failure(FailedToCreateClient);
     }
 }

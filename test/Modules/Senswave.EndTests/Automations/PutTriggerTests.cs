@@ -144,7 +144,7 @@ public class PutTriggerTests(BaseTestEnvironment factory) : BaseFeatureTest(fact
         var response = await PutTrigger(friend, entities.AutomationId, entities.OperationId2);
 
         // Assert
-        Assert.Equal(privilege == ManagePrivilege ? HttpStatusCode.OK : HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(privilege == ManagePrivilege ? HttpStatusCode.OK : HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Equal(privilege == ManagePrivilege ? 2 : 1, (await AutomationAssertions.GetTriggers(owner, entities.AutomationId)).Count);
     }
 

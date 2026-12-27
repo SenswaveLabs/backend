@@ -28,8 +28,8 @@ phase reads the displays of the device and the dashboard, lets the guest rename 
 the device sharing, sends a widget action, and runs the automation with a message of a device; the
 rows name the ordinary tests first.
 
-On some Automations endpoints "no access" answers 400, on others 404; the tests assert today's
-statuses.
+In Homes and Automations a stranger gets 404 on every endpoint, the same as for a missing id. A guest
+who lacks the right gets 403.
 
 The live updates hub `signalr/liveupdates/live` is not an endpoint of this table;
 `DeviceMessagingTests.DevicePublishes_ValueIsShownAndArrivesAsALiveUpdate` covers it.
@@ -128,11 +128,11 @@ The live updates hub `signalr/liveupdates/live` is not an endpoint of this table
 | PATCH | devices/widgets/{widgetId} | 1 | `WidgetTests.Widget_LifecycleStateAndTypes`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
 | PUT | automations/{automationId}/state | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationAccessTests.AccessFollowsTheHomeSharing`, `AutomationMessagingTests` (through `SetAutomationState`) | 4 |
 | POST | automations | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationMessagingTests` (through `CreateAutomation`), `UpgradeTests.BeforeUpgrade_CreatesTheDataSet` (through `CreateUpgradeResource`) | 4 |
-| DELETE | automations/{automationId} | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationAccessTests.AccessFollowsTheHomeSharing` (400 for a stranger), `UpgradeTests.AfterUpgrade_TheDataSetSurvived` | 4 |
+| DELETE | automations/{automationId} | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationAccessTests.AccessFollowsTheHomeSharing` (404 for a stranger), `UpgradeTests.AfterUpgrade_TheDataSetSurvived` | 4 |
 | DELETE | automations/conditions/{conditionId} | 1 | `AutomationTests.OwnerAddsAndRemovesTriggersConditionsAndResults` | 4 |
 | DELETE | automations/results/{resultId} | 1 | `AutomationTests.OwnerAddsAndRemovesTriggersConditionsAndResults` | 4 |
 | GET | automations/display | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationAccessTests.AccessFollowsTheHomeSharing` (404 for a stranger), `AutomationMessagingTests`, `UpgradeTests.AfterUpgrade_TheDataSetSurvived` | 4 |
-| GET | automations/{automationId} | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationAccessTests.AccessFollowsTheHomeSharing` (400 for a stranger), `AutomationMessagingTests`, `UpgradeTests.AfterUpgrade_TheDataSetSurvived` | 4 |
+| GET | automations/{automationId} | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationAccessTests.AccessFollowsTheHomeSharing` (404 for a stranger), `AutomationMessagingTests`, `UpgradeTests.AfterUpgrade_TheDataSetSurvived` | 4 |
 | PUT | automations/conditions/{automationId} | 1 | `AutomationTests.OwnerAddsAndRemovesTriggersConditionsAndResults` | 4 |
 | PUT | automations/results/{automationId} | 1 | `AutomationTests.OwnerAddsAndRemovesTriggersConditionsAndResults` | 4 |
 | DELETE | automations/triggers/{triggerId} | 1 | `AutomationTests.OwnerAddsAndRemovesTriggersConditionsAndResults` | 4 |

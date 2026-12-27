@@ -58,7 +58,7 @@ public class PatchAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest
         var response = await malicious.PatchAsync($"{Paths.AutomationPath}/{entities.AutomationId}", request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public class PatchAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest
         var patch = await client.PatchAsync($"{Paths.AutomationPath}/{entities.AutomationId}", request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, patch.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, patch.StatusCode);
     }
 
     [Fact]

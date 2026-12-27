@@ -16,7 +16,7 @@ public record Error
         Description = description ?? "No description provided.";
     }
 
-    public Result ToResult() => Result.Failure([this]);
+    public Result ToResult() => Result.Failure(this);
 
     public static Error NotFound(string code, string? description = null)
         => new(code, ErrorType.NotFound, description);
