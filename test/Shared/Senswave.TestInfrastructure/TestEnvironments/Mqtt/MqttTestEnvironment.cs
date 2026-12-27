@@ -3,8 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Api;
-using Senswave.Api.RateLimiters.Anonymous;
-using Senswave.Api.RateLimiters.User;
+using Senswave.Api.RateLimiters;
 using Senswave.Automations.Domain.Options;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.Devices.Domain.Devices.Options;
@@ -87,21 +86,10 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
         }
     };
 
-    public static readonly AnonymousRateLimiterOptions AnonymousRateLimiterOptions = new()
-    {
-        ReplenishmentPeriodSeconds = 1,
-        TokenLimit = 100,
-        QueueLimit = 0,
-        TokensPerPeriod = 100
-    };
-
-    public static readonly UserRateLimiterOptions UserRateLimiterOptions = new()
-    {
-        ReplenishmentPeriodSeconds = 1,
-        TokenLimit = 100,
-        QueueLimit = 0,
-        TokensPerPeriod = 100
-    };
+    /// <summary>
+    /// ASP.NET Core never disposes the rate limiter, so an enabled one keeps every finished host in memory.
+    /// </summary>
+    public static readonly RateLimitersOptions RateLimitersOptions = new() { Enabled = false };
 
     #endregion
 
@@ -118,8 +106,7 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
             services.ReplaceOptions(AutomationOptions);
             services.ReplaceService<TimeProvider>(Time);
 
-            services.ReplaceOptions(AnonymousRateLimiterOptions);
-            services.ReplaceOptions(UserRateLimiterOptions);
+            services.ReplaceOptions(RateLimitersOptions);
         });
     }
 

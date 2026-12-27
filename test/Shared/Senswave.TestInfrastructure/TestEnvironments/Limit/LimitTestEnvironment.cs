@@ -12,6 +12,7 @@ using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
 using Senswave.TestInfrastructure.Helpers;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Initializers;
 using Senswave.TestInfrastructure.TestSetup.Models.Users;
 using Senswave.Users.Domain.ValueObjects;
@@ -95,6 +96,9 @@ public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifeti
             services.ReplaceOptions(HomeOptions);
             services.ReplaceOptions(DevicesOptions);
             services.ReplaceOptions(AutomationOptions);
+
+            // Tests of the rate limiter turn it on in their own host.
+            services.ReplaceOptions(BaseTestEnvironment.RateLimitersOptions);
         });
     }
 

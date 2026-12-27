@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using Senswave.Api.RateLimiters.Anonymous;
+using Senswave.Api.RateLimiters;
 using Senswave.TestInfrastructure.TestEnvironments.Limit;
 using System.Text.Json.Nodes;
 
@@ -8,7 +8,7 @@ namespace Senswave.EndTests.Presentation.RateLimiter;
 
 [Collection("Limits E2E Tests Collection")]
 [Trait("Collection", "LimitsEndTests")]
-public class AnnonymousRateLimiterTests(LimitTestEnvironment factory) : LimitFeatureTest(factory)
+public class AuthRateLimiterTests(LimitTestEnvironment factory) : LimitFeatureTest(factory)
 {
     [Fact]
     public async Task RateLimiterWorks()
@@ -21,15 +21,16 @@ public class AnnonymousRateLimiterTests(LimitTestEnvironment factory) : LimitFea
             ["password"] = "Valid123!234234",
         }.Serialize();
 
-        var client = CreateClient();
-        using var scope = Factory.Server.Services.CreateScope();
-        var options = scope.ServiceProvider.GetRequiredService<IOptions<AnonymousRateLimiterOptions>>();
+        using var host = CreateHostWithDefaultRateLimits();
+        var client = host.CreateClient();
+        using var scope = host.Services.CreateScope();
+        var options = scope.ServiceProvider.GetRequiredService<IOptions<RateLimitersOptions>>().Value.Auth;
 
         // Act
         var response = await client.PostAsync(path, content);
         var ctt = await response.Content.ReadAsStringAsync();
 
-        for (var i = 0; i < options.Value.TokenLimit * 5; i++)
+        for (var i = 0; i < options.TokenLimit * 5; i++)
         {
             response = await client.PostAsync(path, content);
         }
@@ -42,9 +43,10 @@ public class AnnonymousRateLimiterTests(LimitTestEnvironment factory) : LimitFea
     public async Task RateLimiterRefreshesTokens()
     {
         // Arrange 
-        var client = CreateClient();
-        using var scope = Factory.Server.Services.CreateScope();
-        var options = scope.ServiceProvider.GetRequiredService<IOptions<AnonymousRateLimiterOptions>>();
+        using var host = CreateHostWithDefaultRateLimits();
+        var client = host.CreateClient();
+        using var scope = host.Services.CreateScope();
+        var options = scope.ServiceProvider.GetRequiredService<IOptions<RateLimitersOptions>>().Value.Auth;
 
         var path = "api/v1/auth/login";
         var content = new JsonObject
@@ -57,12 +59,12 @@ public class AnnonymousRateLimiterTests(LimitTestEnvironment factory) : LimitFea
         var blockResponse = await client.PostAsync(path, content);
         var ctt = await blockResponse.Content.ReadAsStringAsync();
 
-        for (var i = 0; i < options.Value.TokenLimit * 5; i++)
+        for (var i = 0; i < options.TokenLimit * 5; i++)
         {
             blockResponse = await client.PostAsync(path, content);
         }
 
-        var sleepTime = TimeSpan.FromSeconds(options.Value.ReplenishmentPeriodSeconds + 1);
+        var sleepTime = options.ReplenishmentPeriod + TimeSpan.FromSeconds(1);
         await Task.Delay(sleepTime);
 
         var workingResponse = await client.PostAsync(path, content);

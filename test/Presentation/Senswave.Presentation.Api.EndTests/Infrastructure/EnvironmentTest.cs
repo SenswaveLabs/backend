@@ -33,7 +33,11 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
     /// </summary>
     protected virtual TestRoles Roles => Fixture.RolesFor(GetType());
 
-    public virtual Task InitializeAsync() => Task.CompletedTask;
+    public virtual async Task InitializeAsync()
+    {
+        foreach (var session in new[] { Fixture.Owner, Fixture.Guest, Fixture.Intruder })
+            await session.RefreshWhenOld();
+    }
 
     public virtual async Task DisposeAsync()
     {

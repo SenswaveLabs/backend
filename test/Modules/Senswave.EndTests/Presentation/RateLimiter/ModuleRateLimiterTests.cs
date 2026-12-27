@@ -1,23 +1,25 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using Senswave.Api.RateLimiters.User;
+using Senswave.Api.RateLimiters;
 using Senswave.TestInfrastructure.Helpers;
 using Senswave.TestInfrastructure.TestEnvironments.Limit;
+using System.Threading.RateLimiting;
 
 namespace Senswave.EndTests.Presentation.RateLimiter;
 
 [Collection("Limits E2E Tests Collection")]
 [Trait("Collection", "LimitsEndTests")]
-public class UserRateLimiterTests(LimitTestEnvironment factory) : LimitFeatureTest(factory)
+public class ModuleRateLimiterTests(LimitTestEnvironment factory) : LimitFeatureTest(factory)
 {
     [Fact]
     public async Task RateLimiterWorks()
     {
         // Arrange 
-        var client = CreateClient();
+        using var host = CreateHostWithDefaultRateLimits();
+        var client = host.CreateClient();
 
-        using var scope = Factory.Server.Services.CreateScope();
-        var options = scope.ServiceProvider.GetRequiredService<IOptions<UserRateLimiterOptions>>();
+        using var scope = host.Services.CreateScope();
+        var options = scope.ServiceProvider.GetRequiredService<IOptions<RateLimitersOptions>>().Value.Module;
 
         // Act
         await AuthorizeClientAsAdmin(client);
@@ -25,7 +27,7 @@ public class UserRateLimiterTests(LimitTestEnvironment factory) : LimitFeatureTe
         // Creating one would count against the broker limit that the other limit tests share.
         var brokerId = Guid.NewGuid();
 
-        var response = await SendUntilRejected(client, brokerId, options.Value);
+        var response = await SendUntilRejected(client, brokerId, options);
 
         // Assert
         Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
@@ -35,10 +37,11 @@ public class UserRateLimiterTests(LimitTestEnvironment factory) : LimitFeatureTe
     public async Task RateLimiterRefreshesTokens()
     {
         // Arrange 
-        var client = CreateClient();
+        using var host = CreateHostWithDefaultRateLimits();
+        var client = host.CreateClient();
 
-        using var scope = Factory.Server.Services.CreateScope();
-        var options = scope.ServiceProvider.GetRequiredService<IOptions<UserRateLimiterOptions>>();
+        using var scope = host.Services.CreateScope();
+        var options = scope.ServiceProvider.GetRequiredService<IOptions<RateLimitersOptions>>().Value.Module;
 
         // Act
         await AuthorizeClientAsAdmin(client);
@@ -46,7 +49,7 @@ public class UserRateLimiterTests(LimitTestEnvironment factory) : LimitFeatureTe
         // Creating one would count against the broker limit that the other limit tests share.
         var brokerId = Guid.NewGuid();
 
-        var response = await SendUntilRejected(client, brokerId, options.Value);
+        var response = await SendUntilRejected(client, brokerId, options);
 
         // Assert
         Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
@@ -58,7 +61,7 @@ public class UserRateLimiterTests(LimitTestEnvironment factory) : LimitFeatureTe
                 return retry.StatusCode != HttpStatusCode.TooManyRequests;
             },
             "the rate limiter to accept requests again",
-            options.Value.ReplenishmentPeriod + TimeSpan.FromSeconds(5));
+            options.ReplenishmentPeriod + TimeSpan.FromSeconds(5));
     }
 
     /// <summary>
@@ -66,7 +69,7 @@ public class UserRateLimiterTests(LimitTestEnvironment factory) : LimitFeatureTe
     /// after another is not enough on a slow run: tokens come back while the test sends.
     /// </summary>
     private static async Task<HttpResponseMessage> SendUntilRejected(
-        HttpClient client, Guid brokerId, UserRateLimiterOptions options)
+        HttpClient client, Guid brokerId, TokenBucketRateLimiterOptions options)
     {
         var path = Paths.ClientsPath(brokerId);
 

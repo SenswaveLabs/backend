@@ -1,11 +1,14 @@
 ﻿using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Api;
+using Senswave.Api.RateLimiters;
 using Senswave.Automations.Infrastructure;
 using Senswave.DataSources.Infrastructure;
 using Senswave.Devices.Infrastructure;
 using Senswave.Homes.Infrastructure;
+using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.TestEnvironments.Common;
 using Senswave.TestInfrastructure.TestSetup.Models;
 using Senswave.TestInfrastructure.TestSetup.Models.Automations;
@@ -50,6 +53,13 @@ public class LimitFeatureTest(WebApplicationFactory<Program> factory) : IClassFi
     protected WebApplicationFactory<Program> Factory => factory;
 
     protected HttpClient CreateClient() => Factory.CreateClient();
+
+    /// <summary>
+    /// A separate host with the default rate limits, which are the ones of production.
+    /// </summary>
+    protected WebApplicationFactory<Program> CreateHostWithDefaultRateLimits()
+        => Factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(
+            services => services.ReplaceOptions(new RateLimitersOptions())));
 
     #region Authorization
 

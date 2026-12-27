@@ -54,6 +54,11 @@ Code must work in both setups. The main processing parts should later run in sev
 so do not add new state that exists only in the memory of one process. PostgreSQL is the only
 store; there is no external cache.
 
+Behind Cloudflare, set `RateLimiter__TrustedProxies__0` to the network of the `cloudflared` container,
+for example `172.18.0.0/16`. Without it all clients share one rate limit. Behind one plain
+reverse proxy, set its network and `RateLimiter__ClientAddressHeader=X-Forwarded-For`; the default is
+`CF-Connecting-IP`. Several chained proxies are not supported.
+
 ## API contract
 
 - Addresses are `/api/v{version}/{module}/...`, for example `/api/v1/devices/widgets`. The
