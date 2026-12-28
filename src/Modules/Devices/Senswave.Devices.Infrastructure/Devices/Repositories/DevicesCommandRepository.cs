@@ -94,6 +94,8 @@ public class DevicesCommandRepository(
         }
     }
 
+    // Every included operation also loads its owned Values. In a single query these collections
+    // multiply each other into millions of rows, and the query times out.
     public Task<Device?> GetDeviceWithTile(Guid deviceId, CancellationToken cancellationToken) => context.Devices
         .Include(x => x.Operations)
         .Include(x => x.HomeReference)
@@ -103,6 +105,7 @@ public class DevicesCommandRepository(
             .ThenInclude(x => x.DisplayableOperation)
         .Include(x => x.Presence)
             .ThenInclude(x => x!.Operation)
+        .AsSplitQuery()
         .FirstOrDefaultAsync(x => x.Id == deviceId, cancellationToken);
 
     public Task<Device?> GetDeviceForDeletion(Guid deviceId, CancellationToken cancellationToken) => context.Devices
@@ -115,5 +118,6 @@ public class DevicesCommandRepository(
             .ThenInclude(x => x!.SwitchOperation)
         .Include(x => x.Tile)
             .ThenInclude(x => x.DisplayableOperation)
+        .AsSplitQuery()
         .FirstOrDefaultAsync(cancellationToken);
 }
