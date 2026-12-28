@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Repositories;
 
@@ -25,16 +24,19 @@ internal sealed class OperationRepository(DevicesContext context) : IOperationQu
         .AsNoTracking()
         .ToListAsync(cancellationToken);
 
-    public Task<List<Device>> GetDevicesWithSharingsByOperations(ISet<Guid> operationIds, CancellationToken cancellationToken) => context.Operations
-        .Where(x => operationIds.Contains(x.Id) && x.Device != null)
-        .Include(x => x.Device!)
-            .ThenInclude(x => x.DeviceSharings)
-        .Select(x => x.Device!)
-        .ToListAsync(cancellationToken);
-
     public Task<List<Operation>> GetOperationsByIds(ISet<Guid> operationIds, CancellationToken cancellationToken) => context.Operations
         .Where(x => operationIds.Contains(x.Id))
         .ToListAsync(cancellationToken);
+
+    public async Task<bool> AreOperationsInHome(Guid homeId, IReadOnlyCollection<Guid> operationIds, CancellationToken cancellationToken)
+    {
+        var count = await context.Operations
+            .Where(x => operationIds.Contains(x.Id))
+            .Where(x => x.Device!.HomeReference.HomeId == homeId)
+            .CountAsync(cancellationToken);
+
+        return count == operationIds.Count;
+    }
 
     public Task<bool> OperationHasWidget(Guid operationId, CancellationToken cancellationToken) => context.Widgets
         .Where(x => x.Operation!.Id == operationId)

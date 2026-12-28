@@ -64,10 +64,11 @@ public class AutomationAccessService(
         return Result.Failure(canDisplay.IsSuccess ? AutomationAccessErrors.AccessDenied : notFound);
     }
 
-    public async Task<Result> CanActDevices(IList<Guid> operationIds, Guid userId, CancellationToken cancellationToken)
+    public async Task<Result> CanActDevices(Guid homeId, IList<Guid> operationIds, Guid userId, CancellationToken cancellationToken)
     {
         var request = new ActionAccessToOperationsRequest
         {
+            HomeId = homeId,
             UserId = userId,
             OperationIds = operationIds.ToHashSet()
         };
@@ -77,6 +78,8 @@ public class AutomationAccessService(
         if (access.Message.IsSuccess)
             return Result.Success();
 
-        return Result.Failure(AutomationAccessErrors.AccessDenied);
+        return Result.Failure(access.Message.Error.Type == ErrorType.NotFound
+            ? AutomationValueErrors.OperationNotFound
+            : AutomationAccessErrors.AccessDenied);
     }
 }

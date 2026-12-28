@@ -24,16 +24,24 @@ Two groups of people use it, and both matter equally:
 |---------|---------|
 | Data source | Where data comes from. Today this is an MQTT broker with topic subscriptions |
 | Home | Groups rooms and devices, uses one data source, can be shared |
-| Device | A physical device. Belongs to a home and optionally to a room |
+| Device | A physical device. Belongs to exactly one home and optionally to a room |
 | Operation | One function of a device, such as power or temperature. Has a type and an MQTT topic, and stores its latest values |
 | Widget | A control or readout on a dashboard, bound to one operation |
 | Dashboard | A grid of widgets for one device |
 | Tile | The short summary of a device on the home screen |
 | Presence | Whether a device is available. When it is not, its controls are blocked |
-| Automation | When the value of a trigger operation changes and all its conditions on operation values are met, it sends values to operations |
+| Automation | When the value of a trigger operation changes and all its conditions on operation values are met, it sends values to operations. Belongs to exactly one home and works only with the devices of that home |
 
 Operation types: Text, Number, Boolean, Integer, Options, HexColor. The type and its
 configuration decide which widgets, tiles and automation conditions fit.
+
+## One home for each device and automation
+
+- A device belongs to one home for its whole life. It cannot move to another home. To use it in
+  another home, delete it and create it there.
+- The same holds for an automation: it stays in its home until it is deleted.
+- Triggers, conditions and results of an automation use only operations of devices in the home of
+  the automation. This also holds for an owner of several homes: an automation cannot connect them.
 
 ## Who can do what
 
@@ -42,7 +50,8 @@ Access levels are ordered; each includes the ones before it:
 
 - The owner of a home owns all its devices.
 - Automations of a home can be created, changed and deleted by its owner and by a person with
-  `Manage` on the home. Each operation that is added must also be one the person can act on.
+  `Manage` on the home. Each operation that is added must belong to a device of that home, and the
+  person must be able to act on that device.
 - A home is shared as `Display` or `Manage`. `Display` lets a person see the home and also act
   on its devices.
 - A device can be shared separately as `Display`, `Action` or `Manage`. That setting replaces

@@ -40,6 +40,8 @@ From a device to the app:
 4. Devices publishes events, with the processed value. LiveUpdates uses them to notify apps.
    Automations runs the automations whose trigger sees a changed value and whose conditions all
    match, within the run limits ([ADR 0009](../adr/0009-automation-triggers-and-run-limits.md)).
+   An automation uses only operations of its own home. This is checked when a trigger, condition or
+   result is saved, not at each run.
 
 From the app to a device: a widget or tile action goes to Devices, which validates the value,
 builds the payload and sends `PublishMessageToDeviceRequest` to DataSources.

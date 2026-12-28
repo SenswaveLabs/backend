@@ -1,5 +1,6 @@
+using Senswave.Abstractions.Access;
+using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Repositories;
-using Senswave.Devices.Domain.ShareDevices.Enums;
 using Senswave.Integration.Devices.ActionAccessToOperations;
 using Senswave.Integration.Shared;
 
@@ -7,34 +8,62 @@ namespace Senswave.Devices.Infrastructure.Operations.Consumers;
 
 public class ActionAccessToOperationsConsumer(
     IOperationQueryRepository queryRepository,
+    IDeviceAccessService accessService,
     ILogger<ActionAccessToOperationsConsumer> logger) : IConsumer<ActionAccessToOperationsRequest>
 {
-    /// <summary>
-    /// Consumer assumes that user has at least display access to home (Action for devices). 
-    /// </summary>
-    /// <param name="context"></param>
-    /// <returns></returns>
+    private static readonly Error OperationNotFound =
+        Error.NotFound("OperationNotFound", "Operation not found.");
+
+    private static readonly Error CannotAct =
+        Error.Failure("CannotActOnOperation", "User cannot act on the device of the operation.");
+
     public async Task Consume(ConsumeContext<ActionAccessToOperationsRequest> context)
     {
-        var devices = await queryRepository.GetDevicesWithSharingsByOperations(context.Message.OperationIds, context.CancellationToken);
+        var access = await CheckAccess(context.Message, context.CancellationToken);
 
-        foreach (var dervice in devices)
-        {
-            var sharingExists = dervice.DeviceSharings.FirstOrDefault(x => x.UserId == context.Message.UserId);
-
-            if (sharingExists is not null)
+        await context.RespondAsync(access.IsSuccess
+            ? new ActionAccessToOperationsResponse()
+            : new ActionAccessToOperationsResponse
             {
-                if (sharingExists.SharingType == DeviceSharingType.Display)
-                {
-                    await context.RespondAsync<ActionAccessToOperationsResponse>(BaseInternalResponse.Failure());
-                    return;
-                }
-            }
+                StatusCode = InternalRequestStatus.Failure,
+                Error = access.Errors[0]
+            });
+    }
+
+    private async Task<Result> CheckAccess(ActionAccessToOperationsRequest request, CancellationToken cancellationToken)
+    {
+        var areInHome = await queryRepository.AreOperationsInHome(request.HomeId, request.OperationIds, cancellationToken);
+
+        if (!areInHome)
+        {
+            logger.LogWarning("[User: {userId}] [Home: {homeId}] Some of the operations do not exist in the home: {operationIds}.",
+                request.UserId, request.HomeId, string.Join(", ", request.OperationIds));
+            return Result.Failure(OperationNotFound);
         }
 
-        logger.LogInformation(
-            "[UserId: {UserId}] Action access to operations request processed successfully.",
-            context.Message.UserId);
-        await context.RespondAsync<ActionAccessToOperationsResponse>(BaseInternalResponse.Success());
+        var operations = await queryRepository.GetOperationsByIds(request.OperationIds, cancellationToken);
+
+        var levels = new List<AccessLevel>();
+
+        foreach (var deviceId in operations.Select(x => x.DeviceId).Distinct())
+        {
+            var level = await accessService.GetAccessLevel(request.UserId, deviceId, cancellationToken);
+
+            if (level < AccessLevel.Act)
+            {
+                logger.LogWarning("[User: {userId}] [Device: {deviceId}] User cannot act on operations, access: {access}.",
+                    request.UserId, deviceId, level);
+            }
+
+            levels.Add(level);
+        }
+
+        // An operation without any access wins, so the answer is the same as for a missing one.
+        if (levels.Contains(AccessLevel.None))
+            return Result.Failure(OperationNotFound);
+
+        return levels.TrueForAll(level => level >= AccessLevel.Act)
+            ? Result.Success()
+            : Result.Failure(CannotAct);
     }
 }

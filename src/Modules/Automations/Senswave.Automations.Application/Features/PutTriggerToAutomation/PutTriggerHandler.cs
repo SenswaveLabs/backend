@@ -26,7 +26,8 @@ public class PutTriggerHandler(
         var operations = new[] { request.AutomationTrigger! }.OperationIds().ToList();
         if (operations.Count != 0)
         {
-            var canActOperation = await automationAccessService.CanActDevices(operations, request.UserId, cancellationToken);
+            var canActOperation = await automationAccessService.CanActDevices(
+                automation.HomesReference.HomeId, operations, request.UserId, cancellationToken);
 
             if (canActOperation.IsFailure)
                 return Result.Failure(canActOperation.Errors);

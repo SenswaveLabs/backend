@@ -125,7 +125,7 @@ public class CreateAutomationHandler(
             .Union(resultOperationIds)
             .ToList();
 
-        return await automationAccessService.CanActDevices(allOperations, request.UserId, cancellationToken);
+        return await automationAccessService.CanActDevices(request.HomeId, allOperations, request.UserId, cancellationToken);
     }
 
     private async Task<HomeReference> GetHomeReference(Guid homeId, Guid ownerId, CancellationToken cancellationToken)
