@@ -43,8 +43,6 @@ configuration decide which widgets, tiles and automation conditions fit.
 - Triggers, conditions and results of an automation use only operations of devices in the home of
   the automation. This also holds for an owner of several homes: an automation cannot connect them.
 
-The reasons are in [ADR 0015](../adr/0015-automations-stay-in-one-home.md).
-
 ## Who can do what
 
 Access levels are ordered; each includes the ones before it:

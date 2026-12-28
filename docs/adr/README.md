@@ -19,7 +19,6 @@ it was needed, what was chosen and what it costs.
 | [0012](0012-unit-of-work-for-multi-step-transactions.md) | Use a unit of work for transactions with several steps | Proposed |
 | [0013](0013-black-box-environment-tests.md) | Test the running environment from the outside, and test the upgrade in CI | Proposed |
 | [0014](0014-sampled-traces-and-module-metrics.md) | Sample 1 % of traces and give each module its own metrics | Proposed |
-| [0015](0015-automations-stay-in-one-home.md) | Keep each device and automation in one home, and automations inside it | Proposed |
 | [0016](0016-forbidden-for-a-missing-right.md) | Answer 403 for a missing right and 404 for no access | Proposed |
 
 Records 0001 to 0005 were written in December 2026, after the decisions were made. They are based
