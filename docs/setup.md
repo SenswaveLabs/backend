@@ -183,7 +183,8 @@ the shell wins over the file.
 | `SENSWAVE_MQTT_HOST_FOR_WORKER`, `SENSWAVE_MQTT_PORT_FOR_WORKER` | Address of the MQTT broker as the worker of the environment reaches it. The tests write it into the brokers they create. Required |
 | `SENSWAVE_MQTT_HOST_FOR_TESTS`, `SENSWAVE_MQTT_PORT_FOR_TESTS` | Address of the same broker as the machine that runs the tests reaches it. Required |
 | `SENSWAVE_MQTT_USERNAME`, `SENSWAVE_MQTT_PASSWORD` | Credentials of the broker, used by the worker and by the tests. Required |
-| `SENSWAVE_MQTT_UPGRADE_HOST_FOR_WORKER` | A second name of the same broker for the upgrade data set, because the API allows one broker for each address. Different from the host above. Needed only for the two upgrade phases |
+| `SENSWAVE_MQTT_UPGRADE_HOST_FOR_WORKER` | A second name of the same broker for the upgrade data set, because the API allows one broker for each address. Needed when other tests run while that data set exists, as in CI. Default: the host above; then run the other tests only after `Phase=AfterUpgrade` |
+| `SENSWAVE_MQTT_USE_TLS` | `true` when the broker needs TLS, for the worker and the tests. Its certificate must be publicly trusted and valid for every host name above. Default `false` |
 | `SENSWAVE_MQTT_TOPIC_PREFIX` | Prefix of the topics of the tests. Default `e2e/` |
 
 The MQTT broker has two addresses because two programs reach it. On the local environment the

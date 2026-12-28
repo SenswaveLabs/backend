@@ -92,7 +92,8 @@ Rules:
 - A broker address (url and port) is unique across all accounts: a second broker with the same
   address gets 409. So a scenario holds at most one broker (an account may have 2), and the tests
   of one environment must not run in parallel. The upgrade data set has its own broker under a
-  second name of the same test broker (`SENSWAVE_MQTT_UPGRADE_HOST_FOR_WORKER`).
+  second name of the same test broker (`SENSWAVE_MQTT_UPGRADE_HOST_FOR_WORKER`). Without that name it uses the same address, and the
+  other tests may only run after `Phase=AfterUpgrade` has deleted the data set.
 - A test that changes the state of an account restores it.
 - Tests must work with the production rate limits and with accounts that other runs also use. The
   HTTP client waits and sends a request again after a 429 answer. Never raise a limit for the tests.

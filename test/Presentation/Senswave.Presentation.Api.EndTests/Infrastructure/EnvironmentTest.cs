@@ -157,7 +157,7 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
             ["clientName"] = NewName("client"),
             ["port"] = mqtt.PortForWorker,
             ["protocolVersion"] = "MqttV5",
-            ["useTls"] = false,
+            ["useTls"] = mqtt.UseTls,
             ["username"] = mqtt.Username,
             ["password"] = mqtt.Password,
         }));

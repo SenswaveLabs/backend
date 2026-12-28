@@ -46,7 +46,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
     {
         // Arrange: full cleaning, the owner goes first so its homes are gone before the others leave
         // them; the sweep deletes the homes before the brokers they use
-        var brokerHost = UpgradeBrokerHost();
+        var brokerHost = Settings.Mqtt.UpgradeHostForWorker;
         foreach (var name in new[] { HomeName, RoomName, NewRoomName, BrokerName, ClientName, DeviceName, NewDeviceName, OperationName, WidgetName, DashboardName, AutomationName, SourceName, TargetName })
         {
             if (name.Length > MaxNameLength)
@@ -88,7 +88,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
             ["clientName"] = ClientName,
             ["port"] = Settings.Mqtt.PortForWorker,
             ["protocolVersion"] = "MqttV5",
-            ["useTls"] = false,
+            ["useTls"] = Settings.Mqtt.UseTls,
             ["username"] = Settings.Mqtt.Username,
             ["password"] = Settings.Mqtt.Password,
         }));
@@ -224,7 +224,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
     public async Task AfterUpgrade_TheDataSetSurvived()
     {
         // Arrange
-        var brokerHost = UpgradeBrokerHost();
+        var brokerHost = Settings.Mqtt.UpgradeHostForWorker;
         var homeId = await FindHomeId(Paths.HomesPath);
         var brokerId = await FindBrokerId();
 
@@ -534,16 +534,6 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
     }
 
     // The API allows one broker for each address, and this broker stays while the other tests run.
-    private string UpgradeBrokerHost()
-    {
-        var host = Settings.Mqtt.UpgradeHostForWorker;
-        Assert.True(
-            host is not null,
-            $"Set {EnvironmentSettings.MqttUpgradeHostForWorkerName} to a second name of the MQTT broker, which the upgrade broker uses.");
-
-        return host;
-    }
-
     private async Task<Guid> FindBrokerId()
     {
         // Version 2 answers an empty list when the account has no broker.

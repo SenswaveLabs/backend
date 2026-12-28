@@ -19,7 +19,7 @@ public class BrokerTests(EnvironmentFixture fixture, ITestOutputHelper output) :
         Assert.Equal(Settings.Mqtt.HostForWorker, broker["url"]?.GetValue<string>());
         Assert.Equal(Settings.Mqtt.PortForWorker, broker["port"]?.GetValue<int>());
         Assert.Equal("MqttV5", broker["protocolVersion"]?.GetValue<string>());
-        Assert.False(broker["useTls"]?.GetValue<bool>());
+        Assert.Equal(Settings.Mqtt.UseTls, broker["useTls"]?.GetValue<bool>());
         Assert.StartsWith($"{Settings.RunPrefix}client-", broker["clientName"]?.GetValue<string>());
         Assert.Null(broker["username"]);
         Assert.Null(broker["password"]);
