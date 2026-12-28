@@ -13,6 +13,7 @@ internal sealed class DeleteDashboardEndpoint : IEndpoint
             .Produces(204)
             .ProducesProblem(401)
             .Produces<ErrorProblemDetails>(400)
+            .Produces<ErrorProblemDetails>(403)
             .Produces<ErrorProblemDetails>(404);
     }
 

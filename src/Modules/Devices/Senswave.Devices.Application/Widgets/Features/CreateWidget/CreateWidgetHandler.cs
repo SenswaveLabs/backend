@@ -27,7 +27,8 @@ public class CreateWidgetHandler(
             return Result<Widget>.Failure(CreateWidgetErrors.OperationNotFound);
         }
 
-        var canManage = await widgetAccessService.CanManageDevice(request.UserId, operation.DeviceId, cancellationToken);
+        var canManage = await widgetAccessService.CanManageDevice(
+            request.UserId, operation.DeviceId, CreateWidgetErrors.OperationNotFound, cancellationToken);
 
         if (!canManage)
         {

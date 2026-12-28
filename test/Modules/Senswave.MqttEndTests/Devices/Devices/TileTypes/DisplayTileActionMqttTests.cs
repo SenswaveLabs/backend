@@ -66,7 +66,7 @@ public class DisplayTileActionMqttTests(MqttTestEnvironment factory) : MqttFeatu
 
         // Assert
         Assert.True(connection.IsSuccess);
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
 
         // Cleanup
         await StopBrokerClientInternal(broker);

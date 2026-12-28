@@ -27,7 +27,7 @@ public class CreateDeviceHandler(
         if (!canManage)
         {
             logger.LogInformation("[User: {userId}][Home: {homeId}] User has no access to manage home.", request.UserId, request.HomeId);
-            return Result<Device>.Failure(CreateDeviceError.AccessDeniedToHome, canManage.Errors);
+            return Result<Device>.Failure(canManage.Errors);
         }
 
         var homeRequest = new HomeRequest

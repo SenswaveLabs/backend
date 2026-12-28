@@ -11,18 +11,6 @@ public interface IDeviceQueryRepository
 
     Task<Device?> GetDeviceForOnlineStatus(Guid deviceId, CancellationToken cancellationToken);
 
-    Task<bool> IsDeviceOwner(Guid userId, Guid deviceId, CancellationToken cancellationToken);
-
-    Task<bool> IsDeviceShared(Guid userId, Guid deviceId, CancellationToken cancellationToken);
-
-    Task<bool> HasDisplayAccessToDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken);
-
-    Task<bool> HasManageAccessToDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken);
-
-    Task<bool> HasActionAccessToDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken);
-
-    Task<Guid> GetHomeIdByDevice(Guid deviceId, CancellationToken cancellationToken);
-
     Task<bool> DeviceNameUsedInHome(Guid homeId, string name, CancellationToken cancellationToken);
 
     Task<List<Device>> GetDevices(Guid homeId, int page, int size, CancellationToken cancellationToken);

@@ -117,7 +117,7 @@ public class UpdateDashboardTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var response = await friend.PatchAsync($"{Paths.DashboardsPath}/{dashboard}", request.Serialize());
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
 

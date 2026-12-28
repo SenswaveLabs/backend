@@ -21,7 +21,7 @@ public class DeleteWidgetHandler(
             logger.LogWarning("[User: {userId}] [Widget: {widgetId}] User does not have access to delete the widget.",
                 request.OwnerId,
                 request.WidgetId);
-            return Result.Failure(DeleteWidgetErrors.NoAccess);
+            return Result.Failure(isOwner.Errors);
         }
 
         var widget = await commandRepository.GetWidget(request.WidgetId, cancellationToken);

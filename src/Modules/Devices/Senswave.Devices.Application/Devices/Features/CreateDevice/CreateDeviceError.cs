@@ -11,11 +11,8 @@ public class CreateDeviceError
     public static Error FailedToCreate
         => Error.Failure("FailedToCreate", "Failed to create device.");
 
-    public static Error AccessDeniedToHome
-        => Error.Failure("AccessDeniedToHome", "Access to this home is denied.");
-
     public static Error HomeNotFound
-        => Error.Failure("HomeNotFound", "Home not found.");
+        => Error.NotFound("HomeNotFound", "Home not found.");
 
     public static Error NameAlreadyUsed
         => Error.Conflict("NameAlreadyUsed", "Device with provided name has already exists in this home");

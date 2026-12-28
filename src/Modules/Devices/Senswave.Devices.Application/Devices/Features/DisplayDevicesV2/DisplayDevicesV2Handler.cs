@@ -1,4 +1,4 @@
-using Senswave.Devices.Application.Devices.Features.DisplayDevices;
+using Senswave.Devices.Application.Devices.Services;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Models;
@@ -25,7 +25,7 @@ public sealed class DisplayDevicesV2Handler(
                 request.UserId,
                 request.HomeReferenceId);
 
-            return Result<DisplayDevicesV2Model>.Failure(DisplayDevicesErrors.NoAccess);
+            return Result<DisplayDevicesV2Model>.Failure(DeviceAccessErrors.HomeNotFound);
         }
 
         var homeResponse = await homeDetailsClient.GetResponse<HomeDetailsResponse>(
@@ -36,7 +36,7 @@ public sealed class DisplayDevicesV2Handler(
         if (home is null)
         {
             logger.LogWarning("[User: {UserId}][HomeReferenceId: {HomeReferenceId}] Home not found.", request.UserId, request.HomeReferenceId);
-            return Result<DisplayDevicesV2Model>.Failure(DisplayDevicesErrors.NoAccess);
+            return Result<DisplayDevicesV2Model>.Failure(DeviceAccessErrors.HomeNotFound);
         }
 
         var totalCount = await devicesQueryRepository.CountDevicesForHomesV2([home.Id], request.RoomId, cancellationToken);

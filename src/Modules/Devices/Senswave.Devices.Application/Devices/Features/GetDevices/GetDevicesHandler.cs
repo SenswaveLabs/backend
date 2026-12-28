@@ -1,3 +1,4 @@
+using Senswave.Devices.Application.Devices.Services;
 using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
@@ -21,7 +22,7 @@ public sealed class GetDevicesHandler(
                 "[UserId: {UserId}][HomeId: {HomeId}] User cannot list devices for home.",
                 request.UserId,
                 request.HomeId);
-            return Result<GetDevicesModel>.Failure(GetDevicesErrors.NoAccess);
+            return Result<GetDevicesModel>.Failure(DeviceAccessErrors.HomeNotFound);
         }
 
         var response = await homeDetailsClient.GetResponse<HomeDetailsResponse>(
@@ -32,7 +33,7 @@ public sealed class GetDevicesHandler(
         if (home is null)
         {
             logger.LogWarning("[UserId: {UserId}][HomeId: {HomeId}] Home not found.", request.UserId, request.HomeId);
-            return Result<GetDevicesModel>.Failure(GetDevicesErrors.NoAccess);
+            return Result<GetDevicesModel>.Failure(DeviceAccessErrors.HomeNotFound);
         }
 
         var totalCount = await devicesQueryRepository.CountDeviceSummaries([home.Id], request.RoomId, cancellationToken);

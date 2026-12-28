@@ -19,7 +19,4 @@ public class CreateOperationErrors
 
     public static Error OperationCreationFailed
         => Error.ServerError("OperationCreationFailed", "Operation creation failed");
-
-    public static Error NoAccess
-        => Error.Failure("NoAccess", "No access to device");
 }

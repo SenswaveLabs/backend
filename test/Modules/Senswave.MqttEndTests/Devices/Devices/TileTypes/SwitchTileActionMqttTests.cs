@@ -169,7 +169,7 @@ public class SwitchTileActionMqttTests(MqttTestEnvironment factory) : MqttFeatur
 
         // Assert
         Assert.True(connection.IsSuccess);
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
 
         // Cleanup
         await StopBrokerClientInternal(broker);

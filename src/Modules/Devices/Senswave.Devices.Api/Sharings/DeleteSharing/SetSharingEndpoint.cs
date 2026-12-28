@@ -12,6 +12,7 @@ internal sealed class SetDeviceSharingsEndpoint : IEndpoint
             .WithGroupName(DevicesModule.GroupName)
             .Produces(204)
             .Produces(401)
+            .Produces<ErrorProblemDetails>(403)
             .Produces<ErrorProblemDetails>(404)
             .Produces<ErrorProblemDetails>(400);
     }
