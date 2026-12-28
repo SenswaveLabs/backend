@@ -9,6 +9,9 @@ namespace Senswave.Devices.Infrastructure.Devices.Repositories;
 
 internal sealed class DevicesQueryRepository(DevicesContext context) : IDeviceQueryRepository
 {
+    // Every included operation also loads its owned Values. Queries that include several operations
+    // must be split, or these collections multiply each other into millions of rows.
+
     public Task<Device?> GetDeviceByName(Guid homeId, string name, CancellationToken cancellationToken) => context.Devices
         .Where(x => x.HomeReference.HomeId == homeId)
         .Where(x => x.Name == name)
@@ -30,6 +33,7 @@ internal sealed class DevicesQueryRepository(DevicesContext context) : IDeviceQu
                 .ThenInclude(x => x.DisplayableOperation)
             .Include(x => x.Presence)
                 .ThenInclude(x => x.Operation)
+            .AsSplitQuery()
             .AsNoTracking()
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -57,6 +61,7 @@ internal sealed class DevicesQueryRepository(DevicesContext context) : IDeviceQu
         var devices = await context.Devices
             .Where(x => x.HomeReference.HomeId == homeId)
             .OrderBy(x => x.Name)
+            .ThenBy(x => x.Id)
             .Skip((page - 1) * size)
             .Take(size)
             .Include(x => x.Tile)
@@ -65,6 +70,7 @@ internal sealed class DevicesQueryRepository(DevicesContext context) : IDeviceQu
                 .ThenInclude(x => x.DisplayableOperation)
             .Include(x => x.Presence)
                 .ThenInclude(x => x.Operation)
+            .AsSplitQuery()
             .AsNoTracking()
             .ToListAsync(cancellationToken);
 
@@ -83,6 +89,7 @@ internal sealed class DevicesQueryRepository(DevicesContext context) : IDeviceQu
                 .ThenInclude(x => x.DisplayableOperation)
             .Include(x => x.Presence)
                 .ThenInclude(x => x.Operation)
+            .AsSplitQuery()
             .AsNoTracking()
             .ToListAsync(cancellationToken);
 
@@ -157,6 +164,7 @@ internal sealed class DevicesQueryRepository(DevicesContext context) : IDeviceQu
                 .ThenInclude(x => x.DisplayableOperation)
             .Include(x => x.Presence)
                 .ThenInclude(x => x.Operation)
+            .AsSplitQuery()
             .AsNoTracking()
             .ToListAsync(cancellationToken);
 
