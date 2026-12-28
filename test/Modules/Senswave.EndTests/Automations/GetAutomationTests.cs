@@ -78,7 +78,7 @@ public class GetAutomationTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var response = await client.GetAsync($"{Paths.AutomationPath}/{entities.AutomationId}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
 

@@ -71,7 +71,7 @@ public class DeleteResultTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
             .AnyAsync();
 
         // Assert
-        Assert.Equal(privilege == ManagePrivilege ? HttpStatusCode.NoContent : HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(privilege == ManagePrivilege ? HttpStatusCode.NoContent : HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Equal(privilege != ManagePrivilege, automationResultExists);
     }
 

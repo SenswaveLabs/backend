@@ -86,6 +86,7 @@ public class DisplayAutomationsTest(BaseTestEnvironment factory) : BaseFeatureTe
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Contains("\"AutomationsNotFound\"", await response.Content.ReadAsStringAsync());
     }
 
     [Fact]

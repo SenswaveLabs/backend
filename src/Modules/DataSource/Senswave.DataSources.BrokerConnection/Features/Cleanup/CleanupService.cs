@@ -38,7 +38,7 @@ public class CleanupService(IClientService clientService,
             if (cancellationToken.IsCancellationRequested)
             {
                 logger.LogWarning("[Cleanup] Cleanup operation is stopping due to cancellation token.");
-                return Result.Failure([OperationTimedOut]);
+                return Result.Failure(OperationTimedOut);
             }
             _ = StopConnectionIfApplicative(client);
         }

@@ -15,18 +15,18 @@ public class PutConditionHandler(
         var automation = await commandAutomationRepository.GetAutomation(request.AutomationId, cancellationToken);
 
         if (automation is null)
-            return Result.Failure([PutConditionErrors.AutomationNotFound]);
+            return Result.Failure(AutomationAccessErrors.AutomationNotFound);
 
         var canManage = await automationAccessService.CanManageHome(automation.HomesReference, request.UserId, cancellationToken);
 
         if (canManage.IsFailure)
-            return Result.Failure([PutConditionErrors.UserHasNoAccess]);
+            return Result.Failure(canManage.Errors);
 
         var canActOperation =
             await automationAccessService.CanActDevices([request.AutomationCondition!.OperationId], request.UserId, cancellationToken);
 
         if (!canActOperation)
-            return Result.Failure([PutConditionErrors.UserHasNoAccess]);
+            return Result.Failure(canActOperation.Errors);
 
         var prepared = await conditionService.Prepare(request.AutomationCondition, cancellationToken);
 
@@ -40,7 +40,7 @@ public class PutConditionHandler(
             await commandConditionRepository.AddAutomationCondition(automationCondition, cancellationToken);
 
         if (dbTransaction.IsFailure)
-            return Result.Failure([PutConditionErrors.DatabaseError]);
+            return Result.Failure(PutConditionErrors.DatabaseError);
 
         return Result.Success();
     }

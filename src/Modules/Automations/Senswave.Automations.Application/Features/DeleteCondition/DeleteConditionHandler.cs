@@ -14,22 +14,24 @@ public class DeleteConditionHandler(
             await commandConditionRepository.GetAutomationCondition(request.ConditionId, cancellationToken);
 
         if (automationCondition is null)
-            return Result.Failure([DeleteConditionErrors.AutomationConditionNotFound]);
+            return Result.Failure(DeleteConditionErrors.AutomationConditionNotFound);
 
-        var canManage = await automationAccessService.CanManageHome(automationCondition.Automation.HomesReference, request.UserId, cancellationToken);
+        var canManage = await automationAccessService.CanManageHome(
+            automationCondition.Automation.HomesReference, request.UserId, DeleteConditionErrors.AutomationConditionNotFound, cancellationToken);
+
         if (canManage.IsFailure)
-            return Result.Failure([DeleteConditionErrors.UserHasNoAccess]);
+            return Result.Failure(canManage.Errors);
 
         // TODO: Uncomment after implementing Put Condition(test issue)
         // User can not delete last condition from automation
         // if (automationCondition.Automation.Conditions.Count == 1)
-        //     return Result.Failure([DeleteConditionErrors.DeleteLastCondition]);
+        //     return Result.Failure(DeleteConditionErrors.DeleteLastCondition);
 
         var dbTransactionResult =
             await commandConditionRepository.DeleteAutomationCondition(automationCondition, cancellationToken);
 
         if (dbTransactionResult.IsFailure)
-            return Result.Failure([DeleteConditionErrors.CanNotDeleteCondition]);
+            return Result.Failure(DeleteConditionErrors.CanNotDeleteCondition);
 
         return Result.Success();
     }
