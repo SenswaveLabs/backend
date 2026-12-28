@@ -184,7 +184,7 @@ public class TileActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(
 
         // Assert
         Assert.True(connection.IsSuccess);
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
 
         // Cleanup
         await StopBrokerClientInternal(broker);

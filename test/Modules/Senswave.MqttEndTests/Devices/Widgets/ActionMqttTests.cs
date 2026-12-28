@@ -86,7 +86,7 @@ public class ActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
 
         // Assert
         Assert.True(connection.IsSuccess);
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
 
         //Cleanup
         await StopBrokerClientInternal(broker);

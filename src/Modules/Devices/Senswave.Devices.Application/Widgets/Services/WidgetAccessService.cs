@@ -25,7 +25,7 @@ public class WidgetAccessService(
             return Result.Failure(WidgetNotFound);
         }
 
-        return await deviceAccessService.CanAct(userId, deviceId, cancellationToken);
+        return await deviceAccessService.CanAct(userId, deviceId, WidgetNotFound, cancellationToken);
     }
 
     public async Task<Result> CanDisplay(Guid userId, Guid widgetId, CancellationToken cancellationToken)
@@ -38,7 +38,7 @@ public class WidgetAccessService(
             return Result.Failure(WidgetNotFound);
         }
 
-        return await deviceAccessService.CanDisplay(userId, deviceId, cancellationToken);
+        return await deviceAccessService.CanDisplay(userId, deviceId, WidgetNotFound, cancellationToken);
     }
 
     public Task<Result> CanDisplayDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken)
@@ -54,11 +54,11 @@ public class WidgetAccessService(
             return Result.Failure(WidgetNotFound);
         }
 
-        return await deviceAccessService.CanManage(userId, deviceId, cancellationToken);
+        return await deviceAccessService.CanManage(userId, deviceId, WidgetNotFound, cancellationToken);
     }
 
-    public Task<Result> CanManageDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken)
-        => deviceAccessService.CanManage(userId, deviceId, cancellationToken);
+    public Task<Result> CanManageDevice(Guid userId, Guid deviceId, Error notFound, CancellationToken cancellationToken)
+        => deviceAccessService.CanManage(userId, deviceId, notFound, cancellationToken);
 
     public async Task<Result> IsOwner(Guid userId, Guid widgetId, CancellationToken cancellationToken)
     {
@@ -70,6 +70,6 @@ public class WidgetAccessService(
             return Result.Failure(WidgetNotFound);
         }
 
-        return await deviceAccessService.IsOwner(userId, deviceId, cancellationToken);
+        return await deviceAccessService.IsOwner(userId, deviceId, WidgetNotFound, cancellationToken);
     }
 }

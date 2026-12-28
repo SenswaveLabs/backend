@@ -10,7 +10,9 @@ internal sealed class DisplayDashboardsV2Endpoint : IEndpoint
             .MapToApiVersion(2)
             .WithTags(DevicesModule.DashboardsTag)
             .WithGroupName(DevicesModule.GroupName)
-            .Produces<DisplayDashboardsV2Response>(200);
+            .Produces<DisplayDashboardsV2Response>(200)
+            .Produces<ErrorProblemDetails>(400)
+            .Produces<ErrorProblemDetails>(404);
     }
 
     [Authorize(AuthenticationSchemes = "Identity.Bearer")]

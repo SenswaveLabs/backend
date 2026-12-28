@@ -17,7 +17,7 @@ internal sealed class DisplayDeviceHandler(
         if (!canDisplay)
         {
             logger.LogWarning("[UserId: {UserId}][DeviceId: {DeviceId}] User has no access to device.", request.UserId, request.DeviceId);
-            return Result<DisplayDeviceModel>.Failure(DisplayDeviceErrors.NoAccess, canDisplay.Errors);
+            return Result<DisplayDeviceModel>.Failure(canDisplay.Errors);
         }
 
         var device = await queryRepository.GetDevice(request.DeviceId, cancellationToken);

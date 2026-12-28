@@ -17,7 +17,7 @@ public class GetDeviceHandler(
         if (!canDisplay)
         {
             logger.LogWarning("[UserId: {UserId}][DeviceId: {DeviceId}] User has no access to device.", request.UserId, request.DeviceId);
-            return Result<Device>.Failure(GetDeviceErrors.NoAccess, canDisplay.Errors);
+            return Result<Device>.Failure(canDisplay.Errors);
         }
 
         var device = await repository.GetDevice(request.DeviceId, cancellationToken);

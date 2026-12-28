@@ -26,7 +26,7 @@ public class UpdateDeviceHandler(
         var canManage = await deviceAccessService.CanManage(request.UserId, request.DeviceId, cancellationToken);
 
         if (!canManage)
-            return Result.Failure(UpdateDeviceErrors.DeviceNotFound, canManage.Errors);
+            return Result.Failure(canManage.Errors);
 
         var device = await commandRepository.GetDeviceWithTile(request.DeviceId, cancellationToken);
 

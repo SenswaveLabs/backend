@@ -13,6 +13,7 @@ internal sealed class GetSharingsEndpoint : IEndpoint
             .WithGroupName(DevicesModule.GroupName)
             .Produces<GetSharingsResponse>(200)
             .Produces(401)
+            .Produces<ErrorProblemDetails>(403)
             .Produces<ErrorProblemDetails>(404)
             .Produces<ErrorProblemDetails>(400);
     }

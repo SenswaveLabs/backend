@@ -25,7 +25,7 @@ public class OperationAccessService(
             return Result.Failure(OperationNotFound);
         }
 
-        return await deviceAccessService.CanDisplay(userId, deviceId, cancellationToken);
+        return await deviceAccessService.CanDisplay(userId, deviceId, OperationNotFound, cancellationToken);
     }
 
     public Task<Result> CanDisplayDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken)
@@ -41,7 +41,7 @@ public class OperationAccessService(
             return Result.Failure(OperationNotFound);
         }
 
-        return await deviceAccessService.CanManage(userId, deviceId, cancellationToken);
+        return await deviceAccessService.CanManage(userId, deviceId, OperationNotFound, cancellationToken);
     }
 
     public Task<Result> CanManageDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken)

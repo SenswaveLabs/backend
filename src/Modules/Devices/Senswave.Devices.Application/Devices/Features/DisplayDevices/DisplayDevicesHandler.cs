@@ -21,7 +21,7 @@ public sealed class DisplayDevicesHandler(
                 request.UserId,
                 request.HomeReferenceId);
 
-            return Result<List<DisplayDeviceModel>>.Failure(DisplayDevicesErrors.NoAccess, canDisplay.Errors);
+            return Result<List<DisplayDeviceModel>>.Failure(canDisplay.Errors);
         }
 
         List<Device> devices;

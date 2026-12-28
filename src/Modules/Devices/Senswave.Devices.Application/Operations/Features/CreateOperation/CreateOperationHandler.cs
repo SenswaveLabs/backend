@@ -30,7 +30,7 @@ public class CreateOperationHandler(
         var canManage = await accessService.CanManageDevice(request.UserId, request.DeviceId, cancellationToken);
 
         if (!canManage)
-            return Result<Operation>.Failure(CreateOperationErrors.NoAccess);
+            return Result<Operation>.Failure(canManage.Errors);
 
         var device = await commandRepository.GetDevice(request.DeviceId, cancellationToken);
 

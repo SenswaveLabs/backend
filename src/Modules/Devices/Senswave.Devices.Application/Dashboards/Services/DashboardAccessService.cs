@@ -25,7 +25,7 @@ public class DashboardAccessService(
             return Result.Failure(DashboardNotFound);
         }
 
-        return await deviceAccessService.CanDisplay(userId, deviceId, cancellationToken);
+        return await deviceAccessService.CanDisplay(userId, deviceId, DashboardNotFound, cancellationToken);
     }
 
     public Task<Result> CanDisplayDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken)
@@ -41,7 +41,7 @@ public class DashboardAccessService(
             return Result.Failure(DashboardNotFound);
         }
 
-        return await deviceAccessService.CanManage(userId, deviceId, cancellationToken);
+        return await deviceAccessService.CanManage(userId, deviceId, DashboardNotFound, cancellationToken);
     }
 
     public Task<Result> CanManageDevice(Guid userId, Guid deviceId, CancellationToken cancellationToken)
@@ -57,6 +57,6 @@ public class DashboardAccessService(
             return Result.Failure(DashboardNotFound);
         }
 
-        return await deviceAccessService.IsOwner(userId, deviceId, cancellationToken);
+        return await deviceAccessService.IsOwner(userId, deviceId, DashboardNotFound, cancellationToken);
     }
 }
