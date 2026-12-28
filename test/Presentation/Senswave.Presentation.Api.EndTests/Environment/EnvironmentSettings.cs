@@ -7,7 +7,6 @@ namespace Senswave.Presentation.Api.EndTests.Environment;
 public sealed class EnvironmentSettings
 {
     public const string FileName = "environment.env";
-    public const string MqttUpgradeHostForWorkerName = "SENSWAVE_MQTT_UPGRADE_HOST_FOR_WORKER";
 
     private const string ApiUrlName = "SENSWAVE_API_URL";
     private const string HealthUrlName = "SENSWAVE_HEALTH_URL";
@@ -16,10 +15,12 @@ public sealed class EnvironmentSettings
     private const string UpgradePrefixName = "SENSWAVE_UPGRADE_PREFIX";
     private const string ReadyTimeoutName = "SENSWAVE_READY_TIMEOUT_SECONDS";
     private const string MqttHostForWorkerName = "SENSWAVE_MQTT_HOST_FOR_WORKER";
+    private const string MqttUpgradeHostForWorkerName = "SENSWAVE_MQTT_UPGRADE_HOST_FOR_WORKER";
     private const string MqttPortForWorkerName = "SENSWAVE_MQTT_PORT_FOR_WORKER";
     private const string MqttHostForTestsName = "SENSWAVE_MQTT_HOST_FOR_TESTS";
     private const string MqttPortForTestsName = "SENSWAVE_MQTT_PORT_FOR_TESTS";
     private const string MqttTopicPrefixName = "SENSWAVE_MQTT_TOPIC_PREFIX";
+    private const string MqttUseTlsName = "SENSWAVE_MQTT_USE_TLS";
     private const string VariablePrefix = "SENSWAVE_";
     private const int MinPrefixLength = 6;
 
@@ -131,14 +132,6 @@ public sealed class EnvironmentSettings
         var healthUrl = Optional(values, HealthUrlName);
         var mailboxUrl = Optional(values, MailboxUrlName);
 
-        // The API allows one broker for each address, so the upgrade broker needs another name.
-        var mqttUpgradeHostForWorker = Optional(values, MqttUpgradeHostForWorkerName);
-        if (string.Equals(mqttUpgradeHostForWorker, mqttHostForWorker, StringComparison.OrdinalIgnoreCase))
-        {
-            throw new InvalidOperationException(
-                $"{MqttUpgradeHostForWorkerName} '{mqttUpgradeHostForWorker}' must differ from {MqttHostForWorkerName}.");
-        }
-
         var mqtt = new MqttSettings(
             mqttHostForWorker,
             Port(MqttPortForWorkerName, mqttPortForWorker),
@@ -147,7 +140,8 @@ public sealed class EnvironmentSettings
             mqttUsername,
             mqttPassword,
             Optional(values, MqttTopicPrefixName) ?? "e2e/",
-            mqttUpgradeHostForWorker);
+            Flag(MqttUseTlsName, Optional(values, MqttUseTlsName)),
+            Optional(values, MqttUpgradeHostForWorkerName) ?? mqttHostForWorker);
 
         return new EnvironmentSettings(
             DirectoryUrl(ApiUrlName, apiUrl),
@@ -176,6 +170,11 @@ public sealed class EnvironmentSettings
         int.TryParse(value, out var port) && port is >= 1 and <= 65535
             ? port
             : throw new InvalidOperationException($"{name} '{value}' must be a port number from 1 to 65535.");
+
+    private static bool Flag(string name, string? value) =>
+        value is not null && (bool.TryParse(value, out var flag)
+            ? flag
+            : throw new InvalidOperationException($"{name} '{value}' must be true or false."));
 
     private static string? Optional(IReadOnlyDictionary<string, string> values, string name) =>
         values.TryGetValue(name, out var value) && !string.IsNullOrWhiteSpace(value) ? value.Trim() : null;

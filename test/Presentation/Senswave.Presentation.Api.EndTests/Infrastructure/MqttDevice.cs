@@ -38,6 +38,7 @@ public sealed class MqttDevice : IAsyncDisposable
         var options = new MqttClientOptionsBuilder()
             .WithTcpServer(settings.HostForTests, settings.PortForTests)
             .WithCredentials(settings.Username, settings.Password)
+            .WithTlsOptions(tls => tls.UseTls(settings.UseTls))
             .WithClientId(clientId ?? $"e2e-device-{Guid.NewGuid():N}")
             .WithProtocolVersion(MqttProtocolVersion.V500)
             .WithCleanSession()
