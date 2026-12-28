@@ -67,8 +67,8 @@ reverse proxy, set its network and `RateLimiter__ClientAddressHeader=X-Forwarded
 - Addresses are `/api/v{version}/{module}/...`, for example `/api/v1/devices/widgets`. The
   version is always in the URL.
 - Every request needs a bearer token unless the endpoint is public on purpose.
-- A user who has not accepted the current legal documents gets 403 from every module except
-  Users.
+- A user who has not accepted the current legal documents gets 451 `NoConsents` from every module
+  except Users. 403 means only that a user lacks a right.
 - Failures use the problem details format with an `errors` list. Each error has a stable `code`,
   which clients may depend on, and a `description`.
 - A resource the user cannot access gives 404, the same as a missing one. A user who sees the
