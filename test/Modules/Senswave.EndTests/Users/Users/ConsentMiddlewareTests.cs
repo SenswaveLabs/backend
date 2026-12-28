@@ -64,7 +64,7 @@ public class ConsentMiddlewareTests(BaseTestEnvironment factory) : BaseFeatureTe
         var response = await client.GetAsync(Paths.BrokersPath);
 
         // Assert
-        Assert.Equal(HttpStatusCode.Forbidden, failResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.UnavailableForLegalReasons, failResponse.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }

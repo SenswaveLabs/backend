@@ -57,7 +57,7 @@ public class LegalMiddlewareTests
         await middleware.InvokeAsync(_httpContext, _nextDelegate);
 
         // Assert
-        Assert.Equal(StatusCodes.Status403Forbidden, _httpContext.Response.StatusCode);
+        Assert.Equal(StatusCodes.Status451UnavailableForLegalReasons, _httpContext.Response.StatusCode);
     }
 
     [Theory]
@@ -103,7 +103,7 @@ public class LegalMiddlewareTests
 
         // Assert
         Assert.True(nextCalled);
-        Assert.NotEqual(StatusCodes.Status403Forbidden, _httpContext.Response.StatusCode);
+        Assert.NotEqual(StatusCodes.Status451UnavailableForLegalReasons, _httpContext.Response.StatusCode);
     }
 
 
@@ -146,6 +146,6 @@ public class LegalMiddlewareTests
 
         // Assert
         Assert.True(nextCalled);
-        Assert.NotEqual(StatusCodes.Status403Forbidden, _httpContext.Response.StatusCode);
+        Assert.NotEqual(StatusCodes.Status451UnavailableForLegalReasons, _httpContext.Response.StatusCode);
     }
 }

@@ -24,12 +24,12 @@ public class LegalMiddleware(
             {
                 logger.LogWarning("[UserId: {UserId}] User does not have latest consents. Blocking request.",
                     requestContext.UserId);
-                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                context.Response.StatusCode = StatusCodes.Status451UnavailableForLegalReasons;
                 context.Response.ContentType = "application/problem+json";
 
                 var problem = new ErrorProblemDetails
                 {
-                    StatusCode = StatusCodes.Status403Forbidden,
+                    StatusCode = StatusCodes.Status451UnavailableForLegalReasons,
                     Title = "User does not have latest consents.",
                     Type = "https://senswave.com/docs/errors/forbidden/consents",
                     Errors = hasConsents.Errors.ToList(),
