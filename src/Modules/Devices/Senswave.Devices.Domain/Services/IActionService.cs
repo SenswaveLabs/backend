@@ -8,5 +8,5 @@ public interface IActionService
 
     Task<Result> WidgetAction(Guid widgetId, JsonValue value, CancellationToken cancellationToken);
 
-    Task<Result> ExternalAction(Guid homeId, Guid operationId, JsonValue value, CancellationToken cancellationToken);
+    Task<Result> ExternalAction(Guid operationId, JsonValue value, CancellationToken cancellationToken);
 }

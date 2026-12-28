@@ -23,8 +23,6 @@ public class LastOperationValueConsumer(
 
         var response = new LastOperationValueResponse
         {
-            HomeId = operation.Device?.HomeReference.HomeId ?? Guid.Empty,
-
             // The values come from the database in no guaranteed order, so the newest is chosen by time.
             LastValue = operation.Values.MaxBy(value => value.ProcessedAtUtc)!.Value
         };

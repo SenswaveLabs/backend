@@ -128,7 +128,6 @@ public class TriggerAutomationFromWidgetTest(MqttTestEnvironment factory) : Mqtt
         // This is value that would be sned by widget after processing but in mentime device tursn off so we cannot send it normally
         var request = new ExternalDeviceActionRequest
         {
-            HomeId = home,
             OperationsWithValues =
             [
                 new TriggerOperationWithValue
