@@ -1,17 +1,26 @@
+using Senswave.DataSources.BrokerConnection.Interfaces;
+
 namespace Senswave.Presentation.DataSource.Worker;
 
-public class BrokerWorkerLiveness(ILogger<BrokerWorkerLiveness> logger) : BackgroundService
+public class BrokerWorkerLiveness(
+    IClientService clientService,
+    TimeProvider timeProvider,
+    ILogger<BrokerWorkerLiveness> logger) : BackgroundService
 {
+    private static readonly TimeSpan ReportInterval = TimeSpan.FromMinutes(5);
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         while (!stoppingToken.IsCancellationRequested)
         {
-            if (logger.IsEnabled(LogLevel.Information))
-            {
-                logger.LogInformation("Worker running at: {time}", DateTimeOffset.Now);
-            }
+            var (connected, disconnected) = clientService.CountClients();
 
-            await Task.Delay(15000, stoppingToken);
+            logger.LogInformation(
+                "[ConnectedClients: {ConnectedClients}] [DisconnectedClients: {DisconnectedClients}] Worker is running.",
+                connected,
+                disconnected);
+
+            await Task.Delay(ReportInterval, timeProvider, stoppingToken);
         }
     }
 }

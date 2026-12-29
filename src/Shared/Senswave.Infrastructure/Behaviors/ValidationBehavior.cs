@@ -7,17 +7,15 @@ namespace Senswave.Infrastructure.Behaviors;
 internal sealed class ValidationBehaviour<TRequest, TResponse>(
     IInfrastructureDiagnosticsActivityProvider activityProvider,
     IEnumerable<IValidator<TRequest>> validators,
-    ILogger<IPipelineBehavior<TRequest, TResponse>> logger) : IPipelineBehavior<TRequest, TResponse>
+    ILogger<TRequest> logger) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
     where TResponse : Result
 {
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2017:Parameter count mismatch", Justification = "")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("CodeQuality", "IDE0079:Remove unnecessary suppression", Justification = "")]
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
         if (!validators.Any())
         {
-            logger.LogInformation("[CorrelationId: {CorrelationId}] [Path: {Path}] Validation skip.");
+            logger.LogDebug("[Request: {Request}] Validation skipped.", typeof(TRequest).Name);
             return await next(cancellationToken);
         }
 
@@ -34,7 +32,9 @@ internal sealed class ValidationBehaviour<TRequest, TResponse>(
 
             if (errors.Length != 0)
             {
-                logger.LogError("[CorrelationId: {CorrelationId}] [Path: {Path}] Validation failed: {@errors}.", errors);
+                logger.LogWarning("[Request: {Request}] [ErrorCodes: {ErrorCodes}] Validation failed.",
+                    typeof(TRequest).Name,
+                    string.Join(", ", errors.Select(x => x.Code)));
 
                 if (typeof(TResponse) == typeof(Result) || typeof(TResponse) == typeof(Result))
                     return (Result.Failure(errors) as TResponse)!;
@@ -58,7 +58,7 @@ internal sealed class ValidationBehaviour<TRequest, TResponse>(
             }
 
             activity?.AddEvent(new("Validated."));
-            logger.LogInformation("[CorrelationId: {CorrelationId}] [Path: {Path}] Validation success.");
+            logger.LogDebug("[Request: {Request}] Validation succeeded.", typeof(TRequest).Name);
         }
 
         return await next(cancellationToken);
