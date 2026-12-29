@@ -63,8 +63,7 @@ public class MqttTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
         {
             DevicesPerHome = 100,
             DashboardsPerDevice = 4,
-            OperationsPerDevice = 100,
-            OperationValuesPerOperation = 4
+            OperationsPerDevice = 100
         }
     };
 

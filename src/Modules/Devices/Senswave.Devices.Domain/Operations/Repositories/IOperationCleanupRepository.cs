@@ -2,6 +2,12 @@
 
 public interface IOperationCleanupRepository
 {
-    Task<int> RemoveOperationValues(Guid operationId, int skip = 100, CancellationToken cancellationToken = default);
-    Task<int> RemoveOperationValues(List<Guid> operations, int skip = 100, CancellationToken cancellationToken = default);
+    Task<List<Guid>> GetOperationIds(CancellationToken cancellationToken);
+
+    Task<int> RemoveValuesOverLimit(Guid operationId, int maxValues, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Removes the values older than <paramref name="olderThanUtc"/>, but always keeps the newest <paramref name="minValues"/>.
+    /// </summary>
+    Task<int> RemoveOldValues(Guid operationId, DateTime olderThanUtc, int minValues, CancellationToken cancellationToken);
 }

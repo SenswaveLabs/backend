@@ -194,6 +194,9 @@ return Result<Widget>.Success(widget);
   transaction, with rules between the steps, keep the steps in a service and the rules in the
   domain, and use the unit of work of the module for the transaction and the row locks
   ([ADR 0012](../adr/0012-unit-of-work-for-multi-step-transactions.md)).
+- `Operation.Values` is empty until a repository loads the last value with `SelectLastValues`. A query
+  whose result shows a value or presence must do that
+  ([ADR 0017](../adr/0017-limit-the-history-of-operation-values.md)).
 - Store dates in UTC: `timeProvider.GetUtcNow().UtcDateTime`. See [Read the clock](#read-the-clock).
 - The API applies migrations at startup. Never edit a migration that has been merged.
 

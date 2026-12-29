@@ -8,6 +8,8 @@ internal sealed class DashboardsQueryRepository(DevicesContext context) : IDashb
 {
     public Task<List<Dashboard>> GetDashboards(Guid deviceId, CancellationToken cancellation) => context.Dashboards
         .Where(x => x.Device!.Id == deviceId)
+        .OrderBy(x => x.Name)
+        .ThenBy(x => x.Id)
         .AsNoTracking()
         .ToListAsync(cancellation);
 

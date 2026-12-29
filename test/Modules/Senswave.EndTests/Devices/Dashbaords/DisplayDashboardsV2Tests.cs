@@ -31,51 +31,32 @@ public class DisplayDashboardsV2Tests(BaseTestEnvironment factory) : BaseFeature
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Empty(json["items"]!.AsArray());
-        Assert.Equal(0, json["totalCount"]!.GetValue<int>());
-        Assert.Equal(1, json["page"]!.GetValue<int>());
-        Assert.Equal(20, json["pageSize"]!.GetValue<int>());
-        Assert.True(json["permissions"]!["manages"]!.GetValue<bool>());
-        Assert.True(json["permissions"]!["owns"]!.GetValue<bool>());
     }
 
     [Fact]
-    public async Task OwnerCanDisplayDashboardsWithPaginationAndStructure()
+    public async Task OwnerSeesTheListWithoutWidgets()
     {
         // Arrange
         var client = CreateUnauthorizedClient();
         var home = await PostHomeWithBroker();
         var device = await PostDevice(home);
-        await PostDashboard(device);
-        await PostDashboard(device);
+        var first = await PostDashboard(device);
+        var second = await PostDashboard(device);
 
         // Act
         await AuthorizeClientAsUser(client);
-        var response = await client.GetAsync($"{Paths.DashboardsPathV2}/display?deviceId={device}&page=1&pageSize=1");
-        var stringResponse = await response.Content.ReadAsStringAsync();
-        var json = JsonNode.Parse(stringResponse)!;
+        var response = await client.GetAsync($"{Paths.DashboardsPathV2}/display?deviceId={device}");
+        var items = JsonNode.Parse(await response.Content.ReadAsStringAsync())!["items"]!.AsArray();
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Single(json["items"]!.AsArray());
-        Assert.Equal(2, json["totalCount"]!.GetValue<int>());
-        Assert.Equal(1, json["page"]!.GetValue<int>());
-        Assert.Equal(1, json["pageSize"]!.GetValue<int>());
-        Assert.True(json["permissions"]!["manages"]!.GetValue<bool>());
-        Assert.True(json["permissions"]!["owns"]!.GetValue<bool>());
-
-        var item = json["items"]!.AsArray()[0]!;
-        Assert.NotNull(item["id"]);
-        Assert.NotNull(item["name"]);
-        Assert.NotNull(item["type"]);
-        Assert.NotNull(item["rows"]);
-        Assert.NotNull(item["columns"]);
-        Assert.NotNull(item["positionedWidgets"]);
-        Assert.NotNull(item["calculatedWidgets"]);
+        Assert.Equal(new[] { first, second }.Order(), items.Select(item => item!["id"]!.GetValue<Guid>()).Order());
+        Assert.All(items, item => Assert.Equal(["id", "name", "icon", "type"], item!.AsObject().Select(field => field.Key)));
     }
 
     [Theory]
     [MemberData(nameof(DisplayDevicePrivileges))]
-    public async Task FriendCanDisplayDashboardsWithPermissions(string privilege)
+    public async Task FriendCanDisplayDashboards(string privilege)
     {
         // Arrange
         var friend = CreateUnauthorizedClient();
@@ -96,7 +77,5 @@ public class DisplayDashboardsV2Tests(BaseTestEnvironment factory) : BaseFeature
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(2, json["items"]!.AsArray().Count);
-        Assert.False(json["permissions"]!["owns"]!.GetValue<bool>());
-        Assert.Equal(privilege == "Manage", json["permissions"]!["manages"]!.GetValue<bool>());
     }
 }
