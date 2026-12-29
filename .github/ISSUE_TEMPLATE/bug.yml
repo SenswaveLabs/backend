@@ -1,0 +1,70 @@
+name: Bug report
+description: Something in the API, the workers or the Docker setup does not work
+type: Bug
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Remove passwords, tokens, email addresses and broker addresses before you send it.
+        For a security problem, open a [private report](https://github.com/SenswaveLabs/backend/security/advisories/new) instead.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens
+      description: Include the endpoint, the status code and the error body if you have them.
+      placeholder: "`DELETE v1/homes/{homeId}/datasource` answers 500 when the home has no data source."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: If you found the bug by reading the code, say so and name the file.
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      multiple: true
+      options:
+        - API
+        - Live updates (SignalR)
+        - MQTT connection
+        - Automations
+        - Docker or local setup
+        - I do not know
+    validations:
+      required: true
+  - type: dropdown
+    id: hosting
+    attributes:
+      label: Which backend
+      options:
+        - Senswave servers
+        - My own, from the Docker images
+        - My own, from source
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The answer of `/api/version`, an image tag or a commit.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Optional. Logs around the time of the error, or the `traceId` from the error body.
+      render: text
