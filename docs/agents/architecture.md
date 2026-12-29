@@ -79,6 +79,9 @@ reverse proxy, set its network and `RateLimiter__ClientAddressHeader=X-Forwarded
 - Existing request and response fields are never renamed or removed. Adding a field is fine. A
   breaking change needs a new version of the endpoint next to the old one. [ADR 0008](../adr/0008-typed-automation-configuration.md) and
   [ADR 0016](../adr/0016-forbidden-for-a-missing-right.md) record the exceptions.
+- The state of a data source comes from the MQTT worker and can take long. v2 home endpoints never
+  wait for it; clients read it from `homes/{homeId}/datasources`. Both return a list of data
+  sources, although a home has at most one today.
 - Enum values travel as text, for example `"TimeSeriesGraph"`.
 - Home and device icon keys are shared with the mobile app. See
   [resource-icon-contract.json](../resource-icon-contract.json) and change both sides together.

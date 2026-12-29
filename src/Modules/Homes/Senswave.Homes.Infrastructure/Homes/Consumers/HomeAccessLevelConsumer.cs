@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Senswave.Abstractions.Access;
 using Senswave.Homes.Domain.Sharings.Enums;
+using Senswave.Homes.Domain.Sharings.Extensions;
 using Senswave.Integration.Homes.HomeAccessLevel;
 
 namespace Senswave.Homes.Infrastructure.Homes.Consumers;
@@ -25,12 +26,7 @@ internal sealed class HomeAccessLevelConsumer(HomesContext context) : IConsumer<
                 .OrderByDescending(sharingType => sharingType)
                 .FirstOrDefaultAsync(cancellationToken);
 
-            access = sharing switch
-            {
-                >= HomeSharingType.Manage => AccessLevel.Manage,
-                >= HomeSharingType.Display => AccessLevel.Display,
-                _ => AccessLevel.None
-            };
+            access = (sharing ?? HomeSharingType.Empty).ToAccessLevel();
         }
 
         await consumeContext.RespondAsync(new HomeAccessLevelResponse { Access = access });

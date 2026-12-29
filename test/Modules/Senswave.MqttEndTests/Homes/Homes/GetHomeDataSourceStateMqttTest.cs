@@ -9,7 +9,7 @@ namespace Senswave.MqttEndTests.Homes.Homes;
 
 [Collection("Mqtt E2E Tests Collection")]
 [Trait("Collection", "MqttEndTest")]
-public class GetHomesV2MqttTest(MqttTestEnvironment factory) : MqttFeatureTest(factory)
+public class GetHomeDataSourceStateMqttTest(MqttTestEnvironment factory) : MqttFeatureTest(factory)
 {
     [Fact]
     public async Task EachHomeHasStateOfItsOwnBroker()
@@ -23,19 +23,22 @@ public class GetHomesV2MqttTest(MqttTestEnvironment factory) : MqttFeatureTest(f
         await AuthorizeClientAsUser(client);
 
         // Act
-        var response = await client.GetAsync($"{Paths.HomesPathV2}?page=1&size=100");
-        var homes = JsonNode.Parse(await response.Content.ReadAsStringAsync())!["items"]!.AsArray();
+        var startedState = await ReadState(startedHome);
+        var notStartedState = await ReadState(notStartedHome);
 
         // Assert
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("Working", StateOf(startedHome));
-        Assert.Equal("NotStarted", StateOf(notStartedHome));
+        Assert.Equal("Working", startedState);
+        Assert.Equal("NotStarted", notStartedState);
 
         // Cleanup
         await StopBrokerClientInternal(startedBroker);
 
-        string StateOf(Guid homeId) => homes
-            .Single(home => home!["id"]!.GetValue<Guid>() == homeId)!["dataSource"]!["state"]!.GetValue<string>();
+        async Task<string> ReadState(Guid homeId)
+        {
+            var response = await client.GetAsync($"{Paths.HomesPath}/{homeId}/datasources");
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            return JsonNode.Parse(await response.Content.ReadAsStringAsync())!["state"]!.GetValue<string>();
+        }
     }
 
     /// <summary>
