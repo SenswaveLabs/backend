@@ -28,11 +28,11 @@ internal sealed class ClientReconnectingLogHandler(
 
         if (result)
         {
-            logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client reconnecting stored.", context.Message.BrokerId, context.Message.SessionId);
+            logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Client reconnecting stored.", context.Message.BrokerId, context.Message.SessionId);
         }
         else
         {
-            logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] Failed to store client reconnecting log.",
+            logger.LogError("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Failed to store client reconnecting log.",
                 context.Message.BrokerId,
                 context.Message.SessionId);
         }

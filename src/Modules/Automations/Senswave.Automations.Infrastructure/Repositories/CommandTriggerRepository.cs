@@ -50,7 +50,7 @@ internal sealed class CommandTriggerRepository(
             await transaction.RollbackAsync(cancellationToken);
             // Without this a later SaveChanges on the same context would retry the insert.
             context.Entry(automationTrigger).State = EntityState.Detached;
-            logger.LogError(ex, "[AutomationTrigger: {triggerId}] Failed to add automation trigger.", automationTrigger.Id);
+            logger.LogError(ex, "[TriggerId: {TriggerId}] Failed to add automation trigger.", automationTrigger.Id);
             return Result.Failure(Error.ServerError("TransactionError", "Unexpected error occurred. Please try again."));
         }
     }
@@ -86,7 +86,7 @@ internal sealed class CommandTriggerRepository(
         catch (Exception ex)
         {
             await transaction.RollbackAsync(cancellationToken);
-            logger.LogError(ex, "[AutomationTrigger: {triggerId}] Failed to delete automation trigger.", automationTrigger.Id);
+            logger.LogError(ex, "[TriggerId: {TriggerId}] Failed to delete automation trigger.", automationTrigger.Id);
             return Result.Failure(Error.ServerError("TransactionError", "Unexpected error occurred. Please try again."));
         }
     }

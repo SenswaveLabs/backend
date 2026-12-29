@@ -22,7 +22,7 @@ internal sealed class CreateSubscribtionHandler(
 
         if (!brokerExists)
         {
-            logger.LogError("[Broker: {brokerId}] Failed to find broker for subscription creation.",
+            logger.LogWarning("[BrokerId: {BrokerId}] Failed to find broker for subscription creation.",
                 request.BrokerId);
 
             return Result<Guid>.Failure(CreateSubscribtionErrors.BrokerNotFound);
@@ -33,7 +33,7 @@ internal sealed class CreateSubscribtionHandler(
 
         if (existingSubscribtion is not null)
         {
-            logger.LogError("[Broker: {brokerId}] Subscription already exists for topic: {topic}.",
+            logger.LogWarning("[BrokerId: {BrokerId}] [Topic: {Topic}] Subscription already exists for topic.",
                 request.BrokerId, request.Topic);
 
             if (request.FailWhenTopicAlreadyExists)
@@ -46,7 +46,7 @@ internal sealed class CreateSubscribtionHandler(
 
         if (options.Value.Limits.BrokerSubscribtions <= currentCount)
         {
-            logger.LogWarning("[Broker: {brokerId}] Maximum number of subscriptions reached: {maxSubscriptions}.",
+            logger.LogWarning("[BrokerId: {BrokerId}] [MaxSubscriptions: {MaxSubscriptions}] Maximum number of subscriptions reached.",
                 request.BrokerId, options.Value.Limits.BrokerSubscribtions);
 
             return Result<Guid>.Failure(CreateSubscribtionErrors.MaximalNumberOfSubscribtions);
@@ -59,7 +59,7 @@ internal sealed class CreateSubscribtionHandler(
 
         if (createdSubscribtion is null)
         {
-            logger.LogError("[Broker: {brokerId}] Failed to create subscription for topic: {topic}.",
+            logger.LogError("[BrokerId: {BrokerId}] [Topic: {Topic}] Failed to create subscription for topic.",
                 request.BrokerId, request.Topic);
 
             return Result<Guid>.Failure(CreateSubscribtionErrors.FailedToCreateSubscribtion);
@@ -87,7 +87,7 @@ internal sealed class CreateSubscribtionHandler(
             }, cancellationToken);
         }
 
-        logger.LogInformation("[Broker: {brokerId}] Created subscription for topic: {topic}.",
+        logger.LogInformation("[BrokerId: {BrokerId}] [Topic: {Topic}] Subscription created for topic.",
             request.BrokerId, request.Topic);
 
         return Result<Guid>.Success(createdSubscribtion.Id);

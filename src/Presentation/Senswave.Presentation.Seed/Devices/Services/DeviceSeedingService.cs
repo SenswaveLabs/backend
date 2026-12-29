@@ -49,7 +49,7 @@ public class DeviceSeedingService(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Home: {homeId}] Error seeding Empty Device.", homeId);
+            logger.LogError(ex, "[HomeId: {HomeId}] Error seeding Empty Device.", homeId);
             return Result.Failure();
         }
     }
@@ -111,7 +111,7 @@ public class DeviceSeedingService(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Home: {homeId}] Error seeding Detector.", homeId);
+            logger.LogError(ex, "[HomeId: {HomeId}] Error seeding Detector.", homeId);
             return Result<DeviceOperations>.Failure();
         }
     }
@@ -191,7 +191,7 @@ public class DeviceSeedingService(
         {
             var content = await ex.GetContentAsAsync<JsonObject>()!;
 
-            logger.LogError(ex, "[Home: {homeId}] Error seeding Pico Controller. Content: {content}",
+            logger.LogError(ex, "[HomeId: {HomeId}] [Content: {Content}] Error seeding Pico Controller.",
                 homeId,
                 content);
 
@@ -538,7 +538,7 @@ public class DeviceSeedingService(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Home: {homeId}] Error seeding Plant Monitor.", homeId);
+            logger.LogError(ex, "[HomeId: {HomeId}] Error seeding Plant Monitor.", homeId);
             return Result.Failure();
         }
     }

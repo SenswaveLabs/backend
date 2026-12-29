@@ -57,7 +57,7 @@ internal sealed class HomesUpdateService(
     {
         if (groups.Length == 0)
         {
-            logger.LogWarning("[Home: {homeId}][Event: {eventId}] No SignalR recipients for {updateType}.", homeId, eventId, updateType);
+            logger.LogWarning("[HomeId: {HomeId}] [EventId: {EventId}] [UpdateType: {UpdateType}] No SignalR recipients for the update.", homeId, eventId, updateType);
             return;
         }
 

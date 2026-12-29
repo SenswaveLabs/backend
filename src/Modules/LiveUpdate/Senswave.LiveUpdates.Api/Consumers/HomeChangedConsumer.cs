@@ -10,7 +10,7 @@ internal sealed class HomeChangedConsumer(
     public async Task Consume(ConsumeContext<HomeChangedEvent> context)
     {
         await service.UpdateHome(context.Message, context.CancellationToken);
-        logger.LogInformation("[Home: {homeId}][Event: {eventId}] Sent {resource} {change} update.",
+        logger.LogInformation("[HomeId: {HomeId}] [EventId: {EventId}] [Resource: {Resource}] [Change: {Change}] Home update sent.",
             context.Message.HomeId, context.Message.EventId, context.Message.Resource, context.Message.Change);
     }
 }

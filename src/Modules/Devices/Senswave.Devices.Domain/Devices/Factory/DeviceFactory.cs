@@ -24,7 +24,7 @@ public class DeviceFactory(
 
         if (device is null)
         {
-            logger.LogWarning("[Device: {deviceId}] Device not found.", deviceId);
+            logger.LogWarning("[DeviceId: {DeviceId}] Device not found.", deviceId);
             return Result<IDevice>.Failure(DeviceNotFound);
         }
 
@@ -39,7 +39,7 @@ public class DeviceFactory(
 
             if (tileResult.IsFailure)
             {
-                logger.LogError("[Device: {deviceId}] [TileType: {tileType}] Failed to create tile.",
+                logger.LogError("[DeviceId: {DeviceId}] [TileType: {TileType}] Failed to create tile.",
                     device.Id, device.Tile.Type);
                 return Result<IDevice>.Failure(tileResult.Errors);
             }
@@ -49,7 +49,7 @@ public class DeviceFactory(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Device: {deviceId}] Failed to create device.", device.Id);
+            logger.LogError(ex, "[DeviceId: {DeviceId}] Failed to create device.", device.Id);
             return Result<IDevice>.Failure(FailedToCreateDevice);
         }
     }

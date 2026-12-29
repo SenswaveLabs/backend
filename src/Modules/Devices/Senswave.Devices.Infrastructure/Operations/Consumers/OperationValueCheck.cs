@@ -26,7 +26,7 @@ public class OperationValueCheck(
 
         if (instance.IsFailure)
         {
-            logger.LogError("[Operation: {operationId}] Failed to build operation for a value check.", operationId);
+            logger.LogError("[OperationId: {OperationId}] Failed to build operation for a value check.", operationId);
             await context.RespondAsync(new OperationValueCheckResponse { StatusCode = InternalRequestStatus.Failure });
             return;
         }

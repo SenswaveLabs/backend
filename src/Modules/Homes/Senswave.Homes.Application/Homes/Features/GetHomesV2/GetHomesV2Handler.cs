@@ -56,7 +56,7 @@ public class GetHomesV2Handler(
             })
             .ToList();
 
-        logger.LogInformation("[User: {UserId}] Retrieved {Count} homes.", request.UserId, resultModels.Count);
+        logger.LogInformation("[Count: {Count}] Retrieved homes.", resultModels.Count);
         return Result<IEnumerable<GetHomeModel>>.Success(resultModels);
     }
 
@@ -86,7 +86,7 @@ public class GetHomesV2Handler(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to retrieve states of {Count} data sources.", dataSourceIds.Count);
+            logger.LogError(ex, "[Count: {Count}] Failed to retrieve states of data sources.", dataSourceIds.Count);
             return [];
         }
     }

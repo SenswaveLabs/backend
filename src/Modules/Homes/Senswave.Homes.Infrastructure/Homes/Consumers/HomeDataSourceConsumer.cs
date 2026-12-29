@@ -20,7 +20,7 @@ internal sealed class HomeDataSourceConsumer(
                 Error = Error.NotFound("HomeNotFound", "Home not found.")
             };
 
-            logger.LogWarning("[Home: {homeId}] Home not found.", context.Message.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] Home not found.", context.Message.HomeId);
             await context.RespondAsync(response);
             return;
         }
@@ -33,7 +33,7 @@ internal sealed class HomeDataSourceConsumer(
                 Error = Error.Conflict("DataSourceNotSet", "No data source is assigned to this home.")
             };
 
-            logger.LogWarning("[Home: {homeId}] Home does not have a data source set.", context.Message.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] Home does not have a data source set.", context.Message.HomeId);
             await context.RespondAsync(response);
             return;
         }
@@ -44,7 +44,7 @@ internal sealed class HomeDataSourceConsumer(
             StatusCode = InternalRequestStatus.Success
         };
 
-        logger.LogInformation("[Home: {homeId}] Home data source found with ID: {dataSourceId}.",
+        logger.LogInformation("[HomeId: {HomeId}] [BrokerId: {BrokerId}] Home data source found.",
             context.Message.HomeId, home.DataSourceReference.DataSourceId);
         await context.RespondAsync(successResponse);
     }

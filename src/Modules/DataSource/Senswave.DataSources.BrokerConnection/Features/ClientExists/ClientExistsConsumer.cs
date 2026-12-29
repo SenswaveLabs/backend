@@ -32,11 +32,11 @@ public class ClientExistsConsumer(
 
         if (client.IsSuccess)
         {
-            logger.LogInformation("[Broker: {brokerId}] Client exists.", context.Message.BrokerId);
+            logger.LogInformation("[BrokerId: {BrokerId}] Client exists.", context.Message.BrokerId);
         }
         else
         {
-            logger.LogWarning("[Broker: {brokerId}] Client does not exist.", context.Message.BrokerId);
+            logger.LogWarning("[BrokerId: {BrokerId}] Client does not exist.", context.Message.BrokerId);
         }
 
         await context.RespondAsync(response);

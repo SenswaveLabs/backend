@@ -25,8 +25,7 @@ public class UpdateWidgetHandler(
 
         if (widget?.Operation is null)
         {
-            logger.LogWarning("[User: {userId}] [Widget: {widgetId}] Widget not found.",
-                request.UserId,
+            logger.LogWarning("[WidgetId: {WidgetId}] Widget not found.",
                 request.WidgetId);
             return Result.Failure(UpdateWidgetErrors.WidgetNotFound);
         }
@@ -35,7 +34,7 @@ public class UpdateWidgetHandler(
 
         if (name != widget.Name && await repository.WidgetNameUsed(widget.OperationId, name, cancellationToken))
         {
-            logger.LogWarning("[Widget: {widgetId}] Widget name is already used.", widget.Id);
+            logger.LogWarning("[WidgetId: {WidgetId}] Widget name is already used.", widget.Id);
             return Result.Failure(UpdateWidgetErrors.WidgetNameAlreadyUsed);
         }
 
@@ -54,7 +53,7 @@ public class UpdateWidgetHandler(
 
         if (updateResult.IsFailure)
         {
-            logger.LogError("[Widget: {widgetId}] Failed to update widget.", widget.Id);
+            logger.LogError("[WidgetId: {WidgetId}] Failed to update widget.", widget.Id);
             return Result.Failure(UpdateWidgetErrors.FailedToUpdateWidget, updateResult.Errors);
         }
 
@@ -67,8 +66,7 @@ public class UpdateWidgetHandler(
             Change = DeviceChangeKind.Updated
         }, cancellationToken);
 
-        logger.LogInformation("[User: {userId}] [Widget: {widgetId}] Widget updated.",
-            request.UserId,
+        logger.LogInformation("[WidgetId: {WidgetId}] Widget updated.",
             widget.Id);
         return Result.Success();
     }

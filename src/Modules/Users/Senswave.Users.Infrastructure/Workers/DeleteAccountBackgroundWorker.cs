@@ -48,7 +48,7 @@ public class DeleteAccountBackgroundWorker(
                         await RemoveUsers(context, options.Value, emailService, cancellationToken);
                     }
 
-                    logger.LogDebug("Delete account background worker check finished");
+                    logger.LogDebug("Delete account background worker check finished.");
                 }
                 catch (Exception ex)
                 {
@@ -78,7 +78,7 @@ public class DeleteAccountBackgroundWorker(
 
             try
             {
-                logger.LogInformation("[User: {UserId}] Starting user account data removal.", userToRemove.Id);
+                logger.LogInformation("[RemovedUserId: {RemovedUserId}] Starting user account data removal.", userToRemove.Id);
 
                 await deleteAccountService.DeleteAccountAsync(userToRemove.HashedEmail);
 
@@ -98,7 +98,7 @@ public class DeleteAccountBackgroundWorker(
 
                 await context.SaveChangesAsync(cancellationToken);
 
-                logger.LogInformation("[User: {UserId}] User account data removal completed and record hashed.", userToRemove.Id);
+                logger.LogInformation("[RemovedUserId: {RemovedUserId}] User account data removal completed and record hashed.", userToRemove.Id);
             }
             catch (Exception ex)
             {
@@ -111,7 +111,7 @@ public class DeleteAccountBackgroundWorker(
                     userToRemove.Status = UserRemovalStatus.Error;
                     await context.SaveChangesAsync(cancellationToken);
 
-                    logger.LogError("[UserToRemoveId: {userToRemoveId}] User to remove state set to error. Manual intervetion required.", userToRemove.Id);
+                    logger.LogError("[RemovedUserId: {RemovedUserId}] Removed user state set to error, manual intervention is required.", userToRemove.Id);
                 }
             }
         }

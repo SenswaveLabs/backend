@@ -26,7 +26,7 @@ public class LeaveSharingHandler(
 
         if (homeSharing is null)
         {
-            logger.LogWarning("[Home Sharing] Not found for user {userId} in home {homeId}", request.UserId, request.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] Home sharing not found.", request.HomeId);
             return Result.Failure(LeaveSharingErrors.FailedToLeaveHome);
         }
 
@@ -40,7 +40,7 @@ public class LeaveSharingHandler(
 
         if (!response.Message.IsSuccess)
         {
-            logger.LogError("[Home Sharing] Failed to remove device sharings for user {userId} in home {homeId}", request.UserId, request.HomeId);
+            logger.LogError("[HomeId: {HomeId}] Failed to remove device sharings of user.", request.HomeId);
             return Result.Failure(LeaveSharingErrors.FailedToLeaveHome);
         }
 
@@ -48,11 +48,11 @@ public class LeaveSharingHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[Home Sharing] Failed to leave home sharing for user {userId} in home {homeId}", request.UserId, request.HomeId);
+            logger.LogError("[HomeId: {HomeId}] Failed to leave home sharing.", request.HomeId);
             return Result.Failure(result.Errors);
         }
 
-        logger.LogInformation("[Home Sharing] User {userId} left home {homeId} sharing.", request.UserId, request.HomeId);
+        logger.LogInformation("[HomeId: {HomeId}] User left home sharing.", request.HomeId);
         var home = await homeQueryRepository.GetHome(request.HomeId, cancellationToken);
         var recipients = home is null ? new[] { request.UserId } : [home.OwnerId, request.UserId];
 

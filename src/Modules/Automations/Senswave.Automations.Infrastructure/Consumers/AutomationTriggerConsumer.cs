@@ -15,7 +15,7 @@ public class AutomationTriggerConsumer(
         var operationId = context.Message.OperationId;
         var homeId = context.Message.HomeId;
 
-        logger.LogInformation("[Operation: {operation}] [Home: {home}] Starting processing of automations for home.",
+        logger.LogInformation("[OperationId: {OperationId}] [HomeId: {HomeId}] Starting processing of automations for home.",
             operationId, homeId);
 
         var automationsToCheck = await automationRepository

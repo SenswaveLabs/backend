@@ -45,7 +45,7 @@ public class InitialSeedBackgroundService(
             return;
         }
 
-        logger.LogInformation("Running initial seed...");
+        logger.LogInformation("Running initial seed.");
 
         var errorCount = 0;
 
@@ -61,7 +61,7 @@ public class InitialSeedBackgroundService(
 
         if (errorCount > 0)
         {
-            logger.LogError("Initial seed finished with {errorCount} errors.", errorCount);
+            logger.LogError("[Count: {Count}] Initial seed finished with errors.", errorCount);
         }
         else
         {
@@ -77,14 +77,14 @@ public class InitialSeedBackgroundService(
 
         if (!registerUser)
         {
-            logger.LogError("[User: {user}] Error registering user. User probably exists.", user.Email);
+            logger.LogError("Error registering user, user probably exists.");
         }
 
         var loginUser = await LoginUser(user);
 
         if (!loginUser)
         {
-            logger.LogError("[User: {user}] Error logging in user.", user.Email);
+            logger.LogError("Error logging in user.");
             return Result.Failure();
         }
 
@@ -113,7 +113,7 @@ public class InitialSeedBackgroundService(
 
             var brokerCreationResult = await brokerClient.CreateBroker(loginUser.Data.AccessToken, brokerRequest);
 
-            logger.LogInformation("[User: {user}] User broker seeded.", user.Email);
+            logger.LogInformation("User broker seeded.");
 
             if (!user.Home.Create)
             {
@@ -138,7 +138,7 @@ public class InitialSeedBackgroundService(
 
             var roomResponse = await roomClient.CreateRoom(loginUser.Data.AccessToken, homeCreatedResult.Id, createRoomRequest);
 
-            logger.LogInformation("[User: {user}] User home seeded.", user.Email);
+            logger.LogInformation("User home seeded.");
 
             if (user.Devices.EmptyDevice)
             {
@@ -146,11 +146,11 @@ public class InitialSeedBackgroundService(
 
                 if (!emptyDevice)
                 {
-                    logger.LogError("[User: {user}] Error seeding empty device.", user.Email);
+                    logger.LogError("Error seeding empty device.");
                     return Result.Failure();
                 }
 
-                logger.LogInformation("[User: {user}] Empty device seeded.", user.Email);
+                logger.LogInformation("Empty device seeded.");
             }
 
             DeviceOperations? detector = null;
@@ -160,13 +160,13 @@ public class InitialSeedBackgroundService(
 
                 if (!seedDetector)
                 {
-                    logger.LogError("[User: {user}] Error seeding detector.", user.Email);
+                    logger.LogError("Error seeding detector.");
                     return Result.Failure();
                 }
 
                 detector = seedDetector.Data;
 
-                logger.LogInformation("[User: {user}] Detector seeded.", user.Email);
+                logger.LogInformation("Detector seeded.");
             }
 
             DeviceOperations? picoController = null;
@@ -176,12 +176,12 @@ public class InitialSeedBackgroundService(
 
                 if (!seedPicoController)
                 {
-                    logger.LogError("[User: {user}] Error seeding Pico controller.", user.Email);
+                    logger.LogError("Error seeding Pico controller.");
                     return Result.Failure();
                 }
                 picoController = seedPicoController.Data;
 
-                logger.LogInformation("[User: {user}] Pico controller seeded.", user.Email);
+                logger.LogInformation("Pico controller seeded.");
             }
 
             if (user.Devices.PlantMonitor)
@@ -190,11 +190,11 @@ public class InitialSeedBackgroundService(
 
                 if (!plantMonitor)
                 {
-                    logger.LogError("[User: {user}] Error seeding plant monitor.", user.Email);
+                    logger.LogError("Error seeding plant monitor.");
                     return Result.Failure();
                 }
 
-                logger.LogInformation("[User: {user}] Plant monitor seeded.", user.Email);
+                logger.LogInformation("Plant monitor seeded.");
             }
 
             if (user.Automations.Create)
@@ -209,7 +209,7 @@ public class InitialSeedBackgroundService(
                     if (!discoModeAutomationResult)
                         return Result.Failure();
 
-                    logger.LogInformation("[User: {user}] Automation Disco Mode seeded", user.Email);
+                    logger.LogInformation("Automation Disco Mode seeded.");
 
                     if (detector is not null)
                     {
@@ -223,7 +223,7 @@ public class InitialSeedBackgroundService(
                         if (!movementDetectionResult)
                             return Result.Failure();
 
-                        logger.LogInformation("[User: {user}] Automation Movementent Detection Seeded", user.Email);
+                        logger.LogInformation("Automation Movement Detection seeded.");
                     }
                 }
             }
@@ -232,17 +232,17 @@ public class InitialSeedBackgroundService(
         }
         catch (ApiException ex)
         {
-            logger.LogError(ex, "[User: {user}] Error seeding user.", user.Email);
+            logger.LogError(ex, "Error seeding user.");
             return Result.Failure();
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[User: {user}] Unknown error seeding user.", user.Email);
+            logger.LogError(ex, "Unknown error seeding user.");
             return Result.Failure();
         }
         finally
         {
-            logger.LogInformation("[User: {user}] User seed finished.", user.Email);
+            logger.LogInformation("User seed finished.");
         }
     }
 
@@ -273,12 +273,12 @@ public class InitialSeedBackgroundService(
         }
         catch (ApiException ex)
         {
-            logger.LogError(ex, "[User: {user}] Error registering user.", user.Email);
+            logger.LogError(ex, "Error registering user.");
             return Result.Failure();
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[User: {user}] Unknown error registering user.", user.Email);
+            logger.LogError(ex, "Unknown error registering user.");
             return Result.Failure();
         }
     }
@@ -299,7 +299,7 @@ public class InitialSeedBackgroundService(
         }
         catch (ApiException ex)
         {
-            logger.LogError(ex, "[User: {user}] Error logging in user.", user.Email);
+            logger.LogError(ex, "Error logging in user.");
             return Result<AccessTokenResponse>.Failure();
         }
     }

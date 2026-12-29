@@ -14,13 +14,13 @@ public class GetCurrentHomeHandler(
 
         if (homes.Count == 0)
         {
-            logger.LogWarning("[User: {UserId}] No homes found.", request.UserId);
+            logger.LogWarning("No homes found.");
             return Result<Home>.Failure(GetCurrentHomeErrors.HomeNotFound);
         }
 
         var currentHome = GetCurrentHome(homes, request.UserId, request.Longitude, request.Latitude);
 
-        logger.LogInformation("[User: {UserId}] Retrieved current home {HomeId}.", request.UserId, currentHome.Id);
+        logger.LogInformation("[HomeId: {HomeId}] Retrieved current home.", currentHome.Id);
         return Result<Home>.Success(currentHome);
     }
 

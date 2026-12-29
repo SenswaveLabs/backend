@@ -20,14 +20,12 @@ public class GetWidgetHandler(
 
         if (widget is null)
         {
-            logger.LogWarning("[User: {userId}] [Widget: {widgetId}] Widget not found or user does not have access to it.",
-                request.UserId,
+            logger.LogWarning("[WidgetId: {WidgetId}] Widget not found or user does not have access to it.",
                 request.WidgetId);
             return Result<Widget>.Failure(GetWidgetErrors.WidgetNotFound);
         }
 
-        logger.LogInformation("[User: {userId}] [Widget: {widgetId}] Widget retrieved successfully.",
-            request.UserId,
+        logger.LogInformation("[WidgetId: {WidgetId}] Widget retrieved successfully.",
             request.WidgetId);
         return Result<Widget>.Success(widget);
     }

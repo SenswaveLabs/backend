@@ -42,7 +42,7 @@ public class ClientFactory(
     {
         if (!data.ProtocolVersion.IsValidForNetClient())
         {
-            logger.LogError("[BrokerId: {brokerid}][SessionId: {sessionId}] Client has invaid protocol version.",
+            logger.LogError("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Client has invalid protocol version.",
                 data.BrokerId,
                 data.SessionId);
 
@@ -85,7 +85,7 @@ public class ClientFactory(
                 timeProvider,
                 baseClientLogger);
 
-            logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Protocol: {protocol}] Prepared V5 client.",
+            logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] [Protocol: {Protocol}] Prepared V5 client.",
                 data.BrokerId,
                 data.SessionId,
                 data.ProtocolVersion);
@@ -110,7 +110,7 @@ public class ClientFactory(
                 timeProvider,
                 baseClientLogger);
 
-            logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Protocol: {protocol}] Prepared V3 client.",
+            logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] [Protocol: {Protocol}] Prepared V3 client.",
                 data.BrokerId,
                 data.SessionId,
                 data.ProtocolVersion);
@@ -118,7 +118,7 @@ public class ClientFactory(
             return Result<IClient>.Success(client);
         }
 
-        logger.LogError("[BrokerId: {brokerid}][SessionId: {sessionId}] Failed to create client.",
+        logger.LogError("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Failed to create client.",
             data.BrokerId,
             data.SessionId);
 

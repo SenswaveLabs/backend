@@ -21,7 +21,7 @@ internal sealed class HomeCommandRepository(
         }
         catch (Exception e)
         {
-            logger.LogError(e, "Error while creating home");
+            logger.LogError(e, "Error while creating home.");
             await transaction.RollbackAsync(cancellationToken);
             return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
@@ -47,7 +47,7 @@ internal sealed class HomeCommandRepository(
         }
         catch (Exception e)
         {
-            logger.LogError(e, "[Home: {homeId}] Error while removing home", homeId);
+            logger.LogError(e, "[HomeId: {HomeId}] Error while removing home.", homeId);
             return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
@@ -72,7 +72,7 @@ internal sealed class HomeCommandRepository(
         }
         catch (Exception e)
         {
-            logger.LogError(e, "[Home: {homeId}] Error while updating home", home.Id);
+            logger.LogError(e, "[HomeId: {HomeId}] Error while updating home.", home.Id);
             await transaction.RollbackAsync(cancellationToken);
             return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
@@ -103,7 +103,7 @@ internal sealed class HomeCommandRepository(
         }
         catch (Exception e)
         {
-            logger.LogError(e, "[Home: {homeId}] Error while assigning data source to home.", home.Id);
+            logger.LogError(e, "[HomeId: {HomeId}] Error while assigning data source to home.", home.Id);
             await transaction.RollbackAsync(cancellationToken);
             return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
@@ -123,7 +123,7 @@ internal sealed class HomeCommandRepository(
         }
         catch (Exception e)
         {
-            logger.LogError(e, "[Home: {homeId}] Error while assigning data source to home.", home.Id);
+            logger.LogError(e, "[HomeId: {HomeId}] Error while deleting data source from home.", home.Id);
             await transaction.RollbackAsync(cancellationToken);
             return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }

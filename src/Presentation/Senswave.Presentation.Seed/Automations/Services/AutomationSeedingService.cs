@@ -44,7 +44,7 @@ public class AutomationSeedingService(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Home: {homeId}] Error seeding Movement Detection Automation.", homeId);
+            logger.LogError(ex, "[HomeId: {HomeId}] Error seeding Movement Detection Automation.", homeId);
             return Result.Failure();
         }
 
@@ -77,7 +77,7 @@ public class AutomationSeedingService(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Home: {homeId}] Error seeding Disco Mode Automation.", homeId);
+            logger.LogError(ex, "[HomeId: {HomeId}] Error seeding Disco Mode Automation.", homeId);
             return Result.Failure();
         }
 

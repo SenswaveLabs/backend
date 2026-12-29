@@ -19,7 +19,7 @@ public class DeleteDeviceSharingHandler(
 
         if (deviceSharing == null)
         {
-            logger.LogWarning("[User: {UserId}] Device sharing not found: {DeviceSharingId}", request.UserId, request.DeviceSharingId);
+            logger.LogWarning("[DeviceSharingId: {DeviceSharingId}] Device sharing not found.", request.DeviceSharingId);
             return Result.Failure(DeleteDeviceSharingErrors.DeviceSharingNotFound);
         }
 
@@ -33,11 +33,11 @@ public class DeleteDeviceSharingHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[User: {UserId}] Failed to delete device sharing: {DeviceSharingId}", request.UserId, request.DeviceSharingId);
+            logger.LogError("[DeviceSharingId: {DeviceSharingId}] Failed to delete device sharing.", request.DeviceSharingId);
             return Result.Failure(result.Errors);
         }
 
-        logger.LogInformation("[User: {UserId}] Device sharing deleted successfully: {DeviceSharingId}", request.UserId, request.DeviceSharingId);
+        logger.LogInformation("[DeviceSharingId: {DeviceSharingId}] Device sharing deleted successfully.", request.DeviceSharingId);
         await messageBus.Publish(new DevicePermissionsChangedEvent
         {
             OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,

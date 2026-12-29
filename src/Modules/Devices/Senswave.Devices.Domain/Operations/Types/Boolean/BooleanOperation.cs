@@ -41,7 +41,7 @@ public sealed class BooleanOperation(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to create boolean payload.",
+            logger.LogError(ex, "[OperationId: {OperationId}] [OperationType: {OperationType}] Failed to create boolean payload.",
                 _operation.Id,
                 _operation.Type);
 
@@ -86,7 +86,7 @@ public sealed class BooleanOperation(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to process boolean payload.",
+            logger.LogError(ex, "[OperationId: {OperationId}] [OperationType: {OperationType}] Failed to process boolean payload.",
                 _operation.Id,
                 _operation.Type);
 
@@ -119,7 +119,7 @@ public sealed class BooleanOperation(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to check if value is compliant with boolean operation.",
+            logger.LogError(ex, "[OperationId: {OperationId}] [OperationType: {OperationType}] Failed to check if value is compliant with boolean operation.",
                 _operation.Id,
                 _operation.Type);
 

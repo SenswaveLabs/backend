@@ -16,7 +16,7 @@ internal sealed class HomeAccessConsumer(
 
         if (accessType is HomeSharingType.Invalid or HomeSharingType.Empty)
         {
-            logger.LogError("Invalid sharing type: {sharingType}", context.Message.SharingType);
+            logger.LogError("[SharingType: {SharingType}] Invalid sharing type.", context.Message.SharingType);
             await context.RespondAsync(Response(false, false));
             return;
         }
@@ -28,13 +28,13 @@ internal sealed class HomeAccessConsumer(
 
         if (hasBroker)
         {
-            logger.LogInformation("[Home: {homeId}][User: {userId}] User has access to the home with broker.",
+            logger.LogInformation("[HomeId: {HomeId}] [UserId: {UserId}] User has access to the home with broker.",
                 context.Message.HomeId,
                 context.Message.UserId);
         }
         else
         {
-            logger.LogWarning("[Home: {homeId}][User: {userId}] User does not have access to the home with broker.",
+            logger.LogWarning("[HomeId: {HomeId}] [UserId: {UserId}] User does not have access to the home with broker.",
                 context.Message.HomeId,
                 context.Message.UserId);
         }

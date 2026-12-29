@@ -18,17 +18,17 @@ public class BrokerAccessConsumer(
 
             if (broker is null)
             {
-                logger.LogWarning("[Broker: {brokerId}] Failed to find broker for user: {userId}.", context.Message.BrokerId, context.Message.UserId);
+                logger.LogWarning("[BrokerId: {BrokerId}] [UserId: {UserId}] Failed to find broker for user.", context.Message.BrokerId, context.Message.UserId);
                 await context.RespondAsync<BrokerAccessResponse>(BaseInternalResponse.Failure(BrokerNotFound));
                 return;
             }
 
-            logger.LogInformation("[Broker: {brokerId}] Broker access granted for user: {userId}.", context.Message.BrokerId, context.Message.UserId);
+            logger.LogInformation("[BrokerId: {BrokerId}] [UserId: {UserId}] Broker access granted for user.", context.Message.BrokerId, context.Message.UserId);
             await context.RespondAsync<BrokerAccessResponse>(BaseInternalResponse.Success());
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Broker: {brokerId}] Failed to find broker", context.Message.BrokerId);
+            logger.LogError(ex, "[BrokerId: {BrokerId}] Failed to find broker.", context.Message.BrokerId);
             await context.RespondAsync<BrokerAccessResponse>(BaseInternalResponse.Failure(BrokerNotFound));
         }
     }

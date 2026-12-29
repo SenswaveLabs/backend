@@ -51,7 +51,7 @@ public class MqttV3Client(
         {
             if (!_client.IsConnected)
             {
-                _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cannot publish message when client is disconnected.", BrokerId, SessionId);
+                _logger.LogDebug("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Cannot publish message when client is disconnected.", BrokerId, SessionId);
                 return Result.Failure(ClientNotConnected);
             }
 
@@ -76,13 +76,13 @@ public class MqttV3Client(
 
             await _client.PublishAsync(BuildMessage(topic, payload), cancellation);
 
-            _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Message published.", BrokerId, SessionId, topic);
+            _logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] [Topic: {Topic}] Message published.", BrokerId, SessionId, topic);
 
             return Result.Success();
         }
         catch (OperationCanceledException)
         {
-            _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Publish operation was cancelled.", BrokerId, SessionId);
+            _logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Publish operation was cancelled.", BrokerId, SessionId);
             return Result.Failure(OperationCancelled);
         }
         finally
@@ -124,7 +124,7 @@ public class MqttV3Client(
             if (dictionary!.Any(x => x.Value == message))
             {
                 dictionary!.TryRemove(dictionary.First(x => x.Value == message).Key, out _);
-                _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Ignoring duplicate message.",
+                _logger.LogDebug("[BrokerId: {BrokerId}] [SessionId: {SessionId}] [Topic: {Topic}] Ignoring duplicate message.",
                 BrokerId,
                 SessionId,
                 args.ApplicationMessage.Topic);

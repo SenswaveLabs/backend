@@ -14,7 +14,7 @@ public class ExternalDeviceActionConsumer(
 
         foreach (var operationWithValue in request.OperationsWithValues)
         {
-            logger.LogInformation("[Operation: {operation}] Assembling opration with automation.",
+            logger.LogInformation("[OperationId: {OperationId}] Assembling operation with automation.",
                 operationWithValue.OperationId);
 
             var result = await actionService.ExternalAction(
@@ -25,7 +25,7 @@ public class ExternalDeviceActionConsumer(
             if (result.IsFailure)
             {
                 // TODO: 189 Automation History
-                logger.LogError("[Operation: {operation}] Failed to assemble opration with automation. Error code : {error}. Error description : {errorDesc}",
+                logger.LogError("[OperationId: {OperationId}] [ErrorCode: {ErrorCode}] [ErrorDescription: {ErrorDescription}] Failed to assemble operation with automation.",
                     operationWithValue.OperationId,
                     result.Errors.FirstOrDefault()?.Code,
                     result.Errors.FirstOrDefault()?.Description);

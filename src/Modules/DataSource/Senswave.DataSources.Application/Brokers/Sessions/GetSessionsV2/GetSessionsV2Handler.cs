@@ -15,7 +15,7 @@ public class GetSessionsV2Handler(
 
         if (!ownsBroker)
         {
-            logger.LogWarning("[User: {userId}] [Broker: {brokerId}] Broker not found.", request.UserId, request.BrokerId);
+            logger.LogWarning("[BrokerId: {BrokerId}] Broker not found.", request.BrokerId);
             return Result<IEnumerable<Session>>.Failure(GetSessionsV2Errors.BrokerNotFound);
         }
 
@@ -28,8 +28,7 @@ public class GetSessionsV2Handler(
             request.Size,
             cancellationToken);
 
-        logger.LogInformation("[User: {userId}] [Broker: {brokerId}] Found {count} sessions on page {page} with size {size}.",
-            request.UserId, request.BrokerId, sessions.Count, request.Page, request.Size);
+        logger.LogInformation("[BrokerId: {BrokerId}] [Count: {Count}] [Page: {Page}] [Size: {Size}] Found sessions on page.", request.BrokerId, sessions.Count, request.Page, request.Size);
         return Result<IEnumerable<Session>>.Success(sessions);
     }
 }

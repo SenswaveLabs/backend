@@ -14,7 +14,7 @@ internal sealed class HomeConsumer(
 
         if (home is null)
         {
-            logger.LogWarning("[Home: {homeId}] Home not found.", context.Message.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] Home not found.", context.Message.HomeId);
             await context.RespondAsync<HomeResponse>(BaseInternalResponse.Failure());
             return;
         }
@@ -27,7 +27,7 @@ internal sealed class HomeConsumer(
             AllowedUsers = home.HomeSharing.Select(x => x.UserId).ToList()
         };
 
-        logger.LogInformation("[Home: {homeId}] Home found with {allowedUsersCount} allowed users.",
+        logger.LogInformation("[HomeId: {HomeId}] [Count: {Count}] Found home with allowed users.",
             context.Message.HomeId, response.AllowedUsers.Count);
         await context.RespondAsync(response);
     }

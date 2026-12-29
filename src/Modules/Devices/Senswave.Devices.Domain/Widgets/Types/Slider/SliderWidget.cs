@@ -25,7 +25,7 @@ public class SliderWidget(Widget widget,
     {
         if (!Enabled)
         {
-            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", Id);
+            logger.LogWarning("[WidgetId: {WidgetId}] Widget is not enabled.", Id);
             return Result<JsonValue>.Failure(BaseWidgetErrors.WidgetIsNotEnabled);
         }
 
@@ -80,7 +80,7 @@ public class SliderWidget(Widget widget,
 
         if (validationResult.IsFailure)
         {
-            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.", Id, Type);
+            logger.LogError("[WidgetId: {WidgetId}] [WidgetType: {WidgetType}] Base validation failed.", Id, Type);
             return validationResult;
         }
 
@@ -89,7 +89,7 @@ public class SliderWidget(Widget widget,
             var characteristicResult = await rangeCharacteristic.ValidateStep(Configuration.Step!);
 
             if (characteristicResult.IsFailure)
-                logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Failed to validate characteristic.", Id, Type);
+                logger.LogError("[WidgetId: {WidgetId}] [WidgetType: {WidgetType}] Failed to validate characteristic.", Id, Type);
 
             return characteristicResult;
         }

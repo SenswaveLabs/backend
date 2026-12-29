@@ -20,7 +20,7 @@ public class ClientStatesConsumer(IClientService clientService, ILogger<ClientSt
             })
             .ToList();
 
-        logger.LogInformation("Deduced states of {Count} clients.", clients.Count);
+        logger.LogInformation("[Count: {Count}] Deduced states of clients.", clients.Count);
 
         await context.RespondAsync(new ClientStatesResponse { Clients = clients });
     }

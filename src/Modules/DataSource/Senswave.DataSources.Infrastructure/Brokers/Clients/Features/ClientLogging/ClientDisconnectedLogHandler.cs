@@ -27,11 +27,11 @@ public class ClientDisconnectedLogHandler(
 
         if (result.IsSuccess)
         {
-            logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client disconnection stored.", context.Message.BrokerId, context.Message.SessionId);
+            logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Client disconnection stored.", context.Message.BrokerId, context.Message.SessionId);
         }
         else
         {
-            logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] Failed to store client disconnection log.",
+            logger.LogError("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Failed to store client disconnection log.",
                 context.Message.BrokerId,
                 context.Message.SessionId);
         }

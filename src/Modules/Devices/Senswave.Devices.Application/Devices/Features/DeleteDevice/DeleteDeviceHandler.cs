@@ -18,7 +18,7 @@ public class DeleteDeviceHandler(
 
         if (accessResult.IsFailure)
         {
-            logger.LogWarning("[UserId: {UserId}][DeviceId: {DeviceId}] User has no access to delete device.", request.UserId, request.DeviceId);
+            logger.LogWarning("[DeviceId: {DeviceId}] User has no access to delete device.", request.DeviceId);
             return Result.Failure(accessResult.Errors);
         }
 
@@ -26,13 +26,13 @@ public class DeleteDeviceHandler(
 
         if (device == null)
         {
-            logger.LogWarning("[UserId: {UserId}][DeviceId: {DeviceId}] Device not found for deletion.", request.UserId, request.DeviceId);
+            logger.LogWarning("[DeviceId: {DeviceId}] Device not found for deletion.", request.DeviceId);
             return Result.Failure(DeleteDeviceErrors.DeviceNotFound);
         }
 
         if (device.Operations.Count > 0 || device.Dashboards.Count > 0)
         {
-            logger.LogWarning("[UserId: {UserId}][DeviceId: {DeviceId}] Device has operations or dashboards, cannot delete.", request.UserId, request.DeviceId);
+            logger.LogWarning("[DeviceId: {DeviceId}] Device has operations or dashboards, cannot delete.", request.DeviceId);
             return Result.Failure(DeleteDeviceErrors.DeviceIsFull);
         }
 
@@ -40,13 +40,12 @@ public class DeleteDeviceHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[UserId: {UserId}][DeviceId: {DeviceId}] Failed to delete device",
-                request.UserId,
+            logger.LogError("[DeviceId: {DeviceId}] Failed to delete device.",
                 request.DeviceId);
             return Result.Failure(DeleteDeviceErrors.FailedToRemove);
         }
 
-        logger.LogInformation("[UserId: {UserId}][DeviceId: {DeviceId}] Device deleted successfully.", request.UserId, request.DeviceId);
+        logger.LogInformation("[DeviceId: {DeviceId}] Device deleted successfully.", request.DeviceId);
         await messageBus.Publish(new DeviceTopologyChangedEvent
         {
             OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,

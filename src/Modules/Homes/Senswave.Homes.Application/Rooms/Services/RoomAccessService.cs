@@ -21,7 +21,7 @@ public class RoomAccessService(
 
         if (homeId == default)
         {
-            logger.LogWarning("[Room: {roomId}] Home not found for room.", roomId);
+            logger.LogWarning("[RoomId: {RoomId}] Home not found for room.", roomId);
             return Result.Failure(HomeNotFound);
         }
 

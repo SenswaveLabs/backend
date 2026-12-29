@@ -34,7 +34,7 @@ internal sealed class AutomationActionService(
         // A missing value says nothing about the operation, so it must not count as a change.
         if (value is null)
         {
-            logger.LogDebug("[Operation: {operation}] Event has no value, skipping.", operationId);
+            logger.LogDebug("[OperationId: {OperationId}] Event has no value, skipping.", operationId);
             return;
         }
 
@@ -57,7 +57,7 @@ internal sealed class AutomationActionService(
             {
                 // The transaction of this automation was rolled back. The others still run,
                 // and the runs that were already allowed are still published below.
-                logger.LogError(ex, "[Automation: {automation}] Failed to process automation.", candidate.Id);
+                logger.LogError(ex, "[AutomationId: {AutomationId}] Failed to process automation.", candidate.Id);
                 metrics.RecordException(Stopwatch.GetElapsedTime(startedAt));
             }
         }
@@ -73,7 +73,7 @@ internal sealed class AutomationActionService(
 
         if (locked.IsFailure)
         {
-            logger.LogDebug("[Automation: {automation}] Automation no longer exists, skipping.", automationId);
+            logger.LogDebug("[AutomationId: {AutomationId}] Automation no longer exists, skipping.", automationId);
             return locked;
         }
 
@@ -82,14 +82,14 @@ internal sealed class AutomationActionService(
 
         if (trigger.IsFailure)
         {
-            logger.LogDebug("[Automation: {automation}] [Operation: {operation}] No trigger to fire: {reason}, skipping.",
+            logger.LogDebug("[AutomationId: {AutomationId}] [OperationId: {OperationId}] [Reason: {Reason}] No trigger to fire, skipping.",
                 automationId, operationId, trigger.Errors[0].Code);
             return Result<Automation>.Failure(trigger.Errors);
         }
 
         if (!trigger.Data.TryFire(value))
         {
-            logger.LogDebug("[Automation: {automation}] [Operation: {operation}] Value did not change, skipping.",
+            logger.LogDebug("[AutomationId: {AutomationId}] [OperationId: {OperationId}] Value did not change, skipping.",
                 automationId, operationId);
             return Result<Automation>.Failure(AutomationRunErrors.ValueNotChanged);
         }
@@ -119,7 +119,7 @@ internal sealed class AutomationActionService(
         if (automation.IsEnabled)
             return Result.Success();
 
-        logger.LogDebug("[Automation: {automation}] Automation is disabled, skipping.", automation.Id);
+        logger.LogDebug("[AutomationId: {AutomationId}] Automation is disabled, skipping.", automation.Id);
         return Result.Failure(AutomationRunErrors.Disabled);
     }
 
@@ -129,7 +129,7 @@ internal sealed class AutomationActionService(
 
         if (conditions.IsFailure)
         {
-            logger.LogDebug("[Automation: {automation}] Conditions are not met: {reason}, skipping.",
+            logger.LogDebug("[AutomationId: {AutomationId}] [Reason: {Reason}] Conditions are not met, skipping.",
                 automation.Id, conditions.Errors[0].Code);
         }
 
@@ -150,14 +150,14 @@ internal sealed class AutomationActionService(
 
         if (allowed.IsFailure)
         {
-            logger.LogInformation("[Automation: {automation}] Run blocked by a limit: {reason}.",
+            logger.LogInformation("[AutomationId: {AutomationId}] [Reason: {Reason}] Run blocked by a limit.",
                 automation.Id, allowed.Errors[0].Code);
             return allowed;
         }
 
         await unitOfWork.Save(cancellationToken);
 
-        logger.LogInformation("[Automation: {automation}] Automation runs.", automation.Id);
+        logger.LogInformation("[AutomationId: {AutomationId}] Automation runs.", automation.Id);
         return Result.Success();
     }
 
@@ -174,7 +174,7 @@ internal sealed class AutomationActionService(
                 continue;
             }
 
-            logger.LogWarning("[AutomationResult: {resultId}] Skipping a result that cannot be created.", result.Id);
+            logger.LogWarning("[ResultId: {ResultId}] Skipping a result that cannot be created.", result.Id);
         }
 
         if (operationsWithValues.Count == 0)

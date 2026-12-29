@@ -45,7 +45,7 @@ public class UserActivityMiddleware(
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             cache.Remove(key);
-            logger.LogWarning(ex, "[User: {userId}] Failed to save user activity.", userId);
+            logger.LogWarning(ex, "[UserId: {UserId}] Failed to save user activity.", userId);
         }
     }
 }

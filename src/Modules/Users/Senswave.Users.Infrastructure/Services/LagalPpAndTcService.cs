@@ -23,11 +23,11 @@ public sealed class LagalPpAndTcService(
 
         if (latestDatbaseEntry is null)
         {
-            logger.LogError("Latest version of terms and conditions not found.");
+            logger.LogError("Latest version of privacy policy not found.");
             return Result<PrivacyPolicy>.Failure(Error.ServerError("PrivacyPolicyVersionMissing", "Privacy policy version is missing or could not be retrieved."));
         }
 
-        logger.LogDebug("[Version: {version}] Privacy policy found.", latestDatbaseEntry.Version);
+        logger.LogDebug("[Version: {Version}] Privacy policy found.", latestDatbaseEntry.Version);
 
         return Result<PrivacyPolicy>.Success(latestDatbaseEntry);
     }
@@ -44,14 +44,14 @@ public sealed class LagalPpAndTcService(
             return Result<TermsAndConditions>.Failure(Error.ServerError("TermsAndCondtionsVersionMissing", "Terms and conditions version is missing or could not be retrieved."));
         }
 
-        logger.LogDebug("[Version: {version}] Terms and condtions found.", latestDatbaseEntry.Version);
+        logger.LogDebug("[Version: {Version}] Terms and conditions found.", latestDatbaseEntry.Version);
 
         return Result<TermsAndConditions>.Success(latestDatbaseEntry);
     }
 
     public async Task<bool> VerifyLegal(CancellationToken cancellationToken = default)
     {
-        logger.LogInformation("Veryfying legal.");
+        logger.LogInformation("Verifying legal.");
 
         var privacyPolicyTask = await CheckPrivacyPolicy(cancellationToken);
         var termsAndConditionsTask = await CheckTermsAndConditions(cancellationToken);
@@ -61,11 +61,11 @@ public sealed class LagalPpAndTcService(
 
     private async Task<bool> CheckPrivacyPolicy(CancellationToken cancellationToken = default)
     {
-        logger.LogInformation("Veryfying privacy policy status.");
+        logger.LogInformation("Verifying privacy policy status.");
 
         if (!Directory.Exists(PrivacyPolicyDirPath))
         {
-            logger.LogError("Privacy policy directory not found: {Path}", PrivacyPolicyDirPath);
+            logger.LogError("[Path: {Path}] Privacy policy directory not found.", PrivacyPolicyDirPath);
             return false;
         }
 
@@ -118,25 +118,25 @@ public sealed class LagalPpAndTcService(
         context.PrivacyPolicies.Add(newPolicy);
         await context.SaveChangesAsync(cancellationToken);
 
-        logger.LogInformation("[Version: {version}] New privacy policy added to the database.", latestVersionDir.Version.ToString());
+        logger.LogInformation("[Version: {Version}] New privacy policy added to the database.", latestVersionDir.Version.ToString());
 
         return true;
     }
 
     private async Task<bool> CheckTermsAndConditions(CancellationToken cancellationToken = default)
     {
-        logger.LogInformation("Veryfying terms and conditions status.");
+        logger.LogInformation("Verifying terms and conditions status.");
 
         if (!Directory.Exists(TermsAndConditionsDirPath))
         {
-            logger.LogError("Terms and Conditions directory not found: {Path}", TermsAndConditionsDirPath);
+            logger.LogError("[Path: {Path}] Terms and conditions directory not found.", TermsAndConditionsDirPath);
             return false;
         }
 
         var versionDirs = Directory.GetDirectories(TermsAndConditionsDirPath);
         if (versionDirs.Length == 0)
         {
-            logger.LogWarning("No versions found in directory.");
+            logger.LogWarning("No terms and conditions versions found in directory.");
             return false;
         }
 
@@ -152,7 +152,7 @@ public sealed class LagalPpAndTcService(
 
         if (latestVersionDir == null)
         {
-            logger.LogError("No valid version directories found.");
+            logger.LogError("No valid terms and conditions version directories found.");
             return false;
         }
 
@@ -162,7 +162,7 @@ public sealed class LagalPpAndTcService(
 
         if (latestDatbaseEntry is not null && Version.Parse(latestDatbaseEntry.Version) >= latestVersionDir.Version)
         {
-            logger.LogInformation("Terms and Conditions up to date.");
+            logger.LogInformation("Terms and conditions up to date.");
             return true;
         }
 
@@ -182,7 +182,7 @@ public sealed class LagalPpAndTcService(
         context.TermsAndConditions.Add(newPolicy);
         await context.SaveChangesAsync(cancellationToken);
 
-        logger.LogInformation("[Version: {version}] New terms and conditions added to the database.", latestVersionDir.Version.ToString());
+        logger.LogInformation("[Version: {Version}] New terms and conditions added to the database.", latestVersionDir.Version.ToString());
 
         return true;
     }

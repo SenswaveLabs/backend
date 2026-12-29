@@ -20,19 +20,19 @@ public class CleanupHostedService(
     {
         if (!_configuration.Enabled)
         {
-            logger.LogInformation("[Client Cleaner] Service is enabled.");
+            logger.LogInformation("Client cleanup service is enabled.");
             return;
         }
 
-        logger.LogInformation("[Client Cleaner] Service is starting.");
+        logger.LogInformation("Client cleanup service is starting.");
 
         await RemoveOutdatedClients(stoppingToken);
 
-        logger.LogInformation("[Client Cleaner] Service is stopping.");
+        logger.LogInformation("Client cleanup service is stopping.");
 
         await stopClientService.StopAsync(default);
 
-        logger.LogInformation("[Client Cleaner] Service stopped.");
+        logger.LogInformation("Client cleanup service stopped.");
     }
 
     public async Task RemoveOutdatedClients(CancellationToken stoppingToken)
@@ -49,7 +49,7 @@ public class CleanupHostedService(
         }
         catch (OperationCanceledException)
         {
-            logger.LogWarning("[Client Cleaner] Service is stopping due to canncellation token.");
+            logger.LogWarning("Client cleanup service is stopping due to cancellation token.");
         }
     }
 }

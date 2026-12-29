@@ -41,7 +41,7 @@ public class ClientService(ILogger<ClientService> logger,
         {
             if (_serviceStopped)
             {
-                logger.LogWarning("[BrokerId: {brokerId}][SessionId: {sessionId}] Service is stopping, cannot start new client.",
+                logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Service is stopping, cannot start new client.",
                     model.BrokerId,
                     model.SessionId);
 
@@ -50,7 +50,7 @@ public class ClientService(ILogger<ClientService> logger,
 
             if (_clients.ContainsKey(model.BrokerId))
             {
-                logger.LogWarning("[BrokerId: {brokerId}][SessionId: {sessionId}] Broker client already exists.",
+                logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Broker client already exists.",
                     model.BrokerId,
                     model.SessionId);
 
@@ -61,7 +61,7 @@ public class ClientService(ILogger<ClientService> logger,
 
             if (result.IsFailure)
             {
-                logger.LogError("[BrokerId: {brokerId}][SessionId: {sessionId}] Client factory failed to create client.",
+                logger.LogError("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Client factory failed to create client.",
                     model.BrokerId,
                     model.SessionId);
                 return result;
@@ -73,7 +73,7 @@ public class ClientService(ILogger<ClientService> logger,
 
             if (startResult.IsFailure)
             {
-                logger.LogError("[BrokerId: {brokerId}][SessionId: {sessionId}] Client failed to start connection.",
+                logger.LogError("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Client failed to start connection.",
                     model.BrokerId,
                     model.SessionId);
 
@@ -85,14 +85,14 @@ public class ClientService(ILogger<ClientService> logger,
 
             if (isAdded)
             {
-                logger.LogInformation("[BrokerId: {brokerId}][SessionId: {sessionId}] Client starting and adding to collection.",
+                logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Client starting and adding to collection.",
                     model.BrokerId,
                     model.SessionId);
 
                 return Result.Success();
             }
 
-            logger.LogError("[BrokerId: {brokerId}][SessionId: {sessionId}] Connection with was not added to connection list.",
+            logger.LogError("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Connection was not added to connection list.",
                 model.BrokerId,
                 model.SessionId);
 
@@ -122,14 +122,14 @@ public class ClientService(ILogger<ClientService> logger,
         {
             if (_serviceStopped)
             {
-                logger.LogWarning("[BrokerId: {brokerId}] Service is stopping.",
+                logger.LogWarning("[BrokerId: {BrokerId}] Service is stopping.",
                     brokerId);
                 return Result<Guid>.Failure(ServiceIsStopped);
             }
 
             if (!_clients.TryRemove(brokerId, out var client))
             {
-                logger.LogWarning("[BrokerId: {brokerId}] Broker client does not exists.",
+                logger.LogWarning("[BrokerId: {BrokerId}] Broker client does not exist.",
                     brokerId);
 
                 return Result<Guid>.Failure(ClientNotFound);
@@ -137,7 +137,7 @@ public class ClientService(ILogger<ClientService> logger,
 
             await TerminateClient(client, cancellationToken);
 
-            logger.LogInformation("[BrokerId: {brokerId}] Broker client stopped and removed from collection.",
+            logger.LogInformation("[BrokerId: {BrokerId}] Broker client stopped and removed from collection.",
                 brokerId);
 
             return Result<Guid>.Success(client.SessionId);
@@ -156,7 +156,7 @@ public class ClientService(ILogger<ClientService> logger,
         {
             if (_serviceStopped)
             {
-                logger.LogWarning("[BrokerId: {brokerId}] Service is stopping. Cannot restart client",
+                logger.LogWarning("[BrokerId: {BrokerId}] Service is stopping, cannot restart client.",
                     brokerId);
 
                 return Result.Failure(ServiceIsStopped);
@@ -164,13 +164,13 @@ public class ClientService(ILogger<ClientService> logger,
 
             if (!_clients.TryGetValue(brokerId, out var client))
             {
-                logger.LogWarning("[BrokerId: {brokerId}] Broker client does not exists.", brokerId);
+                logger.LogWarning("[BrokerId: {BrokerId}] Broker client does not exist.", brokerId);
                 return Result.Failure(ClientNotFound);
             }
 
             var restart = await client.Restart(cancellationToken);
 
-            logger.LogInformation("[BrokerId: {brokerId}] Broker client restarted.", brokerId);
+            logger.LogInformation("[BrokerId: {BrokerId}] Broker client restarted.", brokerId);
 
             return restart;
         }
@@ -188,7 +188,7 @@ public class ClientService(ILogger<ClientService> logger,
         {
             if (_serviceStopped)
             {
-                logger.LogWarning("[BrokerId: {brokerId}] Service is stopping. Cannot publish message.",
+                logger.LogWarning("[BrokerId: {BrokerId}] Service is stopping, cannot publish message.",
                     brokerId);
 
                 return Result.Failure(ServiceIsStopped);
@@ -196,7 +196,7 @@ public class ClientService(ILogger<ClientService> logger,
 
             if (!_clients.TryGetValue(brokerId, out var client))
             {
-                logger.LogWarning("[BrokerId: {brokerId}] Broker client does not exists.",
+                logger.LogWarning("[BrokerId: {BrokerId}] Broker client does not exist.",
                     brokerId);
 
                 return Result.Failure(ClientNotFound);
@@ -204,7 +204,7 @@ public class ClientService(ILogger<ClientService> logger,
 
             var result = await client.Publish(topic, payload, cancellationToken);
 
-            logger.LogInformation("[BrokerId: {brokerId}] Broker client published message.",
+            logger.LogInformation("[BrokerId: {BrokerId}] Broker client published message.",
                 brokerId);
 
             return result;
@@ -223,14 +223,14 @@ public class ClientService(ILogger<ClientService> logger,
         {
             if (_serviceStopped)
             {
-                logger.LogWarning("[BrokerId: {brokerId}] Service is stopping. Cannot subscribe to topic.",
+                logger.LogWarning("[BrokerId: {BrokerId}] Service is stopping, cannot subscribe to topic.",
                     brokerId);
                 return Result.Failure(ServiceIsStopped);
             }
 
             if (!_clients.TryGetValue(brokerId, out var client))
             {
-                logger.LogWarning("[BrokerId: {brokerId}] Broker client does not exists.",
+                logger.LogWarning("[BrokerId: {BrokerId}] Broker client does not exist.",
                     brokerId);
 
                 return Result.Failure(ClientNotFound);
@@ -252,14 +252,14 @@ public class ClientService(ILogger<ClientService> logger,
         {
             if (_serviceStopped)
             {
-                logger.LogWarning("[BrokerId: {brokerId}] Service is stopping. Cannot unsubscribe from topic.",
+                logger.LogWarning("[BrokerId: {BrokerId}] Service is stopping, cannot unsubscribe from topic.",
                     brokerId);
                 return Result.Failure(ServiceIsStopped);
             }
 
             if (!_clients.TryGetValue(brokerId, out var client))
             {
-                logger.LogWarning("[BrokerId: {brokerId}] Broker client does not exists.",
+                logger.LogWarning("[BrokerId: {BrokerId}] Broker client does not exist.",
                     brokerId);
                 return Result.Failure(ClientNotFound);
             }
@@ -280,7 +280,7 @@ public class ClientService(ILogger<ClientService> logger,
         {
             if (_serviceStopped)
             {
-                logger.LogWarning("[BrokerId: {brokerId}] Service is stopping.",
+                logger.LogWarning("[BrokerId: {BrokerId}] Service is stopping.",
                     brokerId);
 
                 return Result<IClient>.Failure(ServiceIsStopped);
@@ -288,13 +288,13 @@ public class ClientService(ILogger<ClientService> logger,
 
             if (!_clients.TryGetValue(brokerId, out var client))
             {
-                logger.LogWarning("[BrokerId: {brokerId}] Broker client does not exists.",
+                logger.LogWarning("[BrokerId: {BrokerId}] Broker client does not exist.",
                     brokerId);
 
                 return Result<IClient>.Failure(ClientNotFound);
             }
 
-            logger.LogInformation("[BrokerId: {brokerId}] Broker client found.",
+            logger.LogInformation("[BrokerId: {BrokerId}] Broker client found.",
                 brokerId);
 
             return Result<IClient>.Success(client);
@@ -326,7 +326,7 @@ public class ClientService(ILogger<ClientService> logger,
     {
         await client.Stop(cancellationToken);
 
-        logger.LogInformation("[BrokerId: {brokerId}] Client stopping connection. First time.",
+        logger.LogInformation("[BrokerId: {BrokerId}] Client is stopping connection for the first time.",
             client.BrokerId);
 
         _ = mediator.Publish(new TerminateEvent
@@ -341,7 +341,7 @@ public class ClientService(ILogger<ClientService> logger,
 
     public async ValueTask DisposeAsync()
     {
-        logger?.LogInformation("Client Service ensuring graceful shutdown.");
+        logger?.LogInformation("Client service is ensuring graceful shutdown.");
 
         var writerLock = await _disposeLock.WriterLockAsync();
 
@@ -354,7 +354,7 @@ public class ClientService(ILogger<ClientService> logger,
             {
                 await client.Stop(CancellationToken.None);
                 client.Dispose();
-                logger?.LogInformation("[BrokerId: {brokerId}] Client disposed.",
+                logger?.LogInformation("[BrokerId: {BrokerId}] Client disposed.",
                     client.BrokerId);
             }
 

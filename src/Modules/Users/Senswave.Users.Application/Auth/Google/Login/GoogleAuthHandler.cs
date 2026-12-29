@@ -22,7 +22,7 @@ internal sealed class GoogleAuthHandler(
 
             if (externalUserResult.IsFailure)
             {
-                logger.LogWarning("Failed to retrieve google external user info.");
+                logger.LogWarning("Failed to retrieve Google external user info.");
                 return Result.Failure(externalUserResult.Errors);
             }
 
@@ -35,7 +35,7 @@ internal sealed class GoogleAuthHandler(
 
             if (userResult.IsFailure)
             {
-                logger.LogWarning("[Subject: {subject}] Failed to match google account with user.",
+                logger.LogWarning("[Subject: {Subject}] Failed to match Google account with user.",
                     externalUserResult.Data.Subject);
                 return Result.Failure(userResult.Errors);
             }
@@ -45,13 +45,13 @@ internal sealed class GoogleAuthHandler(
             singInManager.AuthenticationScheme = IdentityConstants.BearerScheme;
             await singInManager.SignInAsync(user, false);
 
-            logger.LogInformation("[User: {user}] User logged in successfully.", user.Id);
+            logger.LogInformation("[UserId: {UserId}] User logged in successfully.", user.Id);
 
             return Result.Success();
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Error during google authentication.");
+            logger.LogError(ex, "Error during Google authentication.");
 
             return Result.Failure(GoogleAuthErrors.FailedToAuthenticate);
         }

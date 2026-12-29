@@ -26,11 +26,11 @@ public class StopClientConsumer(
 
         if (result.IsSuccess)
         {
-            logger.LogInformation("[Broker: {brokerId}] Client stopped successfully.", context.Message.BrokerId);
+            logger.LogInformation("[BrokerId: {BrokerId}] Client stopped successfully.", context.Message.BrokerId);
         }
         else
         {
-            logger.LogError("[Broker: {brokerId}] Failed to stop client", context.Message.BrokerId);
+            logger.LogError("[BrokerId: {BrokerId}] Failed to stop client.", context.Message.BrokerId);
         }
 
         await context.RespondAsync(response);

@@ -47,7 +47,7 @@ public class DeviceAccessService(
 
         if (device is null || device.HomeId == Guid.Empty)
         {
-            logger.LogWarning("[User: {UserId}] has no access to device: {DeviceId} because it does not exist or has no home.", userId, deviceId);
+            logger.LogWarning("[UserId: {UserId}] [DeviceId: {DeviceId}] User has no access to device because it does not exist or has no home.", userId, deviceId);
             return AccessLevel.None;
         }
 
@@ -60,7 +60,7 @@ public class DeviceAccessService(
             [new DeviceAccessScope(device.Id, device.HomeOwnerId, homeAccess)],
             cancellationToken);
 
-        logger.LogInformation("[User: {UserId}] has {Access} access to device: {DeviceId}.", userId, levels[device.Id], deviceId);
+        logger.LogInformation("[UserId: {UserId}] [Access: {Access}] [DeviceId: {DeviceId}] Resolved access of user to device.", userId, levels[device.Id], deviceId);
         return levels[device.Id];
     }
 
@@ -70,7 +70,7 @@ public class DeviceAccessService(
             new HomeAccessLevelRequest { UserId = userId, HomeId = homeId },
             cancellationToken);
 
-        logger.LogInformation("[User: {UserId}] has {Access} access to home: {HomeId}.", userId, response.Message.Access, homeId);
+        logger.LogInformation("[UserId: {UserId}] [Access: {Access}] [HomeId: {HomeId}] Resolved access of user to home.", userId, response.Message.Access, homeId);
         return response.Message.Access;
     }
 
