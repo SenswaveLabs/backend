@@ -95,7 +95,7 @@ internal sealed class DataSourcesUpdateService(
         activity?.AddTag("signalr.request.datasource_id", dataSourceId);
         activity?.AddTag("signalr.request.event_id", eventId);
 
-        logger.LogInformation("[DataSourceId: {DataSourceId}] [EventId: {EventId}] [UpdateType: {UpdateType}] [GroupCount: {GroupCount}] Sending update to SignalR groups.",
+        logger.LogInformation("[BrokerId: {BrokerId}] [EventId: {EventId}] [UpdateType: {UpdateType}] [Count: {Count}] Sending update to SignalR groups.",
             dataSourceId,
             eventId,
             updateType,

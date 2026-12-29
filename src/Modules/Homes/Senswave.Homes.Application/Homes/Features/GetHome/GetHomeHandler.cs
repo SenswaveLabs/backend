@@ -22,7 +22,7 @@ public class GetHomeHandler(
 
         if (home is null)
         {
-            logger.LogWarning("[UserId: {UserId}] [HomeId: {HomeId}] Home not found.", request.UserId, request.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] Home not found.", request.HomeId);
             return Result<GetHomeModel>.Failure(GetHomeErrors.HomeNotFound);
         }
 
@@ -77,7 +77,7 @@ public class GetHomeHandler(
             }
         }
 
-        logger.LogInformation("[UserId: {UserId}] [HomeId: {HomeId}] Retrieved home details.", request.UserId, request.HomeId);
+        logger.LogInformation("[HomeId: {HomeId}] Retrieved home details.", request.HomeId);
         return Result<GetHomeModel>.Success(model);
     }
 }

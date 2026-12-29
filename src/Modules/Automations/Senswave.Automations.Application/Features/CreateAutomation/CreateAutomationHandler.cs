@@ -23,7 +23,7 @@ public class CreateAutomationHandler(
         var homeOwnerResult = await GetHomeOwner(request.HomeId);
         if (homeOwnerResult.IsFailure)
         {
-            logger.LogError("[HomeId: {HomeId}] Failed to get home owner.", request.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] Failed to get home owner.", request.HomeId);
             return Result<Automation>.Failure(CreateAutomationErrors.FailedToGetHomeOwner);
         }
 
@@ -151,7 +151,7 @@ public class CreateAutomationHandler(
             .GetResponse<HomeResponse>(new HomeRequest { HomeId = homeId });
         if (response.Message.IsFailure)
         {
-            logger.LogError("[HomeId: {HomeId}] Failed to get home owner from the homes module.", homeId);
+            logger.LogWarning("[HomeId: {HomeId}] Failed to get home owner from the homes module.", homeId);
             return Result<Guid>.Failure(CreateAutomationErrors.FailedToGetHomeOwner);
         }
 

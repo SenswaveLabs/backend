@@ -20,14 +20,12 @@ public class DisplayOperationsHandler(
 
         if (operations.Count == 0)
         {
-            logger.LogInformation("[UserId: {UserId}] [DeviceId: {DeviceId}] [Page: {Page}] No operations found for device on page.",
-                request.UserId,
+            logger.LogInformation("[DeviceId: {DeviceId}] [Page: {Page}] No operations found for device on page.",
                 request.DeviceId,
                 request.Page);
         }
 
-        logger.LogInformation("[UserId: {UserId}] [Count: {Count}] [DeviceId: {DeviceId}] Retrieved operations for device.",
-            request.UserId,
+        logger.LogInformation("[Count: {Count}] [DeviceId: {DeviceId}] Retrieved operations for device.",
             operations.Count,
             request.DeviceId);
         return Result<DisplayOperationsModel>.Success(new DisplayOperationsModel

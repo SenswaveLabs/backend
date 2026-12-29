@@ -11,7 +11,7 @@ internal sealed class BrokerUsageConsumer(
     {
         var homesUsingBroker = await repository.CountHomeByDataSourceId(context.Message.BrokerId, context.CancellationToken);
 
-        logger.LogInformation("[BrokerId: {BrokerId}] [HomesCount: {HomesCount}] Counted homes that use the broker.", context.Message.BrokerId, homesUsingBroker);
+        logger.LogInformation("[BrokerId: {BrokerId}] [Count: {Count}] Counted homes that use the broker.", context.Message.BrokerId, homesUsingBroker);
         await context.RespondAsync(new BrokerUsageResponse { UsedInHomes = homesUsingBroker });
     }
 }

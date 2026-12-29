@@ -18,7 +18,7 @@ public class GetDeviceV2Handler(
 
         if (!access.CanDisplay())
         {
-            logger.LogWarning("[UserId: {UserId}] [DeviceId: {DeviceId}] User has no access to device.", request.UserId, request.DeviceId);
+            logger.LogWarning("[DeviceId: {DeviceId}] User has no access to device.", request.DeviceId);
             return Result<DeviceV2Model>.Failure(DeviceAccessErrors.DeviceNotFound);
         }
 
@@ -26,7 +26,7 @@ public class GetDeviceV2Handler(
 
         if (deviceResult.IsFailure)
         {
-            logger.LogWarning("[UserId: {UserId}] [DeviceId: {DeviceId}] Device not found.", request.UserId, request.DeviceId);
+            logger.LogWarning("[DeviceId: {DeviceId}] Device not found.", request.DeviceId);
             return Result<DeviceV2Model>.Failure(DeviceAccessErrors.DeviceNotFound);
         }
 
@@ -45,8 +45,7 @@ public class GetDeviceV2Handler(
         if (home is null)
         {
             logger.LogWarning(
-                "[UserId: {UserId}] [DeviceId: {DeviceId}] [HomeId: {HomeId}] Device home not found.",
-                request.UserId,
+                "[DeviceId: {DeviceId}] [HomeId: {HomeId}] Device home not found.",
                 request.DeviceId,
                 homeId);
             return Result<DeviceV2Model>.Failure(DeviceAccessErrors.DeviceNotFound);
@@ -76,7 +75,7 @@ public class GetDeviceV2Handler(
             Access = access
         };
 
-        logger.LogInformation("[UserId: {UserId}] [DeviceId: {DeviceId}] Device retrieved successfully with version 2.", request.UserId, request.DeviceId);
+        logger.LogInformation("[DeviceId: {DeviceId}] Device retrieved successfully with version 2.", request.DeviceId);
         return Result<DeviceV2Model>.Success(model);
     }
 }

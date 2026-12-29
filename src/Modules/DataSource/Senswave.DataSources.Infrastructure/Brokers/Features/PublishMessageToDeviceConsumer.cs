@@ -24,7 +24,7 @@ public class PublishMessageToDeviceConsumer(
 
             if (subscribtion is null)
             {
-                logger.LogDebug("[SubscriptionId: {SubscriptionId}] Failed to find subscription.", context.Message.DataSourceReferenceId);
+                logger.LogWarning("[SubscriptionId: {SubscriptionId}] Failed to find subscription.", context.Message.DataSourceReferenceId);
                 await context.RespondAsync(FailedToFindBroker);
                 return;
             }

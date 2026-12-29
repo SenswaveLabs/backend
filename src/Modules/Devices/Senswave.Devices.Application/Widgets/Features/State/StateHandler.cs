@@ -21,8 +21,7 @@ public class StateHandler(
 
         if (!hasAccess)
         {
-            logger.LogWarning("[UserId: {UserId}] [WidgetId: {WidgetId}] User has no access to change the widget state or widget not found.",
-                request.UserId,
+            logger.LogWarning("[WidgetId: {WidgetId}] User has no access to change the widget state or widget not found.",
                 request.WidgetId);
 
             return hasAccess;
@@ -32,7 +31,7 @@ public class StateHandler(
 
         if (widget is null)
         {
-            logger.LogError("[WidgetId: {WidgetId}] Widget not found.",
+            logger.LogWarning("[WidgetId: {WidgetId}] Widget not found.",
                 request.WidgetId);
 
             return Result.Failure(StateErrors.WidgetNotFound);

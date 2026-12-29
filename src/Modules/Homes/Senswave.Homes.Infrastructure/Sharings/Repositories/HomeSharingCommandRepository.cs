@@ -42,7 +42,7 @@ internal sealed class HomeSharingCommandRepository(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to create home sharing.");
+            logger.LogError(ex, "[HomeSharingId: {HomeSharingId}] Failed to create home sharing.", homeSharing.Id);
             await transaction.RollbackAsync(cancellationToken);
             return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
@@ -88,7 +88,7 @@ internal sealed class HomeSharingCommandRepository(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to create home sharing invitation.");
+            logger.LogError(ex, "[InvitationId: {InvitationId}] Failed to create home sharing invitation.", invitation.Id);
             await transaction.RollbackAsync(cancellationToken);
             return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
@@ -107,7 +107,7 @@ internal sealed class HomeSharingCommandRepository(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to delete home sharing.");
+            logger.LogError(ex, "[HomeSharingId: {HomeSharingId}] Failed to delete home sharing.", homeSharing.Id);
             await transaction.RollbackAsync(cancellationToken);
             return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
@@ -126,7 +126,7 @@ internal sealed class HomeSharingCommandRepository(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to delete home sharing invitation.");
+            logger.LogError(ex, "[InvitationId: {InvitationId}] Failed to delete home sharing invitation.", invitationAlreadyExists.Id);
             await transaction.RollbackAsync(cancellationToken);
             return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }

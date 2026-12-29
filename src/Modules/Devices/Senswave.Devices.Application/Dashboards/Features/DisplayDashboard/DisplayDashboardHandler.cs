@@ -20,7 +20,7 @@ internal sealed class DisplayDashboardHandler(
 
         if (dashbaord.IsFailure)
         {
-            logger.LogWarning("[UserId: {UserId}] [DashboardId: {DashboardId}] Dashboard not found for display.", request.UserId, request.DashboardId);
+            logger.LogWarning("[DashboardId: {DashboardId}] Dashboard not found for display.", request.DashboardId);
             return Result<DisplayDashboardModel>.Failure(dashbaord.Errors);
         }
 
@@ -28,11 +28,11 @@ internal sealed class DisplayDashboardHandler(
 
         if (response.IsFailure)
         {
-            logger.LogError("[UserId: {UserId}] [DashboardId: {DashboardId}] Failed to display dashboard.", request.UserId, request.DashboardId);
+            logger.LogError("[DashboardId: {DashboardId}] Failed to display dashboard.", request.DashboardId);
             return Result<DisplayDashboardModel>.Failure(response.Errors);
         }
 
-        logger.LogInformation("[UserId: {UserId}] [DashboardId: {DashboardId}] Dashboard displayed successfully.", request.UserId, request.DashboardId);
+        logger.LogInformation("[DashboardId: {DashboardId}] Dashboard displayed successfully.", request.DashboardId);
         return Result<DisplayDashboardModel>.Success(response.Data);
     }
 }

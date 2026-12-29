@@ -25,8 +25,7 @@ public class UpdateWidgetHandler(
 
         if (widget?.Operation is null)
         {
-            logger.LogWarning("[UserId: {UserId}] [WidgetId: {WidgetId}] Widget not found.",
-                request.UserId,
+            logger.LogWarning("[WidgetId: {WidgetId}] Widget not found.",
                 request.WidgetId);
             return Result.Failure(UpdateWidgetErrors.WidgetNotFound);
         }
@@ -67,8 +66,7 @@ public class UpdateWidgetHandler(
             Change = DeviceChangeKind.Updated
         }, cancellationToken);
 
-        logger.LogInformation("[UserId: {UserId}] [WidgetId: {WidgetId}] Widget updated.",
-            request.UserId,
+        logger.LogInformation("[WidgetId: {WidgetId}] Widget updated.",
             widget.Id);
         return Result.Success();
     }

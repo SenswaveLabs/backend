@@ -23,7 +23,7 @@ internal sealed class DashboardCommandRepository(
         catch (Exception ex)
         {
             await transaction.RollbackAsync(cancellationToken);
-            logger.LogError(ex, "Failed to create dashboard.");
+            logger.LogError(ex, "[DashboardId: {DashboardId}] Failed to create dashboard.", dashboard.Id);
             return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
@@ -44,7 +44,7 @@ internal sealed class DashboardCommandRepository(
         catch (Exception ex)
         {
             await transaction.RollbackAsync(cancellationToken);
-            logger.LogError(ex, "Failed to update dashboard.");
+            logger.LogError(ex, "[DashboardId: {DashboardId}] Failed to update dashboard.", dashboard.Id);
 
             return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }

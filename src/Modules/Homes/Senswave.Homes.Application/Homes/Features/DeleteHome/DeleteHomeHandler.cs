@@ -28,11 +28,11 @@ public class DeleteHomeHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[UserId: {UserId}] [HomeId: {HomeId}] Failed to delete home.", request.UserId, request.HomeId);
+            logger.LogError("[HomeId: {HomeId}] Failed to delete home.", request.HomeId);
             return Result.Failure(result.Errors);
         }
 
-        logger.LogInformation("[UserId: {UserId}] [HomeId: {HomeId}] Home deleted successfully.", request.UserId, request.HomeId);
+        logger.LogInformation("[HomeId: {HomeId}] Home deleted successfully.", request.HomeId);
 
         await messageBus.Publish(new HomeChangedEvent
         {

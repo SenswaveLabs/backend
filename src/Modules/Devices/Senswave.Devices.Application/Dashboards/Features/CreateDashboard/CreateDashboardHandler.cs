@@ -29,7 +29,7 @@ public class CreateDashboardHandler(
 
         if (dashboardExists)
         {
-            logger.LogWarning("[UserId: {UserId}] [DeviceId: {DeviceId}] [DashboardName: {DashboardName}] Dashboard with this name already exists.", request.UserId, request.DeviceId, request.Name);
+            logger.LogWarning("[DeviceId: {DeviceId}] [DashboardName: {DashboardName}] Dashboard with this name already exists.", request.DeviceId, request.Name);
             return Result<Dashboard>.Failure(CreateDashboardErrors.DashboardAlreadyCreated);
         }
 
@@ -39,7 +39,7 @@ public class CreateDashboardHandler(
 
         if (options.Value.Limits.DashboardsPerDevice <= operationsCount)
         {
-            logger.LogWarning("[UserId: {UserId}] [DeviceId: {DeviceId}] Dashboards limit reached for device.", request.UserId, request.DeviceId);
+            logger.LogWarning("[DeviceId: {DeviceId}] Dashboards limit reached for device.", request.DeviceId);
             return Result<Dashboard>.Failure(CreateDashboardErrors.DashboardsLimitReached);
         }
 
@@ -47,8 +47,7 @@ public class CreateDashboardHandler(
 
         if (initializationResult.IsFailure)
         {
-            logger.LogError("[UserId: {UserId}] [DeviceId: {DeviceId}] Failed to initialize dashboard creation.",
-                request.UserId,
+            logger.LogError("[DeviceId: {DeviceId}] Failed to initialize dashboard creation.",
                 request.DeviceId);
             return Result<Dashboard>.Failure(initializationResult.Errors);
         }
@@ -60,15 +59,14 @@ public class CreateDashboardHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[UserId: {UserId}] [DeviceId: {DeviceId}] Failed to create dashboard.",
-                request.UserId,
+            logger.LogError("[DeviceId: {DeviceId}] Failed to create dashboard.",
                 request.DeviceId);
             return Result<Dashboard>.Failure(result.Errors);
         }
 
-        logger.LogInformation("[UserId: {UserId}] [DeviceId: {DeviceId}] Dashboard created successfully.",
-            request.UserId,
-            request.DeviceId);
+        logger.LogInformation("[DeviceId: {DeviceId}] [DashboardId: {DashboardId}] Dashboard created successfully.",
+            request.DeviceId,
+            dashboard.Id);
         {
             await messageBus.Publish(new DeviceConfigurationChangedEvent
             {

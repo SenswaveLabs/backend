@@ -27,7 +27,7 @@ public class GetHomesHandler(
 
         if (homes.Count == 0 && sharedHomes.Count == 0)
         {
-            logger.LogWarning("[UserId: {UserId}] No homes found.", request.UserId);
+            logger.LogWarning("No homes found.");
             return Result<IEnumerable<Home>>.Failure(GetHomesErrors.HomesNotFound);
         }
 
@@ -36,7 +36,7 @@ public class GetHomesHandler(
             .DistinctBy(x => x.Id)
             .ToList();
 
-        logger.LogInformation("[UserId: {UserId}] [Count: {Count}] Retrieved homes.", request.UserId, allHomesToReturn.Count);
+        logger.LogInformation("[Count: {Count}] Retrieved homes.", allHomesToReturn.Count);
         return Result<IEnumerable<Home>>.Success(allHomesToReturn);
     }
 }

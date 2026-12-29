@@ -44,7 +44,7 @@ internal sealed class HomeDataSourceConsumer(
             StatusCode = InternalRequestStatus.Success
         };
 
-        logger.LogInformation("[HomeId: {HomeId}] [DataSourceId: {DataSourceId}] Home data source found.",
+        logger.LogInformation("[HomeId: {HomeId}] [BrokerId: {BrokerId}] Home data source found.",
             context.Message.HomeId, home.DataSourceReference.DataSourceId);
         await context.RespondAsync(successResponse);
     }

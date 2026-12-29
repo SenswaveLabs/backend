@@ -21,8 +21,7 @@ public sealed class DisplayDevicesV2Handler(
 
         if (!homeAccess.CanDisplay())
         {
-            logger.LogWarning("[UserId: {UserId}] [HomeId: {HomeId}] User cannot get devices for home.",
-                request.UserId,
+            logger.LogWarning("[HomeId: {HomeId}] User cannot get devices for home.",
                 request.HomeReferenceId);
 
             return Result<DisplayDevicesV2Model>.Failure(DeviceAccessErrors.HomeNotFound);
@@ -35,7 +34,7 @@ public sealed class DisplayDevicesV2Handler(
 
         if (home is null)
         {
-            logger.LogWarning("[UserId: {UserId}] [HomeId: {HomeId}] Home not found.", request.UserId, request.HomeReferenceId);
+            logger.LogWarning("[HomeId: {HomeId}] Home not found.", request.HomeReferenceId);
             return Result<DisplayDevicesV2Model>.Failure(DeviceAccessErrors.HomeNotFound);
         }
 
@@ -44,8 +43,7 @@ public sealed class DisplayDevicesV2Handler(
 
         if (devices.Count == 0)
         {
-            logger.LogInformation("[UserId: {UserId}] [HomeId: {HomeId}] Home has no devices or none match the filter.",
-                request.UserId,
+            logger.LogInformation("[HomeId: {HomeId}] Home has no devices or none match the filter.",
                 request.HomeReferenceId);
 
             return Result<DisplayDevicesV2Model>.Success(new DisplayDevicesV2Model
@@ -70,8 +68,7 @@ public sealed class DisplayDevicesV2Handler(
             var result = await interpreter.Interpret(device);
             if (result.IsFailure)
             {
-                logger.LogError("[UserId: {UserId}] [HomeId: {HomeId}] [DeviceId: {DeviceId}] [Errors: {Errors}] Failed to interpret device.",
-                    request.UserId,
+                logger.LogError("[HomeId: {HomeId}] [DeviceId: {DeviceId}] [Errors: {Errors}] Failed to interpret device.",
                     request.HomeReferenceId,
                     device.Id,
                     result.Errors);
@@ -98,8 +95,7 @@ public sealed class DisplayDevicesV2Handler(
             });
         }
 
-        logger.LogInformation("[UserId: {UserId}] [HomeId: {HomeId}] [Count: {Count}] Successfully retrieved devices with version 2.",
-            request.UserId,
+        logger.LogInformation("[HomeId: {HomeId}] [Count: {Count}] Successfully retrieved devices with version 2.",
             request.HomeReferenceId,
             items.Count);
 

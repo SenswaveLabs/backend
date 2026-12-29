@@ -22,7 +22,7 @@ internal sealed class CreateSubscribtionHandler(
 
         if (!brokerExists)
         {
-            logger.LogError("[BrokerId: {BrokerId}] Failed to find broker for subscription creation.",
+            logger.LogWarning("[BrokerId: {BrokerId}] Failed to find broker for subscription creation.",
                 request.BrokerId);
 
             return Result<Guid>.Failure(CreateSubscribtionErrors.BrokerNotFound);
@@ -33,7 +33,7 @@ internal sealed class CreateSubscribtionHandler(
 
         if (existingSubscribtion is not null)
         {
-            logger.LogError("[BrokerId: {BrokerId}] [Topic: {Topic}] Subscription already exists for topic.",
+            logger.LogWarning("[BrokerId: {BrokerId}] [Topic: {Topic}] Subscription already exists for topic.",
                 request.BrokerId, request.Topic);
 
             if (request.FailWhenTopicAlreadyExists)

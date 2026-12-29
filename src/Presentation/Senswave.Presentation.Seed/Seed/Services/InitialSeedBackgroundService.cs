@@ -61,7 +61,7 @@ public class InitialSeedBackgroundService(
 
         if (errorCount > 0)
         {
-            logger.LogError("[ErrorCount: {ErrorCount}] Initial seed finished with errors.", errorCount);
+            logger.LogError("[Count: {Count}] Initial seed finished with errors.", errorCount);
         }
         else
         {

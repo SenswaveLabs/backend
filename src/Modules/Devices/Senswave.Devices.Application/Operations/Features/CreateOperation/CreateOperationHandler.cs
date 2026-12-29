@@ -36,7 +36,7 @@ public class CreateOperationHandler(
 
         if (device is null)
         {
-            logger.LogWarning("[UserId: {UserId}] [DeviceId: {DeviceId}] Device not found.", request.UserId, request.DeviceId);
+            logger.LogWarning("[DeviceId: {DeviceId}] Device not found.", request.DeviceId);
             return Result<Operation>.Failure(CreateOperationErrors.DeviceNotFound);
         }
 
@@ -50,7 +50,7 @@ public class CreateOperationHandler(
 
         if (defaultBrokerResponse.Message.IsFailure)
         {
-            logger.LogWarning("[UserId: {UserId}] [HomeId: {HomeId}] Default broker not found for home.", request.UserId, device.HomeReference.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] Default broker not found for home.", device.HomeReference.HomeId);
             return Result<Operation>.Failure(CreateOperationErrors.BrokerNotFound);
         }
 
@@ -71,7 +71,7 @@ public class CreateOperationHandler(
 
         if (options.Value.Limits.OperationsPerDevice <= operationsCount)
         {
-            logger.LogWarning("[UserId: {UserId}] [DeviceId: {DeviceId}] Operations limit reached for device.", request.UserId, request.DeviceId);
+            logger.LogWarning("[DeviceId: {DeviceId}] Operations limit reached for device.", request.DeviceId);
             return Result<Operation>.Failure(CreateOperationErrors.OperationsLimitReached);
         }
 
@@ -86,7 +86,7 @@ public class CreateOperationHandler(
 
         if (subscriptionResponse.Message.IsFailure)
         {
-            logger.LogWarning("[UserId: {UserId}] [DeviceId: {DeviceId}] Failed to create subscription for device.", request.UserId, request.DeviceId);
+            logger.LogWarning("[DeviceId: {DeviceId}] Failed to create subscription for device.", request.DeviceId);
             return Result<Operation>.Failure(subscriptionResponse.Message.Error);
         }
 
@@ -95,7 +95,7 @@ public class CreateOperationHandler(
 
         if (initializationResult.IsFailure)
         {
-            logger.LogWarning("[UserId: {UserId}] [DeviceId: {DeviceId}] Failed to initialize operation for device.", request.UserId, request.DeviceId);
+            logger.LogWarning("[DeviceId: {DeviceId}] Failed to initialize operation for device.", request.DeviceId);
             await CompensateSubscription(subscriptionResponse.Message, cancellationToken);
             return Result<Operation>.Failure(initializationResult.Errors);
         }
@@ -109,7 +109,7 @@ public class CreateOperationHandler(
 
         if (!createResult)
         {
-            logger.LogError("[UserId: {UserId}] [DeviceId: {DeviceId}] Failed to create operation for device.", request.UserId, request.DeviceId);
+            logger.LogError("[DeviceId: {DeviceId}] Failed to create operation for device.", request.DeviceId);
             await CompensateSubscription(subscriptionResponse.Message, cancellationToken);
             return Result<Operation>.Failure(createResult.Errors);
         }
@@ -123,7 +123,7 @@ public class CreateOperationHandler(
             Change = DeviceChangeKind.Created
         }, cancellationToken);
 
-        logger.LogInformation("[UserId: {UserId}] [DeviceId: {DeviceId}] Successfully created operation for device.", request.UserId, request.DeviceId);
+        logger.LogInformation("[DeviceId: {DeviceId}] [OperationId: {OperationId}] Successfully created operation for device.", request.DeviceId, operation.Id);
         return Result<Operation>.Success(operation);
     }
 

@@ -80,7 +80,7 @@ public class WidgetFactory(
 
         if (widget is null)
         {
-            logger.LogError("[WidgetId: {WidgetId}] Failed to find widget.",
+            logger.LogWarning("[WidgetId: {WidgetId}] Failed to find widget.",
                 widgetId);
 
             return Result<IWidget>.Failure(WidgetNotFound);

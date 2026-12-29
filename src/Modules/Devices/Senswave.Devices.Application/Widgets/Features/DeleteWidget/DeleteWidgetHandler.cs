@@ -18,8 +18,7 @@ public class DeleteWidgetHandler(
 
         if (!isOwner)
         {
-            logger.LogWarning("[UserId: {UserId}] [WidgetId: {WidgetId}] User does not have access to delete the widget.",
-                request.OwnerId,
+            logger.LogWarning("[WidgetId: {WidgetId}] User does not have access to delete the widget.",
                 request.WidgetId);
             return Result.Failure(isOwner.Errors);
         }

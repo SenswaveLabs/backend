@@ -25,7 +25,7 @@ internal sealed class StartClientHandler(
 
         if (broker is null)
         {
-            logger.LogWarning("[UserId: {UserId}] [BrokerId: {BrokerId}] Broker not found.", request.UserId, request.BrokerId);
+            logger.LogWarning("[BrokerId: {BrokerId}] Broker not found.", request.BrokerId);
             return Result.Failure(StartClientErrors.BrokerNotFound);
         }
 
@@ -33,7 +33,7 @@ internal sealed class StartClientHandler(
 
         if (clientExists.IsSuccess)
         {
-            logger.LogWarning("[UserId: {UserId}] [BrokerId: {BrokerId}] Client is already running.", request.UserId, request.BrokerId);
+            logger.LogWarning("[BrokerId: {BrokerId}] Client is already running.", request.BrokerId);
             return Result.Failure(StartClientErrors.ClientIsRunning);
         }
 
@@ -41,7 +41,7 @@ internal sealed class StartClientHandler(
 
         if (!endOldSessions)
         {
-            logger.LogWarning("[UserId: {UserId}] [BrokerId: {BrokerId}] Failed to finish old sessions.", request.UserId, request.BrokerId);
+            logger.LogWarning("[BrokerId: {BrokerId}] Failed to finish old sessions.", request.BrokerId);
             return Result.Failure(StartClientErrors.FailedToEndOldSessions);
         }
 
@@ -59,7 +59,7 @@ internal sealed class StartClientHandler(
 
         if (!createSessionResult)
         {
-            logger.LogError("[UserId: {UserId}] [BrokerId: {BrokerId}] Failed to create new session.", request.UserId, request.BrokerId);
+            logger.LogError("[BrokerId: {BrokerId}] Failed to create new session.", request.BrokerId);
             return Result.Failure(StartClientErrors.FailedToStartSession);
         }
 
@@ -69,7 +69,7 @@ internal sealed class StartClientHandler(
 
         if (result.IsSuccess)
         {
-            logger.LogInformation("[UserId: {UserId}] [BrokerId: {BrokerId}] Client started successfully.", request.UserId, request.BrokerId);
+            logger.LogInformation("[BrokerId: {BrokerId}] Client started successfully.", request.BrokerId);
             return Result.Success();
         }
 
@@ -85,7 +85,7 @@ internal sealed class StartClientHandler(
             OwnerId = broker.OwnerId,
             State = "NotStarted",
         }, cancellationToken);
-        logger.LogError("[UserId: {UserId}] [BrokerId: {BrokerId}] Failed to start client.", request.UserId, request.BrokerId);
+        logger.LogError("[BrokerId: {BrokerId}] Failed to start client.", request.BrokerId);
 
         return Result.Failure(StartClientErrors.FailedToStartSession);
     }

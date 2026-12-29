@@ -23,8 +23,7 @@ public class PostBrokerConnectionHandler(
 
         if (nameExists)
         {
-            logger.LogWarning("[UserId: {UserId}] [BrokerName: {BrokerName}] Broker name is already used.",
-                request.UserId, request.Name);
+            logger.LogWarning("[BrokerName: {BrokerName}] Broker name is already used.", request.Name);
             return Result<Broker>.Failure(CreateBrokerErrors.NameAlreadyUsed);
         }
 
@@ -32,8 +31,7 @@ public class PostBrokerConnectionHandler(
 
         if (brokerExists)
         {
-            logger.LogWarning("[UserId: {UserId}] [BrokerUrl: {BrokerUrl}] [Port: {Port}] Broker with this url and port is already used by someone.",
-                request.UserId, request.Url, request.Port);
+            logger.LogWarning("[BrokerUrl: {BrokerUrl}] [Port: {Port}] Broker with this url and port is already used by someone.", request.Url, request.Port);
             return Result<Broker>.Failure(CreateBrokerErrors.BrokerAlreadyUsed);
         }
 
@@ -41,8 +39,7 @@ public class PostBrokerConnectionHandler(
 
         if (clientNameIsUsed)
         {
-            logger.LogWarning("[UserId: {UserId}] [ClientName: {ClientName}] [BrokerUrl: {BrokerUrl}] [Port: {Port}] Client name is already used for this broker url and port.",
-                request.UserId, request.ClientName, request.Url, request.Port);
+            logger.LogWarning("[ClientName: {ClientName}] [BrokerUrl: {BrokerUrl}] [Port: {Port}] Client name is already used for this broker url and port.", request.ClientName, request.Url, request.Port);
             return Result<Broker>.Failure(CreateBrokerErrors.ClientNameUsed);
         }
 
@@ -52,8 +49,7 @@ public class PostBrokerConnectionHandler(
 
         if (options.Value.Limits.Brokers <= currentBrokers)
         {
-            logger.LogWarning("[UserId: {UserId}] [MaxBrokers: {MaxBrokers}] Maximum number of brokers reached.",
-                request.UserId, options.Value.Limits.Brokers);
+            logger.LogWarning("[MaxBrokers: {MaxBrokers}] Maximum number of brokers reached.", options.Value.Limits.Brokers);
             return Result<Broker>.Failure(CreateBrokerErrors.MaximalNumberOfBrokers);
         }
 
@@ -61,8 +57,7 @@ public class PostBrokerConnectionHandler(
 
         if (options.Value.Limits.InstanceMaxBrokerClients <= globalBrokersCount)
         {
-            logger.LogWarning("[UserId: {UserId}] [MaxGlobalBrokers: {MaxGlobalBrokers}] Maximum number of global brokers reached.",
-                request.UserId, options.Value.Limits.InstanceMaxBrokerClients);
+            logger.LogWarning("[MaxGlobalBrokers: {MaxGlobalBrokers}] Maximum number of global brokers reached.", options.Value.Limits.InstanceMaxBrokerClients);
             return Result<Broker>.Failure(CreateBrokerErrors.MaximalNumberOfGlobalBrokers);
         }
 
@@ -80,7 +75,7 @@ public class PostBrokerConnectionHandler(
 
             if (connectionTest.IsFailure)
             {
-                logger.LogWarning("[UserId: {UserId}] Broker connection test failed.", request.UserId);
+                logger.LogWarning("[BrokerUrl: {BrokerUrl}] [Port: {Port}] Broker connection test failed.", request.Url, request.Port);
                 return Result<Broker>.Failure(connectionTest.Errors);
             }
         }
@@ -104,7 +99,7 @@ public class PostBrokerConnectionHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[UserId: {UserId}] Failed to create broker.", request.UserId);
+            logger.LogError("[BrokerId: {BrokerId}] Failed to create broker.", broker.Id);
             return Result<Broker>.Failure(CreateBrokerErrors.CreationFailed, result.Errors);
         }
 

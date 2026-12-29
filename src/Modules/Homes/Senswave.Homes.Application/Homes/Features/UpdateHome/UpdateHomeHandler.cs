@@ -32,7 +32,7 @@ public class UpdateHomeHandler(
 
         if (home == null)
         {
-            logger.LogError("[UserId: {UserId}] [HomeId: {HomeId}] Home not found.", request.UserId, request.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] Home not found.", request.HomeId);
             return Result<Home>.Failure(UpdateHomeError.HomeNotFound);
         }
 
@@ -46,8 +46,7 @@ public class UpdateHomeHandler(
 
             if (homeWithNameExists)
             {
-                logger.LogWarning("[UserId: {UserId}] [HomeId: {HomeId}] [Name: {Name}] Home with this name already exists.",
-                    request.UserId,
+                logger.LogWarning("[HomeId: {HomeId}] [Name: {Name}] Home with this name already exists.",
                     request.HomeId,
                     request.Name);
 
@@ -121,15 +120,13 @@ public class UpdateHomeHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[UserId: {UserId}] [HomeId: {HomeId}] Failed to update home.",
-                request.UserId,
+            logger.LogError("[HomeId: {HomeId}] Failed to update home.",
                 request.HomeId);
 
             return Result<Home>.Failure(result.Errors);
         }
 
-        logger.LogInformation("[UserId: {UserId}] [HomeId: {HomeId}] Home updated successfully.",
-            request.UserId,
+        logger.LogInformation("[HomeId: {HomeId}] Home updated successfully.",
             request.HomeId);
 
         await messageBus.Publish(new HomeChangedEvent

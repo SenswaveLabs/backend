@@ -13,7 +13,7 @@ internal sealed class UpdateSettingsHandler(
 
         if (user is null)
         {
-            logger.LogError("[UserId: {UserId}] User not found.", request.UserId);
+            logger.LogWarning("User not found.");
             return Result.Failure(UpdateSettingsError.UserNotFound);
         }
 
@@ -27,11 +27,11 @@ internal sealed class UpdateSettingsHandler(
 
         if (!updateResult)
         {
-            logger.LogError("[UserId: {UserId}] Failed to update user settings.", request.UserId);
+            logger.LogError("Failed to update user settings.");
             return Result.Failure(updateResult.Errors);
         }
 
-        logger.LogInformation("[UserId: {UserId}] User settings updated successfully.", request.UserId);
+        logger.LogInformation("User settings updated successfully.");
         return Result.Success();
     }
 }

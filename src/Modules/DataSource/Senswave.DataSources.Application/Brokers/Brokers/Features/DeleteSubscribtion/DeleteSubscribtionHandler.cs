@@ -21,8 +21,7 @@ internal sealed class DeleteSubscribtionHandler(
 
         if (!brokerExists)
         {
-            logger.LogWarning("[UserId: {UserId}] [BrokerId: {BrokerId}] Broker not found for subscription deletion.",
-                request.UserId, request.BrokerId);
+            logger.LogWarning("[BrokerId: {BrokerId}] Broker not found for subscription deletion.", request.BrokerId);
 
             return Result.Failure(DeleteSubscribtionErrors.BrokerNotFound);
         }

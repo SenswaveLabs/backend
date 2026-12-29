@@ -21,7 +21,7 @@ public class DeleteRoomHandler(
 
         if (!canManage)
         {
-            logger.LogWarning("[UserId: {UserId}] [HomeId: {HomeId}] User has no access to delete the room.", request.UserId, request.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] User has no access to delete the room.", request.HomeId);
             return Result<Room>.Failure(canManage.Errors);
         }
 

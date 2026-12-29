@@ -23,7 +23,7 @@ internal sealed class DeleteAccountHandler(
 
         if (user is null)
         {
-            logger.LogError("[UserId: {UserId}] User not found for account deletion.", request.UserId);
+            logger.LogWarning("[UserId: {UserId}] User not found for account deletion.", request.UserId);
             return Result.Failure(Error.NotFound("UserNotFound", "The user account to be deleted was not found."));
         }
 

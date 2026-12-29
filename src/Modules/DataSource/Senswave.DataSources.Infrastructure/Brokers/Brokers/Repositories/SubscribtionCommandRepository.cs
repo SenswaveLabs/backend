@@ -85,7 +85,7 @@ internal sealed class SubscribtionCommandRepository(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[DataSourceId: {DataSourceId}] Failed to remove all subscriptions of data source.", dataSourceId);
+            logger.LogError(ex, "[BrokerId: {BrokerId}] Failed to remove all subscriptions of broker.", dataSourceId);
             await transaction.RollbackAsync(cancellationToken);
             return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }

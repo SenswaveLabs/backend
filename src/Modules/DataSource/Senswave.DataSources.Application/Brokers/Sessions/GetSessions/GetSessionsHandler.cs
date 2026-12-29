@@ -19,13 +19,11 @@ public class GetSessionsHandler(
 
         if (sessions.Count == 0)
         {
-            logger.LogError("[UserId: {UserId}] [BrokerId: {BrokerId}] [Page: {Page}] [Size: {Size}] No sessions found on page.",
-                request.UserId, request.BrokerId, request.Page, request.Size);
+            logger.LogWarning("[BrokerId: {BrokerId}] [Page: {Page}] [Size: {Size}] No sessions found on page.", request.BrokerId, request.Page, request.Size);
             return Result<IEnumerable<Session>>.Failure(GetSessionsErrors.SessionsNotFound);
         }
 
-        logger.LogInformation("[UserId: {UserId}] [BrokerId: {BrokerId}] [Count: {Count}] [Page: {Page}] [Size: {Size}] Found sessions on page.",
-            request.UserId, request.BrokerId, sessions.Count, request.Page, request.Size);
+        logger.LogInformation("[BrokerId: {BrokerId}] [Count: {Count}] [Page: {Page}] [Size: {Size}] Found sessions on page.", request.BrokerId, sessions.Count, request.Page, request.Size);
         return Result<IEnumerable<Session>>.Success(sessions);
     }
 }

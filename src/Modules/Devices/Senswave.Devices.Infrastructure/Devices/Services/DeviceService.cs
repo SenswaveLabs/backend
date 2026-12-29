@@ -26,7 +26,7 @@ public sealed class DeviceService(
 
         if (deviceId == Guid.Empty)
         {
-            logger.LogCritical("[WidgetId: {WidgetId}] Device was not found for widget.", widgetId);
+            logger.LogWarning("[WidgetId: {WidgetId}] Device was not found for widget.", widgetId);
             return Result<DisplayDeviceModel>.Failure(DeviceServiceErrors.FailedToFindDevice);
         }
 
@@ -39,7 +39,7 @@ public sealed class DeviceService(
 
         if (deviceId == Guid.Empty)
         {
-            logger.LogCritical("[OperationId: {OperationId}] Device was not found for operation.", operationId);
+            logger.LogWarning("[OperationId: {OperationId}] Device was not found for operation.", operationId);
             return Result<DisplayDeviceModel>.Failure(DeviceServiceErrors.FailedToFindDevice);
         }
 
@@ -52,7 +52,7 @@ public sealed class DeviceService(
 
         if (device is null)
         {
-            logger.LogCritical("[DeviceId: {DeviceId}] Device was not found.", deviceId);
+            logger.LogWarning("[DeviceId: {DeviceId}] Device was not found.", deviceId);
             return Result<DisplayDeviceModel>.Failure(DeviceServiceErrors.FailedToFindDevice);
         }
 

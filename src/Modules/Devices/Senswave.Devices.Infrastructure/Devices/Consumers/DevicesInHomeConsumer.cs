@@ -13,7 +13,7 @@ internal sealed class DevicesInHomeConsumer(
             .CountDevicesForHome(context.Message.HomeId, context.CancellationToken);
 
         logger.LogInformation(
-            "[HomeId: {HomeId}] [DevicesCount: {DevicesCount}] Counted devices in home.",
+            "[HomeId: {HomeId}] [Count: {Count}] Counted devices in home.",
             context.Message.HomeId, devicesCount);
         await context.RespondAsync(new DevicesInHomeResponse()
         {

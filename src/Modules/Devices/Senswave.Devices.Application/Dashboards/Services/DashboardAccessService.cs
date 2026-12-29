@@ -21,7 +21,7 @@ public class DashboardAccessService(
 
         if (deviceId == default)
         {
-            logger.LogWarning("[UserId: {UserId}] [DashboardId: {DashboardId}] User attempted to access non-existing dashboard.", userId, dashboardId);
+            logger.LogWarning("[DashboardId: {DashboardId}] User attempted to access non-existing dashboard.", dashboardId);
             return Result.Failure(DashboardNotFound);
         }
 
@@ -37,7 +37,7 @@ public class DashboardAccessService(
 
         if (deviceId == default)
         {
-            logger.LogWarning("[UserId: {UserId}] [DashboardId: {DashboardId}] User attempted to manage non-existing dashboard.", userId, dashboardId);
+            logger.LogWarning("[DashboardId: {DashboardId}] User attempted to manage non-existing dashboard.", dashboardId);
             return Result.Failure(DashboardNotFound);
         }
 
@@ -53,7 +53,7 @@ public class DashboardAccessService(
 
         if (deviceId == default)
         {
-            logger.LogWarning("[UserId: {UserId}] [DashboardId: {DashboardId}] User attempted to check ownership of non-existing dashboard.", userId, dashboardId);
+            logger.LogWarning("[DashboardId: {DashboardId}] User attempted to check ownership of non-existing dashboard.", dashboardId);
             return Result.Failure(DashboardNotFound);
         }
 

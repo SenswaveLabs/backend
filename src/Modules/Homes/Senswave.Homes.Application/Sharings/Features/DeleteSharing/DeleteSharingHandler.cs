@@ -38,7 +38,7 @@ public class DeleteSharingHandler(
 
         if (!response.Message.IsSuccess)
         {
-            logger.LogError("[HomeSharingId: {HomeSharingId}] [UserId: {UserId}] Failed to remove device sharings of user.", request.HomeSharingId, homeSharing.UserId);
+            logger.LogError("[HomeSharingId: {HomeSharingId}] [FriendId: {FriendId}] Failed to remove device sharings of friend.", request.HomeSharingId, homeSharing.UserId);
             return Result<Guid>.Failure(DeleteSharingErrors.FailedToRemoveSharing);
         }
 

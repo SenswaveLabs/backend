@@ -14,7 +14,7 @@ internal sealed class CreateConsentsHandler(
 
         if (user is null)
         {
-            logger.LogCritical("[UserId: {UserId}] User not found.", request.UserId);
+            logger.LogWarning("User not found.");
             return Result.Failure(CreateConsentsErrors.UserNotFound);
         }
 
@@ -30,7 +30,7 @@ internal sealed class CreateConsentsHandler(
             lastConsent.TermsAndConditionsId == terms.Id &&
             lastConsent.PrivacyPolicyId == privacy.Id)
         {
-            logger.LogInformation("[UserId: {UserId}] User has already accepted the conditions.", request.UserId);
+            logger.LogInformation("User has already accepted the conditions.");
             return Result.Success();
         }
 
@@ -45,11 +45,11 @@ internal sealed class CreateConsentsHandler(
 
         if (update.IsFailure)
         {
-            logger.LogError("[UserId: {UserId}] Failed to update user consents.", request.UserId);
+            logger.LogError("Failed to update user consents.");
             return Result.Failure(CreateConsentsErrors.FailedToAcceptConditions);
         }
 
-        logger.LogInformation("[UserId: {UserId}] Consents given to user.", request.UserId);
+        logger.LogInformation("Consents given to user.");
         return Result.Success();
     }
 }

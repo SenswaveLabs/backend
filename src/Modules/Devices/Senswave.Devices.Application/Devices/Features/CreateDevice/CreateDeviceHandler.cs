@@ -26,7 +26,7 @@ public class CreateDeviceHandler(
 
         if (!canManage)
         {
-            logger.LogInformation("[UserId: {UserId}] [HomeId: {HomeId}] User has no access to manage home.", request.UserId, request.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] User has no access to manage home.", request.HomeId);
             return Result<Device>.Failure(canManage.Errors);
         }
 
@@ -39,13 +39,13 @@ public class CreateDeviceHandler(
 
         if (homeResponse.Message.IsFailure)
         {
-            logger.LogInformation("[HomeId: {HomeId}] Home not found.", request.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] Home not found.", request.HomeId);
             return Result<Device>.Failure(CreateDeviceError.HomeNotFound);
         }
 
         if (homeResponse.Message.DataSourceId is null || homeResponse.Message.DataSourceId == default)
         {
-            logger.LogInformation("[HomeId: {HomeId}] Home data source not found.", request.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] Home data source not found.", request.HomeId);
             return Result<Device>.Failure(CreateDeviceError.DataSourceNotAssigned);
         }
 
@@ -60,7 +60,7 @@ public class CreateDeviceHandler(
 
         if (options.Value.Limits.DevicesPerHome <= devicesInHome)
         {
-            logger.LogWarning("[UserId: {UserId}] [HomeId: {HomeId}] Limit of devices per home reached.", request.UserId, request.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] Limit of devices per home reached.", request.HomeId);
             return Result<Device>.Failure(CreateDeviceError.DeviceLimitReached);
         }
 
@@ -97,11 +97,11 @@ public class CreateDeviceHandler(
 
         if (!result)
         {
-            logger.LogError("[UserId: {UserId}] [HomeId: {HomeId}] Failed to create device.", request.UserId, request.HomeId);
+            logger.LogError("[HomeId: {HomeId}] Failed to create device.", request.HomeId);
             return Result<Device>.Failure(CreateDeviceError.FailedToCreate, result.Errors);
         }
 
-        logger.LogInformation("[UserId: {UserId}] [HomeId: {HomeId}] Device created successfully.", request.UserId, request.HomeId);
+        logger.LogInformation("[HomeId: {HomeId}] [DeviceId: {DeviceId}] Device created successfully.", request.HomeId, device.Id);
         await messageBus.Publish(new DeviceTopologyChangedEvent
         {
             OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,

@@ -15,7 +15,7 @@ internal sealed class GetRoomHandler(
 
         if (!hasAccess)
         {
-            logger.LogError("[RoomId: {RoomId}] No display access to room.", request.RoomId);
+            logger.LogWarning("[RoomId: {RoomId}] No display access to room.", request.RoomId);
             return Result<Room>.Failure(hasAccess.Errors);
         }
 
@@ -23,7 +23,7 @@ internal sealed class GetRoomHandler(
 
         if (room is null)
         {
-            logger.LogError("[RoomId: {RoomId}] Room not found.", request.RoomId);
+            logger.LogWarning("[RoomId: {RoomId}] Room not found.", request.RoomId);
             return Result<Room>.Failure(GetRoomErrors.RoomNotFound);
         }
 

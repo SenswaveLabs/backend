@@ -56,7 +56,7 @@ public class GetHomesV2Handler(
             })
             .ToList();
 
-        logger.LogInformation("[UserId: {UserId}] [Count: {Count}] Retrieved homes.", request.UserId, resultModels.Count);
+        logger.LogInformation("[Count: {Count}] Retrieved homes.", resultModels.Count);
         return Result<IEnumerable<GetHomeModel>>.Success(resultModels);
     }
 

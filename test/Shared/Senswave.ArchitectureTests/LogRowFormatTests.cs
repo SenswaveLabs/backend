@@ -4,7 +4,7 @@ namespace Senswave.ArchitectureTests;
 
 /// <summary>
 /// Every log row has one form: each value has its own label at the start, then one plain
-/// sentence, for example "[UserId: {UserId}] [HomeId: {HomeId}] Home sharing not found.".
+/// sentence, for example "[HomeId: {HomeId}] [FriendId: {FriendId}] Home sharing not found.".
 /// </summary>
 [Trait("Collection", "ArchitectureTests")]
 public partial class LogRowFormatTests
@@ -22,19 +22,14 @@ public partial class LogRowFormatTests
     [GeneratedRegex(@"^(\[([A-Z][A-Za-z0-9]*): \{\2\}\] )*[^\[\]{}]+\.$")]
     private static partial Regex LogRow { get; }
 
+    [GeneratedRegex(@"\{(\w+)\}")]
+    private static partial Regex Label { get; }
+
     [Fact]
     public void EveryLogCallHasTheCommonForm()
     {
-        // Arrange
-        var root = RepositoryRoot();
-
         // Act
-        var calls = SourceFolders
-            .SelectMany(folder => Directory.EnumerateFiles(Path.Combine(root, folder), "*.cs", SearchOption.AllDirectories))
-            .Select(file => Path.GetRelativePath(root, file).Replace('\\', '/'))
-            .Where(file => !file.Contains("/obj/") && !file.Contains("/bin/"))
-            .SelectMany(file => LogCalls(root, file))
-            .ToArray();
+        var calls = LogCalls();
 
         var wrongCalls = calls
             .Where(call => !LogRow.IsMatch(call.Text))
@@ -46,6 +41,40 @@ public partial class LogRowFormatTests
         Assert.True(
             wrongCalls.Length == 0,
             $"Log calls that do not match '[Label: {{Label}}] Sentence.':\n{string.Join('\n', wrongCalls)}");
+    }
+
+    [Fact]
+    public void LabelsDoNotDifferOnlyInUpperAndLowerCase()
+    {
+        // Act
+        var labels = LogCalls()
+            .SelectMany(call => Label.Matches(call.Text).Select(match => (Name: match.Groups[1].Value, call.Location)))
+            .ToArray();
+
+        var splitLabels = labels
+            .GroupBy(label => label.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.GroupBy(label => label.Name).ToArray())
+            .Where(spellings => spellings.Length > 1)
+            .Select(spellings => string.Join(" and ", spellings.Select(spelling => $"{spelling.Key} ({spelling.First().Location})")))
+            .ToArray();
+
+        // Assert
+        Assert.NotEmpty(labels);
+        Assert.True(
+            splitLabels.Length == 0,
+            $"Labels that differ only in upper and lower case:\n{string.Join('\n', splitLabels)}");
+    }
+
+    private static (string Location, string Text)[] LogCalls()
+    {
+        var root = RepositoryRoot();
+
+        return SourceFolders
+            .SelectMany(folder => Directory.EnumerateFiles(Path.Combine(root, folder), "*.cs", SearchOption.AllDirectories))
+            .Select(file => Path.GetRelativePath(root, file).Replace('\\', '/'))
+            .Where(file => !file.Contains("/obj/") && !file.Contains("/bin/"))
+            .SelectMany(file => LogCalls(root, file))
+            .ToArray();
     }
 
     private static IEnumerable<(string Location, string Text)> LogCalls(string root, string file)

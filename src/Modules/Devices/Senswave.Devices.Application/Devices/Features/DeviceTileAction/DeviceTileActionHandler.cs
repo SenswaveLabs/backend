@@ -18,7 +18,7 @@ public sealed class DeviceTileActionHandler(
 
         if (!canAct)
         {
-            logger.LogError("[UserId: {UserId}] [DeviceId: {DeviceId}] User has no access to device.", request.UserId, request.DeviceId);
+            logger.LogWarning("[DeviceId: {DeviceId}] User has no access to device.", request.DeviceId);
             metrics.RecordAction(DeviceActionSource.Tile, canAct);
             return Result<DisplayDeviceModel>.Failure(canAct.Errors);
         }

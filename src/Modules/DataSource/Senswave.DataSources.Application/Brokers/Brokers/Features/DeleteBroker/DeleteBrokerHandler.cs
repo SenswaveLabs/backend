@@ -23,7 +23,7 @@ public class DeleteBrokerHandler(
 
         if (broker == null)
         {
-            logger.LogWarning("[UserId: {UserId}] [BrokerId: {BrokerId}] Broker not found.", request.UserId, request.BrokerId);
+            logger.LogWarning("[BrokerId: {BrokerId}] Broker not found.", request.BrokerId);
             return Result.Failure(DeleteBrokerConnectionErrors.BrokerNotFound);
         }
 
@@ -33,7 +33,7 @@ public class DeleteBrokerHandler(
 
         if (isUsed.Message.UsedInHomes > 0)
         {
-            logger.LogWarning("[UserId: {UserId}] [BrokerId: {BrokerId}] [Homes: {Homes}] Broker is used in homes.", request.UserId, request.BrokerId, isUsed.Message.UsedInHomes);
+            logger.LogWarning("[BrokerId: {BrokerId}] [Count: {Count}] Broker is used in homes.", request.BrokerId, isUsed.Message.UsedInHomes);
             return Result.Failure(DeleteBrokerConnectionErrors.BrokerIsUsed);
         }
 
@@ -41,7 +41,7 @@ public class DeleteBrokerHandler(
 
         if (exists.IsSuccess)
         {
-            logger.LogWarning("[UserId: {UserId}] [BrokerId: {BrokerId}] Broker has an active client.", request.UserId, request.BrokerId);
+            logger.LogWarning("[BrokerId: {BrokerId}] Broker has an active client.", request.BrokerId);
             return Result<Broker>.Failure(UpdateBrokerErrors.ClientExists);
         }
 
@@ -49,11 +49,11 @@ public class DeleteBrokerHandler(
 
         if (removeResult.IsFailure)
         {
-            logger.LogError("[UserId: {UserId}] [BrokerId: {BrokerId}] Failed to remove broker.", request.UserId, request.BrokerId);
+            logger.LogError("[BrokerId: {BrokerId}] Failed to remove broker.", request.BrokerId);
             return Result.Failure(DeleteBrokerConnectionErrors.FailedToRemoveBroker);
         }
 
-        logger.LogInformation("[UserId: {UserId}] [BrokerId: {BrokerId}] Broker was removed.", request.UserId, request.BrokerId);
+        logger.LogInformation("[BrokerId: {BrokerId}] Broker was removed.", request.BrokerId);
         await messageBus.Publish(new DataSourceChangedEvent
         {
             OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,

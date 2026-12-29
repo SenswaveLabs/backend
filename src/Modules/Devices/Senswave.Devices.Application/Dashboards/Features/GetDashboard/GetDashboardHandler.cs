@@ -20,11 +20,11 @@ internal sealed class GetDashboardHandler(
 
         if (dashboard is null)
         {
-            logger.LogWarning("[UserId: {UserId}] [DashboardId: {DashboardId}] Dashboard not found.", request.UserId, request.DashboardId);
+            logger.LogWarning("[DashboardId: {DashboardId}] Dashboard not found.", request.DashboardId);
             return Result<Dashboard>.Failure(GetDashboardErrors.DashboardNotFound);
         }
 
-        logger.LogInformation("[UserId: {UserId}] [DashboardId: {DashboardId}] Dashboard retrieved successfully.", request.UserId, request.DashboardId);
+        logger.LogInformation("[DashboardId: {DashboardId}] Dashboard retrieved successfully.", request.DashboardId);
         return Result<Dashboard>.Success(dashboard);
     }
 }

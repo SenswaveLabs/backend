@@ -27,7 +27,7 @@ internal sealed class HomeConsumer(
             AllowedUsers = home.HomeSharing.Select(x => x.UserId).ToList()
         };
 
-        logger.LogInformation("[HomeId: {HomeId}] [AllowedUsersCount: {AllowedUsersCount}] Home found.",
+        logger.LogInformation("[HomeId: {HomeId}] [Count: {Count}] Found home with allowed users.",
             context.Message.HomeId, response.AllowedUsers.Count);
         await context.RespondAsync(response);
     }

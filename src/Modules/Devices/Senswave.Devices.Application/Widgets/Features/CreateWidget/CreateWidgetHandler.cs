@@ -23,7 +23,7 @@ public class CreateWidgetHandler(
 
         if (operation == null)
         {
-            logger.LogError("[OperationId: {OperationId}] Operation not found when creating widget.", request.OperationId);
+            logger.LogWarning("[OperationId: {OperationId}] Operation not found when creating widget.", request.OperationId);
             return Result<Widget>.Failure(CreateWidgetErrors.OperationNotFound);
         }
 
@@ -39,7 +39,7 @@ public class CreateWidgetHandler(
 
         if (nameUsed)
         {
-            logger.LogError("[DeviceId: {DeviceId}] Widget name is already used.", operation.DeviceId);
+            logger.LogWarning("[DeviceId: {DeviceId}] Widget name is already used.", operation.DeviceId);
             return Result<Widget>.Failure(CreateWidgetErrors.WidgetNameAlreadyUsed);
         }
 
@@ -73,9 +73,10 @@ public class CreateWidgetHandler(
             return Result<Widget>.Failure(CreateWidgetErrors.FailedToSaveWidget, result.Errors);
         }
 
-        logger.LogInformation("[DeviceId: {DeviceId}] [OperationId: {OperationId}] Widget created successfully.",
+        logger.LogInformation("[DeviceId: {DeviceId}] [OperationId: {OperationId}] [WidgetId: {WidgetId}] Widget created successfully.",
             operation.DeviceId,
-            operation.Id);
+            operation.Id,
+            widgetResult.Data.Id);
         await messageBus.Publish(new DeviceConfigurationChangedEvent
         {
             OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,

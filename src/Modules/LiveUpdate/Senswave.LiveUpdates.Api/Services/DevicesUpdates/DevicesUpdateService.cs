@@ -77,7 +77,7 @@ public sealed class DevicesUpdateService(
             ["items"] = items
         };
 
-        logger.LogInformation("[DeviceId: {DeviceId}] [WidgetCount: {WidgetCount}] Sending device update for widgets.", deviceId, widgets.Count);
+        logger.LogInformation("[DeviceId: {DeviceId}] [Count: {Count}] Sending device update for widgets.", deviceId, widgets.Count);
 
         return context.Clients
             .Group(groupName)
@@ -179,7 +179,7 @@ public sealed class DevicesUpdateService(
         activity?.AddTag("signalr.request.device_id", deviceId);
         activity?.AddTag("signalr.request.event_id", eventId);
 
-        logger.LogInformation("[DeviceId: {DeviceId}] [EventId: {EventId}] [UpdateType: {UpdateType}] [RecipientCount: {RecipientCount}] Sending update to SignalR recipients.",
+        logger.LogInformation("[DeviceId: {DeviceId}] [EventId: {EventId}] [UpdateType: {UpdateType}] [Count: {Count}] Sending update to SignalR recipients.",
             deviceId, eventId, updateType, recipientCount);
 
         try

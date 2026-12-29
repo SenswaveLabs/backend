@@ -201,7 +201,7 @@ internal sealed class ActionService(
 
         if (deviceId == Guid.Empty)
         {
-            logger.LogError("[OperationIds: {OperationIds}] Failed to find device for operations.", string.Join(", ", operationIds));
+            logger.LogWarning("[OperationIds: {OperationIds}] Failed to find device for operations.", string.Join(", ", operationIds));
             return;
         }
 

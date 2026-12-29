@@ -22,8 +22,7 @@ public class GetWidgetTypesForOperationHandler(
 
         if (operation is null)
         {
-            logger.LogWarning("[UserId: {UserId}] [OperationId: {OperationId}] Operation not found.",
-                request.UserId,
+            logger.LogWarning("[OperationId: {OperationId}] Operation not found.",
                 request.OperationId);
             return Result<List<WidgetTypeAvailability>>.Failure(GetWidgetTypesForOperationErrors.OperationNotFound);
         }
@@ -40,8 +39,7 @@ public class GetWidgetTypesForOperationHandler(
 
         var availability = WidgetTypeAvailabilityResolver.Resolve(operationResult.Data);
 
-        logger.LogInformation("[UserId: {UserId}] [OperationId: {OperationId}] Resolved available widget types.",
-            request.UserId,
+        logger.LogInformation("[OperationId: {OperationId}] Resolved available widget types.",
             request.OperationId);
         return Result<List<WidgetTypeAvailability>>.Success(availability);
     }

@@ -35,7 +35,7 @@ internal sealed class CommandUserRepository(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to update user consents.");
+            logger.LogError(ex, "[UserId: {UserId}] Failed to update user consents.", consents.UserId);
             await tranasaction.RollbackAsync(cancellationToken);
             return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
@@ -55,7 +55,7 @@ internal sealed class CommandUserRepository(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to update user.");
+            logger.LogError(ex, "[UserId: {UserId}] Failed to update user.", user.Id);
             await tranasaction.RollbackAsync(cancellationToken);
             return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
