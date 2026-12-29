@@ -4,6 +4,8 @@ using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.ShareDevices.Enums;
+using Senswave.Devices.Infrastructure.Devices.Extensions;
+using Senswave.Devices.Infrastructure.Operations.Extensions;
 
 namespace Senswave.Devices.Infrastructure.Devices.Repositories;
 
@@ -57,6 +59,7 @@ internal sealed class DevicesQueryRepository(DevicesContext context) : IDeviceQu
         var devices = await context.Devices
             .Where(x => x.HomeReference.HomeId == homeId)
             .OrderBy(x => x.Name)
+            .ThenBy(x => x.Id)
             .Skip((page - 1) * size)
             .Take(size)
             .Include(x => x.Tile)
@@ -122,12 +125,25 @@ internal sealed class DevicesQueryRepository(DevicesContext context) : IDeviceQu
         .Select(x => x.Device!.Id)
         .FirstOrDefaultAsync(cancellationToken);
 
-    public Task<Device?> GetDeviceForOnlineStatus(Guid deviceId, CancellationToken cancellationToken) => context.Devices
-        .Where(x => x.Id == deviceId)
-        .Include(x => x.Presence)
-            .ThenInclude(x => x.Operation)
-        .AsNoTracking()
-        .FirstOrDefaultAsync(cancellationToken);
+    public async Task<Device?> GetDeviceForOnlineStatus(Guid deviceId, CancellationToken cancellationToken)
+    {
+        var device = await context.Devices
+            .Where(x => x.Id == deviceId)
+            .Include(x => x.Presence)
+                .ThenInclude(x => x.Operation)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (device?.Presence?.Operation is null)
+            return device;
+
+        device.Presence.Operation.Values = await context.Operations
+            .Where(operation => operation.Id == device.Presence.OperationId)
+            .SelectLastValues()
+            .ToListAsync(cancellationToken);
+
+        return device;
+    }
 
     public Task<Device?> GetDeviceIdByOperationIds(List<Guid> operationIds, CancellationToken cancellationToken) => context.DevicePresence
         .Where(x => operationIds.Any(y => y == x.Operation!.Id))
@@ -172,14 +188,17 @@ internal sealed class DevicesQueryRepository(DevicesContext context) : IDeviceQu
         if (devices.Count == 0) return;
 
         var deviceIds = devices.Select(device => device.Id).ToList();
-        var operations = await context.Operations
+        var query = context.Operations
             .Where(operation => deviceIds.Contains(operation.DeviceId))
-            .Include(operation => operation.Values.OrderByDescending(value => value.ProcessedAtUtc).Take(1))
-            .AsNoTracking()
-            .ToListAsync(cancellationToken);
+            .AsNoTracking();
+
+        var operations = await query.ToListAsync(cancellationToken);
+        var lastValues = await query.SelectLastValues().ToListAsync(cancellationToken);
 
         foreach (var device in devices)
             device.Operations = operations.Where(operation => operation.DeviceId == device.Id).ToList();
+
+        devices.SelectMany(device => device.GetLoadedOperations()).AssignLoadedValues(lastValues);
     }
 
     public Task<int> CountDevicesForHomesV2(IReadOnlyCollection<Guid> homeIds, Guid? roomId, CancellationToken cancellationToken)

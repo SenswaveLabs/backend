@@ -115,5 +115,6 @@ public class DevicesCommandRepository(
             .ThenInclude(x => x!.SwitchOperation)
         .Include(x => x.Tile)
             .ThenInclude(x => x.DisplayableOperation)
+        .AsSplitQuery()
         .FirstOrDefaultAsync(cancellationToken);
 }

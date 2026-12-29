@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Senswave.Devices.Domain.Operations.Entities;
+using Senswave.Devices.Domain.Operations.Errors;
 using Senswave.Devices.Domain.Operations.Repositories;
 
 namespace Senswave.Devices.Infrastructure.Operations.Repositories;
@@ -10,10 +11,23 @@ internal sealed class OperationRepository(DevicesContext context) : IOperationQu
         .Where(o => o.Id == operationId)
         .Include(x => x.Device!)
             .ThenInclude(d => d.HomeReference)
-        .Include(x => x.Values)
         .Include(x => x.DataReference)
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<Result<OperationValue>> GetLastValue(Guid operationId, CancellationToken cancellationToken)
+    {
+        var value = await context.OperationValues
+            .Where(x => x.OperationId == operationId)
+            .OrderByDescending(x => x.ProcessedAtUtc)
+            .ThenByDescending(x => x.Id)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return value is null
+            ? Result<OperationValue>.Failure(OperationValueErrors.NoValues)
+            : Result<OperationValue>.Success(value);
+    }
 
     public Task<List<Operation>> GetOperations(Guid deviceId, int page, int size, CancellationToken cancellationToken) => context.Operations
         .Where(x => x.Device!.Id == deviceId)

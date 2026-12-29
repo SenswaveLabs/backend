@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.Devices.Domain.Operations.ValueObjects;
+using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Text.Json.Nodes;
@@ -30,7 +30,7 @@ public class DisplayDevicesTests(BaseTestEnvironment factory) : BaseFeatureTest(
         var operation = await devicesContext.Operations
             .FirstAsync(x => x.Id == operationId);
 
-        operation.Values.Add(new OperationValue
+        devicesContext.OperationValues.Add(new OperationValue
         {
             Operation = operation,
             InternalValue = new() { ["value"] = value },

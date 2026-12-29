@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Domain.Devices.Enums;
 using Senswave.Devices.Domain.Devices.Extensions;
-using Senswave.Devices.Domain.Operations.ValueObjects;
+using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
@@ -65,7 +65,7 @@ public class DeviceDisplayTests(BaseTestEnvironment factory) : BaseFeatureTest(f
 
         var queriedOperation = await devicesContext.Operations.FirstAsync(x => x.Id == operationId);
 
-        queriedOperation.Values.Add(new OperationValue
+        devicesContext.OperationValues.Add(new OperationValue
         {
             Operation = queriedOperation,
             InternalValue = new() { ["value"] = true },
@@ -78,7 +78,7 @@ public class DeviceDisplayTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var responseContent = await response.Content.ReadAsStringAsync();
         var devices = JsonNode.Parse(responseContent)!["items"]!.AsArray();
 
-        queriedOperation.Values.Add(new OperationValue
+        devicesContext.OperationValues.Add(new OperationValue
         {
             Operation = queriedOperation,
             InternalValue = new() { ["value"] = false },

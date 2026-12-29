@@ -2,7 +2,6 @@ using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Extensions;
 using Senswave.Devices.Domain.Operations.Models;
 using Senswave.Devices.Domain.Operations.Types.Base;
-using Senswave.Devices.Domain.Operations.ValueObjects;
 using System.Text.Json;
 
 namespace Senswave.Devices.Domain.Operations.Types.Boolean;
@@ -29,6 +28,7 @@ public sealed class BooleanOperation(
 
             var data = new OperationValue
             {
+                Operation = _operation,
                 Value = value,
                 ProcessedAtUtc = timeProvider.GetUtcNow().UtcDateTime,
             };

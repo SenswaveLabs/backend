@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Operations.Entities;
+using Senswave.Devices.Domain.Operations.Errors;
 using Senswave.Devices.Domain.Operations.Repositories;
-using Senswave.Devices.Domain.Operations.ValueObjects;
 
 namespace Senswave.Devices.Infrastructure.Operations.Repositories;
 
@@ -10,41 +10,19 @@ internal sealed class OperationCommandRepository(
     DevicesContext context,
     ILogger<OperationCommandRepository> logger) : IOperationCommandRepository
 {
-    public async Task<bool> UpdateOperationsWithValue(List<Operation> operations, CancellationToken cancellationToken)
+    public async Task<Result> SaveValues(IReadOnlyCollection<OperationValue> values, CancellationToken cancellationToken)
     {
-        using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
         try
         {
-            context.Operations.UpdateRange(operations);
+            context.OperationValues.AddRange(values);
             await context.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-            return true;
+            return Result.Success();
         }
         catch (Exception ex)
         {
-            await transaction.RollbackAsync(cancellationToken);
-            logger.LogError(ex, "Failed to commit changes for operation list update.");
-            return false;
-        }
-    }
-
-    public async Task<bool> UpdateOperationWithValue(Operation operation, OperationValue operationValue, CancellationToken cancellationToken)
-    {
-        using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
-        try
-        {
-            operation.Values.Add(operationValue);
-
-            await context.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-
-            return true;
-        }
-        catch (Exception ex)
-        {
-            await transaction.RollbackAsync(cancellationToken);
-            logger.LogError(ex, "[OperationId: {OperationId}] Failed to commit changes.", operation.Id);
-            return false;
+            logger.LogError(ex, "[OperationIds: {OperationIds}] Failed to save operation values.",
+                string.Join(", ", values.Select(value => value.OperationId)));
+            return Result.Failure(OperationValueErrors.FailedToSave);
         }
     }
 
@@ -186,17 +164,9 @@ internal sealed class OperationCommandRepository(
         .Where(o => o.DataReferenceId != null && o.DataReference!.DataSourceDataReferenceId == dataSourceReferenceId)
         .Include(o => o.Device)
         .ThenInclude(d => d!.HomeReference)
-        .Include(o => o.Values)
         .ToListAsync(cancellationToken);
 
     public Task<Operation?> GetOperation(Guid operationId, CancellationToken cancellationToken) => context.Operations
-        .Include(x => x.DataReference)
-        .Include(o => o.Device)
-        .ThenInclude(d => d!.HomeReference)
-        .Include(x => x.Values)
-        .FirstOrDefaultAsync(x => x.Id == operationId, cancellationToken);
-
-    public Task<Operation?> GetOperationToUpdate(Guid operationId, CancellationToken cancellationToken) => context.Operations
         .Include(x => x.DataReference)
         .Include(o => o.Device)
         .ThenInclude(d => d!.HomeReference)

@@ -8,7 +8,7 @@ using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
 using Senswave.DataSources.Infrastructure;
-using Senswave.Devices.Domain.Operations.ValueObjects;
+using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Infrastructure;
 using Senswave.Homes.Domain.Homes.Entities;
 using Senswave.Homes.Infrastructure;
@@ -517,7 +517,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         using var scope = Factory.Server.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
         var operation = await context.Operations.FirstAsync(x => x.Id == operationId);
-        operation.Values.Add(new OperationValue
+        context.OperationValues.Add(new OperationValue
         {
             Operation = operation,
             InternalValue = new JsonObject { ["value"] = value },
@@ -531,7 +531,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
         using var scope = Factory.Server.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
         var operation = await context.Operations.FirstAsync(x => x.Id == operationId);
-        operation.Values.Add(new OperationValue
+        context.OperationValues.Add(new OperationValue
         {
             Operation = operation,
             InternalValue = new JsonObject { ["value"] = value.DeepClone() },

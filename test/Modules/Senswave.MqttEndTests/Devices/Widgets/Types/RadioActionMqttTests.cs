@@ -35,6 +35,7 @@ public class RadioActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTest
         var response = await user.PostAsync($"{Paths.WidgetsPath}/{widget}/action", value.Serialize());
 
         var lastOperationValue = await deviceContext.Operations
+            .Include(x => x.Values)
             .Where(x => x.Id == operation)
             .OrderByDescending(x => x.CreatedAtUtc)
             .FirstAsync();

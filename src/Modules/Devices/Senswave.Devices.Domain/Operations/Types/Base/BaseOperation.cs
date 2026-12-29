@@ -1,7 +1,7 @@
 ﻿using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
+using Senswave.Devices.Domain.Operations.Errors;
 using Senswave.Devices.Domain.Operations.Models;
-using Senswave.Devices.Domain.Operations.ValueObjects;
 
 namespace Senswave.Devices.Domain.Operations.Types.Base;
 
@@ -44,7 +44,7 @@ public abstract class BaseOperation(
     public virtual Task<Result<OperationValue>> GetCurrentValue(CancellationToken cancellationToken = default)
     {
         if (_operation.Values.Count == 0)
-            return Task.FromResult(Result<OperationValue>.Failure(Error.Failure("OperationHasNoValues", "Operation has no operation values yet.")));
+            return Task.FromResult(Result<OperationValue>.Failure(OperationValueErrors.NoValues));
 
         var latest = _operation.Values
             .OrderByDescending(x => x.ProcessedAtUtc)

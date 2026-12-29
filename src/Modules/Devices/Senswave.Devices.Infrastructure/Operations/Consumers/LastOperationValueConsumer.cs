@@ -10,9 +10,9 @@ public class LastOperationValueConsumer(
 {
     public async Task Consume(ConsumeContext<LastOperationValueRequest> context)
     {
-        var operation = await queryRepository.GetOperation(context.Message.OperationId, context.CancellationToken);
+        var lastValue = await queryRepository.GetLastValue(context.Message.OperationId, context.CancellationToken);
 
-        if (operation is null || operation.Values.Count == 0)
+        if (lastValue.IsFailure)
         {
             logger.LogWarning(
                 "[OperationId: {OperationId}] Last operation value request failed, operation not found or has no values.",
@@ -23,8 +23,7 @@ public class LastOperationValueConsumer(
 
         var response = new LastOperationValueResponse
         {
-            // The values come from the database in no guaranteed order, so the newest is chosen by time.
-            LastValue = operation.Values.MaxBy(value => value.ProcessedAtUtc)!.Value
+            LastValue = lastValue.Data.Value
         };
 
         logger.LogInformation(

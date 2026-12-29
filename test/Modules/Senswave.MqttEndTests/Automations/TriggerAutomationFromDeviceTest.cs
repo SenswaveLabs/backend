@@ -217,6 +217,7 @@ public class TriggerAutomationFromDeviceTest(MqttTestEnvironment factory) : Mqtt
         await Task.Delay(4000);
 
         var resultOp = await assertContext.Operations
+            .Include(x => x.Values)
             .Where(v => v.Id == resultsOperation)
             .FirstAsync();
 

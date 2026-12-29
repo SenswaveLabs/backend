@@ -31,7 +31,7 @@ public class UpdateOperationHandler(
         if (!canManage)
             return Result.Failure(canManage.Errors);
 
-        var operation = await commandRepository.GetOperationToUpdate(request.OperationId, cancellationToken);
+        var operation = await commandRepository.GetOperation(request.OperationId, cancellationToken);
 
         if (operation is null)
         {
