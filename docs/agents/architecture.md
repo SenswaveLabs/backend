@@ -77,8 +77,12 @@ reverse proxy, set its network and `RateLimiter__ClientAddressHeader=X-Forwarded
   resource but lacks the right for the action gets 403. The access services of the modules decide it,
   and handlers pass their errors on.
 - Existing request and response fields are never renamed or removed. Adding a field is fine. A
-  breaking change needs a new version of the endpoint next to the old one. [ADR 0008](../adr/0008-typed-automation-configuration.md) and
-  [ADR 0016](../adr/0016-forbidden-for-a-missing-right.md) record the exceptions.
+  breaking change needs a new version of the endpoint next to the old one. [ADR 0008](../adr/0008-typed-automation-configuration.md),
+  [ADR 0016](../adr/0016-forbidden-for-a-missing-right.md) and
+  [ADR 0017](../adr/0017-one-endpoint-for-the-data-source-state.md) record the exceptions.
+- The state of a data source comes from the MQTT worker and can take long. v2 home endpoints never
+  wait for it; clients read it from `homes/{homeId}/datasource/state`
+  ([ADR 0017](../adr/0017-one-endpoint-for-the-data-source-state.md)).
 - Enum values travel as text, for example `"TimeSeriesGraph"`.
 - Home and device icon keys are shared with the mobile app. See
   [resource-icon-contract.json](../resource-icon-contract.json) and change both sides together.

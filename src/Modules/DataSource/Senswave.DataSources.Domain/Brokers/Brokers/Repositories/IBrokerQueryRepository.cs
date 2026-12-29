@@ -12,6 +12,8 @@ public interface IBrokerQueryRepository
 
     Task<List<Broker>> GetBrokers(IReadOnlyCollection<Guid> brokerIds, CancellationToken cancellationToken);
 
+    Task<Dictionary<Guid, string>> GetBrokerNames(IReadOnlyCollection<Guid> brokerIds, CancellationToken cancellationToken);
+
     Task<bool> BrokerExists(string url, int port, CancellationToken cancellationToken);
 
     Task<bool> BrokerNameUsedByUser(string name, Guid userId, CancellationToken cancellationToken);

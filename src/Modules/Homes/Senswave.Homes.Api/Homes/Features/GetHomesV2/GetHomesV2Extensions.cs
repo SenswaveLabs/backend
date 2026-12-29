@@ -1,5 +1,4 @@
 using Senswave.Abstractions.Resulting;
-using Senswave.Homes.Api.Homes.Features.GetHome;
 using Senswave.Homes.Api.Homes.Shared;
 using Senswave.Homes.Application.Homes.Models;
 
@@ -28,12 +27,7 @@ internal static class GetHomesV2Extensions
 
         if (model.DataSource is not null)
         {
-            homeDto.DataSource = new DataSourceDto
-            {
-                Id = model.DataSource.Id,
-                Name = model.DataSource.Name,
-                State = model.DataSource.State
-            };
+            homeDto.DataSource = model.DataSource.ToDto();
         }
 
         if (model.Home.Location is not null)

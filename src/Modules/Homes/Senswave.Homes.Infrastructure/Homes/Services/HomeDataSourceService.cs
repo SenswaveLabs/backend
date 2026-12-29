@@ -1,0 +1,63 @@
+using Senswave.Homes.Domain.Homes.Services;
+using Senswave.Integration.DataSource.Names;
+using Senswave.Integration.DataSource.States;
+
+namespace Senswave.Homes.Infrastructure.Homes.Services;
+
+internal sealed class HomeDataSourceService(
+    IRequestClient<DataSourceNamesRequest> namesClient,
+    IRequestClient<DataSourceStatesRequest> statesClient,
+    TimeProvider timeProvider,
+    ILogger<HomeDataSourceService> logger) : IHomeDataSourceService
+{
+    private static readonly TimeSpan NamesTimeout = TimeSpan.FromSeconds(2);
+
+    private static readonly TimeSpan StateTimeout = TimeSpan.FromSeconds(25);
+
+    public async Task<Result<IReadOnlyDictionary<Guid, string>>> GetNames(IReadOnlyCollection<Guid> dataSourceIds, CancellationToken cancellationToken)
+    {
+        if (dataSourceIds.Count == 0)
+            return Result<IReadOnlyDictionary<Guid, string>>.Success(new Dictionary<Guid, string>());
+
+        using var timeout = new CancellationTokenSource(NamesTimeout, timeProvider);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeout.Token);
+
+        try
+        {
+            var response = await namesClient.GetResponse<DataSourceNamesResponse>(
+                new DataSourceNamesRequest { DataSourceIds = [.. dataSourceIds] },
+                linked.Token);
+
+            return Result<IReadOnlyDictionary<Guid, string>>.Success(
+                response.Message.DataSources.ToDictionary(x => x.DataSourceId, x => x.Name));
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            logger.LogError(ex, "Failed to read names of {Count} data sources.", dataSourceIds.Count);
+            return Result<IReadOnlyDictionary<Guid, string>>.Failure(HomeDataSourceErrors.NamesUnavailable);
+        }
+    }
+
+    public async Task<Result<string>> GetState(Guid dataSourceId, CancellationToken cancellationToken)
+    {
+        using var timeout = new CancellationTokenSource(StateTimeout, timeProvider);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeout.Token);
+
+        try
+        {
+            var response = await statesClient.GetResponse<DataSourceStatesResponse>(
+                new DataSourceStatesRequest { DataSourceReferenceIds = [dataSourceId] },
+                linked.Token);
+            var dataSource = response.Message.DataSources.FirstOrDefault(x => x.DataSourceReferenceId == dataSourceId);
+
+            return dataSource is null
+                ? Result<string>.Failure(HomeDataSourceErrors.StateUnavailable)
+                : Result<string>.Success(dataSource.State);
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            logger.LogError(ex, "[DataSource: {dataSourceId}] Failed to read the state.", dataSourceId);
+            return Result<string>.Failure(HomeDataSourceErrors.StateUnavailable);
+        }
+    }
+}
