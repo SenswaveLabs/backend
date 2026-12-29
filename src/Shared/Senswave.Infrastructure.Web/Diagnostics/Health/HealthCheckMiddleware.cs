@@ -62,12 +62,12 @@ public class HealthCheckMiddleware(IOptionsSnapshot<HealthOptions> options) : IM
 
         if (report.Status == HealthStatus.Healthy)
         {
-            logger.LogDebug("[Health: {status}] Health check enusred good service status.", report.Status);
+            logger.LogDebug("[Status: {Status}] Health check succeeded.", report.Status);
             context.Response.StatusCode = 200;
         }
         else
         {
-            logger.LogError("[Health: {status}] Health check failed indicates service problem.", report.Status);
+            logger.LogError("[Status: {Status}] Health check failed.", report.Status);
             context.Response.StatusCode = 503;
         }
 

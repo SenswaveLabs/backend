@@ -6,6 +6,7 @@ using Senswave.Abstractions.Messaging.Enums;
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Infrastructure.Messaging.Implementations;
 using Senswave.Infrastructure.Messaging.Options;
+using Senswave.Infrastructure.Messaging.Tracking;
 
 namespace Senswave.Infrastructure.Messaging.Extensions;
 
@@ -28,6 +29,7 @@ internal static class MessagingExtensions
             {
                 bus.UsingInMemory((context, config) =>
                 {
+                    config.UseRequestTracking(context);
                     config.ConfigureEndpoints(context);
                 });
             }
@@ -43,6 +45,7 @@ internal static class MessagingExtensions
                         host.Password(options.Password);
                     });
 
+                    config.UseRequestTracking(context);
                     config.ConfigureEndpoints(context);
                 });
             }

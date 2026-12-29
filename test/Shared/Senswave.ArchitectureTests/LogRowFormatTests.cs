@@ -12,8 +12,8 @@ public partial class LogRowFormatTests
     private static readonly string[] SourceFolders =
     [
         "src/Modules",
-        "src/Shared/Senswave.Infrastructure/Persistence",
-        "src/Presentation/Senswave.Presentation.Seed",
+        "src/Shared",
+        "src/Presentation",
     ];
 
     [GeneratedRegex(@"\bLog(?:Trace|Debug|Information|Warning|Error|Critical)\(\s*(?:[^"",;()]+,\s*)?\$?""(?<text>(?:[^""\\]|\\.)*)""")]

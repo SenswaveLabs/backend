@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Senswave.Infrastructure.Messaging.Options;
+using Senswave.Infrastructure.Messaging.Tracking;
 using Senswave.Infrastructure.Persistence;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
@@ -32,6 +33,7 @@ public static partial class TestEnvironmentExtensions
                     host.Username(messageBus.GetUsername());
                     host.Password(messageBus.GetPassword());
                 });
+                config.UseRequestTracking(context);
                 config.ConfigureEndpoints(context);
             });
         });

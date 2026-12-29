@@ -16,6 +16,7 @@
 		<PackageReference Include="Microsoft.Extensions.Options" />
 		<PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
 		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+		<PackageReference Include="Serilog.Extensions.Hosting" />
 		<PackageReference Include="StackExchange.Redis" />
 	</ItemGroup>
 

@@ -26,6 +26,7 @@ public sealed class CorsPolicyTests
         using var provider = services.BuildServiceProvider();
         var policy = provider.GetRequiredService<IOptions<CorsOptions>>().Value.GetPolicy("SenswaveWebsitePolicy");
         Assert.NotNull(policy);
+        Assert.Contains("X-Correlation-Id", policy.ExposedHeaders);
 
         var context = new DefaultHttpContext();
         context.Request.Method = "OPTIONS";
