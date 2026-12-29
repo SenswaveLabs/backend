@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.Devices.Domain.Operations.ValueObjects;
+using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
@@ -124,8 +124,9 @@ public class DeviceValueHistoryTests(BaseTestEnvironment factory) : BaseFeatureT
 
         foreach (var operation in operations)
         {
-            operation.Values.AddRange(Enumerable.Range(0, valuesPerOperation).Select(i => new OperationValue
+            context.OperationValues.AddRange(Enumerable.Range(0, valuesPerOperation).Select(i => new OperationValue
             {
+                OperationId = operation.Id,
                 Value = i % 2 == 0,
                 ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-i)
             }));

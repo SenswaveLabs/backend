@@ -1,6 +1,5 @@
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Operations.Entities;
-using Senswave.Devices.Domain.Operations.ValueObjects;
 
 namespace Senswave.Devices.Domain.Operations.Repositories;
 
@@ -10,16 +9,9 @@ public interface IOperationCommandRepository
 
     Task<Operation?> GetOperation(Guid operationId, CancellationToken cancellationToken);
 
-    Task<bool> UpdateOperationsWithValue(List<Operation> operations, CancellationToken cancellationToken);
-
-    Task<bool> UpdateOperationWithValue(Operation operation, OperationValue value, CancellationToken cancellationToken);
+    Task<Result> SaveValues(IReadOnlyCollection<OperationValue> values, CancellationToken cancellationToken);
 
     Task<Result> CreateOperation(Guid deviceId, Operation operation, CancellationToken cancellationToken);
-
-    /// <summary>
-    /// Returns the operation with its device, home reference and data reference, without values.
-    /// </summary>
-    Task<Operation?> GetOperationToUpdate(Guid operationId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Saves the operation. When <paramref name="subscriptionId"/> is set, links the operation to the

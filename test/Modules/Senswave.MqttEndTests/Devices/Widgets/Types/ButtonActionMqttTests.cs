@@ -37,6 +37,7 @@ public class ButtonActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         var response = await client.PostAsync($"{Paths.WidgetsPath}/{widget}/action", action);
 
         var lastOperationValue = await deviceContext.Operations
+            .Include(x => x.Values)
             .Where(x => x.Id == operation)
             .OrderByDescending(x => x.CreatedAtUtc)
             .FirstAsync();
@@ -76,6 +77,7 @@ public class ButtonActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         var response = await client.PostAsync($"{Paths.WidgetsPath}/{widget}/action", action);
 
         var lastOperationValue = await deviceContext.Operations
+            .Include(x => x.Values)
             .Where(x => x.Id == operation)
             .OrderByDescending(x => x.CreatedAtUtc)
             .FirstAsync();
@@ -115,6 +117,7 @@ public class ButtonActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         var response = await client.PostAsync($"{Paths.WidgetsPath}/{widget}/action", action);
 
         var lastOperationValue = await deviceContext.Operations
+            .Include(x => x.Values)
             .Where(x => x.Id == operation)
             .OrderByDescending(x => x.CreatedAtUtc)
             .FirstAsync();
@@ -154,6 +157,7 @@ public class ButtonActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         var response = await client.PostAsync($"{Paths.WidgetsPath}/{widget}/action", action);
 
         var lastOperationValue = await deviceContext.Operations
+            .Include(x => x.Values)
             .Where(x => x.Id == operation)
             .OrderByDescending(x => x.CreatedAtUtc)
             .FirstAsync();
@@ -193,6 +197,7 @@ public class ButtonActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         var response = await client.PostAsync($"{Paths.WidgetsPath}/{widget}/action", action);
 
         var lastOperationValue = await deviceContext.Operations
+            .Include(x => x.Values)
             .Where(x => x.Id == operation)
             .OrderByDescending(x => x.CreatedAtUtc)
             .FirstAsync();
@@ -232,6 +237,7 @@ public class ButtonActionMqttTests(MqttTestEnvironment factory) : MqttFeatureTes
         var response = await client.PostAsync($"{Paths.WidgetsPath}/{widget}/action", action);
 
         var lastOperationValue = await deviceContext.Operations
+            .Include(x => x.Values)
             .Where(x => x.Id == operation)
             .OrderByDescending(x => x.CreatedAtUtc)
             .FirstAsync();

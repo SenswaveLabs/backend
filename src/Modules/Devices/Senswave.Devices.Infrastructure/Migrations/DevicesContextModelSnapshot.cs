@@ -18,7 +18,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("Devices")
-                .HasAnnotation("ProductVersion", "10.0.7")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -250,6 +250,36 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.ToTable("Operations", "Devices");
                 });
 
+            modelBuilder.Entity("Senswave.Devices.Domain.Operations.Entities.OperationValue", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("InternalValue")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid>("OperationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ProcessedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OperationId", "ProcessedAtUtc", "Id")
+                        .IsDescending(false, true, true);
+
+                    b.ToTable("OperationValues", "Devices");
+                });
+
             modelBuilder.Entity("Senswave.Devices.Domain.ShareDevices.Entites.DeviceSharing", b =>
                 {
                     b.Property<Guid>("Id")
@@ -408,39 +438,20 @@ namespace Senswave.Devices.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.OwnsMany("Senswave.Devices.Domain.Operations.ValueObjects.OperationValue", "Values", b1 =>
-                        {
-                            b1.Property<Guid>("OperationId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<int>("Id")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("integer");
-
-                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
-
-                            b1.Property<string>("InternalValue")
-                                .IsRequired()
-                                .HasColumnType("jsonb");
-
-                            b1.Property<DateTime>("ProcessedAtUtc")
-                                .HasColumnType("timestamp with time zone");
-
-                            b1.HasKey("OperationId", "Id");
-
-                            b1.ToTable("OperationValues", "Devices");
-
-                            b1.WithOwner("Operation")
-                                .HasForeignKey("OperationId");
-
-                            b1.Navigation("Operation");
-                        });
-
                     b.Navigation("DataReference");
 
                     b.Navigation("Device");
+                });
 
-                    b.Navigation("Values");
+            modelBuilder.Entity("Senswave.Devices.Domain.Operations.Entities.OperationValue", b =>
+                {
+                    b.HasOne("Senswave.Devices.Domain.Operations.Entities.Operation", "Operation")
+                        .WithMany("Values")
+                        .HasForeignKey("OperationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Operation");
                 });
 
             modelBuilder.Entity("Senswave.Devices.Domain.ShareDevices.Entites.DeviceSharing", b =>
@@ -494,6 +505,8 @@ namespace Senswave.Devices.Infrastructure.Migrations
 
             modelBuilder.Entity("Senswave.Devices.Domain.Operations.Entities.Operation", b =>
                 {
+                    b.Navigation("Values");
+
                     b.Navigation("Widgets");
                 });
 #pragma warning restore 612, 618

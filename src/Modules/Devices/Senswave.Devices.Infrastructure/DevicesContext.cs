@@ -26,6 +26,8 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options, TimeProvider ti
 
     public DbSet<Operation> Operations { get; set; }
 
+    public DbSet<OperationValue> OperationValues { get; set; }
+
     public DbSet<HomeReference> HomeReferences { get; set; }
 
     public DbSet<DataSourceDataReference> DataReferences { get; set; }
@@ -164,17 +166,25 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options, TimeProvider ti
                 .HasForeignKey(x => x.OperationId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            entity.OwnsMany(o => o.Values, values =>
-            {
-                values.ToTable("OperationValues");
+            entity.HasMany(o => o.Values)
+                .WithOne(v => v.Operation)
+                .HasForeignKey(v => v.OperationId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
 
-                values.Property(v => v.InternalValue)
-                    .HasConversion(
-                        v => v.ToJsonString(null),
-                        v => JsonNode.Parse(v, null, default)!.AsObject()
-                    )
-                    .HasColumnType("jsonb");
-            });
+        modelBuilder.Entity<OperationValue>(entity =>
+        {
+            entity.ToTable("OperationValues");
+
+            entity.Property(v => v.InternalValue)
+                .HasConversion(
+                    v => v.ToJsonString(null),
+                    v => JsonNode.Parse(v, null, default)!.AsObject()
+                )
+                .HasColumnType("jsonb");
+
+            entity.HasIndex(v => new { v.OperationId, v.ProcessedAtUtc, v.Id })
+                .IsDescending(false, true, true);
         });
 
         // HomeReference Entity

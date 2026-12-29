@@ -3,7 +3,6 @@ using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
 using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Operations.Types;
-using Senswave.Devices.Domain.Operations.ValueObjects;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Factory;
 using Senswave.Devices.Domain.Widgets.Repositories;

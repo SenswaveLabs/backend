@@ -1,5 +1,6 @@
 ﻿using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Devices.Domain.Devices.Options;
+using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Operations.Models;
 using Senswave.Devices.Domain.Operations.Repositories;
@@ -40,6 +41,7 @@ internal sealed class OperationActionService(
     {
         var operations = await commandRepository.GetOperationsByReference(dataSourceSubscribtionReferenceId, cancellationToken);
 
+        var values = new List<OperationValue>();
         var processedOperations = new List<ProcessedOperationTriggerAutomationEvent>();
 
         foreach (var operation in operations)
@@ -57,7 +59,7 @@ internal sealed class OperationActionService(
 
             if (result.IsSuccess)
             {
-                operation.Values.Add(result.Data);
+                values.Add(result.Data);
 
                 processedOperations.Add(new ProcessedOperationTriggerAutomationEvent
                 {
@@ -68,9 +70,9 @@ internal sealed class OperationActionService(
             }
         }
 
-        var updateSaved = await commandRepository.UpdateOperationsWithValue(operations, cancellationToken);
+        var saveResult = await commandRepository.SaveValues(values, cancellationToken);
 
-        if (!updateSaved)
+        if (saveResult.IsFailure)
         {
             logger.LogError("[SubscriptionId: {SubscriptionId}] Failed to process message.",
                 dataSourceSubscribtionReferenceId);
@@ -202,7 +204,7 @@ internal sealed class OperationActionService(
             {
                 logger.LogInformation("[OperationId: {OperationId}] Using data persistence on action.", operationId);
 
-                await commandRepository.UpdateOperationWithValue(operation, assemblingResult.Data.Value, cancellationToken);
+                await commandRepository.SaveValues([assemblingResult.Data.Value], cancellationToken);
                 await cleanupRepository.RemoveOperationValues(operation.Id, _maxOperationValues, cancellationToken);
                 assemblingResult.Data.SendEvents = true;
             }

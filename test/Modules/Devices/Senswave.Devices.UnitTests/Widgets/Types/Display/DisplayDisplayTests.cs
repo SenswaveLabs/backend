@@ -21,6 +21,6 @@ public class DisplayDisplayTests : BaseDisplayTests
         // Assert
         Assert.True(createdWidget.IsSuccess);
         Assert.NotNull(display);
-        Assert.Equal(newestValue.Value, display.Configuration["runtime"]!["value"]);
+        Assert.Equal(newestValue.Value.ToString(), display.Configuration["runtime"]!["value"]!.ToString());
     }
 }

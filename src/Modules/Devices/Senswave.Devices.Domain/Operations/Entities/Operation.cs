@@ -1,6 +1,5 @@
 ﻿using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Operations.Enums;
-using Senswave.Devices.Domain.Operations.ValueObjects;
 using Senswave.Devices.Domain.Widgets.Entities;
 
 namespace Senswave.Devices.Domain.Operations.Entities;

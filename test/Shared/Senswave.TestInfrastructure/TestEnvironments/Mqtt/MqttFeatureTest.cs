@@ -6,7 +6,6 @@ using MQTTnet.Formatter;
 using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.DataSources.Infrastructure;
 using Senswave.Devices.Domain.Operations.Entities;
-using Senswave.Devices.Domain.Operations.ValueObjects;
 using Senswave.Devices.Infrastructure;
 using Senswave.Homes.Infrastructure;
 using Senswave.TestInfrastructure.Extensions;
@@ -421,7 +420,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
         using var scope = Factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
         var operation = await context.Operations.FirstAsync(x => x.Id == operationId);
-        operation.Values.Add(new OperationValue
+        context.OperationValues.Add(new OperationValue
         {
             Operation = operation,
             InternalValue = new JsonObject { ["value"] = value },

@@ -1,9 +1,8 @@
-﻿using Senswave.Devices.Domain.Operations.Entities;
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Senswave.Devices.Domain.Operations.ValueObjects;
+namespace Senswave.Devices.Domain.Operations.Entities;
 
-public class OperationValue
+public class OperationValue : AuditableEntity
 {
     public Guid OperationId { get; set; }
 

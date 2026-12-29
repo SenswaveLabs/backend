@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.Devices.Domain.Operations.ValueObjects;
+using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using System.Text.Json.Nodes;
@@ -37,7 +37,7 @@ public class DisplayDevicesTests(BaseTestEnvironment factory) : BaseFeatureTest(
             ProcessedAtUtc = DateTime.UtcNow,
         };
 
-        queriedOperation.Values.Add(value);
+        devicesContext.OperationValues.Add(value);
         await devicesContext.SaveChangesAsync();
 
         // Act

@@ -44,9 +44,8 @@ public class DisplayReadingsTests(BaseTestEnvironment factory) : BaseFeatureTest
         Assert.Null(tile.Configuration["operationType"]);
         Assert.Null(tile.Configuration["readings"]![0]!["value"]);
         Assert.Null(tile.Configuration["readings"]![0]!["operationType"]);
-        var operation = await context.Operations.FirstAsync(item => item.Id == additional);
-        operation.Values.Add(new() { Value = true, ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-5) });
-        operation.Values.Add(new() { Value = false, ProcessedAtUtc = DateTime.UtcNow });
+        context.OperationValues.Add(new() { OperationId = additional, Value = true, ProcessedAtUtc = DateTime.UtcNow.AddMinutes(-5) });
+        context.OperationValues.Add(new() { OperationId = additional, Value = false, ProcessedAtUtc = DateTime.UtcNow });
         await context.SaveChangesAsync();
 
         foreach (var path in new[]

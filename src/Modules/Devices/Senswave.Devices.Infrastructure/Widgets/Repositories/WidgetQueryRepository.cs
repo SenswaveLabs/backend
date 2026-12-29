@@ -2,17 +2,18 @@ using Microsoft.EntityFrameworkCore;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Widgets.Entities;
 using Senswave.Devices.Domain.Widgets.Repositories;
+using Senswave.Devices.Infrastructure.Operations.Extensions;
 
 namespace Senswave.Devices.Infrastructure.Widgets.Repositories;
 
 internal sealed class WidgetQueryRepository(DevicesContext context) : IWidgetQueryRepository
 {
-    public Task<Widget?> GetWidgetWithOperation(Guid widgetId, CancellationToken cancellationToken) => context.Widgets
-        .Where(x => x.Id == widgetId)
-        .Include(x => x.Operation!)
-            .ThenInclude(x => x.Values)
-        .AsNoTracking()
-        .FirstOrDefaultAsync(cancellationToken);
+    public async Task<Widget?> GetWidgetWithOperation(Guid widgetId, CancellationToken cancellationToken)
+    {
+        var widgets = await GetWidgetsWithOperation([widgetId], cancellationToken);
+
+        return widgets.FirstOrDefault();
+    }
 
     public Task<List<Guid>> GetWidgetsByOperationId(Guid operationId, CancellationToken cancellationToken) => context.Widgets
         .Where(x => x.Operation!.Id == operationId)
@@ -44,9 +45,23 @@ internal sealed class WidgetQueryRepository(DevicesContext context) : IWidgetQue
         .AsNoTracking()
         .ToListAsync(cancellationToken);
 
-    public Task<List<Widget>> GetWidgetsWithOperation(List<Guid> widgetIds, CancellationToken cancellationToken) => context.Widgets
-        .Where(x => widgetIds.Contains(x.Id))
-        .Include(x => x.Operation)
-        .AsNoTracking()
-        .ToListAsync(cancellationToken);
+    public async Task<List<Widget>> GetWidgetsWithOperation(List<Guid> widgetIds, CancellationToken cancellationToken)
+    {
+        var widgets = await context.Widgets
+            .Where(x => widgetIds.Contains(x.Id))
+            .Include(x => x.Operation)
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+
+        var lastValues = await context.Operations
+            .Where(operation => operation.Widgets.Any(widget => widgetIds.Contains(widget.Id)))
+            .SelectLastValues()
+            .ToListAsync(cancellationToken);
+
+        widgets.Select(widget => widget.Operation)
+            .OfType<Operation>()
+            .AssignLoadedValues(lastValues);
+
+        return widgets;
+    }
 }

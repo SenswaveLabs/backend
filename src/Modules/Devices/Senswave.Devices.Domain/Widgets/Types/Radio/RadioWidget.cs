@@ -44,7 +44,7 @@ public class RadioWidget(
         var getValueResult = await Operation.GetCurrentValue();
 
         if (getValueResult.IsSuccess)
-            config["runtime"] = getValueResult.Data.InternalValue;
+            config["runtime"] = getValueResult.Data.InternalValue.DeepClone();
 
         displayModel.Configuration = config;
 

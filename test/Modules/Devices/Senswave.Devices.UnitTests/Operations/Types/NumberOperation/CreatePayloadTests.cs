@@ -1,4 +1,4 @@
-﻿using Senswave.Devices.Domain.Operations.ValueObjects;
+﻿using Senswave.Devices.Domain.Operations.Entities;
 using System.Globalization;
 using System.Text.Json.Nodes;
 
