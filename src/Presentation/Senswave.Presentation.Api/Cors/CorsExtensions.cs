@@ -1,4 +1,6 @@
-﻿namespace Senswave.Api.Cors;
+﻿using Senswave.Infrastructure.Diagnostics.Logging;
+
+namespace Senswave.Api.Cors;
 
 public static class CorsExtensions
 {
@@ -27,6 +29,7 @@ public static class CorsExtensions
                 builder.WithOrigins(corsOptions!.AllowedOrigins)
                        .AllowAnyHeader()
                        .AllowAnyMethod()
+                       .WithExposedHeaders(RequestTracking.HeaderName)
                        .AllowCredentials();
             });
         });

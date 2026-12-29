@@ -24,6 +24,7 @@ public sealed class RequestTrackingBusTests(BaseTestEnvironment factory) : BaseF
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(requestId, Assert.Single(response.Headers.GetValues(RequestTracking.HeaderName)));
         Assert.True(await harness.Consumed.Any<BrokerUsageRequest>(x => x.Context.Message.BrokerId == brokerId));
 
         var message = harness.Consumed.Select<BrokerUsageRequest>(x => x.Context.Message.BrokerId == brokerId).First();

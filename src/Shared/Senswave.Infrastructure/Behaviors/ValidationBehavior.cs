@@ -23,9 +23,12 @@ internal sealed class ValidationBehaviour<TRequest, TResponse>(
         {
             activity?.AddTag("infrastructure.validation.length", validators.Count());
 
-            var errors = validators.Select(validator => validator.Validate(request))
+            var failures = validators.Select(validator => validator.Validate(request))
                 .SelectMany(validationResult => validationResult.Errors)
                 .Where(validationFailure => validationFailure is not null)
+                .ToArray();
+
+            var errors = failures
                 .Select(error => Error.Validation(error.ErrorCode, description: error.ErrorMessage))
                 .Distinct()
                 .ToArray();
@@ -34,7 +37,7 @@ internal sealed class ValidationBehaviour<TRequest, TResponse>(
             {
                 logger.LogWarning("[Request: {Request}] [ErrorCodes: {ErrorCodes}] Validation failed.",
                     typeof(TRequest).Name,
-                    string.Join(", ", errors.Select(x => x.Code)));
+                    string.Join(", ", failures.Select(x => $"{x.PropertyName}: {x.ErrorCode}").Distinct()));
 
                 if (typeof(TResponse) == typeof(Result) || typeof(TResponse) == typeof(Result))
                     return (Result.Failure(errors) as TResponse)!;

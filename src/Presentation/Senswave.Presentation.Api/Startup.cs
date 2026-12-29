@@ -198,7 +198,7 @@ public class Startup
         IOptions<RateLimitersOptions> rateLimitingOptions,
         ILogger<Startup> logger)
     {
-        logger.LogInformation("Modules: {modules}", string.Join(", ", _modules.Select(x => x.Name)));
+        logger.LogInformation("[Modules: {Modules}] Modules loaded.", string.Join(", ", _modules.Select(x => x.Name)));
 
         app.UseTrustedProxies(rateLimitingOptions.Value);
 

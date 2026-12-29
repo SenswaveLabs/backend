@@ -16,12 +16,14 @@ public class DiagnosticsMiddleware(ILogger<DiagnosticsMiddleware> logger) : IMid
         var stopwatch = Stopwatch.StartNew();
 
         var path = context.Request.Path;
-        Activity.Current?.SetBaggage(RequestTracking.BaggageName, GetRequestId(context));
+        var requestId = GetRequestId(context);
+        Activity.Current?.SetBaggage(RequestTracking.BaggageName, requestId);
 
         context.Response.OnStarting(() =>
         {
             stopwatch.Stop();
             logger.LogInformation("[Path: {Path}] [ElapsedMilliseconds: {ElapsedMilliseconds}] Request finished.", path, stopwatch.ElapsedMilliseconds);
+            context.Response.Headers[RequestTracking.HeaderName] = requestId;
             context.Response.Headers["Response-Time"] = stopwatch.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture);
             return Task.CompletedTask;
         });

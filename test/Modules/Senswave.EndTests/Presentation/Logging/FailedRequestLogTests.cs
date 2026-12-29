@@ -31,7 +31,7 @@ public sealed class FailedRequestLogTests
         var row = Assert.Single(events, x => x.MessageTemplate.Text.EndsWith("Validation failed.", StringComparison.Ordinal));
         Assert.Equal(LogEventLevel.Warning, row.Level);
         Assert.Equal(nameof(CreateHomeCommand), Value(row, "Request"));
-        Assert.Equal(IconError, Value(row, "ErrorCodes"));
+        Assert.Equal($"{nameof(CreateHomeCommand.Icon)}: {IconError}", Value(row, "ErrorCodes"));
         Assert.Equal("Homes", Value(row, "Module"));
         Assert.All(events, x =>
         {

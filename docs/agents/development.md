@@ -269,8 +269,9 @@ logger.LogWarning("[HomeId: {HomeId}] Home sharing not found.", homeId);
 - Turn down a noisy class in `Serilog:MinimumLevel:Override` in `appsettings.json`, not in code.
 
 To follow one request through all modules and the worker, search for its `ReqId`. In Grafana the same value
-is the field `CorrelationId`, and the signed-in user is `CurrentUserId`. A client can connect several
-requests with the `X-Correlation-Id` header.
+is the field `CorrelationId`, and the signed-in user is `CurrentUserId`. The API returns the `ReqId` in the
+`X-Correlation-Id` header of each answer. A client can connect several requests by sending the same value
+in this header.
 
 Add a trace activity for work that OpenTelemetry does not cover by itself, such as MQTT; see
 `IActivityProvider`.

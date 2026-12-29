@@ -9,13 +9,13 @@ public sealed class PublishMessageBus(IPublishEndpoint publishEndpoint, ILogger<
     {
         try
         {
-            logger.LogInformation("Event Type: {@RequestName}, Message reported to message bus.", typeof(T).Name);
+            logger.LogInformation("[MessageType: {MessageType}] Publishing message.", typeof(T).Name);
 
             await publishEndpoint.Publish(data, cancellationToken);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Error while publishing message");
+            logger.LogError(ex, "[MessageType: {MessageType}] Failed to publish message.", typeof(T).Name);
         }
     }
 }
