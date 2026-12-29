@@ -1,0 +1,36 @@
+using MassTransit.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Senswave.Infrastructure.Diagnostics.Logging;
+using Senswave.Integration.Homes.BrokerUsedInHome;
+using Senswave.TestInfrastructure.TestEnvironments.Base;
+
+namespace Senswave.EndTests.Presentation.Logging;
+
+[Trait("Collection", "EndTest")]
+public sealed class RequestTrackingBusTests(BaseTestEnvironment factory) : BaseFeatureTest(factory)
+{
+    [Fact]
+    public async Task MessageToAnotherModule_CarriesTheIdsOfTheRequest()
+    {
+        // Arrange
+        var requestId = Guid.NewGuid().ToString();
+        var brokerId = await PostBroker();
+        var client = await AuthorizedUser();
+        client.DefaultRequestHeaders.Add(RequestTracking.HeaderName, requestId);
+        var harness = Services.GetRequiredService<ITestHarness>();
+
+        // Act
+        var response = await client.DeleteAsync($"{Paths.BrokersPath}/{brokerId}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(requestId, Assert.Single(response.Headers.GetValues(RequestTracking.HeaderName)));
+        Assert.True(await harness.Consumed.Any<BrokerUsageRequest>(x => x.Context.Message.BrokerId == brokerId));
+
+        var message = harness.Consumed.Select<BrokerUsageRequest>(x => x.Context.Message.BrokerId == brokerId).First();
+        Assert.Equal(requestId, message.Context.Headers.Get<string>(RequestTracking.HeaderName));
+        Assert.NotNull(message.Context.Headers.Get<string>("traceparent"));
+        Assert.True(Guid.TryParse(message.Context.Headers.Get<string>(RequestTracking.UserHeaderName), out var userId));
+        Assert.NotEqual(Guid.Empty, userId);
+    }
+}

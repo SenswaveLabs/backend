@@ -2,26 +2,28 @@
 
 namespace Senswave.Infrastructure.Behaviors;
 
-internal sealed class LoggingBehaviour<TRequest, TResponse>(ILogger<IPipelineBehavior<TRequest, TResponse>> logger)
+internal sealed class LoggingBehaviour<TRequest, TResponse>(ILogger<TRequest> logger)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
     where TResponse : Result
 {
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2017:Parameter count mismatch", Justification = "")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("CodeQuality", "IDE0079:Remove unnecessary suppression", Justification = "")]
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
-        logger.LogInformation("[CorrelationId: {CorrelationId}] [Path: {Path}] Processing started.");
+        logger.LogInformation("[Request: {Request}] Processing started.", typeof(TRequest).Name);
 
         var response = await next(cancellationToken);
 
         if (response.IsFailure)
         {
-            logger.LogError("[CorrelationId: {CorrelationId}] [Path: {Path}] Procesing failed.");
+            var level = response.Errors.Any(x => x.Type == ErrorType.ServerFail) ? LogLevel.Error : LogLevel.Warning;
+
+            logger.Log(level, "[Request: {Request}] [ErrorCodes: {ErrorCodes}] Processing failed.",
+                typeof(TRequest).Name,
+                string.Join(", ", response.Errors.Select(x => x.Code)));
             return response;
         }
 
-        logger.LogInformation("[CorrelationId: {CorrelationId}] [Path: {Path}] Processing succeded.");
+        logger.LogInformation("[Request: {Request}] Processing succeeded.", typeof(TRequest).Name);
         return response;
     }
 }

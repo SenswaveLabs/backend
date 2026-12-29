@@ -315,7 +315,7 @@ dotnet_diagnostic.CA1805.severity = none
 dotnet_diagnostic.CA1711.severity = none
 dotnet_diagnostic.CA1716.severity = none
 dotnet_diagnostic.CA1720.severity = none
-# CA1727: Use PascalCase for log placeholders. Enforced below for the modules, whose log rows are unified
+# CA1727: Use PascalCase for log placeholders. Enforced below for src
 dotnet_diagnostic.CA1727.severity = none
 # CA1822: Mark members as static. Not for public members, because callers would have to change
 dotnet_code_quality.CA1822.api_surface = private, internal
@@ -330,8 +330,8 @@ dotnet_diagnostic.CA1862.severity = none
 # xUnit1042: The member referenced by the MemberData attribute returns untyped data rows
 dotnet_diagnostic.xUnit1042.severity = none
 
-# Modules
-[src/Modules/**.cs]
+# Source
+[src/**.cs]
 # CA1727: Use PascalCase for log placeholders. Log queries depend on these names
 dotnet_diagnostic.CA1727.severity = warning
 

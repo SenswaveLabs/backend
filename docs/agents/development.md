@@ -179,9 +179,7 @@ var widget = await repository.GetWidgetWithOperation(request.WidgetId, cancellat
 
 if (widget is null)
 {
-    logger.LogWarning("[User: {userId}] [Widget: {widgetId}] Widget not found.",
-        request.UserId,
-        request.WidgetId);
+    logger.LogWarning("[WidgetId: {WidgetId}] Widget not found.", request.WidgetId);
     return Result<Widget>.Failure(GetWidgetErrors.WidgetNotFound);
 }
 
@@ -245,14 +243,38 @@ call `CreateMqttClient()` without it in `src`.
 
 ## Log and trace
 
-Use message templates with the identifiers first, not string interpolation:
+Every row has the same form. Everything up to `[Module: ...]` is added for you; you write the rest:
 
-```csharp
-logger.LogWarning("[User: {userId}] [Widget: {widgetId}] Widget not found.", userId, widgetId);
+```
+[14:03:07 WRN] [ReqId: 0HNABC:00000001] [TraceId: ecd2...] [User: 1] [Module: Homes] [HomeId: 2] Home sharing not found.
 ```
 
-Never log passwords, tokens or message bus credentials. Add a trace activity for work that
-OpenTelemetry does not cover by itself, such as MQTT; see `IActivityProvider`.
+```csharp
+logger.LogWarning("[HomeId: {HomeId}] Home sharing not found.", homeId);
+```
+
+- Put each value in its own `[Label: {Label}]`, then one plain sentence that ends with a period and has no
+  values in it.
+- Label and placeholder are the same `PascalCase` name: `HomeId`, `DeviceId`, `BrokerId`,
+  `SessionId`. Use the name that other log calls already use.
+- Do not write the request id, the trace id, the module, the time or the user who sent the request.
+- Write the id of another person under a name that says who it is, such as `FriendId`. Write `UserId` only
+  where nobody is signed in or the message names the user: sign-in, consumers and background jobs.
+- Use `ILogger<T>` with the class that logs. The module comes from its namespace.
+- `Error`: we failed, for example an exception. `Warning`: an expected problem, such as not found, no
+  access or failed validation. `Information`: something changed or finished. `Debug`: details, and
+  everything that happens for each device message.
+- Pass a caught exception as the first argument, not its message in the text.
+- Never log passwords, tokens, message bodies or descriptions of validation errors. Log error codes.
+- Turn down a noisy class in `Serilog:MinimumLevel:Override` in `appsettings.json`, not in code.
+
+To follow one request through all modules and the worker, search for its `ReqId`. In Grafana the same value
+is the field `CorrelationId`, and the signed-in user is `CurrentUserId`. The API returns the `ReqId` in the
+`X-Correlation-Id` header of each answer. A client can connect several requests by sending the same value
+in this header.
+
+Add a trace activity for work that OpenTelemetry does not cover by itself, such as MQTT; see
+`IActivityProvider`.
 
 ## Add metrics
 

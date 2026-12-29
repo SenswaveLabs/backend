@@ -7,17 +7,15 @@ namespace Senswave.Infrastructure.Behaviors;
 internal sealed class ValidationBehaviour<TRequest, TResponse>(
     IInfrastructureDiagnosticsActivityProvider activityProvider,
     IEnumerable<IValidator<TRequest>> validators,
-    ILogger<IPipelineBehavior<TRequest, TResponse>> logger) : IPipelineBehavior<TRequest, TResponse>
+    ILogger<TRequest> logger) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
     where TResponse : Result
 {
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2017:Parameter count mismatch", Justification = "")]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("CodeQuality", "IDE0079:Remove unnecessary suppression", Justification = "")]
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
         if (!validators.Any())
         {
-            logger.LogInformation("[CorrelationId: {CorrelationId}] [Path: {Path}] Validation skip.");
+            logger.LogDebug("[Request: {Request}] Validation skipped.", typeof(TRequest).Name);
             return await next(cancellationToken);
         }
 
@@ -25,16 +23,21 @@ internal sealed class ValidationBehaviour<TRequest, TResponse>(
         {
             activity?.AddTag("infrastructure.validation.length", validators.Count());
 
-            var errors = validators.Select(validator => validator.Validate(request))
+            var failures = validators.Select(validator => validator.Validate(request))
                 .SelectMany(validationResult => validationResult.Errors)
                 .Where(validationFailure => validationFailure is not null)
+                .ToArray();
+
+            var errors = failures
                 .Select(error => Error.Validation(error.ErrorCode, description: error.ErrorMessage))
                 .Distinct()
                 .ToArray();
 
             if (errors.Length != 0)
             {
-                logger.LogError("[CorrelationId: {CorrelationId}] [Path: {Path}] Validation failed: {@errors}.", errors);
+                logger.LogWarning("[Request: {Request}] [ErrorCodes: {ErrorCodes}] Validation failed.",
+                    typeof(TRequest).Name,
+                    string.Join(", ", failures.Select(x => $"{x.PropertyName}: {x.ErrorCode}").Distinct()));
 
                 if (typeof(TResponse) == typeof(Result) || typeof(TResponse) == typeof(Result))
                     return (Result.Failure(errors) as TResponse)!;
@@ -58,7 +61,7 @@ internal sealed class ValidationBehaviour<TRequest, TResponse>(
             }
 
             activity?.AddEvent(new("Validated."));
-            logger.LogInformation("[CorrelationId: {CorrelationId}] [Path: {Path}] Validation success.");
+            logger.LogDebug("[Request: {Request}] Validation succeeded.", typeof(TRequest).Name);
         }
 
         return await next(cancellationToken);

@@ -25,7 +25,7 @@ public class Program
             var endpoints = scope.ServiceProvider.GetRequiredService<IEnumerable<IEndpoint>>();
 
             foreach (var endpoint in endpoints)
-                logger.LogDebug("Action: {action}", endpoint.GetType());
+                logger.LogDebug("[Endpoint: {Endpoint}] Endpoint found.", endpoint.GetType());
 
             var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
             await databaseContextInitializer.Initialize(cancellationTokenSource.Token);
@@ -37,7 +37,7 @@ public class Program
 
             await app.RunAsync();
 
-            logger.LogInformation("Application stopped. See ya!");
+            logger.LogInformation("Application stopped.");
         }
         catch (Exception ex)
         {

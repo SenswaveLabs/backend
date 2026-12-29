@@ -63,7 +63,7 @@ public sealed class StatisticsWorker(
         }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
-            logger.LogWarning(ex, "Failed to read statistics from {context}.", typeof(TContext).Name);
+            logger.LogWarning(ex, "[Context: {Context}] Failed to read statistics.", typeof(TContext).Name);
         }
     }
 
