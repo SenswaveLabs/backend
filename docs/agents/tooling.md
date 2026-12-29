@@ -39,6 +39,16 @@ marketplace. Type `/plugins` in the chat to install from it.
 Keep secrets in `dotnet user-secrets` or `docker/.env`, never in the repository. Commands are in
 the [setup guide](../setup.md#4-run-the-api-from-source).
 
+## Issue and pull request templates
+
+`.github/ISSUE_TEMPLATE` has forms for a bug, a feature and a task. `.github/pull_request_template.md`
+fills the description of a new pull request. The mobile and frontend repositories have the same
+set, so make a change that is not specific to this one in all three.
+
+`gh issue create --body` and `gh pr create --body` skip the templates. Read the matching file first
+and use its headings. Report vulnerabilities as described in the
+[security policy](../../.github/SECURITY.md), never in an issue.
+
 ## GitHub Actions
 
 | Workflow | When | What |

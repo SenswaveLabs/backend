@@ -1,0 +1,12 @@
+# Notes with only a title are welcome, so blank issues stay on.
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/SenswaveLabs/backend/security/advisories/new
+    about: Report it in private. Please do not open a public issue.
+  - name: Problem in the mobile app
+    url: https://github.com/SenswaveLabs/mobile/issues/new/choose
+    about: Screens, dashboards and controls of the Android app.
+  - name: Problem on the website
+    url: https://github.com/SenswaveLabs/frontend/issues/new/choose
+    about: The web app and the landing page.
