@@ -35,7 +35,7 @@ public class GetHomeDataSourceStateHandler(
             .. dataSourceIds.Select(id => new DataSourceModel
             {
                 Id = id,
-                State = states.IsSuccess ? states.Data.GetValueOrDefault(id, UnknownState) : UnknownState
+                State = states.GetValueOrDefault(id, UnknownState)
             })
         ]);
     }

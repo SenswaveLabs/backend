@@ -30,6 +30,6 @@ internal sealed class GetHomeV2Endpoint : IEndpoint
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        return Results.Ok(result.ToHomeV2Response(context.UserId));
+        return Results.Ok(result.ToHomeV2Response());
     }
 }

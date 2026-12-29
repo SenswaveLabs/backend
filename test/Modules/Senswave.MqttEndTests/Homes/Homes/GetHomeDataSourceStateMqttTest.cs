@@ -35,7 +35,7 @@ public class GetHomeDataSourceStateMqttTest(MqttTestEnvironment factory) : MqttF
 
         async Task<string> ReadState(Guid homeId)
         {
-            var response = await client.GetAsync($"{Paths.HomesPath}/{homeId}/datasource/state");
+            var response = await client.GetAsync($"{Paths.HomesPath}/{homeId}/datasources");
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             return JsonNode.Parse(await response.Content.ReadAsStringAsync())!["state"]!.GetValue<string>();
         }

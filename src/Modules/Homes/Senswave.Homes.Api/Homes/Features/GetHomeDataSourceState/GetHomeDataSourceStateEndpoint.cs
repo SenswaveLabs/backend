@@ -6,7 +6,7 @@ internal sealed class GetHomeDataSourceStateEndpoint : IEndpoint
 {
     public void Map(IEndpointRouteBuilder app)
     {
-        app.MapGet("homes/{homeId:guid}/datasource/state", GetState)
+        app.MapGet("homes/{homeId:guid}/datasources", GetState)
             .MapToApiVersion(1)
             .WithTags(HomesModule.HomesTag)
             .WithGroupName(HomesModule.GroupName)

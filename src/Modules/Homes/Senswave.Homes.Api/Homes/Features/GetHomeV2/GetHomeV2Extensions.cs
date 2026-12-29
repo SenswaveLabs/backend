@@ -7,7 +7,7 @@ namespace Senswave.Homes.Api.Homes.Features.GetHomeV2;
 
 internal static class GetHomeV2Extensions
 {
-    public static GetHomeV2Response ToHomeV2Response(this Result<HomeV2Model> result, Guid userId)
+    public static GetHomeV2Response ToHomeV2Response(this Result<HomeV2Model> result)
     {
         var home = result.Data.Home;
 
@@ -16,11 +16,7 @@ internal static class GetHomeV2Extensions
             Id = home.Id,
             Name = home.Name,
             Icon = home.Icon,
-            Permissions = new ManagementPermissionsDto
-            {
-                Manages = result.Data.CanManage,
-                Owns = home.OwnerId == userId
-            },
+            Permissions = result.Data.Access.ToManagementPermissionsDto(),
             DataSources = [.. result.Data.DataSources.Select(x => x.ToDto())],
             Location = home.Location?.ToDto() ?? new LocationDto(),
             Rooms = [.. home.Rooms.Select(x => x.ToDto())]

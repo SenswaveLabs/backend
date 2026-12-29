@@ -31,7 +31,7 @@ public class HomeDataSourceTests(EnvironmentFixture fixture, ITestOutputHelper o
         Assert.Equal(brokerId, dataSourceV2["id"]?.GetValue<Guid>());
         Assert.Equal(brokerName, dataSourceV2["name"]?.GetValue<string>());
 
-        using var state = await Owner.GetAsync($"{Paths.HomesPath}/{homeId}/datasource/state");
+        using var state = await Owner.GetAsync($"{Paths.HomesPath}/{homeId}/datasources");
         var stateBody = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, state);
         Assert.Equal("NotStarted", stateBody["state"]?.GetValue<string>());
         var dataSourceState = Assert.Single(stateBody["dataSources"]!.AsArray())!;

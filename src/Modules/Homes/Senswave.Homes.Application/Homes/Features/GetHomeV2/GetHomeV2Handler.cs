@@ -1,3 +1,4 @@
+using Senswave.Abstractions.Access;
 using Senswave.Homes.Application.Homes.Models;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Homes.Services;
@@ -12,10 +13,10 @@ public class GetHomeV2Handler(
 {
     public async Task<Result<HomeV2Model>> Handle(GetHomeV2Query request, CancellationToken cancellationToken)
     {
-        var canDisplay = await accessService.CanDisplay(request.UserId, request.HomeId, cancellationToken);
+        var access = await accessService.GetAccessLevel(request.UserId, request.HomeId, cancellationToken);
 
-        if (!canDisplay)
-            return Result<HomeV2Model>.Failure(canDisplay.Errors);
+        if (!access.CanDisplay())
+            return Result<HomeV2Model>.Failure(GetHomeV2Errors.HomeNotFound);
 
         var home = await repository.GetHomeWithRooms(request.HomeId, cancellationToken);
 
@@ -25,12 +26,10 @@ public class GetHomeV2Handler(
             return Result<HomeV2Model>.Failure(GetHomeV2Errors.HomeNotFound);
         }
 
-        var canManage = await accessService.CanManage(request.UserId, request.HomeId, cancellationToken);
-
         var model = new HomeV2Model
         {
             Home = home,
-            CanManage = canManage.IsSuccess
+            Access = access
         };
 
         if (home.DataSourceReference is not null)
@@ -41,7 +40,7 @@ public class GetHomeV2Handler(
             model.DataSources.Add(new DataSourceModel
             {
                 Id = dataSourceId,
-                Name = names.IsSuccess ? names.Data.GetValueOrDefault(dataSourceId, string.Empty) : string.Empty
+                Name = names.GetValueOrDefault(dataSourceId, string.Empty)
             });
         }
 

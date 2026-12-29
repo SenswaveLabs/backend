@@ -1,7 +1,9 @@
+using Senswave.Abstractions.Access;
 using Senswave.Homes.Application.Homes.Models;
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Homes.Domain.Sharings.Enums;
+using Senswave.Homes.Domain.Sharings.Extensions;
 using Senswave.Homes.Domain.Sharings.Repositories;
 
 namespace Senswave.Homes.Application.Homes.Features.GetHomesV2;
@@ -48,8 +50,9 @@ public class GetHomesV2Handler(
             .Select(home => new HomeV2Model
             {
                 Home = home,
-                CanManage = home.OwnerId == request.UserId
-                    || (sharingDict.TryGetValue(home.Id, out var sharingType) && sharingType >= HomeSharingType.Manage),
+                Access = home.OwnerId == request.UserId
+                    ? AccessLevel.Owner
+                    : sharingDict.GetValueOrDefault(home.Id, HomeSharingType.Empty).ToAccessLevel(),
                 DataSources = home.DataSourceReference is null
                     ? []
                     :
@@ -57,9 +60,7 @@ public class GetHomesV2Handler(
                         new DataSourceModel
                         {
                             Id = home.DataSourceReference.DataSourceId,
-                            Name = names.IsSuccess
-                                ? names.Data.GetValueOrDefault(home.DataSourceReference.DataSourceId, string.Empty)
-                                : string.Empty
+                            Name = names.GetValueOrDefault(home.DataSourceReference.DataSourceId, string.Empty)
                         }
                     ]
             })

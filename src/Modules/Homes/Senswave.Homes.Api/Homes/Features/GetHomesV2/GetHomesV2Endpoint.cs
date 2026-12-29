@@ -30,7 +30,7 @@ internal sealed class GetHomesV2Endpoint : IEndpoint
         if (result.IsFailure)
             return result.ToResultsDetails();
 
-        var data = result.ToResponse(context.UserId);
+        var data = result.ToResponse();
         return Results.Ok(data);
     }
 }

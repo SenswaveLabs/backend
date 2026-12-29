@@ -80,7 +80,7 @@ reverse proxy, set its network and `RateLimiter__ClientAddressHeader=X-Forwarded
   breaking change needs a new version of the endpoint next to the old one. [ADR 0008](../adr/0008-typed-automation-configuration.md) and
   [ADR 0016](../adr/0016-forbidden-for-a-missing-right.md) record the exceptions.
 - The state of a data source comes from the MQTT worker and can take long. v2 home endpoints never
-  wait for it; clients read it from `homes/{homeId}/datasource/state`. Both return a list of data
+  wait for it; clients read it from `homes/{homeId}/datasources`. Both return a list of data
   sources, although a home has at most one today.
 - Enum values travel as text, for example `"TimeSeriesGraph"`.
 - Home and device icon keys are shared with the mobile app. See

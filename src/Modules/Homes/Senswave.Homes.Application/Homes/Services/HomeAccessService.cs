@@ -1,4 +1,5 @@
-﻿using Senswave.Homes.Domain.Homes.Repositories;
+using Senswave.Abstractions.Access;
+using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Homes.Services;
 
 namespace Senswave.Homes.Application.Homes.Services;
@@ -73,6 +74,21 @@ public class HomeAccessService(IHomeQueryRepository queryRepository,
 
         logger.LogInformation("[Home: {HomeId}] User {UserId} has manage access.", homeId, userId);
         return Result.Success();
+    }
+
+    public async Task<AccessLevel> GetAccessLevel(Guid userId, Guid homeId, CancellationToken cancellationToken)
+    {
+        if (await queryRepository.IsHomeOwner(userId, homeId, cancellationToken))
+            return AccessLevel.Owner;
+
+        if (await queryRepository.HasManageAccessToHome(userId, homeId, cancellationToken))
+            return AccessLevel.Manage;
+
+        if (await queryRepository.HasDisplayAccessToHome(userId, homeId, cancellationToken))
+            return AccessLevel.Display;
+
+        logger.LogWarning("[Home: {HomeId}] User {UserId} has no access.", homeId, userId);
+        return AccessLevel.None;
     }
 
     private async Task<Result> MissingRight(Guid userId, Guid homeId, Error notFound, CancellationToken cancellationToken)

@@ -117,7 +117,7 @@ public class GetHomeDataSourceStateTests(WorkingClientProxyEnvironment factory)
         Assert.Equal("Empty", dataSource["state"]!.GetValue<string>());
     }
 
-    private static string StatePath(Guid home) => $"{Paths.HomesPath}/{home}/datasource/state";
+    private static string StatePath(Guid home) => $"{Paths.HomesPath}/{home}/datasources";
 
     private async Task<(Guid Home, Guid Broker)> PostHomeAndBroker()
     {
