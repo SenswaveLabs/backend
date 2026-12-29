@@ -20,6 +20,7 @@ using Senswave.Devices.Infrastructure.Services;
 using Senswave.Devices.Infrastructure.ShareDevices.Consumers;
 using Senswave.Devices.Infrastructure.ShareDevices.Repositories;
 using Senswave.Devices.Infrastructure.Widgets.Repositories;
+using Senswave.Devices.Infrastructure.Workers;
 
 namespace Senswave.Devices.Infrastructure;
 
@@ -40,7 +41,7 @@ public static class DevicesExtenstions
 
         services.AddScoped<IOperationCommandRepository, OperationCommandRepository>();
         services.AddScoped<IOperationQueryRepository, OperationRepository>();
-        services.AddScoped<IOperationCleanupRepository, OperationValueClenaupRepository>();
+        services.AddScoped<IOperationCleanupRepository, OperationValueCleanupRepository>();
 
         services.AddScoped<IDeviceSharingCommandRepository, DeviceSharingCommandRepository>();
         services.AddScoped<IDeviceSharingQueryRepository, DeviceSharingQueryRepository>();
@@ -48,6 +49,8 @@ public static class DevicesExtenstions
         services.AddScoped<IOperationActionService, OperationActionService>();
         services.AddScoped<IDeviceService, DeviceService>();
         services.AddScoped<IActionService, ActionService>();
+
+        services.AddHostedService<OperationValueCleanupWorker>();
 
         services.RegisterConsumer<DevicesRemovalConsumer>();
         services.RegisterConsumer<LastOperationValueConsumer>();

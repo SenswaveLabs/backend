@@ -1,57 +1,22 @@
-using Senswave.Devices.Application.Devices.Services;
-using Senswave.Devices.Domain.Dashboards.Factories;
+using Senswave.Devices.Domain.Dashboards.Entities;
 using Senswave.Devices.Domain.Dashboards.Repositories;
-using Senswave.Devices.Domain.Devices.Services;
-using System.Text.Json.Nodes;
+using Senswave.Devices.Domain.Dashboards.Services;
 
 namespace Senswave.Devices.Application.Dashboards.Features.DisplayDashboardsV2;
 
 internal sealed class DisplayDashboardsV2Handler(
-    IDeviceAccessService accessService,
-    IDashboardsQueryRespository repository,
-    DashboardFactory dashboardFactory) : IQueryHandler<DisplayDashboardsV2Query, DashboardsV2Model>
+    IDashboardAccessService accessService,
+    IDashboardsQueryRespository repository) : IQueryHandler<DisplayDashboardsV2Query, List<Dashboard>>
 {
-    public async Task<Result<DashboardsV2Model>> Handle(DisplayDashboardsV2Query request, CancellationToken cancellationToken)
+    public async Task<Result<List<Dashboard>>> Handle(DisplayDashboardsV2Query request, CancellationToken cancellationToken)
     {
-        var access = await accessService.GetAccessLevel(request.UserId, request.DeviceId, cancellationToken);
-        if (!access.CanDisplay())
-            return Result<DashboardsV2Model>.Failure(DeviceAccessErrors.DeviceNotFound);
+        var canDisplay = await accessService.CanDisplayDevice(request.UserId, request.DeviceId, cancellationToken);
 
-        var dashboards = (await repository.GetDashboards(request.DeviceId, cancellationToken))
-            .OrderBy(dashboard => dashboard.Name).ThenBy(dashboard => dashboard.Id).ToList();
-        var page = dashboards.Skip((request.Page - 1) * request.PageSize).Take(request.PageSize).ToList();
-        var items = new List<DashboardV2Model>();
-        foreach (var dashboard in page)
-        {
-            var calculatedWidgets = new JsonArray();
-            var display = await dashboardFactory.Create(dashboard.Id, cancellationToken);
-            if (display.IsSuccess)
-            {
-                var displayModel = await display.Data.ToDisplay(cancellationToken);
-                if (displayModel.IsSuccess)
-                    calculatedWidgets = displayModel.Data.Configuration["calculatedWidgets"]?.AsArray() ?? [];
-            }
+        if (!canDisplay)
+            return Result<List<Dashboard>>.Failure(canDisplay.Errors);
 
-            items.Add(new DashboardV2Model
-            {
-                Id = dashboard.Id,
-                Name = dashboard.Name,
-                Icon = dashboard.Icon,
-                Type = dashboard.Type,
-                Rows = dashboard.Configuration["rows"]?.GetValue<int>() ?? 0,
-                Columns = dashboard.Configuration["columns"]?.GetValue<int>() ?? 0,
-                PositionedWidgets = dashboard.Configuration["positionedWidgets"]?.AsArray() ?? [],
-                CalculatedWidgets = calculatedWidgets
-            });
-        }
+        var dashboards = await repository.GetDashboards(request.DeviceId, cancellationToken);
 
-        return Result<DashboardsV2Model>.Success(new DashboardsV2Model
-        {
-            Items = items,
-            Page = request.Page,
-            PageSize = request.PageSize,
-            TotalCount = dashboards.Count,
-            Access = access
-        });
+        return Result<List<Dashboard>>.Success(dashboards);
     }
 }

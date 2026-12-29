@@ -55,8 +55,7 @@ public class LimitTestEnvironment : WebApplicationFactory<Program>, IAsyncLifeti
         {
             DevicesPerHome = 4,
             DashboardsPerDevice = 4,
-            OperationsPerDevice = 5,
-            OperationValuesPerOperation = 4
+            OperationsPerDevice = 5
         }
     };
 

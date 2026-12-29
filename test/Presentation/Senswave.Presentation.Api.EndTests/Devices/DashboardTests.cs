@@ -32,13 +32,9 @@ public class DashboardTests(EnvironmentFixture fixture, ITestOutputHelper output
         var listed = await ReadItems($"{Paths.DashboardsPath}/display?deviceId={deviceId}");
         Assert.Contains(listed, item => item["id"]?.GetValue<Guid>() == dashboardId && item["name"]?.GetValue<string>() == name);
 
-        var page = await ReadJson($"{Paths.DashboardsPathV2}/display?deviceId={deviceId}&page=1&pageSize=10");
-        Assert.Equal(1, page["totalCount"]?.GetValue<int>());
-        var listedV2 = Assert.Single(page["items"]!.AsArray().OfType<JsonObject>());
+        var listedV2 = Assert.Single(await ReadItems($"{Paths.DashboardsPathV2}/display?deviceId={deviceId}"));
         Assert.Equal(dashboardId, listedV2["id"]?.GetValue<Guid>());
-        Assert.Equal(DashboardRows, listedV2["rows"]?.GetValue<int>());
-        Assert.Equal(DashboardColumns, listedV2["columns"]?.GetValue<int>());
-        Assert.Empty(listedV2["positionedWidgets"]!.AsArray());
+        Assert.Equal(name, listedV2["name"]?.GetValue<string>());
 
         var display = await ReadDisplay(dashboardId);
         Assert.Equal(GridType, display["type"]?.GetValue<string>());

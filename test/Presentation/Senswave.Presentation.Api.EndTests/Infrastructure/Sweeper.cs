@@ -148,7 +148,7 @@ public static class Sweeper
             using (var patch = await client.PatchAsync(device, JsonContent.Create(new JsonObject { ["type"] = "Default" })))
                 await EnsureStatus(patch, HttpStatusCode.NoContent, where);
 
-            await DeleteAll(client, where, $"{Paths.DashboardsPathV2}/display?deviceId={deviceId}&page=1&pageSize={PageSize}",
+            await DeleteAll(client, where, $"{Paths.DashboardsPathV2}/display?deviceId={deviceId}",
                 id => Delete(client, $"{Paths.DashboardsPath}/{id}", where));
             await DeleteAll(client, where, $"{Paths.WidgetsPathV2}/display?deviceId={deviceId}&page=1&pageSize={PageSize}",
                 id => Delete(client, $"{Paths.WidgetsPath}/{id}", where));

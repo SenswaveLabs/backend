@@ -1,5 +1,4 @@
 ﻿using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.Devices.Domain.Devices.Options;
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Operations.Models;
@@ -16,8 +15,6 @@ internal sealed class OperationActionService(
     IPublishMessageBus bus,
     IOperationCommandRepository commandRepository,
     IOperationQueryRepository queryRepository,
-    IOperationCleanupRepository cleanupRepository,
-    IOptions<DevicesOptions> options,
     IRequestClient<PublishMessageToDeviceRequest> requestClient,
     ILogger<OperationActionService> logger) : IOperationActionService
 {
@@ -34,8 +31,6 @@ internal sealed class OperationActionService(
     private static readonly Error FailedToCreateOperationForCreatingPayload = Error.ServerError("FailedToCreateOperationForCreatingPayload", "Failed to create operation for payload generation.");
 
     #endregion
-
-    private readonly int _maxOperationValues = options.Value.Limits.OperationValuesPerOperation;
 
     public async Task<Result<List<Guid>>> IncomingOperationActionProcessing(Guid dataSourceSubscribtionReferenceId, string payload, CancellationToken cancellationToken)
     {
@@ -87,9 +82,6 @@ internal sealed class OperationActionService(
         var operationIds = operations
             .Select(x => x.Id)
             .ToList();
-
-        await cleanupRepository
-            .RemoveOperationValues(operationIds, _maxOperationValues, cancellationToken);
 
         logger.LogInformation("[SubscriptionId: {SubscriptionId}] [Count: {Count}] Successfully processed message for operations.",
             dataSourceSubscribtionReferenceId, operationIds.Count);
@@ -205,7 +197,6 @@ internal sealed class OperationActionService(
                 logger.LogInformation("[OperationId: {OperationId}] Using data persistence on action.", operationId);
 
                 await commandRepository.SaveValues([assemblingResult.Data.Value], cancellationToken);
-                await cleanupRepository.RemoveOperationValues(operation.Id, _maxOperationValues, cancellationToken);
                 assemblingResult.Data.SendEvents = true;
             }
 
