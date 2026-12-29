@@ -41,7 +41,7 @@ internal sealed class CommandAutomationRepository(
         catch (Exception ex)
         {
             await transaction.RollbackAsync(cancellationToken);
-            logger.LogError(ex, "[Automation: {automationId}] Failed to update automation.", automation.Id);
+            logger.LogError(ex, "[AutomationId: {AutomationId}] Failed to update automation.", automation.Id);
             return Result.Failure(Error.ServerError("TransactionError", "Unexpected error occurred. Please try again."));
         }
     }
@@ -59,7 +59,7 @@ internal sealed class CommandAutomationRepository(
         catch (Exception ex)
         {
             await transaction.RollbackAsync(cancellationToken);
-            logger.LogError(ex, "[Automation: {automationId}] Failed to create automation.", automation.Id);
+            logger.LogError(ex, "[AutomationId: {AutomationId}] Failed to create automation.", automation.Id);
             return Result.Failure(Error.ServerError("TransactionError", "Unexpected error occurred. Please try again."));
         }
     }
@@ -77,7 +77,7 @@ internal sealed class CommandAutomationRepository(
         catch (Exception ex)
         {
             await transaction.RollbackAsync(cancellationToken);
-            logger.LogError(ex, "[Automation: {automationId}] Failed to delete automation.", automation.Id);
+            logger.LogError(ex, "[AutomationId: {AutomationId}] Failed to delete automation.", automation.Id);
             return Result.Failure(Error.ServerError("TransactionError", "Unexpected error occurred. Please try again."));
         }
     }
@@ -102,7 +102,7 @@ internal sealed class CommandAutomationRepository(
         catch (Exception ex)
         {
             await transaction.RollbackAsync(cancellationToken);
-            logger.LogError(ex, "[HomeReference] Failed to create home reference for Home: {homeId}, Owner: {ownerId}",
+            logger.LogError(ex, "[HomeId: {HomeId}] [OwnerId: {OwnerId}] Failed to create home reference.",
                 homeReference.HomeId, homeReference.OwnerId);
             return Result.Failure(Error.ServerError("TransactionError", "Unexpected error occurred. Please try again."));
         }
@@ -121,7 +121,7 @@ internal sealed class CommandAutomationRepository(
         catch (Exception ex)
         {
             await transaction.RollbackAsync(cancellationToken);
-            logger.LogError(ex, "[HomeReference] Failed to delete home reference for Home: {homeId}, Owner: {ownerId}",
+            logger.LogError(ex, "[HomeId: {HomeId}] [OwnerId: {OwnerId}] Failed to delete home reference.",
                 homeReference.HomeId, homeReference.OwnerId);
             return Result.Failure(Error.ServerError("TransactionError", "Unexpected error occurred. Please try again."));
         }

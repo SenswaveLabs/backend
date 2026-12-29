@@ -75,7 +75,7 @@ public sealed class NumberOperation(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to create number payload.",
+            logger.LogError(ex, "[OperationId: {OperationId}] [OperationType: {OperationType}] Failed to create number payload.",
                 _operation.Id,
                 _operation.Type);
 
@@ -149,7 +149,7 @@ public sealed class NumberOperation(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to process number payload.",
+            logger.LogError(ex, "[OperationId: {OperationId}] [OperationType: {OperationType}] Failed to process number payload.",
                 _operation.Id,
                 _operation.Type);
 
@@ -185,7 +185,7 @@ public sealed class NumberOperation(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to check if value is compliant with number operation.",
+            logger.LogError(ex, "[OperationId: {OperationId}] [OperationType: {OperationType}] Failed to check if value is compliant with number operation.",
                 _operation.Id,
                 _operation.Type);
 

@@ -30,7 +30,7 @@ public class OptionOperation(
 
             if (matchedByName.IsFailure)
             {
-                logger.LogWarning("[Operation: {operationId}] [OperationType: {operationType}] Received payload value is not in options list.",
+                logger.LogWarning("[OperationId: {OperationId}] [OperationType: {OperationType}] Received payload value is not in options list.",
                      _operation.Id, _operation.Type);
 
                 return Result<OperationAssembledModel>.Failure(matchedByName.Errors);
@@ -66,7 +66,7 @@ public class OptionOperation(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to create option payload.",
+            logger.LogError(ex, "[OperationId: {OperationId}] [OperationType: {OperationType}] Failed to create option payload.",
                 _operation.Id,
                 _operation.Type);
 
@@ -92,7 +92,7 @@ public class OptionOperation(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to validate option value.",
+            logger.LogError(ex, "[OperationId: {OperationId}] [OperationType: {OperationType}] Failed to validate option value.",
                 _operation.Id,
                 _operation.Type);
 
@@ -156,7 +156,7 @@ public class OptionOperation(
                     }
                 }
 
-                logger.LogWarning("[Operation: {operationId}] [OperationType: {operationType}] Received payload value is not in options values list.",
+                logger.LogWarning("[OperationId: {OperationId}] [OperationType: {OperationType}] Received payload value is not in options values list.",
                     _operation.Id,
                     _operation.Type);
 
@@ -172,7 +172,7 @@ public class OptionOperation(
 
             if (matchedByValue.IsFailure)
             {
-                logger.LogWarning("[Operation: {operationId}] [OperationType: {operationType}] [Json] Received payload value is not in options values list.",
+                logger.LogWarning("[OperationId: {OperationId}] [OperationType: {OperationType}] Received JSON payload value is not in options values list.",
                     _operation.Id,
                     _operation.Type);
 
@@ -190,7 +190,7 @@ public class OptionOperation(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to process option payload.",
+            logger.LogError(ex, "[OperationId: {OperationId}] [OperationType: {OperationType}] Failed to process option payload.",
                 _operation.Id,
                 _operation.Type);
             return Result<OperationValue>.Failure(FailedToProcessPayload);

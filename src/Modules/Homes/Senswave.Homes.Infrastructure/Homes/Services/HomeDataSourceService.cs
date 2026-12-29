@@ -33,7 +33,7 @@ internal sealed class HomeDataSourceService(
         }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
-            logger.LogError(ex, "Failed to read names of {Count} data sources.", dataSourceIds.Count);
+            logger.LogError(ex, "[Count: {Count}] Failed to read names of data sources.", dataSourceIds.Count);
             return Result<IReadOnlyDictionary<Guid, string>>.Failure(HomeDataSourceErrors.NamesUnavailable);
         }
     }
@@ -57,7 +57,7 @@ internal sealed class HomeDataSourceService(
         }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
-            logger.LogError(ex, "Failed to read states of {Count} data sources.", dataSourceIds.Count);
+            logger.LogError(ex, "[Count: {Count}] Failed to read states of data sources.", dataSourceIds.Count);
             return Result<IReadOnlyDictionary<Guid, string>>.Failure(HomeDataSourceErrors.StatesUnavailable);
         }
     }

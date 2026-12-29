@@ -12,7 +12,7 @@ internal sealed class DataSourceChangedConsumer(
         await service.UpdateDataSource(context.Message, context.CancellationToken);
 
         logger.LogInformation(
-            "[DataSource: {dataSourceId}][Event: {eventId}] Sent {resource} {change} update.",
+            "[BrokerId: {BrokerId}] [EventId: {EventId}] [Resource: {Resource}] [Change: {Change}] Data source update sent.",
             context.Message.DataSourceId,
             context.Message.EventId,
             context.Message.Resource,

@@ -22,7 +22,7 @@ internal sealed class MessageReceivedConsumer(IPublishMessageBus messageBus,
 
         if (subscribtion == null)
         {
-            logger.LogWarning("[Broker: {brokerId}] [Topic: {topic}] Failed to match subscribtion for topic.",
+            logger.LogWarning("[BrokerId: {BrokerId}] [Topic: {Topic}] Failed to match subscription for topic.",
                 context.Message.BrokerId,
                 context.Message.Topic);
             metrics.RecordMessageUnmatched();
@@ -38,7 +38,7 @@ internal sealed class MessageReceivedConsumer(IPublishMessageBus messageBus,
             Payload = context.Message.Payload
         };
 
-        logger.LogInformation("[Broker: {brokerId}] [Subscribtion: {subscribtionId}] [Topic: {topic}] Publishing message to subscribers.",
+        logger.LogInformation("[BrokerId: {BrokerId}] [SubscriptionId: {SubscriptionId}] [Topic: {Topic}] Publishing message to subscribers.",
             context.Message.BrokerId,
             subscribtion.Id,
             context.Message.Topic);

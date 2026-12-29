@@ -37,20 +37,20 @@ public class CreateSharingHandler(
 
         if (response.Message.IsFailure || response.Message.UserId == default)
         {
-            logger.LogError("User for sharing not found by email.");
+            logger.LogWarning("[HomeId: {HomeId}] User for sharing not found by email.", request.HomeId);
             return Result<CreateSharingDto>.Failure(CreateSharingErrors.UserNotFound);
         }
 
         if (response.Message.UserId == request.OwnerId)
         {
-            logger.LogWarning("[User: {UserId}] User is the owner.", response.Message.UserId);
+            logger.LogWarning("[HomeId: {HomeId}] User is the owner.", request.HomeId);
             return Result<CreateSharingDto>.Failure(CreateSharingErrors.UserIsOwner);
         }
 
         var existingSharing = await commandRepository.GetHomeSharingForUser(request.HomeId, response.Message.UserId, cancellationToken);
         if (existingSharing is not null)
         {
-            logger.LogWarning("[User: {UserId}] [Home: {HomeId}] User is already a member of this home.", response.Message.UserId, request.HomeId);
+            logger.LogWarning("[FriendId: {FriendId}] [HomeId: {HomeId}] Friend is already a member of this home.", response.Message.UserId, request.HomeId);
             return Result<CreateSharingDto>.Failure(CreateSharingErrors.HomeAlreadyShared);
         }
 
@@ -74,7 +74,7 @@ public class CreateSharingHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[User: {UserId}] [Home: {HomeId}] Failed to create home sharing invitation.",
+            logger.LogError("[FriendId: {FriendId}] [HomeId: {HomeId}] Failed to create home sharing invitation.",
                 response.Message.UserId,
                 request.HomeId);
 
@@ -89,7 +89,7 @@ public class CreateSharingHandler(
             ExpiresAtUtc = invitation.ExpirationTimeUtc
         };
 
-        logger.LogInformation("[Invitation: {InvitationId}] Home sharing invitation created successfully.",
+        logger.LogInformation("[InvitationId: {InvitationId}] Home sharing invitation created successfully.",
             dto.Id);
 
         await messageBus.Publish(new HomeChangedEvent

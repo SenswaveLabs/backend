@@ -33,7 +33,7 @@ public sealed class DisplayDeviceTile(
     {
         if (!SupportedOperationTypes.Contains(displayableOperation.Type))
         {
-            logger.LogError("[Tile: {tileId}] Invalid operation type {type} for display tile.", Id, displayableOperation.Type);
+            logger.LogError("[TileId: {TileId}] [OperationType: {OperationType}] Invalid operation type for display tile.", Id, displayableOperation.Type);
             return Result.Failure(BaseDeviceTileErrors.InvalidDisplayTileOperationType);
         }
 

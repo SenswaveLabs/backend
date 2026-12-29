@@ -115,7 +115,7 @@ public sealed class ActiveLiveUpdatesSubscriptionService(
                     }
                     catch (Exception ex)
                     {
-                        logger.LogError(ex, "[ConnectionId: {connectionId}][Group: {group}] Failed to remove group during revocation.", item.Key, groupName);
+                        logger.LogError(ex, "[ConnectionId: {ConnectionId}] [Group: {Group}] Failed to remove group during revocation.", item.Key, groupName);
                         (errors ??= []).Add(ex);
                     }
                 }
@@ -132,13 +132,13 @@ public sealed class ActiveLiveUpdatesSubscriptionService(
                 }
                 catch (Exception ex)
                 {
-                    logger.LogError(ex, "[ConnectionId: {connectionId}] Failed to send HomeAccessRevoked notification.", item.Key);
+                    logger.LogError(ex, "[ConnectionId: {ConnectionId}] Failed to send HomeAccessRevoked notification.", item.Key);
                     (errors ??= []).Add(ex);
                 }
             }
             finally { subscription.Gate.Release(); }
         }
-        logger.LogInformation("[User: {userId}][Home: {homeId}] Live update access revoked.", allUsers ? null : userId, homeId);
+        logger.LogInformation("[UserId: {UserId}] [HomeId: {HomeId}] Live update access revoked.", allUsers ? null : userId, homeId);
 
         if (errors is { Count: > 0 })
         {

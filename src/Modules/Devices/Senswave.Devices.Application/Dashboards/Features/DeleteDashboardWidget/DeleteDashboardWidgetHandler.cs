@@ -27,7 +27,7 @@ internal sealed class DeleteDashboardWidgetHandler(
 
         if (dashboardResult.IsFailure)
         {
-            logger.LogWarning("[UserId: {UserId}][DashboardId: {DashboardId}] Dashboard not found for widget removal.", request.UserId, request.DashboardId);
+            logger.LogWarning("[DashboardId: {DashboardId}] [WidgetId: {WidgetId}] Dashboard not found for widget removal.", request.DashboardId, request.WidgetId);
             return Result.Failure(dashboardResult.Errors);
         }
 
@@ -35,7 +35,7 @@ internal sealed class DeleteDashboardWidgetHandler(
 
         if (removal.IsFailure)
         {
-            logger.LogWarning("[UserId: {UserId}][DashboardId: {DashboardId}] Failed to remove widget from dashboard.", request.UserId, request.DashboardId);
+            logger.LogWarning("[DashboardId: {DashboardId}] [WidgetId: {WidgetId}] Failed to remove widget from dashboard.", request.DashboardId, request.WidgetId);
             return Result.Failure(removal.Errors);
         }
 
@@ -45,11 +45,11 @@ internal sealed class DeleteDashboardWidgetHandler(
 
         if (update.IsFailure)
         {
-            logger.LogError("[UserId: {UserId}][DashboardId: {DashboardId}] Failed to update dashboard after widget removal.", request.UserId, request.DashboardId);
+            logger.LogError("[DashboardId: {DashboardId}] [WidgetId: {WidgetId}] Failed to update dashboard after widget removal.", request.DashboardId, request.WidgetId);
             return Result.Failure(update.Errors);
         }
 
-        logger.LogInformation("[UserId: {UserId}][DashboardId: {DashboardId}] Widget removed successfully from dashboard.", request.UserId, request.DashboardId);
+        logger.LogInformation("[DashboardId: {DashboardId}] [WidgetId: {WidgetId}] Widget removed successfully from dashboard.", request.DashboardId, request.WidgetId);
         {
             await messageBus.Publish(new DeviceConfigurationChangedEvent
             {

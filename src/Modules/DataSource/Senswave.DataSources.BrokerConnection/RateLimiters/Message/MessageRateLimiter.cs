@@ -33,7 +33,7 @@ public class MessageRateLimiter(
         {
             if (_processingTimes.Count >= maxTokens)
             {
-                logger.LogWarning("Rate limit exceeded for broker {BrokerId}, session {SessionId}, topic {Topic}.", brokerId, sessionId, topic);
+                logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] [Topic: {Topic}] Rate limit exceeded for topic.", brokerId, sessionId, topic);
                 return Task.FromResult(false);
             }
 

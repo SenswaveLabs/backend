@@ -41,7 +41,7 @@ public class WidgetCommandRepository(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Widget: {widgetId}] Failed to create widget.", widget.Id);
+            logger.LogError(ex, "[WidgetId: {WidgetId}] Failed to create widget.", widget.Id);
             await transaction.RollbackAsync(cancellationToken);
             return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
@@ -60,7 +60,7 @@ public class WidgetCommandRepository(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Widget: {widgetId}] Failed to update widget.", widget.Id);
+            logger.LogError(ex, "[WidgetId: {WidgetId}] Failed to update widget.", widget.Id);
             await transaction.RollbackAsync(cancellationToken);
             return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
@@ -87,7 +87,7 @@ public class WidgetCommandRepository(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Widget: {widgetId}] Failed to delete widget.", widgetId);
+            logger.LogError(ex, "[WidgetId: {WidgetId}] Failed to delete widget.", widgetId);
             await transaction.RollbackAsync(cancellationToken);
             return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }

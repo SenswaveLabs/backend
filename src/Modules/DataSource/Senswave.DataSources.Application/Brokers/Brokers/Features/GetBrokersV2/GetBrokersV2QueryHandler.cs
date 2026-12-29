@@ -13,7 +13,7 @@ public class GetBrokersV2QueryHandler(
 
         var brokers = await repository.GetBrokers(request.UserId, skip, request.Size, cancellationToken);
 
-        logger.LogInformation("[User: {userId}] Found {count} brokers for page {page} with size {size}.", request.UserId, brokers.Count, request.Page, request.Size);
+        logger.LogInformation("[Count: {Count}] [Page: {Page}] [Size: {Size}] Found brokers on page.", brokers.Count, request.Page, request.Size);
         return Result<IEnumerable<Broker>>.Success(brokers);
     }
 }

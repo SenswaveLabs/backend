@@ -19,7 +19,7 @@ public class OperationNameByIdConsumer(
             guidToName.Add(operation.Id, operation.Name);
         }
 
-        logger.LogInformation("Operation names by IDs request processed successfully. Count: {Count}", guidToName.Count);
+        logger.LogInformation("[Count: {Count}] Operation names by ids request processed successfully.", guidToName.Count);
         await context.RespondAsync(new OperationNameByIdsResponse
         {
             IdToName = guidToName

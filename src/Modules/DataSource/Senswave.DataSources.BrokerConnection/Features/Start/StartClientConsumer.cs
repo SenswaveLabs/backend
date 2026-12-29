@@ -26,11 +26,11 @@ public class StartClientConsumer(
         var response = result.IsSuccess ? Success() : Failure(result.Errors);
         if (result.IsSuccess)
         {
-            logger.LogInformation("[Broker: {brokerId}] Client started successfully.", context.Message.BrokerId);
+            logger.LogInformation("[BrokerId: {BrokerId}] Client started successfully.", context.Message.BrokerId);
         }
         else
         {
-            logger.LogError("[Broker: {brokerId}] Failed to start client.", context.Message.BrokerId);
+            logger.LogError("[BrokerId: {BrokerId}] Failed to start client.", context.Message.BrokerId);
         }
 
         await context.RespondAsync(response);

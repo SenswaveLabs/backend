@@ -42,14 +42,14 @@ public class CreateSubscriptionConsumer(
 
         if (result.IsSuccess)
         {
-            logger.LogInformation("[Broker: {brokerId}] Consumer created subscribtion.",
+            logger.LogInformation("[BrokerId: {BrokerId}] Consumer created subscription.",
                 context.Message.BrokerId);
 
             await context.RespondAsync(Success(result.Data, !existedBeforeRequest));
             return;
         }
 
-        logger.LogError("[Broker: {brokerId}] Consumer failed to create subscribtion.",
+        logger.LogError("[BrokerId: {BrokerId}] Consumer failed to create subscription.",
             context.Message.BrokerId);
 
         await context.RespondAsync(Failure(result.Errors.First()));

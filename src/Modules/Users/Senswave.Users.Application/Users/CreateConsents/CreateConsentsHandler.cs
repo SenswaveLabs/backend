@@ -6,7 +6,7 @@ namespace Senswave.Users.Application.Users.CreateConsents;
 internal sealed class CreateConsentsHandler(
     ICommandUserRepository commandUserRepository,
     IQueryLegalRepository queryLegalRepository,
-    ILogger<CreateConsentsCommand> logger) : ICommandHandler<CreateConsentsCommand>
+    ILogger<CreateConsentsHandler> logger) : ICommandHandler<CreateConsentsCommand>
 {
     public async Task<Result> Handle(CreateConsentsCommand request, CancellationToken cancellationToken)
     {
@@ -14,7 +14,7 @@ internal sealed class CreateConsentsHandler(
 
         if (user is null)
         {
-            logger.LogCritical("[User: {userId}] Couldn't find user", request.UserId);
+            logger.LogWarning("User not found.");
             return Result.Failure(CreateConsentsErrors.UserNotFound);
         }
 
@@ -30,7 +30,7 @@ internal sealed class CreateConsentsHandler(
             lastConsent.TermsAndConditionsId == terms.Id &&
             lastConsent.PrivacyPolicyId == privacy.Id)
         {
-            logger.LogInformation("[User: {userId}] User has already accepted the conditions.", request.UserId);
+            logger.LogInformation("User has already accepted the conditions.");
             return Result.Success();
         }
 
@@ -45,11 +45,11 @@ internal sealed class CreateConsentsHandler(
 
         if (update.IsFailure)
         {
-            logger.LogError("[User: {userId}] Failed to update user consents.", request.UserId);
+            logger.LogError("Failed to update user consents.");
             return Result.Failure(CreateConsentsErrors.FailedToAcceptConditions);
         }
 
-        logger.LogInformation("[User: {userId}] Consents given to user.", request.UserId);
+        logger.LogInformation("Consents given to user.");
         return Result.Success();
     }
 }

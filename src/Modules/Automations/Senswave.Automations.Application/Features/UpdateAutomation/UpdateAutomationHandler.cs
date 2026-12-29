@@ -33,7 +33,7 @@ public class UpdateAutomationHandler(
         if (updateResult.IsFailure)
             return Result.Failure(UpdateAutomationErrors.AutomationUpdateFailed);
 
-        logger.LogInformation("[Automation: {automationId}] Automation updated.", automation.Id);
+        logger.LogInformation("[AutomationId: {AutomationId}] Automation updated.", automation.Id);
 
         return Result.Success();
     }

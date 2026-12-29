@@ -43,7 +43,7 @@ internal sealed class OperationCommandRepository(
         catch (Exception ex)
         {
             await transaction.RollbackAsync(cancellationToken);
-            logger.LogError(ex, "[Operation: {operationId}] Failed to commit changes.", operation.Id);
+            logger.LogError(ex, "[OperationId: {OperationId}] Failed to commit changes.", operation.Id);
             return false;
         }
     }
@@ -86,7 +86,7 @@ internal sealed class OperationCommandRepository(
         catch (Exception ex)
         {
             await transaction.RollbackAsync(cancellationToken);
-            logger.LogError(ex, "[Device: {deviceId}] Failed to commit changes for new operation.", deviceId);
+            logger.LogError(ex, "[DeviceId: {DeviceId}] Failed to commit changes for new operation.", deviceId);
             return Result.Failure(Error.ServerError("TransactionError", "Unexpected error occurred. Please try again."));
         }
     }
@@ -128,7 +128,7 @@ internal sealed class OperationCommandRepository(
         catch (Exception ex)
         {
             await transaction.RollbackAsync(cancellationToken);
-            logger.LogError(ex, "[Operation: {operationId}] Failed to commit changes for operation update.", operation.Id);
+            logger.LogError(ex, "[OperationId: {OperationId}] Failed to commit changes for operation update.", operation.Id);
             return Result.Failure(Error.ServerError("TransactionError", "Unexpected error occurred. Please try again."));
         }
     }
@@ -168,7 +168,7 @@ internal sealed class OperationCommandRepository(
         catch (Exception ex)
         {
             await transaction.RollbackAsync(cancellationToken);
-            logger.LogError(ex, "[Operation: {operationId}] Failed to commit changes.", operationId);
+            logger.LogError(ex, "[OperationId: {OperationId}] Failed to commit changes.", operationId);
             return Result.Failure(Error.ServerError("TransactionError", "Unexpected error occurred. Please try again."));
         }
     }

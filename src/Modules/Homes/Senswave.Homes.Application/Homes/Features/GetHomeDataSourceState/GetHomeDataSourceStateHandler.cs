@@ -23,7 +23,7 @@ public class GetHomeDataSourceStateHandler(
 
         if (home is null)
         {
-            logger.LogWarning("[User: {userId}] [Home: {homeId}] Home not found.", request.UserId, request.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] Home not found.", request.HomeId);
             return Result<List<DataSourceModel>>.Failure(GetHomeDataSourceStateErrors.HomeNotFound);
         }
 

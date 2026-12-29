@@ -32,7 +32,7 @@ public class UpdateHomeHandler(
 
         if (home == null)
         {
-            logger.LogError("[User: {UserId}] [Home: {HomeId}] Home not found.", request.UserId, request.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] Home not found.", request.HomeId);
             return Result<Home>.Failure(UpdateHomeError.HomeNotFound);
         }
 
@@ -46,8 +46,7 @@ public class UpdateHomeHandler(
 
             if (homeWithNameExists)
             {
-                logger.LogWarning("[User: {UserId}] [Home: {HomeId}] Home with name '{Name}' already exists.",
-                    request.UserId,
+                logger.LogWarning("[HomeId: {HomeId}] [Name: {Name}] Home with this name already exists.",
                     request.HomeId,
                     request.Name);
 
@@ -121,15 +120,13 @@ public class UpdateHomeHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[User: {UserId}] [Home: {HomeId}] Failed to update home.",
-                request.UserId,
+            logger.LogError("[HomeId: {HomeId}] Failed to update home.",
                 request.HomeId);
 
             return Result<Home>.Failure(result.Errors);
         }
 
-        logger.LogInformation("[User: {UserId}] [Home: {HomeId}] Home updated successfully.",
-            request.UserId,
+        logger.LogInformation("[HomeId: {HomeId}] Home updated successfully.",
             request.HomeId);
 
         await messageBus.Publish(new HomeChangedEvent
@@ -163,7 +160,7 @@ public class UpdateHomeHandler(
         {
             home.Location = null;
 
-            logger.LogInformation("[Home: {homeId}] Removed location for home.", home.Id);
+            logger.LogInformation("[HomeId: {HomeId}] Removed location for home.", home.Id);
             return;
         }
 
@@ -177,7 +174,7 @@ public class UpdateHomeHandler(
                 Home = home
             };
 
-            logger.LogInformation("[Home: {homeId}] Created location for home.",
+            logger.LogInformation("[HomeId: {HomeId}] Created location for home.",
                 home.Id);
 
             return;
@@ -188,7 +185,7 @@ public class UpdateHomeHandler(
 
         if (request.Longitude != double.MinValue && request.Longitude != home.Location.Longitude)
         {
-            logger.LogInformation("[Home: {homeId}] Updated longitude for home.",
+            logger.LogInformation("[HomeId: {HomeId}] Updated longitude for home.",
                 home.Id);
 
             home.Location.Longitude = request.Longitude;
@@ -196,7 +193,7 @@ public class UpdateHomeHandler(
 
         if (request.Latitude != double.MinValue && request.Latitude != home.Location.Latitude)
         {
-            logger.LogInformation("[Home: {homeId}] Updated latitude for home.",
+            logger.LogInformation("[HomeId: {HomeId}] Updated latitude for home.",
                 home.Id);
 
             home.Location.Latitude = request.Latitude;

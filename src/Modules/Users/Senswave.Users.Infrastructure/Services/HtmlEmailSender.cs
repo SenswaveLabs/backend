@@ -21,7 +21,7 @@ internal sealed class HtmlEmailSender(
 
     public async Task SendConfirmationLinkAsync(User user, string email, string confirmationLink)
     {
-        logger.LogInformation("[User: {user}] Sending confirmation link.", user.Id);
+        logger.LogInformation("[UserId: {UserId}] Sending confirmation link.", user.Id);
 
         confirmationLink = UpdateConfirmLink(confirmationLink);
 
@@ -54,7 +54,7 @@ internal sealed class HtmlEmailSender(
 
     public async Task SendPasswordResetCodeAsync(User user, string email, string resetCode)
     {
-        logger.LogInformation("[User: {user}] Sending password reset code.", user.Id);
+        logger.LogInformation("[UserId: {UserId}] Sending password reset code.", user.Id);
 
         var minutes = (int)resetTokenOptions.Value.TokenLifespan.TotalMinutes;
 
@@ -83,7 +83,7 @@ internal sealed class HtmlEmailSender(
 
     public async Task SendPasswordResetLinkAsync(User user, string email, string resetLink)
     {
-        logger.LogInformation("[User: {user}] Sending password reset link.", user.Id);
+        logger.LogInformation("[UserId: {UserId}] Sending password reset link.", user.Id);
 
         resetLink = UpdateResetLink(resetLink);
 

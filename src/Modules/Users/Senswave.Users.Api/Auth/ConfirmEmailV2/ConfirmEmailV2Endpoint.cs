@@ -37,7 +37,7 @@ public class ConfirmEmailV2Endpoint : IEndpoint, IAuthEndpoint
 
             if (user is null)
             {
-                logger.LogWarning("[User: {userId}] User not found.", userId);
+                logger.LogWarning("[UserId: {UserId}] User not found.", userId);
                 return TypedResults.Unauthorized();
             }
 
@@ -45,7 +45,7 @@ public class ConfirmEmailV2Endpoint : IEndpoint, IAuthEndpoint
         }
         catch (FormatException)
         {
-            logger.LogError("[User: {userId}] Failed to decode code when confirming email.", userId);
+            logger.LogError("[UserId: {UserId}] Failed to decode code when confirming email.", userId);
             return TypedResults.Unauthorized();
         }
 
@@ -53,11 +53,11 @@ public class ConfirmEmailV2Endpoint : IEndpoint, IAuthEndpoint
 
         if (!result.Succeeded)
         {
-            logger.LogError("[User: {userId}] Failed to confirm email.", userId);
+            logger.LogError("[UserId: {UserId}] Failed to confirm email.", userId);
             return RedirectOrBadRequest(options.Value.ConfirmEmailV2.FailureRedirect);
         }
 
-        logger.LogInformation("[User: {userId}] Email confirmed.", userId);
+        logger.LogInformation("[UserId: {UserId}] Email confirmed.", userId);
         return RedirectOrOk(options.Value.ConfirmEmailV2.SuccessRedirect);
     }
 

@@ -21,8 +21,7 @@ public class StateHandler(
 
         if (!hasAccess)
         {
-            logger.LogWarning("[User: {userId}] [Widget: {widgetId}] Widget has no privilege to act upon widget or widget not found.",
-                request.UserId,
+            logger.LogWarning("[WidgetId: {WidgetId}] User has no access to change the widget state or widget not found.",
                 request.WidgetId);
 
             return hasAccess;
@@ -32,7 +31,7 @@ public class StateHandler(
 
         if (widget is null)
         {
-            logger.LogError("[Widget: {widgetId}] Widget not found.",
+            logger.LogWarning("[WidgetId: {WidgetId}] Widget not found.",
                 request.WidgetId);
 
             return Result.Failure(StateErrors.WidgetNotFound);
@@ -44,13 +43,13 @@ public class StateHandler(
 
         if (saveResult.IsFailure)
         {
-            logger.LogError("[Widget: {widgetId}] Failed to update widget",
+            logger.LogError("[WidgetId: {WidgetId}] Failed to update widget.",
                 request.WidgetId);
 
             return Result.Failure(StateErrors.FailedToUpdateWidget, saveResult.Errors);
         }
 
-        logger.LogInformation("[Widget: {widgetId}] Widget state updated successfully.",
+        logger.LogInformation("[WidgetId: {WidgetId}] Widget state updated successfully.",
             request.WidgetId);
         if (widget.Operation is not null)
         {

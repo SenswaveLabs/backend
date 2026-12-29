@@ -25,7 +25,7 @@ public class UpdateDashboardHandler(
 
         if (dashboard is null)
         {
-            logger.LogWarning("[UserId: {UserId}][DashboardId: {DashboardId}] Dashboard not found for update.", request.UserId, request.DashboardId);
+            logger.LogWarning("[DashboardId: {DashboardId}] Dashboard not found for update.", request.DashboardId);
             return Result.Failure(UpdateDashboardErrors.DashboardNotFound);
         }
 
@@ -33,8 +33,7 @@ public class UpdateDashboardHandler(
 
         if (nameChangeStatus.IsFailure)
         {
-            logger.LogWarning("[UserId: {UserId}][DashboardId: {DashboardId}] Failed to update dashboard name:",
-                request.UserId,
+            logger.LogWarning("[DashboardId: {DashboardId}] Failed to update dashboard name.",
                 request.DashboardId);
             return nameChangeStatus;
         }
@@ -46,14 +45,12 @@ public class UpdateDashboardHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[UserId: {UserId}][DashboardId: {DashboardId}] Failed to update dashboard",
-                request.UserId,
+            logger.LogError("[DashboardId: {DashboardId}] Failed to update dashboard.",
                 request.DashboardId);
             return Result.Failure(result.Errors);
         }
 
-        logger.LogInformation("[UserId: {UserId}][DashboardId: {DashboardId}] Dashboard updated successfully.",
-            request.UserId,
+        logger.LogInformation("[DashboardId: {DashboardId}] Dashboard updated successfully.",
             request.DashboardId);
         {
             await messageBus.Publish(new DeviceConfigurationChangedEvent

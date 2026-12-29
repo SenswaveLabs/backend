@@ -27,7 +27,7 @@ internal sealed class HomeRemovalConsumer(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[User: {userId}] Error occurred while removing homes.", context.Message.UserId);
+            logger.LogError(ex, "[UserId: {UserId}] Error occurred while removing homes.", context.Message.UserId);
             var response = BaseInternalResponse.Failure(Error.ServerError("HomesRemovalServerError", "Failed to remove homes or linked entites. Please try again or remove homes, rooms etc. manually.")) as HomesRemoveResponse;
             await context.RespondAsync(response!);
         }

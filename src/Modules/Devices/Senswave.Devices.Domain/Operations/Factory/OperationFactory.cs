@@ -38,7 +38,7 @@ public sealed class OperationFactory(
 
         if (parsedOperationResult.IsFailure)
         {
-            logger.LogError("[Operation: {operationId}] [OperationType: {operationType}] Failed to initialize operation.",
+            logger.LogError("[OperationId: {OperationId}] [OperationType: {OperationType}] Failed to initialize operation.",
                 operation.Id,
                 operation.Type);
 
@@ -50,7 +50,7 @@ public sealed class OperationFactory(
 
         if (validationResult.IsFailure)
         {
-            logger.LogError("[Operation: {operationId}] [OperationType: {operationType}] Failed to validate operation.",
+            logger.LogError("[OperationId: {OperationId}] [OperationType: {OperationType}] Failed to validate operation.",
                 operation.Id,
                 operation.Type);
 
@@ -77,7 +77,7 @@ public sealed class OperationFactory(
 
             if (result.IsFailure)
             {
-                logger.LogError("[Operation: {operationId}] [OperationType: {operationType}] Failed to create operation implementation.",
+                logger.LogError("[OperationId: {OperationId}] [OperationType: {OperationType}] Failed to create operation implementation.",
                     operation.Id,
                     operation.Type);
             }
@@ -86,7 +86,7 @@ public sealed class OperationFactory(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to create operation implementation.",
+            logger.LogError(ex, "[OperationId: {OperationId}] [OperationType: {OperationType}] Failed to create operation implementation.",
                 operation.Id,
                 operation.Type);
 

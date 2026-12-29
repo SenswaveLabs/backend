@@ -6,7 +6,7 @@ namespace Senswave.Homes.Infrastructure.Homes.Consumers;
 
 internal sealed class CanDisplayHomeConsumer(
     IHomeQueryRepository queryRepository,
-    ILogger<CanManageHomeConsumer> logger) : IConsumer<CanDisplayHomeRequest>
+    ILogger<CanDisplayHomeConsumer> logger) : IConsumer<CanDisplayHomeRequest>
 {
     public async Task Consume(ConsumeContext<CanDisplayHomeRequest> context)
     {
@@ -16,7 +16,7 @@ internal sealed class CanDisplayHomeConsumer(
 
             if (isOwner)
             {
-                logger.LogInformation("[Home: {homeId}][User: {userId}] User is the owner of the home, can display home.",
+                logger.LogInformation("[HomeId: {HomeId}] [UserId: {UserId}] User is the owner of the home, can display home.",
                     context.Message.HomeId,
                     context.Message.UserId);
                 await context.RespondAsync<CanDisplayHomeResponse>(BaseInternalResponse.Success());
@@ -27,21 +27,21 @@ internal sealed class CanDisplayHomeConsumer(
 
             if (canDisplay)
             {
-                logger.LogInformation("[Home: {homeId}][User: {userId}] User can display the home.",
+                logger.LogInformation("[HomeId: {HomeId}] [UserId: {UserId}] User can display the home.",
                     context.Message.HomeId,
                     context.Message.UserId);
                 await context.RespondAsync<CanDisplayHomeResponse>(BaseInternalResponse.Success());
                 return;
             }
 
-            logger.LogWarning("[Home: {homeId}][User: {userId}] User cannot display the home.",
+            logger.LogWarning("[HomeId: {HomeId}] [UserId: {UserId}] User cannot display the home.",
                 context.Message.HomeId,
                 context.Message.UserId);
             await context.RespondAsync<CanDisplayHomeResponse>(BaseInternalResponse.Failure());
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Home: {homeId}][Device: {deviceId}] Error while checking if user can manage home.",
+            logger.LogError(ex, "[HomeId: {HomeId}] [UserId: {UserId}] Error while checking if user can display home.",
                 context.Message.HomeId,
                 context.Message.UserId);
 

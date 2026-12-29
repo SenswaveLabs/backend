@@ -16,7 +16,7 @@ internal sealed class DataSourceStatesConsumer(
 
         if (brokers.Count == 0)
         {
-            logger.LogWarning("None of {Count} data sources found.", context.Message.DataSourceReferenceIds.Count);
+            logger.LogWarning("[Count: {Count}] None of the data sources found.", context.Message.DataSourceReferenceIds.Count);
             await context.RespondAsync(new DataSourceStatesResponse());
             return;
         }
@@ -37,7 +37,7 @@ internal sealed class DataSourceStatesConsumer(
                 .ToList()
         };
 
-        logger.LogInformation("Deduced states of {Count} data sources.", response.DataSources.Count);
+        logger.LogInformation("[Count: {Count}] Deduced states of data sources.", response.DataSources.Count);
         await context.RespondAsync(response);
     }
 }

@@ -21,8 +21,7 @@ public sealed class DisplayDevicesV2Handler(
 
         if (!homeAccess.CanDisplay())
         {
-            logger.LogWarning("[User: {UserId}][HomeReferenceId: {HomeReferenceId}] User can not get devices for home.",
-                request.UserId,
+            logger.LogWarning("[HomeId: {HomeId}] User cannot get devices for home.",
                 request.HomeReferenceId);
 
             return Result<DisplayDevicesV2Model>.Failure(DeviceAccessErrors.HomeNotFound);
@@ -35,7 +34,7 @@ public sealed class DisplayDevicesV2Handler(
 
         if (home is null)
         {
-            logger.LogWarning("[User: {UserId}][HomeReferenceId: {HomeReferenceId}] Home not found.", request.UserId, request.HomeReferenceId);
+            logger.LogWarning("[HomeId: {HomeId}] Home not found.", request.HomeReferenceId);
             return Result<DisplayDevicesV2Model>.Failure(DeviceAccessErrors.HomeNotFound);
         }
 
@@ -44,8 +43,7 @@ public sealed class DisplayDevicesV2Handler(
 
         if (devices.Count == 0)
         {
-            logger.LogInformation("[UserId: {UserId}][HomeReferenceId: {HomeReferenceId}] Home has no devices (or matching filter).",
-                request.UserId,
+            logger.LogInformation("[HomeId: {HomeId}] Home has no devices or none match the filter.",
                 request.HomeReferenceId);
 
             return Result<DisplayDevicesV2Model>.Success(new DisplayDevicesV2Model
@@ -70,8 +68,7 @@ public sealed class DisplayDevicesV2Handler(
             var result = await interpreter.Interpret(device);
             if (result.IsFailure)
             {
-                logger.LogError("[UserId: {UserId}][HomeReferenceId: {HomeReferenceId}] Failed to interpret device with id {DeviceId}. Errors: {Errors}",
-                    request.UserId,
+                logger.LogError("[HomeId: {HomeId}] [DeviceId: {DeviceId}] [Errors: {Errors}] Failed to interpret device.",
                     request.HomeReferenceId,
                     device.Id,
                     result.Errors);
@@ -98,8 +95,7 @@ public sealed class DisplayDevicesV2Handler(
             });
         }
 
-        logger.LogInformation("[UserId: {UserId}][HomeReferenceId: {HomeReferenceId}] Successfully retrieved {Count} devices (v2).",
-            request.UserId,
+        logger.LogInformation("[HomeId: {HomeId}] [Count: {Count}] Successfully retrieved devices with version 2.",
             request.HomeReferenceId,
             items.Count);
 

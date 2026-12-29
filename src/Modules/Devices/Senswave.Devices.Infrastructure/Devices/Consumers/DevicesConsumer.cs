@@ -20,12 +20,12 @@ public class DevicesConsumer(
                 Devices = devices
             };
 
-            logger.LogInformation("[Home: {homeId}] Devices request processed successfully.", context.Message.HomeId);
+            logger.LogInformation("[HomeId: {HomeId}] Devices request processed successfully.", context.Message.HomeId);
             await context.RespondAsync(response);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Home: {homeId}] Error while processing devices request for home.", context.Message.HomeId);
+            logger.LogError(ex, "[HomeId: {HomeId}] Error while processing devices request for home.", context.Message.HomeId);
             await context.RespondAsync<DevicesResponse>(BaseInternalResponse.Failure());
         }
     }

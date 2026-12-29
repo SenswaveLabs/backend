@@ -20,7 +20,7 @@ internal sealed class GoogleService(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "An error occurred while retrieving google external user info.");
+            logger.LogError(ex, "An error occurred while retrieving Google external user info.");
             return Result<ExternalUserDataModel>.Failure(GoogleAuthErrors.FailedToRetriveGoogleToken);
         }
     }
@@ -33,7 +33,7 @@ internal sealed class GoogleService(
 
             if (string.IsNullOrWhiteSpace(tokenResponse.IdToken))
             {
-                logger.LogWarning("Google token exchange failed. No IdToken returned.");
+                logger.LogWarning("Google token exchange failed, no id token returned.");
                 return Result<ExternalUserDataModel>.Failure(GoogleAuthErrors.FailedToRetriveGoogleToken);
             }
 
@@ -41,7 +41,7 @@ internal sealed class GoogleService(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "An error occurred while retrieving google external user info.");
+            logger.LogError(ex, "An error occurred while retrieving Google external user info.");
             return Result<ExternalUserDataModel>.Failure(GoogleAuthErrors.FailedToRetriveGoogleToken);
         }
     }
@@ -55,7 +55,7 @@ internal sealed class GoogleService(
                 Audience = [_options.ClientId]
             });
 
-        logger.LogInformation("[Subject: {subject}] Retrieved external user info successfully.", payload.Subject);
+        logger.LogInformation("[Subject: {Subject}] Retrieved external user info successfully.", payload.Subject);
 
         return Result<ExternalUserDataModel>.Success(
             new ExternalUserDataModel

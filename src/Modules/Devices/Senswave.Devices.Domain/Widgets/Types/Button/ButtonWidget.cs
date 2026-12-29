@@ -32,7 +32,7 @@ public sealed class ButtonWidget(
 
         if (validationResult.IsFailure)
         {
-            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.", Id, Type);
+            logger.LogError("[WidgetId: {WidgetId}] [WidgetType: {WidgetType}] Base validation failed.", Id, Type);
             return validationResult;
         }
 
@@ -40,7 +40,7 @@ public sealed class ButtonWidget(
 
         if (!isValueCompliant)
         {
-            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Value '{value}' is not compliant with operation type '{operationType}'.",
+            logger.LogError("[WidgetId: {WidgetId}] [WidgetType: {WidgetType}] [Value: {Value}] [OperationType: {OperationType}] Value is not compliant with operation type.",
                 Id, Type, Configuration.Value, Operation.Type);
 
             return Result.Failure(BaseWidgetErrors.ValueIsNotCompliantWithOperation);
@@ -53,7 +53,7 @@ public sealed class ButtonWidget(
     {
         if (!Enabled)
         {
-            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", Id);
+            logger.LogWarning("[WidgetId: {WidgetId}] Widget is not enabled.", Id);
             return Result<JsonValue>.Failure(BaseWidgetErrors.WidgetIsNotEnabled);
         }
 

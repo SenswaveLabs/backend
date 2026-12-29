@@ -19,7 +19,7 @@ public class AcceptSharingHandler(
 
         if (invitations.Count == 0)
         {
-            logger.LogWarning("[User: {UserId}] No active invitations.", request.UserId);
+            logger.LogWarning("No active invitations.");
             return Result.Failure(AcceptSharingErrors.NoActiveInvitations);
         }
 
@@ -57,7 +57,7 @@ public class AcceptSharingHandler(
                 Change = HomeChangeKind.Deleted,
                 TargetUserIds = expiredRecipients
             }, cancellationToken);
-            logger.LogError("[Invitation: {InvitationId}] Invitation expired.", invitation.Id);
+            logger.LogWarning("[InvitationId: {InvitationId}] Invitation expired.", invitation.Id);
             return Result.Failure(AcceptSharingErrors.InvitationExpired);
         }
 
@@ -77,11 +77,11 @@ public class AcceptSharingHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[User: {userId}] [Home: {homeId}] Failed to create home sharing.", invitation.FriendId, invitation.HomeId);
+            logger.LogError("[FriendId: {FriendId}] [HomeId: {HomeId}] Failed to create home sharing.", invitation.FriendId, invitation.HomeId);
             return Result.Failure(result.Errors);
         }
 
-        logger.LogInformation("[HomeSharing: {HomeSharingId}] Home sharing created successfully.", homeSharing.Id);
+        logger.LogInformation("[HomeSharingId: {HomeSharingId}] Home sharing created successfully.", homeSharing.Id);
 
         await messageBus.Publish(new HomeChangedEvent
         {

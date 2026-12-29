@@ -16,13 +16,13 @@ internal sealed class HomeSharedConsumer(
 
         if (isHomeShared)
         {
-            logger.LogInformation("[Home: {homeId}] User {userId} has access to the home.",
+            logger.LogInformation("[HomeId: {HomeId}] [UserId: {UserId}] User has access to the home.",
                 context.Message.HomeId, context.Message.UserId);
             response = BaseInternalResponse.Success();
         }
         else
         {
-            logger.LogWarning("[Home: {homeId}] User {userId} does not have access to the home.",
+            logger.LogWarning("[HomeId: {HomeId}] [UserId: {UserId}] User does not have access to the home.",
                 context.Message.HomeId, context.Message.UserId);
 
         }

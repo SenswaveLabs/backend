@@ -16,13 +16,13 @@ public class RoomAccessConsumer(
 
         if (exists)
         {
-            logger.LogInformation("[Room: {roomId}][Home: {homeId}] User has access to the room.",
+            logger.LogInformation("[RoomId: {RoomId}] [HomeId: {HomeId}] Room exists in the home.",
                 context.Message.RoomId,
                 context.Message.HomeId);
         }
         else
         {
-            logger.LogWarning("[Room: {roomId}][Home: {homeId}] User does not have access to the room.",
+            logger.LogWarning("[RoomId: {RoomId}] [HomeId: {HomeId}] Room does not exist in the home.",
                 context.Message.RoomId,
                 context.Message.HomeId);
         }

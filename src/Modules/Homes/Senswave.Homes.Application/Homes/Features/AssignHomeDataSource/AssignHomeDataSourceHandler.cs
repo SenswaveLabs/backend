@@ -25,13 +25,13 @@ internal sealed class AssignHomeDataSourceHandler(
 
         if (home is null)
         {
-            logger.LogWarning("[User: {UserId}] [Home: {HomeId}] Home not found.", command.UserId, command.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] Home not found.", command.HomeId);
             return Result.Failure(AssignHomeDataSourceErrors.HomeNotFound);
         }
 
         if (home.DataSourceReference is not null)
         {
-            logger.LogInformation("[User: {UserId}] [Home: {HomeId}] Home already has a data source assigned.", command.UserId, command.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] Home already has a data source assigned.", command.HomeId);
             return Result.Failure(AssignHomeDataSourceErrors.DataSourceAlreadyAssigned);
         }
 
@@ -45,7 +45,7 @@ internal sealed class AssignHomeDataSourceHandler(
 
         if (response.Message.IsFailure)
         {
-            logger.LogError("[User: {UserId}] [Home: {HomeId}] Failed to access data source.", command.UserId, command.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] Failed to access data source.", command.HomeId);
             return Result.Failure(AssignHomeDataSourceErrors.DataSourceIsNotOwned);
         }
 
@@ -53,7 +53,7 @@ internal sealed class AssignHomeDataSourceHandler(
 
         if (dataSourceUsed > 0)
         {
-            logger.LogWarning("[User: {UserId}] [Home: {HomeId}] Data source is already assigned to another home.", command.UserId, command.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] Data source is already assigned to another home.", command.HomeId);
             return Result.Failure(AssignHomeDataSourceErrors.DataSourceAlreadyUsed);
         }
 
@@ -64,7 +64,7 @@ internal sealed class AssignHomeDataSourceHandler(
 
         if (responseDevices.Message.DevicesCount > 0)
         {
-            logger.LogWarning("[User: {UserId}] [Home: {HomeId}] Home has devices assigned, cannot assign data source.", command.UserId, command.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] Home has devices assigned, cannot assign data source.", command.HomeId);
             return Result.Failure(AssignHomeDataSourceErrors.DevicesExist);
         }
 
@@ -72,11 +72,11 @@ internal sealed class AssignHomeDataSourceHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[User: {UserId}] [Home: {HomeId}] Failed to assign data source to home.", command.UserId, command.HomeId);
+            logger.LogError("[HomeId: {HomeId}] Failed to assign data source to home.", command.HomeId);
             return Result.Failure(result.Errors);
         }
 
-        logger.LogInformation("[User: {UserId}] [Home: {HomeId}] Data source assigned successfully.", command.UserId, command.HomeId);
+        logger.LogInformation("[HomeId: {HomeId}] Data source assigned successfully.", command.HomeId);
         {
             await messageBus.Publish(new HomeDataSourceTopologyChangedEvent
             {

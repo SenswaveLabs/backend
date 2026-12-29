@@ -23,11 +23,11 @@ public class RestartClientConsumer(
 
         if (restart.IsSuccess)
         {
-            logger.LogInformation("[Broker: {brokerId}] Client restarted successfully.", context.Message.BrokerId);
+            logger.LogInformation("[BrokerId: {BrokerId}] Client restarted successfully.", context.Message.BrokerId);
         }
         else
         {
-            logger.LogError("[Broker: {brokerId}] Failed to restart client.", context.Message.BrokerId);
+            logger.LogError("[BrokerId: {BrokerId}] Failed to restart client.", context.Message.BrokerId);
         }
 
         await context.RespondAsync(response);

@@ -14,7 +14,7 @@ public class GetSubscribtionTopicConsumer(
 
         if (subscription is null)
         {
-            logger.LogWarning("[Subscription: {subscriptionId}] Failed to find subscription.", context.Message.SubscriptionId);
+            logger.LogWarning("[SubscriptionId: {SubscriptionId}] Failed to find subscription.", context.Message.SubscriptionId);
             await context.RespondAsync<SubscribtionTopicResponse>(BaseInternalResponse.Failure());
             return;
         }
@@ -26,7 +26,7 @@ public class GetSubscribtionTopicConsumer(
             StatusCode = InternalRequestStatus.Success
         };
 
-        logger.LogInformation("[Subscription: {subscriptionId}] Found subscription with topic: {topic}.", context.Message.SubscriptionId, response.Topic);
+        logger.LogInformation("[SubscriptionId: {SubscriptionId}] [Topic: {Topic}] Found subscription with topic.", context.Message.SubscriptionId, response.Topic);
         await context.RespondAsync(response);
     }
 }

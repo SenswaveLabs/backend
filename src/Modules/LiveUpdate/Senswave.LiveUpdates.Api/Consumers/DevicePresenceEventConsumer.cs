@@ -11,15 +11,15 @@ public class DevicePresenceEventConsumer(
     {
         try
         {
-            logger.LogInformation("[Device: {deviceId}] Device presence update.", context.Message.DeviceId);
+            logger.LogInformation("[DeviceId: {DeviceId}] Device presence update.", context.Message.DeviceId);
 
             await service.UpdateDevicePresence(context.Message.DeviceId);
 
-            logger.LogInformation("[Device: {deviceId}] Device presence update sent successfully.", context.Message.DeviceId);
+            logger.LogInformation("[DeviceId: {DeviceId}] Device presence update sent successfully.", context.Message.DeviceId);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Device: {deviceId}] Failed to send device presence update.", context.Message.DeviceId);
+            logger.LogError(ex, "[DeviceId: {DeviceId}] Failed to send device presence update.", context.Message.DeviceId);
         }
     }
 }

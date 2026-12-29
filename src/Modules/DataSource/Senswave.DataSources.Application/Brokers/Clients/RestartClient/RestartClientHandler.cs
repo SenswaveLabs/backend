@@ -14,7 +14,7 @@ public sealed class RestartClientHandler(
 
         if (access is null)
         {
-            logger.LogWarning("[User: {userId}] Broker with id = {brokerId} not found.", request.UserId, request.BrokerId);
+            logger.LogWarning("[BrokerId: {BrokerId}] Broker not found.", request.BrokerId);
             return Result.Failure(RestartClientErrors.BrokerNotFound);
         }
 
@@ -22,12 +22,11 @@ public sealed class RestartClientHandler(
 
         if (response.IsFailure)
         {
-            logger.LogError("[User: {userId}] [Broker: {brokerId}] Failed to restart client.",
-                request.UserId, request.BrokerId);
+            logger.LogError("[BrokerId: {BrokerId}] Failed to restart client.", request.BrokerId);
             return Result.Failure(RestartClientErrors.FailedToRestartClient, response.Errors);
         }
 
-        logger.LogInformation("[User: {userId}] [Broker: {brokerId}] Client restarted successfully.", request.UserId, request.BrokerId);
+        logger.LogInformation("[BrokerId: {BrokerId}] Client restarted successfully.", request.BrokerId);
         return Result.Success();
     }
 }

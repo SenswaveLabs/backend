@@ -24,7 +24,7 @@ public sealed class SwitchDeviceTile(
     {
         if (switchableOperation.Type != OperationType.Boolean)
         {
-            logger.LogError("[Tile: {tileId}] Invalid operation type {type} for switch tile.", Id, switchableOperation.Type);
+            logger.LogError("[TileId: {TileId}] [OperationType: {OperationType}] Invalid operation type for switch tile.", Id, switchableOperation.Type);
             return Task.FromResult(Result.Failure(BaseDeviceTileErrors.InvalidTileOperationType));
         }
 
@@ -44,12 +44,12 @@ public sealed class SwitchDeviceTile(
             {
                 var reversed = !currentResult.Data.Value.GetValue<bool>();
                 newValue = JsonValue.Create(reversed)!;
-                logger.LogWarning("[Tile: {tileId}] No value provided, toggling to {value}.", Id, reversed);
+                logger.LogWarning("[TileId: {TileId}] No value provided, toggling the last value.", Id);
             }
             else
             {
                 newValue = JsonValue.Create(true)!;
-                logger.LogWarning("[Tile: {tileId}] No last value found, defaulting to true.", Id);
+                logger.LogWarning("[TileId: {TileId}] No last value found, defaulting to true.", Id);
             }
 
             return Result<DeviceTileMessageModel>.Success(new DeviceTileMessageModel
@@ -61,7 +61,7 @@ public sealed class SwitchDeviceTile(
 
         if (kind is JsonValueKind.True or JsonValueKind.False)
         {
-            logger.LogInformation("[Tile: {tileId}] Boolean value passed through.", Id);
+            logger.LogInformation("[TileId: {TileId}] Boolean value passed through.", Id);
             return Result<DeviceTileMessageModel>.Success(new DeviceTileMessageModel
             {
                 OperationId = _tile.SwitchOperationId!.Value,
@@ -69,7 +69,7 @@ public sealed class SwitchDeviceTile(
             });
         }
 
-        logger.LogError("[Tile: {tileId}] Unsupported value kind: {kind}.", Id, kind);
+        logger.LogError("[TileId: {TileId}] [Kind: {Kind}] Unsupported value kind.", Id, kind);
         return Result<DeviceTileMessageModel>.Failure(UnsupportedValue);
     }
 

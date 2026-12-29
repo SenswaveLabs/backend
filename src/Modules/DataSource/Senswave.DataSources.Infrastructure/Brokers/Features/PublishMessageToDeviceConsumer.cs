@@ -24,7 +24,7 @@ public class PublishMessageToDeviceConsumer(
 
             if (subscribtion is null)
             {
-                logger.LogDebug("[Subscribtion: {subscriptionId}] Failed to find broker for subscription.", context.Message.DataSourceReferenceId);
+                logger.LogWarning("[SubscriptionId: {SubscriptionId}] Failed to find subscription.", context.Message.DataSourceReferenceId);
                 await context.RespondAsync(FailedToFindBroker);
                 return;
             }
@@ -38,12 +38,12 @@ public class PublishMessageToDeviceConsumer(
 
             if (publishResponse.IsFailure)
             {
-                logger.LogError("[Subscribtion: {subscriptionId}] Failed to publish message to broker for subscription.", context.Message.DataSourceReferenceId);
+                logger.LogError("[SubscriptionId: {SubscriptionId}] Failed to publish message to broker for subscription.", context.Message.DataSourceReferenceId);
                 response = FailedToSendMessage;
             }
             else
             {
-                logger.LogInformation("[Subscribtion: {subscriptionId}] Message published successfully to broker for subscription.", context.Message.DataSourceReferenceId);
+                logger.LogInformation("[SubscriptionId: {SubscriptionId}] Message published successfully to broker for subscription.", context.Message.DataSourceReferenceId);
             }
 
             var log = CreateLog(publishResponse.IsSuccess, subscribtion.Topic);
@@ -54,7 +54,7 @@ public class PublishMessageToDeviceConsumer(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Subscribtion: {subscriptionId}] Failed to send message to device.", context.Message.DataSourceReferenceId);
+            logger.LogError(ex, "[SubscriptionId: {SubscriptionId}] Failed to send message to device.", context.Message.DataSourceReferenceId);
             await context.RespondAsync(FailedToSendMessage);
         }
     }

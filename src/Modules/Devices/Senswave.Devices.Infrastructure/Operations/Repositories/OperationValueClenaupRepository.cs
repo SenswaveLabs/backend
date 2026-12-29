@@ -23,7 +23,7 @@ public class OperationValueClenaupRepository(DevicesContext context,
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to remove operation values for operation {operationId}", operationId);
+            logger.LogError(ex, "[OperationId: {OperationId}] Failed to remove operation values.", operationId);
             return Task.FromResult(0);
         }
     }

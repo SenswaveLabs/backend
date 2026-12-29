@@ -16,7 +16,7 @@ public class GetDeviceHandler(
 
         if (!canDisplay)
         {
-            logger.LogWarning("[UserId: {UserId}][DeviceId: {DeviceId}] User has no access to device.", request.UserId, request.DeviceId);
+            logger.LogWarning("[DeviceId: {DeviceId}] User has no access to device.", request.DeviceId);
             return Result<Device>.Failure(canDisplay.Errors);
         }
 
@@ -24,11 +24,11 @@ public class GetDeviceHandler(
 
         if (device is null)
         {
-            logger.LogWarning("[UserId: {UserId}][DeviceId: {DeviceId}] Device not found.", request.UserId, request.DeviceId);
+            logger.LogWarning("[DeviceId: {DeviceId}] Device not found.", request.DeviceId);
             return Result<Device>.Failure(GetDeviceErrors.NotFound);
         }
 
-        logger.LogInformation("[UserId: {UserId}][DeviceId: {DeviceId}] Device retrieved successfully.", request.UserId, request.DeviceId);
+        logger.LogInformation("[DeviceId: {DeviceId}] Device retrieved successfully.", request.DeviceId);
         return Result<Device>.Success(device);
     }
 }

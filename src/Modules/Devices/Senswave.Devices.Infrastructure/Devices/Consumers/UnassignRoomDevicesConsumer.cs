@@ -27,7 +27,7 @@ public class UnassignRoomDevicesConsumer(
             }
 
             logger.LogInformation(
-                "[Home: {HomeId}] [Room: {RoomId}] Unassigned {Count} devices from room.",
+                "[HomeId: {HomeId}] [RoomId: {RoomId}] [Count: {Count}] Unassigned devices from room.",
                 context.Message.HomeId, context.Message.RoomId, devices.Count);
 
             var successResponse = BaseInternalResponse.Success();
@@ -40,7 +40,7 @@ public class UnassignRoomDevicesConsumer(
         catch (Exception ex)
         {
             logger.LogError(ex,
-                "[Home: {HomeId}] [Room: {RoomId}] Failed to unassign devices from room.",
+                "[HomeId: {HomeId}] [RoomId: {RoomId}] Failed to unassign devices from room.",
                 context.Message.HomeId, context.Message.RoomId);
 
             var failureResponse = BaseInternalResponse.Failure(

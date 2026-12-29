@@ -21,7 +21,7 @@ public sealed class HomeUsersConsumer(
             }).ToList()
         };
 
-        logger.LogInformation("[Home: {homeId}] Found {usersCount} users sharing this home.",
+        logger.LogInformation("[HomeId: {HomeId}] [Count: {Count}] Found users sharing the home.",
             context.Message.HomeId, response.Users.Count);
         await context.RespondAsync(response);
     }

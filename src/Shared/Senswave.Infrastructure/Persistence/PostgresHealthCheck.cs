@@ -19,7 +19,7 @@ public class PostgresHealthCheck(
             await using var cmd = new NpgsqlCommand("SELECT 1", connection);
             await cmd.ExecuteScalarAsync(cancellationToken);
 
-            logger.LogDebug("PostgreSQL is healthy");
+            logger.LogDebug("PostgreSQL is healthy.");
 
             return HealthCheckResult.Healthy("PostgreSQL is healthy.");
         }

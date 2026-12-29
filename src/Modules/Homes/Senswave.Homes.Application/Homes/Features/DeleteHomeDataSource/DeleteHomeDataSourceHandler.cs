@@ -25,13 +25,13 @@ internal sealed class DeleteHomeDataSourceHandler(
 
         if (home is null)
         {
-            logger.LogWarning("[User: {UserId}] [Home: {HomeId}] Home not found.", command.UserId, command.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] Home not found.", command.HomeId);
             return Result.Failure(DeleteHomeDataSourceErrors.HomeNotFound);
         }
 
         if (home.DataSourceReference is null)
         {
-            logger.LogWarning("[User: {UserId}] [Home: {HomeId}] Home has no data source.", command.UserId, command.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] Home has no data source.", command.HomeId);
             return Result.Failure(DeleteHomeDataSourceErrors.DataSourceNotFound);
         }
 
@@ -44,7 +44,7 @@ internal sealed class DeleteHomeDataSourceHandler(
 
         if (responseDevices.Message.DevicesCount > 0)
         {
-            logger.LogWarning("[User: {UserId}] [Home: {HomeId}] Home has devices assigned, cannot delete data source.", command.UserId, command.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] Home has devices assigned, cannot delete data source.", command.HomeId);
             return Result.Failure(DeleteHomeDataSourceErrors.DevicesExist);
         }
 
@@ -58,7 +58,7 @@ internal sealed class DeleteHomeDataSourceHandler(
 
         if (removeSubscribtions.Message.IsFailure)
         {
-            logger.LogError("[User: {UserId}] [Home: {HomeId}] Failed to remove data source subscriptions.", command.UserId, command.HomeId);
+            logger.LogError("[HomeId: {HomeId}] Failed to remove data source subscriptions.", command.HomeId);
             return Result.Failure(DeleteHomeDataSourceErrors.FailedToCleanSubscribtionsForDataSource);
         }
 
@@ -66,11 +66,11 @@ internal sealed class DeleteHomeDataSourceHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[User: {UserId}] [Home: {HomeId}] Failed to delete data source from home.", command.UserId, command.HomeId);
+            logger.LogError("[HomeId: {HomeId}] Failed to delete data source from home.", command.HomeId);
             return Result.Failure(result.Errors);
         }
 
-        logger.LogInformation("[User: {UserId}] [Home: {HomeId}] Data source deleted successfully.", command.UserId, command.HomeId);
+        logger.LogInformation("[HomeId: {HomeId}] Data source deleted successfully.", command.HomeId);
         {
             await messageBus.Publish(new HomeDataSourceTopologyChangedEvent
             {

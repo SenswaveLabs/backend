@@ -64,7 +64,7 @@ public sealed class TextOperation(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to create text payload.",
+            logger.LogError(ex, "[OperationId: {OperationId}] [OperationType: {OperationType}] Failed to create text payload.",
                 _operation.Id,
                 _operation.Type);
 
@@ -123,7 +123,7 @@ public sealed class TextOperation(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to process boolean payload.",
+            logger.LogError(ex, "[OperationId: {OperationId}] [OperationType: {OperationType}] Failed to process text payload.",
                 _operation.Id,
                 _operation.Type);
 

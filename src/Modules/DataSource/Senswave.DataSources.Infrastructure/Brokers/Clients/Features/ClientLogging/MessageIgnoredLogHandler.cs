@@ -20,13 +20,13 @@ public class MessageIgnoredLogHandler(
 
         if (result)
         {
-            logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Stored information about ignoring receive message.",
+            logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Stored information about ignoring received message.",
                 context.Message.BrokerId,
                 context.Message.SessionId);
         }
         else
         {
-            logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] Failed to store information about ignoring receive message.",
+            logger.LogError("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Failed to store information about ignoring received message.",
                 context.Message.BrokerId,
                 context.Message.SessionId);
         }

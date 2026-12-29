@@ -11,7 +11,7 @@ internal sealed class DataSourceNamesConsumer(
     {
         var names = await repository.GetBrokerNames(context.Message.DataSourceIds, context.CancellationToken);
 
-        logger.LogInformation("Found names of {Count} data sources.", names.Count);
+        logger.LogInformation("[Count: {Count}] Found names of data sources.", names.Count);
 
         await context.RespondAsync(new DataSourceNamesResponse
         {

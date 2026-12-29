@@ -25,7 +25,7 @@ public class UpdateBrokerHandler(
 
         if (broker is null)
         {
-            logger.LogWarning("[User: {userId}] Broker with id = {brokerId} not found.", request.UserId, request.BrokerId);
+            logger.LogWarning("[BrokerId: {BrokerId}] Broker not found.", request.BrokerId);
             return Result.Failure(UpdateBrokerErrors.NotFound);
         }
 
@@ -33,7 +33,7 @@ public class UpdateBrokerHandler(
 
         if (exists.IsSuccess)
         {
-            logger.LogWarning("[User: {userId}] [Broker: {brokerId}] Broker has an active client.", request.UserId, request.BrokerId);
+            logger.LogWarning("[BrokerId: {BrokerId}] Broker has an active client.", request.BrokerId);
             return Result<Broker>.Failure(UpdateBrokerErrors.ClientExists);
         }
 
@@ -48,7 +48,7 @@ public class UpdateBrokerHandler(
 
             if (brokerExists)
             {
-                logger.LogWarning("[User: {userId}] Broker with URL '{url}' and Port '{port}' already used by someone.", request.UserId, url, port);
+                logger.LogWarning("[BrokerId: {BrokerId}] [BrokerUrl: {BrokerUrl}] [Port: {Port}] Broker with this url and port is already used by someone.", request.BrokerId, url, port);
                 return Result<Broker>.Failure(UpdateBrokerErrors.BrokerAlreadyUsed);
             }
 
@@ -67,8 +67,7 @@ public class UpdateBrokerHandler(
 
             if (clientUsed)
             {
-                logger.LogWarning("[User: {userId}] Client name '{clientName}' already used for broker with URL '{url}' and Port '{port}'.",
-                    request.UserId, request.ClientName, broker.BrokerInfo.Url, broker.BrokerInfo.Port);
+                logger.LogWarning("[BrokerId: {BrokerId}] [ClientName: {ClientName}] [BrokerUrl: {BrokerUrl}] [Port: {Port}] Client name is already used for this broker url and port.", request.BrokerId, request.ClientName, broker.BrokerInfo.Url, broker.BrokerInfo.Port);
                 return Result<Broker>.Failure(UpdateBrokerErrors.ClientNameUsed);
             }
 
@@ -84,7 +83,7 @@ public class UpdateBrokerHandler(
 
             if (nameUsed)
             {
-                logger.LogWarning("[User: {userId}] Broker name '{brokerName}' already used.", request.UserId, request.Name);
+                logger.LogWarning("[BrokerId: {BrokerId}] [BrokerName: {BrokerName}] Broker name is already used.", request.BrokerId, request.Name);
                 return Result<Broker>.Failure(UpdateBrokerErrors.BrokerNameUsed);
             }
 
@@ -117,7 +116,7 @@ public class UpdateBrokerHandler(
 
             if (connectionTest.IsFailure)
             {
-                logger.LogWarning("[User: {userId}] Broker connection test failed.", request.UserId);
+                logger.LogWarning("[BrokerId: {BrokerId}] Broker connection test failed.", request.BrokerId);
                 return Result<Broker>.Failure(connectionTest.Errors);
             }
         }
@@ -126,11 +125,11 @@ public class UpdateBrokerHandler(
 
         if (!result)
         {
-            logger.LogError("[User: {userId}] [Broker: {brokerId}] Failed to update broker.", request.UserId, request.BrokerId);
+            logger.LogError("[BrokerId: {BrokerId}] Failed to update broker.", request.BrokerId);
             return Result.Failure(UpdateBrokerErrors.UpdateFailed, result.Errors);
         }
 
-        logger.LogInformation("[User: {userId}] [Broker: {brokerId}] Broker sucessfully updated.", request.UserId, broker.Id);
+        logger.LogInformation("[BrokerId: {BrokerId}] Broker successfully updated.", broker.Id);
         await messageBus.Publish(new DataSourceChangedEvent
         {
             OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,

@@ -11,7 +11,7 @@ public class MessageForProcessingConsumer(
 {
     public async Task Consume(ConsumeContext<MessageReceivedFromDeviceEvent> context)
     {
-        logger.LogDebug("[Subscribtion: {subscribtionId}] Processing message from data source module.",
+        logger.LogDebug("[SubscriptionId: {SubscriptionId}] Processing message from data source module.",
             context.Message.SubscribtionId);
 
         var result = await operationService.IncomingOperationActionProcessing(
@@ -21,12 +21,12 @@ public class MessageForProcessingConsumer(
 
         if (result.IsFailure)
         {
-            logger.LogError("[Subscribtion: {subscribtionId}] Processing message from data source module failed.",
+            logger.LogError("[SubscriptionId: {SubscriptionId}] Processing message from data source module failed.",
                 context.Message.SubscribtionId);
             return;
         }
 
-        logger.LogInformation("[Subscribtion: {subscribtionId}] Message from data source module processed successfully. Operation IDs: {operationIds}",
+        logger.LogInformation("[SubscriptionId: {SubscriptionId}] [OperationIds: {OperationIds}] Message from data source module processed successfully.",
             context.Message.SubscribtionId, string.Join(", ", result.Data));
 
         await actionService.IncomingActionProcessing(result.Data, context.CancellationToken);

@@ -24,7 +24,7 @@ public class SwitchWidget(
     {
         if (!Enabled)
         {
-            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", Id);
+            logger.LogWarning("[WidgetId: {WidgetId}] Widget is not enabled.", Id);
             return Result<JsonValue>.Failure(BaseWidgetErrors.WidgetIsNotEnabled);
         }
 
@@ -52,7 +52,7 @@ public class SwitchWidget(
         var result = await ValidateInternal<SwitchWidget, SwitchWidgetValidator>();
 
         if (result.IsFailure)
-            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.", Id, Type);
+            logger.LogError("[WidgetId: {WidgetId}] [WidgetType: {WidgetType}] Base validation failed.", Id, Type);
 
         return result;
     }

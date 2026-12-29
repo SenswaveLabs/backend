@@ -53,7 +53,7 @@ public sealed class DevicesUpdateService(
 
         if (widgets.Count == 0)
         {
-            logger.LogWarning("[Device: {deviceId}] No widgets to update.", deviceId);
+            logger.LogWarning("[DeviceId: {DeviceId}] No widgets to update.", deviceId);
             activity?.AddEvent(new("No widgets to update"));
             return Task.CompletedTask;
         }
@@ -77,7 +77,7 @@ public sealed class DevicesUpdateService(
             ["items"] = items
         };
 
-        logger.LogInformation("[Device: {deviceId}] Device update for widgets: {widgetCount} widgets.", deviceId, widgets.Count);
+        logger.LogInformation("[DeviceId: {DeviceId}] [Count: {Count}] Sending device update for widgets.", deviceId, widgets.Count);
 
         return context.Clients
             .Group(groupName)
@@ -179,7 +179,7 @@ public sealed class DevicesUpdateService(
         activity?.AddTag("signalr.request.device_id", deviceId);
         activity?.AddTag("signalr.request.event_id", eventId);
 
-        logger.LogInformation("[Device: {deviceId}][Event: {eventId}] Sending {updateType} to {recipientCount} SignalR recipients.",
+        logger.LogInformation("[DeviceId: {DeviceId}] [EventId: {EventId}] [UpdateType: {UpdateType}] [Count: {Count}] Sending update to SignalR recipients.",
             deviceId, eventId, updateType, recipientCount);
 
         try
@@ -196,7 +196,7 @@ public sealed class DevicesUpdateService(
 
     private Task NoRecipients(Guid deviceId, Guid eventId, string updateType)
     {
-        logger.LogWarning("[Device: {deviceId}][Event: {eventId}] No SignalR recipients for {updateType}.", deviceId, eventId, updateType);
+        logger.LogWarning("[DeviceId: {DeviceId}] [EventId: {EventId}] [UpdateType: {UpdateType}] No SignalR recipients for the update.", deviceId, eventId, updateType);
         return Task.CompletedTask;
     }
 

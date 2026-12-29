@@ -25,7 +25,7 @@ public class GetDeviceSharingsHandler(
 
         if (device is null)
         {
-            logger.LogWarning("[User: {UserId}] Device not found: {DeviceId}", request.UserId, request.DeviceId);
+            logger.LogWarning("[DeviceId: {DeviceId}] Device not found.", request.DeviceId);
             return Result<List<DeviceSharingModel>>.Failure(SetDeviceSharingsErrors.DeviceNotFound);
         }
 
@@ -38,13 +38,13 @@ public class GetDeviceSharingsHandler(
 
         if (homeUsers.Message.IsFailure)
         {
-            logger.LogWarning("[User: {UserId}] Failed to get home users for home: {HomeId}", request.UserId, device.HomeReference.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] Failed to get home users for home.", device.HomeReference.HomeId);
             return Result<List<DeviceSharingModel>>.Failure(SetDeviceSharingsErrors.FailedToGetHomeUsers);
         }
 
         if (homeUsers.Message.Users.Count == 0)
         {
-            logger.LogInformation("[User: {UserId}] Home has no shared users: {HomeId}", request.UserId, device.HomeReference.HomeId);
+            logger.LogInformation("[HomeId: {HomeId}] Home has no shared users.", device.HomeReference.HomeId);
             return Result<List<DeviceSharingModel>>.Success([]);
         }
 
@@ -86,8 +86,7 @@ public class GetDeviceSharingsHandler(
             });
         }
 
-        logger.LogInformation("[User: {UserId}] Retrieved {Count} device sharings for device: {DeviceId}",
-            request.UserId,
+        logger.LogInformation("[Count: {Count}] [DeviceId: {DeviceId}] Retrieved device sharings for device.",
             deviceSharingDtos.Count,
             request.DeviceId);
 

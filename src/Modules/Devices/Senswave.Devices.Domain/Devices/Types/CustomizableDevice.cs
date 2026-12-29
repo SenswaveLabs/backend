@@ -50,7 +50,7 @@ public class CustomizableDevice(
 
                 if (operationResult.IsFailure)
                 {
-                    logger.LogError("[Device: {deviceId}] Failed to create operation for device presence.", device.Id);
+                    logger.LogError("[DeviceId: {DeviceId}] Failed to create operation for device presence.", device.Id);
                     return Result<DisplayDeviceModel>.Failure(FailedToCreatePresenceOperation);
                 }
 
@@ -72,7 +72,7 @@ public class CustomizableDevice(
         }
         catch (Exception ex)
         {
-            logger.LogCritical(ex, "[Device: {deviceId}] Error assembling device display.", device.Id);
+            logger.LogCritical(ex, "[DeviceId: {DeviceId}] Error assembling device display.", device.Id);
             SetError(model, FailedToDisplayDevice);
         }
 

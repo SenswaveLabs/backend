@@ -14,7 +14,7 @@ internal sealed class MailkitEmailService(
     {
         if (!options.CurrentValue.Enabled)
         {
-            logger.LogWarning("Email service is disabled. Email not sent.");
+            logger.LogWarning("Email service is disabled, email not sent.");
             return;
         }
 
