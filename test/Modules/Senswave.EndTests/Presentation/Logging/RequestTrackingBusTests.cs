@@ -29,5 +29,7 @@ public sealed class RequestTrackingBusTests(BaseTestEnvironment factory) : BaseF
         var message = harness.Consumed.Select<BrokerUsageRequest>(x => x.Context.Message.BrokerId == brokerId).First();
         Assert.Equal(requestId, message.Context.Headers.Get<string>(RequestTracking.HeaderName));
         Assert.NotNull(message.Context.Headers.Get<string>("traceparent"));
+        Assert.True(Guid.TryParse(message.Context.Headers.Get<string>(RequestTracking.UserHeaderName), out var userId));
+        Assert.NotEqual(Guid.Empty, userId);
     }
 }

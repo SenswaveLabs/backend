@@ -21,6 +21,7 @@ public static class DiagnosticsExtensions
     {
         services.AddHealth(configuration);
         services.AddScoped<DiagnosticsMiddleware>();
+        services.AddScoped<CurrentUserMiddleware>();
 
         var options = services.AddOpenTelemetryBase(configuration);
 

@@ -237,6 +237,7 @@ public class Startup
         app.UseMiddleware<HealthCheckMiddleware>();
         app.UseAuthentication();
         app.UseAuthorization();
+        app.UseMiddleware<CurrentUserMiddleware>();
         app.UseMiddleware<UserActivityMiddleware>();
         app.UseMiddleware<LegalMiddleware>();
 

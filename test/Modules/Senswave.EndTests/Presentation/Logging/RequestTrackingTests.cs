@@ -19,6 +19,7 @@ namespace Senswave.EndTests.Presentation.Logging;
 public sealed class RequestTrackingTests
 {
     private const string RequestId = "request-1";
+    private const string UserId = "jack";
     private const string Password = "SuperSecret-1!";
     private const string ConsumedRow = "Message consumed.";
     private const string FailedRow = "Message failed.";
@@ -34,6 +35,7 @@ public sealed class RequestTrackingTests
         using var host = await StartHost(sink, withTelemetry ? spans : null);
         using var caller = new Activity("caller").Start();
         caller.SetBaggage(RequestTracking.BaggageName, RequestId);
+        caller.SetCurrentUser(UserId);
 
         // Act
         using (var scope = host.Services.CreateScope())
@@ -51,6 +53,7 @@ public sealed class RequestTrackingTests
         Assert.Single(rows, x => x.MessageTemplate.Text.EndsWith("Event consumer ran.", StringComparison.Ordinal));
         Assert.All(rows, x => Assert.Equal(caller.TraceId, x.TraceId));
         Assert.All(rows, x => Assert.Equal(RequestId, Value(x, RequestTracking.BaggageName)));
+        Assert.All(rows, x => Assert.Equal(UserId, Value(x, RequestTracking.UserPropertyName)));
         Assert.DoesNotContain(spans.Spans, x => x.TraceId == caller.TraceId);
     }
 

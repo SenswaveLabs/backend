@@ -28,6 +28,9 @@ internal sealed class RequestTrackingFilter :
         if (context.Headers.Get<string>(RequestTracking.HeaderName) is { } requestId)
             Activity.Current?.SetBaggage(RequestTracking.BaggageName, requestId);
 
+        if (context.Headers.Get<string>(RequestTracking.UserHeaderName) is { } userId)
+            Activity.Current?.SetCurrentUser(userId);
+
         await next.Send(context);
     }
 
@@ -57,5 +60,8 @@ internal sealed class RequestTrackingFilter :
 
         if (activity.GetBaggageItem(RequestTracking.BaggageName) is { } requestId)
             context.Headers.Set(RequestTracking.HeaderName, requestId);
+
+        if (activity.GetCurrentUser() is { } userId)
+            context.Headers.Set(RequestTracking.UserHeaderName, userId);
     }
 }

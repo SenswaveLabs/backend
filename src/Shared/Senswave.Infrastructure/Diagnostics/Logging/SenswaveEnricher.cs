@@ -20,6 +20,9 @@ internal sealed class SenswaveEnricher : ILogEventEnricher
         if (Activity.Current?.GetBaggageItem(RequestTracking.BaggageName) is { } requestId)
             logEvent.AddPropertyIfAbsent(factory.CreateProperty(RequestTracking.BaggageName, requestId));
 
+        if (Activity.Current?.GetCurrentUser() is { } userId)
+            logEvent.AddPropertyIfAbsent(factory.CreateProperty(RequestTracking.UserPropertyName, userId));
+
         if (logEvent.Properties.TryGetValue("SourceContext", out var value) &&
             value is ScalarValue { Value: string source } &&
             source.StartsWith(Root, StringComparison.Ordinal))

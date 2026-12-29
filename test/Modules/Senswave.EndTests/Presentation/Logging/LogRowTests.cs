@@ -47,6 +47,7 @@ public sealed class LogRowTests
         var formatter = new MessageTemplateTextFormatter(OutputTemplate(ApiSettings)!, CultureInfo.InvariantCulture);
         using var activity = new Activity("test").Start();
         activity.SetBaggage(RequestTracking.BaggageName, "x");
+        activity.SetCurrentUser("jack");
         using var row = new StringWriter();
 
         // Act
@@ -55,7 +56,7 @@ public sealed class LogRowTests
 
         // Assert
         Assert.EndsWith(
-            $" INF] [ReqId: x] [TraceId: {activity.TraceId}] [Module: Homes] Text.{Environment.NewLine}",
+            $" INF] [ReqId: x] [TraceId: {activity.TraceId}] [User: jack] [Module: Homes] Text.{Environment.NewLine}",
             row.ToString(),
             StringComparison.Ordinal);
     }
