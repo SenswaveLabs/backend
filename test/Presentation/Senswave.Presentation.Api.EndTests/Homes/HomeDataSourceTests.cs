@@ -27,15 +27,16 @@ public class HomeDataSourceTests(EnvironmentFixture fixture, ITestOutputHelper o
 
         // Assert: v2 shows the id and the name, and the state has its own endpoint
         using var homeV2 = await Owner.GetAsync($"{Paths.HomesPathV2}/{homeId}");
-        var dataSourceV2 = (await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, homeV2))["dataSource"];
-        Assert.NotNull(dataSourceV2);
+        var dataSourceV2 = Assert.Single((await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, homeV2))["dataSources"]!.AsArray())!;
         Assert.Equal(brokerId, dataSourceV2["id"]?.GetValue<Guid>());
         Assert.Equal(brokerName, dataSourceV2["name"]?.GetValue<string>());
 
         using var state = await Owner.GetAsync($"{Paths.HomesPath}/{homeId}/datasource/state");
         var stateBody = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, state);
-        Assert.Equal(brokerId, stateBody["id"]?.GetValue<Guid>());
         Assert.Equal("NotStarted", stateBody["state"]?.GetValue<string>());
+        var dataSourceState = Assert.Single(stateBody["dataSources"]!.AsArray())!;
+        Assert.Equal(brokerId, dataSourceState["id"]?.GetValue<Guid>());
+        Assert.Equal("NotStarted", dataSourceState["state"]?.GetValue<string>());
 
         // Act: remove
         using var delete = await Owner.DeleteAsync($"{Paths.HomesPath}/{homeId}/datasource");

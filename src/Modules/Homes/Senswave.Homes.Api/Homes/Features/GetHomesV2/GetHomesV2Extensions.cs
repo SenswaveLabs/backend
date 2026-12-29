@@ -6,12 +6,12 @@ namespace Senswave.Homes.Api.Homes.Features.GetHomesV2;
 
 internal static class GetHomesV2Extensions
 {
-    public static GetHomesV2Response ToResponse(this Result<IEnumerable<GetHomeModel>> result, Guid userId) => new()
+    public static GetHomesV2Response ToResponse(this Result<IEnumerable<HomeV2Model>> result, Guid userId) => new()
     {
         Items = result.Data.Select(x => x.ToDto(userId)).ToList()
     };
 
-    public static HomeV2Dto ToDto(this GetHomeModel model, Guid userId)
+    public static HomeV2Dto ToDto(this HomeV2Model model, Guid userId)
     {
         var homeDto = new HomeV2Dto
         {
@@ -22,13 +22,9 @@ internal static class GetHomesV2Extensions
             {
                 Manages = model.CanManage,
                 Owns = model.Home.OwnerId == userId
-            }
+            },
+            DataSources = [.. model.DataSources.Select(x => x.ToDto())]
         };
-
-        if (model.DataSource is not null)
-        {
-            homeDto.DataSource = model.DataSource.ToDto();
-        }
 
         if (model.Home.Location is not null)
         {

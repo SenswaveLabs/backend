@@ -39,8 +39,9 @@ public class GetHomesV2DataSourceTests(WorkingClientProxyEnvironment factory)
         Assert.Equal(3, homes.Length);
         Assert.All(homes, home =>
         {
-            Assert.Equal(brokers[home.Id], home.DataSource!.Id);
-            Assert.NotEmpty(home.DataSource.Name);
+            var dataSource = Assert.Single(home.DataSources!);
+            Assert.Equal(brokers[home.Id], dataSource.Id);
+            Assert.NotEmpty(dataSource.Name);
         });
         Assert.DoesNotContain("\"state\"", content);
         factory.Proxy.Verify(

@@ -8,26 +8,26 @@ public class GetHomeV2Handler(
     IHomeAccessService accessService,
     IHomeQueryRepository repository,
     IHomeDataSourceService dataSourceService,
-    ILogger<GetHomeV2Handler> logger) : IQueryHandler<GetHomeV2Query, GetHomeModel>
+    ILogger<GetHomeV2Handler> logger) : IQueryHandler<GetHomeV2Query, HomeV2Model>
 {
-    public async Task<Result<GetHomeModel>> Handle(GetHomeV2Query request, CancellationToken cancellationToken)
+    public async Task<Result<HomeV2Model>> Handle(GetHomeV2Query request, CancellationToken cancellationToken)
     {
         var canDisplay = await accessService.CanDisplay(request.UserId, request.HomeId, cancellationToken);
 
         if (!canDisplay)
-            return Result<GetHomeModel>.Failure(canDisplay.Errors);
+            return Result<HomeV2Model>.Failure(canDisplay.Errors);
 
         var home = await repository.GetHomeWithRooms(request.HomeId, cancellationToken);
 
         if (home is null)
         {
             logger.LogWarning("[User: {userId}] [Home: {homeId}] Home not found.", request.UserId, request.HomeId);
-            return Result<GetHomeModel>.Failure(GetHomeV2Errors.HomeNotFound);
+            return Result<HomeV2Model>.Failure(GetHomeV2Errors.HomeNotFound);
         }
 
         var canManage = await accessService.CanManage(request.UserId, request.HomeId, cancellationToken);
 
-        var model = new GetHomeModel
+        var model = new HomeV2Model
         {
             Home = home,
             CanManage = canManage.IsSuccess
@@ -38,14 +38,14 @@ public class GetHomeV2Handler(
             var dataSourceId = home.DataSourceReference.DataSourceId;
             var names = await dataSourceService.GetNames([dataSourceId], cancellationToken);
 
-            model.DataSource = new DataSourceModel
+            model.DataSources.Add(new DataSourceModel
             {
                 Id = dataSourceId,
                 Name = names.IsSuccess ? names.Data.GetValueOrDefault(dataSourceId, string.Empty) : string.Empty
-            };
+            });
         }
 
         logger.LogInformation("[User: {userId}] [Home: {homeId}] Retrieved home.", request.UserId, request.HomeId);
-        return Result<GetHomeModel>.Success(model);
+        return Result<HomeV2Model>.Success(model);
     }
 }

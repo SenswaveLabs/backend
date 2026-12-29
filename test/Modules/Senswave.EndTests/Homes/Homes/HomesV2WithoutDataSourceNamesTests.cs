@@ -31,8 +31,9 @@ public class HomesV2WithoutDataSourceNamesTests(UnavailableBrokersEnvironment fa
             [JsonNode.Parse(await single.Content.ReadAsStringAsync())!, listed!],
             item =>
             {
-                Assert.Equal(dataSource, item["dataSource"]!["id"]!.GetValue<Guid>());
-                Assert.Equal(string.Empty, item["dataSource"]!["name"]!.GetValue<string>());
+                var listedSource = Assert.Single(item["dataSources"]!.AsArray())!;
+                Assert.Equal(dataSource, listedSource["id"]!.GetValue<Guid>());
+                Assert.Equal(string.Empty, listedSource["name"]!.GetValue<string>());
             });
     }
 

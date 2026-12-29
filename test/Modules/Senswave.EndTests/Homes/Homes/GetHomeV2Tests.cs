@@ -44,16 +44,17 @@ public class GetHomeV2Tests(WorkingClientProxyEnvironment factory)
         Assert.Equal(room, Assert.Single(body["rooms"]!.AsArray())!["id"]!.GetValue<Guid>());
         Assert.True(body["permissions"]!["owns"]!.GetValue<bool>());
         Assert.True(body["permissions"]!["manages"]!.GetValue<bool>());
-        Assert.Equal(broker, body["dataSource"]!["id"]!.GetValue<Guid>());
-        Assert.NotEmpty(body["dataSource"]!["name"]!.GetValue<string>());
-        Assert.False(body["dataSource"]!.AsObject().ContainsKey("state"));
+        var dataSource = Assert.Single(body["dataSources"]!.AsArray())!;
+        Assert.Equal(broker, dataSource["id"]!.GetValue<Guid>());
+        Assert.NotEmpty(dataSource["name"]!.GetValue<string>());
+        Assert.False(dataSource.AsObject().ContainsKey("state"));
         factory.Proxy.Verify(
             x => x.ClientStates(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
 
     [Fact]
-    public async Task HomeWithoutDataSourceHasNoDataSource()
+    public async Task HomeWithoutDataSourceHasAnEmptyList()
     {
         // Arrange
         var home = await PostHome();
@@ -65,7 +66,7 @@ public class GetHomeV2Tests(WorkingClientProxyEnvironment factory)
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Null(JsonNode.Parse(await response.Content.ReadAsStringAsync())!["dataSource"]);
+        Assert.Empty(JsonNode.Parse(await response.Content.ReadAsStringAsync())!["dataSources"]!.AsArray());
     }
 
     [Theory]

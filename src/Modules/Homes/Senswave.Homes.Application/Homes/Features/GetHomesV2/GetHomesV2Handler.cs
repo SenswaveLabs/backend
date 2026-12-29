@@ -11,9 +11,9 @@ public class GetHomesV2Handler(
     IHomeSharingQueryRepository sharingRepository,
     IHomeDataSourceService dataSourceService,
     ILogger<GetHomesV2Handler> logger)
-    : IQueryHandler<GetHomesV2Query, IEnumerable<GetHomeModel>>
+    : IQueryHandler<GetHomesV2Query, IEnumerable<HomeV2Model>>
 {
-    public async Task<Result<IEnumerable<GetHomeModel>>> Handle(GetHomesV2Query request, CancellationToken cancellationToken)
+    public async Task<Result<IEnumerable<HomeV2Model>>> Handle(GetHomesV2Query request, CancellationToken cancellationToken)
     {
         var page = (request.Page - 1) * request.Size;
 
@@ -45,24 +45,27 @@ public class GetHomesV2Handler(
         var names = await dataSourceService.GetNames(dataSourceIds, cancellationToken);
 
         var resultModels = allHomesToReturn
-            .Select(home => new GetHomeModel
+            .Select(home => new HomeV2Model
             {
                 Home = home,
                 CanManage = home.OwnerId == request.UserId
                     || (sharingDict.TryGetValue(home.Id, out var sharingType) && sharingType >= HomeSharingType.Manage),
-                DataSource = home.DataSourceReference is null
-                    ? null
-                    : new DataSourceModel
-                    {
-                        Id = home.DataSourceReference.DataSourceId,
-                        Name = names.IsSuccess
-                            ? names.Data.GetValueOrDefault(home.DataSourceReference.DataSourceId, string.Empty)
-                            : string.Empty
-                    }
+                DataSources = home.DataSourceReference is null
+                    ? []
+                    :
+                    [
+                        new DataSourceModel
+                        {
+                            Id = home.DataSourceReference.DataSourceId,
+                            Name = names.IsSuccess
+                                ? names.Data.GetValueOrDefault(home.DataSourceReference.DataSourceId, string.Empty)
+                                : string.Empty
+                        }
+                    ]
             })
             .ToList();
 
         logger.LogInformation("[User: {UserId}] Retrieved {Count} homes.", request.UserId, resultModels.Count);
-        return Result<IEnumerable<GetHomeModel>>.Success(resultModels);
+        return Result<IEnumerable<HomeV2Model>>.Success(resultModels);
     }
 }

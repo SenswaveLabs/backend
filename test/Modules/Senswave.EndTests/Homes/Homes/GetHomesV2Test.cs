@@ -143,7 +143,7 @@ public class GetHomesV2Test(BaseTestEnvironment factory) : BaseFeatureTest(facto
     }
 
     [Fact]
-    public async Task HomeWithoutDataSourceHasNoDataSource()
+    public async Task HomeWithoutDataSourceHasAnEmptyList()
     {
         // Arrange
         var home = await PostHome();
@@ -155,7 +155,8 @@ public class GetHomesV2Test(BaseTestEnvironment factory) : BaseFeatureTest(facto
 
         // Assert
         Assert.NotNull(homeItem);
-        Assert.Null(homeItem.DataSource);
+        Assert.NotNull(homeItem.DataSources);
+        Assert.Empty(homeItem.DataSources);
     }
 
     [Fact]
@@ -176,9 +177,9 @@ public class GetHomesV2Test(BaseTestEnvironment factory) : BaseFeatureTest(facto
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, assignResponse.StatusCode);
         Assert.NotNull(homeItem);
-        Assert.NotNull(homeItem.DataSource);
-        Assert.Equal(brokerId, homeItem.DataSource.Id);
-        Assert.False(string.IsNullOrEmpty(homeItem.DataSource.Name));
+        var dataSource = Assert.Single(homeItem.DataSources!);
+        Assert.Equal(brokerId, dataSource.Id);
+        Assert.NotEmpty(dataSource.Name);
     }
 
     [Fact]
@@ -231,8 +232,8 @@ public class HomeV2ItemDto
     [JsonPropertyName("permissions")]
     public HomeV2PermissionsDto Permissions { get; set; } = new();
 
-    [JsonPropertyName("dataSource")]
-    public HomeV2DataSourceDto? DataSource { get; set; }
+    [JsonPropertyName("dataSources")]
+    public HomeV2DataSourceDto[]? DataSources { get; set; }
 }
 
 public class HomeV2DataSourceDto

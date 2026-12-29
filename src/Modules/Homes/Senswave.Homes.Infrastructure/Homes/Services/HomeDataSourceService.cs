@@ -10,9 +10,9 @@ internal sealed class HomeDataSourceService(
     TimeProvider timeProvider,
     ILogger<HomeDataSourceService> logger) : IHomeDataSourceService
 {
-    private static readonly TimeSpan NamesTimeout = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan NamesTimeout = TimeSpan.FromSeconds(5);
 
-    private static readonly TimeSpan StateTimeout = TimeSpan.FromSeconds(25);
+    private static readonly TimeSpan StatesTimeout = TimeSpan.FromSeconds(25);
 
     public async Task<Result<IReadOnlyDictionary<Guid, string>>> GetNames(IReadOnlyCollection<Guid> dataSourceIds, CancellationToken cancellationToken)
     {
@@ -38,26 +38,27 @@ internal sealed class HomeDataSourceService(
         }
     }
 
-    public async Task<Result<string>> GetState(Guid dataSourceId, CancellationToken cancellationToken)
+    public async Task<Result<IReadOnlyDictionary<Guid, string>>> GetStates(IReadOnlyCollection<Guid> dataSourceIds, CancellationToken cancellationToken)
     {
-        using var timeout = new CancellationTokenSource(StateTimeout, timeProvider);
+        if (dataSourceIds.Count == 0)
+            return Result<IReadOnlyDictionary<Guid, string>>.Success(new Dictionary<Guid, string>());
+
+        using var timeout = new CancellationTokenSource(StatesTimeout, timeProvider);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeout.Token);
 
         try
         {
             var response = await statesClient.GetResponse<DataSourceStatesResponse>(
-                new DataSourceStatesRequest { DataSourceReferenceIds = [dataSourceId] },
+                new DataSourceStatesRequest { DataSourceReferenceIds = [.. dataSourceIds] },
                 linked.Token);
-            var dataSource = response.Message.DataSources.FirstOrDefault(x => x.DataSourceReferenceId == dataSourceId);
 
-            return dataSource is null
-                ? Result<string>.Failure(HomeDataSourceErrors.StateUnavailable)
-                : Result<string>.Success(dataSource.State);
+            return Result<IReadOnlyDictionary<Guid, string>>.Success(
+                response.Message.DataSources.ToDictionary(x => x.DataSourceReferenceId, x => x.State));
         }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
-            logger.LogError(ex, "[DataSource: {dataSourceId}] Failed to read the state.", dataSourceId);
-            return Result<string>.Failure(HomeDataSourceErrors.StateUnavailable);
+            logger.LogError(ex, "Failed to read states of {Count} data sources.", dataSourceIds.Count);
+            return Result<IReadOnlyDictionary<Guid, string>>.Failure(HomeDataSourceErrors.StatesUnavailable);
         }
     }
 }

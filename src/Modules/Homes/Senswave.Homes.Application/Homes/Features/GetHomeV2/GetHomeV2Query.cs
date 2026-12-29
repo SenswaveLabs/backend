@@ -2,7 +2,7 @@ using Senswave.Homes.Application.Homes.Models;
 
 namespace Senswave.Homes.Application.Homes.Features.GetHomeV2;
 
-public class GetHomeV2Query : IQuery<GetHomeModel>
+public class GetHomeV2Query : IQuery<HomeV2Model>
 {
     public Guid UserId { get; set; } = Guid.Empty;
 

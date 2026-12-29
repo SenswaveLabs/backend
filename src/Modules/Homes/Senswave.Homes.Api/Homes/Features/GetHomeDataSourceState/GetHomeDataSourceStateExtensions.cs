@@ -3,11 +3,27 @@ using Senswave.Homes.Application.Homes.Models;
 
 namespace Senswave.Homes.Api.Homes.Features.GetHomeDataSourceState;
 
-internal static class GetHomeDataSourceStateExtensions
+public static class GetHomeDataSourceStateExtensions
 {
-    public static GetHomeDataSourceStateResponse ToStateResponse(this Result<DataSourceModel> result) => new()
+    private const string WorkingState = "Working";
+
+    private const string UnknownState = "Empty";
+
+    private static readonly string[] StatesFromTheWorst = ["Stopped", "NotStarted", "Restarting"];
+
+    public static GetHomeDataSourceStateResponse ToStateResponse(this Result<List<DataSourceModel>> result) => new()
     {
-        Id = result.Data.Id,
-        State = result.Data.State
+        State = result.Data.Select(x => x.State).ToList().ToGeneralState(),
+        DataSources = [.. result.Data.Select(x => new DataSourceStateDto { Id = x.Id, State = x.State })]
     };
+
+    public static string ToGeneralState(this IReadOnlyCollection<string> states)
+    {
+        var worstState = StatesFromTheWorst.FirstOrDefault(states.Contains);
+
+        if (worstState is not null)
+            return worstState;
+
+        return states.Count > 0 && states.All(x => x == WorkingState) ? WorkingState : UnknownState;
+    }
 }

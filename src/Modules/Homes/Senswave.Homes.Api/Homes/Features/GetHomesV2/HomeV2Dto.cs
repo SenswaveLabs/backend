@@ -6,7 +6,7 @@ public record HomeV2Dto
 {
     public Guid Id { get; init; }
 
-    public HomeDataSourceDto? DataSource { get; set; }
+    public ICollection<HomeDataSourceDto> DataSources { get; init; } = [];
 
     public string Name { get; init; } = string.Empty;
 

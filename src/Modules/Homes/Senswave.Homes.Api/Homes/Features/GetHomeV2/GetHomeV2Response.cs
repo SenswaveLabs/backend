@@ -13,7 +13,7 @@ public class GetHomeV2Response
 
     public ManagementPermissionsDto Permissions { get; set; } = new();
 
-    public HomeDataSourceDto? DataSource { get; set; }
+    public ICollection<HomeDataSourceDto> DataSources { get; set; } = [];
 
     public LocationDto Location { get; set; } = new();
 

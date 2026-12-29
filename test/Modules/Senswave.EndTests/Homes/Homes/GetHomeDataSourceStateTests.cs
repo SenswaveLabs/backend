@@ -36,8 +36,10 @@ public class GetHomeDataSourceStateTests(WorkingClientProxyEnvironment factory)
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = JsonNode.Parse(await response.Content.ReadAsStringAsync())!;
-        Assert.Equal(broker, body["id"]!.GetValue<Guid>());
         Assert.Equal("Working", body["state"]!.GetValue<string>());
+        var dataSource = Assert.Single(body["dataSources"]!.AsArray())!;
+        Assert.Equal(broker, dataSource["id"]!.GetValue<Guid>());
+        Assert.Equal("Working", dataSource["state"]!.GetValue<string>());
     }
 
     [Theory]
@@ -73,7 +75,7 @@ public class GetHomeDataSourceStateTests(WorkingClientProxyEnvironment factory)
     }
 
     [Fact]
-    public async Task HomeWithoutDataSourceGetsNotFound()
+    public async Task HomeWithoutDataSourceGetsAnEmptyList()
     {
         // Arrange
         var home = await PostHome();
@@ -84,8 +86,10 @@ public class GetHomeDataSourceStateTests(WorkingClientProxyEnvironment factory)
         var response = await client.GetAsync(StatePath(home));
 
         // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-        Assert.Contains("HomeHasNoDataSource", await response.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = JsonNode.Parse(await response.Content.ReadAsStringAsync())!;
+        Assert.Equal("Empty", body["state"]!.GetValue<string>());
+        Assert.Empty(body["dataSources"]!.AsArray());
     }
 
     [Fact]
@@ -107,8 +111,10 @@ public class GetHomeDataSourceStateTests(WorkingClientProxyEnvironment factory)
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = JsonNode.Parse(await response.Content.ReadAsStringAsync())!;
-        Assert.Equal(broker, body["id"]!.GetValue<Guid>());
         Assert.Equal("Empty", body["state"]!.GetValue<string>());
+        var dataSource = Assert.Single(body["dataSources"]!.AsArray())!;
+        Assert.Equal(broker, dataSource["id"]!.GetValue<Guid>());
+        Assert.Equal("Empty", dataSource["state"]!.GetValue<string>());
     }
 
     private static string StatePath(Guid home) => $"{Paths.HomesPath}/{home}/datasource/state";
