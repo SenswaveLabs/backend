@@ -13,11 +13,11 @@ public class GetBrokerQueryHandler(
 
         if (broker is null)
         {
-            logger.LogWarning("[User: {userId}] Broker with id = {brokerId} not found.", request.UserId, request.BrokerId);
+            logger.LogWarning("[UserId: {UserId}] [BrokerId: {BrokerId}] Broker not found.", request.UserId, request.BrokerId);
             return Result<Broker>.Failure(GetBrokerErrors.NotFound);
         }
 
-        logger.LogDebug("[User: {userId}] [Broker: {brokerId}] Broker found.", request.UserId, request.BrokerId);
+        logger.LogDebug("[UserId: {UserId}] [BrokerId: {BrokerId}] Broker found.", request.UserId, request.BrokerId);
         return Result<Broker>.Success(broker);
     }
 }

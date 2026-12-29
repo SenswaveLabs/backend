@@ -17,13 +17,13 @@ public class GetSessionHandler(
 
         if (session is null)
         {
-            logger.LogWarning("[User: {userId}] [Session: {sessionId}] Session not found for user.",
+            logger.LogWarning("[UserId: {UserId}] [SessionId: {SessionId}] Session not found for user.",
                 request.UserId,
                 request.SessionId);
             return Result<Session>.Failure(GetSessionErrors.SessionNotFound);
         }
 
-        logger.LogInformation("[User: {userId}][Session: {sessionId}] Session found for user.",
+        logger.LogInformation("[UserId: {UserId}] [SessionId: {SessionId}] Session found for user.",
             request.UserId,
             request.SessionId);
 

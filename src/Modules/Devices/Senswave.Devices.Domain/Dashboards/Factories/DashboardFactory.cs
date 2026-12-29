@@ -40,7 +40,7 @@ public class DashboardFactory(
 
         if (createDashboardResult.IsFailure)
         {
-            logger.LogError("[Dashboard Type: {dashboardType}] Failed to create new dashboard.",
+            logger.LogError("[DashboardType: {DashboardType}] Failed to create new dashboard.",
                 dashboard.Type);
 
             return Result<IDashboard>.Failure(FailedToInitializeDashboard);
@@ -50,7 +50,7 @@ public class DashboardFactory(
 
         if (validationResult.IsFailure)
         {
-            logger.LogError("[Dashboard Type: {dashboardType}] Failed to validate new dashboard.",
+            logger.LogError("[DashboardType: {DashboardType}] Failed to validate new dashboard.",
                 dashboard.Type);
 
             return Result<IDashboard>.Failure(DashboardValidationFailed);
@@ -73,7 +73,7 @@ public class DashboardFactory(
         }
         catch (Exception e)
         {
-            logger.LogError(e, "[Dashboard: {dashboardId}] Failed to create dashboard.",
+            logger.LogError(e, "[DashboardId: {DashboardId}] Failed to create dashboard.",
                 dashboardId);
 
             return Result<IDashboard>.Failure(FailedToCreateDashboard);
@@ -93,14 +93,14 @@ public class DashboardFactory(
                 return Result<IDashboard>.Success(grid);
             }
 
-            logger.LogError("[Dashboard Type: {dashboardType}] Unknown dashboard type when creating.",
+            logger.LogError("[DashboardType: {DashboardType}] Unknown dashboard type when creating.",
                 dashboard.Type);
 
             return Result<IDashboard>.Failure(Error.Failure("UnknownDashboardType", "Unknown dashboard type."));
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Dashboard: {dashboard}] [Dashboard Type: {dashboardType}] Failed to initialize dashboard.",
+            logger.LogError(ex, "[DashboardId: {DashboardId}] [DashboardType: {DashboardType}] Failed to initialize dashboard.",
                 dashboard.Id,
                 dashboard.Type);
 

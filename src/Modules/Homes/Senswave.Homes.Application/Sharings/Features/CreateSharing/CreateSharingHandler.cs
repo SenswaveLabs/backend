@@ -43,14 +43,14 @@ public class CreateSharingHandler(
 
         if (response.Message.UserId == request.OwnerId)
         {
-            logger.LogWarning("[User: {UserId}] User is the owner.", response.Message.UserId);
+            logger.LogWarning("[UserId: {UserId}] User is the owner.", response.Message.UserId);
             return Result<CreateSharingDto>.Failure(CreateSharingErrors.UserIsOwner);
         }
 
         var existingSharing = await commandRepository.GetHomeSharingForUser(request.HomeId, response.Message.UserId, cancellationToken);
         if (existingSharing is not null)
         {
-            logger.LogWarning("[User: {UserId}] [Home: {HomeId}] User is already a member of this home.", response.Message.UserId, request.HomeId);
+            logger.LogWarning("[UserId: {UserId}] [HomeId: {HomeId}] User is already a member of this home.", response.Message.UserId, request.HomeId);
             return Result<CreateSharingDto>.Failure(CreateSharingErrors.HomeAlreadyShared);
         }
 
@@ -74,7 +74,7 @@ public class CreateSharingHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[User: {UserId}] [Home: {HomeId}] Failed to create home sharing invitation.",
+            logger.LogError("[UserId: {UserId}] [HomeId: {HomeId}] Failed to create home sharing invitation.",
                 response.Message.UserId,
                 request.HomeId);
 
@@ -89,7 +89,7 @@ public class CreateSharingHandler(
             ExpiresAtUtc = invitation.ExpirationTimeUtc
         };
 
-        logger.LogInformation("[Invitation: {InvitationId}] Home sharing invitation created successfully.",
+        logger.LogInformation("[InvitationId: {InvitationId}] Home sharing invitation created successfully.",
             dto.Id);
 
         await messageBus.Publish(new HomeChangedEvent

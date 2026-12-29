@@ -29,7 +29,7 @@ public class AutomationsRemovalConsumer(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[User: {userId}] Error occurred while removing automations.", context.Message.UserId);
+            logger.LogError(ex, "[UserId: {UserId}] Error occurred while removing automations.", context.Message.UserId);
             var response = BaseInternalResponse.Failure(Error.ServerError("AutomationsRemovalServerError", "Failed to remove automations. Please try again or remove automations and conditions manually.")) as AutomationsRemoveResponse;
             await context.RespondAsync(response!);
         }

@@ -29,7 +29,7 @@ public class CleanupService(IClientService clientService,
 
         if (clientsResult.IsFailure)
         {
-            logger.LogError("[Cleanup] Failed to get clients for cleanup.");
+            logger.LogError("Failed to get clients for cleanup.");
             return Result.Failure(FailedToGetClients);
         }
 
@@ -37,7 +37,7 @@ public class CleanupService(IClientService clientService,
         {
             if (cancellationToken.IsCancellationRequested)
             {
-                logger.LogWarning("[Cleanup] Cleanup operation is stopping due to cancellation token.");
+                logger.LogWarning("Client cleanup is stopping due to cancellation token.");
                 return Result.Failure(OperationTimedOut);
             }
             _ = StopConnectionIfApplicative(client);
@@ -61,11 +61,11 @@ public class CleanupService(IClientService clientService,
 
         var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
 
-        logger.LogInformation("[Client Cleaner][Client: {ClientId}] Transfering client to cleanup.", clientIdentifier);
+        logger.LogInformation("[BrokerId: {BrokerId}] Transferring client to cleanup.", clientIdentifier);
         var result = await clientService.StopClient(clientIdentifier, cts.Token);
 
         if (result.IsFailure)
-            logger.LogError("[Client Cleaner][Client: {ClientId}] Failed to transfer client to cleanup.", clientIdentifier);
+            logger.LogError("[BrokerId: {BrokerId}] Failed to transfer client to cleanup.", clientIdentifier);
     }
     private bool ShouldBeRemoved(IClient client) => client.Remove &&
         timeProvider.GetUtcNow().UtcDateTime - client.DisconnectedAtUtc > TimeSpan.FromMilliseconds(_configuration.ClientCleanupSpanMiliseconds);

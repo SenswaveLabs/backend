@@ -23,11 +23,11 @@ public class HomeAccessService(IHomeQueryRepository queryRepository,
 
         if (isOwner)
         {
-            logger.LogInformation("[Home: {HomeId}] User {UserId} is the owner.", homeId, userId);
+            logger.LogInformation("[HomeId: {HomeId}] [UserId: {UserId}] User is the owner.", homeId, userId);
             return Result.Success();
         }
 
-        logger.LogWarning("[Home: {HomeId}] User {UserId} is not the owner.", homeId, userId);
+        logger.LogWarning("[HomeId: {HomeId}] [UserId: {UserId}] User is not the owner.", homeId, userId);
         return await MissingRight(userId, homeId, notFound, cancellationToken);
     }
 
@@ -37,7 +37,7 @@ public class HomeAccessService(IHomeQueryRepository queryRepository,
 
         if (isOwner)
         {
-            logger.LogInformation("[Home: {HomeId}] User {UserId} has display access as owner.", homeId, userId);
+            logger.LogInformation("[HomeId: {HomeId}] [UserId: {UserId}] User has display access as owner.", homeId, userId);
             return Result.Success();
         }
 
@@ -45,11 +45,11 @@ public class HomeAccessService(IHomeQueryRepository queryRepository,
 
         if (!hasAccess)
         {
-            logger.LogWarning("[Home: {HomeId}] User {UserId} has no display access.", homeId, userId);
+            logger.LogWarning("[HomeId: {HomeId}] [UserId: {UserId}] User has no display access.", homeId, userId);
             return Result.Failure(HomeNotFound);
         }
 
-        logger.LogInformation("[Home: {HomeId}] User {UserId} has display access.", homeId, userId);
+        logger.LogInformation("[HomeId: {HomeId}] [UserId: {UserId}] User has display access.", homeId, userId);
         return Result.Success();
     }
 
@@ -59,7 +59,7 @@ public class HomeAccessService(IHomeQueryRepository queryRepository,
 
         if (isOwner)
         {
-            logger.LogInformation("[Home: {HomeId}] User {UserId} has manage access as owner.", homeId, userId);
+            logger.LogInformation("[HomeId: {HomeId}] [UserId: {UserId}] User has manage access as owner.", homeId, userId);
             return Result.Success();
         }
 
@@ -67,11 +67,11 @@ public class HomeAccessService(IHomeQueryRepository queryRepository,
 
         if (!hasAccess)
         {
-            logger.LogWarning("[Home: {HomeId}] User {UserId} has no manage access.", homeId, userId);
+            logger.LogWarning("[HomeId: {HomeId}] [UserId: {UserId}] User has no manage access.", homeId, userId);
             return await MissingRight(userId, homeId, HomeNotFound, cancellationToken);
         }
 
-        logger.LogInformation("[Home: {HomeId}] User {UserId} has manage access.", homeId, userId);
+        logger.LogInformation("[HomeId: {HomeId}] [UserId: {UserId}] User has manage access.", homeId, userId);
         return Result.Success();
     }
 

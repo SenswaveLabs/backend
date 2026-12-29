@@ -25,7 +25,7 @@ public sealed class BrokerAddressResolver(
         }
         catch (Exception ex) when (ex is SocketException or ArgumentException)
         {
-            logger.LogInformation(ex, "[Broker url: {brokerUrl}] Broker host could not be resolved.", host);
+            logger.LogInformation(ex, "[BrokerUrl: {BrokerUrl}] Broker host could not be resolved.", host);
             return Result<IPAddress[]>.Failure(HostNotResolved);
         }
 
@@ -34,7 +34,7 @@ public sealed class BrokerAddressResolver(
 
         if (!options.Value.AllowPrivateAddresses && !addresses.All(address => address.IsPublic()))
         {
-            logger.LogWarning("[Broker url: {brokerUrl}] Broker host resolves to an address that is not public.", host);
+            logger.LogWarning("[BrokerUrl: {BrokerUrl}] Broker host resolves to an address that is not public.", host);
             return Result<IPAddress[]>.Failure(AddressNotAllowed);
         }
 

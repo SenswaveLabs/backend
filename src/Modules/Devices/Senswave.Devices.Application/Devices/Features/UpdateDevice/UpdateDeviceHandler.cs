@@ -32,7 +32,7 @@ public class UpdateDeviceHandler(
 
         if (device is null)
         {
-            logger.LogWarning("[User: {userId}] [Device: {deviceId}] Device not found.", request.UserId, request.DeviceId);
+            logger.LogWarning("[UserId: {UserId}] [DeviceId: {DeviceId}] Device not found.", request.UserId, request.DeviceId);
             return Result.Failure(UpdateDeviceErrors.DeviceNotFound);
         }
 
@@ -41,7 +41,7 @@ public class UpdateDeviceHandler(
 
         if (!await NameToChange(device, request, cancellationToken))
         {
-            logger.LogWarning("[User: {userId}] [Device: {deviceId}] Device name already used.", request.UserId, request.DeviceId);
+            logger.LogWarning("[UserId: {UserId}] [DeviceId: {DeviceId}] Device name already used.", request.UserId, request.DeviceId);
             return Result.Failure(UpdateDeviceErrors.NameAlreadyUsed);
         }
 
@@ -50,7 +50,7 @@ public class UpdateDeviceHandler(
         var roomToChangeSuccess = await RoomToChange(device, request, cancellationToken);
         if (!roomToChangeSuccess)
         {
-            logger.LogWarning("[User: {userId}] [Device: {deviceId}] Room not found or access denied.", request.UserId, request.DeviceId);
+            logger.LogWarning("[UserId: {UserId}] [DeviceId: {DeviceId}] Room not found or access denied.", request.UserId, request.DeviceId);
             return Result.Failure(UpdateDeviceErrors.RoomNotFound);
         }
 
@@ -65,7 +65,7 @@ public class UpdateDeviceHandler(
 
             if (tile.IsFailure)
             {
-                logger.LogWarning("[User: {userId}] [Device: {deviceId}] Failed to set {tileType} tile.", request.UserId, request.DeviceId, request.TileType);
+                logger.LogWarning("[UserId: {UserId}] [DeviceId: {DeviceId}] [TileType: {TileType}] Failed to set tile.", request.UserId, request.DeviceId, request.TileType);
                 return Result.Failure(tile.Errors);
             }
         }
@@ -81,13 +81,13 @@ public class UpdateDeviceHandler(
 
             if (presenceOperation == null)
             {
-                logger.LogWarning("[User: {userId}] [Device: {deviceId}] Operation not found for presence.", request.UserId, request.DeviceId);
+                logger.LogWarning("[UserId: {UserId}] [DeviceId: {DeviceId}] Operation not found for presence.", request.UserId, request.DeviceId);
                 return Result.Failure(UpdateDeviceErrors.PresenceOperationNotFound);
             }
 
             if (presenceOperation.Type != OperationType.Boolean)
             {
-                logger.LogWarning("[User: {userId}] [Device: {deviceId}] Invalid operation type for presence.", request.UserId, request.DeviceId);
+                logger.LogWarning("[UserId: {UserId}] [DeviceId: {DeviceId}] Invalid operation type for presence.", request.UserId, request.DeviceId);
                 return Result.Failure(UpdateDeviceErrors.InvalidPresenceOperationType);
             }
 
@@ -100,11 +100,11 @@ public class UpdateDeviceHandler(
 
         if (!result)
         {
-            logger.LogError("[Device: {deviceId}] Failed to update device.", request.DeviceId);
+            logger.LogError("[DeviceId: {DeviceId}] Failed to update device.", request.DeviceId);
             return Result.Failure(UpdateDeviceErrors.FailedToUpdate, result.Errors);
         }
 
-        logger.LogInformation("[User: {userId}] [Device: {deviceId}] Device updated successfully.", request.UserId, request.DeviceId);
+        logger.LogInformation("[UserId: {UserId}] [DeviceId: {DeviceId}] Device updated successfully.", request.UserId, request.DeviceId);
         await messageBus.Publish(new DeviceConfigurationChangedEvent
         {
             OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,

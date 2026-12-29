@@ -48,7 +48,7 @@ public class DataSourcesRemoveConsumer(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[User: {userId}] Error occurred while removing data sources.", context.Message.UserId);
+            logger.LogError(ex, "[UserId: {UserId}] Error occurred while removing data sources.", context.Message.UserId);
             var response = BaseInternalResponse.Failure(Error.ServerError("HomesRemovalServerError", "Failed to remove homes or linked entites. Please try again or remove datasources manually.")) as DataSourcesRemoveResponse;
             await context.RespondAsync(response!);
         }
@@ -58,13 +58,13 @@ public class DataSourcesRemoveConsumer(
     {
         foreach (var broker in brokers)
         {
-            logger.LogDebug("[UserId: {userId}] [Broker: {brokerId}] Removing broker for user.", context.Message.UserId, broker.Id);
+            logger.LogDebug("[UserId: {UserId}] [BrokerId: {BrokerId}] Removing broker for user.", context.Message.UserId, broker.Id);
 
             var result = await clientProxy.Stop(broker.Id, context.CancellationToken);
 
             if (result.IsFailure && result.Errors.Length >= 1 && result.Errors.First().Code != "ClientDoesNotExist")
             {
-                logger.LogError("[UserId: {userId}] [Broker: {brokerId}] Failed to stop broker before removal.", context.Message.UserId, broker.Id);
+                logger.LogError("[UserId: {UserId}] [BrokerId: {BrokerId}] Failed to stop broker before removal.", context.Message.UserId, broker.Id);
                 return false;
             }
         }

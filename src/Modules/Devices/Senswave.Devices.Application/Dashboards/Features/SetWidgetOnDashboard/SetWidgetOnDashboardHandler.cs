@@ -27,7 +27,7 @@ public class SetWidgetOnDashboardHandler(
 
         if (!widgetExists)
         {
-            logger.LogWarning("[UserId: {UserId}] attempted to set a non-existing widget: {WidgetId} on dashboard: {DashboardId}.",
+            logger.LogWarning("[UserId: {UserId}] [WidgetId: {WidgetId}] [DashboardId: {DashboardId}] User attempted to set a non-existing widget on dashboard.",
                 request.UserId,
                 request.WidgetId,
                 request.DashboardId);
@@ -38,7 +38,7 @@ public class SetWidgetOnDashboardHandler(
 
         if (!validDeviceMembership)
         {
-            logger.LogWarning("[UserId: {UserId}] attempted to set widget: {WidgetId} on dashboard: {DashboardId} without valid device membership.",
+            logger.LogWarning("[UserId: {UserId}] [WidgetId: {WidgetId}] [DashboardId: {DashboardId}] User attempted to set widget on dashboard without valid device membership.",
                 request.UserId,
                 request.WidgetId,
                 request.DashboardId);
@@ -51,7 +51,7 @@ public class SetWidgetOnDashboardHandler(
 
         if (dashboardResult.IsFailure)
         {
-            logger.LogError("[UserId: {UserId}] failed to create dashboard for widget placement: {DashboardId}.",
+            logger.LogError("[UserId: {UserId}] [DashboardId: {DashboardId}] Failed to create dashboard for widget placement.",
                 request.UserId,
                 request.DashboardId);
             return Result.Failure(dashboardResult.Errors);
@@ -70,7 +70,7 @@ public class SetWidgetOnDashboardHandler(
 
         if (validationResult.IsFailure)
         {
-            logger.LogWarning("[UserId: {UserId}] failed to add widget: {WidgetId} to dashboard: {DashboardId}.",
+            logger.LogWarning("[UserId: {UserId}] [WidgetId: {WidgetId}] [DashboardId: {DashboardId}] Failed to add widget to dashboard.",
                 request.UserId,
                 request.WidgetId,
                 request.DashboardId);
@@ -83,14 +83,14 @@ public class SetWidgetOnDashboardHandler(
 
         if (updateResult.IsFailure)
         {
-            logger.LogError("[UserId: {UserId}] failed to update dashboard: {DashboardId} with widget: {WidgetId}.",
+            logger.LogError("[UserId: {UserId}] [DashboardId: {DashboardId}] [WidgetId: {WidgetId}] Failed to update dashboard with widget.",
                 request.UserId,
                 request.DashboardId,
                 request.WidgetId);
             return Result.Failure(updateResult.Errors);
         }
 
-        logger.LogInformation("[UserId: {UserId}] successfully set widget: {WidgetId} on dashboard: {DashboardId}.",
+        logger.LogInformation("[UserId: {UserId}] [WidgetId: {WidgetId}] [DashboardId: {DashboardId}] Widget set on dashboard successfully.",
             request.UserId,
             request.WidgetId,
             request.DashboardId);

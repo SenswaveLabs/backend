@@ -13,7 +13,7 @@ public class SubscriptionUsageConsumer(
             context.Message.SubscriptionId, context.CancellationToken);
 
         logger.LogInformation(
-            "[Subscription: {subscriptionId}] Found {count} operations referencing this subscription.",
+            "[SubscriptionId: {SubscriptionId}] [Count: {Count}] Counted operations that reference the subscription.",
             context.Message.SubscriptionId, operations.Count);
 
         await context.RespondAsync(new SubscriptionUsageResponse

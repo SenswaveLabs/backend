@@ -23,7 +23,7 @@ public class CreateAutomationHandler(
         var homeOwnerResult = await GetHomeOwner(request.HomeId);
         if (homeOwnerResult.IsFailure)
         {
-            logger.LogError("[Home: {homeId}] Failed to get home owner.", request.HomeId);
+            logger.LogError("[HomeId: {HomeId}] Failed to get home owner.", request.HomeId);
             return Result<Automation>.Failure(CreateAutomationErrors.FailedToGetHomeOwner);
         }
 
@@ -75,7 +75,7 @@ public class CreateAutomationHandler(
 
         if (options.Value.Limits.AutomationsPerHome <= automationsCount)
         {
-            logger.LogWarning("[Home: {homeId}] Automations limit reached.", request.HomeId);
+            logger.LogWarning("[HomeId: {HomeId}] Automations limit reached.", request.HomeId);
             return Result<Automation>.Failure(CreateAutomationErrors.AutomationsLimitReached);
         }
 
@@ -97,7 +97,7 @@ public class CreateAutomationHandler(
         if (result.IsFailure)
             return Result<Automation>.Failure(CreateAutomationErrors.FailedToCreate);
 
-        logger.LogInformation("[Automation: {automationId}] Automation created.", automation.Id);
+        logger.LogInformation("[AutomationId: {AutomationId}] Automation created.", automation.Id);
 
         return Result<Automation>.Success(automation);
     }
@@ -137,9 +137,9 @@ public class CreateAutomationHandler(
 
             var isSavedToDb = await commandRepository.CreateHomeReference(homeReference, cancellationToken);
             if (isSavedToDb.IsSuccess)
-                logger.LogDebug("[HomeReference] Created new home reference for Home: {homeId}, Owner: {ownerId}", homeId, ownerId);
+                logger.LogDebug("[HomeId: {HomeId}] [OwnerId: {OwnerId}] Home reference created.", homeId, ownerId);
             else
-                logger.LogError("[HomeReference] Failed to create home reference for Home: {homeId}, Owner: {ownerId}", homeId, ownerId);
+                logger.LogError("[HomeId: {HomeId}] [OwnerId: {OwnerId}] Failed to create home reference.", homeId, ownerId);
         }
         return homeReference;
     }
@@ -151,7 +151,7 @@ public class CreateAutomationHandler(
             .GetResponse<HomeResponse>(new HomeRequest { HomeId = homeId });
         if (response.Message.IsFailure)
         {
-            logger.LogError("[Home: {homeId}] Failed to get home owner from Home module ", homeId);
+            logger.LogError("[HomeId: {HomeId}] Failed to get home owner from the homes module.", homeId);
             return Result<Guid>.Failure(CreateAutomationErrors.FailedToGetHomeOwner);
         }
 

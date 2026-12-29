@@ -11,15 +11,15 @@ public class WidgetActionEventConsumer(
     {
         try
         {
-            logger.LogInformation("[Device: {deviceId}] Device update for widgets.", context.Message.DeviceId);
+            logger.LogInformation("[DeviceId: {DeviceId}] Device update for widgets.", context.Message.DeviceId);
 
             await service.UpdateWidgets(context.Message.DeviceId, context.Message.WidgetIds);
 
-            logger.LogInformation("[Device: {deviceId}] Widgets update sent successfully", context.Message.DeviceId);
+            logger.LogInformation("[DeviceId: {DeviceId}] Widgets update sent successfully.", context.Message.DeviceId);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Device: {deviceId}] Failed to send device update.", context.Message.DeviceId);
+            logger.LogError(ex, "[DeviceId: {DeviceId}] Failed to send device update.", context.Message.DeviceId);
         }
     }
 }

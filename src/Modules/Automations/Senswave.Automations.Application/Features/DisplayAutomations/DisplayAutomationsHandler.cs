@@ -27,7 +27,7 @@ public class DisplayAutomationsHandler(
 
         if (homeReference is null)
         {
-            logger.LogInformation("[Home: {homeId}] Home has no automations, returning an empty list.", request.HomeId);
+            logger.LogInformation("[HomeId: {HomeId}] Home has no automations, returning an empty list.", request.HomeId);
             return Result<Models.AutomationListModel>.Success(new()
             {
                 HomeRunLimits = Models.HomeRunLimitsModel.ToDto(null, options.Value.Limits, timeProvider.GetUtcNow().UtcDateTime)

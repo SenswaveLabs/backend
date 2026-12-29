@@ -22,7 +22,7 @@ public class CreateHomeHandler(
 
         if (exists)
         {
-            logger.LogWarning("[User: {UserId}] Home with name '{Name}' already exists.", request.UserId, request.Name);
+            logger.LogWarning("[UserId: {UserId}] [Name: {Name}] Home with this name already exists.", request.UserId, request.Name);
             return Result<Home>.Failure(CreateHomeErrors.NameAlreadyUsed);
         }
 
@@ -40,7 +40,7 @@ public class CreateHomeHandler(
 
             if (response.Message.IsFailure)
             {
-                logger.LogError("[User: {UserId}] Failed to access data source {DataSourceId}.", request.UserId, request.DataSourceId.Value);
+                logger.LogError("[UserId: {UserId}] [DataSourceId: {DataSourceId}] Failed to access data source.", request.UserId, request.DataSourceId.Value);
                 return Result<Home>.Failure(AssignHomeDataSourceErrors.DataSourceIsNotOwned);
             }
 
@@ -48,7 +48,7 @@ public class CreateHomeHandler(
 
             if (dataSourceUsed > 0)
             {
-                logger.LogWarning("[User: {UserId}] Data source {DataSourceId} is already assigned to another home.", request.UserId, request.DataSourceId.Value);
+                logger.LogWarning("[UserId: {UserId}] [DataSourceId: {DataSourceId}] Data source is already assigned to another home.", request.UserId, request.DataSourceId.Value);
                 return Result<Home>.Failure(AssignHomeDataSourceErrors.DataSourceAlreadyUsed);
             }
 
@@ -75,7 +75,7 @@ public class CreateHomeHandler(
 
         if (options.Value.Limits.Homes <= currentUserHomes)
         {
-            logger.LogError("[User: {UserId}] Cannot create home, limit reached: {Limit}.", request.UserId, options.Value.Limits.Homes);
+            logger.LogError("[UserId: {UserId}] [Limit: {Limit}] Cannot create home, limit reached.", request.UserId, options.Value.Limits.Homes);
             return Result<Home>.Failure(CreateHomeErrors.LimitOfHomesReached);
         }
 
@@ -92,7 +92,7 @@ public class CreateHomeHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[User: {UserId}] Failed to create home.", request.UserId);
+            logger.LogError("[UserId: {UserId}] Failed to create home.", request.UserId);
             return Result<Home>.Failure(result.Errors);
         }
 

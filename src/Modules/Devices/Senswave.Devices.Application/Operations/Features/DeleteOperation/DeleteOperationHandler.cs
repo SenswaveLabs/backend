@@ -30,7 +30,7 @@ public class DeleteOperationHandler(
 
         if (hasWidget)
         {
-            logger.LogWarning("[User: {UserId}] Attempted to delete operation with widgets: {OperationId}.",
+            logger.LogWarning("[UserId: {UserId}] [OperationId: {OperationId}] User attempted to delete operation with widgets.",
                 request.UserId,
                 request.OperationId);
             return Result.Failure(DeleteOperationErrors.WidgetConflict);
@@ -43,7 +43,7 @@ public class DeleteOperationHandler(
 
         if (usedInDeviceTile)
         {
-            logger.LogWarning("[User: {UserId}] Attempted to delete operation used in device tile: {OperationId}.",
+            logger.LogWarning("[UserId: {UserId}] [OperationId: {OperationId}] User attempted to delete operation used in device tile.",
                 request.UserId,
                 request.OperationId);
             return Result.Failure(DeleteOperationErrors.DeviceTileConfilict);
@@ -53,13 +53,13 @@ public class DeleteOperationHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[User: {UserId}] Failed to delete operation: {OperationId}.",
+            logger.LogError("[UserId: {UserId}] [OperationId: {OperationId}] Failed to delete operation.",
                 request.UserId,
                 request.OperationId);
             return Result.Failure(result.Errors);
         }
 
-        logger.LogInformation("[User: {UserId}] Successfully deleted operation: {OperationId}.",
+        logger.LogInformation("[UserId: {UserId}] [OperationId: {OperationId}] Successfully deleted operation.",
             request.UserId,
             request.OperationId);
         await messageBus.Publish(new DeviceConfigurationChangedEvent

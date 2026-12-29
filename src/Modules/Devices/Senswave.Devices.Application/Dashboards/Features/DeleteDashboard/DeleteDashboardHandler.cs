@@ -26,11 +26,11 @@ public class DeleteDashboardHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[UserId: {UserId}][DashboardId: {DashboardId}] Failed to delete dashboard.", request.UserId, request.DashboardId);
+            logger.LogError("[UserId: {UserId}] [DashboardId: {DashboardId}] Failed to delete dashboard.", request.UserId, request.DashboardId);
             return Result.Failure(result.Errors);
         }
 
-        logger.LogInformation("[UserId: {UserId}][DashboardId: {DashboardId}] Dashboard deleted successfully.", request.UserId, request.DashboardId);
+        logger.LogInformation("[UserId: {UserId}] [DashboardId: {DashboardId}] Dashboard deleted successfully.", request.UserId, request.DashboardId);
         if (dashboard is not null)
         {
             await messageBus.Publish(new DeviceConfigurationChangedEvent

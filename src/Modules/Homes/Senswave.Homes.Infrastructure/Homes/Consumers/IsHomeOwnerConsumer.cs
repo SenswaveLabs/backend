@@ -18,13 +18,13 @@ public class IsHomeOwnerConsumer(
 
         if (homeOwnership)
         {
-            logger.LogInformation("[Home: {homeId}][User: {userId}] User is the owner of the home.",
+            logger.LogInformation("[HomeId: {HomeId}] [UserId: {UserId}] User is the owner of the home.",
                 context.Message.HomeId, context.Message.UserId);
             response.StatusCode = InternalRequestStatus.Success;
         }
         else
         {
-            logger.LogWarning("[Home: {homeId}][User: {userId}] User is not the owner of the home.",
+            logger.LogWarning("[HomeId: {HomeId}] [UserId: {UserId}] User is not the owner of the home.",
                 context.Message.HomeId, context.Message.UserId);
         }
 

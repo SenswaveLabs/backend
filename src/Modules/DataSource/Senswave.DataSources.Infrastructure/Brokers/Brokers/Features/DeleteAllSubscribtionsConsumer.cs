@@ -26,12 +26,12 @@ internal sealed class DeleteAllSubscribtionsConsumer(
         if (removeResult.IsFailure)
         {
             var error = removeResult?.Errors[0] ?? Error.Failure("UnexpectedDeleteSubscribtionsError", "An unexpected error occurred while deleting subscriptions.");
-            logger.LogError("[DataSource: {dataSourceId}] Failed to delete all subscriptions. Error: {error}", context.Message.DataSourceId, error);
+            logger.LogError("[DataSourceId: {DataSourceId}] [Error: {Error}] Failed to delete all subscriptions.", context.Message.DataSourceId, error);
             response = BaseInternalResponse.Failure(error);
         }
         else
         {
-            logger.LogInformation("[DataSource: {dataSourceId}] Deleted all subscriptions.", context.Message.DataSourceId);
+            logger.LogInformation("[DataSourceId: {DataSourceId}] Deleted all subscriptions.", context.Message.DataSourceId);
 
             var broker = await brokerQueryRepository.GetBroker(context.Message.DataSourceId, context.CancellationToken);
             if (broker is not null && subscriptionsCount > 0)

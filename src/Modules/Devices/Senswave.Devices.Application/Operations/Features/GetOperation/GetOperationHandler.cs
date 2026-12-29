@@ -21,7 +21,7 @@ public class GetOperationHandler(
 
         if (operation is null)
         {
-            logger.LogWarning("[User: {UserId}] Operation not found: {OperationId}.",
+            logger.LogWarning("[UserId: {UserId}] [OperationId: {OperationId}] Operation not found.",
                 request.UserId,
                 request.OperationId);
             return Result<ExtendedOperationModel>.Failure(GetOperationError.OperationNotFound);
@@ -38,7 +38,7 @@ public class GetOperationHandler(
 
         if (topicResponse.Message.IsFailure)
         {
-            logger.LogWarning("[User: {UserId}] Failed to retrieve topic for operation: {OperationId}.",
+            logger.LogWarning("[UserId: {UserId}] [OperationId: {OperationId}] Failed to retrieve topic for operation.",
                 request.UserId,
                 request.OperationId);
             return Result<ExtendedOperationModel>.Failure(GetOperationError.TopicNotFound);
@@ -50,7 +50,7 @@ public class GetOperationHandler(
             Topic = topicResponse.Message.Topic
         };
 
-        logger.LogInformation("[User: {UserId}] Retrieved operation details for operation: {OperationId}",
+        logger.LogInformation("[UserId: {UserId}] [OperationId: {OperationId}] Retrieved operation details.",
             request.UserId,
             request.OperationId);
         return Result<ExtendedOperationModel>.Success(extendedOperation);

@@ -19,7 +19,7 @@ public sealed class GetDevicesHandler(
         if (!homeAccess.CanDisplay())
         {
             logger.LogWarning(
-                "[UserId: {UserId}][HomeId: {HomeId}] User cannot list devices for home.",
+                "[UserId: {UserId}] [HomeId: {HomeId}] User cannot list devices for home.",
                 request.UserId,
                 request.HomeId);
             return Result<GetDevicesModel>.Failure(DeviceAccessErrors.HomeNotFound);
@@ -32,7 +32,7 @@ public sealed class GetDevicesHandler(
 
         if (home is null)
         {
-            logger.LogWarning("[UserId: {UserId}][HomeId: {HomeId}] Home not found.", request.UserId, request.HomeId);
+            logger.LogWarning("[UserId: {UserId}] [HomeId: {HomeId}] Home not found.", request.UserId, request.HomeId);
             return Result<GetDevicesModel>.Failure(DeviceAccessErrors.HomeNotFound);
         }
 
@@ -72,7 +72,7 @@ public sealed class GetDevicesHandler(
         }).ToList();
 
         logger.LogInformation(
-            "[UserId: {UserId}][HomeId: {HomeId}] Retrieved {Count} lightweight devices.",
+            "[UserId: {UserId}] [HomeId: {HomeId}] [Count: {Count}] Retrieved lightweight devices.",
             request.UserId,
             request.HomeId,
             items.Count);

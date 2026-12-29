@@ -31,7 +31,7 @@ public class RoleInitializer(UsersContext dbContext,
 
         if (roleExists is not null)
         {
-            logger.LogInformation("Role {role} already exists.", roleData.Name);
+            logger.LogInformation("[Role: {Role}] Role already exists.", roleData.Name);
             return;
         }
 

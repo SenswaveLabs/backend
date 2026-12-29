@@ -14,7 +14,7 @@ internal sealed class ClientStateHandler(
 
         if (broker is null)
         {
-            logger.LogWarning("[User: {userId}] Broker with id = {brokerId} not found.", request.UserId, request.BrokerId);
+            logger.LogWarning("[UserId: {UserId}] [BrokerId: {BrokerId}] Broker not found.", request.UserId, request.BrokerId);
             return Result<ClientStateModel>.Failure(ClientStateErrors.BrokerNotFound);
         }
 
@@ -22,7 +22,7 @@ internal sealed class ClientStateHandler(
 
         if (state.IsFailure)
         {
-            logger.LogError("[User: {userId}] [Broker: {brokerId}] Failed to get client state.",
+            logger.LogError("[UserId: {UserId}] [BrokerId: {BrokerId}] Failed to get client state.",
                 request.UserId, request.BrokerId);
             return Result<ClientStateModel>.Failure(ClientStateErrors.FailedToGetStatus);
         }
@@ -37,7 +37,7 @@ internal sealed class ClientStateHandler(
         if (latestSession is not null && latestSession.Id != Guid.Empty)
             response.LatestSession = latestSession.Id;
 
-        logger.LogInformation("[User: {userId}] [Broker: {brokerId}] Client state retrieved successfully.", request.UserId, request.BrokerId);
+        logger.LogInformation("[UserId: {UserId}] [BrokerId: {BrokerId}] Client state retrieved successfully.", request.UserId, request.BrokerId);
         return Result<ClientStateModel>.Success(response);
     }
 }

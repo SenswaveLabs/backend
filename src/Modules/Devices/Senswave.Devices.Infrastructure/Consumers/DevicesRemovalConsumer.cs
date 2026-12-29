@@ -39,7 +39,7 @@ public class DevicesRemovalConsumer(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[User: {userId}] Error occurred while removing devices.", context.Message.UserId);
+            logger.LogError(ex, "[UserId: {UserId}] Error occurred while removing devices.", context.Message.UserId);
             var response = BaseInternalResponse.Failure(Error.ServerError("DevicesRemovalServerError", "Failed to remove devices or linked entites. Please try again or remove devices, dashboards etc. manually.")) as DevicesRemoveResponse;
             await context.RespondAsync(response!);
         }

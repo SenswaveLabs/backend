@@ -48,7 +48,7 @@ internal sealed class OperationActionService(
 
             if (operationImplementation.IsFailure)
             {
-                logger.LogCritical("[Operation: {operationId}] Failed to create operation implementation when processing payload.",
+                logger.LogCritical("[OperationId: {OperationId}] Failed to create operation implementation when processing payload.",
                     operation.Id);
                 continue;
             }
@@ -72,7 +72,7 @@ internal sealed class OperationActionService(
 
         if (!updateSaved)
         {
-            logger.LogError("[DataSourceReferenceId {dataSourceReferenceId}] Failed to process message.",
+            logger.LogError("[SubscriptionId: {SubscriptionId}] Failed to process message.",
                 dataSourceSubscribtionReferenceId);
             return Result<List<Guid>>.Failure(FailedToProcessMessage);
         }
@@ -89,7 +89,7 @@ internal sealed class OperationActionService(
         await cleanupRepository
             .RemoveOperationValues(operationIds, _maxOperationValues, cancellationToken);
 
-        logger.LogInformation("[DataSourceReferenceId {dataSourceReferenceId}] Successfully processed message for {Count} operations.",
+        logger.LogInformation("[SubscriptionId: {SubscriptionId}] [Count: {Count}] Successfully processed message for operations.",
             dataSourceSubscribtionReferenceId, operationIds.Count);
 
         return Result<List<Guid>>.Success(operationIds);
@@ -104,13 +104,13 @@ internal sealed class OperationActionService(
 
         if (!sendingResult)
         {
-            logger.LogError("[Operation: {operationId}] Failed to send message to device", operationId);
+            logger.LogError("[OperationId: {OperationId}] Failed to send message to device.", operationId);
             return sendingResult;
         }
 
         if (!sendingResult.Data.SendEvents)
         {
-            logger.LogInformation("[Operation: {operationId}] Successfully sent updates to device without events.",
+            logger.LogInformation("[OperationId: {OperationId}] Successfully sent updates to device without events.",
                 operationId);
 
             return sendingResult;
@@ -122,7 +122,7 @@ internal sealed class OperationActionService(
 
             if (operation is null)
             {
-                logger.LogWarning("[Operation: {operationId}] Failed to send updates however operation was send to device.",
+                logger.LogWarning("[OperationId: {OperationId}] Failed to send updates, but operation was sent to device.",
                     operationId);
                 return Result<OperationAssembledModel>.Success(sendingResult.Data);
             }
@@ -136,14 +136,14 @@ internal sealed class OperationActionService(
 
             await bus.Publish(processedEvent, cancellationToken);
 
-            logger.LogInformation("[Operation: {operationId}] Successfully sent updates to device.",
+            logger.LogInformation("[OperationId: {OperationId}] Successfully sent updates to device.",
                 operationId);
 
             return Result<OperationAssembledModel>.Success(sendingResult.Data);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Operation: {operationId}] Failed to send updates however operation was send to device.",
+            logger.LogError(ex, "[OperationId: {OperationId}] Failed to send updates, but operation was sent to device.",
                 operationId);
             return Result<OperationAssembledModel>.Success(sendingResult.Data);
         }
@@ -160,7 +160,7 @@ internal sealed class OperationActionService(
 
             if (operation is null)
             {
-                logger.LogWarning("[Operation: {operationId}] Failed to load operation.", operationId);
+                logger.LogWarning("[OperationId: {OperationId}] Failed to load operation.", operationId);
                 return Result<OperationAssembledModel>.Failure(FailedToFindOperation);
             }
 
@@ -168,7 +168,7 @@ internal sealed class OperationActionService(
 
             if (operationImplementationResult.IsFailure)
             {
-                logger.LogCritical("[Operation: {operationId}] Failed to create operation implementation when creating payload.", operationId);
+                logger.LogCritical("[OperationId: {OperationId}] Failed to create operation implementation when creating payload.", operationId);
                 return Result<OperationAssembledModel>.Failure(FailedToCreateOperationForCreatingPayload);
             }
 
@@ -178,7 +178,7 @@ internal sealed class OperationActionService(
 
             if (!assemblingResult)
             {
-                logger.LogError("[Operation: {operationId}] Failed to assemble message.", operationId);
+                logger.LogError("[OperationId: {OperationId}] Failed to assemble message.", operationId);
                 return Result<OperationAssembledModel>.Failure(AssemblingError);
             }
 
@@ -192,7 +192,7 @@ internal sealed class OperationActionService(
 
             if (published.Message.IsFailure)
             {
-                logger.LogError("[Operation: {operationId}] Failed to send message to device.", operationId);
+                logger.LogError("[OperationId: {OperationId}] Failed to send message to device.", operationId);
                 return Result<OperationAssembledModel>.Failure(FailedToPublishMessage, [published.Message.Error]);
             }
 
@@ -200,19 +200,19 @@ internal sealed class OperationActionService(
 
             if (saveOperationValueOnUserAction)
             {
-                logger.LogInformation("[Operation: {operationId}] Using data persistence on action.", operationId);
+                logger.LogInformation("[OperationId: {OperationId}] Using data persistence on action.", operationId);
 
                 await commandRepository.UpdateOperationWithValue(operation, assemblingResult.Data.Value, cancellationToken);
                 await cleanupRepository.RemoveOperationValues(operation.Id, _maxOperationValues, cancellationToken);
                 assemblingResult.Data.SendEvents = true;
             }
 
-            logger.LogInformation("[Operation: {operationId}] Successfully assembled and sent message to device.", operationId);
+            logger.LogInformation("[OperationId: {OperationId}] Successfully assembled and sent message to device.", operationId);
             return Result<OperationAssembledModel>.Success(assemblingResult.Data);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Operation: {operationId}] Failed to assemble and send message.", operationId);
+            logger.LogError(ex, "[OperationId: {OperationId}] Failed to assemble and send message.", operationId);
             return Result<OperationAssembledModel>.Failure(FailedToPublishMessage);
         }
     }

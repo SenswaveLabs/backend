@@ -11,15 +11,15 @@ public class DeviceTileActionEventConsumer(
     {
         try
         {
-            logger.LogInformation("[Device: {deviceID}] Device update", context.Message.DeviceId);
+            logger.LogInformation("[DeviceId: {DeviceId}] Device update.", context.Message.DeviceId);
 
             await service.UpdateDeviceTile(context.Message.DeviceId);
 
-            logger.LogInformation("[Device: {deviceID}] Device tile update sent successfully", context.Message.DeviceId);
+            logger.LogInformation("[DeviceId: {DeviceId}] Device tile update sent successfully.", context.Message.DeviceId);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Device: {deviceID}] Failed to send device update", context.Message.DeviceId);
+            logger.LogError(ex, "[DeviceId: {DeviceId}] Failed to send device update.", context.Message.DeviceId);
         }
     }
 }

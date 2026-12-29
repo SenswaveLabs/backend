@@ -15,7 +15,7 @@ public class GetSubscribtionsV2QueryHandler(
 
         if (!brokerExists)
         {
-            logger.LogWarning("[User: {userId}] Broker with id = {brokerId} not found.", request.UserId, request.BrokerId);
+            logger.LogWarning("[UserId: {UserId}] [BrokerId: {BrokerId}] Broker not found.", request.UserId, request.BrokerId);
             return Result<IEnumerable<Subscribtion>>.Failure(GetSubscribtionsErrors.BrokerNotFound);
         }
 
@@ -25,12 +25,12 @@ public class GetSubscribtionsV2QueryHandler(
 
         if (subscribtions.Count == 0)
         {
-            logger.LogInformation("[User: {userId}] [Broker: {brokerId}] No subscriptions found on page {page} with size {size}, returning empty list.",
+            logger.LogInformation("[UserId: {UserId}] [BrokerId: {BrokerId}] [Page: {Page}] [Size: {Size}] No subscriptions found on page, returning empty list.",
                 request.UserId, request.BrokerId, request.Page, request.Size);
         }
         else
         {
-            logger.LogInformation("[User: {userId}] [Broker: {brokerId}] Found {count} subscriptions on page {page} with size {size}.",
+            logger.LogInformation("[UserId: {UserId}] [BrokerId: {BrokerId}] [Count: {Count}] [Page: {Page}] [Size: {Size}] Found subscriptions on page.",
                 request.UserId, request.BrokerId, subscribtions.Count, request.Page, request.Size);
         }
 

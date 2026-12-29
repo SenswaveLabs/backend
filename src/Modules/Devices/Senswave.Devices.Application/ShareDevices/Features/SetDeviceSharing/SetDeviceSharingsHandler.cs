@@ -33,13 +33,13 @@ public class SetDeviceSharingsHandler(
 
         if (friendIdResponse.Message.IsFailure)
         {
-            logger.LogWarning("[User: {UserId}] Failed to find user by email.", request.UserId);
+            logger.LogWarning("[UserId: {UserId}] Failed to find user by email.", request.UserId);
             return Result.Failure(SetDeviceSharingsErrors.UserNotFound);
         }
 
         if (friendIdResponse.Message.UserId == request.UserId)
         {
-            logger.LogWarning("[User: {UserId}] Attempted to share device with self.", request.UserId);
+            logger.LogWarning("[UserId: {UserId}] Attempted to share device with self.", request.UserId);
             return Result.Failure(SetDeviceSharingsErrors.SelfSharing);
         }
 
@@ -47,7 +47,7 @@ public class SetDeviceSharingsHandler(
 
         if (device is null)
         {
-            logger.LogWarning("[User: {UserId}] Device not found: {DeviceId}", request.UserId, request.DeviceId);
+            logger.LogWarning("[UserId: {UserId}] [DeviceId: {DeviceId}] Device not found.", request.UserId, request.DeviceId);
             return Result.Failure(SetDeviceSharingsErrors.DeviceNotFound);
         }
 
@@ -61,7 +61,7 @@ public class SetDeviceSharingsHandler(
 
         if (isHomeSharedRequest.Message.IsFailure)
         {
-            logger.LogWarning("[User: {UserId}] Failed to check if home is shared for user: {UserId}", request.UserId, friendIdResponse.Message.UserId);
+            logger.LogWarning("[UserId: {UserId}] [FriendId: {FriendId}] Failed to check if home is shared with friend.", request.UserId, friendIdResponse.Message.UserId);
             return Result.Failure(SetDeviceSharingsErrors.HomeNotShared);
         }
 
@@ -69,7 +69,7 @@ public class SetDeviceSharingsHandler(
 
         if (!result)
         {
-            logger.LogError("[User: {UserId}] [Device: {DeviceId}] Failed to create or update device sharing for user: {UserId}",
+            logger.LogError("[UserId: {UserId}] [DeviceId: {DeviceId}] [FriendId: {FriendId}] Failed to create or update device sharing for friend.",
                 request.UserId,
                 request.DeviceId,
                 friendIdResponse.Message.UserId);
@@ -77,7 +77,7 @@ public class SetDeviceSharingsHandler(
             return Result.Failure(SetDeviceSharingsErrors.SharingCreationFailed);
         }
 
-        logger.LogInformation("[User: {UserId}] [Device: {DeviceId}] Device sharing updated successfully for user: {UserId}",
+        logger.LogInformation("[UserId: {UserId}] [DeviceId: {DeviceId}] [FriendId: {FriendId}] Device sharing updated successfully for friend.",
             request.UserId,
             request.DeviceId,
             friendIdResponse.Message.UserId);

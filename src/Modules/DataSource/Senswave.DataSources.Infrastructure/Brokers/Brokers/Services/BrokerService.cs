@@ -57,37 +57,37 @@ internal sealed class BrokerService(
 
             if (result.ResultCode == MqttClientConnectResultCode.Success)
             {
-                logger.LogInformation("[Broker url: {brokerUrl}][Port: {port}] Broker connection test successful.", url, port);
+                logger.LogInformation("[BrokerUrl: {BrokerUrl}] [Port: {Port}] Broker connection test successful.", url, port);
                 await mqttClient.DisconnectAsync(disconnectOptions, cancellationToken);
                 return Result.Success();
             }
 
-            logger.LogWarning("[Broker url: {brokerUrl}][Port: {port}] Broker connection test failed with result code: {resultCode}", url, port, result.ResultCode);
+            logger.LogWarning("[BrokerUrl: {BrokerUrl}] [Port: {Port}] [ResultCode: {ResultCode}] Broker connection test failed.", url, port, result.ResultCode);
             return Result.Failure(FailedToConnectWithServer);
         }
         catch (MqttConnectingFailedException ex)
         {
-            logger.LogInformation(ex, "[Broker url: {brokerUrl}][Port: {port}] Broker connection test failed due to fail with connecting to broker", url, port);
+            logger.LogInformation(ex, "[BrokerUrl: {BrokerUrl}] [Port: {Port}] Broker connection test failed to connect to broker.", url, port);
             return Result.Failure(FailedToConnectWithServer);
         }
         catch (MqttClientDisconnectedException ex)
         {
-            logger.LogInformation(ex, "[Broker url: {brokerUrl}][Port: {port}] Broker connection test failed due to unexpected disconnection.", url, port);
+            logger.LogInformation(ex, "[BrokerUrl: {BrokerUrl}] [Port: {Port}] Broker connection test failed due to unexpected disconnection.", url, port);
             return Result.Failure(UnexpectedDisconnection);
         }
         catch (MqttCommunicationException ex)
         {
-            logger.LogInformation(ex, "[Broker url: {brokerUrl}][Port: {port}] Broker connection test failed to find broker.", url, port);
+            logger.LogInformation(ex, "[BrokerUrl: {BrokerUrl}] [Port: {Port}] Broker connection test failed to find broker.", url, port);
             return Result.Failure(YourServerIsNotReachable);
         }
         catch (OperationCanceledException ex)
         {
-            logger.LogInformation(ex, "[Broker url: {brokerUrl}][Port: {port}] Btoker connection test timed out.", url, port);
+            logger.LogInformation(ex, "[BrokerUrl: {BrokerUrl}] [Port: {Port}] Broker connection test timed out.", url, port);
             return Result.Failure(OperationTimedout);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Broker url: {brokerUrl}][Port: {port}] Error testing connection to broker.", url, port);
+            logger.LogError(ex, "[BrokerUrl: {BrokerUrl}] [Port: {Port}] Error testing connection to broker.", url, port);
             return Result.Failure(UnknowErrorWhenTestingConnection);
         }
         finally

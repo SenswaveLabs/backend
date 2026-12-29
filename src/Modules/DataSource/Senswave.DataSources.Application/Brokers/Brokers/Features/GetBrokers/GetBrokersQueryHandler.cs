@@ -15,11 +15,11 @@ public class GetBrokersHandler(
 
         if (brokers.Count == 0)
         {
-            logger.LogWarning("[User: {userId}] No brokers found for page {page} with size {size}.", request.UserId, request.Page, request.Size);
+            logger.LogWarning("[UserId: {UserId}] [Page: {Page}] [Size: {Size}] No brokers found on page.", request.UserId, request.Page, request.Size);
             return Result<IEnumerable<Broker>>.Failure(GetBrokersErrors.BrokersNotFound);
         }
 
-        logger.LogInformation("[User: {userId}] Found {count} brokers for page {page} with size {size}.", request.UserId, brokers.Count, request.Page, request.Size);
+        logger.LogInformation("[UserId: {UserId}] [Count: {Count}] [Page: {Page}] [Size: {Size}] Found brokers on page.", request.UserId, brokers.Count, request.Page, request.Size);
         return Result<IEnumerable<Broker>>.Success(brokers);
     }
 }

@@ -21,7 +21,7 @@ public class OperationAccessService(
 
         if (deviceId == default)
         {
-            logger.LogWarning("[User: {userId}] [Operation: {operationId}] Device not found for operation.", userId, operationId);
+            logger.LogWarning("[UserId: {UserId}] [OperationId: {OperationId}] Device not found for operation.", userId, operationId);
             return Result.Failure(OperationNotFound);
         }
 
@@ -37,7 +37,7 @@ public class OperationAccessService(
 
         if (deviceId == default)
         {
-            logger.LogWarning("[User: {userId}] [Operation: {operationId}] Device not found for operation.", userId, operationId);
+            logger.LogWarning("[UserId: {UserId}] [OperationId: {OperationId}] Device not found for operation.", userId, operationId);
             return Result.Failure(OperationNotFound);
         }
 

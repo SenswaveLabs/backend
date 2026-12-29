@@ -19,7 +19,7 @@ internal sealed class DeviceTopologyChangedConsumer(
 
         await service.UpdateTopology(context.Message, connectionIds, context.CancellationToken);
 
-        logger.LogInformation("[Home: {homeId}][Device: {deviceId}] Live update topology updated.",
+        logger.LogInformation("[HomeId: {HomeId}] [DeviceId: {DeviceId}] Live update topology updated.",
             context.Message.HomeId, context.Message.DeviceId);
     }
 }

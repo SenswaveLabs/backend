@@ -16,7 +16,7 @@ public sealed class WidgetActionHandler(
 
         if (!canAct)
         {
-            logger.LogWarning("[Widget: {widgetId}] User has no access to widget.", request.WidgetId);
+            logger.LogWarning("[WidgetId: {WidgetId}] User has no access to widget.", request.WidgetId);
             metrics.RecordAction(DeviceActionSource.Widget, canAct);
             return Result.Failure(canAct.Errors);
         }
@@ -25,11 +25,11 @@ public sealed class WidgetActionHandler(
 
         if (!sendingResult)
         {
-            logger.LogError("[Widget: {widgetId}] Failed to send information to widget.", request.WidgetId);
+            logger.LogError("[WidgetId: {WidgetId}] Failed to send information to widget.", request.WidgetId);
             return Result.Failure(sendingResult.Errors);
         }
 
-        logger.LogInformation("[Widget: {widgetId}] Information was sent to device.", request.WidgetId);
+        logger.LogInformation("[WidgetId: {WidgetId}] Information was sent to device.", request.WidgetId);
         return Result.Success();
     }
 }

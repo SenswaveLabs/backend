@@ -11,7 +11,7 @@ public class SubscribeConsumer(
 {
     public async Task Consume(ConsumeContext<SubscribeNotification> context)
     {
-        logger.LogInformation("[Broker: {brokerId}] Subscribing to topic: {topic}.", context.Message.BrokerId, context.Message.Topic);
+        logger.LogInformation("[BrokerId: {BrokerId}] [Topic: {Topic}] Subscribing to topic.", context.Message.BrokerId, context.Message.Topic);
         await clientService.SubscribeTopicForClient(context.Message.BrokerId, context.Message.Topic, context.CancellationToken);
     }
 }

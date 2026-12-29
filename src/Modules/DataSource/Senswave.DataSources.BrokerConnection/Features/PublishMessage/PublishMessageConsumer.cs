@@ -23,11 +23,11 @@ public class PublishMessageConsumer(
 
         if (result.IsSuccess)
         {
-            logger.LogInformation("[Broker: {brokerId}] Message published to topic: {topic}.", context.Message.BrokerId, context.Message.Topic);
+            logger.LogInformation("[BrokerId: {BrokerId}] [Topic: {Topic}] Message published to topic.", context.Message.BrokerId, context.Message.Topic);
         }
         else
         {
-            logger.LogError("[Broker: {brokerId}] Failed to publish message to topic: {topic}.", context.Message.BrokerId, context.Message.Topic);
+            logger.LogError("[BrokerId: {BrokerId}] [Topic: {Topic}] Failed to publish message to topic.", context.Message.BrokerId, context.Message.Topic);
         }
 
         await context.RespondAsync(status);

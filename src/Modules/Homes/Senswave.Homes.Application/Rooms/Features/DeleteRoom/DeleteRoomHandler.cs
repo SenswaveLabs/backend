@@ -21,7 +21,7 @@ public class DeleteRoomHandler(
 
         if (!canManage)
         {
-            logger.LogWarning("[Delete Room] User {userId} has no access to home {homeId}.", request.UserId, request.HomeId);
+            logger.LogWarning("[UserId: {UserId}] [HomeId: {HomeId}] User has no access to delete the room.", request.UserId, request.HomeId);
             return Result<Room>.Failure(canManage.Errors);
         }
 
@@ -29,7 +29,7 @@ public class DeleteRoomHandler(
 
         if (room is null)
         {
-            logger.LogWarning("[Delete Room] Room {roomId} not found in home {homeId}.", request.RoomId, request.HomeId);
+            logger.LogWarning("[RoomId: {RoomId}] [HomeId: {HomeId}] Room not found in home.", request.RoomId, request.HomeId);
             return Result.Failure(DeleteRoomErrors.RoomNotFound);
         }
 
@@ -43,13 +43,13 @@ public class DeleteRoomHandler(
 
             if (unassignResponse.Message.IsFailure)
             {
-                logger.LogError("[Delete Room] Unassigning devices failed for room {roomId} in home {homeId}.", request.RoomId, request.HomeId);
+                logger.LogError("[RoomId: {RoomId}] [HomeId: {HomeId}] Failed to unassign devices from room.", request.RoomId, request.HomeId);
                 return Result.Failure(DeleteRoomErrors.UnassignDevicesFailed);
             }
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Delete Room] Exception while unassigning devices for room {roomId} in home {homeId}.", request.RoomId, request.HomeId);
+            logger.LogError(ex, "[RoomId: {RoomId}] [HomeId: {HomeId}] Exception while unassigning devices from room.", request.RoomId, request.HomeId);
             return Result.Failure(DeleteRoomErrors.UnassignDevicesFailed);
         }
 
@@ -57,7 +57,7 @@ public class DeleteRoomHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[Delete Room] Failed to delete room {roomId} in home {homeId}.", request.RoomId, request.HomeId);
+            logger.LogError("[RoomId: {RoomId}] [HomeId: {HomeId}] Failed to delete room.", request.RoomId, request.HomeId);
             return Result.Failure(result.Errors);
         }
 

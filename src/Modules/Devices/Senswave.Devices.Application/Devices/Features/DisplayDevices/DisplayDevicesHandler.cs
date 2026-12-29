@@ -17,7 +17,7 @@ public sealed class DisplayDevicesHandler(
 
         if (!canDisplay)
         {
-            logger.LogWarning("[User: {userId}][HomeReferenceId: {HomeReferenceId}] User can not get devices for home.",
+            logger.LogWarning("[UserId: {UserId}] [HomeId: {HomeId}] User cannot get devices for home.",
                 request.UserId,
                 request.HomeReferenceId);
 
@@ -40,7 +40,7 @@ public sealed class DisplayDevicesHandler(
 
         if (devices.Count == 0)
         {
-            logger.LogWarning("[UserId: {UserId}][HomeReferenceId: {HomeReferenceId}] No devices found.",
+            logger.LogWarning("[UserId: {UserId}] [HomeId: {HomeId}] No devices found.",
                 request.UserId,
                 request.HomeReferenceId);
 
@@ -59,7 +59,7 @@ public sealed class DisplayDevicesHandler(
             }
             else
             {
-                logger.LogError("[UserId: {UserId}][HomeReferenceId: {HomeReferenceId}] Failed to interpret device with id {DeviceId}. Errors: {Errors}",
+                logger.LogError("[UserId: {UserId}] [HomeId: {HomeId}] [DeviceId: {DeviceId}] [Errors: {Errors}] Failed to interpret device.",
                     request.UserId,
                     request.HomeReferenceId,
                     device.Id,
@@ -67,7 +67,7 @@ public sealed class DisplayDevicesHandler(
             }
         }
 
-        logger.LogInformation("[UserId: {UserId}][HomeReferenceId: {HomeReferenceId}] Successfully retrieved {Count} devices.",
+        logger.LogInformation("[UserId: {UserId}] [HomeId: {HomeId}] [Count: {Count}] Successfully retrieved devices.",
             request.UserId,
             request.HomeReferenceId,
             interpreted.Count);

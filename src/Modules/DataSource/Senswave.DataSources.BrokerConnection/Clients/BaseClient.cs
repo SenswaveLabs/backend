@@ -143,7 +143,7 @@ public abstract class BaseClient : IClient
 
             if (!enteredSemaphore)
             {
-                _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cannot restart client, client state is being changed.",
+                _logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Cannot restart client, client state is being changed.",
                     BrokerId, SessionId);
 
                 return Result.Failure(FailedToManageClientState);
@@ -153,7 +153,7 @@ public abstract class BaseClient : IClient
 
             if (_client.IsConnected)
             {
-                _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cannot restart client when client is already connected.",
+                _logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Cannot restart client when client is already connected.",
                     BrokerId, SessionId);
 
                 return Result.Failure(AlreadyConnected);
@@ -161,7 +161,7 @@ public abstract class BaseClient : IClient
 
             if (_clientStoppedByUser)
             {
-                _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cannot restart client, client was stopped manually.",
+                _logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Cannot restart client, client was stopped manually.",
                     BrokerId, SessionId);
 
                 return Result.Failure(AlreadyDisconnected);
@@ -170,20 +170,20 @@ public abstract class BaseClient : IClient
             await _bus.Publish(ReconnectingLog("Manual restart."), cancellationToken);
             await _client.ReconnectAsync(cancellationToken);
 
-            _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Reconnecting client manually.",
+            _logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Reconnecting client manually.",
                 BrokerId, SessionId);
 
             return Result.Success();
         }
         catch (OperationCanceledException)
         {
-            _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Restart operation was cancelled.",
+            _logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Restart operation was cancelled.",
                 BrokerId, SessionId);
             return Result.Failure(OperationCancelled);
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "[BrokerId: {brokerId}] [SessionId: {sessionId}] Failed to manually reconnect.",
+            _logger.LogError(e, "[BrokerId: {BrokerId}] [SessionId: {SessionId}] Failed to manually reconnect.",
                 BrokerId, SessionId);
             await _bus.Publish(Disconnected("Manual restart failed."), CancellationToken.None);
             Remove = true;
@@ -218,7 +218,7 @@ public abstract class BaseClient : IClient
 
             if (!enteredSemaphore)
             {
-                _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cannot start client, client state is being changed by different operation.",
+                _logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Cannot start client, client state is being changed by different operation.",
                     BrokerId,
                     SessionId);
 
@@ -229,7 +229,7 @@ public abstract class BaseClient : IClient
 
             if (_client.IsConnected)
             {
-                _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cannot start client, client state is being changed.",
+                _logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Cannot start client, client state is being changed.",
                     BrokerId,
                     SessionId);
 
@@ -238,7 +238,7 @@ public abstract class BaseClient : IClient
 
             if (_clientStoppedByUser)
             {
-                _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cannot start client, client was stopped manually.",
+                _logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Cannot start client, client was stopped manually.",
                     BrokerId,
                     SessionId);
                 return Result.Failure(AlreadyDisconnected);
@@ -249,7 +249,7 @@ public abstract class BaseClient : IClient
 
             var options = _optionsBuilder.Build();
 
-            _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Starting connecting client.",
+            _logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Starting connecting client.",
                 BrokerId, SessionId);
 
             var result = await _client.ConnectAsync(options, cancellationToken);
@@ -258,13 +258,13 @@ public abstract class BaseClient : IClient
         }
         catch (OperationCanceledException)
         {
-            _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Start operation was cancelled.",
+            _logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Start operation was cancelled.",
                 BrokerId, SessionId);
             return Result.Failure(OperationCancelled);
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "[BrokerId: {brokerId}] [SessionId: {sessionId}] Failed to start connection with broker.",
+            _logger.LogError(e, "[BrokerId: {BrokerId}] [SessionId: {SessionId}] Failed to start connection with broker.",
                 BrokerId, SessionId);
             return Result.Failure(FailedToStartConnectionWithBroker);
         }
@@ -294,7 +294,7 @@ public abstract class BaseClient : IClient
 
             if (!enteredSemaphore)
             {
-                _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cannot start client, client state is being changed by different operation.",
+                _logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Cannot stop client, client state is being changed by different operation.",
                     BrokerId,
                     SessionId);
 
@@ -305,14 +305,14 @@ public abstract class BaseClient : IClient
 
             if (!_client.IsConnected)
             {
-                _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cannot stop client when client is already disconnected.",
+                _logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Cannot stop client when client is already disconnected.",
                     BrokerId,
                     SessionId);
 
                 return Result.Failure(AlreadyDisconnected);
             }
 
-            _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Stopping client.",
+            _logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Stopping client.",
                 BrokerId,
                 SessionId);
 
@@ -327,7 +327,7 @@ public abstract class BaseClient : IClient
 
             await _bus.Publish(Disconnected("User disconnect."), cancellationToken);
 
-            _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client stopped.",
+            _logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Client stopped.",
                 BrokerId,
                 SessionId);
 
@@ -335,7 +335,7 @@ public abstract class BaseClient : IClient
         }
         catch (OperationCanceledException)
         {
-            _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Stop operation was cancelled.",
+            _logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Stop operation was cancelled.",
                 BrokerId,
                 SessionId);
 
@@ -358,7 +358,7 @@ public abstract class BaseClient : IClient
 
             if (!_client.IsConnected)
             {
-                _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cannot publish message when client is disconnected.",
+                _logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Cannot publish message when client is disconnected.",
                     BrokerId, SessionId);
 
                 return Result.Failure(ClientNotConnected);
@@ -366,14 +366,14 @@ public abstract class BaseClient : IClient
 
             await _client.PublishAsync(BuildMessage(topic, payload), cancellation);
 
-            _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Message published.",
+            _logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] [Topic: {Topic}] Message published.",
                 BrokerId, SessionId, topic);
 
             return Result.Success();
         }
         catch (OperationCanceledException)
         {
-            _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Publish operation was cancelled.",
+            _logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Publish operation was cancelled.",
                 BrokerId, SessionId);
             return Result.Failure(OperationCancelled);
         }
@@ -390,14 +390,14 @@ public abstract class BaseClient : IClient
 
             if (_subscribtions.Contains(topic))
             {
-                _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Subscribtion already exists.",
+                _logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] [Topic: {Topic}] Subscription already exists.",
                     BrokerId, SessionId, topic);
                 return Result.Success();
             }
 
             _subscribtions.Add(topic);
 
-            _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Subscribtion added.",
+            _logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] [Topic: {Topic}] Subscription added.",
                 BrokerId, SessionId, topic);
 
             if (!_client.IsConnected)
@@ -405,14 +405,14 @@ public abstract class BaseClient : IClient
 
             await _client.SubscribeAsync(BuildSubscribtion(topic), cancellationToken);
 
-            _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Subscribtion added to working client.",
+            _logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] [Topic: {Topic}] Subscription added to working client.",
                 BrokerId, SessionId, topic);
 
             return Result.Success();
         }
         catch (OperationCanceledException)
         {
-            _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Subscribe operation was cancelled.",
+            _logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Subscribe operation was cancelled.",
                 BrokerId, SessionId);
 
             return Result.Failure(OperationCancelled);
@@ -431,7 +431,7 @@ public abstract class BaseClient : IClient
 
             if (!removed)
             {
-                _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Failed to remove subscribion.", BrokerId, SessionId, topic);
+                _logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] [Topic: {Topic}] Failed to remove subscription.", BrokerId, SessionId, topic);
                 return Result.Failure([]);
             }
 
@@ -440,14 +440,14 @@ public abstract class BaseClient : IClient
                 await _client.UnsubscribeAsync(BuildUnsubscribtion(topic), cancellationToken);
             }
 
-            _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Subscribtion removed.",
+            _logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] [Topic: {Topic}] Subscription removed.",
                 BrokerId, SessionId, topic);
 
             return Result.Success();
         }
         catch (OperationCanceledException)
         {
-            _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Unsubscribe operation was cancelled.", BrokerId, SessionId);
+            _logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Unsubscribe operation was cancelled.", BrokerId, SessionId);
             return Result.Failure(OperationCancelled);
         }
     }
@@ -486,13 +486,13 @@ public abstract class BaseClient : IClient
 
         try
         {
-            _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client connected.",
+            _logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Client connected.",
                 BrokerId, SessionId);
 
             foreach (var topic in _subscribtions)
             {
                 await _client.SubscribeAsync(BuildSubscribtion(topic));
-                _logger.LogDebug("[BrokerId: {brokerId}] [SessionId: {sessionId}] Subscribed to topic: {topic}",
+                _logger.LogDebug("[BrokerId: {BrokerId}] [SessionId: {SessionId}] [Topic: {Topic}] Subscribed to topic.",
                     BrokerId, SessionId, topic);
             }
 
@@ -504,7 +504,7 @@ public abstract class BaseClient : IClient
         }
         catch (OperationCanceledException)
         {
-            _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cancellation in OnConnected callback.",
+            _logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Cancellation in OnConnected callback.",
                 BrokerId, SessionId);
         }
     }
@@ -536,7 +536,7 @@ public abstract class BaseClient : IClient
 
             if (arg.Reason == MqttClientDisconnectReason.SessionTakenOver)
             {
-                _logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] Session was taken over, client stopping.",
+                _logger.LogError("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Session was taken over, client stopping.",
                     BrokerId, SessionId);
                 await _bus.Publish(Disconnected(arg.Reason.ToString()), DefaultCanncellation);
                 activity?.AddEvent(new("Session taken over."));
@@ -546,7 +546,7 @@ public abstract class BaseClient : IClient
 
             if (arg.Reason == MqttClientDisconnectReason.NotAuthorized)
             {
-                _logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] Could not authorize to client",
+                _logger.LogError("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Could not authorize the client.",
                     BrokerId, SessionId);
                 await _bus.Publish(Disconnected(arg.Reason.ToString()), DefaultCanncellation);
                 activity?.AddEvent(new("Not authorized."));
@@ -559,18 +559,18 @@ public abstract class BaseClient : IClient
 
             if (_clientStoppedByUser)
             {
-                _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client disconnected manually.",
+                _logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Client disconnected manually.",
                     BrokerId, SessionId);
             }
             if (AllowReconnecting)
             {
-                _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client disconnected with reason: {reason}. Reconnecting...",
+                _logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] [Reason: {Reason}] Client disconnected, reconnecting.",
                     BrokerId, SessionId, reason);
                 await Reconnect(reason);
             }
             else
             {
-                _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client not connected, but reconnecting is not allowed.",
+                _logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Client not connected, but reconnecting is not allowed.",
                     BrokerId, SessionId);
                 await _bus.Publish(Disconnected(reason), DefaultCanncellation);
                 activity?.AddEvent(new("Reconnection not allowed."));
@@ -579,7 +579,7 @@ public abstract class BaseClient : IClient
         }
         catch (OperationCanceledException)
         {
-            _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cancellation in OnDisconnected callback.",
+            _logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Cancellation in OnDisconnected callback.",
                 BrokerId, SessionId);
         }
     }
@@ -593,7 +593,7 @@ public abstract class BaseClient : IClient
         if (message.PayloadSegment.Count <= _options.MaximalSizeOfMessageInBytes)
             return false;
 
-        _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Message is too long ignoring message.",
+        _logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] [Topic: {Topic}] Message is too long, ignoring message.",
             BrokerId,
             SessionId,
             message.Topic);
@@ -612,7 +612,7 @@ public abstract class BaseClient : IClient
         {
             if (!_subscribtions.Contains(topic))
             {
-                _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Unsubscribbing to topic that should not be subscribed.",
+                _logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Unsubscribing from topic that should not be subscribed.",
                     BrokerId,
                     SessionId);
                 activity?.AddEvent(new("Topis should be ignored."));
@@ -624,7 +624,7 @@ public abstract class BaseClient : IClient
 
             if (!canProcess)
             {
-                _logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Message could not be processed. Received message too fast",
+                _logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] [Topic: {Topic}] Message received too fast, ignoring message.",
                     BrokerId,
                     SessionId,
                     topic);
@@ -642,7 +642,7 @@ public abstract class BaseClient : IClient
                 SessionId = SessionId,
             };
 
-            _logger.LogTrace("[BrokerId: {brokerId}] [SessionId: {sessionId}] [Topic: {topic}] Received message.",
+            _logger.LogTrace("[BrokerId: {BrokerId}] [SessionId: {SessionId}] [Topic: {Topic}] Received message.",
                 BrokerId,
                 SessionId,
                 topic);
@@ -651,7 +651,7 @@ public abstract class BaseClient : IClient
         }
         catch (OperationCanceledException)
         {
-            _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cancellation in Receive callback.",
+            _logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Cancellation in Receive callback.",
                 BrokerId,
                 SessionId);
 
@@ -672,7 +672,7 @@ public abstract class BaseClient : IClient
             if (Remove || _clientStoppedByUser || _client.IsConnected)
                 return;
 
-            _logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] Broker sent a packet over the size limit, client stopping.",
+            _logger.LogError("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Broker sent a packet over the size limit, client stopping.",
                 BrokerId, SessionId);
 
             Remove = true;
@@ -700,7 +700,7 @@ public abstract class BaseClient : IClient
             // If no access return
             if (!enteredSemaphore)
             {
-                _logger.LogWarning("[BrokerId: {brokerId}] [SessionId: {sessionId}] Cannot reconnect, connection is already restarting.", BrokerId, SessionId);
+                _logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Cannot reconnect, connection is already restarting.", BrokerId, SessionId);
                 activity?.AddEvent(new("No semaphore access."));
                 return;
             }
@@ -722,7 +722,7 @@ public abstract class BaseClient : IClient
                 }
                 catch
                 {
-                    _logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] [ {try}/{total} ] Failed to reconnect.", BrokerId, SessionId, tries, _options.ReconnectAttempts);
+                    _logger.LogError("[BrokerId: {BrokerId}] [SessionId: {SessionId}] [Try: {Try}] [Total: {Total}] Failed to reconnect.", BrokerId, SessionId, tries, _options.ReconnectAttempts);
                 }
 
                 if (_client.IsConnected)

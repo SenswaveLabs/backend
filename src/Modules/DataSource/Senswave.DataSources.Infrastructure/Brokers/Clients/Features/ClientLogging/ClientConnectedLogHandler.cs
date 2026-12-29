@@ -21,9 +21,9 @@ public class ClientConnectedLogHandler(
         var result = await repository.CreateSessionLog(context.Message.SessionId, CreateLog(), context.CancellationToken);
 
         if (result)
-            logger.LogInformation("[BrokerId: {brokerId}] [SessionId: {sessionId}] Client connection stored.", context.Message.BrokerId, context.Message.SessionId);
+            logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Client connection stored.", context.Message.BrokerId, context.Message.SessionId);
         else
-            logger.LogError("[BrokerId: {brokerId}] [SessionId: {sessionId}] Failed to store client connection log.", context.Message.BrokerId, context.Message.SessionId);
+            logger.LogError("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Failed to store client connection log.", context.Message.BrokerId, context.Message.SessionId);
 
         var broker = await brokerQueryRepository.GetBroker(context.Message.BrokerId, context.CancellationToken);
         var internalEvent = new DataSourceStateEvent

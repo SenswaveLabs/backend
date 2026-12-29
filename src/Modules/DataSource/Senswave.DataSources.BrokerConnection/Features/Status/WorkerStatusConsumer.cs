@@ -8,7 +8,7 @@ public class WorkerStatusConsumer(ILogger<WorkerStatusConsumer> logger) : IConsu
 {
     public async Task Consume(ConsumeContext<WorkerStatusRequest> context)
     {
-        logger.LogDebug("Worker status request received. Worker is ok.");
+        logger.LogDebug("Worker status request received, worker is ok.");
         await context.RespondAsync(new WorkerStatusResponse());
     }
 }

@@ -23,7 +23,7 @@ public class CreateWidgetHandler(
 
         if (operation == null)
         {
-            logger.LogError("[Operation:{operation}] Operation not found when creating widget.", request.OperationId);
+            logger.LogError("[OperationId: {OperationId}] Operation not found when creating widget.", request.OperationId);
             return Result<Widget>.Failure(CreateWidgetErrors.OperationNotFound);
         }
 
@@ -39,7 +39,7 @@ public class CreateWidgetHandler(
 
         if (nameUsed)
         {
-            logger.LogError("[Device: {device}] Device name is already used.", operation.DeviceId);
+            logger.LogError("[DeviceId: {DeviceId}] Widget name is already used.", operation.DeviceId);
             return Result<Widget>.Failure(CreateWidgetErrors.WidgetNameAlreadyUsed);
         }
 
@@ -47,7 +47,7 @@ public class CreateWidgetHandler(
 
         if (options.Value.Limits.WidgetsPerOperation <= widgetsCount)
         {
-            logger.LogWarning("[Operation: {operation}] Widgets limit reached.", request.OperationId);
+            logger.LogWarning("[OperationId: {OperationId}] Widgets limit reached.", request.OperationId);
             return Result<Widget>.Failure(CreateWidgetErrors.WidgetsLimitReached);
         }
 
@@ -55,7 +55,7 @@ public class CreateWidgetHandler(
 
         if (widgetResult.IsFailure)
         {
-            logger.LogError("[Device: {device}] [Operation: {operation}] Failed to create widget for device.",
+            logger.LogError("[DeviceId: {DeviceId}] [OperationId: {OperationId}] Failed to create widget for device.",
                 operation.DeviceId,
                 operation.Id);
 
@@ -66,14 +66,14 @@ public class CreateWidgetHandler(
 
         if (!result.IsSuccess)
         {
-            logger.LogError("[Device: {device}] [Operation: {operation}] Failed to save widget.",
+            logger.LogError("[DeviceId: {DeviceId}] [OperationId: {OperationId}] Failed to save widget.",
                 operation.DeviceId,
                 operation.Id);
 
             return Result<Widget>.Failure(CreateWidgetErrors.FailedToSaveWidget, result.Errors);
         }
 
-        logger.LogInformation("[Device: {device}] [Operation: {operation}] Widget created successfully.",
+        logger.LogInformation("[DeviceId: {DeviceId}] [OperationId: {OperationId}] Widget created successfully.",
             operation.DeviceId,
             operation.Id);
         await messageBus.Publish(new DeviceConfigurationChangedEvent

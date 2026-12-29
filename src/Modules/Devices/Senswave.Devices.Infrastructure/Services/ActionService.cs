@@ -59,7 +59,7 @@ internal sealed class ActionService(
 
     private async Task<Result> SendTileAction(Guid deviceId, JsonValue value, CancellationToken cancellationToken)
     {
-        logger.LogDebug("[Device: {deviceId}]Starting device tile action.", deviceId);
+        logger.LogDebug("[DeviceId: {DeviceId}] Starting device tile action.", deviceId);
 
         var presence = await deviceService.IsDevicePresent(deviceId, cancellationToken);
 
@@ -75,26 +75,26 @@ internal sealed class ActionService(
 
         if (!result)
         {
-            logger.LogError("[Device: {deviceId}] Failed to send tile message to device.", deviceId);
+            logger.LogError("[DeviceId: {DeviceId}] Failed to send tile message to device.", deviceId);
             return Result.Failure(result.Errors);
         }
 
         if (result.Data.SendEvents)
         {
-            logger.LogInformation("[Device: {deviceId}] Executing events.",
+            logger.LogInformation("[DeviceId: {DeviceId}] Executing events.",
                 deviceId);
 
             await DeviceTileActionEvent(deviceId, cancellationToken);
             await WidgetActionEvent([assembingResult.Data.OperationId], cancellationToken);
         }
 
-        logger.LogInformation("[Device: {deviceId}] Device tile action finished.", deviceId);
+        logger.LogInformation("[DeviceId: {DeviceId}] Device tile action finished.", deviceId);
         return Result.Success();
     }
 
     private async Task<Result> SendWidgetAction(Guid widgetId, JsonValue value, CancellationToken cancellationToken)
     {
-        logger.LogDebug("[Widget: {widgetId}] Starting widget action.", widgetId);
+        logger.LogDebug("[WidgetId: {WidgetId}] Starting widget action.", widgetId);
 
         var presence = await deviceService.IsDevicePresentByWidgetId(widgetId, cancellationToken);
 
@@ -114,20 +114,20 @@ internal sealed class ActionService(
 
         if (result.Data.SendEvents)
         {
-            logger.LogInformation("[Widget: {widgetId}] Executing widget events.",
+            logger.LogInformation("[WidgetId: {WidgetId}] Executing widget events.",
                 widgetId);
 
             await WidgetActionEvent([preprocessingResult.Data.OperationId], cancellationToken);
             await DeviceTileActionEvent([preprocessingResult.Data.OperationId], cancellationToken);
         }
 
-        logger.LogInformation("[Widget: {widgetId} Widget action finished.", widgetId);
+        logger.LogInformation("[WidgetId: {WidgetId}] Widget action finished.", widgetId);
         return Result.Success();
     }
 
     private async Task<Result> SendExternalAction(Guid operationId, JsonValue value, CancellationToken cancellationToken)
     {
-        logger.LogDebug("[Operation: {operationId}] Starting external action.", operationId);
+        logger.LogDebug("[OperationId: {OperationId}] Starting external action.", operationId);
 
         var presence = await deviceService.IsDevicePresentByOperationId(operationId, cancellationToken);
 
@@ -138,19 +138,19 @@ internal sealed class ActionService(
 
         if (result.IsFailure)
         {
-            logger.LogInformation("[Operation: {operationId}] External action failed.", operationId);
+            logger.LogInformation("[OperationId: {OperationId}] External action failed.", operationId);
             return Result<Guid>.Failure(result.Errors);
         }
 
         if (result.Data.SendEvents)
         {
-            logger.LogDebug("[Operation: {operationId}] Sending events after external action.", operationId);
+            logger.LogDebug("[OperationId: {OperationId}] Sending events after external action.", operationId);
 
             await DeviceTileActionEvent([operationId], cancellationToken);
             await WidgetActionEvent([operationId], cancellationToken);
         }
 
-        logger.LogInformation("[Operation: {operationId}] External action finished.", operationId);
+        logger.LogInformation("[OperationId: {OperationId}] External action finished.", operationId);
         return Result.Success();
     }
 
@@ -166,7 +166,7 @@ internal sealed class ActionService(
 
         if (device is null)
         {
-            logger.LogWarning("[Operations: {operationIds}] Failed to find device for operations or operations are not tile action type.",
+            logger.LogWarning("[OperationIds: {OperationIds}] Failed to find device for operations or operations are not tile action type.",
                 string.Join(", ", operationIds));
 
             return;
@@ -193,7 +193,7 @@ internal sealed class ActionService(
     {
         if (operationIds.Count == 0)
         {
-            logger.LogDebug("No operation Ids provided for widget action event.");
+            logger.LogDebug("No operation ids provided for widget action event.");
             return;
         }
 
@@ -201,7 +201,7 @@ internal sealed class ActionService(
 
         if (deviceId == Guid.Empty)
         {
-            logger.LogError("Failed to find device for operations: {operationIds}", string.Join(", ", operationIds));
+            logger.LogError("[OperationIds: {OperationIds}] Failed to find device for operations.", string.Join(", ", operationIds));
             return;
         }
 
@@ -213,7 +213,7 @@ internal sealed class ActionService(
             WidgetIds = widgetIds
         };
 
-        logger.LogInformation("[Device: {deviceId}] Publishing widget action event for {Count} operations.",
+        logger.LogInformation("[DeviceId: {DeviceId}] [Count: {Count}] Publishing widget action event for operations.",
             deviceId, operationIds.Count);
 
         await bus.Publish(message, cancellationToken);

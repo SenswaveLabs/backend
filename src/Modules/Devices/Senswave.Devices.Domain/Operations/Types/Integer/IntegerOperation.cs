@@ -65,7 +65,7 @@ public sealed class IntegerOperation(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to create integer payload.",
+            logger.LogError(ex, "[OperationId: {OperationId}] [OperationType: {OperationType}] Failed to create integer payload.",
                 _operation.Id,
                 _operation.Type);
 
@@ -123,7 +123,7 @@ public sealed class IntegerOperation(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to process integer payload.",
+            logger.LogError(ex, "[OperationId: {OperationId}] [OperationType: {OperationType}] Failed to process integer payload.",
                 _operation.Id,
                 _operation.Type);
 
@@ -159,7 +159,7 @@ public sealed class IntegerOperation(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to check if value is compliant with integer operation.",
+            logger.LogError(ex, "[OperationId: {OperationId}] [OperationType: {OperationType}] Failed to check if value is compliant with integer operation.",
                 _operation.Id,
                 _operation.Type);
 

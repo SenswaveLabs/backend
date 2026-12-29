@@ -36,7 +36,7 @@ public class ActionAccessToOperationsConsumer(
 
         if (!areInHome)
         {
-            logger.LogWarning("[User: {userId}] [Home: {homeId}] Some of the operations do not exist in the home: {operationIds}.",
+            logger.LogWarning("[UserId: {UserId}] [HomeId: {HomeId}] [OperationIds: {OperationIds}] Some of the operations do not exist in the home.",
                 request.UserId, request.HomeId, string.Join(", ", request.OperationIds));
             return Result.Failure(OperationNotFound);
         }
@@ -51,7 +51,7 @@ public class ActionAccessToOperationsConsumer(
 
             if (level < AccessLevel.Act)
             {
-                logger.LogWarning("[User: {userId}] [Device: {deviceId}] User cannot act on operations, access: {access}.",
+                logger.LogWarning("[UserId: {UserId}] [DeviceId: {DeviceId}] [Access: {Access}] User cannot act on operations.",
                     request.UserId, deviceId, level);
             }
 

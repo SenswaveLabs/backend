@@ -15,7 +15,7 @@ internal sealed class WidgetService(
 
         if (widget.IsFailure)
         {
-            logger.LogCritical("[Widget: {widgetId}] Failed to create widget.", widgetId);
+            logger.LogCritical("[WidgetId: {WidgetId}] Failed to create widget.", widgetId);
             return Result<WidgetMessageModel>.Failure(widget.Errors);
         }
 
@@ -24,7 +24,7 @@ internal sealed class WidgetService(
 
         if (preprocessingResult.IsFailure)
         {
-            logger.LogError("[Widget: {widgetId}] Failed to preprocess value for widget.", widgetId);
+            logger.LogError("[WidgetId: {WidgetId}] Failed to preprocess value for widget.", widgetId);
             return Result<WidgetMessageModel>.Failure(preprocessingResult.Errors);
         }
 
@@ -43,7 +43,7 @@ internal sealed class WidgetService(
 
         if (widget.IsFailure)
         {
-            logger.LogError("[Widget: {widgetId}] Failed to create widget for interpretation.", widgetId);
+            logger.LogError("[WidgetId: {WidgetId}] Failed to create widget for interpretation.", widgetId);
             return Result<DisplayWidgetModel>.Failure(widget.Errors);
         }
 

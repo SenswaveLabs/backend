@@ -16,7 +16,7 @@ internal sealed class DisplayDeviceHandler(
 
         if (!canDisplay)
         {
-            logger.LogWarning("[UserId: {UserId}][DeviceId: {DeviceId}] User has no access to device.", request.UserId, request.DeviceId);
+            logger.LogWarning("[UserId: {UserId}] [DeviceId: {DeviceId}] User has no access to device.", request.UserId, request.DeviceId);
             return Result<DisplayDeviceModel>.Failure(canDisplay.Errors);
         }
 
@@ -24,7 +24,7 @@ internal sealed class DisplayDeviceHandler(
 
         if (device is null)
         {
-            logger.LogWarning("[UserId: {UserId}][DeviceId: {DeviceId}] Device not found.", request.UserId, request.DeviceId);
+            logger.LogWarning("[UserId: {UserId}] [DeviceId: {DeviceId}] Device not found.", request.UserId, request.DeviceId);
             return Result<DisplayDeviceModel>.Failure(DisplayDeviceErrors.NotFound);
         }
 
@@ -32,11 +32,11 @@ internal sealed class DisplayDeviceHandler(
 
         if (interpreted.IsFailure)
         {
-            logger.LogError("[UserId: {UserId}][DeviceId: {DeviceId}] Failed to interpret device. Errors: {Errors}", request.UserId, request.DeviceId, interpreted.Errors);
+            logger.LogError("[UserId: {UserId}] [DeviceId: {DeviceId}] [Errors: {Errors}] Failed to interpret device.", request.UserId, request.DeviceId, interpreted.Errors);
             return interpreted;
         }
 
-        logger.LogInformation("[UserId: {UserId}][DeviceId: {DeviceId}] Device interpreted successfully.", request.UserId, request.DeviceId);
+        logger.LogInformation("[UserId: {UserId}] [DeviceId: {DeviceId}] Device interpreted successfully.", request.UserId, request.DeviceId);
         return interpreted;
     }
 }

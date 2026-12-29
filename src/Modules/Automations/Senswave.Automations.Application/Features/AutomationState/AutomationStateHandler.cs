@@ -27,7 +27,7 @@ public class AutomationStateHandler(
         if (updateResult.IsFailure)
             return Result.Failure(AutomationStateErrors.UpdateFailed, updateResult.Errors);
 
-        logger.LogInformation("[Automation: {automationId}] Automation status changed.", automation.Id);
+        logger.LogInformation("[AutomationId: {AutomationId}] Automation status changed.", automation.Id);
 
         return Result.Success();
     }

@@ -15,7 +15,7 @@ public class LastOperationValueConsumer(
         if (operation is null || operation.Values.Count == 0)
         {
             logger.LogWarning(
-                "[OperationId: {OperationId}] Last operation value request failed. Operation not found or has no values.",
+                "[OperationId: {OperationId}] Last operation value request failed, operation not found or has no values.",
                 context.Message.OperationId);
             await context.RespondAsync(ErrorResponse());
             return;
@@ -28,8 +28,8 @@ public class LastOperationValueConsumer(
         };
 
         logger.LogInformation(
-            "[OperationId: {OperationId}] Last operation value request processed successfully. Last value: {LastValue}",
-            context.Message.OperationId, response.LastValue);
+            "[OperationId: {OperationId}] Last operation value request processed successfully.",
+            context.Message.OperationId);
         await context.RespondAsync(response);
     }
 

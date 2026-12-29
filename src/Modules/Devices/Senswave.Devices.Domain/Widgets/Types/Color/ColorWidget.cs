@@ -24,7 +24,7 @@ public class ColorWidget(
     {
         if (!Enabled)
         {
-            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", Id);
+            logger.LogWarning("[WidgetId: {WidgetId}] Widget is not enabled.", Id);
             return Result<JsonValue>.Failure(BaseWidgetErrors.WidgetIsNotEnabled);
         }
 
@@ -52,7 +52,7 @@ public class ColorWidget(
         var result = await ValidateInternal<ColorWidget, ColorWidgetValidator>();
 
         if (result.IsFailure)
-            logger.LogError("[Widget: {widgetId}] [WidgetType: {widgetType}] Base validation failed.", Id, Type);
+            logger.LogError("[WidgetId: {WidgetId}] [WidgetType: {WidgetType}] Base validation failed.", Id, Type);
 
         return result;
     }

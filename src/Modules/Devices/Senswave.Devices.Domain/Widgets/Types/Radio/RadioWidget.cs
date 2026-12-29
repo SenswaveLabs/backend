@@ -25,7 +25,7 @@ public class RadioWidget(
     {
         if (!Enabled)
         {
-            logger.LogWarning("[Widget {WidgetId}] Widget is not enabled.", Id);
+            logger.LogWarning("[WidgetId: {WidgetId}] Widget is not enabled.", Id);
             return Result<JsonValue>.Failure(BaseWidgetErrors.WidgetIsNotEnabled);
         }
 
@@ -73,7 +73,7 @@ public class RadioWidget(
 
             if (isCompliant.IsFailure)
             {
-                logger.LogWarning("[Widget: {widgetId}] [Operation: {operationId}] Option value '{optionValue}' is not compliant with operation type '{operationType}'.",
+                logger.LogWarning("[WidgetId: {WidgetId}] [OperationId: {OperationId}] [OptionValue: {OptionValue}] [OperationType: {OperationType}] Option value is not compliant with operation type.",
                     Id, Operation.Id, optionValue, Operation.Type);
 
                 return Result.Failure(BaseWidgetErrors.ValueIsNotCompliantWithOperation);

@@ -23,7 +23,7 @@ internal sealed class DeleteAccountHandler(
 
         if (user is null)
         {
-            logger.LogError("[User: {userId}] User not found for account deletion.", request.UserId);
+            logger.LogError("[UserId: {UserId}] User not found for account deletion.", request.UserId);
             return Result.Failure(Error.NotFound("UserNotFound", "The user account to be deleted was not found."));
         }
 
@@ -33,7 +33,7 @@ internal sealed class DeleteAccountHandler(
 
         if (automationRemoved.Message.IsFailure)
         {
-            logger.LogError("[User: {userId}] Failed to remove user automations during account deletion.", request.UserId);
+            logger.LogError("[UserId: {UserId}] Failed to remove user automations during account deletion.", request.UserId);
             return Result.Failure(automationRemoved.Message.Error);
         }
 
@@ -42,7 +42,7 @@ internal sealed class DeleteAccountHandler(
 
         if (deviceRemove.Message.IsFailure)
         {
-            logger.LogError("[User: {userId}] Failed to remove user devices during account deletion.", request.UserId);
+            logger.LogError("[UserId: {UserId}] Failed to remove user devices during account deletion.", request.UserId);
             return Result.Failure(deviceRemove.Message.Error);
         }
 
@@ -51,7 +51,7 @@ internal sealed class DeleteAccountHandler(
 
         if (homeRemove.Message.IsFailure)
         {
-            logger.LogError("[User: {userId}] Failed to remove user homes during account deletion.", request.UserId);
+            logger.LogError("[UserId: {UserId}] Failed to remove user homes during account deletion.", request.UserId);
             return Result.Failure(homeRemove.Message.Error);
         }
 
@@ -60,11 +60,11 @@ internal sealed class DeleteAccountHandler(
 
         if (dataSourceRemove.Message.IsFailure)
         {
-            logger.LogError("[User: {userId}] Failed to remove user data sources during account deletion.", request.UserId);
+            logger.LogError("[UserId: {UserId}] Failed to remove user data sources during account deletion.", request.UserId);
             return Result.Failure(dataSourceRemove.Message.Error);
         }
 
-        logger.LogInformation("[User: {userId}] User data removed successfully from modules.", request.UserId);
+        logger.LogInformation("[UserId: {UserId}] User data removed successfully from modules.", request.UserId);
 
         var userForRemoval = new RemovedUser
         {
@@ -78,13 +78,13 @@ internal sealed class DeleteAccountHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[User: {userId}] Failed to delete user account. Errors: {Errors}",
+            logger.LogError("[UserId: {UserId}] [Error: {Error}] Failed to delete user account.",
                 request.UserId, result.Errors.FirstOrDefault()?.Description);
 
             return Result.Failure(Error.ServerError("UserDeletionFailed", "An error occurred while deleting the user account."));
         }
 
-        logger.LogInformation("[User: {userId}] User account deleted successfully.", request.UserId);
+        logger.LogInformation("[UserId: {UserId}] User account deleted successfully.", request.UserId);
         return Result.Success();
     }
 }

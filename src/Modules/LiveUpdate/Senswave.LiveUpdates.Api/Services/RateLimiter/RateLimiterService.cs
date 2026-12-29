@@ -29,7 +29,7 @@ public class RateLimitingService(
 
             if (timestamps.Count >= maxTokens)
             {
-                logger.LogWarning("[Connection: {connectionId}] Rate limit exceeded. Current tokens: {currentTokens}, Max tokens: {maxTokens}",
+                logger.LogWarning("[ConnectionId: {ConnectionId}] [CurrentTokens: {CurrentTokens}] [MaxTokens: {MaxTokens}] Rate limit exceeded.",
                     connectionId, timestamps.Count, maxTokens);
                 return Task.FromResult(Result.Failure(RateLimiterErrors.TooManyRequests));
             }

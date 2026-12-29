@@ -25,7 +25,7 @@ public class UpdateDashboardHandler(
 
         if (dashboard is null)
         {
-            logger.LogWarning("[UserId: {UserId}][DashboardId: {DashboardId}] Dashboard not found for update.", request.UserId, request.DashboardId);
+            logger.LogWarning("[UserId: {UserId}] [DashboardId: {DashboardId}] Dashboard not found for update.", request.UserId, request.DashboardId);
             return Result.Failure(UpdateDashboardErrors.DashboardNotFound);
         }
 
@@ -33,7 +33,7 @@ public class UpdateDashboardHandler(
 
         if (nameChangeStatus.IsFailure)
         {
-            logger.LogWarning("[UserId: {UserId}][DashboardId: {DashboardId}] Failed to update dashboard name:",
+            logger.LogWarning("[UserId: {UserId}] [DashboardId: {DashboardId}] Failed to update dashboard name.",
                 request.UserId,
                 request.DashboardId);
             return nameChangeStatus;
@@ -46,13 +46,13 @@ public class UpdateDashboardHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[UserId: {UserId}][DashboardId: {DashboardId}] Failed to update dashboard",
+            logger.LogError("[UserId: {UserId}] [DashboardId: {DashboardId}] Failed to update dashboard.",
                 request.UserId,
                 request.DashboardId);
             return Result.Failure(result.Errors);
         }
 
-        logger.LogInformation("[UserId: {UserId}][DashboardId: {DashboardId}] Dashboard updated successfully.",
+        logger.LogInformation("[UserId: {UserId}] [DashboardId: {DashboardId}] Dashboard updated successfully.",
             request.UserId,
             request.DashboardId);
         {

@@ -18,7 +18,7 @@ public class DeleteSharingHandler(
 
         if (homeSharing == null)
         {
-            logger.LogWarning("[HomeSharing: {HomeSharingId}] Home sharing not found.", request.HomeSharingId);
+            logger.LogWarning("[HomeSharingId: {HomeSharingId}] Home sharing not found.", request.HomeSharingId);
             return Result<Guid>.Failure(DeleteSharingErrors.HomeSharingNotFound);
         }
 
@@ -38,7 +38,7 @@ public class DeleteSharingHandler(
 
         if (!response.Message.IsSuccess)
         {
-            logger.LogError("[HomeSharing: {HomeSharingId}] Failed to remove device sharings for user {UserId}.", request.HomeSharingId, homeSharing.UserId);
+            logger.LogError("[HomeSharingId: {HomeSharingId}] [UserId: {UserId}] Failed to remove device sharings of user.", request.HomeSharingId, homeSharing.UserId);
             return Result<Guid>.Failure(DeleteSharingErrors.FailedToRemoveSharing);
         }
 
@@ -46,11 +46,11 @@ public class DeleteSharingHandler(
 
         if (result.IsFailure)
         {
-            logger.LogError("[HomeSharing: {HomeSharingId}] Failed to delete home sharing.", request.HomeSharingId);
+            logger.LogError("[HomeSharingId: {HomeSharingId}] Failed to delete home sharing.", request.HomeSharingId);
             return Result<Guid>.Failure(result.Errors);
         }
 
-        logger.LogInformation("[HomeSharing: {HomeSharingId}] Home sharing deleted successfully.", request.HomeSharingId);
+        logger.LogInformation("[HomeSharingId: {HomeSharingId}] Home sharing deleted successfully.", request.HomeSharingId);
         await messageBus.Publish(new HomeChangedEvent
         {
             OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,

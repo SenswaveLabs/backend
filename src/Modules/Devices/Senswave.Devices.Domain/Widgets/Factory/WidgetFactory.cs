@@ -52,7 +52,7 @@ public class WidgetFactory(
 
         if (createWidgetResult.IsFailure)
         {
-            logger.LogError("[Widget Type: {WidgetType}] Failed to initialize new widget.",
+            logger.LogError("[WidgetType: {WidgetType}] Failed to initialize new widget.",
                 widget.Type);
 
             return Result<Widget>.Failure(FailedToInitializeWidget);
@@ -62,7 +62,7 @@ public class WidgetFactory(
 
         if (validationResult.IsFailure)
         {
-            logger.LogError("[Widget: {widget}] [Widget Type: {WidgetType}] Failed to validate new widget.",
+            logger.LogError("[WidgetId: {WidgetId}] [WidgetType: {WidgetType}] Failed to validate new widget.",
                 widget.Id,
                 widget.Type);
 
@@ -80,7 +80,7 @@ public class WidgetFactory(
 
         if (widget is null)
         {
-            logger.LogError("[Widget: {widgetId}] Failed to find widget",
+            logger.LogError("[WidgetId: {WidgetId}] Failed to find widget.",
                 widgetId);
 
             return Result<IWidget>.Failure(WidgetNotFound);
@@ -104,7 +104,7 @@ public class WidgetFactory(
 
             if (widget is null)
             {
-                logger.LogWarning("[Widget: {widgetId}] Failed to find widget", id);
+                logger.LogWarning("[WidgetId: {WidgetId}] Failed to find widget.", id);
                 returnWidgets.Add(new EmptyWidget());
             }
             else
@@ -113,7 +113,7 @@ public class WidgetFactory(
 
                 if (parsedWidget.IsFailure)
                 {
-                    logger.LogError("[Widget: {widget}] [Widget Type: {widgetType}] Failed to create widget.",
+                    logger.LogError("[WidgetId: {WidgetId}] [WidgetType: {WidgetType}] Failed to create widget.",
                         widget.Id,
                         widget.Type);
 
@@ -135,7 +135,7 @@ public class WidgetFactory(
         {
             if (widget.Operation is null)
             {
-                logger.LogError("[Widget: {widget}] [Widget Type: {widgetType}] Operation is null when creating widget.",
+                logger.LogError("[WidgetId: {WidgetId}] [WidgetType: {WidgetType}] Operation is null when creating widget.",
                     widget.Id,
                     widget.Type);
 
@@ -146,7 +146,7 @@ public class WidgetFactory(
 
             if (operation.IsFailure)
             {
-                logger.LogError("[Widget: {widget}] [Operation: {operation}] Failed to create instance of operation.", widget.Id, widget.Operation.Id);
+                logger.LogError("[WidgetId: {WidgetId}] [OperationId: {OperationId}] Failed to create instance of operation.", widget.Id, widget.Operation.Id);
 
                 return Result<IWidget>.Failure(operation.Errors);
             }
@@ -172,7 +172,7 @@ public class WidgetFactory(
             if (widget.Type == WidgetType.TimeSeriesGraph)
                 return Result<IWidget>.Success(widget.ToGraphWidget(operation.Data, widgetLogger));
 
-            logger.LogError("[Widget: {widget}] [Widget Type: {widgetType}] Unknown widget type when creating.",
+            logger.LogError("[WidgetId: {WidgetId}] [WidgetType: {WidgetType}] Unknown widget type when creating.",
                 widget.Id,
                 widget.Type);
 
@@ -180,7 +180,7 @@ public class WidgetFactory(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Widget: {widget}] [Widget Type: {widgetType}] Failed to initialize widget.",
+            logger.LogError(ex, "[WidgetId: {WidgetId}] [WidgetType: {WidgetType}] Failed to initialize widget.",
                 widget.Id,
                 widget.Type);
 

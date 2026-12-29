@@ -21,7 +21,7 @@ internal sealed class DeleteSubscribtionHandler(
 
         if (!brokerExists)
         {
-            logger.LogWarning("[User: {userId}] [Broker: {brokerId}] Broker not found for subscription deletion.",
+            logger.LogWarning("[UserId: {UserId}] [BrokerId: {BrokerId}] Broker not found for subscription deletion.",
                 request.UserId, request.BrokerId);
 
             return Result.Failure(DeleteSubscribtionErrors.BrokerNotFound);
@@ -32,7 +32,7 @@ internal sealed class DeleteSubscribtionHandler(
 
         if (subscription is null || subscription.BrokerId != request.BrokerId)
         {
-            logger.LogWarning("[Broker: {brokerId}] [Subscription: {subscriptionId}] Subscription not found.",
+            logger.LogWarning("[BrokerId: {BrokerId}] [SubscriptionId: {SubscriptionId}] Subscription not found.",
                 request.BrokerId, request.SubscriptionId);
 
             return Result.Failure(DeleteSubscribtionErrors.SubscribtionNotFound);
@@ -46,7 +46,7 @@ internal sealed class DeleteSubscribtionHandler(
         if (usageResponse.Message.OperationsCount > 0)
         {
             logger.LogWarning(
-                "[Broker: {brokerId}] [Subscription: {subscriptionId}] Subscription is used by {count} operation(s).",
+                "[BrokerId: {BrokerId}] [SubscriptionId: {SubscriptionId}] [Count: {Count}] Subscription is used by operations.",
                 request.BrokerId, request.SubscriptionId, usageResponse.Message.OperationsCount);
 
             return Result.Failure(DeleteSubscribtionErrors.SubscribtionUsedByOperations);
@@ -56,7 +56,7 @@ internal sealed class DeleteSubscribtionHandler(
 
         if (deleteResult.IsFailure)
         {
-            logger.LogError("[Broker: {brokerId}] [Subscription: {subscriptionId}] Failed to delete subscription.",
+            logger.LogError("[BrokerId: {BrokerId}] [SubscriptionId: {SubscriptionId}] Failed to delete subscription.",
                 request.BrokerId, request.SubscriptionId);
 
             return Result.Failure(DeleteSubscribtionErrors.FailedToDeleteSubscribtion);
@@ -79,7 +79,7 @@ internal sealed class DeleteSubscribtionHandler(
             SubscriptionId = request.SubscriptionId,
         }, cancellationToken);
 
-        logger.LogInformation("[Broker: {brokerId}] [Subscription: {subscriptionId}] Subscription deleted for topic: {topic}.",
+        logger.LogInformation("[BrokerId: {BrokerId}] [SubscriptionId: {SubscriptionId}] [Topic: {Topic}] Subscription deleted for topic.",
             request.BrokerId, request.SubscriptionId, subscription.Topic);
 
         return Result.Success();

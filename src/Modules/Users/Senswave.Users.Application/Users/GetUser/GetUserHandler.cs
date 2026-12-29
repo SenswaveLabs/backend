@@ -13,7 +13,7 @@ internal sealed class GetUserHandler(
 
         if (user is null)
         {
-            logger.LogError("[User: {userId}] User not found", request.UserId);
+            logger.LogError("[UserId: {UserId}] User not found.", request.UserId);
             return Result<UserDto>.Failure(GetUserErrors.UserNotFound);
         }
 
@@ -31,7 +31,7 @@ internal sealed class GetUserHandler(
             HasActiveConsent = lastConsent?.TermsAndConditionsId == termsAndConditions.Id && lastConsent?.PrivacyPolicyId == privacyPolicy.Id
         };
 
-        logger.LogInformation("[User: {userId}] User retrieved successfully", request.UserId);
+        logger.LogInformation("[UserId: {UserId}] User retrieved successfully.", request.UserId);
         return Result<UserDto>.Success(userDto);
     }
 }

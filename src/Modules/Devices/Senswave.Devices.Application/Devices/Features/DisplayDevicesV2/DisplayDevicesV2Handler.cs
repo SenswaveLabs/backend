@@ -21,7 +21,7 @@ public sealed class DisplayDevicesV2Handler(
 
         if (!homeAccess.CanDisplay())
         {
-            logger.LogWarning("[User: {UserId}][HomeReferenceId: {HomeReferenceId}] User can not get devices for home.",
+            logger.LogWarning("[UserId: {UserId}] [HomeId: {HomeId}] User cannot get devices for home.",
                 request.UserId,
                 request.HomeReferenceId);
 
@@ -35,7 +35,7 @@ public sealed class DisplayDevicesV2Handler(
 
         if (home is null)
         {
-            logger.LogWarning("[User: {UserId}][HomeReferenceId: {HomeReferenceId}] Home not found.", request.UserId, request.HomeReferenceId);
+            logger.LogWarning("[UserId: {UserId}] [HomeId: {HomeId}] Home not found.", request.UserId, request.HomeReferenceId);
             return Result<DisplayDevicesV2Model>.Failure(DeviceAccessErrors.HomeNotFound);
         }
 
@@ -44,7 +44,7 @@ public sealed class DisplayDevicesV2Handler(
 
         if (devices.Count == 0)
         {
-            logger.LogInformation("[UserId: {UserId}][HomeReferenceId: {HomeReferenceId}] Home has no devices (or matching filter).",
+            logger.LogInformation("[UserId: {UserId}] [HomeId: {HomeId}] Home has no devices or none match the filter.",
                 request.UserId,
                 request.HomeReferenceId);
 
@@ -70,7 +70,7 @@ public sealed class DisplayDevicesV2Handler(
             var result = await interpreter.Interpret(device);
             if (result.IsFailure)
             {
-                logger.LogError("[UserId: {UserId}][HomeReferenceId: {HomeReferenceId}] Failed to interpret device with id {DeviceId}. Errors: {Errors}",
+                logger.LogError("[UserId: {UserId}] [HomeId: {HomeId}] [DeviceId: {DeviceId}] [Errors: {Errors}] Failed to interpret device.",
                     request.UserId,
                     request.HomeReferenceId,
                     device.Id,
@@ -98,7 +98,7 @@ public sealed class DisplayDevicesV2Handler(
             });
         }
 
-        logger.LogInformation("[UserId: {UserId}][HomeReferenceId: {HomeReferenceId}] Successfully retrieved {Count} devices (v2).",
+        logger.LogInformation("[UserId: {UserId}] [HomeId: {HomeId}] [Count: {Count}] Successfully retrieved devices with version 2.",
             request.UserId,
             request.HomeReferenceId,
             items.Count);

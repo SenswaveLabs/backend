@@ -21,7 +21,7 @@ internal sealed class StopClientHandler(
 
         if (broker is null)
         {
-            logger.LogWarning("[User: {userId}] Broker with id = {brokerId} not found.", request.UserId, request.BrokerId);
+            logger.LogWarning("[UserId: {UserId}] [BrokerId: {BrokerId}] Broker not found.", request.UserId, request.BrokerId);
             return Result.Failure(StartClientErrors.BrokerNotFound);
         }
 
@@ -29,7 +29,7 @@ internal sealed class StopClientHandler(
 
         if (clientExists.IsFailure)
         {
-            logger.LogWarning("[User: {userId}] [Broker: {brokerId}] Client does not exist or is not running.", request.UserId, request.BrokerId);
+            logger.LogWarning("[UserId: {UserId}] [BrokerId: {BrokerId}] Client does not exist or is not running.", request.UserId, request.BrokerId);
             return Result.Failure(StartClientErrors.ClientIsNotRunning);
         }
 
@@ -37,7 +37,7 @@ internal sealed class StopClientHandler(
 
         if (response.IsFailure)
         {
-            logger.LogError("[User: {userId}] [Broker: {brokerId}] Failed to stop client.",
+            logger.LogError("[UserId: {UserId}] [BrokerId: {BrokerId}] Failed to stop client.",
                 request.UserId, request.BrokerId);
             return Result.Failure(StartClientErrors.FailedToStopClient);
         }
@@ -47,7 +47,7 @@ internal sealed class StopClientHandler(
         if (finishSessionResult)
             await sessionEvents.PublishFinished(broker, [response.Data], cancellationToken);
 
-        logger.LogInformation("[User: {userId}] [Broker: {brokerId}] Client stopped successfully.", request.UserId, request.BrokerId);
+        logger.LogInformation("[UserId: {UserId}] [BrokerId: {BrokerId}] Client stopped successfully.", request.UserId, request.BrokerId);
         return Result.Success();
     }
 

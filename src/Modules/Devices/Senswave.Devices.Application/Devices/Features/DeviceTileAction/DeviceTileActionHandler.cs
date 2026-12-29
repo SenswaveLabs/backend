@@ -18,7 +18,7 @@ public sealed class DeviceTileActionHandler(
 
         if (!canAct)
         {
-            logger.LogError("[UserId: {UserId}][DeviceId: {DeviceId}] User has no access to device.", request.UserId, request.DeviceId);
+            logger.LogError("[UserId: {UserId}] [DeviceId: {DeviceId}] User has no access to device.", request.UserId, request.DeviceId);
             metrics.RecordAction(DeviceActionSource.Tile, canAct);
             return Result<DisplayDeviceModel>.Failure(canAct.Errors);
         }
@@ -27,11 +27,11 @@ public sealed class DeviceTileActionHandler(
 
         if (!sendingResult)
         {
-            logger.LogError("[Device: {deviceId}] Failed to send information to device.", request.DeviceId);
+            logger.LogError("[DeviceId: {DeviceId}] Failed to send information to device.", request.DeviceId);
             return Result<DisplayDeviceModel>.Failure(sendingResult.Errors);
         }
 
-        logger.LogInformation("[Device: {deviceId}] Successfully send information to device.", request.DeviceId);
+        logger.LogInformation("[DeviceId: {DeviceId}] Successfully sent information to device.", request.DeviceId);
         return await deviceService.Interpret(request.DeviceId, cancellationToken);
     }
 }

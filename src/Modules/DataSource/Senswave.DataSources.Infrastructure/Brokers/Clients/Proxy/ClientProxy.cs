@@ -34,11 +34,11 @@ internal sealed class ClientProxy(
 
         if (response.Message.IsSuccess)
         {
-            logger.LogInformation("[Broker: {brokerId}] Message published successfully to topic: {topic}.", brokerId, topic);
+            logger.LogInformation("[BrokerId: {BrokerId}] [Topic: {Topic}] Message published successfully to topic.", brokerId, topic);
             return Result.Success();
         }
 
-        logger.LogError("[Broker: {brokerId}] Failed to publish message to topic: {topic}. Error: {error}", brokerId, topic, response.Message.Error);
+        logger.LogError("[BrokerId: {BrokerId}] [Topic: {Topic}] [Error: {Error}] Failed to publish message to topic.", brokerId, topic, response.Message.Error);
         return Result.Failure([]);
     }
 
@@ -62,12 +62,12 @@ internal sealed class ClientProxy(
 
         if (response.Message.IsSuccess)
         {
-            logger.LogInformation("Client states of {Count} brokers retrieved successfully.", brokerIds.Count);
+            logger.LogInformation("[Count: {Count}] Client states of brokers retrieved successfully.", brokerIds.Count);
             return Result<IReadOnlyDictionary<Guid, ClientState>>.Success(
                 response.Message.Clients.ToDictionary(x => x.BrokerId, x => (ClientState)x.ClientState));
         }
 
-        logger.LogError("Failed to retrieve client states of {Count} brokers. Error: {Error}", brokerIds.Count, response.Message.Error);
+        logger.LogError("[Count: {Count}] [Error: {Error}] Failed to retrieve client states of brokers.", brokerIds.Count, response.Message.Error);
         return Result<IReadOnlyDictionary<Guid, ClientState>>.Failure(response.Message.Error);
     }
 
@@ -82,11 +82,11 @@ internal sealed class ClientProxy(
 
         if (response.Message.IsSuccess)
         {
-            logger.LogInformation("[Broker: {brokerId}] Client exists.", brokerId);
+            logger.LogInformation("[BrokerId: {BrokerId}] Client exists.", brokerId);
             return Result.Success();
         }
 
-        logger.LogWarning("[Broker: {brokerId}] Client does not exist.", brokerId);
+        logger.LogWarning("[BrokerId: {BrokerId}] Client does not exist.", brokerId);
         return Result.Failure([]);
     }
 
@@ -101,11 +101,11 @@ internal sealed class ClientProxy(
 
         if (response.Message.IsSuccess)
         {
-            logger.LogInformation("[Broker: {brokerId}] Client restarted successfully.", brokerId);
+            logger.LogInformation("[BrokerId: {BrokerId}] Client restarted successfully.", brokerId);
             return Result.Success();
         }
 
-        logger.LogError("[Broker: {brokerId}] Failed to restart client. Error: {error}", brokerId, response.Message.Error);
+        logger.LogError("[BrokerId: {BrokerId}] [Error: {Error}] Failed to restart client.", brokerId, response.Message.Error);
         return Result.Failure(response.Message.Error);
     }
 
@@ -132,11 +132,11 @@ internal sealed class ClientProxy(
 
         if (response.Message.IsSuccess)
         {
-            logger.LogInformation("[Broker: {brokerId}] Client started successfully with session ID: {sessionId}.", broker.Id, sessionId);
+            logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Client started successfully.", broker.Id, sessionId);
             return Result.Success();
         }
 
-        logger.LogError("[Broker: {brokerId}] Failed to start client. Error: {error}", broker.Id, response.Message.Error);
+        logger.LogError("[BrokerId: {BrokerId}] [Error: {Error}] Failed to start client.", broker.Id, response.Message.Error);
         return Result.Failure([]);
     }
 
@@ -151,11 +151,11 @@ internal sealed class ClientProxy(
 
         if (response.Message.IsSuccess)
         {
-            logger.LogInformation("[Broker: {brokerId}] Client stopped successfully with session ID: {sessionId}.", brokerId, response.Message.SessionId);
+            logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Client stopped successfully.", brokerId, response.Message.SessionId);
             return Result<Guid>.Success(response.Message.SessionId);
         }
 
-        logger.LogError("[Broker: {brokerId}] Failed to stop client. Error: {error}", brokerId, response.Message.Error);
+        logger.LogError("[BrokerId: {BrokerId}] [Error: {Error}] Failed to stop client.", brokerId, response.Message.Error);
         return Result<Guid>.Failure([]);
     }
 }

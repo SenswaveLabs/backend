@@ -11,7 +11,7 @@ public class UnsubscribeConsumer(
 {
     public async Task Consume(ConsumeContext<UnsubscribeNotifications> context)
     {
-        logger.LogInformation("[Broker: {brokerId}] Unsubscribing from topic: {topic}.", context.Message.BrokerId, context.Message.Topic);
+        logger.LogInformation("[BrokerId: {BrokerId}] [Topic: {Topic}] Unsubscribing from topic.", context.Message.BrokerId, context.Message.Topic);
         await clientService.UnsubscribeTopicFromClient(context.Message.BrokerId, context.Message.Topic, context.CancellationToken);
     }
 }

@@ -18,7 +18,7 @@ public class DeleteWidgetHandler(
 
         if (!isOwner)
         {
-            logger.LogWarning("[User: {userId}] [Widget: {widgetId}] User does not have access to delete the widget.",
+            logger.LogWarning("[UserId: {UserId}] [WidgetId: {WidgetId}] User does not have access to delete the widget.",
                 request.OwnerId,
                 request.WidgetId);
             return Result.Failure(isOwner.Errors);
@@ -28,7 +28,7 @@ public class DeleteWidgetHandler(
 
         if (widget?.Operation is null)
         {
-            logger.LogWarning("[Widget: {widgetId}] Widget not found before deletion.", request.WidgetId);
+            logger.LogWarning("[WidgetId: {WidgetId}] Widget not found before deletion.", request.WidgetId);
             return Result.Failure(DeleteWidgetErrors.FailedToRemoveWidget);
         }
 
@@ -36,12 +36,12 @@ public class DeleteWidgetHandler(
 
         if (!result)
         {
-            logger.LogError("[Widget: {widgetId}] Failed to delete widget.",
+            logger.LogError("[WidgetId: {WidgetId}] Failed to delete widget.",
                 request.WidgetId);
             return Result.Failure(DeleteWidgetErrors.FailedToRemoveWidget, result.Errors);
         }
 
-        logger.LogInformation("[Widget: {widgetId}] Widget deleted successfully.",
+        logger.LogInformation("[WidgetId: {WidgetId}] Widget deleted successfully.",
             request.WidgetId);
         await messageBus.Publish(new DeviceConfigurationChangedEvent
         {

@@ -22,7 +22,7 @@ public class LegalMiddleware(
 
             if (!hasConsents.IsSuccess)
             {
-                logger.LogWarning("[UserId: {UserId}] User does not have latest consents. Blocking request.",
+                logger.LogWarning("[UserId: {UserId}] User does not have latest consents, blocking request.",
                     requestContext.UserId);
                 context.Response.StatusCode = StatusCodes.Status451UnavailableForLegalReasons;
                 context.Response.ContentType = "application/problem+json";

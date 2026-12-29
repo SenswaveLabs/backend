@@ -11,7 +11,7 @@ internal sealed class DataSourceStateConsumer(
     {
         await service.UpdateDataSourceState(context.Message, context.CancellationToken);
 
-        logger.LogInformation("[DataSource: {dataSourceId}][Event: {eventId}] Sent Data Source state update: {state}",
+        logger.LogInformation("[DataSourceId: {DataSourceId}] [EventId: {EventId}] [State: {State}] Data source state update sent.",
             context.Message.DataSourceId,
             context.Message.EventId,
             context.Message.State);

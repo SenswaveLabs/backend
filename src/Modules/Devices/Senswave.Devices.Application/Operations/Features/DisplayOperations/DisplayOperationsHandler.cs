@@ -20,13 +20,13 @@ public class DisplayOperationsHandler(
 
         if (operations.Count == 0)
         {
-            logger.LogInformation("[User: {UserId}] No operations found for device: {DeviceId} on page {Page}.",
+            logger.LogInformation("[UserId: {UserId}] [DeviceId: {DeviceId}] [Page: {Page}] No operations found for device on page.",
                 request.UserId,
                 request.DeviceId,
                 request.Page);
         }
 
-        logger.LogInformation("[User: {UserId}] Retrieved {Count} operations for device: {DeviceId}.",
+        logger.LogInformation("[UserId: {UserId}] [Count: {Count}] [DeviceId: {DeviceId}] Retrieved operations for device.",
             request.UserId,
             operations.Count,
             request.DeviceId);

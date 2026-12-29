@@ -21,7 +21,7 @@ public class WidgetAccessService(
 
         if (deviceId == default)
         {
-            logger.LogWarning("[User: {userId}] [Widget: {widgetId}] Device for widget not found.", userId, widgetId);
+            logger.LogWarning("[UserId: {UserId}] [WidgetId: {WidgetId}] Device for widget not found.", userId, widgetId);
             return Result.Failure(WidgetNotFound);
         }
 
@@ -34,7 +34,7 @@ public class WidgetAccessService(
 
         if (deviceId == default)
         {
-            logger.LogWarning("[User: {userId}] [Widget: {widgetId}] Device for widget not found.", userId, widgetId);
+            logger.LogWarning("[UserId: {UserId}] [WidgetId: {WidgetId}] Device for widget not found.", userId, widgetId);
             return Result.Failure(WidgetNotFound);
         }
 
@@ -50,7 +50,7 @@ public class WidgetAccessService(
 
         if (deviceId == default)
         {
-            logger.LogWarning("[User: {userId}] [Widget: {widgetId}] Device for widget not found.", userId, widgetId);
+            logger.LogWarning("[UserId: {UserId}] [WidgetId: {WidgetId}] Device for widget not found.", userId, widgetId);
             return Result.Failure(WidgetNotFound);
         }
 
@@ -66,7 +66,7 @@ public class WidgetAccessService(
 
         if (deviceId == default)
         {
-            logger.LogWarning("[User: {userId}] [Widget: {widgetId}] Device for widget not found.", userId, widgetId);
+            logger.LogWarning("[UserId: {UserId}] [WidgetId: {WidgetId}] Device for widget not found.", userId, widgetId);
             return Result.Failure(WidgetNotFound);
         }
 

@@ -35,7 +35,7 @@ public class UpdateOperationHandler(
 
         if (operation is null)
         {
-            logger.LogWarning("[User: {userId}] [Operation: {operationId}] Operation not found.",
+            logger.LogWarning("[UserId: {UserId}] [OperationId: {OperationId}] Operation not found.",
                 request.UserId,
                 request.OperationId);
             return Result.Failure(UpdateOperationErrors.OperationNotFound);
@@ -67,7 +67,7 @@ public class UpdateOperationHandler(
 
         if (updateResult.IsFailure)
         {
-            logger.LogWarning("[User: {userId}] [Operation: {operationId}] Failed to update operation.",
+            logger.LogWarning("[UserId: {UserId}] [OperationId: {OperationId}] Failed to update operation.",
                 request.UserId,
                 request.OperationId);
             return Result.Failure(updateResult.Errors);
@@ -82,7 +82,7 @@ public class UpdateOperationHandler(
             Change = DeviceChangeKind.Updated
         }, cancellationToken);
 
-        logger.LogInformation("[User: {userId}] [Operation: {operationId}] Operation updated.",
+        logger.LogInformation("[UserId: {UserId}] [OperationId: {OperationId}] Operation updated.",
             request.UserId,
             request.OperationId);
         return Result.Success();
@@ -128,7 +128,7 @@ public class UpdateOperationHandler(
 
         if (brokerResponse.Message.IsFailure)
         {
-            logger.LogWarning("[User: {userId}] [Home: {homeId}] Default broker not found.", request.UserId, homeId);
+            logger.LogWarning("[UserId: {UserId}] [HomeId: {HomeId}] Default broker not found.", request.UserId, homeId);
             return Result<Guid?>.Failure(UpdateOperationErrors.BrokerNotFound);
         }
 
@@ -140,7 +140,7 @@ public class UpdateOperationHandler(
 
         if (subscriptionResponse.Message.IsFailure || subscriptionResponse.Message.BrokerId != brokerId)
         {
-            logger.LogWarning("[User: {userId}] [Subscription: {subscriptionId}] Data point not found for broker: {brokerId}.",
+            logger.LogWarning("[UserId: {UserId}] [SubscriptionId: {SubscriptionId}] [BrokerId: {BrokerId}] Data point not found for broker.",
                 request.UserId,
                 request.DataReferenceId.Value,
                 brokerId);

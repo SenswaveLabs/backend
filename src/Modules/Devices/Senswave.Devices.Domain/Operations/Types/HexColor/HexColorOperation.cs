@@ -27,7 +27,7 @@ public class HexColorOperation(
 
             if (isValid.IsFailure)
             {
-                logger.LogDebug("[Operation: {operationId}] [OperationType: {operationType}] Value is not valid hex color.",
+                logger.LogDebug("[OperationId: {OperationId}] [OperationType: {OperationType}] Value is not valid hex color.",
                     _operation.Id,
                     _operation.Type);
                 return Result<OperationAssembledModel>.Failure(ValueNotCompliant);
@@ -65,7 +65,7 @@ public class HexColorOperation(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to create hex color payload.",
+            logger.LogError(ex, "[OperationId: {OperationId}] [OperationType: {OperationType}] Failed to create hex color payload.",
                 _operation.Id,
                 _operation.Type);
 
@@ -86,7 +86,7 @@ public class HexColorOperation(
 
             if (isValid.IsFailure)
             {
-                logger.LogDebug("[Operation: {operationId}] [OperationType: {operationType}] Value is not valid hex color.",
+                logger.LogDebug("[OperationId: {OperationId}] [OperationType: {OperationType}] Value is not valid hex color.",
                     _operation.Id,
                     _operation.Type);
                 return Task.FromResult(Result.Failure(ValueNotCompliant));
@@ -96,7 +96,7 @@ public class HexColorOperation(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to validate hex color value.",
+            logger.LogError(ex, "[OperationId: {OperationId}] [OperationType: {OperationType}] Failed to validate hex color value.",
                 _operation.Id,
                 _operation.Type);
 
@@ -114,7 +114,7 @@ public class HexColorOperation(
 
                 if (isPayloadValid.IsFailure)
                 {
-                    logger.LogDebug("[Operation: {operationId}] [OperationType: {operationType}] Payload is not valid hex color.",
+                    logger.LogDebug("[OperationId: {OperationId}] [OperationType: {OperationType}] Payload is not valid hex color.",
                         _operation.Id,
                         _operation.Type);
 
@@ -135,7 +135,7 @@ public class HexColorOperation(
 
             if (readResult.IsFailure)
             {
-                logger.LogDebug("[Operation: {operationId}] [OperationType: {operationType}] Payload is not valid hex color.",
+                logger.LogDebug("[OperationId: {OperationId}] [OperationType: {OperationType}] Payload is not valid hex color.",
                     _operation.Id,
                     _operation.Type);
 
@@ -146,7 +146,7 @@ public class HexColorOperation(
 
             if (data.GetValueKind() != JsonValueKind.String)
             {
-                logger.LogDebug("[Operation: {operationId}] [OperationType: {operationType}] Payload is not valid hex color.",
+                logger.LogDebug("[OperationId: {OperationId}] [OperationType: {OperationType}] Payload is not valid hex color.",
                     _operation.Id,
                     _operation.Type);
 
@@ -159,7 +159,7 @@ public class HexColorOperation(
 
             if (isValid.IsFailure)
             {
-                logger.LogDebug("[Operation: {operationId}] [OperationType: {operationType}] Payload is not valid hex color.",
+                logger.LogDebug("[OperationId: {OperationId}] [OperationType: {OperationType}] Payload is not valid hex color.",
                     _operation.Id,
                     _operation.Type);
 
@@ -178,7 +178,7 @@ public class HexColorOperation(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Operation: {operationId}] [OperationType: {operationType}] Failed to process hex color payload.",
+            logger.LogError(ex, "[OperationId: {OperationId}] [OperationType: {OperationType}] Failed to process hex color payload.",
                 _operation.Id,
                 _operation.Type);
 

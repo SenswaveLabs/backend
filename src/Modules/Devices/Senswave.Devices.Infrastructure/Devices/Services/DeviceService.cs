@@ -26,7 +26,7 @@ public sealed class DeviceService(
 
         if (deviceId == Guid.Empty)
         {
-            logger.LogCritical("[Widget: {widgetId}] Device was not found for widget.", widgetId);
+            logger.LogCritical("[WidgetId: {WidgetId}] Device was not found for widget.", widgetId);
             return Result<DisplayDeviceModel>.Failure(DeviceServiceErrors.FailedToFindDevice);
         }
 
@@ -39,7 +39,7 @@ public sealed class DeviceService(
 
         if (deviceId == Guid.Empty)
         {
-            logger.LogCritical("[Operation: {operationId}] Device was not found for operation.", operationId);
+            logger.LogCritical("[OperationId: {OperationId}] Device was not found for operation.", operationId);
             return Result<DisplayDeviceModel>.Failure(DeviceServiceErrors.FailedToFindDevice);
         }
 
@@ -52,7 +52,7 @@ public sealed class DeviceService(
 
         if (device is null)
         {
-            logger.LogCritical("[Device: {deviceId}] Device was not found.", deviceId);
+            logger.LogCritical("[DeviceId: {DeviceId}] Device was not found.", deviceId);
             return Result<DisplayDeviceModel>.Failure(DeviceServiceErrors.FailedToFindDevice);
         }
 
@@ -63,7 +63,7 @@ public sealed class DeviceService(
     {
         if (device.Presence.OperationId is null || device.Presence.Operation is null)
         {
-            logger.LogInformation("[Device: {deviceId}] Device presence type.", device.Id);
+            logger.LogInformation("[DeviceId: {DeviceId}] Device has no presence operation, treating it as present.", device.Id);
             return Result.Success();
         }
 
@@ -71,7 +71,7 @@ public sealed class DeviceService(
 
         if (operation.IsFailure)
         {
-            logger.LogError("[Device: {deviceId}] Failed to create operation for device presence.", device.Id);
+            logger.LogError("[DeviceId: {DeviceId}] Failed to create operation for device presence.", device.Id);
             return Result<DisplayDeviceModel>.Failure(DeviceServiceErrors.FailedToCreateOperationForDevicePresence);
         }
 
@@ -79,11 +79,11 @@ public sealed class DeviceService(
 
         if (currentValueResult.IsSuccess && currentValueResult.Data.Value.GetValueKind() == JsonValueKind.True)
         {
-            logger.LogInformation("[Device: {deviceId}] Device is present.", device.Id);
+            logger.LogInformation("[DeviceId: {DeviceId}] Device is present.", device.Id);
             return Result.Success();
         }
 
-        logger.LogInformation("[Device: {deviceId}] Device is not present.", device.Id);
+        logger.LogInformation("[DeviceId: {DeviceId}] Device is not present.", device.Id);
         return Result.Failure(DeviceServiceErrors.DeviceIsNotPresent);
     }
 
@@ -93,11 +93,11 @@ public sealed class DeviceService(
 
         if (deviceResult.IsFailure)
         {
-            logger.LogWarning("[Device: {deviceId}] Device not found.", deviceId);
+            logger.LogWarning("[DeviceId: {DeviceId}] Device not found.", deviceId);
             return Result<DisplayDeviceModel>.Failure(DeviceServiceErrors.FailedToFindDevice);
         }
 
-        logger.LogInformation("[Device: {deviceId}] Successfully interpreted device.", deviceId);
+        logger.LogInformation("[DeviceId: {DeviceId}] Successfully interpreted device.", deviceId);
         return await deviceResult.Data.ToDisplay();
     }
 
@@ -107,7 +107,7 @@ public sealed class DeviceService(
 
         if (deviceResult.IsFailure)
         {
-            logger.LogError("[Device: {deviceId}] Unsupported tile type, returning invalid.", device.Id);
+            logger.LogError("[DeviceId: {DeviceId}] Unsupported tile type, returning invalid.", device.Id);
             return Result<DisplayDeviceModel>.Success(new DisplayDeviceModel
             {
                 Id = device.Id,
@@ -130,7 +130,7 @@ public sealed class DeviceService(
 
         if (deviceResult.IsFailure)
         {
-            logger.LogWarning("[Device: {deviceId}] Device not found.", deviceId);
+            logger.LogWarning("[DeviceId: {DeviceId}] Device not found.", deviceId);
             return Result<DeviceTileMessageModel>.Failure(DeviceServiceErrors.FailedToFindDevice);
         }
 
@@ -141,7 +141,7 @@ public sealed class DeviceService(
     {
         if (operationIds.Count == 0)
         {
-            logger.LogDebug("DevicePresenceEvent called with empty operation IDs list.");
+            logger.LogDebug("Device presence event called with empty list of operation ids.");
             return;
         }
 
@@ -149,7 +149,7 @@ public sealed class DeviceService(
 
         if (device is null)
         {
-            logger.LogWarning("[Operations: {operationIds}] Failed to find device for operations or operations are not used in device presence.",
+            logger.LogWarning("[OperationIds: {OperationIds}] Failed to find device for operations or operations are not used in device presence.",
                 string.Join(", ", operationIds));
             return;
         }
@@ -159,7 +159,7 @@ public sealed class DeviceService(
             DeviceId = device.Id
         };
 
-        logger.LogInformation("[Device: {deviceId}] Publishing device presence event.", device.Id);
+        logger.LogInformation("[DeviceId: {DeviceId}] Publishing device presence event.", device.Id);
 
         await bus.Publish(message, cancellationToken);
     }

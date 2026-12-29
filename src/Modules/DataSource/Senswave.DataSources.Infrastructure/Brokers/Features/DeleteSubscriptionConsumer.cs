@@ -25,7 +25,7 @@ internal sealed class DeleteSubscriptionConsumer(
         var result = await commandRepository.DeleteSubscribtion(subscription.Id, context.CancellationToken);
         if (result.IsFailure)
         {
-            logger.LogError("[Subscription: {subscriptionId}] Failed to compensate subscription creation.", subscription.Id);
+            logger.LogError("[SubscriptionId: {SubscriptionId}] Failed to compensate subscription creation.", subscription.Id);
             await context.RespondAsync<DeleteSubscriptionResponse>(BaseInternalResponse.Failure(result.Errors.First()));
             return;
         }

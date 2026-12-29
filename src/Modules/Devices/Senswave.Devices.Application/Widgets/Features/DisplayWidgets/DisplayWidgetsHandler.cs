@@ -19,7 +19,7 @@ internal sealed class DisplayWidgetsHandler(
 
         if (operationsWithWidgets.Count == 0)
         {
-            logger.LogWarning("[UserId: {UserId}][DeviceId: {DeviceId}] No widgets found for device.", request.UserId, request.DeviceId);
+            logger.LogWarning("[UserId: {UserId}] [DeviceId: {DeviceId}] No widgets found for device.", request.UserId, request.DeviceId);
             return Result<List<DisplayWidgetsGroupModel>>.Failure(DisplayWidgetsErrors.WidgetsNotFoundForDevice);
         }
 
@@ -34,7 +34,7 @@ internal sealed class DisplayWidgetsHandler(
             Widgets = x.Widgets
         }).ToList();
 
-        logger.LogInformation("[UserId: {UserId}][DeviceId: {DeviceId}] Retrieved {Count} widget groups for device.",
+        logger.LogInformation("[UserId: {UserId}] [DeviceId: {DeviceId}] [Count: {Count}] Retrieved widget groups for device.",
             request.UserId, request.DeviceId, displaysModel.Count);
         return Result<List<DisplayWidgetsGroupModel>>.Success(displaysModel);
     }

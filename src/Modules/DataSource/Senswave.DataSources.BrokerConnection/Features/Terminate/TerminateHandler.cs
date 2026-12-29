@@ -18,7 +18,7 @@ public class TerminateHandler(
 
         if (notification.Client is null)
         {
-            logger.LogWarning("[BrokerId: {brokerId}][SessionId: {sessionId}] Client is null, cannot terminate session.",
+            logger.LogWarning("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Client is null, cannot terminate session.",
                 notification.Client?.BrokerId,
                 notification.Client?.SessionId);
 
@@ -26,7 +26,7 @@ public class TerminateHandler(
             return;
         }
 
-        logger.LogInformation("[BrokerId: {brokerId}][SessionId: {sessionId}] Terminating session.",
+        logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Terminating session.",
             notification.Client.BrokerId,
             notification.Client.SessionId);
 
@@ -36,7 +36,7 @@ public class TerminateHandler(
         notification.Client.Dispose();
         activity?.AddEvent(new("Client terminated."));
 
-        logger.LogInformation("[BrokerId: {brokerId}][SessionId: {sessionId}] Session terminated.",
+        logger.LogInformation("[BrokerId: {BrokerId}] [SessionId: {SessionId}] Session terminated.",
             notification.Client.BrokerId,
             notification.Client.SessionId);
     }

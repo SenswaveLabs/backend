@@ -52,7 +52,7 @@ public class DeviceTileFactory(
 
             if (operation is null)
             {
-                logger.LogWarning("[Device: {deviceId}] [TileType: {tileType}] Tile operation not found.", device.Id, type);
+                logger.LogWarning("[DeviceId: {DeviceId}] [TileType: {TileType}] Tile operation not found.", device.Id, type);
                 return Result<IDeviceTile>.Failure(BaseDeviceTileErrors.TileOperationNotFound);
             }
 
@@ -77,7 +77,7 @@ public class DeviceTileFactory(
 
         if (validation.IsFailure)
         {
-            logger.LogWarning("[Device: {deviceId}] [TileType: {tileType}] Tile validation failed.", device.Id, type);
+            logger.LogWarning("[DeviceId: {DeviceId}] [TileType: {TileType}] Tile validation failed.", device.Id, type);
             return Result<IDeviceTile>.Failure(validation.Errors);
         }
 
@@ -108,12 +108,12 @@ public class DeviceTileFactory(
         }
         catch (JsonException ex)
         {
-            logger.LogWarning(ex, "[Device: {deviceId}] Invalid tile configuration.", device.Id);
+            logger.LogWarning(ex, "[DeviceId: {DeviceId}] Invalid tile configuration.", device.Id);
             return Result<IDeviceTile>.Failure(BaseDeviceTileErrors.InvalidTileConfiguration);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[Device: {deviceId}] [TileType: {tileType}] Failed to create tile.", device.Id, tile.Type);
+            logger.LogError(ex, "[DeviceId: {DeviceId}] [TileType: {TileType}] Failed to create tile.", device.Id, tile.Type);
             return Result<IDeviceTile>.Failure(BaseDeviceTileErrors.FailedToCreateTile);
         }
     }
@@ -122,7 +122,7 @@ public class DeviceTileFactory(
     {
         if (operation is null)
         {
-            logger.LogError("[Tile: {tileId}] [TileType: {tileType}] Tile operation is missing.", tile.Id, tile.Type);
+            logger.LogError("[TileId: {TileId}] [TileType: {TileType}] Tile operation is missing.", tile.Id, tile.Type);
             return Result<IDeviceTile>.Failure(BaseDeviceTileErrors.MissingTileOperation);
         }
 
@@ -130,7 +130,7 @@ public class DeviceTileFactory(
 
         if (operationResult.IsFailure)
         {
-            logger.LogError("[Tile: {tileId}] [TileType: {tileType}] Failed to create tile operation.", tile.Id, tile.Type);
+            logger.LogError("[TileId: {TileId}] [TileType: {TileType}] Failed to create tile operation.", tile.Id, tile.Type);
             return Result<IDeviceTile>.Failure(operationResult.Errors);
         }
 

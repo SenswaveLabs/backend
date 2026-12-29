@@ -22,7 +22,7 @@ public class GetHomeHandler(
 
         if (home is null)
         {
-            logger.LogWarning("[User: {UserId}] [Home: {HomeId}] Home not found.", request.UserId, request.HomeId);
+            logger.LogWarning("[UserId: {UserId}] [HomeId: {HomeId}] Home not found.", request.UserId, request.HomeId);
             return Result<GetHomeModel>.Failure(GetHomeErrors.HomeNotFound);
         }
 
@@ -58,7 +58,7 @@ public class GetHomeHandler(
             }
             catch (OperationCanceledException ex)
             {
-                logger.LogError(ex, "[Home: {homeId}] Failed to retrive data source state. Operation timed out.", request.HomeId);
+                logger.LogError(ex, "[HomeId: {HomeId}] Timed out while retrieving data source state.", request.HomeId);
 
                 model.DataSource = new()
                 {
@@ -68,7 +68,7 @@ public class GetHomeHandler(
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "[Home: {homeId}] Failed to retrive data source state.", request.HomeId);
+                logger.LogError(ex, "[HomeId: {HomeId}] Failed to retrieve data source state.", request.HomeId);
                 model.DataSource = new()
                 {
                     Id = home.DataSourceReference!.DataSourceId,
@@ -77,7 +77,7 @@ public class GetHomeHandler(
             }
         }
 
-        logger.LogInformation("[User: {UserId}] Retrieved home {HomeId} details.", request.UserId, request.HomeId);
+        logger.LogInformation("[UserId: {UserId}] [HomeId: {HomeId}] Retrieved home details.", request.UserId, request.HomeId);
         return Result<GetHomeModel>.Success(model);
     }
 }
