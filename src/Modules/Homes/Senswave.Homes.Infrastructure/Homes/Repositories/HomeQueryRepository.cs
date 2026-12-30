@@ -68,6 +68,12 @@ internal sealed class HomeQueryRepository(HomesContext context) : IHomeQueryRepo
         .AsNoTracking()
         .CountAsync(cancellationToken);
 
+    public Task<Guid?> GetHomeIdByDataSource(Guid dataSourceId, CancellationToken cancellationToken) => context.Homes
+        .Where(home => home.DataSourceReference != null)
+        .Where(home => home.DataSourceReference!.DataSourceId == dataSourceId)
+        .Select(home => (Guid?)home.Id)
+        .FirstOrDefaultAsync(cancellationToken);
+
     public Task<List<Home>> GetHomes(Guid userId, int skip, int size, CancellationToken cancellationToken) => context.Homes
         .Where(home => home.OwnerId == userId)
         .OrderBy(home => home.Name)

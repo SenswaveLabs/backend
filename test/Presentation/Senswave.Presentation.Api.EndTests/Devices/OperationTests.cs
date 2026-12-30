@@ -91,16 +91,6 @@ public class OperationTests(EnvironmentFixture fixture, ITestOutputHelper output
             Assert.Equal(type, (await ReadOperation(typedOperationId))["type"]?.GetValue<string>());
     }
 
-    // The subscription goes with the broker, which the tracker deletes.
-    private async Task<Guid> CreateSubscription(Guid brokerId, string topic)
-    {
-        using var response = await Owner.PostAsync(
-            Paths.SubscribtionsPath(brokerId),
-            Json(new JsonObject { ["topic"] = topic }));
-
-        return (await Assert.StatusAndBody<JsonObject>(HttpStatusCode.Created, response))["id"]!.GetValue<Guid>();
-    }
-
     private async Task Relink(Guid operationId, Guid dataPointId)
     {
         using var response = await Owner.PatchAsync(

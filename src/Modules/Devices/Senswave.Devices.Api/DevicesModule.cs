@@ -15,6 +15,7 @@ public class DevicesModule : ISenswaveModule
     public const string DashboardsTag = $"{ModuleName} - Dashboards";
     public const string WidgetsTag = $"{ModuleName} - Widgets";
     public const string OperationsTag = $"{ModuleName} - Operations";
+    public const string DataPointsTag = $"{ModuleName} - DataPoints";
     public const string SharingTag = $"{ModuleName} - Sharing";
 
     public static string GroupName => ModuleName.ToLowerInvariant();

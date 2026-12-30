@@ -7,6 +7,7 @@ public interface IDeviceAccessService
     Task<Result> IsOwner(Guid userId, Guid deviceId, CancellationToken cancellationToken);
     Task<Result> IsOwner(Guid userId, Guid deviceId, Error notFound, CancellationToken cancellationToken);
     Task<Result> CanManageHome(Guid userId, Guid homeId, CancellationToken cancellationToken);
+    Task<Result> CanManageHome(Guid userId, Guid homeId, Error notFound, CancellationToken cancellationToken);
     Task<Result> CanDisplayHome(Guid userId, Guid homeId, CancellationToken cancellationToken);
     Task<Result> CanDisplay(Guid userId, Guid deviceId, CancellationToken cancellationToken);
     Task<Result> CanDisplay(Guid userId, Guid deviceId, Error notFound, CancellationToken cancellationToken);

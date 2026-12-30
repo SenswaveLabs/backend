@@ -67,6 +67,19 @@ public abstract partial class EnvironmentTest
     }
 
     /// <summary>
+    /// Creates a data point that no device uses. It has no entry in <see cref="Tracker"/>, because it
+    /// goes with its broker.
+    /// </summary>
+    protected async Task<Guid> CreateSubscription(Guid brokerId, string topic)
+    {
+        using var response = await Owner.PostAsync(
+            Paths.SubscribtionsPath(brokerId),
+            Json(new JsonObject { ["topic"] = topic }));
+
+        return (await Assert.StatusAndBody<JsonObject>(HttpStatusCode.Created, response))["id"]!.GetValue<Guid>();
+    }
+
+    /// <summary>
     /// Creates an operation of the device on <paramref name="topic"/>, or on a new topic, and
     /// registers its delete in <see cref="Tracker"/>. The API creates a subscription of the topic on
     /// the broker of the home; it goes away with the data source of the home.

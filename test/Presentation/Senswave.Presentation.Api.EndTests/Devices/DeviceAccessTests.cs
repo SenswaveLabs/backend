@@ -44,14 +44,18 @@ public class DeviceAccessTests(EnvironmentFixture fixture, ITestOutputHelper out
         var home = await CreateDeviceHome();
         var deviceId = await CreateDevice(home);
         var operationId = await CreateBooleanOperation(deviceId);
+        var usedDataPointId = (await ReadJson($"{Paths.OperationsPathV2}/{operationId}"))["dataPointId"]!.GetValue<Guid>();
+        var freeDataPointId = await CreateSubscription(home.BrokerId, NewTopic("access"));
         var widgetId = await CreateWidget(operationId, "Switch");
         var dashboardId = await CreateDashboard(deviceId);
 
         var device = $"{Paths.DevicesPath}/{deviceId}";
         var operation = $"{Paths.OperationsPath}/{operationId}";
+        var usedDataPoint = $"{Paths.DataPointsPath}/{usedDataPointId}";
+        var freeDataPoint = $"{Paths.DataPointsPath}/{freeDataPointId}";
         var widget = $"{Paths.WidgetsPath}/{widgetId}";
         var dashboard = $"{Paths.DashboardsPath}/{dashboardId}";
-        string[] resources = [device, operation, widget, dashboard];
+        string[] resources = [device, operation, usedDataPoint, freeDataPoint, widget, dashboard];
 
         var before = new Dictionary<string, string>();
         foreach (var path in resources)
@@ -67,6 +71,9 @@ public class DeviceAccessTests(EnvironmentFixture fixture, ITestOutputHelper out
             await Send($"GET {operation}", HttpStatusCode.NotFound, Intruder.GetAsync(operation)),
             await Send($"PATCH {operation}", HttpStatusCode.NotFound, Intruder.PatchAsync(operation, Rename("operation"))),
             await Send($"DELETE {operation}", HttpStatusCode.NotFound, Intruder.DeleteAsync(operation)),
+
+            await Send($"GET {usedDataPoint}", HttpStatusCode.NotFound, Intruder.GetAsync(usedDataPoint)),
+            await Send($"GET {freeDataPoint}", HttpStatusCode.NotFound, Intruder.GetAsync(freeDataPoint)),
 
             await Send($"GET {widget}", HttpStatusCode.NotFound, Intruder.GetAsync(widget)),
             await Send($"PATCH {widget}", HttpStatusCode.NotFound, Intruder.PatchAsync(widget, Rename("widget"))),
