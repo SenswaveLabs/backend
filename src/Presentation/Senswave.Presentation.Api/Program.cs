@@ -28,7 +28,7 @@ public class Program
                 logger.LogDebug("[Endpoint: {Endpoint}] Endpoint found.", endpoint.GetType());
 
             var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
-            await databaseContextInitializer.Initialize(cancellationTokenSource.Token);
+            await databaseContextInitializer.Initialize();
 
             var legalInitializer = scope.ServiceProvider.GetRequiredService<ILegalService>();
             await legalInitializer.VerifyLegal(cancellationTokenSource.Token);

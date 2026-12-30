@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using Senswave.Api;
 using Senswave.Api.RateLimiters;
 using Senswave.Automations.Domain.Options;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
@@ -22,7 +21,7 @@ using Senswave.TestInfrastructure.Fixtures.Time;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
-public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetime
+public class BaseTestEnvironment : WebApplicationFactory<Api.Program>, IAsyncLifetime
 {
     private static readonly SemaphoreSlim Synchronizer = new(1, 1);
 
@@ -172,13 +171,16 @@ public class BaseTestEnvironment : WebApplicationFactory<Program>, IAsyncLifetim
                 throw new InvalidOperationException("RqbbitMq container is not running.");
             }
 
+            // The API checks the legal documents when it starts, so the tables must exist before that.
+            await Database.Migrate();
+
             // Created before the host starts: ConfigureWebHost reads it when Services is first used.
             _virtualHost = await MessageBus.CreateVirtualHostAsync();
 
             using var scope = Services.CreateScope();
 
             var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
-            await databaseContextInitializer.Initialize(CancellationToken.None);
+            await databaseContextInitializer.Initialize();
 
             var userInitializer = new TestUsersInitializer(scope);
             await userInitializer.InitializeUsers();

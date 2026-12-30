@@ -12,6 +12,7 @@ that fails without the fix.
 | Limit, such as devices per home | End-to-end test with low limits | `LimitsEndTests` |
 | Behaviour that needs a real broker | End-to-end test with MQTT | `MqttEndTest` |
 | MQTT client itself | Integration test | `MqttIntegrationTests` |
+| Database migrator | Integration test with PostgreSQL | `IntegrationTests` |
 | Reference between projects | Covered by the architecture tests | `ArchitectureTests` |
 | New or changed endpoint, in addition to its end-to-end test | Environment test against a running environment, see [Environment tests](#environment-tests) | `EnvironmentTests` |
 

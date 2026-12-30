@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.SignalR.Client;
-using Senswave.Api;
 using Senswave.TestInfrastructure.LiveUpdates;
 using Senswave.TestInfrastructure.TestSetup.Models.Homes;
 
@@ -10,7 +9,7 @@ namespace Senswave.EndTests.LiveUpdates;
 /// Base for live-event end tests: real HTTP calls change state and a real SignalR
 /// client asserts which live events arrive.
 /// </summary>
-public class BaseLiveEventsTest(WebApplicationFactory<Program> factory) : BaseSignalRFeatureTest(factory)
+public class BaseLiveEventsTest(WebApplicationFactory<Api.Program> factory) : BaseSignalRFeatureTest(factory)
 {
     protected const string Owner = "user@gmail.com";
     protected const string Friend = "admin@gmail.com";

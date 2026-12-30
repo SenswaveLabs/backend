@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.Api;
 using Senswave.Api.RateLimiters;
 using Senswave.Automations.Infrastructure;
 using Senswave.DataSources.Infrastructure;
@@ -17,7 +16,7 @@ using System.Text.Json.Nodes;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Limit;
 
-public class LimitFeatureTest(WebApplicationFactory<Program> factory) : IClassFixture<LimitTestEnvironment>
+public class LimitFeatureTest(WebApplicationFactory<Api.Program> factory) : IClassFixture<LimitTestEnvironment>
 {
     #region Privileges
 
@@ -50,14 +49,14 @@ public class LimitFeatureTest(WebApplicationFactory<Program> factory) : IClassFi
 
     #endregion
 
-    protected WebApplicationFactory<Program> Factory => factory;
+    protected WebApplicationFactory<Api.Program> Factory => factory;
 
     protected HttpClient CreateClient() => Factory.CreateClient();
 
     /// <summary>
     /// A separate host with the default rate limits, which are the ones of production.
     /// </summary>
-    protected WebApplicationFactory<Program> CreateHostWithDefaultRateLimits()
+    protected WebApplicationFactory<Api.Program> CreateHostWithDefaultRateLimits()
         => Factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(
             services => services.ReplaceOptions(new RateLimitersOptions())));
 
