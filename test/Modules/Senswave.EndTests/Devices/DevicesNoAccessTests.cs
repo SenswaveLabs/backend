@@ -89,6 +89,7 @@ public class DevicesNoAccessTests(BaseTestEnvironment factory) : BaseFeatureTest
             ("get operation", x => Get($"{Paths.OperationsPath}/{x.OperationId}")),
             ("display operations", x => Get($"{Paths.OperationsPath}/display?deviceId={x.DeviceId}")),
             ("get widget", x => Get($"{Paths.WidgetsPath}/{x.WidgetId}")),
+            ("get widget values", x => Get($"{Paths.WidgetsPath}/{x.WidgetId}/values")),
             ("display widgets", x => Get($"{Paths.WidgetsPath}/display?deviceId={x.DeviceId}")),
             ("display widgets v2", x => Get($"{Paths.WidgetsPathV2}/display?deviceId={x.DeviceId}")),
             ("widget types", x => Get($"{Paths.WidgetsPath}/types?operationId={x.OperationId}")),
