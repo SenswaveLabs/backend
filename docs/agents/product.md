@@ -26,6 +26,7 @@ Two groups of people use it, and both matter equally:
 | Home | Groups rooms and devices, uses one data source, can be shared |
 | Device | A physical device. Belongs to exactly one home and optionally to a room |
 | Operation | One function of a device, such as power or temperature. Has a type and an MQTT topic, and stores its latest values |
+| Data point | One MQTT topic of a data source that an operation reads and writes. Used by the operations of one device only |
 | Widget | A control or readout on a dashboard, bound to one operation |
 | Dashboard | A grid of widgets for one device |
 | Tile | The short summary of a device on the home screen |

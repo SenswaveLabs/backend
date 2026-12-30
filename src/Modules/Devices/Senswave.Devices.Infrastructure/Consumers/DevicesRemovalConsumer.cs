@@ -27,11 +27,11 @@ public class DevicesRemovalConsumer(
                 .Where(hr => hr.OwnerId == context.Message.UserId)
                 .ToListAsync(context.CancellationToken);
 
-            var dataReferences = await devicesContext.DataReferences
+            var dataPoints = await devicesContext.DataPoints
                 .Where(x => x.Device!.HomeReference.OwnerId == context.Message.UserId)
                 .ToListAsync(context.CancellationToken);
 
-            devicesContext.DataReferences.RemoveRange(dataReferences);
+            devicesContext.DataPoints.RemoveRange(dataPoints);
             devicesContext.HomeReferences.RemoveRange(homerReferences);
 
             await devicesContext.SaveChangesAsync(context.CancellationToken);

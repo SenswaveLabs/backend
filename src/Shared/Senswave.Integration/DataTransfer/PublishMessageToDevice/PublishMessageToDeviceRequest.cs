@@ -2,6 +2,6 @@
 
 public record PublishMessageToDeviceRequest
 {
-    public Guid DataSourceReferenceId { get; init; }
+    public Guid DataPointId { get; init; }
     public string Payload { get; init; } = string.Empty;
 }

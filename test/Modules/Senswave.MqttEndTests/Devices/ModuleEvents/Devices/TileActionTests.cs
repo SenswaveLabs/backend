@@ -73,11 +73,10 @@ public class TileActionTests(MqttTestEnvironment factory) : MqttFeatureTest(fact
         var dataSourcesContext = scope.ServiceProvider.GetService<DataSourcesContext>()!;
 
         var operation = await devicesContext.Operations
-            .Include(x => x.DataReference)
             .FirstAsync(x => x.Id == operationId);
 
         var subscribtion = await dataSourcesContext.Subscribtions
-            .FirstAsync(x => x.Id == operation.DataReference!.DataSourceDataReferenceId);
+            .FirstAsync(x => x.Id == operation.DataPointId!.Value);
 
         var brokerClient = await StartSepareateBrokerClient();
 

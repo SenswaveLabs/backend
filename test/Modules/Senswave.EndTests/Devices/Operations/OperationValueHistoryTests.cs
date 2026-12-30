@@ -168,7 +168,6 @@ public class OperationValueHistoryTests(BaseTestEnvironment factory) : BaseFeatu
     {
         using var scope = Factory.Server.Services.CreateScope();
         var operation = await scope.ServiceProvider.GetRequiredService<DevicesContext>().Operations
-            .Include(x => x.DataReference)
             .Include(x => x.Values)
             .AsNoTracking()
             .SingleAsync(x => x.Id == operationId);
@@ -177,7 +176,7 @@ public class OperationValueHistoryTests(BaseTestEnvironment factory) : BaseFeatu
             .OrderByDescending(value => value.ProcessedAtUtc)
             .Select(value => value.Value.GetValue<double>());
 
-        return new(operation.DataReference!.DataSourceDataReferenceId, operation.UpdatedAtUtc, [.. values]);
+        return new(operation.DataPointId!.Value, operation.UpdatedAtUtc, [.. values]);
     }
 
     private sealed record OperationState(Guid SubscriptionId, DateTime UpdatedAtUtc, double[] Values);

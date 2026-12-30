@@ -10,9 +10,9 @@ public class Operation : AuditableEntity
 
     public Device? Device { get; set; }
 
-    public Guid? DataReferenceId { get; set; }
+    public Guid? DataPointId { get; set; }
 
-    public DataSourceDataReference? DataReference { get; set; }
+    public DataPoint? DataPoint { get; set; }
 
     [Required]
     [MinLength(AllowedLengths.Names.MinLength)]

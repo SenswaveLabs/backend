@@ -5,7 +5,7 @@ namespace Senswave.Devices.Domain.Operations.Repositories;
 
 public interface IOperationCommandRepository
 {
-    Task<List<Operation>> GetOperationsByReference(Guid subscribtionReferenceId, CancellationToken cancellationToken);
+    Task<List<Operation>> GetOperationsByDataPoint(Guid dataPointId, CancellationToken cancellationToken);
 
     Task<Operation?> GetOperation(Guid operationId, CancellationToken cancellationToken);
 
@@ -14,15 +14,14 @@ public interface IOperationCommandRepository
     Task<Result> CreateOperation(Guid deviceId, Operation operation, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Saves the operation. When <paramref name="subscriptionId"/> is set, links the operation to the
-    /// data reference of that subscription, creating the reference when it does not exist yet.
-    /// The previous data reference is kept.
+    /// Saves the operation. When <paramref name="dataPointId"/> is set, links the operation to that
+    /// data point, creating the row when it does not exist yet. The previous data point is kept.
     /// </summary>
-    Task<Result> UpdateOperation(Operation operation, Guid? subscriptionId, CancellationToken cancellationToken);
+    Task<Result> UpdateOperation(Operation operation, Guid? dataPointId, CancellationToken cancellationToken);
 
     Task<Result> DeleteOperation(Guid operationId, CancellationToken cancellationToken);
 
     Task<Device?> GetDevice(Guid deviceId, CancellationToken cancellationToken);
 
-    Task<DataSourceDataReference?> GetDataSourceDataReference(Guid subscriptionId, CancellationToken cancellationToken);
+    Task<DataPoint?> GetDataPoint(Guid dataPointId, CancellationToken cancellationToken);
 }

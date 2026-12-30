@@ -30,7 +30,7 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options, TimeProvider ti
 
     public DbSet<HomeReference> HomeReferences { get; set; }
 
-    public DbSet<DataSourceDataReference> DataReferences { get; set; }
+    public DbSet<DataPoint> DataPoints { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -66,7 +66,7 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options, TimeProvider ti
                 .HasForeignKey(ds => ds.DeviceId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            entity.HasMany(d => d.DataReferences)
+            entity.HasMany(d => d.DataPoints)
                 .WithOne(x => x.Device)
                 .HasForeignKey(ds => ds.DeviceId)
                 .OnDelete(DeleteBehavior.Cascade);
@@ -156,11 +156,6 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options, TimeProvider ti
                 )
                 .HasColumnType("jsonb");
 
-            entity.HasOne(o => o.DataReference)
-                .WithMany(x => x.Operations)
-                .HasForeignKey(o => o.DataReferenceId)
-                .OnDelete(DeleteBehavior.NoAction);
-
             entity.HasMany(x => x.Widgets)
                 .WithOne(x => x.Operation)
                 .HasForeignKey(x => x.OperationId)
@@ -195,23 +190,23 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options, TimeProvider ti
                 .IsUnique();
         });
 
-        // DataSourceDataReference Entity
-        modelBuilder.Entity<DataSourceDataReference>(entity =>
+        // DataPoint Entity
+        modelBuilder.Entity<DataPoint>(entity =>
         {
-            entity.ToTable("DataReferences");
+            entity.ToTable("DataPoints");
+
+            entity.Property(d => d.Id)
+                .ValueGeneratedNever();
 
             entity.HasOne(d => d.Device)
-                .WithMany(x => x.DataReferences)
+                .WithMany(x => x.DataPoints)
                 .HasForeignKey(d => d.DeviceId)
                 .OnDelete(DeleteBehavior.NoAction);
 
             entity.HasMany(d => d.Operations)
-                .WithOne(x => x.DataReference)
-                .HasForeignKey(d => d.DataReferenceId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            entity.HasIndex(d => d.DataSourceDataReferenceId)
-                .IsUnique();
+                .WithOne(x => x.DataPoint)
+                .HasForeignKey(d => d.DataPointId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         // DeviceSharing Entity

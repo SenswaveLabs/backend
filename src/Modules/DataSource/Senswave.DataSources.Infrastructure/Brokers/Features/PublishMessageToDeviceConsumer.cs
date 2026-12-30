@@ -20,11 +20,11 @@ public class PublishMessageToDeviceConsumer(
     {
         try
         {
-            var subscribtion = await repository.GetSubscriptionWithBroker(context.Message.DataSourceReferenceId, context.CancellationToken);
+            var subscribtion = await repository.GetSubscriptionWithBroker(context.Message.DataPointId, context.CancellationToken);
 
             if (subscribtion is null)
             {
-                logger.LogWarning("[SubscriptionId: {SubscriptionId}] Failed to find subscription.", context.Message.DataSourceReferenceId);
+                logger.LogWarning("[SubscriptionId: {SubscriptionId}] Failed to find subscription.", context.Message.DataPointId);
                 await context.RespondAsync(FailedToFindBroker);
                 return;
             }
@@ -38,12 +38,12 @@ public class PublishMessageToDeviceConsumer(
 
             if (publishResponse.IsFailure)
             {
-                logger.LogError("[SubscriptionId: {SubscriptionId}] Failed to publish message to broker for subscription.", context.Message.DataSourceReferenceId);
+                logger.LogError("[SubscriptionId: {SubscriptionId}] Failed to publish message to broker for subscription.", context.Message.DataPointId);
                 response = FailedToSendMessage;
             }
             else
             {
-                logger.LogInformation("[SubscriptionId: {SubscriptionId}] Message published successfully to broker for subscription.", context.Message.DataSourceReferenceId);
+                logger.LogInformation("[SubscriptionId: {SubscriptionId}] Message published successfully to broker for subscription.", context.Message.DataPointId);
             }
 
             var log = CreateLog(publishResponse.IsSuccess, subscribtion.Topic);
@@ -54,7 +54,7 @@ public class PublishMessageToDeviceConsumer(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[SubscriptionId: {SubscriptionId}] Failed to send message to device.", context.Message.DataSourceReferenceId);
+            logger.LogError(ex, "[SubscriptionId: {SubscriptionId}] Failed to send message to device.", context.Message.DataPointId);
             await context.RespondAsync(FailedToSendMessage);
         }
     }

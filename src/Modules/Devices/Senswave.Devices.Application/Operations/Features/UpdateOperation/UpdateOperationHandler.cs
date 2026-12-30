@@ -57,12 +57,12 @@ public class UpdateOperationHandler(
         operation.Name = name;
         operation.Configuration = validationResult.Data.AsOperationEntity().Configuration;
 
-        var referenceResult = await ResolveDataSourceReference(operation, request, cancellationToken);
+        var dataPointResult = await ResolveDataPoint(operation, request, cancellationToken);
 
-        if (referenceResult.IsFailure)
-            return Result.Failure(referenceResult.Errors);
+        if (dataPointResult.IsFailure)
+            return Result.Failure(dataPointResult.Errors);
 
-        var updateResult = await commandRepository.UpdateOperation(operation, referenceResult.Data, cancellationToken);
+        var updateResult = await commandRepository.UpdateOperation(operation, dataPointResult.Data, cancellationToken);
 
         if (updateResult.IsFailure)
         {
@@ -109,12 +109,12 @@ public class UpdateOperationHandler(
     /// Returns the existing data point the operation should be linked to, or <c>null</c> when it does not change.
     /// No subscription is created here; the data point must already exist on the home's broker.
     /// </summary>
-    private async Task<Result<Guid?>> ResolveDataSourceReference(
+    private async Task<Result<Guid?>> ResolveDataPoint(
         Operation operation,
         UpdateOperationCommand request,
         CancellationToken cancellationToken)
     {
-        if (request.DataReferenceId is null)
+        if (request.DataPointId is null)
             return Result<Guid?>.Success(null);
 
         var homeId = operation.Device!.HomeReference.HomeId;
@@ -132,17 +132,17 @@ public class UpdateOperationHandler(
         var brokerId = brokerResponse.Message.DataSourceId;
 
         var subscriptionResponse = await subscriptionClient.GetResponse<SubscribtionTopicResponse>(
-            new SubscribtionTopicRequest { SubscriptionId = request.DataReferenceId.Value },
+            new SubscribtionTopicRequest { SubscriptionId = request.DataPointId.Value },
             cancellationToken);
 
         if (subscriptionResponse.Message.IsFailure || subscriptionResponse.Message.BrokerId != brokerId)
         {
             logger.LogWarning("[SubscriptionId: {SubscriptionId}] [BrokerId: {BrokerId}] Data point not found for broker.",
-                request.DataReferenceId.Value,
+                request.DataPointId.Value,
                 brokerId);
             return Result<Guid?>.Failure(UpdateOperationErrors.DataSourceReferenceNotFound);
         }
 
-        return Result<Guid?>.Success(request.DataReferenceId.Value);
+        return Result<Guid?>.Success(request.DataPointId.Value);
     }
 }

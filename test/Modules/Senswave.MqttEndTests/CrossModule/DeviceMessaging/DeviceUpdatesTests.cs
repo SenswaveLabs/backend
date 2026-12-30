@@ -53,11 +53,10 @@ public class DeviceUpdatesTests(MqttTestEnvironment factory) : MqttFeatureTest(f
         await StartBrokerClient(broker);
 
         var operation = await devicesContext.Operations
-            .Include(x => x.DataReference)
             .FirstAsync(x => x.Id == booleanOperation);
 
         var subscribtion = await dataSourcesContext.Subscribtions
-            .FirstAsync(x => x.Id == operation.DataReference!.DataSourceDataReferenceId);
+            .FirstAsync(x => x.Id == operation.DataPointId!.Value);
 
         var message = new MqttApplicationMessageBuilder()
             .WithTopic(subscribtion.Topic)

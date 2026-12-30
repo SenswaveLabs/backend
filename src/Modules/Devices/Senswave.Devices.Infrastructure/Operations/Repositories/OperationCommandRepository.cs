@@ -32,30 +32,30 @@ internal sealed class OperationCommandRepository(
         try
         {
 
-            var dataReference = await context.DataReferences
-                .Where(x => x.DataSourceDataReferenceId == operation.DataReferenceId)
+            var dataPoint = await context.DataPoints
+                .Where(x => x.Id == operation.DataPointId)
                 .FirstOrDefaultAsync(cancellationToken);
 
-            if (dataReference is null)
+            if (dataPoint is null)
             {
-                dataReference = new DataSourceDataReference
+                dataPoint = new DataPoint
                 {
+                    Id = operation.DataPointId!.Value,
                     DeviceId = deviceId,
-                    DataSourceDataReferenceId = operation.DataReferenceId!.Value,
                 };
 
-                await context.DataReferences.AddAsync(dataReference, cancellationToken);
+                await context.DataPoints.AddAsync(dataPoint, cancellationToken);
             }
             else
             {
-                if (dataReference.DeviceId != deviceId)
+                if (dataPoint.DeviceId != deviceId)
                 {
                     await transaction.RollbackAsync(cancellationToken);
                     return Result.Failure(Error.Conflict("DataSourceReferenceAlreadyInUse", "The topic is already in use by another device operation. Topics cannot be shared."));
                 }
             }
 
-            operation.DataReference = dataReference;
+            operation.DataPoint = dataPoint;
             await context.Operations.AddAsync(operation, cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
@@ -69,34 +69,34 @@ internal sealed class OperationCommandRepository(
         }
     }
 
-    public async Task<Result> UpdateOperation(Operation operation, Guid? subscriptionId, CancellationToken cancellationToken)
+    public async Task<Result> UpdateOperation(Operation operation, Guid? dataPointId, CancellationToken cancellationToken)
     {
         using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
         try
         {
-            if (subscriptionId is not null)
+            if (dataPointId is not null)
             {
-                var dataReference = await context.DataReferences
-                    .Where(x => x.DataSourceDataReferenceId == subscriptionId.Value)
+                var dataPoint = await context.DataPoints
+                    .Where(x => x.Id == dataPointId.Value)
                     .FirstOrDefaultAsync(cancellationToken);
 
-                if (dataReference is null)
+                if (dataPoint is null)
                 {
-                    dataReference = new DataSourceDataReference
+                    dataPoint = new DataPoint
                     {
+                        Id = dataPointId.Value,
                         DeviceId = operation.DeviceId,
-                        DataSourceDataReferenceId = subscriptionId.Value,
                     };
 
-                    await context.DataReferences.AddAsync(dataReference, cancellationToken);
+                    await context.DataPoints.AddAsync(dataPoint, cancellationToken);
                 }
-                else if (dataReference.DeviceId != operation.DeviceId)
+                else if (dataPoint.DeviceId != operation.DeviceId)
                 {
                     await transaction.RollbackAsync(cancellationToken);
                     return Result.Failure(Error.Conflict("DataSourceReferenceAlreadyInUse", "The topic is already in use by another device operation. Topics cannot be shared."));
                 }
 
-                operation.DataReference = dataReference;
+                operation.DataPoint = dataPoint;
             }
 
             await context.SaveChangesAsync(cancellationToken);
@@ -117,14 +117,14 @@ internal sealed class OperationCommandRepository(
         try
         {
             var operation = await context.Operations
-                .Include(x => x.DataReference)
+                .Include(x => x.DataPoint)
                 .FirstOrDefaultAsync(x => x.Id == operationId, cancellationToken);
 
             if (operation is null)
                 return Result.Success();
 
             var isUsed = await context.Operations
-                .Where(x => x.DataReferenceId == operation.DataReferenceId)
+                .Where(x => x.DataPointId == operation.DataPointId)
                 .CountAsync(cancellationToken);
 
             if (isUsed > 1)
@@ -135,8 +135,8 @@ internal sealed class OperationCommandRepository(
             {
                 context.Operations.Remove(operation);
 
-                if (operation.DataReference is not null)
-                    context.DataReferences.Remove(operation.DataReference);
+                if (operation.DataPoint is not null)
+                    context.DataPoints.Remove(operation.DataPoint);
             }
 
             await context.SaveChangesAsync(cancellationToken);
@@ -156,18 +156,17 @@ internal sealed class OperationCommandRepository(
         .Include(x => x.HomeReference)
         .FirstOrDefaultAsync(cancellationToken);
 
-    public Task<DataSourceDataReference?> GetDataSourceDataReference(Guid subscriptionId, CancellationToken cancellationToken) => context.DataReferences
-        .Where(x => x.DataSourceDataReferenceId == subscriptionId)
+    public Task<DataPoint?> GetDataPoint(Guid dataPointId, CancellationToken cancellationToken) => context.DataPoints
+        .Where(x => x.Id == dataPointId)
         .FirstOrDefaultAsync(cancellationToken);
 
-    public Task<List<Operation>> GetOperationsByReference(Guid dataSourceReferenceId, CancellationToken cancellationToken) => context.Operations
-        .Where(o => o.DataReferenceId != null && o.DataReference!.DataSourceDataReferenceId == dataSourceReferenceId)
+    public Task<List<Operation>> GetOperationsByDataPoint(Guid dataPointId, CancellationToken cancellationToken) => context.Operations
+        .Where(o => o.DataPointId == dataPointId)
         .Include(o => o.Device)
         .ThenInclude(d => d!.HomeReference)
         .ToListAsync(cancellationToken);
 
     public Task<Operation?> GetOperation(Guid operationId, CancellationToken cancellationToken) => context.Operations
-        .Include(x => x.DataReference)
         .Include(o => o.Device)
         .ThenInclude(d => d!.HomeReference)
         .FirstOrDefaultAsync(x => x.Id == operationId, cancellationToken);

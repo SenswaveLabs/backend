@@ -157,11 +157,10 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var deviceId = await client.PostDevice(homeId, Guid.Empty);
         var operationId = await client.PostBooleanOperation(deviceId);
         var operation = await devicesContext.Operations
-            .Include(x => x.DataReference)
             .FirstAsync(x => x.Id == operationId);
 
         var subscribtion = await context.Subscribtions
-            .FirstAsync(x => x.Id == operation.DataReference!.DataSourceDataReferenceId);
+            .FirstAsync(x => x.Id == operation.DataPointId!.Value);
 
         var response = await client.DeleteAsync(Path);
 
@@ -320,7 +319,7 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var deviceTileDoesNotExistAfter = await context.DeviceTiles
             .AnyAsync(x => x.DeviceId == deviceId);
 
-        var dataSourceReferencesDoesNotExist = await context.DataReferences
+        var dataPointExists = await context.DataPoints
             .AnyAsync(x => x.DeviceId == deviceId);
 
         var sharingsDoesNotExists = await context.DeviceSharings
@@ -337,7 +336,7 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         Assert.False(dashboardDoesNotExistAfter);
         Assert.False(deviceTileDoesNotExistAfter);
         Assert.False(dashboardDoesNotExistAfter);
-        Assert.False(dataSourceReferencesDoesNotExist);
+        Assert.False(dataPointExists);
         Assert.False(sharingsDoesNotExists);
         Assert.False(homesReferencesDoesNotExist);
     }
@@ -393,7 +392,7 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         var deviceTileExists = await context.DeviceTiles
             .AnyAsync(x => x.DeviceId == deviceId);
 
-        var dataSourceReferenceExists = await context.DataReferences
+        var dataPointExists = await context.DataPoints
             .AnyAsync(x => x.DeviceId == deviceId);
 
         var correctSharingsExists = await context.DeviceSharings
@@ -414,7 +413,7 @@ public class DeleteAccountTests(BaseTestEnvironment factory) : BaseFeatureTest(f
         Assert.True(dashboardExists);
         Assert.True(deviceTileExists);
         Assert.True(homeReferenceExists);
-        Assert.True(dataSourceReferenceExists);
+        Assert.True(dataPointExists);
         Assert.Single(correctSharingsExists);
         Assert.Equal(sharedUserEntity.Id, correctSharingsExists.First().UserId);
     }

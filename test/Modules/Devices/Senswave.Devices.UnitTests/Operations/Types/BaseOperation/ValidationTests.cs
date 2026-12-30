@@ -12,7 +12,7 @@ public class ValidationTests : BaseOperationTest
         // Arrange
         var operation = new Operation()
         {
-            DataReferenceId = Guid.NewGuid(),
+            DataPointId = Guid.NewGuid(),
             DeviceId = Guid.NewGuid(),
 
             Id = Guid.NewGuid(),
