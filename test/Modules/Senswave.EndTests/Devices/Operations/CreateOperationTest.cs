@@ -1,4 +1,9 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Senswave.DataSources.Infrastructure;
+using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Senswave.TestInfrastructure.TestSetup.Models.Common;
 using System.Text.Json.Nodes;
 
 namespace Senswave.EndTests.Devices.Operations;
@@ -171,6 +176,34 @@ public class CreateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.True(await SubscriptionExists(request["topic"]!.GetValue<string>()));
+    }
+
+    [Fact]
+    public async Task DataPointOfCreatedOperationHasTheIdOfTheSubscription()
+    {
+        // Arrange
+        var client = await AuthorizedUser();
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        var request = CreateBooleanOperationRequest(device);
+        var topic = request["topic"]!.GetValue<string>();
+
+        // Act
+        var response = await client.PostAsync(Paths.OperationsPath, request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var operationId = JsonSerializer.Deserialize<IdResponse>(await response.Content.ReadAsStringAsync())!.Id;
+
+        using var scope = Services.CreateScope();
+        var subscription = await scope.ServiceProvider.GetRequiredService<DataSourcesContext>().Subscribtions
+            .SingleAsync(x => x.Topic == topic);
+        var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+        var operation = await devicesContext.Operations.SingleAsync(x => x.Id == operationId);
+        var dataPoint = await devicesContext.DataPoints.SingleAsync(x => x.DeviceId == device);
+
+        Assert.Equal(subscription.Id, operation.DataPointId);
+        Assert.Equal(subscription.Id, dataPoint.Id);
     }
 
     private static JsonObject CreateBooleanOperationRequest(Guid deviceId) => new()
