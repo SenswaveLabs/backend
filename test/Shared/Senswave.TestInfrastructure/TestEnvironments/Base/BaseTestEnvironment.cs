@@ -9,7 +9,6 @@ using Senswave.Automations.Domain.Options;
 using Senswave.DataSources.Domain.Brokers.Brokers.Options;
 using Senswave.Devices.Domain.Devices.Options;
 using Senswave.Homes.Domain;
-using Senswave.Infrastructure.Persistence;
 using Senswave.TestInfrastructure.Extensions;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
@@ -178,9 +177,6 @@ public class BaseTestEnvironment : WebApplicationFactory<Api.Program>, IAsyncLif
             _virtualHost = await MessageBus.CreateVirtualHostAsync();
 
             using var scope = Services.CreateScope();
-
-            var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
-            await databaseContextInitializer.Initialize();
 
             var userInitializer = new TestUsersInitializer(scope);
             await userInitializer.InitializeUsers();

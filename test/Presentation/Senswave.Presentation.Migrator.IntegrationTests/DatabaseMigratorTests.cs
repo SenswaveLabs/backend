@@ -48,6 +48,7 @@ public class DatabaseMigratorTests(MigratorDatabaseFixture fixture) : IClassFixt
             "SELECT count(*) FROM information_schema.schemata WHERE schema_name IN ('Users', 'Homes', 'DataSources', 'Devices', 'Automations')");
 
         Assert.Equal(5, schemas);
+        Assert.Equal(2, await Read<long>(_options.Database, """SELECT count(*) FROM "Users"."AspNetRoles" WHERE "Name" IN ('admin', 'user')"""));
         Assert.True(await Read<bool>(_options.Database, HasNewUsersColumn));
         Assert.False(await Exists(Copy));
     }
@@ -150,6 +151,22 @@ public class DatabaseMigratorTests(MigratorDatabaseFixture fixture) : IClassFixt
         // Assert
         Assert.True(await Read<bool>(_options.Database, HasJack));
         Assert.False(await Exists(Copy));
+    }
+
+    [Fact]
+    public async Task StopsAtOnceWhenAnotherMigratorWorks()
+    {
+        // Arrange
+        await CreateOlderVersion();
+        await using var otherMigrator = await Open("postgres");
+        await using var command = new NpgsqlCommand($"SELECT pg_advisory_lock(hashtext('{_options.Database}'))", otherMigrator);
+        await command.ExecuteNonQueryAsync();
+
+        // Act
+        await Assert.ThrowsAsync<InvalidOperationException>(Migrate);
+
+        // Assert
+        Assert.False(await Read<bool>(_options.Database, HasNewUsersColumn));
     }
 
     [Fact]

@@ -22,7 +22,9 @@ public image `senswave-migrator`. The API never migrates.
 - When a migration fails, it drops the copy, opens the old database again and ends with code 1.
 - The old database stays as `<name>_backup` until the next migration.
 - Without pending migrations it changes nothing, so it can run before every start.
-- The roles and the legal documents are still written by the API. They are data, not migrations.
+- A second migrator for the same database fails at once, because of a PostgreSQL advisory lock.
+- The roles are part of a migration. The API still writes the legal documents, which come from its
+  own files.
 
 ## Alternatives considered
 

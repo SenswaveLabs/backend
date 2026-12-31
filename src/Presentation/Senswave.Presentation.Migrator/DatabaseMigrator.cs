@@ -12,7 +12,7 @@ namespace Senswave.Presentation.Migrator;
 
 /// <summary>
 /// Migrates a copy of the database and then swaps the names, so a failed migration changes nothing.
-/// The old database stays as a backup until the next migration. Only one migrator may run at a time.
+/// The old database stays as a backup until the next migration. Only one migrator can run for a database: a second one fails at once.
 /// </summary>
 public sealed class DatabaseMigrator(PostgreSqlOptions options, ILogger<DatabaseMigrator> logger)
 {
@@ -24,6 +24,7 @@ public sealed class DatabaseMigrator(PostgreSqlOptions options, ILogger<Database
     {
         await using var server = await ConnectToServer();
 
+        await LockMigrator(server);
         await OpenOrCreateDatabase(server);
 
         if (!await HasPendingMigrations())
@@ -51,6 +52,16 @@ public sealed class DatabaseMigrator(PostgreSqlOptions options, ILogger<Database
             logger.LogInformation("[Database: {Database}] The old database stays in use.", _database);
             throw;
         }
+    }
+
+    // PostgreSQL releases the lock when the connection closes, also when the migrator is killed.
+    private async Task LockMigrator(NpgsqlConnection server)
+    {
+        await using var command = new NpgsqlCommand("SELECT pg_try_advisory_lock(hashtext($1))", server);
+        command.Parameters.Add(new NpgsqlParameter { Value = _database });
+
+        if (!(bool)(await command.ExecuteScalarAsync())!)
+            throw new InvalidOperationException($"Another migrator already works on the database {_database}.");
     }
 
     // The migration can fail because the first connection was lost, so this opens its own.
@@ -149,7 +160,8 @@ public sealed class DatabaseMigrator(PostgreSqlOptions options, ILogger<Database
 
     private async Task<NpgsqlConnection> ConnectToServer()
     {
-        var server = new NpgsqlConnection(OptionsFor("postgres").ConnectionString);
+        // A pooled connection would stay open after its dispose, and keep the lock.
+        var server = new NpgsqlConnection($"{OptionsFor("postgres").ConnectionString}Pooling=false;");
         await server.OpenAsync();
 
         return server;
