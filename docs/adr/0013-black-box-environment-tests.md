@@ -62,5 +62,8 @@ published version to the branch.
   does not have the endpoint yet.
 - The old version starts with the `.env` of the branch. A branch that removes a variable which the
   old version needs fails the job, and it would also break a real upgrade.
+- The job takes 13 to 40 minutes and only one can run at a time. It runs after every push to `main`,
+  but on a pull request only when a migration, the migrator, `docker/`, the environment tests or the
+  workflow changes. A break in other code shows only after the merge.
 - The same two phases can run around a deployment to staging or production. That workflow is
   [issue #282](https://github.com/SenswaveLabs/backend/issues/282).

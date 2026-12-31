@@ -1,13 +1,23 @@
 name: CI - Environment 🌱
 
-# PRs to main only: upgrade test of the Docker Compose environment. The job starts the images of
+# Upgrade test of the Docker Compose environment. Runs after every push to main, and on PRs to main
+# that change a migration or the environment itself (see paths). The job starts the images of
 # the newest release (the highest vX.Y.Z tag), runs the BeforeUpgrade environment tests to create
 # data, replaces the images with the ones built from the branch on the same volumes, and runs the
 # remaining environment tests. When the registry has no images of that release, the job starts the
-# images that main published (:latest). Not run on main; ci.yaml covers tests there.
+# images that main published (:latest).
 
 on:
   pull_request:
+    branches:
+      - main
+    paths:
+      - 'src/Modules/**/Migrations/**'
+      - 'src/Presentation/Senswave.Presentation.Migrator/**'
+      - 'test/Presentation/Senswave.Presentation.Migrator.IntegrationTests/**'
+      - 'docker/**'
+      - '.github/workflows/ci-environment.yaml'
+  push:
     branches:
       - main
   workflow_dispatch:
@@ -20,8 +30,9 @@ on:
 permissions:
   contents: read
 
+# A new push to a PR cancels its old run. Every other run has its own group, so nothing cancels it.
 concurrency:
-  group: ci-environment-${{ github.event.pull_request.number || github.ref }}
+  group: ci-environment-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -31,9 +42,10 @@ jobs:
     timeout-minutes: 45
     # docker/docker-compose.yml uses fixed container names and host ports (7001-7007, 7070, 7575, 7777):
     # only one environment run at a time across all runners that share a Docker host.
+    # Without queue: max, a new run cancels the one that waits, also a run of main.
     concurrency:
       group: backend-seed
-      cancel-in-progress: false
+      queue: max
 
     steps:
       - name: Checkout repository

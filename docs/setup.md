@@ -219,8 +219,9 @@ then run `--filter "Phase=AfterUpgrade"` (or the filter of CI,
 `Collection=EnvironmentTests&Phase!=BeforeUpgrade`).
 
 Every pull request runs the unit, architecture, integration and end-to-end kinds in GitHub Actions
-(`ci.yaml`). A pull request to `main` also runs the upgrade and environment tests
-(`ci-environment.yaml`). Neither runs the seed.
+(`ci.yaml`). The upgrade and environment tests (`ci-environment.yaml`) run after every push to `main`,
+and on a pull request to `main` only when it changes a migration, the migrator, `docker/`, the
+environment tests or that workflow. Neither runs the seed.
 
 ## 6. Fix common problems
 
