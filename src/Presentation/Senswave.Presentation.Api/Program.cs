@@ -1,6 +1,5 @@
 using MassTransit;
 using Senswave.Infrastructure.Diagnostics.OpenTelemetry;
-using Senswave.Infrastructure.Persistence;
 using Senswave.Infrastructure.Web.Endpoints;
 using Senswave.Users.Domain.Interfaces;
 using Serilog;
@@ -26,9 +25,6 @@ public class Program
 
             foreach (var endpoint in endpoints)
                 logger.LogDebug("[Endpoint: {Endpoint}] Endpoint found.", endpoint.GetType());
-
-            var databaseContextInitializer = scope.ServiceProvider.GetRequiredService<DatabaseContextInitializer>();
-            await databaseContextInitializer.Initialize(cancellationTokenSource.Token);
 
             var legalInitializer = scope.ServiceProvider.GetRequiredService<ILegalService>();
             await legalInitializer.VerifyLegal(cancellationTokenSource.Token);
@@ -74,7 +70,7 @@ public class Program
                         };
                     });
                 }
-            });
+            }, preserveStaticLogger: true);
 
         return builder.Build();
     }

@@ -28,6 +28,7 @@
 	<ItemGroup>
 	  <ProjectReference Include="..\Senswave.TestContracts\Senswave.TestContracts.csproj" />
 	  <ProjectReference Include="..\..\..\src\Presentation\Senswave.Presentation.Api\Senswave.Api.csproj" />
+	  <ProjectReference Include="..\..\..\src\Presentation\Senswave.Presentation.Migrator\Senswave.Presentation.Migrator.csproj" />
 	  <ProjectReference Include="..\..\..\src\Shared\Senswave.Infrastructure\Senswave.Infrastructure.csproj" />
 	</ItemGroup>
 

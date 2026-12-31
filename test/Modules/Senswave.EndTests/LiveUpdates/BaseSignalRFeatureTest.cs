@@ -3,14 +3,13 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.Api;
 using Senswave.TestInfrastructure.Helpers;
 using Senswave.TestInfrastructure.LiveUpdates;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 
 namespace Senswave.EndTests.LiveUpdates;
 
-public class BaseSignalRFeatureTest(WebApplicationFactory<Program> factory) : BaseFeatureTest(factory)
+public class BaseSignalRFeatureTest(WebApplicationFactory<Api.Program> factory) : BaseFeatureTest(factory)
 {
     public async Task<(HttpClient, HubConnection, Guid, Guid, Guid)> InitializeSignalR(bool useAdmin = false)
     {

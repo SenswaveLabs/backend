@@ -1,4 +1,4 @@
-# 0018. Use the subscription ID as the only ID of a data point
+# 0019. Use the subscription ID as the only ID of a data point
 
 - **Status:** Proposed
 - **Date:** 2026-12-30
@@ -40,4 +40,5 @@ device uses the data point.
 - Public names stay for old app versions: `dataReferenceId` in `PATCH devices/operations/{id}`, and the
   error codes `DataSourceReferenceAlreadyInUse` and `DataSourceReferenceNotFound`.
 - The previous version of the API does not work on the migrated database, and the message between Devices and
-  DataSources that sends a value to a device has a renamed field. All API instances must be updated together.
+  DataSources that sends a value to a device has a renamed field. All API instances must be updated together,
+  right after the migrator ends ([ADR 0018](0018-migrate-a-copy-of-the-database.md)).

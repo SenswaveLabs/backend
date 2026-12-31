@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
-using Senswave.Api;
 using Senswave.Api.RateLimiters;
 using Senswave.TestInfrastructure.TestEnvironments.Limit;
 using System.Threading.RateLimiting;
@@ -24,7 +23,7 @@ public class ClientAddressTests(LimitTestEnvironment factory) : LimitFeatureTest
     private const string ConnectingIpHeader = "CF-Connecting-IP";
     private const string ForwardedForHeader = "X-Forwarded-For";
 
-    private static readonly Dictionary<(string?, string), WebApplicationFactory<Program>> Hosts = [];
+    private static readonly Dictionary<(string?, string), WebApplicationFactory<Api.Program>> Hosts = [];
 
     private static int LastAddress;
 
@@ -223,7 +222,7 @@ public class ClientAddressTests(LimitTestEnvironment factory) : LimitFeatureTest
     /// Tests share a host, because a host with the rate limiter on stays in memory until the end of the run.
     /// Each test uses its own client addresses, so tests do not share limits.
     /// </summary>
-    private WebApplicationFactory<Program> GetHost(
+    private WebApplicationFactory<Api.Program> GetHost(
         string? trustedProxy = null, string clientAddressHeader = ConnectingIpHeader)
     {
         var key = (trustedProxy, clientAddressHeader);
@@ -234,7 +233,7 @@ public class ClientAddressTests(LimitTestEnvironment factory) : LimitFeatureTest
         return host;
     }
 
-    private WebApplicationFactory<Program> CreateHost(string? trustedProxy, string clientAddressHeader)
+    private WebApplicationFactory<Api.Program> CreateHost(string? trustedProxy, string clientAddressHeader)
         => Factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IStartupFilter, RemoteAddressStartupFilter>();
@@ -256,7 +255,7 @@ public class ClientAddressTests(LimitTestEnvironment factory) : LimitFeatureTest
         ReplenishmentPeriod = TimeSpan.FromHours(1)
     };
 
-    private static HttpClient CreateClient(WebApplicationFactory<Program> host, string remoteAddress)
+    private static HttpClient CreateClient(WebApplicationFactory<Api.Program> host, string remoteAddress)
     {
         var client = host.CreateClient();
         client.DefaultRequestHeaders.Add(RemoteAddressStartupFilter.HeaderName, remoteAddress);

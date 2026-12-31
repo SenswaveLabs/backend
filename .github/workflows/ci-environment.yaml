@@ -108,10 +108,17 @@ jobs:
           echo "The upgrade starts from the images with the tag $tag."
           echo "SENSWAVE_BASE_TAG=$tag" >> "$GITHUB_ENV"
 
+          # Releases up to v1.1.2 have no migrator, because their API migrates by itself.
+          # hello-world does nothing and ends with code 0.
+          if ! docker manifest inspect "ghcr.io/senswavelabs/senswave-migrator:$tag" > /dev/null 2>&1; then
+            echo "::notice::No image senswave-migrator:$tag in the registry. The published version starts without it."
+            echo "SENSWAVE_MIGRATOR_IMAGE=hello-world" >> "$GITHUB_ENV"
+          fi
+
       - name: Start the published version
         working-directory: docker
         run: |
-          docker compose -f docker-compose.yml -f docker-compose.latest.yml pull senswave.api senswave.datasource.worker
+          docker compose -f docker-compose.yml -f docker-compose.latest.yml pull senswave.api senswave.datasource.worker senswave.migrator
           docker compose -f docker-compose.yml -f docker-compose.latest.yml up -d --wait \
             senswave.api senswave.mail senswave.mqtt
 
@@ -123,7 +130,7 @@ jobs:
           # The builder of the Docker daemon: the image workflows create and remove their own builder
           # with setup-buildx-action, which is the current builder of the host while they run. A build
           # on that builder stops when they remove it.
-          (cd docker && BUILDX_BUILDER=default docker compose build senswave.api senswave.datasource.worker) > "$build_log" 2>&1 &
+          (cd docker && BUILDX_BUILDER=default docker compose build senswave.api senswave.datasource.worker senswave.migrator) > "$build_log" 2>&1 &
           build_pid=$!
 
           test_status=0
@@ -155,7 +162,7 @@ jobs:
       - name: Show logs
         if: always()
         run: |
-          for c in Senswave.Api Senswave.DataSource.Worker Senswave.Mqtt Senswave.Database Senswave.MessageBus Senswave.Smtp; do
+          for c in Senswave.Api Senswave.Migrator Senswave.DataSource.Worker Senswave.Mqtt Senswave.Database Senswave.MessageBus Senswave.Smtp; do
             echo "::group::Logs from $c"
             docker logs "$c" || true
             echo "::endgroup::"

@@ -102,6 +102,18 @@ public class WidgetTests(EnvironmentFixture fixture, ITestOutputHelper output) :
         var switchType = Assert.Single(unavailable, item => item["type"]?.GetValue<string>() == "Switch");
         Assert.Contains(switchType["unavailabilityReasons"]!.AsArray().OfType<JsonObject>(), reason =>
             reason["code"]?.GetValue<string>() == "OperationTypeNotSupported");
+
+        // Act: the values of a graph that has none yet
+        var graphId = await CreateWidget(numberOperationId, "TimeSeriesGraph", new JsonObject
+        {
+            ["displayUnit"] = "%",
+            ["initialNumberOfData"] = 100,
+            ["displayType"] = "lines"
+        });
+        var values = await ReadJson($"{Paths.WidgetsPath}/{graphId}/values");
+
+        // Assert
+        Assert.Empty(values["items"]!.AsArray());
     }
 
     private Task<HttpResponseMessage> PutState(Guid widgetId, bool enabled) =>
