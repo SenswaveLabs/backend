@@ -1,12 +1,19 @@
 using Senswave.Infrastructure.Persistence;
 using Senswave.Presentation.Migrator;
+using Senswave.Presentation.Migrator.Diagnostics;
+using System.Diagnostics;
 
-using var host = Host.CreateApplicationBuilder(args).Build();
+var builder = Host.CreateApplicationBuilder(args);
+builder.Services.AddDiagnostics(builder.Configuration);
 
-var options = host.Services.GetRequiredService<IConfiguration>()
-    .GetRequiredSection(PostgreSqlOptions.SectionName)
-    .Get<PostgreSqlOptions>()!;
+// The host starts the telemetry, and its dispose sends what is left before the program ends.
+using var host = builder.Build();
+await host.StartAsync();
+
+var options = builder.Configuration.GetRequiredSection(PostgreSqlOptions.SectionName).Get<PostgreSqlOptions>()!;
 var logger = host.Services.GetRequiredService<ILogger<DatabaseMigrator>>();
+
+using var activity = DiagnosticsExtensions.ActivitySource.StartActivity("Migrate database");
 
 try
 {
@@ -15,6 +22,7 @@ try
 }
 catch (Exception exception)
 {
+    activity?.SetStatus(ActivityStatusCode.Error, exception.Message);
     logger.LogCritical(exception, "The migrator stopped with an error.");
     return 1;
 }

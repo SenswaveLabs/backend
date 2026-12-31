@@ -13,6 +13,19 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<PackageReference Include="Npgsql.OpenTelemetry" />
+		<PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
+		<PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.Process" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.Runtime" />
+		<PackageReference Include="Serilog.Enrichers.Span" />
+		<PackageReference Include="Serilog.Extensions.Hosting" />
+		<PackageReference Include="Serilog.Settings.Configuration" />
+		<PackageReference Include="Serilog.Sinks.Console" />
+		<PackageReference Include="Serilog.Sinks.OpenTelemetry" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<ProjectReference Include="..\..\Modules\Automations\Senswave.Automations.Infrastructure\Senswave.Automations.Infrastructure.csproj" />
 		<ProjectReference Include="..\..\Modules\DataSource\Senswave.DataSources.Infrastructure\Senswave.DataSources.Infrastructure.csproj" />
 		<ProjectReference Include="..\..\Modules\Devices\Senswave.Devices.Infrastructure\Senswave.Devices.Infrastructure.csproj" />

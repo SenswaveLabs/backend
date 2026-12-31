@@ -36,7 +36,7 @@ The statistics worker, which fills the database gauges of the metrics, is not st
 
 ## Database migrator
 
-`senswave.migrator` migrates the database and stops. The API starts only after it ends with code 0. It migrates a copy and then swaps the names, so a failed migration changes nothing. Its log is in `docker logs Senswave.Migrator`. The database from before the last migration stays as `senswave_backup`, closed for connections.
+`senswave.migrator` migrates the database and stops. The API starts only after it ends with code 0. It migrates a copy and then swaps the names, so a failed migration changes nothing. Its log is in `docker logs Senswave.Migrator`. The telemetry dashboard has its logs, traces and metrics as `senswave.migrator`. The database from before the last migration stays as `senswave_backup`, closed for connections.
 
 When the migrator is killed or PostgreSQL stops while it works, the database can stay closed for connections. Run the migrator again: it opens the database first.
 
