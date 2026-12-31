@@ -23,7 +23,8 @@ the rules, not the code.
   of that device can use it.
 - The foreign key of `Operations` has two columns, `DataPointId` and `DeviceId`. So an operation can use only
   a data point of its own device, and another device cannot take a data point that an operation uses.
-- A row can stay after its last operation is gone. Such a data point is free, and another device can take it.
+- A row without a device is a data point that was created, but that no operation has used yet. A row can also
+  stay after its last operation is gone. Both are free, and any device can take them.
 - Deleting a device deletes its rows in `DataPoints`.
 - An operation without a data point is valid. The database sets `Operation.DataPointId` to null when the
   data point is deleted, and the operation keeps its name, history and widgets.

@@ -11,9 +11,15 @@ public class DataPointTests(EnvironmentFixture fixture, ITestOutputHelper output
         var deviceId = await CreateDevice(home);
         var operationId = await CreateBooleanOperation(deviceId);
         var topic = NewTopic("datapoint");
-        var dataPointId = await CreateSubscription(home.BrokerId, topic);
 
-        // Act and Assert: no device uses the new data point
+        // Act
+        using var create = await Owner.PostAsync(
+            Paths.DataPointsPath,
+            Json(new JsonObject { ["homeId"] = home.HomeId, ["topic"] = topic }));
+
+        // Assert: no device uses the new data point
+        var created = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.Created, create);
+        var dataPointId = created["id"]!.GetValue<Guid>();
         AssertDataPoint(await ReadDataPoint(dataPointId), dataPointId, topic, home.BrokerId, null);
         AssertDataPoint(await FindDataPoint(home.HomeId, dataPointId), dataPointId, topic, home.BrokerId, null);
 

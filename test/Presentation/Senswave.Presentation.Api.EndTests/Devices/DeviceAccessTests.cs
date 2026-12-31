@@ -76,6 +76,11 @@ public class DeviceAccessTests(EnvironmentFixture fixture, ITestOutputHelper out
             await Send($"GET {usedDataPoint}", HttpStatusCode.NotFound, Intruder.GetAsync(usedDataPoint)),
             await Send($"GET {freeDataPoint}", HttpStatusCode.NotFound, Intruder.GetAsync(freeDataPoint)),
             await Send($"GET {dataPoints}", HttpStatusCode.NotFound, Intruder.GetAsync(dataPoints)),
+            await Send($"POST {Paths.DataPointsPath}", HttpStatusCode.NotFound, Intruder.PostAsync(Paths.DataPointsPath, Json(new JsonObject
+            {
+                ["homeId"] = home.HomeId,
+                ["topic"] = NewTopic("access"),
+            }))),
 
             await Send($"GET {widget}", HttpStatusCode.NotFound, Intruder.GetAsync(widget)),
             await Send($"PATCH {widget}", HttpStatusCode.NotFound, Intruder.PatchAsync(widget, Rename("widget"))),

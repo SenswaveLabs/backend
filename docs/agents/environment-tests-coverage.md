@@ -112,6 +112,7 @@ The live updates hub `signalr/liveupdates/live` is not an endpoint of this table
 | GET | devices/{deviceId} | 1 | `DeviceTests.Device_Lifecycle`, `DeviceAccessTests` | 3 |
 | GET | devices | 1 | `DeviceTests.Device_Lifecycle` | 3 |
 | PATCH | devices/{deviceId} | 1 | `DeviceTests.Device_Lifecycle`, `DeviceAccessTests`, `DeviceMessagingTests` (the tile, through `SetSwitchTile`) | 3 |
+| POST | devices/datapoints | 1 | `DataPointTests.DataPoint_Lifecycle`, `DeviceAccessTests.Intruder_CannotReachTheDevice` (404 for a stranger) | 3 |
 | GET | devices/datapoints | 1 | `DataPointTests.DataPoint_Lifecycle` (a free and a used data point), `DeviceAccessTests.Intruder_CannotReachTheDevice` (404 for a stranger), `UpgradeTests.AfterUpgrade_TheDataSetSurvived` | 3 |
 | GET | devices/datapoints/{dataPointId} | 1 | `DataPointTests.DataPoint_Lifecycle` (a free and a used data point), `DeviceAccessTests.Intruder_CannotReachTheDevice` (404 for a stranger), `UpgradeTests.AfterUpgrade_TheDataSetSurvived` | 3 |
 | POST | devices/operations | 1 | `OperationTests.Operation_LifecycleAndTypes` | 3 |
