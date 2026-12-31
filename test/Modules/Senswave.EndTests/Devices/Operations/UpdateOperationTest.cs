@@ -128,9 +128,8 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         // Arrange
         var client = await AuthorizedUser();
         var (_, broker, _, operation) = await TestInitialize();
-        var oldDataPointId = await GetDataPointId(operation);
         var subscription = await Tests.PostSubscribtion(CreateUnauthorizedClient(), broker);
-        var request = new JsonObject { ["dataReferenceId"] = subscription };
+        var request = new JsonObject { ["dataPointId"] = subscription };
 
         // Act
         var response = await client.PatchAsync(OperationPath(operation), request.Serialize());
@@ -138,7 +137,71 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(subscription, await GetDataPointId(operation));
-        Assert.True(await DataPointExists(oldDataPointId!.Value));
+    }
+
+    [Fact]
+    public async Task ReleasedDataPointCanBeUsedByAnotherDevice()
+    {
+        // Arrange
+        var client = await AuthorizedUser();
+        var (home, broker, _, operation) = await TestInitialize();
+        var released = await GetDataPointId(operation);
+        var otherOperation = await PostBooleanOperation(await PostDevice(home));
+        var subscription = await Tests.PostSubscribtion(CreateUnauthorizedClient(), broker);
+        var release = new JsonObject { ["dataPointId"] = subscription };
+        var take = new JsonObject { ["dataPointId"] = released };
+
+        // Act
+        var releaseResponse = await client.PatchAsync(OperationPath(operation), release.Serialize());
+        var takeResponse = await client.PatchAsync(OperationPath(otherOperation), take.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, releaseResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, takeResponse.StatusCode);
+        Assert.Equal(released, await GetDataPointId(otherOperation));
+    }
+
+    [Fact]
+    public async Task LeftoverDataPointCanBeTakenOver()
+    {
+        // Arrange
+        var client = await AuthorizedUser();
+        var (home, broker, device, operation) = await TestInitialize();
+        var subscription = await Tests.PostSubscribtion(CreateUnauthorizedClient(), broker);
+        await AddLeftoverDataPoint(await PostDevice(home), subscription);
+        var request = new JsonObject { ["dataPointId"] = subscription };
+
+        // Act
+        var response = await client.PatchAsync(OperationPath(operation), request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(subscription, await GetDataPointId(operation));
+        Assert.Equal(device, await GetDataPointDevice(subscription));
+    }
+
+    [Fact]
+    public async Task DataPointStaysWhenAnotherOperationUsesIt()
+    {
+        // Arrange
+        var client = await AuthorizedUser();
+        var (_, broker, device, operation) = await TestInitialize();
+        var shared = await GetDataPointId(operation);
+        var otherOperation = await PostBooleanOperation(device);
+        var subscription = await Tests.PostSubscribtion(CreateUnauthorizedClient(), broker);
+        var share = new JsonObject { ["dataPointId"] = shared };
+        var leave = new JsonObject { ["dataPointId"] = subscription };
+
+        // Act
+        var shareResponse = await client.PatchAsync(OperationPath(otherOperation), share.Serialize());
+        var leaveResponse = await client.PatchAsync(OperationPath(operation), leave.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, shareResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, leaveResponse.StatusCode);
+        Assert.Equal(subscription, await GetDataPointId(operation));
+        Assert.Equal(shared, await GetDataPointId(otherOperation));
+        Assert.Equal(device, await GetDataPointDevice(shared!.Value));
     }
 
     [Fact]
@@ -172,7 +235,7 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         await UnlinkOperation(operation);
         var subscription = await Tests.PostSubscribtion(CreateUnauthorizedClient(), broker);
         var nameOnly = new JsonObject { ["name"] = "Unlinked name" };
-        var link = new JsonObject { ["dataReferenceId"] = subscription };
+        var link = new JsonObject { ["dataPointId"] = subscription };
 
         // Act
         var nameResponse = await client.PatchAsync(OperationPath(operation), nameOnly.Serialize());
@@ -193,7 +256,7 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var admin = await AuthorizedAdmin();
         var foreignBroker = await PostForeignBroker(admin);
         var foreignSubscription = await PostSubscription(admin, foreignBroker);
-        var request = new JsonObject { ["dataReferenceId"] = foreignSubscription };
+        var request = new JsonObject { ["dataPointId"] = foreignSubscription };
 
         // Act
         var response = await client.PatchAsync(OperationPath(operation), request.Serialize());
@@ -211,7 +274,7 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var otherDevice = await PostDevice(home);
         var otherOperation = await PostBooleanOperation(otherDevice);
         var otherSubscription = await GetDataPointId(otherOperation);
-        var request = new JsonObject { ["dataReferenceId"] = otherSubscription };
+        var request = new JsonObject { ["dataPointId"] = otherSubscription };
 
         // Act
         var response = await client.PatchAsync(OperationPath(operation), request.Serialize());
@@ -274,11 +337,14 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
             .FirstAsync();
     }
 
-    private async Task<bool> DataPointExists(Guid dataPointId)
+    private async Task<Guid> GetDataPointDevice(Guid dataPointId)
     {
         using var scope = Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
-        return await context.DataPoints.AnyAsync(x => x.Id == dataPointId);
+        return await context.DataPoints
+            .Where(x => x.Id == dataPointId)
+            .Select(x => x.DeviceId)
+            .SingleAsync();
     }
 
     private async Task UnlinkOperation(Guid operationId)

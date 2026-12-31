@@ -31,13 +31,34 @@ public class OperationValueHistoryTests(BaseTestEnvironment factory) : BaseFeatu
         // Act
         using var scope = Factory.Server.Services.CreateScope();
         var result = await scope.ServiceProvider.GetRequiredService<IOperationActionService>()
-            .IncomingOperationActionProcessing(before.SubscriptionId, """{ "value": 21.5 }""", CancellationToken.None);
+            .IncomingOperationActionProcessing(before.DataPointId!.Value, """{ "value": 21.5 }""", CancellationToken.None);
 
         // Assert
         Assert.True(result.IsSuccess);
         var after = await ReadOperation(operationId);
         Assert.Equal([21.5], after.Values);
         Assert.Equal(before.UpdatedAtUtc, after.UpdatedAtUtc);
+    }
+
+    [Fact]
+    public async Task DeletingTheDataPointKeepsTheOperationAndItsValues()
+    {
+        // Arrange
+        var operationId = await CreateNumberOperation();
+        await SetOperationValue(operationId, 21.5, Now);
+        var before = await ReadOperation(operationId);
+
+        // Act
+        using var scope = Factory.Server.Services.CreateScope();
+        var deleted = await scope.ServiceProvider.GetRequiredService<DevicesContext>().DataPoints
+            .Where(x => x.Id == before.DataPointId)
+            .ExecuteDeleteAsync();
+
+        // Assert
+        Assert.Equal(1, deleted);
+        var after = await ReadOperation(operationId);
+        Assert.Null(after.DataPointId);
+        Assert.Equal([21.5], after.Values);
     }
 
     [Fact]
@@ -176,8 +197,8 @@ public class OperationValueHistoryTests(BaseTestEnvironment factory) : BaseFeatu
             .OrderByDescending(value => value.ProcessedAtUtc)
             .Select(value => value.Value.GetValue<double>());
 
-        return new(operation.DataPointId!.Value, operation.UpdatedAtUtc, [.. values]);
+        return new(operation.DataPointId, operation.UpdatedAtUtc, [.. values]);
     }
 
-    private sealed record OperationState(Guid SubscriptionId, DateTime UpdatedAtUtc, double[] Values);
+    private sealed record OperationState(Guid? DataPointId, DateTime UpdatedAtUtc, double[] Values);
 }

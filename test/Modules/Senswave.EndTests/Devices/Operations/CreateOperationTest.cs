@@ -97,6 +97,33 @@ public class CreateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         Assert.Contains(responses, r => r.StatusCode is HttpStatusCode.Conflict or HttpStatusCode.InternalServerError);
     }
 
+    [Fact]
+    public async Task LeftoverDataPointCanBeTakenOver()
+    {
+        // Arrange
+        var client = await AuthorizedUser();
+        var broker = await PostBroker();
+        var home = await PostHome();
+        await PutBrokerForHome(broker, home);
+        var device = await PostDevice(home);
+        var otherDevice = await PostDevice(home);
+        var request = CreateBooleanOperationRequest(device);
+        var subscription = await PrepareSubscribtion(broker, request["topic"]!.GetValue<string>());
+        await AddLeftoverDataPoint(otherDevice, subscription);
+
+        // Act
+        var response = await client.PostAsync(Paths.OperationsPath, request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        using var scope = Services.CreateScope();
+        var dataPoint = await scope.ServiceProvider.GetRequiredService<DevicesContext>().DataPoints
+            .Include(x => x.Operations)
+            .SingleAsync(x => x.Id == subscription);
+        Assert.Equal(device, dataPoint.DeviceId);
+        Assert.Single(dataPoint.Operations);
+    }
+
     [Theory]
     [MemberData(nameof(ManageDevicePrivileges))]
     public async Task FriendCanCreateOperation(string privilege)

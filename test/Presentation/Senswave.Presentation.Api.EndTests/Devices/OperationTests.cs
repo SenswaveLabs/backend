@@ -42,6 +42,13 @@ public class OperationTests(EnvironmentFixture fixture, ITestOutputHelper output
         Assert.Equal(topic, renamed["topic"]?.GetValue<string>());
         Assert.True(JsonNode.DeepEquals(operation["configuration"], renamed["configuration"]));
 
+        // Act: move the operation to another data point
+        var newTopic = NewTopic("operation");
+        await Relink(operationId, await CreateSubscription(home.BrokerId, newTopic));
+
+        // Assert
+        Assert.Equal(newTopic, (await ReadOperation(operationId))["topic"]?.GetValue<string>());
+
         // Act: delete
         using var delete = await Owner.DeleteAsync($"{Paths.OperationsPath}/{operationId}");
 
@@ -74,6 +81,25 @@ public class OperationTests(EnvironmentFixture fixture, ITestOutputHelper output
         // Assert
         foreach (var (type, typedOperationId) in created)
             Assert.Equal(type, (await ReadOperation(typedOperationId))["type"]?.GetValue<string>());
+    }
+
+    // The subscription goes with the broker, which the tracker deletes.
+    private async Task<Guid> CreateSubscription(Guid brokerId, string topic)
+    {
+        using var response = await Owner.PostAsync(
+            Paths.SubscribtionsPath(brokerId),
+            Json(new JsonObject { ["topic"] = topic }));
+
+        return (await Assert.StatusAndBody<JsonObject>(HttpStatusCode.Created, response))["id"]!.GetValue<Guid>();
+    }
+
+    private async Task Relink(Guid operationId, Guid dataPointId)
+    {
+        using var response = await Owner.PatchAsync(
+            $"{Paths.OperationsPath}/{operationId}",
+            Json(new JsonObject { ["dataPointId"] = dataPointId }));
+
+        await Assert.Status(HttpStatusCode.NoContent, response);
     }
 
     private Task<JsonObject> ReadOperation(Guid operationId) => ReadJson($"{Paths.OperationsPath}/{operationId}");
