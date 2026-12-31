@@ -1,8 +1,10 @@
 using MassTransit.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Senswave.Infrastructure.Diagnostics.Logging;
 using Senswave.Integration.Homes.BrokerUsedInHome;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using Serilog;
 
 namespace Senswave.EndTests.Presentation.Logging;
 
@@ -32,5 +34,19 @@ public sealed class RequestTrackingBusTests(BaseTestEnvironment factory) : BaseF
         Assert.NotNull(message.Context.Headers.Get<string>("traceparent"));
         Assert.True(Guid.TryParse(message.Context.Headers.Get<string>(RequestTracking.UserHeaderName), out var userId));
         Assert.NotEqual(Guid.Empty, userId);
+    }
+
+    // ASP.NET Core creates the Activity that carries the request id only while its logger is enabled.
+    [Fact]
+    public void LoggerOfAHost_WorksAfterAnotherHostStops()
+    {
+        // Arrange
+        var factory = Services.GetRequiredService<ILoggerFactory>();
+
+        // Act
+        Log.CloseAndFlush();
+
+        // Assert
+        Assert.True(factory.CreateLogger("Created after the other host").IsEnabled(LogLevel.Critical));
     }
 }

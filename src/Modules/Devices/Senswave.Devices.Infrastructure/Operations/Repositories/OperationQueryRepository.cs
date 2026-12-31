@@ -29,6 +29,19 @@ internal sealed class OperationRepository(DevicesContext context) : IOperationQu
             : Result<OperationValue>.Success(value);
     }
 
+    public Task<List<OperationValue>> GetValues(Guid operationId, int page, int size, CancellationToken cancellationToken) => context.OperationValues
+        .Where(x => x.OperationId == operationId)
+        .OrderByDescending(x => x.ProcessedAtUtc)
+        .ThenByDescending(x => x.Id)
+        .Skip((page - 1) * size)
+        .Take(size)
+        .AsNoTracking()
+        .ToListAsync(cancellationToken);
+
+    public Task<int> CountValues(Guid operationId, CancellationToken cancellationToken) => context.OperationValues
+        .Where(x => x.OperationId == operationId)
+        .CountAsync(cancellationToken);
+
     public Task<List<Operation>> GetOperations(Guid deviceId, int page, int size, CancellationToken cancellationToken) => context.Operations
         .Where(x => x.Device!.Id == deviceId)
         .OrderBy(x => x.Name)

@@ -126,6 +126,7 @@ The live updates hub `signalr/liveupdates/live` is not an endpoint of this table
 | GET | devices/widgets/display | 1 | `WidgetTests.Widget_LifecycleStateAndTypes` | 3 |
 | GET | devices/widgets/types | 1 | `WidgetTests.Widget_LifecycleStateAndTypes` | 3 |
 | GET | devices/widgets/{widgetId} | 1 | `WidgetTests.Widget_LifecycleStateAndTypes`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
+| GET | devices/widgets/{widgetId}/values | 1 | `WidgetTests.Widget_LifecycleStateAndTypes` | 3 |
 | PUT | devices/widgets/{widgetId}/state | 1 | `WidgetTests.Widget_LifecycleStateAndTypes` | 3 |
 | PATCH | devices/widgets/{widgetId} | 1 | `WidgetTests.Widget_LifecycleStateAndTypes`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
 | PUT | automations/{automationId}/state | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationAccessTests.AccessFollowsTheHomeSharing`, `AutomationMessagingTests` (through `SetAutomationState`) | 4 |

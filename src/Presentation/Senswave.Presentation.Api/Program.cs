@@ -74,7 +74,7 @@ public class Program
                         };
                     });
                 }
-            });
+            }, preserveStaticLogger: true);
 
         return builder.Build();
     }
