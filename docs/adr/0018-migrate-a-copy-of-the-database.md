@@ -44,6 +44,8 @@ public image `senswave-migrator`. The API never migrates.
 - `<name>_backup` is on the same server, so it does not replace an offsite backup. Going back to it
   loses everything written after the migration.
 - Settings and rights that were set on the database itself, not on its tables, are not copied.
+- The migrator sends logs, traces and metrics as `senswave.migrator`. It keeps every trace, unlike
+  [ADR 0014](0014-sampled-traces-and-module-metrics.md), because it runs only once for each update.
 - A new `DbContext` must be added to `DatabaseMigrator`.
 - Whoever starts the API must run the migrator first. In production it must finish before Compose
   replaces the API: with `depends_on`, Compose removes the old API before the migrator ends.
