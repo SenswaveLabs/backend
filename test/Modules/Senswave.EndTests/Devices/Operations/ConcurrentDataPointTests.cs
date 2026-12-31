@@ -177,13 +177,14 @@ public class ConcurrentDataPointTests(BaseTestEnvironment factory) : BaseFeature
 
         var responses = requests.Select(send => send()).ToArray();
 
+        // pg_stat_activity does not show a connection that opens after its first read in this transaction.
         await Wait.Until(
             async token => (await context.Database
                 .SqlQuery<int>($@"
                     WITH RECURSIVE waiting(pid) AS (
                         SELECT pg_backend_pid()
                         UNION
-                        SELECT a.pid FROM pg_stat_activity a JOIN waiting w ON w.pid = ANY(pg_blocking_pids(a.pid)))
+                        SELECT a.pid FROM (SELECT DISTINCT pid FROM pg_locks WHERE NOT granted) a JOIN waiting w ON w.pid = ANY(pg_blocking_pids(a.pid)))
                     SELECT count(*)::int - 1 AS ""Value"" FROM waiting")
                 .ToListAsync(token))[0] == requests.Length,
             "the requests to wait for the open transaction");
