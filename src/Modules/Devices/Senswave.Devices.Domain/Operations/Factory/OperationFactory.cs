@@ -17,7 +17,7 @@ public sealed class OperationFactory(
 {
     public async Task<Result<IOperation>> Initialize(
         Guid deviceId,
-        Guid dataSourceReferenceId,
+        Guid dataPointId,
         string name,
         OperationType type,
         JsonObject configuration,
@@ -27,7 +27,7 @@ public sealed class OperationFactory(
         {
             DeviceId = deviceId,
 
-            DataReferenceId = dataSourceReferenceId,
+            DataPointId = dataPointId,
 
             Name = name,
             Type = type,

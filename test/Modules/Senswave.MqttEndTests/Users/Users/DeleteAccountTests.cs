@@ -30,11 +30,10 @@ public class DeleteAccountTests(MqttTestEnvironment factory) : MqttFeatureTest(f
         var operationId = await client.PostBooleanOperation(deviceId);
 
         var operation = await devicesContext.Operations
-            .Include(x => x.DataReference)
             .FirstAsync(x => x.Id == operationId);
 
         var subscribtion = await context.Subscribtions
-            .FirstAsync(x => x.Id == operation.DataReference!.DataSourceDataReferenceId);
+            .FirstAsync(x => x.Id == operation.DataPointId!.Value);
 
         await StartBrokerClient(client, dataSourceId);
         await Wait.Until(

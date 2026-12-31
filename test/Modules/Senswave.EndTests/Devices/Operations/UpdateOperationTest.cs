@@ -128,7 +128,7 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         // Arrange
         var client = await AuthorizedUser();
         var (_, broker, _, operation) = await TestInitialize();
-        var oldReferenceId = await GetDataReferenceId(operation);
+        var oldDataPointId = await GetDataPointId(operation);
         var subscription = await Tests.PostSubscribtion(CreateUnauthorizedClient(), broker);
         var request = new JsonObject { ["dataReferenceId"] = subscription };
 
@@ -137,8 +137,8 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Equal(subscription, await GetLinkedSubscriptionId(operation));
-        Assert.True(await DataReferenceExists(oldReferenceId!.Value));
+        Assert.Equal(subscription, await GetDataPointId(operation));
+        Assert.True(await DataPointExists(oldDataPointId!.Value));
     }
 
     [Fact]
@@ -148,7 +148,7 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var client = await AuthorizedUser();
         var (_, _, _, operation) = await TestInitialize();
         var before = await GetOperation(client, operation);
-        var linkedBefore = await GetLinkedSubscriptionId(operation);
+        var linkedBefore = await GetDataPointId(operation);
         var topic = $"test/{Guid.NewGuid()}";
         var request = new JsonObject { ["topic"] = topic };
 
@@ -160,7 +160,7 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.False(await SubscriptionExists(topic));
         Assert.Equal(before["topic"]!.GetValue<string>(), after["topic"]!.GetValue<string>());
-        Assert.Equal(linkedBefore, await GetLinkedSubscriptionId(operation));
+        Assert.Equal(linkedBefore, await GetDataPointId(operation));
     }
 
     [Fact]
@@ -181,7 +181,7 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, nameResponse.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, linkResponse.StatusCode);
-        Assert.Equal(subscription, await GetLinkedSubscriptionId(operation));
+        Assert.Equal(subscription, await GetDataPointId(operation));
     }
 
     [Fact]
@@ -210,7 +210,7 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var (home, _, _, operation) = await TestInitialize();
         var otherDevice = await PostDevice(home);
         var otherOperation = await PostBooleanOperation(otherDevice);
-        var otherSubscription = await GetLinkedSubscriptionId(otherOperation);
+        var otherSubscription = await GetDataPointId(otherOperation);
         var request = new JsonObject { ["dataReferenceId"] = otherSubscription };
 
         // Act
@@ -264,31 +264,21 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         return JsonSerializer.Deserialize<IdResponse>(await response.Content.ReadAsStringAsync())!.Id;
     }
 
-    private async Task<Guid?> GetDataReferenceId(Guid operationId)
+    private async Task<Guid?> GetDataPointId(Guid operationId)
     {
         using var scope = Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
         return await context.Operations
             .Where(x => x.Id == operationId)
-            .Select(x => x.DataReferenceId)
+            .Select(x => x.DataPointId)
             .FirstAsync();
     }
 
-    private async Task<Guid?> GetLinkedSubscriptionId(Guid operationId)
+    private async Task<bool> DataPointExists(Guid dataPointId)
     {
         using var scope = Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
-        return await context.Operations
-            .Where(x => x.Id == operationId)
-            .Select(x => x.DataReference == null ? (Guid?)null : x.DataReference.DataSourceDataReferenceId)
-            .FirstAsync();
-    }
-
-    private async Task<bool> DataReferenceExists(Guid dataReferenceId)
-    {
-        using var scope = Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
-        return await context.DataReferences.AnyAsync(x => x.Id == dataReferenceId);
+        return await context.DataPoints.AnyAsync(x => x.Id == dataPointId);
     }
 
     private async Task UnlinkOperation(Guid operationId)
@@ -297,6 +287,6 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
         await context.Operations
             .Where(x => x.Id == operationId)
-            .ExecuteUpdateAsync(x => x.SetProperty(o => o.DataReferenceId, (Guid?)null));
+            .ExecuteUpdateAsync(x => x.SetProperty(o => o.DataPointId, (Guid?)null));
     }
 }

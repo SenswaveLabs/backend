@@ -273,7 +273,7 @@ public class LimitFeatureTest(WebApplicationFactory<Api.Program> factory) : ICla
         var devices = await context.Devices
             .Include(x => x.Operations)
             .Include(x => x.DeviceSharings)
-            .Include(x => x.DataReferences)
+            .Include(x => x.DataPoints)
             .Include(x => x.Dashboards)
             .ToListAsync();
 
@@ -281,7 +281,7 @@ public class LimitFeatureTest(WebApplicationFactory<Api.Program> factory) : ICla
         {
             context.Operations.RemoveRange(device.Operations);
             context.DeviceSharings.RemoveRange(device.DeviceSharings);
-            context.DataReferences.RemoveRange(device.DataReferences);
+            context.DataPoints.RemoveRange(device.DataPoints);
 
             if (device.Dashboards != null)
             {

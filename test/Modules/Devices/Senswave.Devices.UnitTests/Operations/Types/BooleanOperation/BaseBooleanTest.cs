@@ -8,7 +8,7 @@ public class BaseBooleanTest : BaseOperationTest
 {
     protected Operation Operation = new()
     {
-        DataReferenceId = Guid.NewGuid(),
+        DataPointId = Guid.NewGuid(),
         DeviceId = Guid.NewGuid(),
 
         Id = Guid.NewGuid(),
@@ -22,7 +22,7 @@ public class BaseBooleanTest : BaseOperationTest
 
     protected Operation JsonOperation = new()
     {
-        DataReferenceId = Guid.NewGuid(),
+        DataPointId = Guid.NewGuid(),
         DeviceId = Guid.NewGuid(),
 
         Id = Guid.NewGuid(),

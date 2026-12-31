@@ -31,6 +31,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
     private string DeviceName => $"{Settings.UpgradePrefix}device";
     private string NewDeviceName => $"{Settings.UpgradePrefix}device-renamed";
     private string OperationName => $"{Settings.UpgradePrefix}operation";
+    private string SharedName => $"{Settings.UpgradePrefix}operation-shared";
     private string WidgetName => $"{Settings.UpgradePrefix}widget";
     private string DashboardName => $"{Settings.UpgradePrefix}dashboard";
     private string OperationTopic => $"{Settings.Mqtt.TopicPrefix}upgrade/switch";
@@ -47,7 +48,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         // Arrange: full cleaning, the owner goes first so its homes are gone before the others leave
         // them; the sweep deletes the homes before the brokers they use
         var brokerHost = Settings.Mqtt.UpgradeHostForWorker;
-        foreach (var name in new[] { HomeName, RoomName, NewRoomName, BrokerName, ClientName, DeviceName, NewDeviceName, OperationName, WidgetName, DashboardName, AutomationName, SourceName, TargetName })
+        foreach (var name in new[] { HomeName, RoomName, NewRoomName, BrokerName, ClientName, DeviceName, NewDeviceName, OperationName, SharedName, WidgetName, DashboardName, AutomationName, SourceName, TargetName })
         {
             if (name.Length > MaxNameLength)
                 throw new InvalidOperationException($"The name '{name}' is longer than {MaxNameLength} characters. Use a shorter upgrade prefix.");
@@ -80,7 +81,8 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
             Json(new JsonObject { ["theme"] = KnownTheme }));
         await Assert.Status(HttpStatusCode.NoContent, setTheme);
 
-        // The broker has no running client: the second phase starts it on the new version.
+        // The client runs only for the widget action below: the second phase starts it itself, on the
+        // new version.
         using var createBroker = await Owner.PostAsync(Paths.BrokersPath, Json(new JsonObject
         {
             ["name"] = BrokerName,
@@ -118,6 +120,20 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         {
             ["deviceId"] = deviceId,
             ["name"] = OperationName,
+            ["type"] = "Boolean",
+            ["configuration"] = new JsonObject
+            {
+                ["isJson"] = true,
+                ["jsonNames"] = new JsonArray("value"),
+            },
+            ["topic"] = OperationTopic,
+        });
+
+        // Two operations of one device can use one topic, so both have to keep it.
+        await CreateUpgradeResource(Paths.OperationsPath, new JsonObject
+        {
+            ["deviceId"] = deviceId,
+            ["name"] = SharedName,
             ["type"] = "Boolean",
             ["configuration"] = new JsonObject
             {
@@ -208,6 +224,15 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
             ["results"] = new JsonArray(OperationResult(targetId, true)),
         });
 
+        // The operation stores the value of the action, so the second phase finds a stored value.
+        await StartClient(brokerId);
+        using var action = await Owner.PostAsync(
+            $"{Paths.WidgetsPath}/{widgetId}/action",
+            Json(new JsonObject { ["value"] = false }));
+        await Assert.Status(HttpStatusCode.NoContent, action);
+        await WaitForTileValue(deviceId, JsonValueKind.False);
+        await StopClient(brokerId);
+
         // Assert
         using var read = await Owner.GetAsync($"{Paths.HomesPath}/{homeId}");
         var home = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, read);
@@ -271,11 +296,12 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         // version the API has
         var roomId = await FindRoomId(homeId, RoomName);
         var deviceId = await FindDevice(homeId, roomId);
-        var operationId = await FindOperation(deviceId);
+        var operationId = await FindOperation(deviceId, OperationName, "Boolean", OperationTopic);
+        var sharedId = await FindOperation(deviceId, SharedName, "Boolean", OperationTopic);
         var widgetId = await FindWidget(deviceId, operationId);
         var dashboardId = await FindDashboard(deviceId, widgetId);
-        var sourceId = await FindOperationId(deviceId, SourceName);
-        var targetId = await FindOperationId(deviceId, TargetName);
+        var sourceId = await FindOperation(deviceId, SourceName, "Number", SourceTopic);
+        var targetId = await FindOperation(deviceId, TargetName, "Boolean", TargetTopic);
         var automationId = await FindAutomation(homeId, sourceId, targetId);
 
         var guestSharing = await FindGuestDeviceSharing(deviceId);
@@ -284,10 +310,12 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         using var guestDevice = await Guest.GetAsync($"{Paths.DevicesPath}/{deviceId}");
         await Assert.Status(HttpStatusCode.OK, guestDevice);
 
-        // Assert: the displays show the tile of the device and the widget at its place
+        // Assert: the displays show the tile of the device with the value that the old version stored,
+        // and the widget at its place. No message was sent on the new version yet.
         var deviceDisplay = await ReadJson($"{Paths.DevicesPath}/{deviceId}/display");
         Assert.Equal(DeviceName, deviceDisplay["name"]?.GetValue<string>());
         Assert.Equal(TileType, deviceDisplay["tile"]?["type"]?.GetValue<string>());
+        Assert.Equal(JsonValueKind.False, deviceDisplay["tile"]?["value"]?.GetValueKind());
 
         var dashboardDisplay = (await ReadJson($"{Paths.DashboardsPath}/{dashboardId}/display"))["configuration"]!;
         var positioned = Assert.Single(dashboardDisplay["positionedWidgets"]!.AsArray().OfType<JsonObject>());
@@ -343,11 +371,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         Assert.NotNull((await ReadAutomation(automationId))["lastTriggeredAtUtc"]);
 
         // Assert: the tile of the old version shows the value that the action stored
-        await Poll.Until(
-            async () => (await ReadJson($"{Paths.DevicesPath}/{deviceId}/display"))["tile"]?["value"] is JsonValue value
-                && value.GetValueKind() == JsonValueKind.True,
-            MessageTimeout,
-            $"the tile of device {deviceId} to show true");
+        await WaitForTileValue(deviceId, JsonValueKind.True);
 
         await StopClient(brokerId);
 
@@ -379,6 +403,10 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         await DeleteUpgradeResource($"{Paths.DashboardsPath}/{dashboardId}");
         await DeleteUpgradeResource($"{Paths.WidgetsPath}/{widgetId}");
         await DeleteUpgradeResource($"{Paths.OperationsPath}/{operationId}");
+
+        // The other operation still uses the topic, so it stays.
+        await FindOperation(deviceId, SharedName, "Boolean", OperationTopic);
+        await DeleteUpgradeResource($"{Paths.OperationsPath}/{sharedId}");
         await DeleteUpgradeResource($"{Paths.DevicesPath}/{deviceId}");
 
         // Assert
@@ -442,13 +470,23 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         return deviceId;
     }
 
-    private async Task<Guid> FindOperationId(Guid deviceId, string name)
+    private Task WaitForTileValue(Guid deviceId, JsonValueKind expected) => Poll.Until(
+        async () => (await ReadJson($"{Paths.DevicesPath}/{deviceId}/display"))["tile"]?["value"]?.GetValueKind() == expected,
+        MessageTimeout,
+        $"the tile of device {deviceId} to show {expected}");
+
+    private async Task<Guid> FindOperation(Guid deviceId, string name, string type, string topic)
     {
         var listed = await ReadItems($"{Paths.OperationsPath}/display?deviceId={deviceId}&page=1&size=10");
         var item = listed.FirstOrDefault(item => item["name"]?.GetValue<string>() == name);
         Assert.True(item is not null, $"Device {deviceId} has no operation '{name}'.");
+        var operationId = item["id"]!.GetValue<Guid>();
 
-        return item["id"]!.GetValue<Guid>();
+        var operation = await ReadJson($"{Paths.OperationsPath}/{operationId}");
+        Assert.Equal(type, operation["type"]?.GetValue<string>());
+        Assert.Equal(topic, operation["topic"]?.GetValue<string>());
+
+        return operationId;
     }
 
     // The display of the home lists the automation; it is enabled and keeps its trigger and result.
@@ -467,17 +505,6 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         Assert.True(result["configuration"]?["value"]?.GetValue<bool>());
 
         return automationId;
-    }
-
-    private async Task<Guid> FindOperation(Guid deviceId)
-    {
-        var operationId = await FindOperationId(deviceId, OperationName);
-
-        var operation = await ReadJson($"{Paths.OperationsPath}/{operationId}");
-        Assert.Equal("Boolean", operation["type"]?.GetValue<string>());
-        Assert.Equal(OperationTopic, operation["topic"]?.GetValue<string>());
-
-        return operationId;
     }
 
     // Version 1 lists the widgets under their operation, version 2 in a flat page.

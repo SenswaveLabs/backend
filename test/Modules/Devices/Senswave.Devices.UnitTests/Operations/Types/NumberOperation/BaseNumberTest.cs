@@ -8,7 +8,7 @@ public class BaseNumberTest : BaseOperationTest
 {
     protected Operation Operation = new()
     {
-        DataReferenceId = Guid.NewGuid(),
+        DataPointId = Guid.NewGuid(),
         DeviceId = Guid.NewGuid(),
 
         Id = Guid.NewGuid(),
@@ -22,7 +22,7 @@ public class BaseNumberTest : BaseOperationTest
 
     protected Operation CommaOperation = new()
     {
-        DataReferenceId = Guid.NewGuid(),
+        DataPointId = Guid.NewGuid(),
         DeviceId = Guid.NewGuid(),
 
         Id = Guid.NewGuid(),
@@ -37,7 +37,7 @@ public class BaseNumberTest : BaseOperationTest
 
     protected Operation RangedOperation = new()
     {
-        DataReferenceId = Guid.NewGuid(),
+        DataPointId = Guid.NewGuid(),
         DeviceId = Guid.NewGuid(),
 
         Id = Guid.NewGuid(),
@@ -53,7 +53,7 @@ public class BaseNumberTest : BaseOperationTest
 
     protected Operation JsonOperation = new()
     {
-        DataReferenceId = Guid.NewGuid(),
+        DataPointId = Guid.NewGuid(),
         DeviceId = Guid.NewGuid(),
 
         Id = Guid.NewGuid(),
@@ -69,7 +69,7 @@ public class BaseNumberTest : BaseOperationTest
 
     protected Operation JsonRangedOperation = new()
     {
-        DataReferenceId = Guid.NewGuid(),
+        DataPointId = Guid.NewGuid(),
         DeviceId = Guid.NewGuid(),
 
         Id = Guid.NewGuid(),

@@ -393,10 +393,9 @@ public class AutomationTriggerRunTest(MqttTestEnvironment factory) : MqttFeature
         var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
         var operation = await devicesContext.Operations
             .AsNoTracking()
-            .Include(x => x.DataReference)
             .FirstAsync(x => x.Id == operationId);
 
-        return operation.DataReference!.DataSourceDataReferenceId;
+        return operation.DataPointId!.Value;
     }
 
     private async Task MeetConditionsAgain(AutomationSetup setup, Guid trigger)

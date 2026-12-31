@@ -11,7 +11,7 @@ public class UpdateOperationCommand : ICommand
 
     public string? Name { get; set; }
 
-    public Guid? DataReferenceId { get; set; }
+    public Guid? DataPointId { get; set; }
 
     public bool? IsJson { get; set; }
     public string[]? JsonNames { get; set; }

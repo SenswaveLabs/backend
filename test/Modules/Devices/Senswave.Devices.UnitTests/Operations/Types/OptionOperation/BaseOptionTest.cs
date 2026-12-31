@@ -8,7 +8,7 @@ public abstract class BaseOptionTest : BaseOperationTest
 {
     protected Operation Operation = new()
     {
-        DataReferenceId = Guid.NewGuid(),
+        DataPointId = Guid.NewGuid(),
         DeviceId = Guid.NewGuid(),
 
         Id = Guid.NewGuid(),
@@ -45,7 +45,7 @@ public abstract class BaseOptionTest : BaseOperationTest
 
     protected Operation JsonOperation = new()
     {
-        DataReferenceId = Guid.NewGuid(),
+        DataPointId = Guid.NewGuid(),
         DeviceId = Guid.NewGuid(),
         Id = Guid.NewGuid(),
         Configuration = new JsonObject

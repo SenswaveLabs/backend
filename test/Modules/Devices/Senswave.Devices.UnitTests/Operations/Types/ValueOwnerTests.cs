@@ -20,7 +20,7 @@ public class ValueOwnerTests : BaseOperationTest
         var entity = new Operation
         {
             DeviceId = Guid.NewGuid(),
-            DataReferenceId = Guid.NewGuid(),
+            DataPointId = Guid.NewGuid(),
             Name = "TestOperation",
             Type = type,
             Configuration = new()

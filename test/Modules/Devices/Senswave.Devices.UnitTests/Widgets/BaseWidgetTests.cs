@@ -46,7 +46,7 @@ public abstract class BaseWidgetTests
 
     protected Operation BooleanOperation = new()
     {
-        DataReferenceId = Guid.NewGuid(),
+        DataPointId = Guid.NewGuid(),
         DeviceId = Guid.NewGuid(),
 
         Id = Guid.NewGuid(),
@@ -90,7 +90,7 @@ public abstract class BaseWidgetTests
 
     protected Operation TextOperation = new()
     {
-        DataReferenceId = Guid.NewGuid(),
+        DataPointId = Guid.NewGuid(),
         DeviceId = Guid.NewGuid(),
 
         Id = Guid.NewGuid(),
@@ -134,7 +134,7 @@ public abstract class BaseWidgetTests
 
     protected Operation NumberRangedOperation = new()
     {
-        DataReferenceId = Guid.NewGuid(),
+        DataPointId = Guid.NewGuid(),
         DeviceId = Guid.NewGuid(),
 
         Id = Guid.NewGuid(),
@@ -180,7 +180,7 @@ public abstract class BaseWidgetTests
 
     protected Operation NumberOperation = new()
     {
-        DataReferenceId = Guid.NewGuid(),
+        DataPointId = Guid.NewGuid(),
         DeviceId = Guid.NewGuid(),
 
         Id = Guid.NewGuid(),
@@ -226,7 +226,7 @@ public abstract class BaseWidgetTests
 
     protected Operation IntegerRangedOperation = new()
     {
-        DataReferenceId = Guid.NewGuid(),
+        DataPointId = Guid.NewGuid(),
         DeviceId = Guid.NewGuid(),
 
         Id = Guid.NewGuid(),
@@ -272,7 +272,7 @@ public abstract class BaseWidgetTests
 
     protected Operation IntegerOperation = new()
     {
-        DataReferenceId = Guid.NewGuid(),
+        DataPointId = Guid.NewGuid(),
         DeviceId = Guid.NewGuid(),
 
         Id = Guid.NewGuid(),
@@ -318,7 +318,7 @@ public abstract class BaseWidgetTests
 
     protected Operation OptionsOperation = new()
     {
-        DataReferenceId = Guid.NewGuid(),
+        DataPointId = Guid.NewGuid(),
         DeviceId = Guid.NewGuid(),
         Id = Guid.NewGuid(),
 
@@ -384,7 +384,7 @@ public abstract class BaseWidgetTests
 
     protected Operation HexColorOperation = new()
     {
-        DataReferenceId = Guid.NewGuid(),
+        DataPointId = Guid.NewGuid(),
         DeviceId = Guid.NewGuid(),
         Id = Guid.NewGuid(),
 

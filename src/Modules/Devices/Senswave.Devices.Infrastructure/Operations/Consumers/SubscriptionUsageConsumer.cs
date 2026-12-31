@@ -9,7 +9,7 @@ public class SubscriptionUsageConsumer(
 {
     public async Task Consume(ConsumeContext<SubscriptionUsageRequest> context)
     {
-        var operations = await commandRepository.GetOperationsByReference(
+        var operations = await commandRepository.GetOperationsByDataPoint(
             context.Message.SubscriptionId, context.CancellationToken);
 
         logger.LogInformation(

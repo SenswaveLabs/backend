@@ -16,8 +16,8 @@ public class UpdateOperationValidator : AbstractValidator<UpdateOperationCommand
             .Length(AllowedLengths.Names.MinLength, AllowedLengths.Names.MaxLength)
             .When(x => x.Name is not null);
 
-        RuleFor(x => x.DataReferenceId)
+        RuleFor(x => x.DataPointId)
             .NotEqual(Guid.Empty)
-            .When(x => x.DataReferenceId is not null);
+            .When(x => x.DataPointId is not null);
     }
 }

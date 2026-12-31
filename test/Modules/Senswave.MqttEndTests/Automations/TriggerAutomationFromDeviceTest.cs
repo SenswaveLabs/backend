@@ -44,7 +44,6 @@ public class TriggerAutomationFromDeviceTest(MqttTestEnvironment factory) : Mqtt
         var messageBus = scope.ServiceProvider.GetRequiredService<IPublishMessageBus>();
         var dataSourceContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
         var operation = await dataSourceContext.Operations
-            .Include(x => x.DataReference)
             .Where(x => x.Id == guids["condition"])
             .FirstOrDefaultAsync();
 
@@ -53,7 +52,7 @@ public class TriggerAutomationFromDeviceTest(MqttTestEnvironment factory) : Mqtt
         await messageBus.Publish(new MessageReceivedFromDeviceEvent()
         {
             BrokerId = guids["broker"],
-            SubscribtionId = operation.DataReference!.DataSourceDataReferenceId,
+            SubscribtionId = operation.DataPointId!.Value,
             Payload = /*lang=json,strict*/ "{\"value\": true}"
         });
 
@@ -98,14 +97,13 @@ public class TriggerAutomationFromDeviceTest(MqttTestEnvironment factory) : Mqtt
         var messageBus = scope.ServiceProvider.GetRequiredService<IPublishMessageBus>();
         var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
         var operation = await devicesContext.Operations
-            .Include(x => x.DataReference)
             .FirstAsync(x => x.Id == conditionOperation);
 
         // Act
         await messageBus.Publish(new MessageReceivedFromDeviceEvent()
         {
             BrokerId = broker,
-            SubscribtionId = operation.DataReference!.DataSourceDataReferenceId,
+            SubscribtionId = operation.DataPointId!.Value,
             Payload = /*lang=json,strict*/ "{\"value\": 22}"
         });
 
@@ -147,7 +145,6 @@ public class TriggerAutomationFromDeviceTest(MqttTestEnvironment factory) : Mqtt
         var messageBus = scope.ServiceProvider.GetRequiredService<IPublishMessageBus>();
         var dataSourceContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
         var conditionOp = await dataSourceContext.Operations
-            .Include(x => x.DataReference)
             .Where(x => x.Id == conditionOperation)
             .FirstOrDefaultAsync();
 
@@ -158,7 +155,7 @@ public class TriggerAutomationFromDeviceTest(MqttTestEnvironment factory) : Mqtt
         await messageBus.Publish(new MessageReceivedFromDeviceEvent()
         {
             BrokerId = broker,
-            SubscribtionId = conditionOp.DataReference!.DataSourceDataReferenceId,
+            SubscribtionId = conditionOp.DataPointId!.Value,
             Payload = /*lang=json,strict*/ "{\"value\": true}"
         });
 

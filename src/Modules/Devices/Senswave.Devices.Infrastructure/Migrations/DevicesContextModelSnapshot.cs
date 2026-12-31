@@ -189,13 +189,9 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.ToTable("HomeReferences", "Devices");
                 });
 
-            modelBuilder.Entity("Senswave.Devices.Domain.Operations.Entities.DataSourceDataReference", b =>
+            modelBuilder.Entity("Senswave.Devices.Domain.Operations.Entities.DataPoint", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("DataSourceDataReferenceId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("DeviceId")
@@ -203,12 +199,9 @@ namespace Senswave.Devices.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DataSourceDataReferenceId")
-                        .IsUnique();
-
                     b.HasIndex("DeviceId");
 
-                    b.ToTable("DataReferences", "Devices");
+                    b.ToTable("DataPoints", "Devices");
                 });
 
             modelBuilder.Entity("Senswave.Devices.Domain.Operations.Entities.Operation", b =>
@@ -224,7 +217,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid?>("DataReferenceId")
+                    b.Property<Guid?>("DataPointId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("DeviceId")
@@ -243,7 +236,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DataReferenceId");
+                    b.HasIndex("DataPointId");
 
                     b.HasIndex("DeviceId");
 
@@ -414,10 +407,10 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.Navigation("SwitchOperation");
                 });
 
-            modelBuilder.Entity("Senswave.Devices.Domain.Operations.Entities.DataSourceDataReference", b =>
+            modelBuilder.Entity("Senswave.Devices.Domain.Operations.Entities.DataPoint", b =>
                 {
                     b.HasOne("Senswave.Devices.Domain.Devices.Entities.Device", "Device")
-                        .WithMany("DataReferences")
+                        .WithMany("DataPoints")
                         .HasForeignKey("DeviceId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -427,10 +420,10 @@ namespace Senswave.Devices.Infrastructure.Migrations
 
             modelBuilder.Entity("Senswave.Devices.Domain.Operations.Entities.Operation", b =>
                 {
-                    b.HasOne("Senswave.Devices.Domain.Operations.Entities.DataSourceDataReference", "DataReference")
+                    b.HasOne("Senswave.Devices.Domain.Operations.Entities.DataPoint", "DataPoint")
                         .WithMany("Operations")
-                        .HasForeignKey("DataReferenceId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .HasForeignKey("DataPointId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("Senswave.Devices.Domain.Devices.Entities.Device", "Device")
                         .WithMany("Operations")
@@ -438,7 +431,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("DataReference");
+                    b.Navigation("DataPoint");
 
                     b.Navigation("Device");
                 });
@@ -480,7 +473,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                 {
                     b.Navigation("Dashboards");
 
-                    b.Navigation("DataReferences");
+                    b.Navigation("DataPoints");
 
                     b.Navigation("DeviceSharings");
 
@@ -498,7 +491,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.Navigation("Devices");
                 });
 
-            modelBuilder.Entity("Senswave.Devices.Domain.Operations.Entities.DataSourceDataReference", b =>
+            modelBuilder.Entity("Senswave.Devices.Domain.Operations.Entities.DataPoint", b =>
                 {
                     b.Navigation("Operations");
                 });

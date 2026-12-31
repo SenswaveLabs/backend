@@ -32,9 +32,9 @@ internal sealed class OperationActionService(
 
     #endregion
 
-    public async Task<Result<List<Guid>>> IncomingOperationActionProcessing(Guid dataSourceSubscribtionReferenceId, string payload, CancellationToken cancellationToken)
+    public async Task<Result<List<Guid>>> IncomingOperationActionProcessing(Guid dataPointId, string payload, CancellationToken cancellationToken)
     {
-        var operations = await commandRepository.GetOperationsByReference(dataSourceSubscribtionReferenceId, cancellationToken);
+        var operations = await commandRepository.GetOperationsByDataPoint(dataPointId, cancellationToken);
 
         var values = new List<OperationValue>();
         var processedOperations = new List<ProcessedOperationTriggerAutomationEvent>();
@@ -70,7 +70,7 @@ internal sealed class OperationActionService(
         if (saveResult.IsFailure)
         {
             logger.LogError("[SubscriptionId: {SubscriptionId}] Failed to process message.",
-                dataSourceSubscribtionReferenceId);
+                dataPointId);
             return Result<List<Guid>>.Failure(FailedToProcessMessage);
         }
 
@@ -84,7 +84,7 @@ internal sealed class OperationActionService(
             .ToList();
 
         logger.LogInformation("[SubscriptionId: {SubscriptionId}] [Count: {Count}] Successfully processed message for operations.",
-            dataSourceSubscribtionReferenceId, operationIds.Count);
+            dataPointId, operationIds.Count);
 
         return Result<List<Guid>>.Success(operationIds);
     }
@@ -178,7 +178,7 @@ internal sealed class OperationActionService(
 
             var publishMessageEvent = new PublishMessageToDeviceRequest()
             {
-                DataSourceReferenceId = operation.DataReference!.DataSourceDataReferenceId,
+                DataPointId = operation.DataPointId!.Value,
                 Payload = assemblingResult.Data.Payload.ToString()!,
             };
 

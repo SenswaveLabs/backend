@@ -35,5 +35,5 @@ public class Device : AuditableEntity
 
     public IList<Operation> Operations { get; set; } = [];
 
-    public IList<DataSourceDataReference> DataReferences { get; set; } = [];
+    public IList<DataPoint> DataPoints { get; set; } = [];
 }

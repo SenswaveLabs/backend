@@ -22,9 +22,9 @@ endpoint and its v2 twin have separate rows here.
 
 `UpgradeTests` (`BeforeUpgrade_CreatesTheDataSet`, `AfterUpgrade_TheDataSetSurvived`) also calls
 home, room, sharing, user settings, broker, subscription and home data source endpoints, starts
-and stops the MQTT client of the upgrade broker, and creates, reads and deletes a device with an
-operation, a Switch tile, a widget on a dashboard, a device sharing and an automation. The second
-phase reads the displays of the device and the dashboard, lets the guest rename the device through
+and stops the MQTT client of the upgrade broker, and creates, reads and deletes a device with two
+operations on one topic, a Switch tile, a widget on a dashboard, a device sharing and an automation. The
+first phase stores a value with a widget action. The second phase reads the displays of the device and the dashboard, lets the guest rename the device through
 the device sharing, sends a widget action, and runs the automation with a message of a device; the
 rows name the ordinary tests first.
 

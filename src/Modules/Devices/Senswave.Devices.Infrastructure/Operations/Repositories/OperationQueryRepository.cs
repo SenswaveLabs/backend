@@ -11,7 +11,6 @@ internal sealed class OperationRepository(DevicesContext context) : IOperationQu
         .Where(o => o.Id == operationId)
         .Include(x => x.Device!)
             .ThenInclude(d => d.HomeReference)
-        .Include(x => x.DataReference)
         .AsNoTracking()
         .FirstOrDefaultAsync(cancellationToken);
 

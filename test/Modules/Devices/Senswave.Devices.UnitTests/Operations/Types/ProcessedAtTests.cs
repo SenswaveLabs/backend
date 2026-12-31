@@ -56,7 +56,7 @@ public class ProcessedAtTests : BaseOperationTest
     {
         Id = Guid.NewGuid(),
         DeviceId = Guid.NewGuid(),
-        DataReferenceId = Guid.NewGuid(),
+        DataPointId = Guid.NewGuid(),
         Name = "TestOperation",
         Type = type,
         Configuration = new() { ["isJson"] = false },

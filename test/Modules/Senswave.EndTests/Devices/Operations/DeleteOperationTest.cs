@@ -40,24 +40,28 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     }
 
     [Fact]
-    public async Task DataReferenceIsRemoved()
+    public async Task DataPointIsRemoved()
     {
         // Arrange
         var client = CreateUnauthorizedClient();
         var (_, _, operation) = await TestInitialize();
         using var scope = Factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+        var dataPoint = await context.Operations
+            .Where(x => x.Id == operation)
+            .Select(x => x.DataPointId!.Value)
+            .FirstAsync();
 
         // Act
         await AuthorizeClientAsUser(client);
         var response = await client.DeleteAsync($"{Paths.OperationsPath}/{operation}");
         var checkExistenceResponse = await client.GetAsync($"{Paths.OperationsPath}/{operation}");
-        var dataReferenceExists = await context.DataReferences.AnyAsync(x => x.Operations.Any(x => x.Id == operation), default);
+        var dataPointExists = await context.DataPoints.AnyAsync(x => x.Id == dataPoint);
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, checkExistenceResponse.StatusCode);
-        Assert.False(dataReferenceExists);
+        Assert.False(dataPointExists);
     }
 
     [Fact]
