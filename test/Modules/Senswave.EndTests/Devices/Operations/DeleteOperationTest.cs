@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using System.Text.Json.Nodes;
 
 namespace Senswave.EndTests.Devices.Operations;
 
@@ -40,28 +41,29 @@ public class DeleteOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     }
 
     [Fact]
-    public async Task DataPointIsRemoved()
+    public async Task DataPointOfDeletedOperationCanBeUsedByAnotherDevice()
     {
         // Arrange
-        var client = CreateUnauthorizedClient();
-        var (_, _, operation) = await TestInitialize();
+        var client = await AuthorizedUser();
+        var (home, _, operation) = await TestInitialize();
+        var otherOperation = await PostBooleanOperation(await PostDevice(home));
         using var scope = Factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
         var dataPoint = await context.Operations
             .Where(x => x.Id == operation)
             .Select(x => x.DataPointId!.Value)
             .FirstAsync();
+        var take = new JsonObject { ["dataPointId"] = dataPoint };
 
         // Act
-        await AuthorizeClientAsUser(client);
         var response = await client.DeleteAsync($"{Paths.OperationsPath}/{operation}");
         var checkExistenceResponse = await client.GetAsync($"{Paths.OperationsPath}/{operation}");
-        var dataPointExists = await context.DataPoints.AnyAsync(x => x.Id == dataPoint);
+        var takeResponse = await client.PatchAsync($"{Paths.OperationsPath}/{otherOperation}", take.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, checkExistenceResponse.StatusCode);
-        Assert.False(dataPointExists);
+        Assert.Equal(HttpStatusCode.NoContent, takeResponse.StatusCode);
     }
 
     [Fact]

@@ -1,3 +1,6 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Senswave.Devices.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 
 namespace Senswave.EndTests.Devices.Devices;
@@ -34,6 +37,26 @@ public class DeleteDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task OwnerCanDeleteDeviceWithLeftoverDataPoint()
+    {
+        // Arrange
+        var client = await AuthorizedUser();
+        var items = await Arrange(postDashboard: false, postOperation: false);
+        var dataPointId = Guid.NewGuid();
+        await AddLeftoverDataPoint(items["device"], dataPointId);
+
+        // Act
+        var response = await client.DeleteAsync($"{Paths.DevicesPath}/{items["device"]}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        using var scope = Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+        Assert.False(await context.Devices.AnyAsync(x => x.Id == items["device"]));
+        Assert.False(await context.DataPoints.AnyAsync(x => x.Id == dataPointId));
     }
 
     [Fact]

@@ -13,10 +13,6 @@ public interface IOperationCommandRepository
 
     Task<Result> CreateOperation(Guid deviceId, Operation operation, CancellationToken cancellationToken);
 
-    /// <summary>
-    /// Saves the operation. When <paramref name="dataPointId"/> is set, links the operation to that
-    /// data point, creating the row when it does not exist yet. The previous data point is kept.
-    /// </summary>
     Task<Result> UpdateOperation(Operation operation, Guid? dataPointId, CancellationToken cancellationToken);
 
     Task<Result> DeleteOperation(Guid operationId, CancellationToken cancellationToken);

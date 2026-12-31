@@ -115,7 +115,7 @@ The live updates hub `signalr/liveupdates/live` is not an endpoint of this table
 | DELETE | devices/operations/{operationId} | 1 | `OperationTests.Operation_LifecycleAndTypes`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
 | GET | devices/operations/display | 1 | `OperationTests.Operation_LifecycleAndTypes` | 3 |
 | GET | devices/operations/{operationId} | 1 | `OperationTests.Operation_LifecycleAndTypes` | 3 |
-| PATCH | devices/operations/{operationId} | 1 | `OperationTests.Operation_LifecycleAndTypes`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
+| PATCH | devices/operations/{operationId} | 1 | `OperationTests.Operation_LifecycleAndTypes` (the name and the data point), `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
 | DELETE | devices/sharings/{deviceSharingId} | 1 | `DeviceSharingTests.DeviceSharing_SetListDelete` | 3 |
 | GET | devices/sharings | 1 | `DeviceSharingTests.DeviceSharing_SetListDelete` | 3 |
 | PUT | devices/sharings | 1 | `DeviceSharingTests.DeviceSharing_SetListDelete` (through `ShareDevice`), `DeviceAccessTests.Guest_HasTheAccessOfTheDeviceSharing` | 3 |

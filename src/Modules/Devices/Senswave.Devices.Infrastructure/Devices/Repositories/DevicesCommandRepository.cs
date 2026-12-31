@@ -109,7 +109,6 @@ public class DevicesCommandRepository(
         .Where(x => x.Id == deviceId)
         .Include(x => x.HomeReference)
         .Include(x => x.Operations)
-        .Include(x => x.DataPoints)
         .Include(x => x.Dashboards)
         .Include(x => x.Tile)
             .ThenInclude(x => x!.SwitchOperation)

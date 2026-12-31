@@ -8,10 +8,7 @@ public class UpdateOperationRequest
 {
     public string? Name { get; set; }
 
-    /// <summary>
-    /// An existing data point (subscription) of the home's broker. No new subscription is created.
-    /// </summary>
-    public Guid? DataReferenceId { get; set; }
+    public Guid? DataPointId { get; set; }
 
     public bool? IsJson { get; set; }
 

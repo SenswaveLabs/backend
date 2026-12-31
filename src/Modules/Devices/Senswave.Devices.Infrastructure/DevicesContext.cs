@@ -65,11 +65,6 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options, TimeProvider ti
                 .WithOne(x => x.Device)
                 .HasForeignKey(ds => ds.DeviceId)
                 .OnDelete(DeleteBehavior.Cascade);
-
-            entity.HasMany(d => d.DataPoints)
-                .WithOne(x => x.Device)
-                .HasForeignKey(ds => ds.DeviceId)
-                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<DeviceTile>(entity =>
@@ -201,8 +196,10 @@ public class DevicesContext(IOptions<PostgreSqlOptions> options, TimeProvider ti
             entity.HasOne(d => d.Device)
                 .WithMany(x => x.DataPoints)
                 .HasForeignKey(d => d.DeviceId)
-                .OnDelete(DeleteBehavior.NoAction);
+                .OnDelete(DeleteBehavior.Cascade);
 
+            // In the database this key also has the DeviceId, so an operation can use only a data point of its own
+            // device. EF cannot set only one column of a key to null, so a migration creates it with SQL.
             entity.HasMany(d => d.Operations)
                 .WithOne(x => x.DataPoint)
                 .HasForeignKey(d => d.DataPointId)

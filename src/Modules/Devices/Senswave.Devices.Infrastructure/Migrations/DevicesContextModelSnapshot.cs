@@ -412,7 +412,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.HasOne("Senswave.Devices.Domain.Devices.Entities.Device", "Device")
                         .WithMany("DataPoints")
                         .HasForeignKey("DeviceId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Device");

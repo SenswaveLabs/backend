@@ -539,6 +539,17 @@ public class BaseFeatureTest(WebApplicationFactory<Api.Program> factory) : IClas
         await context.SaveChangesAsync();
     }
 
+    /// <summary>
+    /// Adds a data point without operations, as an operation that changed its data point left it before.
+    /// </summary>
+    protected async Task AddLeftoverDataPoint(Guid deviceId, Guid dataPointId)
+    {
+        using var scope = Factory.Server.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+        context.DataPoints.Add(new DataPoint { Id = dataPointId, DeviceId = deviceId });
+        await context.SaveChangesAsync();
+    }
+
     #endregion
 
     #region Sharing
