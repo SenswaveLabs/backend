@@ -346,13 +346,4 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
             .Select(x => x.DeviceId)
             .SingleAsync();
     }
-
-    private async Task UnlinkOperation(Guid operationId)
-    {
-        using var scope = Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
-        await context.Operations
-            .Where(x => x.Id == operationId)
-            .ExecuteUpdateAsync(x => x.SetProperty(o => o.DataPointId, (Guid?)null));
-    }
 }

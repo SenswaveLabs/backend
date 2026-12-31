@@ -26,27 +26,29 @@ public class GetOperationHandler(
             return Result<ExtendedOperationModel>.Failure(GetOperationError.OperationNotFound);
         }
 
-        // TODO: Home DataSource Migration
-
-        var topicRequest = new SubscribtionTopicRequest
-        {
-            SubscriptionId = operation.DataPointId!.Value
-        };
-
-        var topicResponse = await topicRequestClient.GetResponse<SubscribtionTopicResponse>(topicRequest, cancellationToken);
-
-        if (topicResponse.Message.IsFailure)
-        {
-            logger.LogWarning("[OperationId: {OperationId}] Failed to retrieve topic for operation.",
-                request.OperationId);
-            return Result<ExtendedOperationModel>.Failure(GetOperationError.TopicNotFound);
-        }
-
         var extendedOperation = new ExtendedOperationModel
         {
-            Operation = operation,
-            Topic = topicResponse.Message.Topic
+            Operation = operation
         };
+
+        if (operation.DataPointId is { } dataPointId)
+        {
+            var topicRequest = new SubscribtionTopicRequest
+            {
+                SubscriptionId = dataPointId
+            };
+
+            var topicResponse = await topicRequestClient.GetResponse<SubscribtionTopicResponse>(topicRequest, cancellationToken);
+
+            if (topicResponse.Message.IsFailure)
+            {
+                logger.LogWarning("[OperationId: {OperationId}] Failed to retrieve topic for operation.",
+                    request.OperationId);
+                return Result<ExtendedOperationModel>.Failure(GetOperationError.TopicNotFound);
+            }
+
+            extendedOperation.Topic = topicResponse.Message.Topic;
+        }
 
         logger.LogInformation("[OperationId: {OperationId}] Retrieved operation details.",
             request.OperationId);

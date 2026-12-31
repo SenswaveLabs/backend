@@ -30,6 +30,7 @@ public class Paths
     public const string DevicesPath = "api/v1/devices";
     public const string DevicesPathV2 = "api/v2/devices";
     public const string OperationsPath = "api/v1/devices/operations";
+    public const string OperationsPathV2 = "api/v2/devices/operations";
     public const string DashboardsPath = "api/v1/devices/dashboards";
     public const string DashboardsPathV2 = "api/v2/devices/dashboards";
     public const string WidgetsPath = "api/v1/devices/widgets";

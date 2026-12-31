@@ -550,6 +550,15 @@ public class BaseFeatureTest(WebApplicationFactory<Api.Program> factory) : IClas
         await context.SaveChangesAsync();
     }
 
+    protected async Task UnlinkOperation(Guid operationId)
+    {
+        using var scope = Factory.Server.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+        await context.Operations
+            .Where(x => x.Id == operationId)
+            .ExecuteUpdateAsync(x => x.SetProperty(o => o.DataPointId, (Guid?)null));
+    }
+
     #endregion
 
     #region Sharing

@@ -73,6 +73,23 @@ public class GetOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
+    [Fact]
+    public async Task UnlinkedOperationHasEmptyTopic()
+    {
+        // Arrange
+        var client = await AuthorizedUser();
+        var (_, _, operation) = await TestInitialize();
+        await UnlinkOperation(operation);
+
+        // Act
+        var response = await client.GetAsync($"{Paths.OperationsPath}/{operation}");
+        var data = JsonNode.Parse(await response.Content.ReadAsStringAsync());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(string.Empty, data!["topic"]!.GetValue<string>());
+    }
+
     private async Task<(Guid, Guid, Guid)> TestInitialize()
     {
         var brokerId = await PostBroker();
