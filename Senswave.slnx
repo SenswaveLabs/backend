@@ -58,6 +58,7 @@
   </Folder>
   <Folder Name="/src/Presentation/">
     <Project Path="src/Presentation/Senswave.Presentation.Api/Senswave.Api.csproj" />
+    <Project Path="src/Presentation/Senswave.Presentation.Migrator/Senswave.Presentation.Migrator.csproj" />
     <Project Path="src/Presentation/Senswave.Presentation.DataSource.Worker/Senswave.Presentation.DataSource.Worker.csproj">
       <BuildType Solution="Tests|*" Project="Debug" />
     </Project>
@@ -108,6 +109,7 @@
   </Folder>
   <Folder Name="/test/Presentation/">
     <Project Path="test/Presentation/Senswave.Presentation.Api.EndTests/Senswave.Presentation.Api.EndTests.csproj" />
+    <Project Path="test/Presentation/Senswave.Presentation.Migrator.IntegrationTests/Senswave.Presentation.Migrator.IntegrationTests.csproj" />
   </Folder>
   <Folder Name="/test/Shared/">
     <Project Path="test/Shared/Senswave.ArchitectureTests/Senswave.ArchitectureTests.csproj" />

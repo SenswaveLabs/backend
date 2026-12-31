@@ -12,3 +12,10 @@ services:
     image: ghcr.io/senswavelabs/senswave-data-source-worker:${SENSWAVE_BASE_TAG:-latest}
     build: !reset null
     pull_policy: always
+
+  # Releases up to v1.1.2 have no migrator image, because their API migrates by itself. For them set
+  # SENSWAVE_MIGRATOR_IMAGE=hello-world, which does nothing and ends with code 0.
+  senswave.migrator:
+    image: ${SENSWAVE_MIGRATOR_IMAGE:-ghcr.io/senswavelabs/senswave-migrator:${SENSWAVE_BASE_TAG:-latest}}
+    build: !reset null
+    pull_policy: always

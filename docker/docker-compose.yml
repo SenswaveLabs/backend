@@ -24,6 +24,8 @@ services:
       senswave.database:
         condition: service_healthy
         restart: true
+      senswave.migrator:
+        condition: service_completed_successfully
       senswave.messagebus:
         condition: service_healthy
         restart: true
@@ -63,6 +65,23 @@ services:
       retries: 5
       start_period: 3s
 
+  # Migrates the database and stops. The API starts only after it ends with code 0.
+  senswave.migrator:
+    build:
+      context: ../
+      dockerfile: src/Presentation/Senswave.Presentation.Migrator/Dockerfile
+      args:
+        BUILD_CONFIGURATION: ${BUILD_CONFIGURATION}
+    container_name: Senswave.Migrator
+    hostname: migrator
+    networks:
+      - senswave_network
+    env_file:
+    - .env
+    depends_on:
+      senswave.database:
+        condition: service_healthy
+
   senswave.database:
     image: postgres:18.7
     container_name: Senswave.Database
@@ -79,7 +98,7 @@ services:
       - POSTGRES_USER=${PostgreSql__Username}
       - POSTGRES_PASSWORD=${PostgreSql__Password}
     healthcheck:
-      test: ["CMD", "pg_isready", "-q", "-d", "${PostgreSql__Database}", "-U", "${PostgreSql__Username}"]
+      test: ["CMD", "pg_isready", "-q", "-h", "localhost", "-d", "${PostgreSql__Database}", "-U", "${PostgreSql__Username}"]
       interval: 10s
       timeout: 10s
       retries: 15
@@ -166,6 +185,8 @@ services:
     depends_on:
       senswave.database:
         condition: service_healthy
+      senswave.migrator:
+        condition: service_completed_successfully
 
   senswave.seed:
     build:

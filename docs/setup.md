@@ -103,14 +103,20 @@ helper services.
    cd ..
    ```
 
-3. Start the API:
+3. Create or update the database. Repeat this after you pull or add a migration:
+
+   ```powershell
+   dotnet run --project src/Presentation/Senswave.Presentation.Migrator
+   ```
+
+4. Start the API:
 
    ```powershell
    dotnet run --project src/Presentation/Senswave.Presentation.Api --launch-profile "Single Deployment - Local Development"
    ```
 
-Open <http://localhost:8080/swagger>. The API applies database migrations when it starts. In
-this profile, messages stay in memory, so you need neither RabbitMQ nor the separate worker.
+Open <http://localhost:8080/swagger>. In this profile, messages stay in memory, so you need
+neither RabbitMQ nor the separate worker.
 
 Store secrets, such as the Google client secret, outside the repository:
 
@@ -125,6 +131,7 @@ dotnet user-secrets set "Modules:Users:Auth:Google:ClientSecret" "<value>" --pro
 | Unit | Domain logic | no | `dotnet test Senswave.slnx --filter "Collection=UnitTests"` |
 | Architecture | References between projects | no | `dotnet test Senswave.slnx --filter "Collection=ArchitectureTests"` |
 | Integration | MQTT clients with a real broker | yes | `dotnet test Senswave.slnx --filter "Collection=MqttIntegrationTests"` |
+| Integration, database | The database migrator with PostgreSQL | yes | `dotnet test Senswave.slnx --filter "Collection=IntegrationTests"` |
 | End-to-end | The API over HTTP | yes | `dotnet test Senswave.slnx --filter "Collection=EndTest"` |
 | End-to-end, MQTT | The API with a real broker | yes | `dotnet test Senswave.slnx --filter "Collection=MqttEndTest"` |
 | End-to-end, limits | Limits such as homes per user | yes | `dotnet test Senswave.slnx --filter "Collection=LimitsEndTests"` |
@@ -204,7 +211,8 @@ password, and the tests with the trait `Requires=Mailbox` must be left out; the 
 
 The upgrade test runs the tests with `Phase=BeforeUpgrade` on one version, replaces the version
 without removing the database, and runs the rest. The two phases are two separate commands, never
-one run. To try it locally, start the published images with
+one run. To try it locally, for a release up to v1.1.2 set `SENSWAVE_MIGRATOR_IMAGE=hello-world`,
+start the published images with
 `docker compose -f docker-compose.yml -f docker-compose.latest.yml up -d`, run
 `--filter "Phase=BeforeUpgrade"`, build and start the branch with `docker compose up -d --build`,
 then run `--filter "Phase=AfterUpgrade"` (or the filter of CI,
@@ -224,4 +232,5 @@ Every pull request runs the unit, architecture, integration and end-to-end kinds
 | `A compatible .NET SDK was not found` | Install the .NET 10 SDK; `global.json` requires it |
 | A local broker answers `YourServerIsNotReachable` | Set `Modules__DataSource__Brokers__AllowPrivateAddresses=true` for the API and the worker. The launch profiles and `docker/.env.template` already do. Never set it in production |
 | The API stops right after the start | Check in its log that it can reach PostgreSQL on the expected port |
+| The API stops with `relation ... does not exist` | Run the migrator, see [section 4](#4-run-the-api-from-source) |
 | The pre-push check does not run | Run `git config core.hooksPath`. It should print `.githooks` |

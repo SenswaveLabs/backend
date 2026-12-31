@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Senswave.Api;
 using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Entities;
 using Senswave.DataSources.Domain.Brokers.Sessions.Enums;
@@ -28,7 +27,7 @@ using Senswave.TestInfrastructure.Fixtures.Time;
 
 namespace Senswave.TestInfrastructure.TestEnvironments.Base;
 
-public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFixture<BaseTestEnvironment>
+public class BaseFeatureTest(WebApplicationFactory<Api.Program> factory) : IClassFixture<BaseTestEnvironment>
 {
     #region Privileges
 
@@ -61,7 +60,7 @@ public class BaseFeatureTest(WebApplicationFactory<Program> factory) : IClassFix
 
     #endregion
 
-    protected WebApplicationFactory<Program> Factory => factory;
+    protected WebApplicationFactory<Api.Program> Factory => factory;
 
     protected IServiceProvider Services => Factory.Server.Services;
 

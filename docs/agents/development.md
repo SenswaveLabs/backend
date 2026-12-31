@@ -198,7 +198,9 @@ return Result<Widget>.Success(widget);
   whose result shows a value or presence must do that
   ([ADR 0017](../adr/0017-limit-the-history-of-operation-values.md)).
 - Store dates in UTC: `timeProvider.GetUtcNow().UtcDateTime`. See [Read the clock](#read-the-clock).
-- The API applies migrations at startup. Never edit a migration that has been merged.
+- `Senswave.Presentation.Migrator` applies migrations before the API starts
+  ([ADR 0018](../adr/0018-migrate-a-copy-of-the-database.md)). Add a new `DbContext` to its
+  `DatabaseMigrator`. Never edit a migration that has been merged.
 
 Add a migration, here for Devices:
 

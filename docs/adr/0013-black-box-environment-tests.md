@@ -33,8 +33,8 @@ published version to the branch.
 - `ci-environment.yaml` starts the published images of the newest release with
   `docker/docker-compose.latest.yml` (`:latest` when the registry has no images of that release),
   runs the first half, builds the images of the branch while that runs, replaces the containers on
-  the same volumes, and runs all other environment tests.
-  The API migrates the database when it starts.
+  the same volumes, and runs all other environment tests. The migrator of the branch migrates the
+  database before the API starts ([ADR 0018](0018-migrate-a-copy-of-the-database.md)).
 - Each endpoint has a successful call with an assertion. The table is in
   [environment-tests-coverage.md](../agents/environment-tests-coverage.md).
 

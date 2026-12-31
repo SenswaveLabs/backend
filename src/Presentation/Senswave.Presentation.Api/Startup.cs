@@ -14,7 +14,6 @@ using Senswave.Devices.Api;
 using Senswave.Homes.Api;
 using Senswave.Infrastructure;
 using Senswave.Infrastructure.Module;
-using Senswave.Infrastructure.Persistence;
 using Senswave.Infrastructure.Web;
 using Senswave.Infrastructure.Web.Diagnostics;
 using Senswave.Infrastructure.Web.Diagnostics.Health;
@@ -179,7 +178,6 @@ public class Startup
 
         services.AddScoped<LegalMiddleware>();
         services.AddExceptionHandler<GlobalExceptionHandlerMiddleware>();
-        services.AddTransient<DatabaseContextInitializer>();
 
         services.AddDataProtection()
             .PersistKeysToDbContext<UsersContext>();

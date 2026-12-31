@@ -1,9 +1,11 @@
 ﻿using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Senswave.Infrastructure.Messaging.Options;
 using Senswave.Infrastructure.Messaging.Tracking;
 using Senswave.Infrastructure.Persistence;
+using Senswave.Presentation.Migrator;
 using Senswave.TestInfrastructure.Fixtures.Database;
 using Senswave.TestInfrastructure.Fixtures.MessageBus;
 using Senswave.Users.Application.Auth.Google.Services;
@@ -46,14 +48,24 @@ public static partial class TestEnvironmentExtensions
 
     public static void ReplacePostgreSql(this IServiceCollection services, IDatabase database)
     {
-        services.Configure<PostgreSqlOptions>(options =>
-        {
-            options.Port = database.GetPort().ToString(CultureInfo.InvariantCulture);
-            options.Host = database.GetHostname();
-            options.Username = database.GetUsername();
-            options.Password = database.GetPassword();
-            options.Database = database.GetDatabase();
-        });
+        services.Configure<PostgreSqlOptions>(options => options.Use(database));
+    }
+
+    public static Task Migrate(this IDatabase database)
+    {
+        var options = new PostgreSqlOptions();
+        options.Use(database);
+
+        return new DatabaseMigrator(options, NullLogger<DatabaseMigrator>.Instance).Migrate();
+    }
+
+    private static void Use(this PostgreSqlOptions options, IDatabase database)
+    {
+        options.Port = database.GetPort().ToString(CultureInfo.InvariantCulture);
+        options.Host = database.GetHostname();
+        options.Username = database.GetUsername();
+        options.Password = database.GetPassword();
+        options.Database = database.GetDatabase();
     }
 
     public static void ReplaceOptions<T>(this IServiceCollection services, T options) where T : class, new()
