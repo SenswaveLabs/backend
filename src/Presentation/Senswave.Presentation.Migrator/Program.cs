@@ -13,7 +13,7 @@ await host.StartAsync();
 var options = builder.Configuration.GetRequiredSection(PostgreSqlOptions.SectionName).Get<PostgreSqlOptions>()!;
 var logger = host.Services.GetRequiredService<ILogger<DatabaseMigrator>>();
 
-using var activity = DiagnosticsExtensions.ActivitySource.StartActivity("Migrate database");
+using var activity = DiagnosticsExtensions.ActivitySource.StartActivity("DATABASE /migrate");
 
 try
 {
