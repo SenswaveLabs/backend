@@ -25,12 +25,17 @@ Every delete follows the same steps:
 Every step gives the same result when it runs twice. When a step fails, the delete returns an error and
 the item still exists, so the user can send the same delete again and it finishes the work.
 
-The deletes of a subscription, a broker, an operation, a device and a home follow this rule.
+The deletes of a subscription, a broker, an operation, a device, a home and the data source of a home
+follow this rule.
 
 - A subscription delete sends `UnlinkDataPointsRequest` to Devices. The operations that used the data
   point stay without one, and an action on them answers 409 `OperationNotLinked`.
 - A broker delete stops the MQTT client, sends `UnlinkDataPointsRequest` to Devices and
   `DetachDataSourceRequest` to Homes, and then deletes the broker.
+- Removing or replacing the data source of a home sends `DeleteAllSubscribtionsRequest` to DataSources.
+  DataSources sends `UnlinkDataPointsRequest` to Devices and then deletes the subscriptions of the broker.
+  Then Homes saves the change. The broker and its running client stay, and the client unsubscribes from
+  the topics. The devices of the home stay too.
 - An operation delete sends `RemoveOperationsFromAutomationsRequest` to Automations. The automations that
   used the operation lose those parts, are disabled and ask for a review. Then Devices deletes the
   operation with its history, its widgets and their positions on dashboards. A tile or presence that used
@@ -72,10 +77,10 @@ The deletes of a subscription, a broker, an operation, a device and a home follo
   of the subscription. A broker delete has the same gap between reading the subscriptions and deleting the
   broker, and there the window is longer. The operation stays linked to a subscription that no longer
   exists. `GET devices/operations/{id}` answers 404 `TopicNotFound` for it, and only a `PATCH` with a new
-  `dataPointId` repairs it. After a broker delete the home needs a new data source first.
+  `dataPointId` repairs it. After a broker delete the home needs a new data source first. Removing or
+  replacing the data source of a home has the same gap.
 - Accepted gap: a request can assign the same broker to a home between the detach step and the delete.
-  The home then has a data source that no longer exists. While it has devices, it cannot change or remove
-  its data source, and only a change in the database repairs it.
+  The home then has a data source that no longer exists. The owner removes or replaces it.
 - Accepted gap: when a broker delete fails after the client was stopped, the client stays stopped. Its
   session stays open until the next start or a successful delete.
 - Accepted gap: a request can add a trigger, condition, result or automation while its operation or its

@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.Infrastructure;
+using Senswave.Devices.Infrastructure;
 using Senswave.Homes.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 
@@ -72,6 +73,40 @@ public class DeleteHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
         Assert.Equal(HttpStatusCode.NoContent, removeDataSource.StatusCode);
         Assert.Equal(HttpStatusCode.OK, queryResponse.StatusCode);
         Assert.Equal(0, subscribtionsCount);
+    }
+
+    [Fact]
+    public async Task DevicesKeepTheirContentAndOperationsAreUnlinked()
+    {
+        // Arrange
+        var client = await AuthorizedUser();
+        var broker = await PostBroker();
+        var home = await PostHome();
+        await PutBrokerForHome(broker, home);
+        var device = await PostDevice(home);
+        var operations = new[] { await PostBooleanOperation(device), await PostNumberOperation(device) };
+        var widget = await PostSwitchWidget(operations[0]);
+        await SetOperationValue(operations[0], true);
+
+        // Act
+        var response = await client.DeleteAsync($"{Paths.HomesPath}/{home}/datasource");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"{Paths.WidgetsPath}/{widget}")).StatusCode);
+
+        using var scope = Factory.Server.Services.CreateScope();
+        var devicesContext = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+        var dataPoints = await devicesContext.Operations
+            .Where(x => operations.Contains(x.Id))
+            .Select(x => x.DataPointId)
+            .ToListAsync();
+        Assert.Equal([null, null], dataPoints);
+        Assert.True(await devicesContext.OperationValues.AnyAsync(x => x.OperationId == operations[0]));
+
+        var dataSourcesContext = scope.ServiceProvider.GetRequiredService<DataSourcesContext>();
+        Assert.False(await dataSourcesContext.Subscribtions.AnyAsync(x => x.BrokerId == broker));
+        Assert.True(await dataSourcesContext.Brokers.AnyAsync(x => x.Id == broker));
     }
 
     [Fact]

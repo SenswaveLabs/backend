@@ -7,7 +7,6 @@ using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Homes.Domain.Homes.ValueObjects;
 using Senswave.Integration.DataSource.BrokerAccess;
 using Senswave.Integration.DataSource.DeleteAllSubscribtions;
-using Senswave.Integration.Devices.DevicesInHome;
 
 namespace Senswave.Homes.Application.Homes.Features.UpdateHome;
 
@@ -16,7 +15,6 @@ public class UpdateHomeHandler(
     IHomeAccessService accessService,
     IHomeCommandRepository repository,
     IRequestClient<BrokerAccessRequest> brokerAccessClient,
-    IRequestClient<DevicesInHomeRequest> devicesClient,
     IRequestClient<DeleteAllSubscribtionsRequest> subscriptionsClient,
     IPublishMessageBus messageBus,
     ILogger<UpdateHomeHandler> logger) : ICommandHandler<UpdateHomeCommand, Home>
@@ -63,17 +61,6 @@ public class UpdateHomeHandler(
 
             if (!isOwner)
                 return Result<Home>.Failure(isOwner.Errors);
-
-            if (previousDataSourceId is not null)
-            {
-                var devices = await devicesClient.GetResponse<DevicesInHomeResponse>(new DevicesInHomeRequest
-                {
-                    HomeId = request.HomeId
-                }, cancellationToken);
-
-                if (devices.Message.DevicesCount > 0)
-                    return Result<Home>.Failure(AssignHomeDataSourceErrors.DevicesExist);
-            }
 
             if (request.DataSourceId is Guid dataSourceId)
             {

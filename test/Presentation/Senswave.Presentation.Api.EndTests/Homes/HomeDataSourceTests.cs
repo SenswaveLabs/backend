@@ -1,8 +1,7 @@
 namespace Senswave.Presentation.Api.EndTests.Homes;
 
 /// <summary>
-/// The broker that a home uses. The API refuses to change or remove it while the home has devices,
-/// so this home has none. Setting one is allowed when the home has no broker.
+/// The broker that a home uses. Setting one is allowed only when the home has no broker.
 /// </summary>
 [Trait("Collection", "EnvironmentTests")]
 public class HomeDataSourceTests(EnvironmentFixture fixture, ITestOutputHelper output) : EnvironmentTest(fixture, output)
@@ -51,6 +50,23 @@ public class HomeDataSourceTests(EnvironmentFixture fixture, ITestOutputHelper o
 
         // Assert
         await Assert.Status(HttpStatusCode.NotFound, secondDelete);
+    }
+
+    [Fact]
+    public async Task HomeDataSource_RemoveWhileDevicesUseIt()
+    {
+        // Arrange
+        var home = await CreateDeviceHome();
+        var deviceId = await CreateDevice(home);
+        var operationId = await CreateBooleanOperation(deviceId);
+
+        // Act
+        using var delete = await Owner.DeleteAsync($"{Paths.HomesPath}/{home.HomeId}/datasource");
+
+        // Assert: the home has no broker, and the operation stays without a data point
+        await Assert.Status(HttpStatusCode.NoContent, delete);
+        Assert.Null((await ReadHome(home.HomeId))["dataSource"]);
+        Assert.Null((await ReadJson($"{Paths.OperationsPathV2}/{operationId}"))["dataPointId"]);
     }
 
     private async Task<JsonObject> ReadHome(Guid homeId)

@@ -70,7 +70,7 @@ internal sealed class SubscribtionCommandRepository(
         }
     }
 
-    public async Task<Result> DeleteAllSubscribtions(Guid dataSourceId, CancellationToken cancellationToken)
+    public async Task<Result<List<Subscribtion>>> DeleteAllSubscribtions(Guid dataSourceId, CancellationToken cancellationToken)
     {
         var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
 
@@ -81,13 +81,13 @@ internal sealed class SubscribtionCommandRepository(
             await context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
 
-            return Result.Success();
+            return Result<List<Subscribtion>>.Success(subscribtions);
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "[BrokerId: {BrokerId}] Failed to remove all subscriptions of broker.", dataSourceId);
             await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
+            return Result<List<Subscribtion>>.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
         }
     }
 }
