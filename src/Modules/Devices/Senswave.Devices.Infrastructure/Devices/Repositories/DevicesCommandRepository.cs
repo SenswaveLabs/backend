@@ -92,6 +92,24 @@ public class DevicesCommandRepository(
         }
     }
 
+    public async Task<Result> DeleteHomeReferences(Guid homeId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            // The foreign keys in the database delete the devices that are left in the home.
+            await context.HomeReferences
+                .Where(x => x.HomeId == homeId)
+                .ExecuteDeleteAsync(cancellationToken);
+
+            return Result.Success();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "[HomeId: {HomeId}] Failed to delete home references.", homeId);
+            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
+        }
+    }
+
     public Task<Device?> GetDeviceWithTile(Guid deviceId, CancellationToken cancellationToken) => context.Devices
         .Include(x => x.Operations)
         .Include(x => x.HomeReference)

@@ -126,4 +126,26 @@ internal sealed class CommandAutomationRepository(
             return Result.Failure(Error.ServerError("TransactionError", "Unexpected error occurred. Please try again."));
         }
     }
+
+    public async Task<Result> DeleteHomeReferences(Guid homeId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            // Automations first: a run locks its automation before the home, and the other order can deadlock.
+            await context.Automations
+                .Where(x => x.HomesReference.HomeId == homeId)
+                .ExecuteDeleteAsync(cancellationToken);
+
+            await context.HomeReferences
+                .Where(x => x.HomeId == homeId)
+                .ExecuteDeleteAsync(cancellationToken);
+
+            return Result.Success();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "[HomeId: {HomeId}] Failed to delete home references.", homeId);
+            return Result.Failure(Error.ServerError("TransactionError", "Unexpected error occurred. Please try again."));
+        }
+    }
 }

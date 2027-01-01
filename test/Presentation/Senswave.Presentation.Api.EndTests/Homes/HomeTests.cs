@@ -41,6 +41,36 @@ public class HomeTests(EnvironmentFixture fixture, ITestOutputHelper output) : E
     }
 
     [Fact]
+    public async Task Home_DeleteWithADeviceAndAnAutomation()
+    {
+        // Arrange
+        var home = await CreateDeviceHome();
+        var deviceId = await CreateDevice(home);
+        var operationId = await CreateBooleanOperation(deviceId);
+        var automationId = await CreateAutomation(
+            home.HomeId, [operationId], [BooleanCondition(operationId, true)], [OperationResult(operationId, false)]);
+
+        // Act
+        using var delete = await Owner.DeleteAsync($"{Paths.HomesPath}/{home.HomeId}");
+
+        // Assert: the home and everything in it are gone
+        await Assert.Status(HttpStatusCode.NoContent, delete);
+
+        foreach (var path in new[]
+        {
+            $"{Paths.HomesPath}/{home.HomeId}",
+            Paths.RoomPath(home.HomeId, home.RoomId),
+            $"{Paths.DevicesPath}/{deviceId}",
+            $"{Paths.OperationsPath}/{operationId}",
+            $"{Paths.AutomationPath}/{automationId}",
+        })
+        {
+            using var read = await Owner.GetAsync(path);
+            await Assert.Status(HttpStatusCode.NotFound, read);
+        }
+    }
+
+    [Fact]
     public async Task HomeIcons_AreListed()
     {
         // Act

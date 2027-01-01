@@ -16,8 +16,9 @@ public static class Sweeper
     /// <summary>
     /// Deletes the homes of the account whose name starts with <paramref name="prefix"/>, and leaves
     /// such homes that only are shared with the account. Before it deletes a home it deletes the
-    /// devices in it, because the API keeps them when the home goes. Then it stops the clients of
-    /// such brokers and deletes the brokers. Homes go first, because a home can point to a broker.
+    /// automations and devices in it, because a published version can keep them when the home goes.
+    /// Then it stops the clients of such brokers and deletes the brokers. Homes go first, because a
+    /// home can point to a broker.
     /// Returns the number of deleted homes and brokers.
     /// </summary>
     public static async Task<int> DeleteByPrefix(HttpClient client, string prefix)
@@ -105,7 +106,8 @@ public static class Sweeper
         return (list?["items"]?.AsArray() ?? []).OfType<JsonObject>();
     }
 
-    // The API keeps the automations of a deleted home, and they point to operations of its devices.
+    // A published version can keep the automations of a deleted home, and they point to operations of its
+    // devices.
     // The list answers 404 when the home has no automation.
     private static async Task DeleteAutomations(HttpClient client, SweptHome home)
     {
@@ -133,9 +135,9 @@ public static class Sweeper
         }
     }
 
-    // The API keeps the devices of a deleted home, and nothing can reach them after that. A published
-    // version can refuse to delete a device with operations or dashboards, and an operation that a
-    // widget or a tile uses, so they go one by one. Sharings of a device go with it.
+    // A published version can keep the devices of a deleted home, and nothing can reach them after that. It
+    // can also refuse to delete a device with operations or dashboards, and an operation that a widget or a
+    // tile uses, so they go one by one. Sharings of a device go with it.
     private static async Task DeleteDevices(HttpClient client, SweptHome home)
     {
         var where = $"home {home.Id} '{home.Name}'";

@@ -1,8 +1,8 @@
 namespace Senswave.Presentation.Api.EndTests.Infrastructure;
 
 /// <summary>
-/// Helpers for devices, operations, widgets and dashboards. The API does not delete the devices of
-/// a home together with the home, so each of them has its own entry in <see cref="Tracker"/>.
+/// Helpers for devices, operations, widgets and dashboards. Each of them has its own entry in
+/// <see cref="Tracker"/>, and also goes with its home.
 /// </summary>
 public abstract partial class EnvironmentTest
 {

@@ -1,3 +1,7 @@
+using Microsoft.Extensions.DependencyInjection;
+using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Integration.DataTransfer.Devices;
+using Senswave.LiveUpdates.Api.Events.Devices;
 using Senswave.LiveUpdates.Api.Events.Homes;
 using Senswave.TestInfrastructure.LiveUpdates;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
@@ -63,6 +67,30 @@ public class HomeLiveEventsTests(BaseTestEnvironment factory) : BaseLiveEventsTe
     }
 
     [Fact]
+    public async Task DeletingHomeWithDeviceStopsTheEventsOfTheDevice()
+    {
+        // Arrange
+        const string deviceTileUpdate = "deviceTileActionUpdate";
+        var homeId = await PostHomeWithBroker();
+        var deviceId = await PostDevice(homeId);
+        var (client, _, updates) = await Connect(homeId: homeId);
+        await PublishTileAction(deviceId);
+        await updates.WaitFor(deviceTileUpdate, p => p.Has("deviceId", deviceId));
+        updates.Clear();
+
+        // Act
+        var response = await client.DeleteAsync($"{Paths.HomesPath}/{homeId}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        await updates.WaitFor(DevicesLiveEventNames.HomeAccessRevoked, p => p.Has("homeId", homeId));
+        await updates.WaitFor(HomesLiveEventNames.HomesTopologyUpdate, p => p.Has("homeId", homeId) && p.Has("change", "Deleted"));
+
+        await PublishTileAction(deviceId);
+        await updates.AssertNotReceived(deviceTileUpdate, p => p.Has("deviceId", deviceId));
+    }
+
+    [Fact]
     public async Task HomeMetadataUpdateDoesNotReachConnectionsOfOtherHomes()
     {
         var homeId = await PostHomeWithBroker();
@@ -73,5 +101,11 @@ public class HomeLiveEventsTests(BaseTestEnvironment factory) : BaseLiveEventsTe
         Assert.True(response.IsSuccessStatusCode);
 
         await updates.AssertNotReceived(HomesLiveEventNames.HomeMetadataUpdate, p => p.Has("homeId", homeId));
+    }
+
+    private async Task PublishTileAction(Guid deviceId)
+    {
+        using var scope = Factory.Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<IPublishMessageBus>().Publish(new DeviceTileActionEvent { DeviceId = deviceId });
     }
 }

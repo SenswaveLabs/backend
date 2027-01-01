@@ -46,6 +46,10 @@ From a device to the app:
 From the app to a device: a widget or tile action goes to Devices, which validates the value,
 builds the payload and sends `PublishMessageToDeviceRequest` to DataSources.
 
+A delete first asks the other modules to remove or unlink what depends on the item, and deletes the item
+last ([ADR 0020](../adr/0020-delete-dependents-first.md)). For a home, Automations deletes its automations,
+then Devices deletes its devices, and then Homes deletes the home.
+
 See also the [data flow diagram](../flows/DataFlow.drawio).
 
 ## How it runs
