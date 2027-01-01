@@ -3,6 +3,7 @@ using Senswave.Devices.Domain.Devices;
 using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Models;
 using Senswave.Devices.Domain.Devices.Repositories;
+using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.ShareDevices.Enums;
 using Senswave.Devices.Infrastructure.Devices.Extensions;
 using Senswave.Devices.Infrastructure.Operations.Extensions;
@@ -120,29 +121,39 @@ internal sealed class DevicesQueryRepository(DevicesContext context) : IDeviceQu
         .Select(x => x.Device!.Id)
         .FirstOrDefaultAsync(cancellationToken);
 
-    public Task<Guid> GetDeviceIdByOperationId(Guid operationId, CancellationToken cancellationToken) => context.Operations
-        .Where(x => x.Id == operationId)
-        .Select(x => x.Device!.Id)
-        .FirstOrDefaultAsync(cancellationToken);
-
     public async Task<Device?> GetDeviceForOnlineStatus(Guid deviceId, CancellationToken cancellationToken)
     {
-        var device = await context.Devices
-            .Where(x => x.Id == deviceId)
+        var devices = await GetDevicesForOnlineStatus([deviceId], cancellationToken);
+
+        return devices.FirstOrDefault();
+    }
+
+    public async Task<List<Device>> GetDevicesForOnlineStatus(IReadOnlyCollection<Guid> deviceIds, CancellationToken cancellationToken)
+    {
+        var devices = await context.Devices
+            .Where(x => deviceIds.Contains(x.Id))
             .Include(x => x.Presence)
                 .ThenInclude(x => x.Operation)
             .AsNoTracking()
-            .FirstOrDefaultAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
 
-        if (device?.Presence?.Operation is null)
-            return device;
+        var operations = devices
+            .Select(device => device.Presence?.Operation)
+            .OfType<Operation>()
+            .ToList();
 
-        device.Presence.Operation.Values = await context.Operations
-            .Where(operation => operation.Id == device.Presence.OperationId)
+        if (operations.Count == 0)
+            return devices;
+
+        var operationIds = operations.Select(operation => operation.Id).ToList();
+        var lastValues = await context.Operations
+            .Where(operation => operationIds.Contains(operation.Id))
             .SelectLastValues()
             .ToListAsync(cancellationToken);
 
-        return device;
+        operations.AssignLoadedValues(lastValues);
+
+        return devices;
     }
 
     public Task<Device?> GetDeviceIdByOperationIds(List<Guid> operationIds, CancellationToken cancellationToken) => context.DevicePresence

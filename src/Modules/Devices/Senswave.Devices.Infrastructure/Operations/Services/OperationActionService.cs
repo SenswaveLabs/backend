@@ -143,7 +143,7 @@ internal sealed class OperationActionService(
         }
     }
 
-    public async Task<Result<OperationAssembledModel>> OperationAction(
+    private async Task<Result<OperationAssembledModel>> OperationAction(
         Guid operationId,
         JsonValue value,
         CancellationToken cancellationToken)
@@ -158,6 +158,24 @@ internal sealed class OperationActionService(
                 return Result<OperationAssembledModel>.Failure(FailedToFindOperation);
             }
 
+            return await OperationAction(operation, value, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "[OperationId: {OperationId}] Failed to load operation.", operationId);
+            return Result<OperationAssembledModel>.Failure(FailedToPublishMessage);
+        }
+    }
+
+    public async Task<Result<OperationAssembledModel>> OperationAction(
+        Operation operation,
+        JsonValue value,
+        CancellationToken cancellationToken)
+    {
+        var operationId = operation.Id;
+
+        try
+        {
             var operationImplementationResult = factory.Create(operation);
 
             if (operationImplementationResult.IsFailure)

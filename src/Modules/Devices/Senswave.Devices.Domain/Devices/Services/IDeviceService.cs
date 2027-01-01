@@ -16,13 +16,7 @@ public interface IDeviceService
     /// the presence update event.</returns>
     Task DevicePresenceEvent(List<Guid> operationIds, CancellationToken cancellationToken);
 
-    /// <summary>
-    /// Checks if device is connected with service linked by operationId.
-    /// </summary>
-    /// <param name="operationId"></param>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
-    Task<Result> IsDevicePresentByOperationId(Guid operationId, CancellationToken cancellationToken);
+    Task<IReadOnlyDictionary<Guid, Result>> AreDevicesPresent(IReadOnlyCollection<Guid> deviceIds, CancellationToken cancellationToken);
 
     /// <summary>
     /// Checks if device is connected with service linked by widgetId.

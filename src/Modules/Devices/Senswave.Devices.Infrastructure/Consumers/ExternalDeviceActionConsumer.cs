@@ -1,3 +1,4 @@
+using Senswave.Devices.Domain.Operations.Models;
 using Senswave.Devices.Domain.Services;
 using Senswave.Integration.Automations.TriggerOperationEvent;
 
@@ -10,27 +11,13 @@ public class ExternalDeviceActionConsumer(
 {
     public async Task Consume(ConsumeContext<ExternalDeviceActionRequest> context)
     {
-        var request = context.Message;
+        var actions = context.Message.OperationsWithValues
+            .Select(x => new ExternalActionModel { OperationId = x.OperationId, Value = x.Value })
+            .ToList();
 
-        foreach (var operationWithValue in request.OperationsWithValues)
-        {
-            logger.LogInformation("[OperationId: {OperationId}] Assembling operation with automation.",
-                operationWithValue.OperationId);
+        logger.LogInformation("[OperationIds: {OperationIds}] Assembling operations with automation.",
+            string.Join(", ", actions.Select(action => action.OperationId)));
 
-            var result = await actionService.ExternalAction(
-                operationWithValue.OperationId,
-                operationWithValue.Value,
-                context.CancellationToken);
-
-            if (result.IsFailure)
-            {
-                // TODO: 189 Automation History
-                logger.LogError("[OperationId: {OperationId}] [ErrorCode: {ErrorCode}] [ErrorDescription: {ErrorDescription}] Failed to assemble operation with automation.",
-                    operationWithValue.OperationId,
-                    result.Errors.FirstOrDefault()?.Code,
-                    result.Errors.FirstOrDefault()?.Description);
-            }
-        }
+        await actionService.ExternalActions(actions, context.CancellationToken);
     }
-
 }

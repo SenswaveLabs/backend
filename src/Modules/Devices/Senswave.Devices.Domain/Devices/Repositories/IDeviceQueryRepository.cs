@@ -5,11 +5,11 @@ namespace Senswave.Devices.Domain.Devices.Repositories;
 
 public interface IDeviceQueryRepository
 {
-    Task<Guid> GetDeviceIdByOperationId(Guid operationId, CancellationToken cancellationToken);
-
     Task<Guid> GetDeviceIdByWidgetId(Guid widgetId, CancellationToken cancellationToken);
 
     Task<Device?> GetDeviceForOnlineStatus(Guid deviceId, CancellationToken cancellationToken);
+
+    Task<List<Device>> GetDevicesForOnlineStatus(IReadOnlyCollection<Guid> deviceIds, CancellationToken cancellationToken);
 
     Task<bool> DeviceNameUsedInHome(Guid homeId, string name, CancellationToken cancellationToken);
 
