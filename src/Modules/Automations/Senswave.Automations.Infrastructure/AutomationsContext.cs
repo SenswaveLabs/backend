@@ -70,6 +70,12 @@ public class AutomationsContext(IOptions<PostgreSqlOptions> options, TimeProvide
                 .WithMany(hr => hr.Automations)
                 .HasForeignKey(a => a.HomeReferenceId);
 
+            entity.ComplexProperty(a => a.Review, review =>
+            {
+                review.Property(r => r.Type).HasColumnName("ReviewType");
+                review.Property(r => r.DeletedOperations).HasColumnName("ReviewDeletedOperations");
+            });
+
             // The column names are those the columns had as plain properties of the automation.
             entity.ComplexProperty(a => a.RunState, state =>
             {

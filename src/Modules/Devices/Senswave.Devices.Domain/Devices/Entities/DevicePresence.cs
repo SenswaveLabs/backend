@@ -16,4 +16,11 @@ public class DevicePresence : AuditableEntity
     /* Optional References */
     public Guid? OperationId { get; set; }
     public Operation? Operation { get; set; }
+
+    public void Reset()
+    {
+        Type = DevicePresenceType.Default;
+        OperationId = null;
+        Operation = null;
+    }
 }

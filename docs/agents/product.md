@@ -38,7 +38,7 @@ configuration decide which widgets, tiles and automation conditions fit.
 
 ## After a delete
 
-A user can delete a subscription or a broker that is in use
+A user can delete a subscription, a broker, an operation or a widget that is in use
 ([ADR 0020](../adr/0020-delete-dependents-first.md)).
 
 - An operation can be without a data point. It keeps its history and widgets, but receives no data
@@ -46,6 +46,12 @@ A user can delete a subscription or a broker that is in use
 - The presence and the conditions of automations keep using the last value of an unlinked operation. When
   the last presence value is false, the controls of the device stay blocked until the operation is linked
   again or the presence is changed.
+- Deleting an operation also deletes its history, its widgets and their positions on dashboards. When the
+  tile or the presence of the device used the operation, it goes back to default. Deleting a widget also
+  removes it from every dashboard.
+- An automation that used a deleted operation loses those triggers, conditions and results, is disabled
+  and asks for a review. The review names the deleted operations. Enabling the automation clears it.
+  An automation without a trigger or without a result cannot be enabled until the missing part is added.
 - A home can be without a data source and keep its devices. A new device can be created only when
   the home has a data source.
 

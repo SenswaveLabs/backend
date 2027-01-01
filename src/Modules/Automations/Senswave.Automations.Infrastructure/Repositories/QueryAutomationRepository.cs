@@ -12,6 +12,14 @@ internal sealed class QueryAutomationRepository(AutomationsContext context) : IQ
         .Select(a => a.Id)
         .ToListAsync(cancellationToken);
 
+    public Task<List<Guid>> GetAutomationIdsByOperations(IReadOnlyCollection<Guid> operationIds, CancellationToken cancellationToken) => context.Automations
+        .Where(a => a.Triggers.Any(t => t.OperationId.HasValue && operationIds.Contains(t.OperationId.Value))
+            || a.Conditions.Any(c => operationIds.Contains(c.OperationId))
+            || a.Results.Any(r => r.OperationId.HasValue && operationIds.Contains(r.OperationId.Value)))
+        .OrderBy(a => a.Id)
+        .Select(a => a.Id)
+        .ToListAsync(cancellationToken);
+
     public Task<Automation?> GetAutomationByName(Guid homeId, string name, CancellationToken cancellationToken) => context.Automations
         .Include(x => x.HomesReference)
         .Where(x => x.HomesReference.HomeId == homeId && x.Name == name)

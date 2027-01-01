@@ -42,6 +42,7 @@ public class LiveUpdatesModule : ISenswaveModule
         services.RegisterConsumer<HomeChangedConsumer>();
         services.RegisterConsumer<DeviceConfigurationChangedConsumer>();
         services.RegisterConsumer<DevicePermissionsChangedConsumer>();
+        services.RegisterConsumer<AutomationReviewRequiredConsumer>();
 
         services.AddScoped<IDevicesUpdateService, DevicesUpdateService>();
         services.AddScoped<IDataSourcesUpdateService, DataSourcesUpdateService>();

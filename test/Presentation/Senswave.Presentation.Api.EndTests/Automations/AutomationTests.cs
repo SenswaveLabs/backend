@@ -124,6 +124,45 @@ public class AutomationTests(EnvironmentFixture fixture, ITestOutputHelper outpu
         Assert.Single(remaining["results"]!.AsArray());
     }
 
+    [Fact]
+    public async Task DeletingAnOperation_AsksForAReview()
+    {
+        // Arrange
+        var home = await CreateDeviceHome();
+        var deviceId = await CreateDevice(home);
+        var deletedId = await CreateBooleanOperation(deviceId);
+        var keptId = await CreateBooleanOperation(deviceId);
+        var operation = await ReadJson($"{Paths.OperationsPath}/{deletedId}");
+        var automationId = await CreateAutomation(
+            home.HomeId,
+            [deletedId, keptId],
+            [BooleanCondition(deletedId, true)],
+            [OperationResult(keptId, true)]);
+
+        // Act
+        using var delete = await Owner.DeleteAsync($"{Paths.OperationsPath}/{deletedId}");
+
+        // Assert: the automation is disabled, keeps its other parts and names the operation
+        await Assert.Status(HttpStatusCode.NoContent, delete);
+        var automation = await ReadAutomation(automationId);
+        Assert.False(automation["isEnabled"]?.GetValue<bool>());
+        Assert.True(automation["review"]?["requiresReview"]?.GetValue<bool>());
+        Assert.Contains(operation["name"]!.GetValue<string>(), automation["review"]!["description"]!.GetValue<string>(), StringComparison.Ordinal);
+
+        var trigger = Assert.Single(automation["triggers"]!.AsArray().OfType<JsonObject>());
+        Assert.Equal(keptId, trigger["operationId"]?.GetValue<Guid>());
+        Assert.Empty(automation["conditions"]!.AsArray());
+        Assert.Single(automation["results"]!.AsArray());
+
+        // Act: enable it again
+        await SetAutomationState(automationId, true);
+
+        // Assert
+        var enabled = await ReadAutomation(automationId);
+        Assert.True(enabled["isEnabled"]?.GetValue<bool>());
+        Assert.False(enabled["review"]?["requiresReview"]?.GetValue<bool>());
+    }
+
     // The API does not order the items, so the test finds one by its operation.
     private static Guid IdOfOperation(JsonObject automation, string items, Guid operationId) =>
         automation[items]!.AsArray().OfType<JsonObject>()

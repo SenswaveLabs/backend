@@ -20,7 +20,10 @@ public class AutomationStateHandler(
         if (canEnable.IsFailure)
             return Result.Failure(canEnable.Errors);
 
-        automation.IsEnabled = request.IsEnabled;
+        var changed = automation.SetEnabled(request.IsEnabled);
+
+        if (changed.IsFailure)
+            return changed;
 
         var updateResult = await commandAutomationRepository.UpdateAutomation(automation, cancellationToken);
 

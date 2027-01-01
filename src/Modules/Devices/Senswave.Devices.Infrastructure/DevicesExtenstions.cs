@@ -35,6 +35,7 @@ public static class DevicesExtenstions
 
         services.AddScoped<IDeviceQueryRepository, DevicesQueryRepository>();
         services.AddScoped<IDeviceCommandRepository, DevicesCommandRepository>();
+        services.AddScoped<IDeviceUnitOfWork, DeviceUnitOfWork>();
 
         services.AddScoped<IWidgetCommandRepository, WidgetCommandRepository>();
         services.AddScoped<IWidgetQueryRepository, WidgetQueryRepository>();

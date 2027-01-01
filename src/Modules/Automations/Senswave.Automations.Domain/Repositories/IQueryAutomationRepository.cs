@@ -6,6 +6,8 @@ public interface IQueryAutomationRepository
 {
     Task<List<Guid>> GetAutomationIdsByHomeIdAndTrigger(Guid homeId, Guid operationId, CancellationToken cancellationToken);
 
+    Task<List<Guid>> GetAutomationIdsByOperations(IReadOnlyCollection<Guid> operationIds, CancellationToken cancellationToken);
+
     Task<Automation?> GetAutomationByName(Guid homeId, string name, CancellationToken cancellationToken);
 
     Task<List<Automation>> GetAutomationByHomeId(Guid homeId, CancellationToken cancellationToken);
