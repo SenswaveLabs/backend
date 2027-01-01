@@ -51,6 +51,7 @@ A user can delete a subscription, a broker, an operation or a widget that is in 
   removes it from every dashboard.
 - An automation that used a deleted operation loses those triggers, conditions and results, is disabled
   and asks for a review. The review names the deleted operations. Enabling the automation clears it.
+  An automation without a trigger or without a result cannot be enabled until the missing part is added.
 - A home can be without a data source and keep its devices. A new device can be created only when
   the home has a data source.
 
