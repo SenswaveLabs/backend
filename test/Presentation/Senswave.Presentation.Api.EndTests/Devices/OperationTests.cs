@@ -24,6 +24,12 @@ public class OperationTests(EnvironmentFixture fixture, ITestOutputHelper output
         Assert.StartsWith(Settings.RunPrefix, operation["name"]?.GetValue<string>(), StringComparison.Ordinal);
         Assert.True(operation["configuration"]?["isJson"]?.GetValue<bool>());
 
+        // Assert: v2 gives the data point instead of the topic
+        var operationV2 = await ReadOperationV2(operationId);
+        Assert.Equal("Boolean", operationV2["type"]?.GetValue<string>());
+        Assert.NotNull(operationV2["dataPointId"]);
+        Assert.False(operationV2.ContainsKey("topic"));
+
         using var display = await Owner.GetAsync($"{Paths.OperationsPath}/display?deviceId={deviceId}&page=1&size=10");
         var listed = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, display);
         Assert.Equal(1, listed["totalCount"]?.GetValue<int>());
@@ -44,10 +50,12 @@ public class OperationTests(EnvironmentFixture fixture, ITestOutputHelper output
 
         // Act: move the operation to another data point
         var newTopic = NewTopic("operation");
-        await Relink(operationId, await CreateSubscription(home.BrokerId, newTopic));
+        var newDataPointId = await CreateSubscription(home.BrokerId, newTopic);
+        await Relink(operationId, newDataPointId);
 
         // Assert
         Assert.Equal(newTopic, (await ReadOperation(operationId))["topic"]?.GetValue<string>());
+        Assert.Equal(newDataPointId, (await ReadOperationV2(operationId))["dataPointId"]?.GetValue<Guid>());
 
         // Act: delete
         using var delete = await Owner.DeleteAsync($"{Paths.OperationsPath}/{operationId}");
@@ -103,4 +111,6 @@ public class OperationTests(EnvironmentFixture fixture, ITestOutputHelper output
     }
 
     private Task<JsonObject> ReadOperation(Guid operationId) => ReadJson($"{Paths.OperationsPath}/{operationId}");
+
+    private Task<JsonObject> ReadOperationV2(Guid operationId) => ReadJson($"{Paths.OperationsPathV2}/{operationId}");
 }

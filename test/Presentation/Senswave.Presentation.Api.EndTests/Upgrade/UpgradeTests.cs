@@ -304,6 +304,13 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         var targetId = await FindOperation(deviceId, TargetName, "Boolean", TargetTopic);
         var automationId = await FindAutomation(homeId, sourceId, targetId);
 
+        // Assert: v2 gives the data point of each operation of the old version, and the two
+        // operations on one topic share it
+        var dataPointId = await ReadDataPointId(operationId);
+        Assert.Equal(dataPointId, await ReadDataPointId(sharedId));
+        Guid[] dataPointIds = [dataPointId, await ReadDataPointId(sourceId), await ReadDataPointId(targetId)];
+        Assert.Equal(dataPointIds.Length, dataPointIds.Distinct().Count());
+
         var guestSharing = await FindGuestDeviceSharing(deviceId);
         Assert.Equal(DeviceSharingType, guestSharing["sharingType"]?.GetValue<string>());
         Assert.NotNull(guestSharing["sharingId"]?.GetValue<Guid?>());
@@ -488,6 +495,9 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
 
         return operationId;
     }
+
+    private async Task<Guid> ReadDataPointId(Guid operationId)
+        => (await ReadJson($"{Paths.OperationsPathV2}/{operationId}"))["dataPointId"]!.GetValue<Guid>();
 
     // The display of the home lists the automation; it is enabled and keeps its trigger and result.
     private async Task<Guid> FindAutomation(Guid homeId, Guid sourceId, Guid targetId)

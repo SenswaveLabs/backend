@@ -16,7 +16,7 @@ request.
 | 4 | Automations with MQTT | [281](https://github.com/SenswaveLabs/backend/issues/281) |
 
 Other open issues: a workflow that runs the tests on staging and production
-([282](https://github.com/SenswaveLabs/backend/issues/282)), and the decision about the eight v1
+([282](https://github.com/SenswaveLabs/backend/issues/282)), and the decision about the v1
 endpoints that have a v2 twin ([283](https://github.com/SenswaveLabs/backend/issues/283)). A v1
 endpoint and its v2 twin have separate rows here.
 
@@ -25,8 +25,8 @@ home, room, sharing, user settings, broker, subscription and home data source en
 and stops the MQTT client of the upgrade broker, and creates, reads and deletes a device with two
 operations on one topic, a Switch tile, a widget on a dashboard, a device sharing and an automation. The
 first phase stores a value with a widget action. The second phase reads the displays of the device and the dashboard, lets the guest rename the device through
-the device sharing, sends a widget action, and runs the automation with a message of a device; the
-rows name the ordinary tests first.
+the device sharing, sends a widget action, and runs the automation with a message of a device. It also
+reads the data point of each operation through v2. The rows name the ordinary tests first.
 
 In Homes, Automations and Devices a stranger gets 404 on every endpoint, the same as for a missing id.
 A guest who lacks the right gets 403.
@@ -114,6 +114,7 @@ The live updates hub `signalr/liveupdates/live` is not an endpoint of this table
 | POST | devices/operations | 1 | `OperationTests.Operation_LifecycleAndTypes` | 3 |
 | DELETE | devices/operations/{operationId} | 1 | `OperationTests.Operation_LifecycleAndTypes`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
 | GET | devices/operations/display | 1 | `OperationTests.Operation_LifecycleAndTypes` | 3 |
+| GET | devices/operations/{operationId} | 2 | `OperationTests.Operation_LifecycleAndTypes` (`dataPointId` and no topic), `UpgradeTests.AfterUpgrade_TheDataSetSurvived` | 3 |
 | GET | devices/operations/{operationId} | 1 | `OperationTests.Operation_LifecycleAndTypes` | 3 |
 | PATCH | devices/operations/{operationId} | 1 | `OperationTests.Operation_LifecycleAndTypes` (the name and the data point), `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
 | DELETE | devices/sharings/{deviceSharingId} | 1 | `DeviceSharingTests.DeviceSharing_SetListDelete` | 3 |
