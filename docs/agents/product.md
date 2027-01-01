@@ -55,6 +55,7 @@ A user can delete a home, a subscription, a broker, a device, an operation or a 
   automations. The broker and its subscriptions stay, and another home can use the broker.
 - An automation that used a deleted operation loses those triggers, conditions and results, is disabled
   and asks for a review. The review names the deleted operations. Enabling the automation clears it.
+  An automation without a trigger or without a result cannot be enabled until the missing part is added.
 - A home can be without a data source and keep its devices. A new device can be created only when
   the home has a data source.
 

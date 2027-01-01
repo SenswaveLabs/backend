@@ -8,6 +8,9 @@ public static class AutomationRunErrors
     public static Error Disabled =>
         Error.Failure("AutomationDisabled", "The automation is disabled.");
 
+    public static Error Incomplete =>
+        Error.Conflict("AutomationIncomplete", "An automation needs at least one trigger and one result to be enabled.");
+
     public static Error NoTrigger =>
         Error.NotFound("NoTrigger", "The automation has no trigger on the operation.");
 

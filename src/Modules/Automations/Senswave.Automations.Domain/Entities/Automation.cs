@@ -49,12 +49,17 @@ public class Automation : AuditableEntity
         return Result<OperationTrigger>.Failure(AutomationRunErrors.NoTrigger);
     }
 
-    public void SetEnabled(bool isEnabled)
+    public Result SetEnabled(bool isEnabled)
     {
+        if (isEnabled && (Triggers.Count == 0 || Results.Count == 0))
+            return Result.Failure(AutomationRunErrors.Incomplete);
+
         IsEnabled = isEnabled;
 
         if (isEnabled)
             Review = AutomationReview.None;
+
+        return Result.Success();
     }
 
     public bool RemoveOperations(IReadOnlyDictionary<Guid, string> deletedOperations)

@@ -34,7 +34,8 @@ The deletes of a subscription, a broker, an operation, a device and a home follo
 - An operation delete sends `RemoveOperationsFromAutomationsRequest` to Automations. The automations that
   used the operation lose those parts, are disabled and ask for a review. Then Devices deletes the
   operation with its history, its widgets and their positions on dashboards. A tile or presence that used
-  the operation goes back to default.
+  the operation goes back to default. An automation that lost its last trigger or its last result cannot be
+  enabled until it has a new one: the API answers 409 `AutomationIncomplete`.
 - A device delete sends the same request with all operations of the device. Then it deletes the device, and
   the foreign keys in the database delete everything that the device owns. A new table that belongs to a
   device needs a key that cascades. The subscriptions stay on the broker.
