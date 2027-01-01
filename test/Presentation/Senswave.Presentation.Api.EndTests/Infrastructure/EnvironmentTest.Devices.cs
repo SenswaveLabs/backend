@@ -227,7 +227,7 @@ public abstract partial class EnvironmentTest
         throw new InvalidOperationException($"PATCH {device} to the default tile answered {(int)response.StatusCode}: {body}");
     }
 
-    private static JsonObject BooleanConfiguration() => new()
+    protected static JsonObject BooleanConfiguration() => new()
     {
         ["isJson"] = true,
         ["jsonNames"] = new JsonArray("value"),

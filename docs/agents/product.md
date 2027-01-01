@@ -56,8 +56,15 @@ A user can delete a home, a subscription, a broker, a device, an operation or a 
 - An automation that used a deleted operation loses those triggers, conditions and results, is disabled
   and asks for a review. The review names the deleted operations. Enabling the automation clears it.
   An automation without a trigger or without a result cannot be enabled until the missing part is added.
-- A home can be without a data source and keep its devices. A new device can be created only when
-  the home has a data source.
+- A home can be without a data source and keep its devices. See
+  [Home without a data source](#home-without-a-data-source).
+
+## Home without a data source
+
+- Rooms, devices and dashboards can be created in a home without a data source.
+- An operation or a data point needs one, because it uses a topic of the broker. Without it the API answers
+  404 `BrokerNotFound`.
+- Only the owner of the home can link a data source, also when the home already has devices.
 
 ## One home for each device and automation
 

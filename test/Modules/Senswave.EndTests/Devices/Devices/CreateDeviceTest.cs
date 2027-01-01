@@ -45,6 +45,21 @@ public class CreateDeviceTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
     }
 
     [Fact]
+    public async Task OwnerCanCreateDeviceInHomeWithoutADataSource()
+    {
+        // Arrange
+        var client = await AuthorizedUser();
+        var home = await PostHome();
+        var request = CreateExampleRequest(home, "Freezer" + Guid.NewGuid().ToString()[..10]);
+
+        // Act
+        var response = await client.PostAsync(Paths.DevicesPath, request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Fact]
     public async Task OwnerOfDeviceIsSetCorrectly()
     {
         // Arrange

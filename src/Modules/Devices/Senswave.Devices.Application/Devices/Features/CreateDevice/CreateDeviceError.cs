@@ -2,9 +2,6 @@ namespace Senswave.Devices.Application.Devices.Features.CreateDevice;
 
 public class CreateDeviceError
 {
-    public static Error DataSourceNotAssigned
-        => Error.Failure("DataSourceNotAssigned", "Please assign data source to home before creating devices.");
-
     public static Error DeviceLimitReached
         => Error.Conflict("DeviceLimitReached", "Limit of devices per home reached");
 

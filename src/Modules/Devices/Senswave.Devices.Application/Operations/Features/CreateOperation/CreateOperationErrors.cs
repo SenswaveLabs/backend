@@ -15,7 +15,7 @@ public class CreateOperationErrors
         => Error.NotFound("DeviceNotFound", "Device not found");
 
     public static Error BrokerNotFound
-        => Error.NotFound("BrokerNotFound", "Home does not have default broker");
+        => Error.NotFound("BrokerNotFound", "Home has no data source. Create a data source and link it to the home first.");
 
     public static Error OperationCreationFailed
         => Error.ServerError("OperationCreationFailed", "Operation creation failed");

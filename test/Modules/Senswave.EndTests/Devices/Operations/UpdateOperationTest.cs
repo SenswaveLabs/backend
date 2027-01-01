@@ -248,6 +248,25 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
     }
 
     [Fact]
+    public async Task LinkingInHomeWithoutADataSourceIsNotFound()
+    {
+        // Arrange
+        var client = await AuthorizedUser();
+        var home = await PostHomeWithBroker();
+        var device = await PostDevice(home);
+        var operation = await PostBooleanOperation(device);
+        await RemoveDataSourceDirectly(home);
+        var request = new JsonObject { ["dataPointId"] = Guid.NewGuid() };
+
+        // Act
+        var response = await client.PatchAsync($"{Paths.OperationsPath}/{operation}", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Contains("\"BrokerNotFound\"", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task DataPointOfAnotherUserIsNotFound()
     {
         // Arrange

@@ -233,6 +233,42 @@ public class CreateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
         Assert.Equal(subscription.Id, dataPoint.Id);
     }
 
+    [Fact]
+    public async Task HomeWithoutADataSourceIsNotFound()
+    {
+        // Arrange
+        var client = await AuthorizedUser();
+        var home = await PostHome();
+        var device = await PostDevice(home);
+        var request = CreateBooleanOperationRequest(device);
+
+        // Act
+        var response = await client.PostAsync(Paths.OperationsPath, request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Contains("\"BrokerNotFound\"", await response.Content.ReadAsStringAsync());
+        Assert.False(await SubscriptionExists(request["topic"]!.GetValue<string>()));
+    }
+
+    [Fact]
+    public async Task OperationCanBeCreatedAfterTheHomeGetsADataSource()
+    {
+        // Arrange
+        var client = await AuthorizedUser();
+        var home = await PostHome();
+        var device = await PostDevice(home);
+        await PostDashboard(device);
+        await PutBrokerForHome(home);
+        var request = CreateBooleanOperationRequest(device);
+
+        // Act
+        var response = await client.PostAsync(Paths.OperationsPath, request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
     private static JsonObject CreateBooleanOperationRequest(Guid deviceId) => new()
     {
         ["deviceId"] = deviceId,

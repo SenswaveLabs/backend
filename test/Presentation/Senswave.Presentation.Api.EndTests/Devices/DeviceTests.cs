@@ -64,6 +64,32 @@ public class DeviceTests(EnvironmentFixture fixture, ITestOutputHelper output) :
     }
 
     [Fact]
+    public async Task Device_InHomeWithoutDataSource()
+    {
+        // Arrange
+        var homeId = await CreateHome();
+        var roomId = await CreateRoom(homeId);
+
+        // Act: create a device and a dashboard
+        var deviceId = await CreateDevice(new DeviceHome(homeId, roomId, BrokerId: Guid.Empty));
+        await CreateDashboard(deviceId);
+
+        // Act: create an operation
+        using var operation = await Owner.PostAsync(Paths.OperationsPath, Json(new JsonObject
+        {
+            ["deviceId"] = deviceId,
+            ["name"] = NewName("operation"),
+            ["type"] = "Boolean",
+            ["configuration"] = BooleanConfiguration(),
+            ["topic"] = NewTopic("operation"),
+        }));
+
+        // Assert: only the operation needs a data source
+        var error = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.NotFound, operation);
+        Assert.Equal("BrokerNotFound", error["errors"]?[0]?["code"]?.GetValue<string>());
+    }
+
+    [Fact]
     public async Task Device_DeleteWithItsContent()
     {
         // Arrange

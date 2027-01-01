@@ -16,7 +16,7 @@ public class CreateDeviceHandler(
     IDeviceQueryRepository queryRepository,
     IRequestClient<RoomAccessRequest> roomClient,
     IOptions<DevicesOptions> options,
-    IRequestClient<HomeRequest> dataSourceRequestClient,
+    IRequestClient<HomeRequest> homeClient,
     ILogger<CreateDeviceHandler> logger,
     IPublishMessageBus messageBus) : ICommandHandler<CreateDeviceCommand, Device>
 {
@@ -35,18 +35,12 @@ public class CreateDeviceHandler(
             HomeId = request.HomeId
         };
 
-        var homeResponse = await dataSourceRequestClient.GetResponse<HomeResponse>(homeRequest, cancellationToken);
+        var homeResponse = await homeClient.GetResponse<HomeResponse>(homeRequest, cancellationToken);
 
         if (homeResponse.Message.IsFailure)
         {
             logger.LogWarning("[HomeId: {HomeId}] Home not found.", request.HomeId);
             return Result<Device>.Failure(CreateDeviceError.HomeNotFound);
-        }
-
-        if (homeResponse.Message.DataSourceId is null || homeResponse.Message.DataSourceId == default)
-        {
-            logger.LogWarning("[HomeId: {HomeId}] Home data source not found.", request.HomeId);
-            return Result<Device>.Failure(CreateDeviceError.DataSourceNotAssigned);
         }
 
         var deviceWithTheSameNameExists = await queryRepository.DeviceNameUsedInHome(request.HomeId, request.Name, cancellationToken);
