@@ -6,6 +6,7 @@ using Senswave.Devices.Infrastructure;
 using Senswave.Integration.Automations.TriggerOperationEvent;
 using Senswave.Integration.DataTransfer.MessageOperationProcessed;
 using Senswave.Integration.DataTransfer.MessageReceivedFromDevice;
+using Senswave.Integration.Devices.LastOperationValues;
 using Senswave.TestInfrastructure.Helpers;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using Senswave.TestInfrastructure.TestSetup.Models.Automations;
@@ -298,6 +299,13 @@ public class AutomationTriggerRunTest(MqttTestEnvironment factory) : MqttFeature
         // Assert
         Assert.Equal(0, runsWithOneConditionUnmet);
         Assert.Equal(1, Runs(result));
+
+        var valueRequests = Harness.Consumed.Select<LastOperationValuesRequest>()
+            .Select(x => x.Context.Message.OperationIds)
+            .Where(x => x.Contains(firstCondition))
+            .ToList();
+        Assert.Equal(2, valueRequests.Count);
+        Assert.All(valueRequests, x => Assert.Contains(secondCondition, x));
 
         // Cleanup
         await StopBrokerClientInternal(broker);
