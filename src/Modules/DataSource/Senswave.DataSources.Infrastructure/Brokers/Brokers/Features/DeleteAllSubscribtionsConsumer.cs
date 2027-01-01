@@ -1,7 +1,9 @@
-﻿using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
+using Senswave.Integration.DataSource.BrokerConnection.Notifications;
 using Senswave.Integration.DataSource.DeleteAllSubscribtions;
 using Senswave.Integration.DataSource.Events;
+using Senswave.Integration.Devices.UnlinkDataPoints;
 using Senswave.Integration.Shared;
 
 namespace Senswave.DataSources.Infrastructure.Brokers.Brokers.Features;
@@ -11,42 +13,54 @@ internal sealed class DeleteAllSubscribtionsConsumer(
     ISubscribtionCommandRepository repository,
     ISubscribtionQueryRepository queryRepository,
     IBrokerQueryRepository brokerQueryRepository,
+    IRequestClient<UnlinkDataPointsRequest> unlinkDataPointsClient,
     IPublishMessageBus messageBus,
     ILogger<DeleteAllSubscribtionsConsumer> logger) : IConsumer<DeleteAllSubscribtionsRequest>
 {
     public async Task Consume(ConsumeContext<DeleteAllSubscribtionsRequest> context)
     {
-        var subscriptionsCount = await queryRepository.CountSubscribtions(
-            context.Message.DataSourceId,
-            context.CancellationToken);
-        var removeResult = await repository.DeleteAllSubscribtions(context.Message.DataSourceId, context.CancellationToken);
+        var brokerId = context.Message.DataSourceId;
+        var subscribtionIds = await queryRepository.GetSubscribtionIds(brokerId, context.CancellationToken);
 
-        var response = BaseInternalResponse.Success();
+        var unlinkResponse = await unlinkDataPointsClient.GetResponse<UnlinkDataPointsResponse>(
+            new UnlinkDataPointsRequest { DataPointIds = subscribtionIds },
+            context.CancellationToken);
+
+        if (unlinkResponse.Message.IsFailure)
+        {
+            logger.LogError("[BrokerId: {BrokerId}] [Error: {Error}] Failed to unlink operations from the broker.", brokerId, unlinkResponse.Message.Error.Code);
+            await context.RespondAsync<DeleteAllSubscribtionsResponse>(BaseInternalResponse.Failure(unlinkResponse.Message.Error));
+            return;
+        }
+
+        var removeResult = await repository.DeleteAllSubscribtions(brokerId, context.CancellationToken);
 
         if (removeResult.IsFailure)
         {
-            var error = removeResult?.Errors[0] ?? Error.Failure("UnexpectedDeleteSubscribtionsError", "An unexpected error occurred while deleting subscriptions.");
-            logger.LogError("[BrokerId: {BrokerId}] [Error: {Error}] Failed to delete all subscriptions.", context.Message.DataSourceId, error);
-            response = BaseInternalResponse.Failure(error);
+            logger.LogError("[BrokerId: {BrokerId}] [Error: {Error}] Failed to delete all subscriptions.", brokerId, removeResult.Errors[0].Code);
+            await context.RespondAsync<DeleteAllSubscribtionsResponse>(BaseInternalResponse.Failure(removeResult.Errors[0]));
+            return;
         }
-        else
+
+        logger.LogInformation("[BrokerId: {BrokerId}] [Count: {Count}] Deleted all subscriptions.", brokerId, removeResult.Data.Count);
+
+        foreach (var subscribtion in removeResult.Data)
+            await messageBus.Publish(new UnsubscribeNotifications { BrokerId = brokerId, Topic = subscribtion.Topic }, context.CancellationToken);
+
+        var broker = await brokerQueryRepository.GetBroker(brokerId, context.CancellationToken);
+
+        if (broker is not null && removeResult.Data.Count > 0)
         {
-            logger.LogInformation("[BrokerId: {BrokerId}] Deleted all subscriptions.", context.Message.DataSourceId);
-
-            var broker = await brokerQueryRepository.GetBroker(context.Message.DataSourceId, context.CancellationToken);
-            if (broker is not null && subscriptionsCount > 0)
+            await messageBus.Publish(new DataSourceChangedEvent
             {
-                await messageBus.Publish(new DataSourceChangedEvent
-                {
-                    OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
-                    DataSourceId = context.Message.DataSourceId,
-                    OwnerId = broker.OwnerId,
-                    Resource = DataSourceChangeResource.Subscriptions,
-                    Change = DataSourceChangeKind.Reset,
-                }, context.CancellationToken);
-            }
+                OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
+                DataSourceId = brokerId,
+                OwnerId = broker.OwnerId,
+                Resource = DataSourceChangeResource.Subscriptions,
+                Change = DataSourceChangeKind.Reset,
+            }, context.CancellationToken);
         }
 
-        await context.RespondAsync<DeleteAllSubscribtionsResponse>(response);
+        await context.RespondAsync<DeleteAllSubscribtionsResponse>(BaseInternalResponse.Success());
     }
 }

@@ -63,7 +63,7 @@ The live updates hub `signalr/liveupdates/live` is not an endpoint of this table
 | GET | homes/current | 1 | `HomeTests.Home_Lifecycle` | 1 |
 | GET | homes/icons | 1 | `HomeTests.HomeIcons_AreListed` | 1 |
 | PUT | homes/{homeId}/datasource | 1 | `HomeDataSourceTests.HomeDataSource_SetAndRemove` | 2 |
-| DELETE | homes/{homeId}/datasource | 1 | `HomeDataSourceTests.HomeDataSource_SetAndRemove` | 2 |
+| DELETE | homes/{homeId}/datasource | 1 | `HomeDataSourceTests.HomeDataSource_SetAndRemove`, `HomeDataSourceTests.HomeDataSource_RemoveWhileDevicesUseIt` | 2 |
 | GET | homes/{homeId}/datasources | 1 | `HomeDataSourceTests.HomeDataSource_SetAndRemove` | 2 |
 | POST | homes/{homeId}/rooms | 1 | `RoomTests.Room_Lifecycle`, `HomeAccessTests` | 1 |
 | GET | homes/{homeId}/rooms/{roomId} | 1 | `RoomTests.Room_Lifecycle` | 1 |

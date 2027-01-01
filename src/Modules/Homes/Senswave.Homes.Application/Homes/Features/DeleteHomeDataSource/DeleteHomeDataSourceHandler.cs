@@ -1,7 +1,6 @@
 ﻿using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Integration.DataSource.DeleteAllSubscribtions;
-using Senswave.Integration.Devices.DevicesInHome;
 
 namespace Senswave.Homes.Application.Homes.Features.DeleteHomeDataSource;
 
@@ -10,7 +9,6 @@ internal sealed class DeleteHomeDataSourceHandler(
     IHomeAccessService accessService,
     IHomeCommandRepository repository,
     IRequestClient<DeleteAllSubscribtionsRequest> deleteAllSubscribtionsRequestClient,
-    IRequestClient<DevicesInHomeRequest> devicesRequestClient,
     ILogger<DeleteHomeDataSourceHandler> logger,
     IPublishMessageBus messageBus) : ICommandHandler<DeleteHomeDataSourceCommand>
 {
@@ -33,19 +31,6 @@ internal sealed class DeleteHomeDataSourceHandler(
         {
             logger.LogWarning("[HomeId: {HomeId}] Home has no data source.", command.HomeId);
             return Result.Failure(DeleteHomeDataSourceErrors.DataSourceNotFound);
-        }
-
-        var devicesInHomeRequest = new DevicesInHomeRequest
-        {
-            HomeId = command.HomeId
-        };
-
-        var responseDevices = await devicesRequestClient.GetResponse<DevicesInHomeResponse>(devicesInHomeRequest, cancellationToken);
-
-        if (responseDevices.Message.DevicesCount > 0)
-        {
-            logger.LogWarning("[HomeId: {HomeId}] Home has devices assigned, cannot delete data source.", command.HomeId);
-            return Result.Failure(DeleteHomeDataSourceErrors.DevicesExist);
         }
 
         var previousDataSourceId = home.DataSourceReference.DataSourceId;

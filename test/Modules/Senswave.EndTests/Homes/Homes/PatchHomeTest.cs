@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Senswave.Devices.Infrastructure;
 using Senswave.Homes.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models;
@@ -161,29 +162,53 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
         Assert.Equal(brokerId, home["dataSource"]!["id"]!.GetValue<Guid>());
     }
 
-    [Fact]
-    public async Task PatchDoesNotChangeDataSourceOfHomeWithDevices()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task PatchReplacesOrRemovesDataSourceOfHomeWithDevices(bool replace)
     {
         // Arrange
         var client = await AuthorizedUser();
-        var homeId = await PostHome();
-        var dataSourceId = await PostBroker();
-        await PutBrokerForHome(dataSourceId, homeId);
-        await PostDevice(homeId);
+        var homeId = await PostHomeWithBroker();
+        var operationId = await PostBooleanOperation(await PostDevice(homeId));
+        Guid? newDataSourceId = replace ? await PostBroker() : null;
         var request = RequestFactory.CreatePatchHome();
-        request["dataSourceId"] = await PostBroker();
+        request["dataSourceId"] = newDataSourceId;
+
+        // Act
+        var response = await client.PatchAsync($"{Paths.HomesPath}/{homeId}", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var home = JsonNode.Parse(await client.GetStringAsync($"{Paths.HomesPath}/{homeId}"))!;
+        Assert.Equal(newDataSourceId, home["dataSource"]?["id"]?.GetValue<Guid>());
+
+        using var scope = Factory.Server.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+        Assert.Null((await context.Operations.SingleAsync(x => x.Id == operationId)).DataPointId);
+    }
+
+    [Fact]
+    public async Task OperationsStayLinkedWhenTheNewDataSourceIsRefused()
+    {
+        // Arrange
+        var client = await AuthorizedUser();
+        var homeId = await PostHomeWithBroker();
+        var operationId = await PostBooleanOperation(await PostDevice(homeId));
+        var usedDataSourceId = await PostBroker();
+        await PutBrokerForHome(usedDataSourceId, await PostHome());
+        var request = RequestFactory.CreatePatchHome();
+        request["dataSourceId"] = usedDataSourceId;
 
         // Act
         var response = await client.PatchAsync($"{Paths.HomesPath}/{homeId}", request.Serialize());
 
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
-        var body = JsonNode.Parse(await response.Content.ReadAsStringAsync())!;
-        var codes = body["errors"]!.AsArray().Select(error => error!["code"]!.GetValue<string>());
-        Assert.Equal(["DevicesExist"], codes);
 
-        var home = JsonNode.Parse(await client.GetStringAsync($"{Paths.HomesPath}/{homeId}"))!;
-        Assert.Equal(dataSourceId, home["dataSource"]!["id"]!.GetValue<Guid>());
+        using var scope = Factory.Server.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+        Assert.NotNull((await context.Operations.SingleAsync(x => x.Id == operationId)).DataPointId);
     }
 
     [Fact]

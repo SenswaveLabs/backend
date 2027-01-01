@@ -58,7 +58,6 @@ public static class DevicesExtenstions
         services.RegisterConsumer<DevicesRemovalConsumer>();
         services.RegisterConsumer<LastOperationValuesConsumer>();
         services.RegisterConsumer<MessageForProcessingConsumer>();
-        services.RegisterConsumer<DevicesInHomeConsumer>();
         services.RegisterConsumer<ActionAccessToOperationsConsumer>();
         services.RegisterConsumer<DevicesConsumer>();
         services.RegisterConsumer<OperationNameByIdConsumer>();
