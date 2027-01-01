@@ -1,6 +1,8 @@
+using MassTransit.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Automations.Infrastructure;
+using Senswave.Integration.Homes.HomeAccessLevel;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models.Automations;
 using System.Text.Json.Nodes;
@@ -158,6 +160,48 @@ public class AutomationOperationAccessTests(BaseTestEnvironment factory) : BaseF
     }
 
     [Fact]
+    public async Task AccessToTheHomeIsReadOnceForOperationsOfManyDevices()
+    {
+        // Arrange
+        var manager = await CreateAdmin();
+        var shared = await SetUpTestEntities();
+        await PrepareHomeSharingForAdmin(shared.HomeId, ManagePrivilege);
+        var triggerId = await PostBooleanOperation(await PostDevice(shared.HomeId));
+        var conditionId = await PostBooleanOperation(await PostDevice(shared.HomeId));
+        var readBefore = CountHomeAccessRequests(shared.HomeId);
+
+        // Act
+        var response = await manager.PostAsync(
+            Paths.AutomationPath,
+            NewAutomation(shared.HomeId, triggerId, conditionId, shared.OperationId2).Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(readBefore + 1, CountHomeAccessRequests(shared.HomeId));
+    }
+
+    [Fact]
+    public async Task OneDeviceWithoutTheRightToActRejectsTheWholeAutomation()
+    {
+        // Arrange
+        var manager = await CreateAdmin();
+        var shared = await SetUpTestEntities();
+        await PrepareHomeSharingForAdmin(shared.HomeId, ManagePrivilege);
+        var displayedDeviceId = await PostDevice(shared.HomeId);
+        var displayedOperationId = await PostBooleanOperation(displayedDeviceId);
+        await PrepareDeviceSharing(DisplayPrivilege, displayedDeviceId);
+
+        // Act
+        var response = await manager.PostAsync(
+            Paths.AutomationPath,
+            NewAutomation(shared.HomeId, shared.OperationId1, displayedOperationId, shared.OperationId2).Serialize());
+
+        // Assert
+        await AutomationAssertions.AssertError(response, HttpStatusCode.Forbidden, "AccessDenied");
+        Assert.Equal(1, await CountAutomations(shared.HomeId));
+    }
+
+    [Fact]
     public async Task ManagerWhoCanOnlyDisplayTheDeviceCannotAddItsOperations()
     {
         // Arrange
@@ -192,6 +236,10 @@ public class AutomationOperationAccessTests(BaseTestEnvironment factory) : BaseF
         (id => client.PutAsync($"{Paths.AutomationResultsPath}/{automationId}", CreateResult(id, JsonValue.Create(1)).Serialize()),
             operations.OperationId2)
     ];
+
+    private int CountHomeAccessRequests(Guid homeId) => Factory.Services.GetRequiredService<ITestHarness>()
+        .Consumed.Select<HomeAccessLevelRequest>()
+        .Count(x => x.Context.Message.HomeId == homeId);
 
     private async Task<int> CountAutomations(Guid homeId)
     {

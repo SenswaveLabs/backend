@@ -291,6 +291,22 @@ internal sealed class DevicesQueryRepository(DevicesContext context) : IDeviceQu
         return query.AsNoTracking().CountAsync(cancellationToken);
     }
 
+    public Task<List<DeviceSummary>> GetDeviceSummariesByOperations(IReadOnlyCollection<Guid> operationIds, CancellationToken cancellationToken) => context.Devices
+        .Where(device => device.Operations.Any(operation => operationIds.Contains(operation.Id)))
+        .Select(device => new DeviceSummary
+        {
+            Id = device.Id,
+            HomeId = device.HomeReference.HomeId,
+            HomeOwnerId = device.HomeReference.OwnerId,
+            RoomId = device.RoomReferenceId,
+            Name = device.Name,
+            Icon = device.Icon,
+            CreatedAtUtc = device.CreatedAtUtc,
+            UpdatedAtUtc = device.UpdatedAtUtc
+        })
+        .AsNoTracking()
+        .ToListAsync(cancellationToken);
+
     public Task<DeviceSummary?> GetDeviceSummary(Guid deviceId, CancellationToken cancellationToken) => context.Devices
         .Where(device => device.Id == deviceId)
         .Select(device => new DeviceSummary

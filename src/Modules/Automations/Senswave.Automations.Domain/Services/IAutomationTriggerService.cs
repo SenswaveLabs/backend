@@ -4,5 +4,5 @@ namespace Senswave.Automations.Domain.Services;
 
 public interface IAutomationTriggerService
 {
-    Task<Result<AutomationTrigger>> Prepare(AutomationTrigger draft, CancellationToken cancellationToken);
+    Task<Result<List<AutomationTrigger>>> Prepare(IReadOnlyCollection<AutomationTrigger> drafts, CancellationToken cancellationToken);
 }
