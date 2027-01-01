@@ -25,6 +25,9 @@ public class PutTriggerHandler(
         if (canManage.IsFailure)
             return Result.Failure(canManage.Errors);
 
+        if (automation.Triggers.Count >= options.Value.Limits.TriggersPerAutomation)
+            return Result.Failure(PutTriggerErrors.TriggersLimitReached);
+
         var operations = new[] { request.AutomationTrigger! }.OperationIds().ToList();
         if (operations.Count != 0)
         {
@@ -37,9 +40,6 @@ public class PutTriggerHandler(
 
         if (automation.Triggers.Any(x => x.OperationId == request.AutomationTrigger!.OperationId))
             return Result.Failure(PutTriggerErrors.DuplicateTrigger);
-
-        if (automation.Triggers.Count >= options.Value.Limits.TriggersPerAutomation)
-            return Result.Failure(PutTriggerErrors.TriggersLimitReached);
 
         var prepared = await triggerService.Prepare(request.AutomationTrigger!, cancellationToken);
 
