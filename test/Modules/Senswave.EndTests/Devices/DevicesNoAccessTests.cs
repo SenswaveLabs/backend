@@ -80,6 +80,7 @@ public class DevicesNoAccessTests(BaseTestEnvironment factory) : BaseFeatureTest
             ("display devices", x => Get($"{Paths.DevicesPath}/display?homeId={x.HomeId}")),
             ("display devices v2", x => Get($"{Paths.DevicesPathV2}/display?homeId={x.HomeId}")),
             ("create device", x => new(HttpMethod.Post, Paths.DevicesPath) { Content = NewDevice(x.HomeId) }),
+            ("create data point", x => Send("POST", Paths.DataPointsPath, new JsonObject { ["homeId"] = x.HomeId, ["topic"] = "no/access" })),
             ("list data points", x => Get($"{Paths.DataPointsPath}?homeId={x.HomeId}")),
             ("get free data point", x => Get($"{Paths.DataPointsPath}/{x.FreeDataPointId}"))
         ],
