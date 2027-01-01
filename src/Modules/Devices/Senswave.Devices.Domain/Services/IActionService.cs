@@ -1,4 +1,6 @@
-﻿namespace Senswave.Devices.Domain.Services;
+﻿using Senswave.Devices.Domain.Operations.Models;
+
+namespace Senswave.Devices.Domain.Services;
 
 public interface IActionService
 {
@@ -8,5 +10,5 @@ public interface IActionService
 
     Task<Result> WidgetAction(Guid widgetId, JsonValue value, CancellationToken cancellationToken);
 
-    Task<Result> ExternalAction(Guid operationId, JsonValue value, CancellationToken cancellationToken);
+    Task ExternalActions(IReadOnlyCollection<ExternalActionModel> actions, CancellationToken cancellationToken);
 }

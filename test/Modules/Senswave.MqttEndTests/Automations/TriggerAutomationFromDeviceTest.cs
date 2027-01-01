@@ -6,8 +6,10 @@ using Senswave.DataSources.BrokerConnection.Interfaces;
 using Senswave.Devices.Infrastructure;
 using Senswave.Integration.Automations.TriggerOperationEvent;
 using Senswave.Integration.DataSource.BrokerConnection.PublishMessage;
+using Senswave.Integration.DataTransfer.Devices;
 using Senswave.Integration.DataTransfer.MessageReceivedFromDevice;
 using Senswave.Integration.DataTransfer.PublishMessageToDevice;
+using Senswave.TestInfrastructure.Helpers;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 using Senswave.TestInfrastructure.TestSetup.Models.Automations;
 using System.Text.Json.Nodes;
@@ -164,6 +166,65 @@ public class TriggerAutomationFromDeviceTest(MqttTestEnvironment factory) : Mqtt
         // Assert
         Assert.Single(resultOp.Values);
         Assert.Equal(JsonValueKind.False, resultOp.Values.First().Value.AsValue().GetValueKind());
+
+        // Cleanup
+        await StopBrokerClientInternal(broker);
+    }
+
+    [Fact]
+    public async Task ResultsOfManyDevicesAreSentAndAnnouncedSeparately()
+    {
+        // Arrange
+        var broker = await PostMqttBroker();
+        var home = await PostAndPutBrokerForHome(broker);
+
+        var onlineDevice = await PostDevice(home);
+        var tileOperation = await PostBooleanOperation(onlineDevice);
+        await PatchDeviceWithSwitchTile(onlineDevice, tileOperation);
+
+        var widgetDevice = await PostDevice(home);
+        var widgetOperation = await PostBooleanOperation(widgetDevice);
+        var widget = await PostSwitchWidget(widgetOperation);
+
+        var offlineDevice = await PostDevice(home);
+        var presenceOperation = await PostBooleanOperation(offlineDevice);
+        var offlineOperation = await PostBooleanOperation(offlineDevice);
+        await PatchDeviceWithBooleanPresence(offlineDevice, presenceOperation);
+        await SetPresenceOperationValue(presenceOperation, false);
+
+        await StartBrokerClient(broker);
+
+        using var scope = Factory.Services.CreateScope();
+        var messageBus = scope.ServiceProvider.GetRequiredService<IPublishMessageBus>();
+        var harness = Factory.Server.Services.GetRequiredService<ITestHarness>();
+
+        // Act
+        await messageBus.Publish(new ExternalDeviceActionRequest
+        {
+            OperationsWithValues =
+            [
+                new TriggerOperationWithValue { OperationId = offlineOperation, Value = JsonValue.Create(true) },
+                new TriggerOperationWithValue { OperationId = Guid.NewGuid(), Value = JsonValue.Create(true) },
+                new TriggerOperationWithValue { OperationId = tileOperation, Value = JsonValue.Create(true) },
+                new TriggerOperationWithValue { OperationId = widgetOperation, Value = JsonValue.Create(false) }
+            ]
+        });
+        await Wait.Until(
+            () => harness.Published.Select<WidgetActionEvent>().Any(x => x.Context.Message.DeviceId == widgetDevice),
+            "the widget event of the last result");
+
+        // Assert
+        Assert.True((await WaitForOperationValues(tileOperation)).Values.Single().Value.GetValue<bool>());
+        Assert.False((await WaitForOperationValues(widgetOperation)).Values.Single().Value.GetValue<bool>());
+
+        var offlineHasValues = await scope.ServiceProvider.GetRequiredService<DevicesContext>().OperationValues
+            .AnyAsync(x => x.OperationId == offlineOperation);
+        Assert.False(offlineHasValues);
+
+        var widgetEvent = Assert.Single(harness.Published.Select<WidgetActionEvent>(), x => x.Context.Message.DeviceId == widgetDevice);
+        Assert.Equal([widget], widgetEvent.Context.Message.WidgetIds);
+        Assert.Single(harness.Published.Select<DeviceTileActionEvent>(), x => x.Context.Message.DeviceId == onlineDevice);
+        Assert.DoesNotContain(harness.Published.Select<DeviceTileActionEvent>(), x => x.Context.Message.DeviceId == widgetDevice);
 
         // Cleanup
         await StopBrokerClientInternal(broker);

@@ -9,26 +9,41 @@ public class AutomationResultService(
     ResultFactory resultFactory,
     IRequestClient<OperationValueCheckRequest> operationValueCheckClient) : IAutomationResultService
 {
-    public async Task<Result<AutomationResult>> Prepare(AutomationResult draft, CancellationToken cancellationToken)
+    public async Task<Result<List<AutomationResult>>> Prepare(IReadOnlyCollection<AutomationResult> drafts, CancellationToken cancellationToken)
     {
-        var result = await resultFactory.TryInitialize(draft.Type, draft.OperationId, draft.Configuration, cancellationToken);
+        var results = new List<IAutomationResult>();
 
-        if (result.IsFailure)
-            return Result<AutomationResult>.Failure(AutomationValueErrors.InvalidResultConfiguration);
+        foreach (var draft in drafts)
+        {
+            var result = await resultFactory.TryInitialize(draft.Type, draft.OperationId, draft.Configuration, cancellationToken);
 
-        if (result.Data.OperationId is not { } operationId)
-            return Result<AutomationResult>.Success(result.Data.ToEntity());
+            if (result.IsFailure)
+                return Result<List<AutomationResult>>.Failure(AutomationValueErrors.InvalidResultConfiguration);
 
-        var check = await operationValueCheckClient.GetResponse<OperationValueCheckResponse>(
-            new OperationValueCheckRequest { OperationId = operationId, Values = [.. result.Data.ValuesToCheck] },
-            cancellationToken);
+            results.Add(result.Data);
+        }
 
-        if (check.Message.IsFailure)
-            return Result<AutomationResult>.Failure(AutomationValueErrors.OperationNotFound);
+        var checks = results
+            .Where(x => x.OperationId.HasValue)
+            .Select(x => new OperationValueCheckItem { OperationId = x.OperationId!.Value, Values = [.. x.ValuesToCheck] })
+            .ToList();
 
-        if (!check.Message.AreValuesValid)
-            return Result<AutomationResult>.Failure(AutomationValueErrors.ValueNotAcceptedByOperation);
+        if (checks.Count > 0)
+        {
+            var response = await operationValueCheckClient.GetResponse<OperationValueCheckResponse>(
+                new OperationValueCheckRequest { Checks = checks },
+                cancellationToken);
 
-        return Result<AutomationResult>.Success(result.Data.ToEntity());
+            foreach (var check in response.Message.Results)
+            {
+                if (!check.OperationExists)
+                    return Result<List<AutomationResult>>.Failure(AutomationValueErrors.OperationNotFound);
+
+                if (!check.AreValuesValid)
+                    return Result<List<AutomationResult>>.Failure(AutomationValueErrors.ValueNotAcceptedByOperation);
+            }
+        }
+
+        return Result<List<AutomationResult>>.Success([.. results.Select(x => x.ToEntity())]);
     }
 }

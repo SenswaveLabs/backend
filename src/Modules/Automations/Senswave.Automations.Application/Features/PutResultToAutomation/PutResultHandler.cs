@@ -36,12 +36,12 @@ public class PutResultHandler(
                 return Result.Failure(canActOperation.Errors);
         }
 
-        var prepared = await resultService.Prepare(request.Result, cancellationToken);
+        var prepared = await resultService.Prepare([request.Result], cancellationToken);
 
         if (prepared.IsFailure)
             return Result.Failure(prepared.Errors);
 
-        var automationResult = prepared.Data;
+        var automationResult = prepared.Data.Single();
         automationResult.Automation = automation;
 
         var response = await commandResultRepository.AddResult(automationResult, cancellationToken);

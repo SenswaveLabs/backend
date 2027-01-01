@@ -33,12 +33,12 @@ public class PutConditionHandler(
         if (!canActOperation)
             return Result.Failure(canActOperation.Errors);
 
-        var prepared = await conditionService.Prepare(request.AutomationCondition, cancellationToken);
+        var prepared = await conditionService.Prepare([request.AutomationCondition], cancellationToken);
 
         if (prepared.IsFailure)
             return Result.Failure(prepared.Errors);
 
-        var automationCondition = prepared.Data;
+        var automationCondition = prepared.Data.Single();
         automationCondition.Automation = automation;
 
         var dbTransaction =

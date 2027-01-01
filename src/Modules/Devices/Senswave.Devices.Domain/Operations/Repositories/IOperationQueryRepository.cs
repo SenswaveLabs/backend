@@ -6,7 +6,7 @@ public interface IOperationQueryRepository
 {
     Task<Operation?> GetOperation(Guid operationId, CancellationToken cancellationToken);
 
-    Task<Result<OperationValue>> GetLastValue(Guid operationId, CancellationToken cancellationToken);
+    Task<List<OperationValue>> GetLastValues(IReadOnlyCollection<Guid> operationIds, CancellationToken cancellationToken);
 
     Task<List<OperationValue>> GetValues(Guid operationId, int page, int size, CancellationToken cancellationToken);
 

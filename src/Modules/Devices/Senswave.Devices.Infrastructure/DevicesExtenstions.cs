@@ -54,7 +54,7 @@ public static class DevicesExtenstions
         services.AddHostedService<OperationValueCleanupWorker>();
 
         services.RegisterConsumer<DevicesRemovalConsumer>();
-        services.RegisterConsumer<LastOperationValueConsumer>();
+        services.RegisterConsumer<LastOperationValuesConsumer>();
         services.RegisterConsumer<MessageForProcessingConsumer>();
         services.RegisterConsumer<DevicesInHomeConsumer>();
         services.RegisterConsumer<ActionAccessToOperationsConsumer>();

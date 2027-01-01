@@ -1,4 +1,5 @@
-﻿using Senswave.Devices.Domain.Operations.Models;
+﻿using Senswave.Devices.Domain.Operations.Entities;
+using Senswave.Devices.Domain.Operations.Models;
 
 namespace Senswave.Devices.Domain.Operations.Services;
 
@@ -15,7 +16,7 @@ public interface IOperationActionService
         CancellationToken cancellationToken);
 
     Task<Result<OperationAssembledModel>> OperationAction(
-        Guid operationId,
+        Operation operation,
         JsonValue value,
         CancellationToken cancellationToken);
 }
