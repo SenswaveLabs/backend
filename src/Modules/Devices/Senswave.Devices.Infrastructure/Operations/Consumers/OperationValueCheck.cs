@@ -1,7 +1,7 @@
+using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Factory;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Integration.Devices.OperationValueCheck;
-using Senswave.Integration.Shared;
 
 namespace Senswave.Devices.Infrastructure.Operations.Consumers;
 
@@ -13,31 +13,39 @@ public class OperationValueCheck(
 {
     public async Task Consume(ConsumeContext<OperationValueCheckRequest> context)
     {
-        var operationId = context.Message.OperationId;
-        var operation = await queryRepository.GetOperation(operationId, context.CancellationToken);
+        var checks = context.Message.Checks;
 
-        if (operation is null)
+        var operations = await queryRepository.GetOperationsByIds(
+            checks.Select(check => check.OperationId).ToHashSet(), context.CancellationToken);
+
+        var operationsById = operations.ToDictionary(operation => operation.Id);
+
+        await context.RespondAsync(new OperationValueCheckResponse
         {
-            await context.RespondAsync(new OperationValueCheckResponse { StatusCode = InternalRequestStatus.Failure });
-            return;
-        }
+            Results = [.. checks.Select(check => Check(check, operationsById))]
+        });
+    }
+
+    private OperationValueCheckResult Check(OperationValueCheckItem check, Dictionary<Guid, Operation> operations)
+    {
+        if (!operations.TryGetValue(check.OperationId, out var operation))
+            return new OperationValueCheckResult();
 
         var instance = operationFactory.Create(operation);
 
         if (instance.IsFailure)
         {
-            logger.LogError("[OperationId: {OperationId}] Failed to build operation for a value check.", operationId);
-            await context.RespondAsync(new OperationValueCheckResponse { StatusCode = InternalRequestStatus.Failure });
-            return;
+            logger.LogError("[OperationId: {OperationId}] Failed to build operation for a value check.", check.OperationId);
+            return new OperationValueCheckResult();
         }
 
-        // CreatePayload only assembles a payload; nothing is published here.
-        var areValuesValid = context.Message.Values.All(value => instance.Data.CreatePayload(value).IsSuccess);
-
-        await context.RespondAsync(new OperationValueCheckResponse
+        return new OperationValueCheckResult
         {
+            OperationExists = true,
             OperationType = operation.Type.ToString(),
-            AreValuesValid = areValuesValid
-        });
+
+            // CreatePayload only assembles a payload; nothing is published here.
+            AreValuesValid = check.Values.All(value => instance.Data.CreatePayload(value).IsSuccess)
+        };
     }
 }

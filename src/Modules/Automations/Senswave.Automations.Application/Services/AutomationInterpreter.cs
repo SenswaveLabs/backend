@@ -2,31 +2,32 @@ using Senswave.Automations.Domain.Conditions;
 using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Runs;
 using Senswave.Automations.Domain.Services;
-using Senswave.Integration.Devices.LastOperationValue;
+using Senswave.Integration.Devices.LastOperationValues;
 using System.Text.Json.Nodes;
 
 namespace Senswave.Automations.Application.Services;
 
 public class AutomationInterpreter(
-    IRequestClient<LastOperationValueRequest> operationValueProvider,
+    IRequestClient<LastOperationValuesRequest> operationValueProvider,
     ConditionFactory conditionFactory)
     : IAutomationInterpreter
 {
     public async Task<Result> Interpret(Automation automation, CancellationToken cancellationToken)
     {
+        if (automation.Conditions.Count == 0)
+            return Result.Success();
+
+        // One request for all conditions, because the automation row stays locked until the run ends.
+        var response = await operationValueProvider.GetResponse<LastOperationValuesResponse>(
+            new LastOperationValuesRequest { OperationIds = [.. automation.Conditions.Select(x => x.OperationId)] },
+            cancellationToken);
+
         foreach (var condition in automation.Conditions)
         {
-            var lastValueMessage =
-                await operationValueProvider.GetResponse<LastOperationValueResponse>(
-                    LastValueRequest(condition.OperationId),
-                    cancellationToken);
-
-            if (lastValueMessage.Message.IsFailure)
+            if (!response.Message.LastValues.TryGetValue(condition.OperationId, out var lastValue))
                 return Result.Failure(AutomationRunErrors.ConditionValueMissing);
 
-            var conditionMet = InterpretCondition(
-                condition,
-                lastValueMessage.Message.LastValue.AsValue());
+            var conditionMet = InterpretCondition(condition, lastValue.AsValue());
 
             if (conditionMet.IsFailure)
                 return conditionMet;
@@ -46,9 +47,4 @@ public class AutomationInterpreter(
             ? Result.Success()
             : Result.Failure(AutomationRunErrors.ConditionsNotMet);
     }
-
-    private static LastOperationValueRequest LastValueRequest(Guid operationId) => new()
-    {
-        OperationId = operationId
-    };
 }

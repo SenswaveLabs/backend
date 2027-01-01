@@ -1,6 +1,9 @@
+using MassTransit.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Automations.Infrastructure;
+using Senswave.Integration.Devices.LastOperationValues;
+using Senswave.Integration.Devices.OperationValueCheck;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Senswave.TestInfrastructure.TestSetup.Models.Automations;
 using Senswave.TestInfrastructure.TestSetup.Models.Common;
@@ -255,6 +258,69 @@ public class CreateAutomationTest(BaseTestEnvironment factory) : BaseFeatureTest
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task OperationsAreCheckedInOneRequestForEachPartOfTheAutomation()
+    {
+        // Arrange
+        var client = await CreateUser();
+        var entities = await SetUpTestEntities();
+        var withValueId = await PostBooleanOperation(entities.DeviceId);
+        var withoutValueId = await PostBooleanOperation(entities.DeviceId);
+        await SetOperationValue(withValueId, true);
+
+        var request = await SetUpTestAndCreateAutomationRequest(entities);
+        request.Triggers = [CreateTrigger(withValueId), CreateTrigger(withoutValueId)];
+        request.Conditions = [CreateCondition(withValueId), CreateCondition(withoutValueId)];
+        request.Results = [CreateResult(withValueId, JsonValue.Create(true)), CreateResult(withoutValueId, JsonValue.Create(false))];
+
+        // Act
+        var response = await client.PostAsync(Paths.AutomationPath, request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var harness = Factory.Services.GetRequiredService<ITestHarness>();
+        var checks = harness.Consumed.Select<OperationValueCheckRequest>()
+            .Select(x => x.Context.Message.Checks.Select(check => check.OperationId))
+            .Where(x => x.Contains(withValueId))
+            .ToList();
+        Assert.Equal(3, checks.Count);
+        Assert.All(checks, x => Assert.Equal([withValueId, withoutValueId], x));
+        Assert.Single(harness.Consumed.Select<LastOperationValuesRequest>(), x => x.Context.Message.OperationIds.Contains(withValueId));
+
+        var responseDto = JsonSerializer.Deserialize<IdResponse>(await response.Content.ReadAsStringAsync());
+        Assert.NotNull(responseDto);
+        using var scope = Factory.Services.CreateScope();
+        var triggers = await scope.ServiceProvider.GetRequiredService<AutomationsContext>().AutomationTriggers
+            .Where(x => x.Automation.Id == responseDto.Id)
+            .ToDictionaryAsync(x => x.OperationId!.Value, x => x.LastValue);
+        Assert.Equal("true", triggers[withValueId]);
+        Assert.Null(triggers[withoutValueId]);
+    }
+
+    [Theory]
+    [InlineData("condition")]
+    [InlineData("result")]
+    public async Task OneInvalidPartAmongValidOnesRejectsTheAutomation(string invalidPart)
+    {
+        // Arrange
+        var client = await CreateUser();
+        var entities = await SetUpTestEntities();
+        var request = await SetUpTestAndCreateAutomationRequest(entities);
+
+        if (invalidPart == "condition")
+            request.Conditions.Add(CreateCondition(entities.OperationId2));
+        else
+            request.Results.Add(CreateResult(entities.OperationId2, JsonValue.Create("text")));
+
+        // Act
+        var response = await client.PostAsync(Paths.AutomationPath, request.Serialize());
+
+        // Assert
+        await AutomationAssertions.AssertError(response, HttpStatusCode.BadRequest,
+            invalidPart == "condition" ? "ConditionNotSupportedForOperation" : "ValueNotAcceptedByOperation");
     }
 
     private async Task<CreateAutomationRequest> SetUpTestAndCreateAutomationRequest(BaseUserEntities? entities = null)

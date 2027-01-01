@@ -9,7 +9,7 @@ using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Devices.Infrastructure;
 using Senswave.Devices.Infrastructure.Workers;
-using Senswave.Integration.Devices.LastOperationValue;
+using Senswave.Integration.Devices.LastOperationValues;
 using Senswave.TestInfrastructure.Fixtures.Time;
 using Senswave.TestInfrastructure.Helpers;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
@@ -62,36 +62,29 @@ public class OperationValueHistoryTests(BaseTestEnvironment factory) : BaseFeatu
     }
 
     [Fact]
-    public async Task LastValueIsTheNewestByTime()
+    public async Task LastValuesHaveTheNewestValueOfEachOperationThatHasOne()
     {
         // Arrange
-        var operationId = await CreateNumberOperation();
-        await SetOperationValue(operationId, 2, Now);
-        await SetOperationValue(operationId, 1, Now.AddMinutes(-5));
+        var firstId = await CreateNumberOperation();
+        var secondId = await CreateNumberOperation();
+        var withoutValuesId = await CreateNumberOperation();
+        await SetOperationValue(firstId, 2, Now);
+        await SetOperationValue(firstId, 1, Now.AddMinutes(-5));
+        await SetOperationValue(secondId, 3, Now);
 
         // Act
         using var scope = Factory.Server.Services.CreateScope();
-        var response = await scope.ServiceProvider.GetRequiredService<IRequestClient<LastOperationValueRequest>>()
-            .GetResponse<LastOperationValueResponse>(new LastOperationValueRequest { OperationId = operationId });
+        var response = await scope.ServiceProvider.GetRequiredService<IRequestClient<LastOperationValuesRequest>>()
+            .GetResponse<LastOperationValuesResponse>(new LastOperationValuesRequest
+            {
+                OperationIds = [firstId, secondId, withoutValuesId, Guid.NewGuid()]
+            });
 
         // Assert
-        Assert.True(response.Message.IsSuccess);
-        Assert.Equal(2, response.Message.LastValue.GetValue<double>());
-    }
-
-    [Fact]
-    public async Task LastValueFailsWhenOperationHasNoValues()
-    {
-        // Arrange
-        var operationId = await CreateNumberOperation();
-
-        // Act
-        using var scope = Factory.Server.Services.CreateScope();
-        var response = await scope.ServiceProvider.GetRequiredService<IRequestClient<LastOperationValueRequest>>()
-            .GetResponse<LastOperationValueResponse>(new LastOperationValueRequest { OperationId = operationId });
-
-        // Assert
-        Assert.True(response.Message.IsFailure);
+        var lastValues = response.Message.LastValues;
+        Assert.Equal(2, lastValues.Count);
+        Assert.Equal(2, lastValues[firstId].GetValue<double>());
+        Assert.Equal(3, lastValues[secondId].GetValue<double>());
     }
 
     [Theory]

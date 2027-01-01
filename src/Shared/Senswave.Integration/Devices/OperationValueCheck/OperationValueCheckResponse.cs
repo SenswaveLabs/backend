@@ -4,7 +4,6 @@ namespace Senswave.Integration.Devices.OperationValueCheck;
 
 public record OperationValueCheckResponse : BaseInternalResponse
 {
-    public string OperationType { get; set; } = string.Empty;
-
-    public bool AreValuesValid { get; set; }
+    // One result for each check of the request, in the same order.
+    public IList<OperationValueCheckResult> Results { get; init; } = [];
 }
