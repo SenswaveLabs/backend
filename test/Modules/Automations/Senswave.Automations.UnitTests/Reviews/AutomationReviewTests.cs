@@ -2,6 +2,7 @@ using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Enums;
 using Senswave.Automations.Domain.Extensions;
 using Senswave.Automations.Domain.Reviews;
+using Senswave.Automations.Domain.Runs;
 using Xunit;
 
 namespace Senswave.Automations.UnitTests.Reviews;
@@ -97,11 +98,44 @@ public class AutomationReviewTests
         var automation = AutomationWith(Temperature, Light);
         automation.RemoveOperations(Deleted(Temperature, "Temperature"));
 
-        automation.SetEnabled(true);
+        var result = automation.SetEnabled(true);
 
+        Assert.True(result.IsSuccess);
         Assert.True(automation.IsEnabled);
         Assert.Equal(AutomationReviewType.None, automation.Review.Type);
         Assert.Empty(automation.Review.DeletedOperations);
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void EnablingWithoutATriggerOrAResultFailsAndChangesNothing(bool hasTrigger, bool hasResult)
+    {
+        var automation = AutomationWith(Temperature, Light);
+        automation.RemoveOperations(Deleted(Temperature, "Temperature"));
+
+        if (!hasTrigger)
+            automation.Triggers.Clear();
+
+        if (!hasResult)
+            automation.Results.Clear();
+
+        var result = automation.SetEnabled(true);
+
+        Assert.Equal(AutomationRunErrors.Incomplete, Assert.Single(result.Errors));
+        Assert.False(automation.IsEnabled);
+        Assert.Equal(["Temperature"], automation.Review.DeletedOperations);
+    }
+
+    [Fact]
+    public void DisablingWithoutATriggerAndAResultSucceeds()
+    {
+        var automation = new Automation();
+
+        var result = automation.SetEnabled(false);
+
+        Assert.True(result.IsSuccess);
+        Assert.False(automation.IsEnabled);
     }
 
     [Fact]
