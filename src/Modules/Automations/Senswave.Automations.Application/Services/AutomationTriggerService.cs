@@ -2,7 +2,7 @@ using Senswave.Automations.Domain.Entities;
 using Senswave.Automations.Domain.Services;
 using Senswave.Automations.Domain.Triggers;
 using Senswave.Automations.Domain.Triggers.Types.Operation;
-using Senswave.Integration.Devices.LastOperationValue;
+using Senswave.Integration.Devices.LastOperationValues;
 using Senswave.Integration.Devices.OperationValueCheck;
 
 namespace Senswave.Automations.Application.Services;
@@ -10,30 +10,41 @@ namespace Senswave.Automations.Application.Services;
 public class AutomationTriggerService(
     TriggerFactory triggerFactory,
     IRequestClient<OperationValueCheckRequest> operationValueCheckClient,
-    IRequestClient<LastOperationValueRequest> lastOperationValueClient) : IAutomationTriggerService
+    IRequestClient<LastOperationValuesRequest> lastOperationValuesClient) : IAutomationTriggerService
 {
-    public async Task<Result<AutomationTrigger>> Prepare(AutomationTrigger draft, CancellationToken cancellationToken)
+    public async Task<Result<List<AutomationTrigger>>> Prepare(IReadOnlyCollection<AutomationTrigger> drafts, CancellationToken cancellationToken)
     {
-        var trigger = await triggerFactory.TryInitialize(draft.Type, draft.OperationId, draft.Configuration, cancellationToken);
+        if (drafts.Count == 0)
+            return Result<List<AutomationTrigger>>.Success([]);
 
-        if (trigger.IsFailure || trigger.Data is not OperationTrigger operationTrigger)
-            return Result<AutomationTrigger>.Failure(AutomationValueErrors.InvalidTriggerConfiguration);
+        var triggers = new List<OperationTrigger>();
 
-        // The last value request fails both for a missing operation and for one without values,
-        // so existence is checked first and a failed last value then means "no value yet".
-        var check = await operationValueCheckClient.GetResponse<OperationValueCheckResponse>(
-            new OperationValueCheckRequest { OperationId = operationTrigger.OperationId },
+        foreach (var draft in drafts)
+        {
+            var trigger = await triggerFactory.TryInitialize(draft.Type, draft.OperationId, draft.Configuration, cancellationToken);
+
+            if (trigger.IsFailure || trigger.Data is not OperationTrigger operationTrigger)
+                return Result<List<AutomationTrigger>>.Failure(AutomationValueErrors.InvalidTriggerConfiguration);
+
+            triggers.Add(operationTrigger);
+        }
+
+        // The last values have no entry both for a missing operation and for one without values,
+        // so existence is checked first and a missing entry then means "no value yet".
+        var checks = await operationValueCheckClient.GetResponse<OperationValueCheckResponse>(
+            new OperationValueCheckRequest { Checks = [.. triggers.Select(x => new OperationValueCheckItem { OperationId = x.OperationId })] },
             cancellationToken);
 
-        if (check.Message.IsFailure)
-            return Result<AutomationTrigger>.Failure(AutomationValueErrors.OperationNotFound);
+        if (checks.Message.Results.Any(x => !x.OperationExists))
+            return Result<List<AutomationTrigger>>.Failure(AutomationValueErrors.OperationNotFound);
 
-        var lastValue = await lastOperationValueClient.GetResponse<LastOperationValueResponse>(
-            new LastOperationValueRequest { OperationId = operationTrigger.OperationId },
+        var lastValues = await lastOperationValuesClient.GetResponse<LastOperationValuesResponse>(
+            new LastOperationValuesRequest { OperationIds = [.. triggers.Select(x => x.OperationId)] },
             cancellationToken);
 
-        operationTrigger.SetInitialValue(lastValue.Message.IsSuccess ? lastValue.Message.LastValue : null);
+        foreach (var trigger in triggers)
+            trigger.SetInitialValue(lastValues.Message.LastValues.GetValueOrDefault(trigger.OperationId));
 
-        return Result<AutomationTrigger>.Success(operationTrigger.ToEntity());
+        return Result<List<AutomationTrigger>>.Success([.. triggers.Select(x => x.ToEntity())]);
     }
 }

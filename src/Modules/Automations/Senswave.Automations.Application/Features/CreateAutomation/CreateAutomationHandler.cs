@@ -32,35 +32,17 @@ public class CreateAutomationHandler(
         if (access.IsFailure)
             return Result<Automation>.Failure(access.Errors);
 
-        var triggers = new List<AutomationTrigger>();
-        foreach (var draft in request.Triggers)
-        {
-            var prepared = await triggerService.Prepare(draft, cancellationToken);
-            if (prepared.IsFailure)
-                return Result<Automation>.Failure(prepared.Errors);
+        var triggers = await triggerService.Prepare([.. request.Triggers], cancellationToken);
+        if (triggers.IsFailure)
+            return Result<Automation>.Failure(triggers.Errors);
 
-            triggers.Add(prepared.Data);
-        }
+        var conditions = await conditionService.Prepare([.. request.Conditions], cancellationToken);
+        if (conditions.IsFailure)
+            return Result<Automation>.Failure(conditions.Errors);
 
-        var conditions = new List<AutomationCondition>();
-        foreach (var draft in request.Conditions)
-        {
-            var prepared = await conditionService.Prepare(draft, cancellationToken);
-            if (prepared.IsFailure)
-                return Result<Automation>.Failure(prepared.Errors);
-
-            conditions.Add(prepared.Data);
-        }
-
-        var results = new List<AutomationResult>();
-        foreach (var draft in request.Results)
-        {
-            var prepared = await resultService.Prepare(draft, cancellationToken);
-            if (prepared.IsFailure)
-                return Result<Automation>.Failure(prepared.Errors);
-
-            results.Add(prepared.Data);
-        }
+        var results = await resultService.Prepare([.. request.Results], cancellationToken);
+        if (results.IsFailure)
+            return Result<Automation>.Failure(results.Errors);
 
         var automationWithTheSameName = await queryRepository
             .GetAutomationByName(request.HomeId, request.Name, cancellationToken);
@@ -87,9 +69,9 @@ public class CreateAutomationHandler(
             Icon = request.Icon,
             IsEnabled = request.IsEnabled,
 
-            Triggers = triggers,
-            Conditions = conditions,
-            Results = results,
+            Triggers = triggers.Data,
+            Conditions = conditions.Data,
+            Results = results.Data,
         };
 
         var result = await commandRepository.CreateAutomation(automation, cancellationToken);
