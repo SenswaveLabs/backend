@@ -26,7 +26,8 @@ and stops the MQTT client of the upgrade broker, and creates, reads and deletes 
 operations on one topic, a Switch tile, a widget on a dashboard, a device sharing and an automation. The
 first phase stores a value with a widget action. The second phase reads the displays of the device and the dashboard, lets the guest rename the device through
 the device sharing, sends a widget action, and runs the automation with a message of a device. It also
-reads the data point of each operation through v2. The rows name the ordinary tests first.
+reads the data point of each operation through v2, and the details of a used and a free
+data point. The rows name the ordinary tests first.
 
 In Homes, Automations and Devices a stranger gets 404 on every endpoint, the same as for a missing id.
 A guest who lacks the right gets 403.
@@ -111,6 +112,7 @@ The live updates hub `signalr/liveupdates/live` is not an endpoint of this table
 | GET | devices/{deviceId} | 1 | `DeviceTests.Device_Lifecycle`, `DeviceAccessTests` | 3 |
 | GET | devices | 1 | `DeviceTests.Device_Lifecycle` | 3 |
 | PATCH | devices/{deviceId} | 1 | `DeviceTests.Device_Lifecycle`, `DeviceAccessTests`, `DeviceMessagingTests` (the tile, through `SetSwitchTile`) | 3 |
+| GET | devices/datapoints/{dataPointId} | 1 | `DataPointTests.DataPoint_Lifecycle` (a free and a used data point), `DeviceAccessTests.Intruder_CannotReachTheDevice` (404 for a stranger), `UpgradeTests.AfterUpgrade_TheDataSetSurvived` | 3 |
 | POST | devices/operations | 1 | `OperationTests.Operation_LifecycleAndTypes` | 3 |
 | DELETE | devices/operations/{operationId} | 1 | `OperationTests.Operation_LifecycleAndTypes`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
 | GET | devices/operations/display | 1 | `OperationTests.Operation_LifecycleAndTypes` | 3 |

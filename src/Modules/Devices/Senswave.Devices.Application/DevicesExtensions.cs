@@ -20,6 +20,7 @@ public static class DevicesExtensions
         services.AddValidatorsFromAssembly(assembly);
 
         services.AddScoped<IOperationAccessService, OperationAccessService>();
+        services.AddScoped<IDataPointAccessService, DataPointAccessService>();
 
         services.AddScoped<IDeviceAccessService, DeviceAccessService>();
 

@@ -14,7 +14,7 @@ public class DevicesNoAccessTests(BaseTestEnvironment factory) : BaseFeatureTest
         var stranger = await CreateIntruder();
         var resources = await PostResources();
         var missing = new Resources(
-            Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+            Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
 
         foreach (var (name, request) in Requests.SelectMany(x => x.Value))
         {
@@ -79,7 +79,8 @@ public class DevicesNoAccessTests(BaseTestEnvironment factory) : BaseFeatureTest
             ("list devices", x => Get($"{Paths.DevicesPath}?homeId={x.HomeId}")),
             ("display devices", x => Get($"{Paths.DevicesPath}/display?homeId={x.HomeId}")),
             ("display devices v2", x => Get($"{Paths.DevicesPathV2}/display?homeId={x.HomeId}")),
-            ("create device", x => new(HttpMethod.Post, Paths.DevicesPath) { Content = NewDevice(x.HomeId) })
+            ("create device", x => new(HttpMethod.Post, Paths.DevicesPath) { Content = NewDevice(x.HomeId) }),
+            ("get free data point", x => Get($"{Paths.DataPointsPath}/{x.FreeDataPointId}"))
         ],
         [Display] =
         [
@@ -88,6 +89,7 @@ public class DevicesNoAccessTests(BaseTestEnvironment factory) : BaseFeatureTest
             ("display device", x => Get($"{Paths.DevicesPath}/{x.DeviceId}/display")),
             ("get operation", x => Get($"{Paths.OperationsPath}/{x.OperationId}")),
             ("get operation v2", x => Get($"{Paths.OperationsPathV2}/{x.OperationId}")),
+            ("get used data point", x => Get($"{Paths.DataPointsPath}/{x.UsedDataPointId}")),
             ("display operations", x => Get($"{Paths.OperationsPath}/display?deviceId={x.DeviceId}")),
             ("get widget", x => Get($"{Paths.WidgetsPath}/{x.WidgetId}")),
             ("get widget values", x => Get($"{Paths.WidgetsPath}/{x.WidgetId}/values")),
@@ -141,17 +143,27 @@ public class DevicesNoAccessTests(BaseTestEnvironment factory) : BaseFeatureTest
     private async Task<Resources> PostResources()
     {
         var homeId = await PostHome();
-        await PutBrokerForHome(await PostBroker(), homeId);
+        var brokerId = await PostBroker();
+        await PutBrokerForHome(brokerId, homeId);
         await PrepareHomeSharingForAdmin(homeId, DisplayPrivilege);
 
         var deviceId = await PostDevice(homeId);
         var operationId = await PostBooleanOperation(deviceId);
+        var usedDataPointId = await GetDataPointId(operationId);
+        var freeDataPointId = await PrepareSubscribtion(brokerId);
         var widgetId = await PostSwitchWidget(operationId);
         var dashboardId = await PostDashboard(deviceId);
         await PrepareDeviceSharing(DisplayPrivilege, deviceId);
         var sharingIds = await GetDeviceSharings(await CreateUser(), deviceId);
 
-        return new(homeId, deviceId, operationId, widgetId, dashboardId, sharingIds[0]);
+        return new(homeId, deviceId, operationId, widgetId, dashboardId, sharingIds[0], usedDataPointId, freeDataPointId);
+    }
+
+    private async Task<Guid> GetDataPointId(Guid operationId)
+    {
+        var owner = await CreateUser();
+        var response = await owner.GetStringAsync($"{Paths.OperationsPathV2}/{operationId}");
+        return JsonNode.Parse(response)!["dataPointId"]!.GetValue<Guid>();
     }
 
     private static HttpContent NewDevice(Guid homeId)
@@ -167,5 +179,13 @@ public class DevicesNoAccessTests(BaseTestEnvironment factory) : BaseFeatureTest
     private static HttpRequestMessage Send(string method, string path, JsonObject? body = null)
         => new(new HttpMethod(method), path) { Content = body?.Serialize() };
 
-    private sealed record Resources(Guid HomeId, Guid DeviceId, Guid OperationId, Guid WidgetId, Guid DashboardId, Guid SharingId);
+    private sealed record Resources(
+        Guid HomeId,
+        Guid DeviceId,
+        Guid OperationId,
+        Guid WidgetId,
+        Guid DashboardId,
+        Guid SharingId,
+        Guid UsedDataPointId,
+        Guid FreeDataPointId);
 }

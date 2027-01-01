@@ -17,4 +17,5 @@ public interface IHomeQueryRepository
     Task<bool> HasManageAccessToHome(Guid userId, Guid deviceId, CancellationToken cancellationToken);
     Task<bool> HasDisplayAccessToHome(Guid userId, Guid deviceId, CancellationToken cancellationToken);
     Task<int> CountOwnedHomesByUser(Guid userId, CancellationToken cancellationToken);
+    Task<Guid?> GetHomeIdByDataSource(Guid dataSourceId, CancellationToken cancellationToken);
 }

@@ -14,8 +14,11 @@ public class DeviceAccessService(
     public async Task<Result> CanDisplayHome(Guid userId, Guid homeId, CancellationToken cancellationToken)
         => Check(await GetHomeAccessLevel(userId, homeId, cancellationToken), AccessLevel.Display, DeviceAccessErrors.HomeNotFound);
 
-    public async Task<Result> CanManageHome(Guid userId, Guid homeId, CancellationToken cancellationToken)
-        => Check(await GetHomeAccessLevel(userId, homeId, cancellationToken), AccessLevel.Manage, DeviceAccessErrors.HomeNotFound);
+    public Task<Result> CanManageHome(Guid userId, Guid homeId, CancellationToken cancellationToken)
+        => CanManageHome(userId, homeId, DeviceAccessErrors.HomeNotFound, cancellationToken);
+
+    public async Task<Result> CanManageHome(Guid userId, Guid homeId, Error notFound, CancellationToken cancellationToken)
+        => Check(await GetHomeAccessLevel(userId, homeId, cancellationToken), AccessLevel.Manage, notFound);
 
     public Task<Result> CanDisplay(Guid userId, Guid deviceId, CancellationToken cancellationToken)
         => CanDisplay(userId, deviceId, DeviceAccessErrors.DeviceNotFound, cancellationToken);
