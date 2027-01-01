@@ -53,4 +53,6 @@ public interface IDeviceQueryRepository
         CancellationToken cancellationToken);
 
     Task<DeviceSummary?> GetDeviceSummary(Guid deviceId, CancellationToken cancellationToken);
+
+    Task<List<DeviceSummary>> GetDeviceSummariesByOperations(IReadOnlyCollection<Guid> operationIds, CancellationToken cancellationToken);
 }
