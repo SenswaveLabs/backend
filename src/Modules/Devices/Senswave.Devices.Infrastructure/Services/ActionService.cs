@@ -1,12 +1,17 @@
 ﻿using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Devices.Application.Diagnostics;
+using Senswave.Devices.Domain.Devices.Entities;
 using Senswave.Devices.Domain.Devices.Factory;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
+using Senswave.Devices.Domain.Operations.Entities;
+using Senswave.Devices.Domain.Operations.Models;
+using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Devices.Domain.Services;
 using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
+using Senswave.Devices.Infrastructure.Devices.Errors;
 using Senswave.Integration.DataTransfer.Devices;
 using System.Diagnostics;
 using System.Text.Json.Nodes;
@@ -18,6 +23,7 @@ internal sealed class ActionService(
         IWidgetService widgetService,
         IDeviceService deviceService,
         IDeviceQueryRepository deviceQueryRepository,
+        IOperationCommandRepository operationCommandRepository,
         DeviceTileFactory deviceTileFactory,
         IOperationActionService operationActionService,
         IPublishMessageBus bus,
@@ -42,8 +48,42 @@ internal sealed class ActionService(
     public Task<Result> WidgetAction(Guid widgetId, JsonValue value, CancellationToken cancellationToken) =>
         Measure(DeviceActionSource.Widget, () => SendWidgetAction(widgetId, value, cancellationToken));
 
-    public Task<Result> ExternalAction(Guid operationId, JsonValue value, CancellationToken cancellationToken) =>
-        Measure(DeviceActionSource.Automation, () => SendExternalAction(operationId, value, cancellationToken));
+    public async Task ExternalActions(IReadOnlyCollection<ExternalActionModel> actions, CancellationToken cancellationToken)
+    {
+        var operationIds = actions.Select(action => action.OperationId).Distinct().ToList();
+
+        var operations = await operationCommandRepository.GetOperationsWithWidgets(operationIds, cancellationToken);
+        var deviceIds = operations.Select(operation => operation.DeviceId).Distinct().ToList();
+        var presences = await deviceService.AreDevicesPresent(deviceIds, cancellationToken);
+        var devicesWithTile = await deviceQueryRepository.GetDevicesWithTileByOperations(operationIds, cancellationToken);
+
+        var operationsById = operations.ToDictionary(operation => operation.Id);
+
+        foreach (var action in actions)
+        {
+            var operation = operationsById.GetValueOrDefault(action.OperationId);
+            var presence = operation is null ? null : presences.GetValueOrDefault(operation.DeviceId);
+
+            var result = await Measure(DeviceActionSource.Automation, () =>
+            {
+                if (operation is null || presence is null)
+                    return Task.FromResult(Result.Failure(DeviceServiceErrors.FailedToFindDevice));
+
+                return presence.IsSuccess
+                    ? SendExternalAction(operation, action.Value, devicesWithTile, cancellationToken)
+                    : Task.FromResult(presence);
+            });
+
+            if (result.IsFailure)
+            {
+                // TODO: 189 Automation History
+                logger.LogError("[OperationId: {OperationId}] [ErrorCode: {ErrorCode}] [ErrorDescription: {ErrorDescription}] Failed to assemble operation with automation.",
+                    action.OperationId,
+                    result.Errors.FirstOrDefault()?.Code,
+                    result.Errors.FirstOrDefault()?.Description);
+            }
+        }
+    }
 
     private async Task<Result> Measure(DeviceActionSource source, Func<Task<Result>> action)
     {
@@ -125,32 +165,31 @@ internal sealed class ActionService(
         return Result.Success();
     }
 
-    private async Task<Result> SendExternalAction(Guid operationId, JsonValue value, CancellationToken cancellationToken)
+    private async Task<Result> SendExternalAction(
+        Operation operation,
+        JsonValue value,
+        List<Device> devicesWithTile,
+        CancellationToken cancellationToken)
     {
-        logger.LogDebug("[OperationId: {OperationId}] Starting external action.", operationId);
+        logger.LogDebug("[OperationId: {OperationId}] Starting external action.", operation.Id);
 
-        var presence = await deviceService.IsDevicePresentByOperationId(operationId, cancellationToken);
-
-        if (presence.IsFailure)
-            return presence;
-
-        var result = await operationActionService.OperationAction(operationId, value, cancellationToken);
+        var result = await operationActionService.OperationAction(operation, value, cancellationToken);
 
         if (result.IsFailure)
         {
-            logger.LogInformation("[OperationId: {OperationId}] External action failed.", operationId);
+            logger.LogInformation("[OperationId: {OperationId}] External action failed.", operation.Id);
             return Result<Guid>.Failure(result.Errors);
         }
 
         if (result.Data.SendEvents)
         {
-            logger.LogDebug("[OperationId: {OperationId}] Sending events after external action.", operationId);
+            logger.LogDebug("[OperationId: {OperationId}] Sending events after external action.", operation.Id);
 
-            await DeviceTileActionEvent([operationId], cancellationToken);
-            await WidgetActionEvent([operationId], cancellationToken);
+            await DeviceTileActionEvent(devicesWithTile, [operation.Id], cancellationToken);
+            await WidgetActionEvent(operation.DeviceId, [.. operation.Widgets.Select(widget => widget.Id)], cancellationToken);
         }
 
-        logger.LogInformation("[OperationId: {OperationId}] External action finished.", operationId);
+        logger.LogInformation("[OperationId: {OperationId}] External action finished.", operation.Id);
         return Result.Success();
     }
 
@@ -160,6 +199,12 @@ internal sealed class ActionService(
     private async Task DeviceTileActionEvent(List<Guid> operationIds, CancellationToken cancellationToken)
     {
         var devices = await deviceQueryRepository.GetDevicesWithTileByOperations(operationIds, cancellationToken);
+
+        await DeviceTileActionEvent(devices, operationIds, cancellationToken);
+    }
+
+    private async Task DeviceTileActionEvent(List<Device> devices, List<Guid> operationIds, CancellationToken cancellationToken)
+    {
         var device = devices.FirstOrDefault(device =>
             deviceTileFactory.Create(device) is { IsSuccess: true } tile &&
             tile.Data.OperationIds.Any(operationIds.Contains));
@@ -207,14 +252,19 @@ internal sealed class ActionService(
 
         var widgetIds = await widgetQueryRepository.GetWidgetsByOperationIds(operationIds, cancellationToken);
 
+        await WidgetActionEvent(deviceId, widgetIds, cancellationToken);
+    }
+
+    private async Task WidgetActionEvent(Guid deviceId, List<Guid> widgetIds, CancellationToken cancellationToken)
+    {
         var message = new WidgetActionEvent()
         {
             DeviceId = deviceId,
             WidgetIds = widgetIds
         };
 
-        logger.LogInformation("[DeviceId: {DeviceId}] [Count: {Count}] Publishing widget action event for operations.",
-            deviceId, operationIds.Count);
+        logger.LogInformation("[DeviceId: {DeviceId}] [Count: {Count}] Publishing action event for widgets.",
+            deviceId, widgetIds.Count);
 
         await bus.Publish(message, cancellationToken);
     }

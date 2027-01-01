@@ -33,17 +33,15 @@ public sealed class DeviceService(
         return await IsDevicePresent(deviceId, cancellationToken);
     }
 
-    public async Task<Result> IsDevicePresentByOperationId(Guid operationId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyDictionary<Guid, Result>> AreDevicesPresent(IReadOnlyCollection<Guid> deviceIds, CancellationToken cancellationToken)
     {
-        var deviceId = await devicesQueryRepository.GetDeviceIdByOperationId(operationId, cancellationToken);
+        var devices = await devicesQueryRepository.GetDevicesForOnlineStatus(deviceIds, cancellationToken);
+        var presences = new Dictionary<Guid, Result>();
 
-        if (deviceId == Guid.Empty)
-        {
-            logger.LogWarning("[OperationId: {OperationId}] Device was not found for operation.", operationId);
-            return Result<DisplayDeviceModel>.Failure(DeviceServiceErrors.FailedToFindDevice);
-        }
+        foreach (var device in devices)
+            presences[device.Id] = await IsDevicePresent(device);
 
-        return await IsDevicePresent(deviceId, cancellationToken);
+        return presences;
     }
 
     public async Task<Result> IsDevicePresent(Guid deviceId, CancellationToken cancellationToken)

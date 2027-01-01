@@ -9,6 +9,8 @@ public interface IOperationCommandRepository
 
     Task<Operation?> GetOperation(Guid operationId, CancellationToken cancellationToken);
 
+    Task<List<Operation>> GetOperationsWithWidgets(IReadOnlyCollection<Guid> operationIds, CancellationToken cancellationToken);
+
     Task<Result> SaveValues(IReadOnlyCollection<OperationValue> values, CancellationToken cancellationToken);
 
     Task<Result> CreateOperation(Guid deviceId, Operation operation, CancellationToken cancellationToken);

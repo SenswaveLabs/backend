@@ -123,6 +123,12 @@ internal sealed class OperationCommandRepository(
         .ThenInclude(d => d!.HomeReference)
         .FirstOrDefaultAsync(x => x.Id == operationId, cancellationToken);
 
+    // Tracked, because a new value points to its operation and saving it would insert an untracked operation again.
+    public Task<List<Operation>> GetOperationsWithWidgets(IReadOnlyCollection<Guid> operationIds, CancellationToken cancellationToken) => context.Operations
+        .Where(x => operationIds.Contains(x.Id))
+        .Include(x => x.Widgets)
+        .ToListAsync(cancellationToken);
+
     /// <summary>
     /// Gives the data point to the device. The foreign key of the operations rejects this when an operation of
     /// another device uses the data point.
