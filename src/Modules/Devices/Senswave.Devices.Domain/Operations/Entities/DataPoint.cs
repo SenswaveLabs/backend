@@ -8,7 +8,7 @@ namespace Senswave.Devices.Domain.Operations.Entities;
 /// </summary>
 public class DataPoint : Entity
 {
-    public Guid? DeviceId { get; set; }
+    public Guid DeviceId { get; set; }
 
     public Device? Device { get; set; }
 

@@ -7,12 +7,12 @@ internal sealed class DataPointQueryRepository(DevicesContext context) : IDataPo
 {
     public Task<Guid?> GetDeviceId(Guid dataPointId, CancellationToken cancellationToken) => context.DataPoints
         .Where(x => x.Id == dataPointId && x.Operations.Any())
-        .Select(x => x.DeviceId)
+        .Select(x => (Guid?)x.DeviceId)
         .FirstOrDefaultAsync(cancellationToken);
 
     public Task<Dictionary<Guid, Guid>> GetDeviceIds(IReadOnlyCollection<Guid> dataPointIds, CancellationToken cancellationToken) => context.DataPoints
         .Where(x => dataPointIds.Contains(x.Id))
         .Where(x => x.Operations.Any())
         .AsNoTracking()
-        .ToDictionaryAsync(x => x.Id, x => x.DeviceId!.Value, cancellationToken);
+        .ToDictionaryAsync(x => x.Id, x => x.DeviceId, cancellationToken);
 }

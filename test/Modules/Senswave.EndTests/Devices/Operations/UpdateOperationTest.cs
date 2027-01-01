@@ -337,7 +337,7 @@ public class UpdateOperationTest(BaseTestEnvironment factory) : BaseFeatureTest(
             .FirstAsync();
     }
 
-    private async Task<Guid?> GetDataPointDevice(Guid dataPointId)
+    private async Task<Guid> GetDataPointDevice(Guid dataPointId)
     {
         using var scope = Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();

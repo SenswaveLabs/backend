@@ -1,5 +1,4 @@
 using Senswave.Devices.Domain.Devices.Services;
-using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Integration.DataSource.CreateSubscription;
 using Senswave.Integration.Homes.HomeDataSource;
 
@@ -7,7 +6,6 @@ namespace Senswave.Devices.Application.DataPoints.Features.CreateDataPoint;
 
 public class CreateDataPointHandler(
     IDeviceAccessService accessService,
-    IDataPointCommandRepository repository,
     IRequestClient<HomeDataSourceRequest> dataSourceClient,
     IRequestClient<CreateSubscriptionRequest> subscriptionClient,
     ILogger<CreateDataPointHandler> logger) : ICommandHandler<CreateDataPointCommand, Guid>
@@ -40,10 +38,6 @@ public class CreateDataPointHandler(
         }
 
         var dataPointId = subscription.Message.SubscriptionId;
-        var created = await repository.CreateDataPoint(dataPointId, cancellationToken);
-
-        if (created.IsFailure)
-            return Result<Guid>.Failure(created.Errors);
 
         logger.LogInformation("[HomeId: {HomeId}] [DataPointId: {DataPointId}] Created data point.", request.HomeId, dataPointId);
         return Result<Guid>.Success(dataPointId);

@@ -194,7 +194,7 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("DeviceId")
+                    b.Property<Guid>("DeviceId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
@@ -412,7 +412,8 @@ namespace Senswave.Devices.Infrastructure.Migrations
                     b.HasOne("Senswave.Devices.Domain.Devices.Entities.Device", "Device")
                         .WithMany("DataPoints")
                         .HasForeignKey("DeviceId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Device");
                 });

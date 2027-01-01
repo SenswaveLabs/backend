@@ -93,7 +93,7 @@ public class CreateDataPointTests(BaseTestEnvironment factory) : BaseFeatureTest
 
         using var scope = Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
-        Assert.Null((await context.DataPoints.SingleAsync(x => x.Id == dataPoint)).DeviceId);
+        Assert.False(await context.DataPoints.AnyAsync(x => x.Id == dataPoint));
     }
 
     [Fact]

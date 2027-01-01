@@ -42,7 +42,6 @@ public static class DevicesExtenstions
         services.AddScoped<IOperationCommandRepository, OperationCommandRepository>();
         services.AddScoped<IOperationQueryRepository, OperationRepository>();
         services.AddScoped<IDataPointQueryRepository, DataPointQueryRepository>();
-        services.AddScoped<IDataPointCommandRepository, DataPointCommandRepository>();
         services.AddScoped<IOperationCleanupRepository, OperationValueCleanupRepository>();
 
         services.AddScoped<IDeviceSharingCommandRepository, DeviceSharingCommandRepository>();
