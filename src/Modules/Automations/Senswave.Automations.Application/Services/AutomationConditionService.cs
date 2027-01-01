@@ -9,26 +9,42 @@ public class AutomationConditionService(
     ConditionFactory conditionFactory,
     IRequestClient<OperationValueCheckRequest> operationValueCheckClient) : IAutomationConditionService
 {
-    public async Task<Result<AutomationCondition>> Prepare(AutomationCondition draft, CancellationToken cancellationToken)
+    public async Task<Result<List<AutomationCondition>>> Prepare(IReadOnlyCollection<AutomationCondition> drafts, CancellationToken cancellationToken)
     {
-        var condition = await conditionFactory.TryInitialize(draft.OperationId, draft.Type, draft.Configuration, cancellationToken);
+        if (drafts.Count == 0)
+            return Result<List<AutomationCondition>>.Success([]);
 
-        if (condition.IsFailure)
-            return Result<AutomationCondition>.Failure(AutomationValueErrors.InvalidConditionConfiguration);
+        var conditions = new List<ICondition>();
 
-        var check = await operationValueCheckClient.GetResponse<OperationValueCheckResponse>(
-            new OperationValueCheckRequest { OperationId = draft.OperationId, Values = [.. condition.Data.ValuesToCheck] },
+        foreach (var draft in drafts)
+        {
+            var condition = await conditionFactory.TryInitialize(draft.OperationId, draft.Type, draft.Configuration, cancellationToken);
+
+            if (condition.IsFailure)
+                return Result<List<AutomationCondition>>.Failure(AutomationValueErrors.InvalidConditionConfiguration);
+
+            conditions.Add(condition.Data);
+        }
+
+        var response = await operationValueCheckClient.GetResponse<OperationValueCheckResponse>(
+            new OperationValueCheckRequest
+            {
+                Checks = [.. conditions.Select(x => new OperationValueCheckItem { OperationId = x.OperationId, Values = [.. x.ValuesToCheck] })]
+            },
             cancellationToken);
 
-        if (check.Message.IsFailure)
-            return Result<AutomationCondition>.Failure(AutomationValueErrors.OperationNotFound);
+        foreach (var (condition, check) in conditions.Zip(response.Message.Results))
+        {
+            if (!check.OperationExists)
+                return Result<List<AutomationCondition>>.Failure(AutomationValueErrors.OperationNotFound);
 
-        if (!condition.Data.AllowedOperationTypes.Contains(check.Message.OperationType))
-            return Result<AutomationCondition>.Failure(AutomationValueErrors.ConditionNotSupportedForOperation);
+            if (!condition.AllowedOperationTypes.Contains(check.OperationType))
+                return Result<List<AutomationCondition>>.Failure(AutomationValueErrors.ConditionNotSupportedForOperation);
 
-        if (!check.Message.AreValuesValid)
-            return Result<AutomationCondition>.Failure(AutomationValueErrors.ValueNotAcceptedByOperation);
+            if (!check.AreValuesValid)
+                return Result<List<AutomationCondition>>.Failure(AutomationValueErrors.ValueNotAcceptedByOperation);
+        }
 
-        return Result<AutomationCondition>.Success(condition.Data.ToEntity());
+        return Result<List<AutomationCondition>>.Success([.. conditions.Select(x => x.ToEntity())]);
     }
 }

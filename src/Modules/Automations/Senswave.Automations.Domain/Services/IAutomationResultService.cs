@@ -5,8 +5,8 @@ namespace Senswave.Automations.Domain.Services;
 public interface IAutomationResultService
 {
     /// <summary>
-    /// Validates the draft's configuration and, for results that act on an operation, checks that the
-    /// operation exists and accepts the value. Returns a fresh entity ready to be attached to an automation.
+    /// Validates the configuration of each draft and, for results that act on an operation, checks that the
+    /// operation exists and accepts the value. Returns fresh entities, in the order of the drafts, ready to be attached to an automation.
     /// </summary>
-    Task<Result<AutomationResult>> Prepare(AutomationResult draft, CancellationToken cancellationToken);
+    Task<Result<List<AutomationResult>>> Prepare(IReadOnlyCollection<AutomationResult> drafts, CancellationToken cancellationToken);
 }

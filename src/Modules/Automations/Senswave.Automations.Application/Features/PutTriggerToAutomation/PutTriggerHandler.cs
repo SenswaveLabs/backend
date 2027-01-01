@@ -36,12 +36,12 @@ public class PutTriggerHandler(
         if (automation.Triggers.Any(x => x.OperationId == request.AutomationTrigger!.OperationId))
             return Result.Failure(PutTriggerErrors.DuplicateTrigger);
 
-        var prepared = await triggerService.Prepare(request.AutomationTrigger!, cancellationToken);
+        var prepared = await triggerService.Prepare([request.AutomationTrigger!], cancellationToken);
 
         if (prepared.IsFailure)
             return Result.Failure(prepared.Errors);
 
-        var automationTrigger = prepared.Data;
+        var automationTrigger = prepared.Data.Single();
 
         automationTrigger.Automation = automation;
 

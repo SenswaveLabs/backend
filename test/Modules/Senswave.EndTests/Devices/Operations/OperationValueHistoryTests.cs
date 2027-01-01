@@ -9,7 +9,6 @@ using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
 using Senswave.Devices.Infrastructure;
 using Senswave.Devices.Infrastructure.Workers;
-using Senswave.Integration.Devices.LastOperationValue;
 using Senswave.Integration.Devices.LastOperationValues;
 using Senswave.TestInfrastructure.Fixtures.Time;
 using Senswave.TestInfrastructure.Helpers;
@@ -60,39 +59,6 @@ public class OperationValueHistoryTests(BaseTestEnvironment factory) : BaseFeatu
         var after = await ReadOperation(operationId);
         Assert.Null(after.DataPointId);
         Assert.Equal([21.5], after.Values);
-    }
-
-    [Fact]
-    public async Task LastValueIsTheNewestByTime()
-    {
-        // Arrange
-        var operationId = await CreateNumberOperation();
-        await SetOperationValue(operationId, 2, Now);
-        await SetOperationValue(operationId, 1, Now.AddMinutes(-5));
-
-        // Act
-        using var scope = Factory.Server.Services.CreateScope();
-        var response = await scope.ServiceProvider.GetRequiredService<IRequestClient<LastOperationValueRequest>>()
-            .GetResponse<LastOperationValueResponse>(new LastOperationValueRequest { OperationId = operationId });
-
-        // Assert
-        Assert.True(response.Message.IsSuccess);
-        Assert.Equal(2, response.Message.LastValue.GetValue<double>());
-    }
-
-    [Fact]
-    public async Task LastValueFailsWhenOperationHasNoValues()
-    {
-        // Arrange
-        var operationId = await CreateNumberOperation();
-
-        // Act
-        using var scope = Factory.Server.Services.CreateScope();
-        var response = await scope.ServiceProvider.GetRequiredService<IRequestClient<LastOperationValueRequest>>()
-            .GetResponse<LastOperationValueResponse>(new LastOperationValueRequest { OperationId = operationId });
-
-        // Assert
-        Assert.True(response.Message.IsFailure);
     }
 
     [Fact]
