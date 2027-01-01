@@ -8,9 +8,6 @@ internal static class DeleteSubscribtionErrors
     public static Error SubscribtionNotFound
         => Error.NotFound("SubscribtionNotFound", "Subscribtion was not found.");
 
-    public static Error SubscribtionUsedByOperations
-        => Error.Conflict("SubscribtionUsedByOperations", "Subscribtion is used by device operations and cannot be removed.");
-
     public static Error FailedToDeleteSubscribtion
         => Error.ServerError("FailedToDeleteSubscribtion", "Failed to delete subscribtion.");
 }

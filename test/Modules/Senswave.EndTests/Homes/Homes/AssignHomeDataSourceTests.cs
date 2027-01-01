@@ -102,6 +102,26 @@ public class AssignHomeDataSourceTests(BaseTestEnvironment factory) : BaseFeatur
     }
 
     [Fact]
+    public async Task UserCanPutBrokerForHomeWithDevicesAndNoDataSource()
+    {
+        // Arrange
+        var client = await AuthorizedUser();
+        var homeId = await PostHomeWithBroker();
+        await PostDevice(homeId);
+        await RemoveDataSourceDirectly(homeId);
+        var brokerId = await PostBroker();
+        var request = RequestFactory.CreatePutHomeBroker(brokerId).Serialize();
+
+        // Act
+        var response = await client.PutAsync($"{Paths.HomesPath}/{homeId}/datasource", request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var home = JsonNode.Parse(await client.GetStringAsync($"{Paths.HomesPath}/{homeId}"))!;
+        Assert.Equal(brokerId, home["dataSource"]!["id"]!.GetValue<Guid>());
+    }
+
+    [Fact]
     public async Task UserCanNotReassignNewDataSourceIfAlreadyAssigned()
     {
         // Arrange

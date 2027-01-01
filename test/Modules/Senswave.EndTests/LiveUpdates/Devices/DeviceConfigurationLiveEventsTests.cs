@@ -1,3 +1,6 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Senswave.Devices.Infrastructure;
 using Senswave.LiveUpdates.Api.Events.Devices;
 using Senswave.TestInfrastructure.LiveUpdates;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
@@ -29,6 +32,33 @@ public class DeviceConfigurationLiveEventsTests(BaseTestEnvironment factory) : B
             p => p.Has("operationId", operationId) && p.Has("change", "Deleted"));
         Assert.True(payload.Has("deviceId", deviceId));
         LiveUpdatesRecorder.AssertHasNoRoutingMetadata(payload);
+    }
+
+    [Fact]
+    public async Task DeletingUsedSubscribtionEmitsOperationsConfigurationUpdated()
+    {
+        var brokerId = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(brokerId, homeId);
+        var deviceId = await PostDevice(homeId);
+        var operationId = await PostBooleanOperation(deviceId);
+        Guid subscriptionId;
+        using (var scope = Factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+            subscriptionId = await context.Operations
+                .Where(x => x.Id == operationId)
+                .Select(x => x.DataPointId!.Value)
+                .FirstAsync();
+        }
+        var (client, _, updates) = await Connect(homeId: homeId);
+
+        var response = await client.DeleteAsync(Paths.SubscribtionPath(brokerId, subscriptionId));
+        Assert.True(response.IsSuccessStatusCode);
+
+        var payload = await updates.WaitFor(DevicesLiveEventNames.DeviceOperationsConfigurationUpdate,
+            p => p.Has("operationId", operationId) && p.Has("change", "Updated"));
+        Assert.True(payload.Has("deviceId", deviceId));
     }
 
     [Fact]

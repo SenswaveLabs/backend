@@ -39,7 +39,7 @@ the rules, not the code.
 
 - Reading the topic of an operation or sending a message to a device needs no join.
 - There is no foreign key to DataSources, because each module has its own schema. DataSources must ask
-  Devices before it deletes a subscription, as it does with `SubscriptionUsageRequest`.
+  Devices before it deletes a subscription, as it does with `UnlinkDataPointsRequest`.
 - The code sets the ID of a new `DataPoint`. The database never generates it.
 - EF Core cannot set only one column of a foreign key to null, so a migration creates this key with SQL. The
   model in `DevicesContext` knows only `DataPointId`.

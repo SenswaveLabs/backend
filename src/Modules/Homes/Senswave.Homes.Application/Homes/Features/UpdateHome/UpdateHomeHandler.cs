@@ -64,13 +64,16 @@ public class UpdateHomeHandler(
             if (!isOwner)
                 return Result<Home>.Failure(isOwner.Errors);
 
-            var devices = await devicesClient.GetResponse<DevicesInHomeResponse>(new DevicesInHomeRequest
+            if (previousDataSourceId is not null)
             {
-                HomeId = request.HomeId
-            }, cancellationToken);
+                var devices = await devicesClient.GetResponse<DevicesInHomeResponse>(new DevicesInHomeRequest
+                {
+                    HomeId = request.HomeId
+                }, cancellationToken);
 
-            if (devices.Message.DevicesCount > 0)
-                return Result<Home>.Failure(AssignHomeDataSourceErrors.DevicesExist);
+                if (devices.Message.DevicesCount > 0)
+                    return Result<Home>.Failure(AssignHomeDataSourceErrors.DevicesExist);
+            }
 
             if (request.DataSourceId is Guid dataSourceId)
             {

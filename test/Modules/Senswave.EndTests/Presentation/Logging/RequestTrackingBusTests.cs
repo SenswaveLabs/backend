@@ -2,7 +2,7 @@ using MassTransit.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Senswave.Infrastructure.Diagnostics.Logging;
-using Senswave.Integration.Homes.BrokerUsedInHome;
+using Senswave.Integration.Homes.DetachDataSource;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
 using Serilog;
 
@@ -27,9 +27,9 @@ public sealed class RequestTrackingBusTests(BaseTestEnvironment factory) : BaseF
         // Assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(requestId, Assert.Single(response.Headers.GetValues(RequestTracking.HeaderName)));
-        Assert.True(await harness.Consumed.Any<BrokerUsageRequest>(x => x.Context.Message.BrokerId == brokerId));
+        Assert.True(await harness.Consumed.Any<DetachDataSourceRequest>(x => x.Context.Message.DataSourceId == brokerId));
 
-        var message = harness.Consumed.Select<BrokerUsageRequest>(x => x.Context.Message.BrokerId == brokerId).First();
+        var message = harness.Consumed.Select<DetachDataSourceRequest>(x => x.Context.Message.DataSourceId == brokerId).First();
         Assert.Equal(requestId, message.Context.Headers.Get<string>(RequestTracking.HeaderName));
         Assert.NotNull(message.Context.Headers.Get<string>("traceparent"));
         Assert.True(Guid.TryParse(message.Context.Headers.Get<string>(RequestTracking.UserHeaderName), out var userId));

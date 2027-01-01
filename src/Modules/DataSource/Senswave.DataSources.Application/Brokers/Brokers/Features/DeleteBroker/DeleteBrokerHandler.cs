@@ -1,18 +1,19 @@
-﻿using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.DataSources.Application.Brokers.Brokers.Features.UpdateBroker;
-using Senswave.DataSources.Domain.Brokers.Brokers.Entities;
+using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.DataSources.Domain.Brokers.Clients.Proxy;
 using Senswave.Integration.DataSource.Events;
-using Senswave.Integration.Homes.BrokerUsedInHome;
+using Senswave.Integration.Devices.UnlinkDataPoints;
+using Senswave.Integration.Homes.DetachDataSource;
 
 namespace Senswave.DataSources.Application.Brokers.Brokers.Features.DeleteBroker;
 
 public class DeleteBrokerHandler(
     TimeProvider timeProvider,
-    IClientProxy clienProxy,
+    IClientProxy clientProxy,
     IBrokerCommandRepository repository,
-    IRequestClient<BrokerUsageRequest> requestClient,
+    ISubscribtionQueryRepository subscribtionQueryRepository,
+    IRequestClient<UnlinkDataPointsRequest> unlinkDataPointsClient,
+    IRequestClient<DetachDataSourceRequest> detachDataSourceClient,
     IPublishMessageBus messageBus,
     ILogger<DeleteBrokerHandler> logger) : ICommandHandler<DeleteBrokerCommand>
 {
@@ -27,22 +28,34 @@ public class DeleteBrokerHandler(
             return Result.Failure(DeleteBrokerConnectionErrors.BrokerNotFound);
         }
 
-        // It is fine as long as one user can remove home and remove broker
-        // else proper distributed transaction has to occurhere.
-        var isUsed = await requestClient.GetResponse<BrokerUsageResponse>(new BrokerUsageRequest { BrokerId = request.BrokerId }, cancellationToken);
-
-        if (isUsed.Message.UsedInHomes > 0)
+        if (!await StopClientIfExists(broker.Id, cancellationToken))
         {
-            logger.LogWarning("[BrokerId: {BrokerId}] [Count: {Count}] Broker is used in homes.", request.BrokerId, isUsed.Message.UsedInHomes);
-            return Result.Failure(DeleteBrokerConnectionErrors.BrokerIsUsed);
+            logger.LogError("[BrokerId: {BrokerId}] Failed to stop the client of the broker.", broker.Id);
+            return Result.Failure(DeleteBrokerConnectionErrors.FailedToStopClient);
         }
 
-        var exists = await clienProxy.ClientExists(request.BrokerId, cancellationToken);
+        var subscribtionIds = await subscribtionQueryRepository.GetSubscribtionIds(broker.Id, cancellationToken);
 
-        if (exists.IsSuccess)
+        var unlinkResponse = await unlinkDataPointsClient
+            .GetResponse<UnlinkDataPointsResponse>(
+                new UnlinkDataPointsRequest { DataPointIds = subscribtionIds },
+                cancellationToken);
+
+        if (unlinkResponse.Message.IsFailure)
         {
-            logger.LogWarning("[BrokerId: {BrokerId}] Broker has an active client.", request.BrokerId);
-            return Result<Broker>.Failure(UpdateBrokerErrors.ClientExists);
+            logger.LogError("[BrokerId: {BrokerId}] Failed to unlink operations from the broker.", broker.Id);
+            return Result.Failure(unlinkResponse.Message.Error);
+        }
+
+        var detachResponse = await detachDataSourceClient
+            .GetResponse<DetachDataSourceResponse>(
+                new DetachDataSourceRequest { DataSourceId = broker.Id },
+                cancellationToken);
+
+        if (detachResponse.Message.IsFailure)
+        {
+            logger.LogError("[BrokerId: {BrokerId}] Failed to detach the broker from its home.", broker.Id);
+            return Result.Failure(detachResponse.Message.Error);
         }
 
         var removeResult = await repository.DeleteBroker(broker, cancellationToken);
@@ -63,6 +76,30 @@ public class DeleteBrokerHandler(
             Change = DataSourceChangeKind.Deleted,
         }, cancellationToken);
 
+        // A client can start while the broker is being deleted, and its owner could not stop it anymore.
+        // The broker is already deleted, so nothing here may fail the request.
+        try
+        {
+            if (!await StopClientIfExists(broker.Id, cancellationToken))
+                logger.LogError("[BrokerId: {BrokerId}] Failed to stop the client of the removed broker.", broker.Id);
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "[BrokerId: {BrokerId}] Failed to stop the client of the removed broker.", broker.Id);
+        }
+
         return Result.Success();
+    }
+
+    private async Task<bool> StopClientIfExists(Guid brokerId, CancellationToken cancellationToken)
+    {
+        var clientExists = await clientProxy.ClientExists(brokerId, cancellationToken);
+
+        if (clientExists.IsFailure)
+            return true;
+
+        var stopped = await clientProxy.Stop(brokerId, cancellationToken);
+
+        return stopped.IsSuccess;
     }
 }

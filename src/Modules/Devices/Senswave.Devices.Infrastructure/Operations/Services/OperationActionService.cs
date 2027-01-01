@@ -24,6 +24,8 @@ internal sealed class OperationActionService(
 
     private static readonly Error FailedToFindOperation = Error.Failure("FailedToFindOperation", "Failed to find the operation.");
 
+    private static readonly Error OperationNotLinked = Error.Conflict("OperationNotLinked", "Operation is not linked to a data point.");
+
     private static readonly Error FailedToPublishMessage = Error.Failure("FailedToPublishMessage", "Failed to publish message to the broker.");
 
     private static readonly Error FailedToProcessMessage = Error.Failure("FailedToProcessMessage", "Failed to process the incoming message.");
@@ -176,6 +178,12 @@ internal sealed class OperationActionService(
 
         try
         {
+            if (operation.DataPointId is not { } dataPointId)
+            {
+                logger.LogWarning("[OperationId: {OperationId}] Operation has no data point.", operationId);
+                return Result<OperationAssembledModel>.Failure(OperationNotLinked);
+            }
+
             var operationImplementationResult = factory.Create(operation);
 
             if (operationImplementationResult.IsFailure)
@@ -196,8 +204,8 @@ internal sealed class OperationActionService(
 
             var publishMessageEvent = new PublishMessageToDeviceRequest()
             {
-                DataPointId = operation.DataPointId!.Value,
-                Payload = assemblingResult.Data.Payload.ToString()!,
+                DataPointId = dataPointId,
+                Payload = assemblingResult.Data.Payload.ToString(),
             };
 
             var published = await requestClient.GetResponse<PublishMessageToDeviceResponse>(publishMessageEvent, cancellationToken);

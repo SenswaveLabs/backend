@@ -46,6 +46,23 @@ public class DataSourceLiveEventsTests(BaseTestEnvironment factory) : BaseLiveEv
     }
 
     [Fact]
+    public async Task DeletingBrokerUsedByHomeEmitsHomeDataSourceDeleted()
+    {
+        var brokerId = await PostBroker();
+        var homeId = await PostHome();
+        await PutBrokerForHome(brokerId, homeId);
+        var (client, _, updates) = await Connect(homeId: homeId);
+
+        var response = await client.DeleteAsync($"{Paths.BrokersPath}/{brokerId}");
+        Assert.True(response.IsSuccessStatusCode);
+
+        var payload = await updates.WaitFor(HomesLiveEventNames.HomeDataSourceUpdate,
+            p => p.Has("homeId", homeId) && p.Has("change", "Deleted"));
+        Assert.True(payload.Has("dataSourceId", brokerId));
+        LiveUpdatesRecorder.AssertHasNoRoutingMetadata(payload);
+    }
+
+    [Fact]
     public async Task CreatingAndDeletingSubscriptionEmitsSubscriptionsUpdates()
     {
         var brokerId = await PostBroker();

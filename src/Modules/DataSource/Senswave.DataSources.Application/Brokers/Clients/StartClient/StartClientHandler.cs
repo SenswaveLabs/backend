@@ -69,6 +69,15 @@ internal sealed class StartClientHandler(
 
         if (result.IsSuccess)
         {
+            // The broker can be deleted while the client is connecting, and then nobody could stop the client.
+            if (await queryRepository.GetBroker(request.UserId, request.BrokerId, cancellationToken) is null)
+            {
+                await clientProxy.Stop(request.BrokerId, cancellationToken);
+
+                logger.LogWarning("[BrokerId: {BrokerId}] Broker was removed while its client was starting.", request.BrokerId);
+                return Result.Failure(StartClientErrors.BrokerNotFound);
+            }
+
             logger.LogInformation("[BrokerId: {BrokerId}] Client started successfully.", request.BrokerId);
             return Result.Success();
         }
