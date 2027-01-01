@@ -6,7 +6,7 @@ public static class UpdateOperationErrors
         => Error.NotFound("OperationNotFound", "Operation not found.");
 
     public static Error BrokerNotFound
-        => Error.NotFound("BrokerNotFound", "Home does not have default broker.");
+        => Error.NotFound("BrokerNotFound", "Home has no data source. Create a data source and link it to the home first.");
 
     public static Error DataSourceReferenceNotFound
         => Error.NotFound("DataSourceReferenceNotFound", "Data point not found.");

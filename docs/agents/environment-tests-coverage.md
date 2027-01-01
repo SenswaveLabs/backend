@@ -101,7 +101,7 @@ The live updates hub `signalr/liveupdates/live` is not an endpoint of this table
 | GET | devices/dashboards/{dashboardId} | 1 | `DashboardTests.Dashboard_Lifecycle`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
 | PUT | devices/dashboards/{dashboardId}/widgets | 1 | `DashboardTests.Dashboard_Lifecycle` | 3 |
 | PATCH | devices/dashboards/{dashboardId} | 1 | `DashboardTests.Dashboard_Lifecycle`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
-| POST | devices | 1 | `DeviceTests.Device_Lifecycle` (through `CreateDevice`) | 3 |
+| POST | devices | 1 | `DeviceTests.Device_Lifecycle` (through `CreateDevice`), `DeviceTests.Device_InHomeWithoutDataSource` | 3 |
 | DELETE | devices/{deviceId} | 1 | `DeviceTests.Device_Lifecycle`, `DeviceTests.Device_DeleteWithItsContent`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
 | POST | devices/{deviceId}/tile/action | 1 | `DeviceMessagingTests.TileAndWidgetActions_ReachTheDevice` | 3 |
 | GET | devices/{deviceId}/display | 1 | `DeviceTests.Device_Lifecycle`, `DeviceMessagingTests.DevicePublishes_ValueIsShownAndArrivesAsALiveUpdate` | 3 |
@@ -115,7 +115,7 @@ The live updates hub `signalr/liveupdates/live` is not an endpoint of this table
 | POST | devices/datapoints | 1 | `DataPointTests.DataPoint_Lifecycle`, `DeviceAccessTests.Intruder_CannotReachTheDevice` (404 for a stranger) | 3 |
 | GET | devices/datapoints | 1 | `DataPointTests.DataPoint_Lifecycle` (a free and a used data point), `DeviceAccessTests.Intruder_CannotReachTheDevice` (404 for a stranger), `UpgradeTests.AfterUpgrade_TheDataSetSurvived` | 3 |
 | GET | devices/datapoints/{dataPointId} | 1 | `DataPointTests.DataPoint_Lifecycle` (a free and a used data point), `DeviceAccessTests.Intruder_CannotReachTheDevice` (404 for a stranger), `UpgradeTests.AfterUpgrade_TheDataSetSurvived` | 3 |
-| POST | devices/operations | 1 | `OperationTests.Operation_LifecycleAndTypes` | 3 |
+| POST | devices/operations | 1 | `OperationTests.Operation_LifecycleAndTypes`, `DeviceTests.Device_InHomeWithoutDataSource` (404 without a data source) | 3 |
 | DELETE | devices/operations/{operationId} | 1 | `OperationTests.Operation_LifecycleAndTypes`, `OperationTests.Operation_DeleteWithAWidgetAndATile`, `AutomationTests.DeletingAnOperation_AsksForAReview`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
 | GET | devices/operations/display | 1 | `OperationTests.Operation_LifecycleAndTypes` | 3 |
 | GET | devices/operations/{operationId} | 2 | `OperationTests.Operation_LifecycleAndTypes` (`dataPointId` and no topic), `UpgradeTests.AfterUpgrade_TheDataSetSurvived` | 3 |
