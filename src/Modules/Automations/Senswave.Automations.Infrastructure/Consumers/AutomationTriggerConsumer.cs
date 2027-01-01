@@ -18,10 +18,10 @@ public class AutomationTriggerConsumer(
         logger.LogInformation("[OperationId: {OperationId}] [HomeId: {HomeId}] Starting processing of automations for home.",
             operationId, homeId);
 
-        var automationsToCheck = await automationRepository
-            .GetAutomationsByHomeIdAndTrigger(homeId, operationId, context.CancellationToken);
+        var automationIds = await automationRepository
+            .GetAutomationIdsByHomeIdAndTrigger(homeId, operationId, context.CancellationToken);
 
         await automationActionService.ProcessAutomationWithEvent(
-            automationsToCheck, operationId, context.Message.Value, context.CancellationToken);
+            automationIds, operationId, context.Message.Value, context.CancellationToken);
     }
 }

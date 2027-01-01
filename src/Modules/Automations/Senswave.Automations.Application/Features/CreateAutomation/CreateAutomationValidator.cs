@@ -1,14 +1,17 @@
 using Senswave.Abstractions.Entities;
 using Senswave.Automations.Domain.Extensions;
 using Senswave.Automations.Domain.Enums;
+using Senswave.Automations.Domain.Options;
 using Senswave.Infrastructure.Validation;
 
 namespace Senswave.Automations.Application.Features.CreateAutomation;
 
 public class CreateAutomationValidator : AbstractValidator<CreateAutomationCommand>
 {
-    public CreateAutomationValidator()
+    public CreateAutomationValidator(IOptions<AutomationOptions> options)
     {
+        var limits = options.Value.Limits;
+
         RuleFor(x => x.UserId)
             .NotEmpty();
 
@@ -26,7 +29,7 @@ public class CreateAutomationValidator : AbstractValidator<CreateAutomationComma
 
         RuleFor(x => x.Triggers.Count)
             .GreaterThan(0)
-            .LessThanOrEqualTo(7);
+            .LessThanOrEqualTo(limits.TriggersPerAutomation);
 
         RuleFor(x => x.Triggers)
             .Must(triggers => triggers.HaveUniqueOperations())
@@ -34,11 +37,11 @@ public class CreateAutomationValidator : AbstractValidator<CreateAutomationComma
             .WithMessage(CreateAutomationErrors.DuplicateTrigger.Description);
 
         RuleFor(x => x.Conditions.Count)
-            .LessThanOrEqualTo(7);
+            .LessThanOrEqualTo(limits.ConditionsPerAutomation);
 
         RuleFor(x => x.Results.Count)
             .GreaterThan(0)
-            .LessThanOrEqualTo(7);
+            .LessThanOrEqualTo(limits.ResultsPerAutomation);
 
         RuleForEach(x => x.Triggers)
             .ChildRules(trigger =>

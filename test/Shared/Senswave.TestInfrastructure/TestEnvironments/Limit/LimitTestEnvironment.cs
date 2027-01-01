@@ -44,6 +44,9 @@ public class LimitTestEnvironment : WebApplicationFactory<Api.Program>, IAsyncLi
         Limits = new()
         {
             AutomationsPerHome = 1,
+            TriggersPerAutomation = 2,
+            ConditionsPerAutomation = 2,
+            ResultsPerAutomation = 2,
         }
     };
 

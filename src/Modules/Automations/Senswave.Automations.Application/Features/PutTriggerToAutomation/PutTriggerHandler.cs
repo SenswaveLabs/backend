@@ -1,10 +1,12 @@
 using Senswave.Automations.Domain.Extensions;
+using Senswave.Automations.Domain.Options;
 using Senswave.Automations.Domain.Repositories;
 using Senswave.Automations.Domain.Services;
 
 namespace Senswave.Automations.Application.Features.PutTriggerToAutomation;
 
 public class PutTriggerHandler(
+    IOptions<AutomationOptions> options,
     ICommandAutomationRepository commandAutomationRepository,
     IAutomationAccessService automationAccessService,
     IAutomationTriggerService triggerService,
@@ -22,6 +24,9 @@ public class PutTriggerHandler(
 
         if (canManage.IsFailure)
             return Result.Failure(canManage.Errors);
+
+        if (automation.Triggers.Count >= options.Value.Limits.TriggersPerAutomation)
+            return Result.Failure(PutTriggerErrors.TriggersLimitReached);
 
         var operations = new[] { request.AutomationTrigger! }.OperationIds().ToList();
         if (operations.Count != 0)
