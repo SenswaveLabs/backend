@@ -1,5 +1,6 @@
 <Project>
 	<PropertyGroup>
+		<Version>1.2.0</Version>
 		<!-- Fixed level: a newer SDK does not add rules, and break the build, on its own. -->
 		<AnalysisLevel>10.0-recommended</AnalysisLevel>
 		<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>

@@ -8,9 +8,9 @@
 		<PackageVersion Include="FluentValidation" Version="12.1.1" />
 		<PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.1.1" />
 		<PackageVersion Include="MailKit" Version="4.16.0" />
-		<PackageVersion Include="MassTransit" Version="8.5.8" />
-		<PackageVersion Include="MassTransit.Abstractions" Version="8.5.8" />
-		<PackageVersion Include="MassTransit.RabbitMQ" Version="8.5.8" />
+		<PackageVersion Include="MassTransit" Version="8.5.13" />
+		<PackageVersion Include="MassTransit.Abstractions" Version="8.5.13" />
+		<PackageVersion Include="MassTransit.RabbitMQ" Version="8.5.13" />
 		<PackageVersion Include="MediatR" Version="12.5.0" />
 		<PackageVersion Include="SignalRSwaggerGen" Version="4.9.0" />
 		<!-- Logging -->
@@ -18,12 +18,12 @@
 		<PackageVersion Include="Serilog.Enrichers.Span" Version="3.1.0" />
 		<PackageVersion Include="Serilog.Extensions.Hosting" Version="10.0.0" />
 		<PackageVersion Include="Serilog.Formatting.Compact" Version="3.0.0" />
-		<PackageVersion Include="Serilog.Settings.Configuration" Version="10.0.0" />
-		<PackageVersion Include="Serilog.Sinks.Console" Version="6.1.1" />
+		<PackageVersion Include="Serilog.Settings.Configuration" Version="10.0.1" />
+		<PackageVersion Include="Serilog.Sinks.Console" Version="6.1.2" />
 		<PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
 		<PackageVersion Include="Serilog.Sinks.OpenTelemetry" Version="4.2.0" />
 		<!--  Open Telemetry-->
-		<PackageVersion Include="Npgsql.OpenTelemetry" Version="10.0.2" />
+		<PackageVersion Include="Npgsql.OpenTelemetry" Version="10.0.4" />
 		<PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.15.3" />
 		<PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.15.1" />
 		<PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.15.1" />
@@ -51,7 +51,7 @@
 		<PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
 		<PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.16" />
 
-		<PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.1" />
+		<PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
 		<!-- REST -->
 		<PackageVersion Include="Asp.Versioning.Http" Version="8.1.1" />
 		<PackageVersion Include="Asp.Versioning.Mvc.ApiExplorer" Version="8.1.1" />
