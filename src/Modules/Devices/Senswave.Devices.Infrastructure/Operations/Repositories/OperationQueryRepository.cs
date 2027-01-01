@@ -2,6 +2,7 @@
 using Senswave.Devices.Domain.Operations.Entities;
 using Senswave.Devices.Domain.Operations.Errors;
 using Senswave.Devices.Domain.Operations.Repositories;
+using Senswave.Devices.Infrastructure.Operations.Extensions;
 
 namespace Senswave.Devices.Infrastructure.Operations.Repositories;
 
@@ -27,6 +28,11 @@ internal sealed class OperationRepository(DevicesContext context) : IOperationQu
             ? Result<OperationValue>.Failure(OperationValueErrors.NoValues)
             : Result<OperationValue>.Success(value);
     }
+
+    public Task<List<OperationValue>> GetLastValues(IReadOnlyCollection<Guid> operationIds, CancellationToken cancellationToken) => context.Operations
+        .Where(x => operationIds.Contains(x.Id))
+        .SelectLastValues()
+        .ToListAsync(cancellationToken);
 
     public Task<List<OperationValue>> GetValues(Guid operationId, int page, int size, CancellationToken cancellationToken) => context.OperationValues
         .Where(x => x.OperationId == operationId)
