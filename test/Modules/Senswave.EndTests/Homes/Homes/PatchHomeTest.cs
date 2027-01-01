@@ -141,6 +141,52 @@ public class PatchHomeTest(BaseTestEnvironment factory) : BaseFeatureTest(factor
     }
 
     [Fact]
+    public async Task PatchAssignsDataSourceToHomeWithDevicesAndNoDataSource()
+    {
+        // Arrange
+        var client = await AuthorizedUser();
+        var homeId = await PostHomeWithBroker();
+        await PostDevice(homeId);
+        await RemoveDataSourceDirectly(homeId);
+        var brokerId = await PostBroker();
+        var request = RequestFactory.CreatePatchHome();
+        request["dataSourceId"] = brokerId;
+
+        // Act
+        var response = await client.PatchAsync($"{Paths.HomesPath}/{homeId}", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var home = JsonNode.Parse(await client.GetStringAsync($"{Paths.HomesPath}/{homeId}"))!;
+        Assert.Equal(brokerId, home["dataSource"]!["id"]!.GetValue<Guid>());
+    }
+
+    [Fact]
+    public async Task PatchDoesNotChangeDataSourceOfHomeWithDevices()
+    {
+        // Arrange
+        var client = await AuthorizedUser();
+        var homeId = await PostHome();
+        var dataSourceId = await PostBroker();
+        await PutBrokerForHome(dataSourceId, homeId);
+        await PostDevice(homeId);
+        var request = RequestFactory.CreatePatchHome();
+        request["dataSourceId"] = await PostBroker();
+
+        // Act
+        var response = await client.PatchAsync($"{Paths.HomesPath}/{homeId}", request.Serialize());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var body = JsonNode.Parse(await response.Content.ReadAsStringAsync())!;
+        var codes = body["errors"]!.AsArray().Select(error => error!["code"]!.GetValue<string>());
+        Assert.Equal(["DevicesExist"], codes);
+
+        var home = JsonNode.Parse(await client.GetStringAsync($"{Paths.HomesPath}/{homeId}"))!;
+        Assert.Equal(dataSourceId, home["dataSource"]!["id"]!.GetValue<Guid>());
+    }
+
+    [Fact]
     public async Task PatchingNotExistingHomeFails()
     {
         // Arrange

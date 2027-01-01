@@ -1,7 +1,6 @@
 ﻿using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Homes.Services;
 using Senswave.Integration.DataSource.BrokerAccess;
-using Senswave.Integration.Devices.DevicesInHome;
 
 namespace Senswave.Homes.Application.Homes.Features.AssignHomeDataSource;
 
@@ -10,7 +9,6 @@ internal sealed class AssignHomeDataSourceHandler(
     IHomeAccessService accessService,
     IHomeCommandRepository repository,
     IRequestClient<BrokerAccessRequest> requestClient,
-    IRequestClient<DevicesInHomeRequest> devicesRequestClient,
     ILogger<AssignHomeDataSourceHandler> logger,
     IPublishMessageBus messageBus) : ICommandHandler<AssignHomeDataSourceCommand>
 {
@@ -55,17 +53,6 @@ internal sealed class AssignHomeDataSourceHandler(
         {
             logger.LogWarning("[HomeId: {HomeId}] Data source is already assigned to another home.", command.HomeId);
             return Result.Failure(AssignHomeDataSourceErrors.DataSourceAlreadyUsed);
-        }
-
-        var responseDevices = await devicesRequestClient.GetResponse<DevicesInHomeResponse>(new DevicesInHomeRequest
-        {
-            HomeId = command.HomeId
-        });
-
-        if (responseDevices.Message.DevicesCount > 0)
-        {
-            logger.LogWarning("[HomeId: {HomeId}] Home has devices assigned, cannot assign data source.", command.HomeId);
-            return Result.Failure(AssignHomeDataSourceErrors.DevicesExist);
         }
 
         var result = await repository.AssignDataSourceToHome(home, command.DataSourceId, cancellationToken);

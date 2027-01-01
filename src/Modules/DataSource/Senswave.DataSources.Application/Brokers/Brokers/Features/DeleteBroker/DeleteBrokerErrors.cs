@@ -6,8 +6,6 @@ public static class DeleteBrokerConnectionErrors
         => Error.ServerError("FailedToRemoveBroker", "Failed to remove broker from the database.");
     public static Error BrokerNotFound
         => Error.NotFound("BrokerNotFound", "The BrokerConnection with provided Id does not appear in the database");
-    public static Error ClientExists
-        => Error.Failure("ClientExists", "Client exists for this broker. First disconnect Client.");
-    public static Error BrokerIsUsed
-        => Error.Conflict("BrokerIsUsed", "Cannot remove broker used in homes.");
+    public static Error FailedToStopClient
+        => Error.ServerError("FailedToStopClient", "Failed to stop the client of the broker.");
 }

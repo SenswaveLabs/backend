@@ -23,6 +23,7 @@ it was needed, what was chosen and what it costs.
 | [0017](0017-limit-the-history-of-operation-values.md) | Load operation values on purpose and limit their history | Proposed |
 | [0018](0018-migrate-a-copy-of-the-database.md) | Migrate a copy of the database in a separate container | Proposed |
 | [0019](0019-one-id-for-a-data-point.md) | Use the subscription ID as the only ID of a data point | Proposed |
+| [0020](0020-delete-dependents-first.md) | Remove or unlink what depends on an item before deleting it | Proposed |
 
 Records 0001 to 0005 were written in December 2026, after the decisions were made. They are based
 on the code and pull requests. Where the original reason was not written down, the record says so.

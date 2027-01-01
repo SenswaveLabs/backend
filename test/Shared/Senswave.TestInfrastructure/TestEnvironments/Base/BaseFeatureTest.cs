@@ -369,6 +369,15 @@ public class BaseFeatureTest(WebApplicationFactory<Api.Program> factory) : IClas
     protected async Task<Guid> PostRoom(Guid homeId, string? name = null)
         => await Tests.PostRoom(Factory.CreateClient(), homeId, name);
 
+    protected async Task RemoveDataSourceDirectly(Guid homeId)
+    {
+        using var scope = Factory.Server.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
+        await context.DataSourceReferences
+            .Where(x => x.HomeId == homeId)
+            .ExecuteDeleteAsync();
+    }
+
     protected async Task AssignDataSourceDirectly(Guid homeId, Guid dataSourceId)
     {
         using var scope = Factory.Server.Services.CreateScope();

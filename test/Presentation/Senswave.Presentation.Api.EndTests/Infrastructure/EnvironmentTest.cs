@@ -225,7 +225,7 @@ public abstract partial class EnvironmentTest(EnvironmentFixture fixture, ITestO
 
     /// <summary>
     /// Makes the broker the data source of the home and registers in <see cref="Tracker"/> the
-    /// removal of the data source, because the API refuses to delete a broker that a home uses.
+    /// removal of the data source, because a published version can refuse to delete a used broker.
     /// </summary>
     protected async Task AttachBroker(Guid homeId, Guid brokerId)
     {

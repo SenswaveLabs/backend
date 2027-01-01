@@ -2,7 +2,7 @@ using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.DataSources.Domain.Brokers.Brokers.Repositories;
 using Senswave.Integration.DataSource.BrokerConnection.Notifications;
 using Senswave.Integration.DataSource.Events;
-using Senswave.Integration.Devices.SubscriptionUsage;
+using Senswave.Integration.Devices.UnlinkDataPoints;
 
 namespace Senswave.DataSources.Application.Brokers.Brokers.Features.DeleteSubscribtion;
 
@@ -11,7 +11,7 @@ internal sealed class DeleteSubscribtionHandler(
     IMessageBus messageBus,
     ISubscribtionCommandRepository commandRepository,
     ISubscribtionQueryRepository queryRepository,
-    IRequestClient<SubscriptionUsageRequest> subscriptionUsageClient,
+    IRequestClient<UnlinkDataPointsRequest> unlinkDataPointsClient,
     ILogger<DeleteSubscribtionHandler> logger) : ICommandHandler<DeleteSubscribtionCommand>
 {
     public async Task<Result> Handle(DeleteSubscribtionCommand request, CancellationToken cancellationToken)
@@ -37,18 +37,17 @@ internal sealed class DeleteSubscribtionHandler(
             return Result.Failure(DeleteSubscribtionErrors.SubscribtionNotFound);
         }
 
-        var usageResponse = await subscriptionUsageClient
-            .GetResponse<SubscriptionUsageResponse>(
-                new SubscriptionUsageRequest { SubscriptionId = request.SubscriptionId },
+        var unlinkResponse = await unlinkDataPointsClient
+            .GetResponse<UnlinkDataPointsResponse>(
+                new UnlinkDataPointsRequest { DataPointIds = [request.SubscriptionId] },
                 cancellationToken);
 
-        if (usageResponse.Message.OperationsCount > 0)
+        if (unlinkResponse.Message.IsFailure)
         {
-            logger.LogWarning(
-                "[BrokerId: {BrokerId}] [SubscriptionId: {SubscriptionId}] [Count: {Count}] Subscription is used by operations.",
-                request.BrokerId, request.SubscriptionId, usageResponse.Message.OperationsCount);
+            logger.LogError("[BrokerId: {BrokerId}] [SubscriptionId: {SubscriptionId}] Failed to unlink operations from the subscription.",
+                request.BrokerId, request.SubscriptionId);
 
-            return Result.Failure(DeleteSubscribtionErrors.SubscribtionUsedByOperations);
+            return Result.Failure(unlinkResponse.Message.Error);
         }
 
         var deleteResult = await commandRepository.DeleteSubscribtion(request.SubscriptionId, cancellationToken);

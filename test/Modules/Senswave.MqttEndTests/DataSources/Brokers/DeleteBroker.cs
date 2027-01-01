@@ -1,7 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Senswave.DataSources.BrokerConnection.Interfaces;
-using Senswave.Homes.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Mqtt;
 
 namespace Senswave.MqttEndTests.DataSources.Brokers;
@@ -11,7 +9,7 @@ namespace Senswave.MqttEndTests.DataSources.Brokers;
 public class DeleteBroker(MqttTestEnvironment factory) : MqttFeatureTest(factory)
 {
     [Fact]
-    public async Task CannotRemoveBrokerWhenWorking()
+    public async Task DeletingWorkingBrokerStopsItsClient()
     {
         // Arrange
         var client = CreateClient();
@@ -19,34 +17,17 @@ public class DeleteBroker(MqttTestEnvironment factory) : MqttFeatureTest(factory
 
         // Act
         var id = await PostMqttBroker();
-        await RemoveHomes(id);
         await StartBrokerClient(id);
 
         await AuthorizeClientAsUser(client);
-        var firstConnectionResult = connectionService!.GetClient(id);
+        var firstConnectionResult = connectionService.GetClient(id);
         var response = await client.DeleteAsync($"{Paths.BrokersPath}/{id}");
 
-        var secondConnectionResult = connectionService!.GetClient(id);
+        var secondConnectionResult = connectionService.GetClient(id);
 
         // Assert
         Assert.True(firstConnectionResult.IsSuccess);
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.True(secondConnectionResult.IsSuccess);
-
-        await StopBrokerClientInternal(id);
-    }
-
-    private async Task RemoveHomes(Guid brokerId)
-    {
-        using var scope = Factory.Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<HomesContext>();
-        var references = await context.DataSourceReferences
-            .Where(x => x.DataSourceId == brokerId)
-            .ToListAsync();
-
-        context.RemoveRange(references);
-        await context.SaveChangesAsync();
-
-        scope.Dispose();
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.True(secondConnectionResult.IsFailure);
     }
 }

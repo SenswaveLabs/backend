@@ -42,6 +42,7 @@ public static class DevicesExtenstions
         services.AddScoped<IOperationCommandRepository, OperationCommandRepository>();
         services.AddScoped<IOperationQueryRepository, OperationRepository>();
         services.AddScoped<IDataPointQueryRepository, DataPointQueryRepository>();
+        services.AddScoped<IDataPointCommandRepository, DataPointCommandRepository>();
         services.AddScoped<IOperationCleanupRepository, OperationValueCleanupRepository>();
 
         services.AddScoped<IDeviceSharingCommandRepository, DeviceSharingCommandRepository>();
@@ -64,7 +65,7 @@ public static class DevicesExtenstions
         services.RegisterConsumer<RemoveDeviceSharingConsumer>();
         services.RegisterConsumer<OperationExists>();
         services.RegisterConsumer<OperationValueCheck>();
-        services.RegisterConsumer<SubscriptionUsageConsumer>();
+        services.RegisterConsumer<UnlinkDataPointsConsumer>();
         services.RegisterConsumer<UnassignRoomDevicesConsumer>();
 
         return services;

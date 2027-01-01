@@ -45,6 +45,25 @@ public class BrokerTests(EnvironmentFixture fixture, ITestOutputHelper output) :
         await Assert.Status(HttpStatusCode.NotFound, read);
     }
 
+    [Fact]
+    public async Task Broker_DeleteWhileInUse()
+    {
+        // Arrange: the client runs, a home uses the broker and an operation uses one of its topics
+        var home = await CreateDeviceHome(startClient: true);
+        var deviceId = await CreateDevice(home);
+        var operationId = await CreateBooleanOperation(deviceId);
+
+        // Act
+        using var delete = await Owner.DeleteAsync($"{Paths.BrokersPath}/{home.BrokerId}");
+
+        // Assert: the home and the operation stay, without the broker and the data point
+        await Assert.Status(HttpStatusCode.NoContent, delete);
+        using var read = await Owner.GetAsync($"{Paths.BrokersPath}/{home.BrokerId}");
+        await Assert.Status(HttpStatusCode.NotFound, read);
+        Assert.Null((await ReadJson($"{Paths.HomesPath}/{home.HomeId}"))["dataSource"]);
+        Assert.Null((await ReadJson($"{Paths.OperationsPathV2}/{operationId}"))["dataPointId"]);
+    }
+
     private async Task<JsonObject> ReadBroker(Guid brokerId)
     {
         using var response = await Owner.GetAsync($"{Paths.BrokersPath}/{brokerId}");

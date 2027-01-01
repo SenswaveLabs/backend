@@ -36,6 +36,19 @@ Two groups of people use it, and both matter equally:
 Operation types: Text, Number, Boolean, Integer, Options, HexColor. The type and its
 configuration decide which widgets, tiles and automation conditions fit.
 
+## After a delete
+
+A user can delete a subscription or a broker that is in use
+([ADR 0020](../adr/0020-delete-dependents-first.md)).
+
+- An operation can be without a data point. It keeps its history and widgets, but receives no data
+  and cannot send.
+- The presence and the conditions of automations keep using the last value of an unlinked operation. When
+  the last presence value is false, the controls of the device stay blocked until the operation is linked
+  again or the presence is changed.
+- A home can be without a data source and keep its devices. A new device can be created only when
+  the home has a data source.
+
 ## One home for each device and automation
 
 - A device belongs to one home for its whole life. It cannot move to another home. To use it in

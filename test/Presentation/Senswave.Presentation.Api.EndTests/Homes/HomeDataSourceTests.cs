@@ -1,8 +1,8 @@
 namespace Senswave.Presentation.Api.EndTests.Homes;
 
 /// <summary>
-/// The broker that a home uses. The API refuses to set or remove it while the home has devices,
-/// so this home has none.
+/// The broker that a home uses. The API refuses to change or remove it while the home has devices,
+/// so this home has none. Setting one is allowed when the home has no broker.
 /// </summary>
 [Trait("Collection", "EnvironmentTests")]
 public class HomeDataSourceTests(EnvironmentFixture fixture, ITestOutputHelper output) : EnvironmentTest(fixture, output)

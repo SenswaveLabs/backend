@@ -79,8 +79,8 @@ public static class BrokerClients
 
     /// <summary>
     /// Stops the client of the broker when one runs, then deletes the broker. A broker that is
-    /// already gone is not an error. The API refuses to delete a broker with a running client and
-    /// a broker that a home uses.
+    /// already gone is not an error. The API stops the client and detaches the home by itself; the
+    /// stop here is for a published version that refuses such a delete, as the upgrade tests meet.
     /// </summary>
     public static async Task DeleteBroker(HttpClient client, Guid brokerId)
     {

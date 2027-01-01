@@ -47,9 +47,9 @@ public static class HomesExtensions
         services.RegisterConsumer<HomeDetailsConsumer>();
         services.RegisterConsumer<HomeAccessLevelConsumer>();
         services.RegisterConsumer<HomeByDataSourceConsumer>();
+        services.RegisterConsumer<DetachDataSourceConsumer>();
 
         services.RegisterConsumer<RoomAccessConsumer>();
-        services.RegisterConsumer<BrokerUsageConsumer>();
 
         return services;
     }

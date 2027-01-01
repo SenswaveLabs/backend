@@ -34,6 +34,34 @@ public class SubscriptionTests(EnvironmentFixture fixture, ITestOutputHelper out
         Assert.DoesNotContain(await ListSubscriptions(Paths.SubscribtionsPathV2(brokerId)), item => item.Id == subscriptionId);
     }
 
+    [Fact]
+    public async Task Subscription_DeleteWhileAnOperationUsesIt()
+    {
+        // Arrange
+        var home = await CreateDeviceHome();
+        var deviceId = await CreateDevice(home);
+        var operationId = await CreateBooleanOperation(deviceId);
+        var widgetId = await CreateWidget(operationId, "Switch");
+        var operation = $"{Paths.OperationsPathV2}/{operationId}";
+        var subscriptionId = (await ReadJson(operation))["dataPointId"]!.GetValue<Guid>();
+
+        // Act: delete
+        using var delete = await Owner.DeleteAsync(Paths.SubscribtionPath(home.BrokerId, subscriptionId));
+
+        // Assert: the operation stays without a data point
+        await Assert.Status(HttpStatusCode.NoContent, delete);
+        Assert.Null((await ReadJson(operation))["dataPointId"]);
+
+        // Act: an action on the operation
+        using var action = await Owner.PostAsync(
+            $"{Paths.WidgetsPath}/{widgetId}/action",
+            Json(new JsonObject { ["value"] = true }));
+
+        // Assert
+        var problem = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.Conflict, action);
+        Assert.Contains(problem["errors"]!.AsArray(), error => error!["code"]?.GetValue<string>() == "OperationNotLinked");
+    }
+
     private async Task<IReadOnlyList<(Guid Id, string? Topic)>> ListSubscriptions(string path)
     {
         using var response = await Owner.GetAsync(path);

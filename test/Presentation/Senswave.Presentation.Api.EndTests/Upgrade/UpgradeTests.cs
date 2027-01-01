@@ -446,7 +446,7 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         using var readDeleted = await Owner.GetAsync($"{Paths.HomesPath}/{homeId}");
         await Assert.Status(HttpStatusCode.NotFound, readDeleted);
 
-        // Act: delete the broker, which the API allows only when no home uses it
+        // Act: delete the broker, which no home uses anymore
         using var deleteBroker = await Owner.DeleteAsync($"{Paths.BrokersPath}/{brokerId}");
 
         // Assert

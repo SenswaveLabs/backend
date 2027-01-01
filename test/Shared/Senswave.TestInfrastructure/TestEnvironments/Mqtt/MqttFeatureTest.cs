@@ -109,8 +109,7 @@ public class MqttFeatureTest(MqttTestEnvironment factory) : IClassFixture<MqttTe
     /// <summary>
     /// Removes every broker that points at the test MQTT broker, directly in the database.
     /// Brokers are unique by address, and all MQTT end tests share one database, so a broker
-    /// left by an earlier test (possibly assigned to a home, which blocks deletion through the API)
-    /// would make the next POST fail with 409.
+    /// left by an earlier test would make the next POST fail with 409.
     /// </summary>
     private async Task RemoveMqttBrokers()
     {
