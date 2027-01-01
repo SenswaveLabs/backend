@@ -53,9 +53,10 @@ public class DeviceAccessTests(EnvironmentFixture fixture, ITestOutputHelper out
         var operation = $"{Paths.OperationsPath}/{operationId}";
         var usedDataPoint = $"{Paths.DataPointsPath}/{usedDataPointId}";
         var freeDataPoint = $"{Paths.DataPointsPath}/{freeDataPointId}";
+        var dataPoints = $"{Paths.DataPointsPath}?homeId={home.HomeId}";
         var widget = $"{Paths.WidgetsPath}/{widgetId}";
         var dashboard = $"{Paths.DashboardsPath}/{dashboardId}";
-        string[] resources = [device, operation, usedDataPoint, freeDataPoint, widget, dashboard];
+        string[] resources = [device, operation, usedDataPoint, freeDataPoint, dataPoints, widget, dashboard];
 
         var before = new Dictionary<string, string>();
         foreach (var path in resources)
@@ -74,6 +75,7 @@ public class DeviceAccessTests(EnvironmentFixture fixture, ITestOutputHelper out
 
             await Send($"GET {usedDataPoint}", HttpStatusCode.NotFound, Intruder.GetAsync(usedDataPoint)),
             await Send($"GET {freeDataPoint}", HttpStatusCode.NotFound, Intruder.GetAsync(freeDataPoint)),
+            await Send($"GET {dataPoints}", HttpStatusCode.NotFound, Intruder.GetAsync(dataPoints)),
 
             await Send($"GET {widget}", HttpStatusCode.NotFound, Intruder.GetAsync(widget)),
             await Send($"PATCH {widget}", HttpStatusCode.NotFound, Intruder.PatchAsync(widget, Rename("widget"))),

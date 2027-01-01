@@ -15,6 +15,7 @@ public class DataPointTests(EnvironmentFixture fixture, ITestOutputHelper output
 
         // Act and Assert: no device uses the new data point
         AssertDataPoint(await ReadDataPoint(dataPointId), dataPointId, topic, home.BrokerId, null);
+        AssertDataPoint(await FindDataPoint(home.HomeId, dataPointId), dataPointId, topic, home.BrokerId, null);
 
         // Act: an operation of the device takes the data point
         using var link = await Owner.PatchAsync(
@@ -24,9 +25,15 @@ public class DataPointTests(EnvironmentFixture fixture, ITestOutputHelper output
         // Assert
         await Assert.Status(HttpStatusCode.NoContent, link);
         AssertDataPoint(await ReadDataPoint(dataPointId), dataPointId, topic, home.BrokerId, deviceId);
+        AssertDataPoint(await FindDataPoint(home.HomeId, dataPointId), dataPointId, topic, home.BrokerId, deviceId);
     }
 
     private Task<JsonObject> ReadDataPoint(Guid dataPointId) => ReadJson($"{Paths.DataPointsPath}/{dataPointId}");
+
+    private async Task<JsonObject> FindDataPoint(Guid homeId, Guid dataPointId)
+        => Assert.Single(
+            await ReadItems($"{Paths.DataPointsPath}?homeId={homeId}"),
+            item => item["id"]?.GetValue<Guid>() == dataPointId);
 
     private static void AssertDataPoint(JsonObject dataPoint, Guid id, string topic, Guid dataSourceId, Guid? deviceId)
     {

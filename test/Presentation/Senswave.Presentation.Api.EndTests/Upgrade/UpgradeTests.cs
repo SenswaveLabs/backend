@@ -316,6 +316,19 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         await AssertDataPoint(dataPointId, OperationTopic, brokerId, deviceId);
         await AssertDataPoint(await FindSubscriptionId(brokerId, Topic), Topic, brokerId, null);
 
+        // Assert: the list of the home has all four data points, and only the free one has no device
+        var devicesByTopic = (await ReadItems($"{Paths.DataPointsPath}?homeId={homeId}"))
+            .ToDictionary(item => item["topic"]!.GetValue<string>(), item => item["deviceId"]?.GetValue<Guid>());
+        Assert.Equal(
+            new Dictionary<string, Guid?>
+            {
+                [Topic] = null,
+                [OperationTopic] = deviceId,
+                [SourceTopic] = deviceId,
+                [TargetTopic] = deviceId
+            },
+            devicesByTopic);
+
         var guestSharing = await FindGuestDeviceSharing(deviceId);
         Assert.Equal(DeviceSharingType, guestSharing["sharingType"]?.GetValue<string>());
         Assert.NotNull(guestSharing["sharingId"]?.GetValue<Guid?>());
