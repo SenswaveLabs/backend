@@ -46,8 +46,7 @@ public abstract partial class EnvironmentTest
 
     /// <summary>
     /// Creates a device of the owner in the room of the home and registers its delete in
-    /// <see cref="Tracker"/>. The API refuses to delete a device that still has operations or
-    /// dashboards, so create those after the device: the tracker deletes them first.
+    /// <see cref="Tracker"/>. Everything that the device owns goes with it.
     /// </summary>
     protected async Task<Guid> CreateDevice(DeviceHome home, string? name = null)
     {
@@ -139,8 +138,8 @@ public abstract partial class EnvironmentTest
 
     /// <summary>
     /// Creates an empty grid dashboard of <see cref="DashboardRows"/> by <see cref="DashboardColumns"/>
-    /// on the device and registers its delete in <see cref="Tracker"/>. The API refuses to delete a
-    /// device that has a dashboard, so create the dashboard after its device.
+    /// on the device and registers its delete in <see cref="Tracker"/>. The dashboard also
+    /// goes with its device.
     /// </summary>
     protected async Task<Guid> CreateDashboard(Guid deviceId, string? name = null)
     {

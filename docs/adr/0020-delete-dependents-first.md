@@ -25,8 +25,8 @@ Every delete follows the same steps:
 Every step gives the same result when it runs twice. When a step fails, the delete returns an error and
 the item still exists, so the user can send the same delete again and it finishes the work.
 
-The deletes of a subscription, a broker and an operation follow this rule now. The deletes of a device
-and a home follow in the next pull requests.
+The deletes of a subscription, a broker, an operation and a device follow this rule now. The delete of a
+home follows in the next pull request.
 
 - A subscription delete sends `UnlinkDataPointsRequest` to Devices. The operations that used the data
   point stay without one, and an action on them answers 409 `OperationNotLinked`.
@@ -37,6 +37,9 @@ and a home follow in the next pull requests.
   operation with its history, its widgets and their positions on dashboards. A tile or presence that used
   the operation goes back to default. An automation that lost its last trigger or its last result cannot be
   enabled until it has a new one: the API answers 409 `AutomationIncomplete`.
+- A device delete sends the same request with all operations of the device. Then it deletes the device, and
+  the foreign keys in the database delete everything that the device owns. A new table that belongs to a
+  device needs a key that cascades. The subscriptions stay on the broker.
 
 ## Alternatives considered
 
@@ -69,11 +72,15 @@ and a home follow in the next pull requests.
   its data source, and only a change in the database repairs it.
 - Accepted gap: when a broker delete fails after the client was stopped, the client stays stopped. Its
   session stays open until the next start or a successful delete.
-- Accepted gap: a request can add a trigger, condition, result or automation while its operation is being
-  deleted. That part stays linked to an operation that no longer exists. Its name is empty, a condition
-  without a value stops the run, and the trigger never fires. The user removes that part by hand.
+- Accepted gap: a request can add a trigger, condition, result or automation while its operation or its
+  device is being deleted. That part stays linked to an operation that no longer exists. Its name is
+  empty, a condition without a value stops the run, and the trigger never fires. The user removes that
+  part by hand.
 - Accepted gap: a dashboard or device edit that runs during an operation or widget delete does not take the
   lock of the device. It can write a removed position or an extra tile reading back, lose its own
   dashboard change, or answer 500. The user removes the position or sets the tile again, or repeats the
   request.
+- Accepted gap: a device delete that runs at the same time as a delete of a subscription or broker that it
+  uses can end in a deadlock. The database then stops one of them, and it answers 500. Nothing is half
+  deleted, and the same delete works when it is sent again.
 - A new delete with dependents in another module needs a request message that is safe to repeat.

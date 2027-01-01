@@ -133,9 +133,9 @@ public static class Sweeper
         }
     }
 
-    // The API keeps the devices of a deleted home, and nothing can reach them after that. A device
-    // can be deleted only without operations and dashboards, and an operation only when no widget
-    // and no tile uses it. Sharings of a device go with it.
+    // The API keeps the devices of a deleted home, and nothing can reach them after that. A published
+    // version can refuse to delete a device with operations or dashboards, and an operation that a
+    // widget or a tile uses, so they go one by one. Sharings of a device go with it.
     private static async Task DeleteDevices(HttpClient client, SweptHome home)
     {
         var where = $"home {home.Id} '{home.Name}'";

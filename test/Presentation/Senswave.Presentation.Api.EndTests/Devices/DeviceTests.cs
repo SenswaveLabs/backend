@@ -64,6 +64,35 @@ public class DeviceTests(EnvironmentFixture fixture, ITestOutputHelper output) :
     }
 
     [Fact]
+    public async Task Device_DeleteWithItsContent()
+    {
+        // Arrange
+        var home = await CreateDeviceHome();
+        var deviceId = await CreateDevice(home);
+        var operationId = await CreateBooleanOperation(deviceId);
+        var widgetId = await CreateWidget(operationId, "Switch");
+        var dashboardId = await CreateDashboard(deviceId);
+
+        // Act
+        using var delete = await Owner.DeleteAsync($"{Paths.DevicesPath}/{deviceId}");
+
+        // Assert: the device and everything that it owns are gone
+        await Assert.Status(HttpStatusCode.NoContent, delete);
+
+        foreach (var path in new[]
+        {
+            $"{Paths.DevicesPath}/{deviceId}",
+            $"{Paths.OperationsPath}/{operationId}",
+            $"{Paths.WidgetsPath}/{widgetId}",
+            $"{Paths.DashboardsPath}/{dashboardId}",
+        })
+        {
+            using var read = await Owner.GetAsync(path);
+            await Assert.Status(HttpStatusCode.NotFound, read);
+        }
+    }
+
+    [Fact]
     public async Task DeviceIcons_AreListed()
     {
         // Act

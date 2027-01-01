@@ -82,10 +82,10 @@ Rules:
   and waits until the worker has subscribed to their topics; a test in which the device publishes
   needs it.
 - Deleting a home does not delete its devices, and nothing can reach them after that. So each
-  device, operation, widget, dashboard and tile has its own tracker entry. A device with
-  operations or dashboards answers 409. Create a resource after the one it depends on, and the tracker
-  deletes it first. Deleting an operation also deletes its widgets and resets the tile that uses it. A
-  device sharing goes with its device.
+  device, operation, widget, dashboard and tile has its own tracker entry. Create a resource
+  after the one it depends on, and the tracker deletes it first. Deleting an operation also deletes its
+  widgets and resets the tile that uses it. Deleting a device also deletes its operations, widgets,
+  dashboards and sharings.
 - Live updates: `LiveUpdatesClient` connects to the hub with the token of a session, `Initialize`
   joins a home (create the devices first: the hub joins the devices the home has at that moment),
   and `WaitFor` waits for an update of a type. The hub allows 5 `Initialize` calls in 30 seconds on

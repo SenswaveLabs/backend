@@ -102,7 +102,7 @@ The live updates hub `signalr/liveupdates/live` is not an endpoint of this table
 | PUT | devices/dashboards/{dashboardId}/widgets | 1 | `DashboardTests.Dashboard_Lifecycle` | 3 |
 | PATCH | devices/dashboards/{dashboardId} | 1 | `DashboardTests.Dashboard_Lifecycle`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
 | POST | devices | 1 | `DeviceTests.Device_Lifecycle` (through `CreateDevice`) | 3 |
-| DELETE | devices/{deviceId} | 1 | `DeviceTests.Device_Lifecycle`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
+| DELETE | devices/{deviceId} | 1 | `DeviceTests.Device_Lifecycle`, `DeviceTests.Device_DeleteWithItsContent`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
 | POST | devices/{deviceId}/tile/action | 1 | `DeviceMessagingTests.TileAndWidgetActions_ReachTheDevice` | 3 |
 | GET | devices/{deviceId}/display | 1 | `DeviceTests.Device_Lifecycle`, `DeviceMessagingTests.DevicePublishes_ValueIsShownAndArrivesAsALiveUpdate` | 3 |
 | GET | devices/display | 2 | `DeviceTests.Device_Lifecycle` | 3 |

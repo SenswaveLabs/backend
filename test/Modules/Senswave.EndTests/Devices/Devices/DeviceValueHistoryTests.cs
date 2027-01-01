@@ -48,18 +48,22 @@ public class DeviceValueHistoryTests(BaseTestEnvironment factory) : BaseFeatureT
     }
 
     [Fact]
-    public async Task DeletingDeviceWithLongHistoryReturnsConflict()
+    public async Task DeletingDeviceDeletesItsLongHistory()
     {
         // Arrange
         var user = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(user);
-        var (_, deviceId, _) = await Arrange(operations: 2, LongHistory);
+        var (_, deviceId, operationIds) = await Arrange(operations: 2, LongHistory);
 
         // Act
         var response = await user.DeleteAsync($"{Paths.DevicesPath}/{deviceId}");
 
         // Assert
-        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        using var scope = Factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DevicesContext>();
+        Assert.False(await context.OperationValues.AnyAsync(x => operationIds.Contains(x.OperationId)));
     }
 
     [Fact]

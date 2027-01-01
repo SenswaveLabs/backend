@@ -1,6 +1,7 @@
 using Senswave.Abstractions.Messaging.Interfaces;
 using Senswave.Devices.Domain.Devices.Repositories;
 using Senswave.Devices.Domain.Devices.Services;
+using Senswave.Integration.Automations.RemoveOperations;
 using Senswave.Integration.Devices.Events;
 
 namespace Senswave.Devices.Application.Devices.Features.DeleteDevice;
@@ -9,6 +10,7 @@ public class DeleteDeviceHandler(
     TimeProvider timeProvider,
     IDeviceAccessService accessService,
     IDeviceCommandRepository commandRepository,
+    IRequestClient<RemoveOperationsFromAutomationsRequest> removeFromAutomationsClient,
     ILogger<DeleteDeviceHandler> logger,
     IPublishMessageBus messageBus) : ICommandHandler<DeleteDeviceCommand>
 {
@@ -30,13 +32,21 @@ public class DeleteDeviceHandler(
             return Result.Failure(DeleteDeviceErrors.DeviceNotFound);
         }
 
-        if (device.Operations.Count > 0 || device.Dashboards.Count > 0)
+        if (device.Operations.Count > 0)
         {
-            logger.LogWarning("[DeviceId: {DeviceId}] Device has operations or dashboards, cannot delete.", request.DeviceId);
-            return Result.Failure(DeleteDeviceErrors.DeviceIsFull);
+            var automationsResponse = await removeFromAutomationsClient
+                .GetResponse<RemoveOperationsFromAutomationsResponse>(
+                    new RemoveOperationsFromAutomationsRequest { OperationIdToName = device.Operations.ToDictionary(x => x.Id, x => x.Name) },
+                    cancellationToken);
+
+            if (automationsResponse.Message.IsFailure)
+            {
+                logger.LogError("[DeviceId: {DeviceId}] Failed to remove operations of the device from automations.", request.DeviceId);
+                return Result.Failure(automationsResponse.Message.Error);
+            }
         }
 
-        var result = await commandRepository.DeleteDevice(device, cancellationToken);
+        var result = await commandRepository.DeleteDevice(device.Id, cancellationToken);
 
         if (result.IsFailure)
         {

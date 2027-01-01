@@ -12,7 +12,8 @@ internal sealed class DeleteDeviceEndpoint : IEndpoint
             .Produces<ErrorProblemDetails>(401)
             .Produces<ErrorProblemDetails>(400)
             .Produces<ErrorProblemDetails>(403)
-            .Produces<ErrorProblemDetails>(404);
+            .Produces<ErrorProblemDetails>(404)
+            .Produces<ErrorProblemDetails>(500);
     }
 
     [Authorize(AuthenticationSchemes = "Identity.Bearer")]

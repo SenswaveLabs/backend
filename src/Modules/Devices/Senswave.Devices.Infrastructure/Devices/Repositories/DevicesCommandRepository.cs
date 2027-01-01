@@ -74,23 +74,21 @@ public class DevicesCommandRepository(
         }
     }
 
-    public async Task<Result> DeleteDevice(Device device, CancellationToken cancellationToken)
+    public async Task<Result> DeleteDevice(Guid deviceId, CancellationToken cancellationToken)
     {
-        var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
-
         try
         {
-            context.Devices.Remove(device);
-            await context.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
+            // The foreign keys in the database delete everything that the device owns.
+            await context.Devices
+                .Where(x => x.Id == deviceId)
+                .ExecuteDeleteAsync(cancellationToken);
+
             return Result.Success();
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[DeviceId: {DeviceId}] Error while deleting device.", device.Id);
-            await transaction.RollbackAsync(cancellationToken);
+            logger.LogError(ex, "[DeviceId: {DeviceId}] Error while deleting device.", deviceId);
             return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
-
         }
     }
 
@@ -106,14 +104,9 @@ public class DevicesCommandRepository(
         .FirstOrDefaultAsync(x => x.Id == deviceId, cancellationToken);
 
     public Task<Device?> GetDeviceForDeletion(Guid deviceId, CancellationToken cancellationToken) => context.Devices
+        .AsNoTracking()
         .Where(x => x.Id == deviceId)
         .Include(x => x.HomeReference)
         .Include(x => x.Operations)
-        .Include(x => x.Dashboards)
-        .Include(x => x.Tile)
-            .ThenInclude(x => x!.SwitchOperation)
-        .Include(x => x.Tile)
-            .ThenInclude(x => x.DisplayableOperation)
-        .AsSplitQuery()
         .FirstOrDefaultAsync(cancellationToken);
 }
