@@ -1,9 +1,11 @@
+using Senswave.Automations.Domain.Options;
 using Senswave.Automations.Domain.Repositories;
 using Senswave.Automations.Domain.Services;
 
 namespace Senswave.Automations.Application.Features.PutConditionToAutomation;
 
 public class PutConditionHandler(
+    IOptions<AutomationOptions> options,
     ICommandAutomationRepository commandAutomationRepository,
     IAutomationAccessService automationAccessService,
     IAutomationConditionService conditionService,
@@ -21,6 +23,9 @@ public class PutConditionHandler(
 
         if (canManage.IsFailure)
             return Result.Failure(canManage.Errors);
+
+        if (automation.Conditions.Count >= options.Value.Limits.ConditionsPerAutomation)
+            return Result.Failure(PutConditionErrors.ConditionsLimitReached);
 
         var canActOperation = await automationAccessService.CanActDevices(
             automation.HomesReference.HomeId, [request.AutomationCondition!.OperationId], request.UserId, cancellationToken);

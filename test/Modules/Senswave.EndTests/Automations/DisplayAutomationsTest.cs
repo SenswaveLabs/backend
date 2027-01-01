@@ -54,6 +54,36 @@ public class DisplayAutomationsTest(BaseTestEnvironment factory) : BaseFeatureTe
         AutomationAssertions.AssertNewAutomationContract(automation, entities.OperationId1);
     }
 
+    [Fact]
+    public async Task DisplayReturnsEveryPartOfEachAutomationOnce()
+    {
+        // Arrange
+        var client = await CreateUser();
+        var entities = await SetUpTestEntities();
+        var otherOperationId = await PostBooleanOperation(entities.DeviceId);
+        Guid[] operationIds = [entities.OperationId1, otherOperationId];
+        var automationId = await PostAutomation(
+            entities.HomeId,
+            [.. operationIds.Select(id => CreateCondition(id))],
+            [.. operationIds.Select(id => CreateResult(id, JsonValue.Create(true)))],
+            [.. operationIds.Select(CreateTrigger)]);
+
+        // Act
+        var response = await client.GetAsync($"{Paths.AutomationPath}/display?homeId={entities.HomeId}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var items = JsonNode.Parse(await response.Content.ReadAsStringAsync())!["items"]!.AsArray();
+        Assert.Equal(2, items.Count);
+        var automation = items.Single(item => item!["id"]!.GetValue<Guid>() == automationId)!;
+
+        foreach (var part in new[] { "triggers", "conditions", "results" })
+        {
+            var ids = automation[part]!.AsArray().Select(x => x!["operationId"]!.GetValue<Guid>());
+            Assert.Equal(operationIds.Order(), ids.Order());
+        }
+    }
+
     [Theory]
     [MemberData(nameof(HomePriviliges))]
     public async Task FriendWithProperPrivilegeCanGetAutomations(string privilege)

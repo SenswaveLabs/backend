@@ -26,7 +26,7 @@ internal sealed class AutomationActionService(
     IPublishMessageBus bus) : IAutomationActionService
 {
     public async Task ProcessAutomationWithEvent(
-        IList<Automation> automations,
+        IReadOnlyCollection<Guid> automationIds,
         Guid operationId,
         JsonNode? value,
         CancellationToken cancellationToken)
@@ -40,13 +40,13 @@ internal sealed class AutomationActionService(
 
         var automationsThatRan = new List<Automation>();
 
-        foreach (var candidate in automations)
+        foreach (var automationId in automationIds)
         {
             var startedAt = Stopwatch.GetTimestamp();
 
             try
             {
-                var executed = await Execute(candidate.Id, operationId, value, cancellationToken);
+                var executed = await Execute(automationId, operationId, value, cancellationToken);
 
                 metrics.RecordRun(executed, Stopwatch.GetElapsedTime(startedAt));
 
@@ -57,7 +57,7 @@ internal sealed class AutomationActionService(
             {
                 // The transaction of this automation was rolled back. The others still run,
                 // and the runs that were already allowed are still published below.
-                logger.LogError(ex, "[AutomationId: {AutomationId}] Failed to process automation.", candidate.Id);
+                logger.LogError(ex, "[AutomationId: {AutomationId}] Failed to process automation.", automationId);
                 metrics.RecordException(Stopwatch.GetElapsedTime(startedAt));
             }
         }

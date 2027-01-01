@@ -6,14 +6,10 @@ namespace Senswave.Automations.Infrastructure.Repositories;
 
 internal sealed class QueryAutomationRepository(AutomationsContext context) : IQueryAutomationRepository
 {
-    public Task<List<Automation>> GetAutomationsByHomeIdAndTrigger(Guid homeId, Guid operationId, CancellationToken cancellationToken) => context.Automations
-        .Include(a => a.HomesReference)
+    public Task<List<Guid>> GetAutomationIdsByHomeIdAndTrigger(Guid homeId, Guid operationId, CancellationToken cancellationToken) => context.Automations
         .Where(a => a.HomesReference.HomeId == homeId)
         .Where(a => a.Triggers.Any(t => t.OperationId == operationId))
-        .Include(a => a.Conditions)
-        .Include(a => a.Results)
-        .Include(a => a.Triggers)
-        .AsNoTracking()
+        .Select(a => a.Id)
         .ToListAsync(cancellationToken);
 
     public Task<Automation?> GetAutomationByName(Guid homeId, string name, CancellationToken cancellationToken) => context.Automations
@@ -27,6 +23,8 @@ internal sealed class QueryAutomationRepository(AutomationsContext context) : IQ
         .Include(a => a.Conditions)
         .Include(a => a.Results)
         .Include(a => a.Triggers)
+        .AsNoTracking()
+        .AsSplitQuery()
         .ToListAsync(cancellationToken);
 
     public Task<Automation?> GetAutomation(Guid automationId, CancellationToken cancellationToken) => context.Automations

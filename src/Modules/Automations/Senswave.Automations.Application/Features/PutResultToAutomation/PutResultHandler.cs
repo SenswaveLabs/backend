@@ -1,9 +1,11 @@
+using Senswave.Automations.Domain.Options;
 using Senswave.Automations.Domain.Repositories;
 using Senswave.Automations.Domain.Services;
 
 namespace Senswave.Automations.Application.Features.PutResultToAutomation;
 
 public class PutResultHandler(
+    IOptions<AutomationOptions> options,
     IAutomationAccessService automationAccessService,
     ICommandAutomationRepository commandAutomationRepository,
     ICommandResultRepository commandResultRepository,
@@ -21,6 +23,9 @@ public class PutResultHandler(
 
         if (canManage.IsFailure)
             return Result.Failure(canManage.Errors);
+
+        if (automation.Results.Count >= options.Value.Limits.ResultsPerAutomation)
+            return Result.Failure(PutResultErrors.ResultsLimitReached);
 
         if (request.Result!.OperationId is { } operationId)
         {
