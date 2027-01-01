@@ -1,5 +1,7 @@
 using Senswave.Homes.Domain.Homes.Repositories;
 using Senswave.Homes.Domain.Homes.Services;
+using Senswave.Integration.Automations.RemoveHomeAutomations;
+using Senswave.Integration.Devices.RemoveHomeDevices;
 
 namespace Senswave.Homes.Application.Homes.Features.DeleteHome;
 
@@ -8,6 +10,8 @@ public class DeleteHomeHandler(
     IHomeAccessService accessService,
     IHomeQueryRepository queryRepository,
     IHomeCommandRepository repository,
+    IRequestClient<RemoveHomeAutomationsRequest> removeAutomationsClient,
+    IRequestClient<RemoveHomeDevicesRequest> removeDevicesClient,
     IPublishMessageBus messageBus,
     ILogger<DeleteHomeHandler> logger) : ICommandHandler<DeleteHomeCommand>
 {
@@ -23,6 +27,24 @@ public class DeleteHomeHandler(
             return Result.Failure(DeleteHomeErrors.HomeNotFound);
 
         var targetUserIds = home.HomeSharing.Select(sharing => sharing.UserId).Append(home.OwnerId).Distinct().ToArray();
+
+        var automationsResponse = await removeAutomationsClient.GetResponse<RemoveHomeAutomationsResponse>(
+            new RemoveHomeAutomationsRequest { HomeId = request.HomeId }, cancellationToken);
+
+        if (automationsResponse.Message.IsFailure)
+        {
+            logger.LogError("[HomeId: {HomeId}] Failed to delete automations of the home.", request.HomeId);
+            return Result.Failure(automationsResponse.Message.Error);
+        }
+
+        var devicesResponse = await removeDevicesClient.GetResponse<RemoveHomeDevicesResponse>(
+            new RemoveHomeDevicesRequest { HomeId = request.HomeId }, cancellationToken);
+
+        if (devicesResponse.Message.IsFailure)
+        {
+            logger.LogError("[HomeId: {HomeId}] Failed to delete devices of the home.", request.HomeId);
+            return Result.Failure(devicesResponse.Message.Error);
+        }
 
         var result = await repository.RemoveHome(request.HomeId, cancellationToken);
 

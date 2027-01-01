@@ -25,8 +25,7 @@ Every delete follows the same steps:
 Every step gives the same result when it runs twice. When a step fails, the delete returns an error and
 the item still exists, so the user can send the same delete again and it finishes the work.
 
-The deletes of a subscription, a broker, an operation and a device follow this rule now. The delete of a
-home follows in the next pull request.
+The deletes of a subscription, a broker, an operation, a device and a home follow this rule.
 
 - A subscription delete sends `UnlinkDataPointsRequest` to Devices. The operations that used the data
   point stay without one, and an action on them answers 409 `OperationNotLinked`.
@@ -40,6 +39,11 @@ home follows in the next pull request.
 - A device delete sends the same request with all operations of the device. Then it deletes the device, and
   the foreign keys in the database delete everything that the device owns. A new table that belongs to a
   device needs a key that cascades. The subscriptions stay on the broker.
+- A home delete sends `RemoveHomeAutomationsRequest` to Automations and then `RemoveHomeDevicesRequest` to
+  Devices. Automations deletes the automations of the home. Devices deletes the devices one by one, so a
+  delete that runs out of time has already done a part of the work. Then Homes deletes the home with its
+  rooms, sharings and invitations. The broker and its subscriptions stay, and another home can use the
+  broker. Apps get only the events of the home, because these already end all live updates of its devices.
 
 ## Alternatives considered
 
@@ -58,7 +62,9 @@ home follows in the next pull request.
   backend change. An older app deletes a used item without a warning.
 - When the last step fails, the other modules are already changed and the item still exists. For
   example, an operation is unlinked although its subscription is still there, or an automation is
-  disabled although its operation is still there.
+  disabled although its operation is still there. A home can lose its automations and some of its devices
+  and still exist. Apps then get no event for these devices and see the change when they load the home
+  again.
 - A client can start while its broker is being deleted, and its owner could not stop it afterwards.
   So a broker delete stops the client a second time, and a client start checks that the broker still
   exists.
@@ -80,7 +86,16 @@ home follows in the next pull request.
   lock of the device. It can write a removed position or an extra tile reading back, lose its own
   dashboard change, or answer 500. The user removes the position or sets the tile again, or repeats the
   request.
-- Accepted gap: a device delete that runs at the same time as a delete of a subscription or broker that it
-  uses can end in a deadlock. The database then stops one of them, and it answers 500. Nothing is half
-  deleted, and the same delete works when it is sent again.
+- Accepted gap: a request can create an automation or a device while its home is being deleted, after the
+  step that deletes the automations or the devices. It stays in the database without a home, and nobody can
+  reach it. Only a change in the database removes it: delete the rows of `HomeReferences` in both modules
+  whose home no longer exists.
+- Accepted gap: a home delete does not change automations of other homes that use its operations. Only
+  automations saved before [backend#340](https://github.com/SenswaveLabs/backend/pull/340) can do that.
+  Such an automation stays enabled and asks for no review, and a condition on a deleted operation stops
+  its runs.
+- Accepted gap: two deletes that run at the same time can end in a deadlock: a device or home delete with a
+  delete of a subscription or broker that it uses, or a home delete with an operation or device delete in
+  that home, because both lock several automations. The database then stops one of them, and it answers
+  500. No device is half deleted, and the same delete works when it is sent again.
 - A new delete with dependents in another module needs a request message that is safe to repeat.

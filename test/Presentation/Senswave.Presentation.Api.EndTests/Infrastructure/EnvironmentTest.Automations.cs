@@ -1,8 +1,8 @@
 namespace Senswave.Presentation.Api.EndTests.Infrastructure;
 
 /// <summary>
-/// Helpers for automations. The API does not delete the automations of a home together with the
-/// home, so each of them has its own entry in <see cref="Tracker"/>.
+/// Helpers for automations. Each of them has its own entry in <see cref="Tracker"/>, and also goes
+/// with its home.
 /// </summary>
 public abstract partial class EnvironmentTest
 {

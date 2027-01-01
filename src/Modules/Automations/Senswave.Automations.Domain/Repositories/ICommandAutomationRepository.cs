@@ -13,4 +13,5 @@ public interface ICommandAutomationRepository
     Task<HomeReference?> GetHomeReference(Guid homeId, Guid userId, CancellationToken cancellationToken);
     Task<Result> CreateHomeReference(HomeReference homeReference, CancellationToken cancellationToken);
     Task<Result> DeleteHomeReference(HomeReference homeReference, CancellationToken cancellationToken);
+    Task<Result> DeleteHomeReferences(Guid homeId, CancellationToken cancellationToken);
 }

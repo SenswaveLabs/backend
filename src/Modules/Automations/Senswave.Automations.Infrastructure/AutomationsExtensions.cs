@@ -27,6 +27,7 @@ public static class AutomationsExtensions
         services.RegisterConsumer<AutomationTriggerConsumer>();
         services.RegisterConsumer<AutomationsRemovalConsumer>();
         services.RegisterConsumer<RemoveOperationsFromAutomationsConsumer>();
+        services.RegisterConsumer<RemoveHomeAutomationsConsumer>();
 
         services.AddSingleton<AutomationsMetrics>();
 

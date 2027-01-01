@@ -38,7 +38,7 @@ configuration decide which widgets, tiles and automation conditions fit.
 
 ## After a delete
 
-A user can delete a subscription, a broker, a device, an operation or a widget that is in use
+A user can delete a home, a subscription, a broker, a device, an operation or a widget that is in use
 ([ADR 0020](../adr/0020-delete-dependents-first.md)).
 
 - An operation can be without a data point. It keeps its history and widgets, but receives no data
@@ -51,6 +51,8 @@ A user can delete a subscription, a broker, a device, an operation or a widget t
   removes it from every dashboard.
 - Deleting a device also deletes its operations with their history, its widgets, dashboards and sharings.
   The topic subscriptions stay on the broker, and another device can use them.
+- Deleting a home also deletes its rooms, sharings, invitations, devices with everything they own, and
+  automations. The broker and its subscriptions stay, and another home can use the broker.
 - An automation that used a deleted operation loses those triggers, conditions and results, is disabled
   and asks for a review. The review names the deleted operations. Enabling the automation clears it.
   An automation without a trigger or without a result cannot be enabled until the missing part is added.

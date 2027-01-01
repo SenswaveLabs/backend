@@ -11,7 +11,8 @@ internal sealed class DeleteHomeEndpoint : IEndpoint
             .Produces(204)
             .Produces<ErrorProblemDetails>(400)
             .Produces<ErrorProblemDetails>(403)
-            .Produces<ErrorProblemDetails>(404);
+            .Produces<ErrorProblemDetails>(404)
+            .Produces<ErrorProblemDetails>(500);
     }
 
     [Authorize(AuthenticationSchemes = "Identity.Bearer")]

@@ -68,6 +68,7 @@ public static class DevicesExtenstions
         services.RegisterConsumer<OperationValueCheck>();
         services.RegisterConsumer<UnlinkDataPointsConsumer>();
         services.RegisterConsumer<UnassignRoomDevicesConsumer>();
+        services.RegisterConsumer<RemoveHomeDevicesConsumer>();
 
         return services;
     }
