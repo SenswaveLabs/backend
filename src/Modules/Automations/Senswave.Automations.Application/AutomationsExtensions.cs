@@ -15,6 +15,7 @@ public static class AutomationsExtensions
         services.AddTransient<IAutomationConditionService, AutomationConditionService>();
         services.AddTransient<IAutomationResultService, AutomationResultService>();
         services.AddTransient<IAutomationTriggerService, AutomationTriggerService>();
+        services.AddScoped<IAutomationOperationsService, AutomationOperationsService>();
 
         services.AddMediatR(config => config.RegisterServicesFromAssembly(assembly));
         services.AddValidatorsFromAssembly(assembly);

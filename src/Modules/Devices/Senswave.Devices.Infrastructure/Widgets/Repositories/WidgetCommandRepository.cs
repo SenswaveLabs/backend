@@ -66,33 +66,6 @@ public class WidgetCommandRepository(
         }
     }
 
-    public async Task<Result> DeleteWidget(Guid widgetId, CancellationToken cancellationToken)
-    {
-        var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
-
-        try
-        {
-            var widget = await context.Widgets
-                .Where(x => x.Id == widgetId)
-                .FirstOrDefaultAsync(cancellationToken);
-
-            if (widget is null)
-                return Result.Success();
-
-            context.Widgets.Remove(widget);
-            await context.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-
-            return Result.Success();
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "[WidgetId: {WidgetId}] Failed to delete widget.", widgetId);
-            await transaction.RollbackAsync(cancellationToken);
-            return Result.Failure(Error.ServerError("TransactionFailed", "Unexpected error occurred. Please try again."));
-        }
-    }
-
     public Task<bool> WidgetNameUsed(Guid operationId, string name, CancellationToken cancellationToken) => context.Widgets
         .Where(x => x.OperationId == operationId)
         .Where(x => x.Name == name)

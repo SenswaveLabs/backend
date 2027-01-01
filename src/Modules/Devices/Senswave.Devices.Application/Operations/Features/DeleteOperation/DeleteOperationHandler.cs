@@ -1,8 +1,8 @@
 using Senswave.Abstractions.Messaging.Interfaces;
-using Senswave.Devices.Domain.Devices.Factory;
-using Senswave.Devices.Domain.Devices.Repositories;
+using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Operations.Repositories;
 using Senswave.Devices.Domain.Operations.Services;
+using Senswave.Integration.Automations.RemoveOperations;
 using Senswave.Integration.Devices.Events;
 
 namespace Senswave.Devices.Application.Operations.Features.DeleteOperation;
@@ -11,9 +11,8 @@ public class DeleteOperationHandler(
     TimeProvider timeProvider,
     IOperationAccessService accessService,
     IOperationQueryRepository queryRepository,
-    IDeviceQueryRepository deviceQueryRepository,
-    DeviceTileFactory deviceTileFactory,
-    IOperationCommandRepository commandRepository,
+    IRequestClient<RemoveOperationsFromAutomationsRequest> removeFromAutomationsClient,
+    IDeviceContentService contentService,
     ILogger<DeleteOperationHandler> logger,
     IPublishMessageBus messageBus) : ICommandHandler<DeleteOperationCommand>
 {
@@ -24,48 +23,81 @@ public class DeleteOperationHandler(
         if (canManage.IsFailure)
             return Result.Failure(canManage.Errors);
 
-        var deviceId = await queryRepository.GetDeviceIdByOperationId(request.OperationId, cancellationToken);
+        var operation = await queryRepository.GetOperation(request.OperationId, cancellationToken);
 
-        var hasWidget = await queryRepository.OperationHasWidget(request.OperationId, cancellationToken);
-
-        if (hasWidget)
+        if (operation is null)
         {
-            logger.LogWarning("[OperationId: {OperationId}] User attempted to delete operation with widgets.",
-                request.OperationId);
-            return Result.Failure(DeleteOperationErrors.WidgetConflict);
+            logger.LogWarning("[OperationId: {OperationId}] Operation not found before deletion.", request.OperationId);
+            return Result.Failure(DeleteOperationErrors.OperationNotFound);
         }
 
-        var devices = await deviceQueryRepository.GetDevicesWithTileByOperations([request.OperationId], cancellationToken);
-        var usedInDeviceTile = devices.Any(device =>
-            deviceTileFactory.Create(device) is { IsSuccess: true } tile &&
-            tile.Data.OperationIds.Contains(request.OperationId));
+        var automationsResponse = await removeFromAutomationsClient
+            .GetResponse<RemoveOperationsFromAutomationsResponse>(
+                new RemoveOperationsFromAutomationsRequest { OperationIdToName = new() { [operation.Id] = operation.Name } },
+                cancellationToken);
 
-        if (usedInDeviceTile)
+        if (automationsResponse.Message.IsFailure)
         {
-            logger.LogWarning("[OperationId: {OperationId}] User attempted to delete operation used in device tile.",
-                request.OperationId);
-            return Result.Failure(DeleteOperationErrors.DeviceTileConfilict);
+            logger.LogError("[OperationId: {OperationId}] Failed to remove operation from automations.", operation.Id);
+            return Result.Failure(automationsResponse.Message.Error);
         }
 
-        var result = await commandRepository.DeleteOperation(request.OperationId, cancellationToken);
+        var removal = await contentService.RemoveOperation(operation.DeviceId, operation.Id, cancellationToken);
 
-        if (result.IsFailure)
+        if (removal.IsFailure)
         {
-            logger.LogError("[OperationId: {OperationId}] Failed to delete operation.",
-                request.OperationId);
-            return Result.Failure(result.Errors);
+            logger.LogWarning("[OperationId: {OperationId}] Failed to delete operation.", operation.Id);
+            return Result.Failure(removal.Errors);
         }
 
-        logger.LogInformation("[OperationId: {OperationId}] Successfully deleted operation.",
-            request.OperationId);
+        logger.LogInformation("[OperationId: {OperationId}] Successfully deleted operation.", operation.Id);
+
+        var occurredAtUtc = timeProvider.GetUtcNow().UtcDateTime;
+
         await messageBus.Publish(new DeviceConfigurationChangedEvent
         {
-            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
-            DeviceId = deviceId,
-            OperationId = request.OperationId,
+            OccurredAtUtc = occurredAtUtc,
+            DeviceId = operation.DeviceId,
+            OperationId = operation.Id,
             ChangeType = DeviceConfigurationChangeType.Operations,
             Change = DeviceChangeKind.Deleted
         }, cancellationToken);
+
+        foreach (var widgetId in removal.Data.WidgetIds)
+        {
+            await messageBus.Publish(new DeviceConfigurationChangedEvent
+            {
+                OccurredAtUtc = occurredAtUtc,
+                DeviceId = operation.DeviceId,
+                WidgetId = widgetId,
+                ChangeType = DeviceConfigurationChangeType.Widgets,
+                Change = DeviceChangeKind.Deleted
+            }, cancellationToken);
+        }
+
+        foreach (var dashboardId in removal.Data.ChangedDashboardIds)
+        {
+            await messageBus.Publish(new DeviceConfigurationChangedEvent
+            {
+                OccurredAtUtc = occurredAtUtc,
+                DeviceId = operation.DeviceId,
+                DashboardId = dashboardId,
+                ChangeType = DeviceConfigurationChangeType.Dashboards,
+                Change = DeviceChangeKind.Updated
+            }, cancellationToken);
+        }
+
+        if (removal.Data.DeviceReset)
+        {
+            await messageBus.Publish(new DeviceConfigurationChangedEvent
+            {
+                OccurredAtUtc = occurredAtUtc,
+                DeviceId = operation.DeviceId,
+                ChangeType = DeviceConfigurationChangeType.Metadata,
+                Change = DeviceChangeKind.Updated
+            }, cancellationToken);
+        }
+
         return Result.Success();
     }
 }

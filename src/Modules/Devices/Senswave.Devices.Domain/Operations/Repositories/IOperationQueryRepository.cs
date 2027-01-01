@@ -18,8 +18,6 @@ public interface IOperationQueryRepository
 
     Task<bool> AreOperationsInHome(Guid homeId, IReadOnlyCollection<Guid> operationIds, CancellationToken cancellationToken);
 
-    Task<bool> OperationHasWidget(Guid operationId, CancellationToken cancellationToken);
-
     Task<Guid> GetDeviceIdByOperationId(Guid operationId, CancellationToken cancellationToken);
 
     Task<int> CountOperationsByDevice(Guid deviceId, CancellationToken cancellationToken);

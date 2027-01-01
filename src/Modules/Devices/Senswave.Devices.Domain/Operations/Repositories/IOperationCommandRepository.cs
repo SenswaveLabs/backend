@@ -17,8 +17,6 @@ public interface IOperationCommandRepository
 
     Task<Result> UpdateOperation(Operation operation, Guid? dataPointId, CancellationToken cancellationToken);
 
-    Task<Result> DeleteOperation(Guid operationId, CancellationToken cancellationToken);
-
     Task<Device?> GetDevice(Guid deviceId, CancellationToken cancellationToken);
 
     Task<DataPoint?> GetDataPoint(Guid dataPointId, CancellationToken cancellationToken);

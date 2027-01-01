@@ -116,7 +116,7 @@ The live updates hub `signalr/liveupdates/live` is not an endpoint of this table
 | GET | devices/datapoints | 1 | `DataPointTests.DataPoint_Lifecycle` (a free and a used data point), `DeviceAccessTests.Intruder_CannotReachTheDevice` (404 for a stranger), `UpgradeTests.AfterUpgrade_TheDataSetSurvived` | 3 |
 | GET | devices/datapoints/{dataPointId} | 1 | `DataPointTests.DataPoint_Lifecycle` (a free and a used data point), `DeviceAccessTests.Intruder_CannotReachTheDevice` (404 for a stranger), `UpgradeTests.AfterUpgrade_TheDataSetSurvived` | 3 |
 | POST | devices/operations | 1 | `OperationTests.Operation_LifecycleAndTypes` | 3 |
-| DELETE | devices/operations/{operationId} | 1 | `OperationTests.Operation_LifecycleAndTypes`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
+| DELETE | devices/operations/{operationId} | 1 | `OperationTests.Operation_LifecycleAndTypes`, `OperationTests.Operation_DeleteWithAWidgetAndATile`, `AutomationTests.DeletingAnOperation_AsksForAReview`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
 | GET | devices/operations/display | 1 | `OperationTests.Operation_LifecycleAndTypes` | 3 |
 | GET | devices/operations/{operationId} | 2 | `OperationTests.Operation_LifecycleAndTypes` (`dataPointId` and no topic), `UpgradeTests.AfterUpgrade_TheDataSetSurvived` | 3 |
 | GET | devices/operations/{operationId} | 1 | `OperationTests.Operation_LifecycleAndTypes` | 3 |
@@ -134,13 +134,13 @@ The live updates hub `signalr/liveupdates/live` is not an endpoint of this table
 | GET | devices/widgets/{widgetId}/values | 1 | `WidgetTests.Widget_LifecycleStateAndTypes` | 3 |
 | PUT | devices/widgets/{widgetId}/state | 1 | `WidgetTests.Widget_LifecycleStateAndTypes` | 3 |
 | PATCH | devices/widgets/{widgetId} | 1 | `WidgetTests.Widget_LifecycleStateAndTypes`, `DeviceAccessTests.Intruder_CannotReachTheDevice` | 3 |
-| PUT | automations/{automationId}/state | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationAccessTests.AccessFollowsTheHomeSharing`, `AutomationMessagingTests` (through `SetAutomationState`) | 4 |
+| PUT | automations/{automationId}/state | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationTests.DeletingAnOperation_AsksForAReview` (clears the review), `AutomationAccessTests.AccessFollowsTheHomeSharing`, `AutomationMessagingTests` (through `SetAutomationState`) | 4 |
 | POST | automations | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationMessagingTests` (through `CreateAutomation`), `UpgradeTests.BeforeUpgrade_CreatesTheDataSet` (through `CreateUpgradeResource`) | 4 |
 | DELETE | automations/{automationId} | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationAccessTests.AccessFollowsTheHomeSharing` (404 for a stranger), `UpgradeTests.AfterUpgrade_TheDataSetSurvived` | 4 |
 | DELETE | automations/conditions/{conditionId} | 1 | `AutomationTests.OwnerAddsAndRemovesTriggersConditionsAndResults` | 4 |
 | DELETE | automations/results/{resultId} | 1 | `AutomationTests.OwnerAddsAndRemovesTriggersConditionsAndResults` | 4 |
 | GET | automations/display | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationAccessTests.AccessFollowsTheHomeSharing` (404 for a stranger), `AutomationMessagingTests`, `UpgradeTests.AfterUpgrade_TheDataSetSurvived` | 4 |
-| GET | automations/{automationId} | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationAccessTests.AccessFollowsTheHomeSharing` (404 for a stranger), `AutomationMessagingTests`, `UpgradeTests.AfterUpgrade_TheDataSetSurvived` | 4 |
+| GET | automations/{automationId} | 1 | `AutomationTests.OwnerManagesAnAutomation`, `AutomationTests.DeletingAnOperation_AsksForAReview` (the review), `AutomationAccessTests.AccessFollowsTheHomeSharing` (404 for a stranger), `AutomationMessagingTests`, `UpgradeTests.AfterUpgrade_TheDataSetSurvived` | 4 |
 | PUT | automations/conditions/{automationId} | 1 | `AutomationTests.OwnerAddsAndRemovesTriggersConditionsAndResults` | 4 |
 | PUT | automations/results/{automationId} | 1 | `AutomationTests.OwnerAddsAndRemovesTriggersConditionsAndResults` | 4 |
 | DELETE | automations/triggers/{triggerId} | 1 | `AutomationTests.OwnerAddsAndRemovesTriggersConditionsAndResults` | 4 |

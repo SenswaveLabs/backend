@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.SignalR;
+using Senswave.Integration.Automations.Events;
 using Senswave.Integration.Homes.Events;
 using Senswave.LiveUpdates.Api.Diagnostics;
 using Senswave.LiveUpdates.Api.Events;
+using Senswave.LiveUpdates.Api.Events.Automations;
 using Senswave.LiveUpdates.Api.Events.Homes;
 using Senswave.LiveUpdates.Api.Extensions;
 using Senswave.LiveUpdates.Api.Hubs;
@@ -50,6 +52,15 @@ internal sealed class HomesUpdateService(
             update.OccurredAtUtc));
 
         return Send(update.HomeId, update.EventId, HomesLiveEventNames.HomeDataSourceUpdate, payload,
+            [update.HomeId.ToHomesGroupName()]);
+    }
+
+    public Task UpdateAutomationReview(AutomationReviewRequiredEvent update, CancellationToken cancellationToken)
+    {
+        var payload = Serialize(new AutomationRequiresReviewLiveEvent(
+            update.EventId, update.HomeId, update.AutomationId, update.OccurredAtUtc));
+
+        return Send(update.HomeId, update.EventId, AutomationsLiveEventNames.AutomationRequiresReview, payload,
             [update.HomeId.ToHomesGroupName()]);
     }
 

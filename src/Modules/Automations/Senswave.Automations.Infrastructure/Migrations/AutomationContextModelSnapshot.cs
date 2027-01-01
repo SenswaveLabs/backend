@@ -52,6 +52,20 @@ namespace Senswave.Automations.Infrastructure.Migrations
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Review", "Senswave.Automations.Domain.Entities.Automation.Review#AutomationReview", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.PrimitiveCollection<string[]>("DeletedOperations")
+                                .IsRequired()
+                                .HasColumnType("text[]")
+                                .HasColumnName("ReviewDeletedOperations");
+
+                            b1.Property<int>("Type")
+                                .HasColumnType("integer")
+                                .HasColumnName("ReviewType");
+                        });
+
                     b.ComplexProperty(typeof(Dictionary<string, object>), "RunState", "Senswave.Automations.Domain.Entities.Automation.RunState#AutomationRunState", b1 =>
                         {
                             b1.IsRequired();

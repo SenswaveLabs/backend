@@ -64,9 +64,6 @@ public class DisplayReadingsTests(BaseTestEnvironment factory) : BaseFeatureTest
             Assert.Equal("Boolean", reading["operationType"]!.GetValue<string>());
             Assert.False(reading["value"]!.GetValue<bool>());
         }
-
-        Assert.Equal(HttpStatusCode.Conflict, (await client.DeleteAsync($"{Paths.OperationsPath}/{additional}")).StatusCode);
-        Assert.Equal(HttpStatusCode.Conflict, (await client.DeleteAsync($"{Paths.OperationsPath}/{primary}")).StatusCode);
     }
 
     [Theory]
@@ -108,7 +105,7 @@ public class DisplayReadingsTests(BaseTestEnvironment factory) : BaseFeatureTest
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task CannotDeletePrimaryOrAdditionalReadingUntilUnassigned(bool deletePrimary)
+    public async Task DeletingPrimaryOrAdditionalReadingResetsTheTile(bool deletePrimary)
     {
         var client = CreateUnauthorizedClient();
         await AuthorizeClientAsUser(client);
@@ -126,8 +123,10 @@ public class DisplayReadingsTests(BaseTestEnvironment factory) : BaseFeatureTest
         Assert.Equal(HttpStatusCode.NoContent, assign.StatusCode);
         var operationId = deletePrimary ? primary : additional;
         var response = await client.DeleteAsync($"{Paths.OperationsPath}/{operationId}");
-        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
-        var display = await client.GetAsync($"{Paths.DevicesPath}/{deviceId}/display");
-        Assert.Equal(HttpStatusCode.OK, display.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var display = JsonNode.Parse(await client.GetStringAsync($"{Paths.DevicesPath}/{deviceId}/display"))!;
+        Assert.Equal("Default", display["tile"]!["type"]!.GetValue<string>());
+        var keptId = deletePrimary ? additional : primary;
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"{Paths.OperationsPath}/{keptId}")).StatusCode);
     }
 }

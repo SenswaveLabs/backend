@@ -82,27 +82,6 @@ internal sealed class OperationCommandRepository(
         }
     }
 
-    public async Task<Result> DeleteOperation(Guid operationId, CancellationToken cancellationToken)
-    {
-        try
-        {
-            var operation = await context.Operations
-                .FirstOrDefaultAsync(x => x.Id == operationId, cancellationToken);
-
-            if (operation is null)
-                return Result.Success();
-
-            context.Operations.Remove(operation);
-            await context.SaveChangesAsync(cancellationToken);
-            return Result.Success();
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "[OperationId: {OperationId}] Failed to commit changes.", operationId);
-            return Result.Failure(Error.ServerError("TransactionError", "Unexpected error occurred. Please try again."));
-        }
-    }
-
     public Task<Device?> GetDevice(Guid deviceId, CancellationToken cancellationToken) => context.Devices
         .Where(x => x.Id == deviceId)
         .Include(x => x.HomeReference)

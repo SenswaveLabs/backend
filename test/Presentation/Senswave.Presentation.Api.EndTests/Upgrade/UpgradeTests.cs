@@ -411,9 +411,9 @@ public class UpgradeTests(EnvironmentFixture fixture, ITestOutputHelper output) 
         var room = await Assert.StatusAndBody<JsonObject>(HttpStatusCode.OK, renamed);
         Assert.Equal(NewRoomName, room["name"]?.GetValue<string>());
 
-        // Act: delete the devices part from the bottom up. The API refuses to delete an operation
-        // with a widget or a tile, and a device with an operation or a dashboard, and it keeps the
-        // devices of a deleted home. The device sharing goes with the device.
+        // Act: delete the devices part from the bottom up. The API refuses to delete a device with an
+        // operation or a dashboard, and it keeps the devices of a deleted home. The device sharing
+        // goes with the device.
         using (var resetTile = await Owner.PatchAsync(
             $"{Paths.DevicesPath}/{deviceId}",
             Json(new JsonObject { ["type"] = "Default" })))

@@ -23,6 +23,7 @@ public static class DevicesExtensions
         services.AddScoped<IDataPointAccessService, DataPointAccessService>();
 
         services.AddScoped<IDeviceAccessService, DeviceAccessService>();
+        services.AddScoped<IDeviceContentService, DeviceContentService>();
 
         services.AddScoped<IDashboardAccessService, DashboardAccessService>();
 

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Senswave.Automations.Infrastructure;
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using System.Text.Json.Nodes;
 
 namespace Senswave.EndTests.Automations;
 
@@ -100,5 +101,40 @@ public class DeleteAutomationTests(BaseTestEnvironment factory) : BaseFeatureTes
         Assert.Null(homeReference);
         Assert.Null(condition);
         Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task DeletingAnOperationDisablesTheAutomationsThatUseItAndAsksForAReview()
+    {
+        // Arrange
+        var client = await CreateUser();
+        var entities = await SetUpTestEntities();
+        var (deleted, kept) = (entities.OperationId1, entities.OperationId2);
+        var notUsed = await PostAutomation(entities.HomeId, [], [CreateResult(kept, JsonValue.Create(1))]);
+        var operation = JsonNode.Parse(await client.GetStringAsync($"{Paths.OperationsPath}/{deleted}"))!;
+
+        // Act
+        var response = await client.DeleteAsync($"{Paths.OperationsPath}/{deleted}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        var automation = await AutomationAssertions.GetAutomation(client, entities.AutomationId);
+        Assert.False(automation["isEnabled"]!.GetValue<bool>());
+        Assert.True(automation["review"]!["requiresReview"]!.GetValue<bool>());
+        Assert.Contains(operation["name"]!.GetValue<string>(), automation["review"]!["description"]!.GetValue<string>());
+        Assert.Empty(automation["conditions"]!.AsArray());
+        Assert.Equal(kept, Assert.Single(automation["results"]!.AsArray())!["operationId"]!.GetValue<Guid>());
+
+        var untouched = await AutomationAssertions.GetAutomation(client, notUsed);
+        Assert.True(untouched["isEnabled"]!.GetValue<bool>());
+        Assert.False(untouched["review"]!["requiresReview"]!.GetValue<bool>());
+
+        var enabled = await client.PutAsync(
+            $"{Paths.AutomationPath}/{entities.AutomationId}/state", new JsonObject { ["isEnabled"] = true }.Serialize());
+        Assert.Equal(HttpStatusCode.NoContent, enabled.StatusCode);
+
+        automation = await AutomationAssertions.GetAutomation(client, entities.AutomationId);
+        Assert.False(automation["review"]!["requiresReview"]!.GetValue<bool>());
     }
 }

@@ -1,4 +1,5 @@
 using Senswave.TestInfrastructure.TestEnvironments.Base;
+using System.Text.Json.Nodes;
 
 namespace Senswave.EndTests.Devices.Widgets;
 
@@ -59,6 +60,48 @@ public class DeleteWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         Assert.Equal(HttpStatusCode.NoContent, result.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, getResult.StatusCode);
         Assert.Equal(HttpStatusCode.OK, operationResult.StatusCode);
+    }
+
+    [Fact]
+    public async Task AnotherWidgetCanTakeThePlaceOfADeletedWidget()
+    {
+        // Arrange
+        var client = await AuthorizedUser();
+        var (_, device, operation, widget) = await Arrange();
+        var otherWidget = await PostButtonWidget(operation);
+        var dashboards = new[] { await PostDashboard(device), await PostDashboard(device) };
+        foreach (var dashboard in dashboards)
+            await SetWidgetOnDashboard(dashboard, widget);
+
+        // Act
+        var response = await client.DeleteAsync($"{Paths.WidgetsPath}/{widget}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        foreach (var dashboard in dashboards)
+        {
+            Assert.Empty(await PositionedWidgets(client, dashboard));
+
+            await SetWidgetOnDashboard(dashboard, otherWidget);
+            var position = Assert.Single(await PositionedWidgets(client, dashboard))!;
+            Assert.Equal(otherWidget, position["widgetId"]!.GetValue<Guid>());
+        }
+    }
+
+    [Fact]
+    public async Task SecondDeleteDoesNotFindTheWidget()
+    {
+        // Arrange
+        var client = await AuthorizedUser();
+        var (_, _, _, widget) = await Arrange();
+        await client.DeleteAsync($"{Paths.WidgetsPath}/{widget}");
+
+        // Act
+        var response = await client.DeleteAsync($"{Paths.WidgetsPath}/{widget}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Fact]
@@ -129,6 +172,9 @@ public class DeleteWidgetTest(BaseTestEnvironment factory) : BaseFeatureTest(fac
         Assert.Equal(HttpStatusCode.Forbidden, result.StatusCode);
         Assert.Equal(HttpStatusCode.OK, getResults.StatusCode);
     }
+
+    private static async Task<JsonArray> PositionedWidgets(HttpClient client, Guid dashboard)
+        => JsonNode.Parse(await client.GetStringAsync($"{Paths.DashboardsPath}/{dashboard}"))!["configuration"]!["positionedWidgets"]!.AsArray();
 
     private async Task<(Guid, Guid, Guid, Guid)> Arrange()
     {

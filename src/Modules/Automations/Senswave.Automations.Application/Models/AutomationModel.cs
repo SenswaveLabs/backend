@@ -14,6 +14,8 @@ public class AutomationModel
 
     public bool IsEnabled { get; set; } = false;
 
+    public ReviewModel Review { get; set; } = new();
+
     public DateTime? LastTriggeredAtUtc { get; set; }
 
     public RunLimitsModel RunLimits { get; set; } = new();
@@ -33,6 +35,7 @@ public class AutomationModel
             Icon = automation.Icon,
 
             IsEnabled = automation.IsEnabled,
+            Review = ReviewModel.ToDto(automation.Review),
             LastTriggeredAtUtc = automation.RunState.LastTriggeredAtUtc,
             RunLimits = RunLimitsModel.ToDto(automation, limits, nowUtc),
 

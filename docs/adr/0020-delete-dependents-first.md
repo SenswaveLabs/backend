@@ -25,13 +25,17 @@ Every delete follows the same steps:
 Every step gives the same result when it runs twice. When a step fails, the delete returns an error and
 the item still exists, so the user can send the same delete again and it finishes the work.
 
-The deletes of a subscription and of a broker follow this rule now. The deletes of an operation, a
-device and a home follow in the next pull requests.
+The deletes of a subscription, a broker and an operation follow this rule now. The deletes of a device
+and a home follow in the next pull requests.
 
 - A subscription delete sends `UnlinkDataPointsRequest` to Devices. The operations that used the data
   point stay without one, and an action on them answers 409 `OperationNotLinked`.
 - A broker delete stops the MQTT client, sends `UnlinkDataPointsRequest` to Devices and
   `DetachDataSourceRequest` to Homes, and then deletes the broker.
+- An operation delete sends `RemoveOperationsFromAutomationsRequest` to Automations. The automations that
+  used the operation lose those parts, are disabled and ask for a review. Then Devices deletes the
+  operation with its history, its widgets and their positions on dashboards. A tile or presence that used
+  the operation goes back to default.
 
 ## Alternatives considered
 
@@ -49,7 +53,8 @@ device and a home follow in the next pull requests.
   ([mobile issue 168](https://github.com/SenswaveLabs/mobile/issues/168)) must be released before this
   backend change. An older app deletes a used item without a warning.
 - When the last step fails, the other modules are already changed and the item still exists. For
-  example, an operation is unlinked although its subscription is still there.
+  example, an operation is unlinked although its subscription is still there, or an automation is
+  disabled although its operation is still there.
 - A client can start while its broker is being deleted, and its owner could not stop it afterwards.
   So a broker delete stops the client a second time, and a client start checks that the broker still
   exists.
@@ -63,4 +68,11 @@ device and a home follow in the next pull requests.
   its data source, and only a change in the database repairs it.
 - Accepted gap: when a broker delete fails after the client was stopped, the client stays stopped. Its
   session stays open until the next start or a successful delete.
+- Accepted gap: a request can add a trigger, condition, result or automation while its operation is being
+  deleted. That part stays linked to an operation that no longer exists. Its name is empty, a condition
+  without a value stops the run, and the trigger never fires. The user removes that part by hand.
+- Accepted gap: a dashboard or device edit that runs during an operation or widget delete does not take the
+  lock of the device. It can write a removed position or an extra tile reading back, lose its own
+  dashboard change, or answer 500. The user removes the position or sets the tile again, or repeats the
+  request.
 - A new delete with dependents in another module needs a request message that is safe to repeat.

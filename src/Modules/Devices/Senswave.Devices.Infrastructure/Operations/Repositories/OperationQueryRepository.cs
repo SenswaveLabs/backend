@@ -55,10 +55,6 @@ internal sealed class OperationRepository(DevicesContext context) : IOperationQu
         return count == operationIds.Count;
     }
 
-    public Task<bool> OperationHasWidget(Guid operationId, CancellationToken cancellationToken) => context.Widgets
-        .Where(x => x.Operation!.Id == operationId)
-        .AnyAsync(cancellationToken);
-
     public Task<Guid> GetDeviceIdByOperationId(Guid operationId, CancellationToken cancellationToken) => context.Operations
         .Where(x => x.Id == operationId)
         .Select(x => x.Device!.Id)

@@ -80,7 +80,9 @@ public class DashboardFactory(
         }
     }
 
-    private Result<IDashboard> Create(Dashboard dashboard, bool initialize = false)
+    public Result<IDashboard> Create(Dashboard dashboard) => Create(dashboard, false);
+
+    private Result<IDashboard> Create(Dashboard dashboard, bool initialize)
     {
         try
         {

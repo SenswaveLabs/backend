@@ -118,8 +118,7 @@ public abstract partial class EnvironmentTest
 
     /// <summary>
     /// Creates a widget of <paramref name="type"/> on the operation and registers its delete in
-    /// <see cref="Tracker"/>. The API refuses to delete an operation that has a widget, so create
-    /// the widget after its operation: the tracker deletes it first.
+    /// <see cref="Tracker"/>. The widget also goes with its operation.
     /// </summary>
     protected async Task<Guid> CreateWidget(Guid operationId, string type, JsonObject? configuration = null)
     {
@@ -166,8 +165,7 @@ public abstract partial class EnvironmentTest
 
     /// <summary>
     /// Gives the device a Switch tile on the boolean operation and registers in <see cref="Tracker"/>
-    /// the reset to the default tile, because the API refuses to delete an operation that a tile
-    /// uses. Set the tile after the operation is created: the tracker resets it first.
+    /// the reset to the default tile.
     /// </summary>
     protected async Task SetSwitchTile(Guid deviceId, Guid operationId)
     {

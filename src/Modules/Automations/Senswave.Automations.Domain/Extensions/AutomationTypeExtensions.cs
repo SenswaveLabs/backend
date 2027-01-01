@@ -1,4 +1,5 @@
 using Senswave.Automations.Domain.Enums;
+using Senswave.Automations.Domain.Reviews;
 
 namespace Senswave.Automations.Domain.Extensions;
 
@@ -26,5 +27,11 @@ public static class AutomationTypeExtensions
         "Operation" => TriggerType.Operation,
         "" => TriggerType.Empty,
         _ => TriggerType.Invalid
+    };
+
+    public static string ToDescription(this AutomationReview review) => review.Type switch
+    {
+        AutomationReviewType.OperationDeleted => $"Deleted operations: {string.Join(", ", review.DeletedOperations)}.",
+        _ => string.Empty
     };
 }

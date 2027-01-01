@@ -91,6 +91,42 @@ public class OperationTests(EnvironmentFixture fixture, ITestOutputHelper output
             Assert.Equal(type, (await ReadOperation(typedOperationId))["type"]?.GetValue<string>());
     }
 
+    [Fact]
+    public async Task Operation_DeleteWithAWidgetAndATile()
+    {
+        // Arrange
+        var home = await CreateDeviceHome();
+        var deviceId = await CreateDevice(home);
+        var operationId = await CreateBooleanOperation(deviceId);
+        var widgetId = await CreateWidget(operationId, "Switch");
+        var dashboardId = await CreateDashboard(deviceId);
+        await SetSwitchTile(deviceId, operationId);
+
+        using var place = await Owner.PutAsync($"{Paths.DashboardsPath}/{dashboardId}/widgets", Json(new JsonObject
+        {
+            ["widgetId"] = widgetId,
+            ["row"] = 0,
+            ["rowSpan"] = 1,
+            ["column"] = 0,
+            ["columnSpan"] = 2,
+        }));
+        await Assert.Status(HttpStatusCode.NoContent, place);
+
+        // Act
+        using var delete = await Owner.DeleteAsync($"{Paths.OperationsPath}/{operationId}");
+
+        // Assert: the widget and its position are gone, and the tile is the default one
+        await Assert.Status(HttpStatusCode.NoContent, delete);
+        using var readWidget = await Owner.GetAsync($"{Paths.WidgetsPath}/{widgetId}");
+        await Assert.Status(HttpStatusCode.NotFound, readWidget);
+
+        var dashboard = await ReadJson($"{Paths.DashboardsPath}/{dashboardId}");
+        Assert.Empty(dashboard["configuration"]!["positionedWidgets"]!.AsArray());
+
+        var device = await ReadJson($"{Paths.DevicesPath}/{deviceId}");
+        Assert.Equal("Default", device["tile"]?["type"]?.GetValue<string>());
+    }
+
     private async Task Relink(Guid operationId, Guid dataPointId)
     {
         using var response = await Owner.PatchAsync(

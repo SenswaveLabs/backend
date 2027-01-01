@@ -1,4 +1,5 @@
 using Senswave.Abstractions.Messaging.Interfaces;
+using Senswave.Devices.Domain.Devices.Services;
 using Senswave.Devices.Domain.Widgets.Repositories;
 using Senswave.Devices.Domain.Widgets.Services;
 using Senswave.Integration.Devices.Events;
@@ -8,48 +9,65 @@ namespace Senswave.Devices.Application.Widgets.Features.DeleteWidget;
 public class DeleteWidgetHandler(
     TimeProvider timeProvider,
     IWidgetAccessService accessService,
-    IWidgetCommandRepository commandRepository,
+    IWidgetQueryRepository queryRepository,
+    IDeviceContentService contentService,
     ILogger<DeleteWidgetHandler> logger,
     IPublishMessageBus messageBus) : ICommandHandler<DeleteWidgetCommand>
 {
     public async Task<Result> Handle(DeleteWidgetCommand request, CancellationToken cancellationToken)
     {
-        var isOwner = await accessService.CanManage(request.OwnerId, request.WidgetId, cancellationToken);
+        var canManage = await accessService.CanManage(request.OwnerId, request.WidgetId, cancellationToken);
 
-        if (!isOwner)
+        if (!canManage)
         {
             logger.LogWarning("[WidgetId: {WidgetId}] User does not have access to delete the widget.",
                 request.WidgetId);
-            return Result.Failure(isOwner.Errors);
+            return Result.Failure(canManage.Errors);
         }
 
-        var widget = await commandRepository.GetWidget(request.WidgetId, cancellationToken);
+        var deviceId = await queryRepository.GetDeviceIdByWidgetId(request.WidgetId, cancellationToken);
 
-        if (widget?.Operation is null)
+        if (deviceId == Guid.Empty)
         {
             logger.LogWarning("[WidgetId: {WidgetId}] Widget not found before deletion.", request.WidgetId);
-            return Result.Failure(DeleteWidgetErrors.FailedToRemoveWidget);
+            return Result.Failure(DeleteWidgetErrors.WidgetNotFound);
         }
 
-        var result = await commandRepository.DeleteWidget(request.WidgetId, cancellationToken);
+        var removal = await contentService.RemoveWidget(deviceId, request.WidgetId, cancellationToken);
 
-        if (!result)
+        if (removal.IsFailure)
         {
-            logger.LogError("[WidgetId: {WidgetId}] Failed to delete widget.",
+            logger.LogWarning("[WidgetId: {WidgetId}] Failed to delete widget.",
                 request.WidgetId);
-            return Result.Failure(DeleteWidgetErrors.FailedToRemoveWidget, result.Errors);
+            return Result.Failure(removal.Errors);
         }
 
         logger.LogInformation("[WidgetId: {WidgetId}] Widget deleted successfully.",
             request.WidgetId);
+
+        var occurredAtUtc = timeProvider.GetUtcNow().UtcDateTime;
+
         await messageBus.Publish(new DeviceConfigurationChangedEvent
         {
-            OccurredAtUtc = timeProvider.GetUtcNow().UtcDateTime,
-            DeviceId = widget.Operation.DeviceId,
-            WidgetId = widget.Id,
+            OccurredAtUtc = occurredAtUtc,
+            DeviceId = deviceId,
+            WidgetId = request.WidgetId,
             ChangeType = DeviceConfigurationChangeType.Widgets,
             Change = DeviceChangeKind.Deleted
         }, cancellationToken);
+
+        foreach (var dashboardId in removal.Data.ChangedDashboardIds)
+        {
+            await messageBus.Publish(new DeviceConfigurationChangedEvent
+            {
+                OccurredAtUtc = occurredAtUtc,
+                DeviceId = deviceId,
+                DashboardId = dashboardId,
+                ChangeType = DeviceConfigurationChangeType.Dashboards,
+                Change = DeviceChangeKind.Updated
+            }, cancellationToken);
+        }
+
         return Result.Success();
     }
 }

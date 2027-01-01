@@ -20,4 +20,14 @@ public class DeviceTile : AuditableEntity
     public Operation? DisplayableOperation { get; set; } = null;
 
     public JsonObject Configuration { get; set; } = [];
+
+    public void Reset()
+    {
+        Type = DeviceTileType.Default;
+        SwitchOperationId = null;
+        SwitchOperation = null;
+        DisplayableOperationId = null;
+        DisplayableOperation = null;
+        Configuration = [];
+    }
 }

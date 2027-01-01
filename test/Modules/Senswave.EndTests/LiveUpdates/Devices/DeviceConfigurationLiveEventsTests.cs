@@ -67,6 +67,8 @@ public class DeviceConfigurationLiveEventsTests(BaseTestEnvironment factory) : B
         var homeId = await PostHomeWithBroker();
         var deviceId = await PostDevice(homeId);
         var widgetId = await PostButtonWidget(await PostBooleanOperation(deviceId));
+        var dashboardId = await PostDashboard(deviceId);
+        await SetWidgetOnDashboard(dashboardId, widgetId);
         var (client, _, updates) = await Connect(homeId: homeId);
 
         var response = await client.DeleteAsync($"{Paths.WidgetsPath}/{widgetId}");
@@ -75,6 +77,32 @@ public class DeviceConfigurationLiveEventsTests(BaseTestEnvironment factory) : B
         var payload = await updates.WaitFor(DevicesLiveEventNames.DeviceWidgetsConfigurationUpdate,
             p => p.Has("widgetId", widgetId) && p.Has("change", "Deleted"));
         Assert.True(payload.Has("deviceId", deviceId));
+        await updates.WaitFor(DevicesLiveEventNames.DeviceDashboardsConfigurationUpdate,
+            p => p.Has("dashboardId", dashboardId) && p.Has("change", "Updated"));
+    }
+
+    [Fact]
+    public async Task DeletingUsedOperationEmitsUpdatesOfEverythingThatChanged()
+    {
+        var homeId = await PostHomeWithBroker();
+        var deviceId = await PostDevice(homeId);
+        var operationId = await PostBooleanOperation(deviceId);
+        var widgetId = await PostButtonWidget(operationId);
+        var dashboardId = await PostDashboard(deviceId);
+        await SetWidgetOnDashboard(dashboardId, widgetId);
+        await PatchDeviceWithSwitchTile(deviceId, operationId);
+        var (client, _, updates) = await Connect(homeId: homeId);
+
+        var response = await client.DeleteAsync($"{Paths.OperationsPath}/{operationId}");
+        Assert.True(response.IsSuccessStatusCode);
+
+        await updates.WaitFor(DevicesLiveEventNames.DeviceOperationsConfigurationUpdate,
+            p => p.Has("operationId", operationId) && p.Has("change", "Deleted"));
+        await updates.WaitFor(DevicesLiveEventNames.DeviceWidgetsConfigurationUpdate,
+            p => p.Has("widgetId", widgetId) && p.Has("change", "Deleted"));
+        await updates.WaitFor(DevicesLiveEventNames.DeviceDashboardsConfigurationUpdate,
+            p => p.Has("dashboardId", dashboardId) && p.Has("change", "Updated"));
+        await updates.WaitFor(DevicesLiveEventNames.DeviceMetadataUpdate, p => p.Has("deviceId", deviceId));
     }
 
     [Fact]
